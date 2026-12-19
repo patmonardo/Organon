@@ -22,66 +22,69 @@ configuration of completion, not the mere cessation of one afflictive factor.
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `anāsrava-viyogāpteḥ` | ablative singular feminine compound | because of acquisition of uncontaminated disconnection |
+| `anāsrava-viyogāpteḥ` | ablative singular feminine compound | because of uncontaminated acquisition of disconnection |
 | `bhavāgra-vikalīkṛteḥ` | ablative singular feminine compound | because the summit of existence has been rendered ineffective |
 | `hetu-dvaya-samudghātāt` | ablative singular masculine compound | because of eradication of the two causes |
 | `parijñā` | nominative singular feminine | completed abandonment bearing the technical designation parijñā |
 | `dhātv-atikramāt` | ablative singular masculine compound | because of complete transcendence of a realm |
 
-
 The four ablatives supply grounds for the designation. The Bhāṣya distributes
 them by type and stage rather than requiring every individual parijñā to
 satisfy one undifferentiated four-condition formula.
 
+```text
+# tokens: anāsrava-viyoga-āpteḥ bhavāgra-vikalīkṛteḥ hetu-dvaya-samudghātāt parijñā dhātu-atikramāt
+```
+
 ## 4. Grammar
 
-The nominative `parijñā` is explained through ablative grounds:
+**Stop at the nominative.** *Āpteḥ* and *vikalīkṛteḥ* have the same ablative
+force as *samudghātāt*. The three expressions lead to *parijñā*. Supply “an
+abandonment receives the name.” The prose pauses here to test these three
+grounds for a fruit of Acceptance.
 
-```text
-parijñā [is so designated]
-    anāsrava-viyogāpteḥ
-    bhavāgra-vikalīkṛteḥ
-    hetu-dvaya-samudghātāt
-    dhātv-atikramāt
+The final *dhātv-atikramāt* comes after the noun. Resolve *dhātu +
+atikrama*. The commentary adds this fourth ground to the previous three when
+the abandonment is a fruit of Knowing.
+
+```nltk-fcfg
+% start S
+# tokens: anāsrava-viyoga-āpteḥ bhavāgra-vikalīkṛteḥ hetu-dvaya-samudghātāt parijñā dhātu-atikramāt
+S[SEM=<(?s0 & ?s1)>] -> THREE[SEM=?s0] FOURTH[SEM=?s1]
+THREE[SEM=<(Common(?acquisition) & Common(?summit) & Common(?causes))>] -> ACQUISITION[CASE=abl,NUM=sg,SEM=?acquisition] SUMMIT[CASE=abl,NUM=sg,SEM=?summit] CAUSES[CASE=abl,NUM=sg,SEM=?causes] COMPLETION[CASE=nom,NUM=sg,GEN=f]
+FOURTH[SEM=<Additional(knowing,?passage)>] -> PASSAGE[CASE=abl,NUM=sg,SEM=?passage]
+ACQUISITION[CASE=abl,NUM=sg,SEM=<acquisition>] -> 'anāsrava-viyoga-āpteḥ'
+SUMMIT[CASE=abl,NUM=sg,SEM=<summit>] -> 'bhavāgra-vikalīkṛteḥ'
+CAUSES[CASE=abl,NUM=sg,SEM=<causes>] -> 'hetu-dvaya-samudghātāt'
+COMPLETION[CASE=nom,NUM=sg,GEN=f] -> 'parijñā'
+PASSAGE[CASE=abl,NUM=sg,SEM=<passage>] -> 'dhātu-atikramāt'
 ```
 
-The Bhāṣya first groups the opening three:
-
-```text
-yatra etāni trīṇi kāraṇāni bhavanti
-    tat prahāṇaṃ parijñā ucyate
+```nltk-dep
+'parijñā' -> 'dhātu-atikramāt' | 'anāsrava-viyoga-āpteḥ' | 'bhavāgra-vikalīkṛteḥ' | 'hetu-dvaya-samudghātāt'
 ```
-
-Where these three causes are present, the abandonment is called parijñā. It
-then states that a knowledge-fruit abandonment receives the name from the same
-three and from a fourth—realm-transcendence—when one passes completely beyond
-a realm.
-
-Thus the syntax presents four grounds compactly, while the prose fixes their
-scope and cumulative application across Path-stages.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> [An abandonment is called] a parijñā because of acquisition of
-> uncontaminated disconnection, because the summit of existence is rendered
-> ineffective, because of eradication of the two causes, and because of
-> transcendence of a realm.
+> Full comprehension is so called on account of uncontaminated acquisition
+> of disconnection, impairment of the summit of existence, uprooting of the
+> two causes and passage beyond a Realm.
 
 ### Bhāṣya-informed study translation
 
-> An abandonment counts as *parijñā* when uncontaminated disconnection is
-> acquired, the summit of existence is rendered ineffective, and the two
-> causes are eradicated. For a fruit of knowledge, complete transcendence of a
-> realm provides a fourth ground.
+> An abandonment counts as *parijñā* when there is uncontaminated
+> acquisition of disconnection, the summit of existence has been impaired
+> and the two causes have been eradicated. A fruit of Knowing also requires
+> passage beyond a Realm.
 
 ## 6. Philosophical Translation
 
 > Local removal does not yet constitute completed discrimination. The Path
 > must acquire an uncontaminated disconnection, extend its efficacy through
 > the summit of conditioned existence, and eradicate the causal structure
-> capable of sustaining recurrence. In knowledge-fruit completion, passage
+> capable of sustaining recurrence. In Knowing-fruit completion, passage
 > beyond an entire realm supplies a further determination. `Parijñā` names
 > abandonment only when its relational consequences form the requisite whole;
 > it is a threshold-status, not a synonym for every act of removal.
@@ -117,7 +120,7 @@ explains the grouping of suffering and origin in the first parijñā.
 
 **`Dhātv-atikrama` / `dhātu-samatikrama` — transcendence of a realm**
 
-The fourth condition for the relevant knowledge-fruit completion: completely
+The fourth condition for the relevant Knowing-fruit completion: completely
 passing beyond a realm, not spatially relocating within it.
 
 **`Pṛthagjana` — ordinary person**
@@ -137,60 +140,46 @@ included under eradication of the two causes and transcendence of the realm.
 
 ## 8. Logical Determination
 
-The basic distinction is:
+**What is still missing?** At Anvaya-Acceptance concerning suffering the
+practitioner has an uncontaminated acquisition of disconnection. At
+Anvaya-Knowing concerning suffering the summit too has been impaired. Yet a
+universally ranging cause abandoned through Seeing origination still
+operates. This is why 5.64 counted the first two classes together.
 
-```text
-Prahāṇa(x)
-    ⇏ Parijñā(x)
+Others propose a fifth ground. The reply counts what it adds under uprooting
+the two causes and passing beyond a Realm. The final count turns on whether
+a proposed condition does independent work.
+
+```nltk-sem
+three : (Common(acquisition) & Common(summit) & Common(causes))
+fourth : Additional(knowing,passage)
 ```
 
-For patience-fruit abandonments:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Common(acquisition) & Common(summit) & Common(causes)) & Additional(knowing,passage))
 
-```text
-Acquired(UncontaminatedDisconnection, x)
-AND RenderedIneffective(Bhavāgra)
-AND Eradicated(RelevantTwofoldCausalBasis)
-    → BearsDesignation(x, Parijñā)
+# THEORY complete
+# EXPECT complete T
+all x.(Common(x) -> Met(knowing_origin,x))
+
+# THEORY premature
+# EXPECT premature F
+all x.(Common(x) -> Met(knowing_suffering,x))
 ```
 
-For relevant knowledge-fruit abandonments:
-
-```text
-FirstThreeConditions(x)
-AND CompletelyTranscends(x, realm)
-    → BearsDesignation(x, Parijñā)
-```
-
-The Path-stage test is cumulative:
-
-```text
-OrdinaryPersonWorldlyAbandonment:
-    lacks conditions 1 and 2
-
-Through SufferingAnvayajñānaKṣānti:
-    condition 1 present; condition 2 absent
-
-At SufferingAnvayajñāna:
-    conditions 1 and 2 present; condition 3 absent
-
-Subsequent Dharma- and Anvayajñānas:
-    all first three present
-```
-
-The alternative count is reduced without denying its phenomenon:
-
-```text
-UbhayaSaṃyogaViyoga
-    entailedBy
-    {HetuDvayaSamudghāta, DhātvAtikrama}
-    → NotIndependentFifthCondition
-```
-
-Hence:
-
-```text
-RealFeature(x)
-    ⇏ IndependentClassificatoryMember(x)
+```nltk-valuation
+acquisition => acquisition
+causes => causes
+knowing => knowing
+knowing_origin => knowing_origin
+knowing_suffering => knowing_suffering
+passage => passage
+summit => summit
+Common => {acquisition, summit, causes}
+Additional => {(knowing,passage)}
+Met => {(acceptance_suffering,acquisition), (knowing_suffering,acquisition), (knowing_suffering,summit), (knowing_origin,acquisition), (knowing_origin,summit), (knowing_origin,causes)}
 ```
 
 ## 9. Interpretive Note
@@ -211,8 +200,8 @@ twofold structure and explicitly discusses one remaining universal cause, but
 does not independently list two names. The edition preserves this evidential
 limit.
 
-**Distributed conditions, not four universal synonyms.** Patience-fruit
-abandonments require the first three; knowledge-fruit completions also receive
+**Distributed conditions, not four universal synonyms.** Acceptance-fruit
+abandonments require the first three; Knowing-fruit completions also receive
 the realm-transcendence ground where relevant. The four clauses answer
 different aspects of completion.
 

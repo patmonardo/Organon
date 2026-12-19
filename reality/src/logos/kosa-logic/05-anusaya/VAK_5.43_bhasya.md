@@ -5,9 +5,9 @@
 > pañcadhāvarabhāgīyaṃ dvābhyāṃ kāmānatikramaḥ |
 > tribhis tu punarāvṛttir mukha-mūla-grahāt trayam || 5.43 ||
 
-> The lower-part fetters are fivefold. Through two, one does not pass
-> beyond the Desire Realm; through three, however, one returns. The triad
-> is taught by taking the entrances and roots.
+> Five fetters bind one to the lower part. Two prevent passage beyond the
+> Desire Realm. Three bring one back. The teaching names just three because
+> they represent the kinds of affliction and give their roots.
 
 ## 2. Continuous Sanskrit
 
@@ -47,37 +47,38 @@ textual review.
 
 ## 3. Continuous Translation
 
-Elsewhere the Blessed One taught five lower fetters:
-personality view, grasping at discipline and observance,
-doubt, desire for sense objects, and hostility. Why are
-these called “lower”? They serve the lower part, the desire
-domain, and conform to it. Through desire and hostility
-one does not pass beyond that domain. Through the other
-three one returns even after passing beyond, in the manner
-of a gatekeeper and attendants.
+Elsewhere the Blessed One taught five fetters belonging to the lower part.
+These are satkāya-view, overvaluation of discipline and observance, doubt,
+desire for sense pleasures and ill will. Why “lower”? The lower part is the
+Desire Realm. These five favor it.
 
-Others explain “lower” along two axes: the three prevent
-passing beyond the lower condition of a being, ordinary
-person status; the two prevent passing beyond the lower
-domain, the Desire Realm. On this account too they are
-called lower fetters.
+“Through two one fails to pass beyond desire. Through three one returns.”
+Desire for sense pleasures and ill will prevent one from passing beyond the
+Desire Realm. Even someone who has passed beyond it is brought back by
+satkāya-view and the other two. Compare the gatekeeper and those who run
+after someone who gets away.
 
-If a stream entrant's complete abandonment of the three
-fetters abandons six afflictions, why are only personality
-view, grasping at discipline and observance, and doubt
-named, with three further views omitted? All six might
-have been named. The answer is: the three are named because
-the entrances and roots are taken. The afflictions, it is
-said, fall into three patterns: onefold, twofold, and fourfold; these
-three take the entrances to those kinds. Moreover, extreme
-view is set in motion by personality view, grasping at views
-by grasping at discipline and observance, and false view by
-doubt. Thus the roots are taken.
+Others say that the three prevent one from passing beyond the lower
+condition of a being, that of an ordinary person. The two prevent one from
+passing beyond the lower Realm, the Desire Realm. Hence the designation
+“lower.”
+
+When a stream-enterer abandons the three fetters completely, six afflictions
+are abandoned. Why omit three views and name just satkāya-view,
+overvaluation of discipline and observance, and doubt? One might have named
+them all.
+
+“Three, because the entrances and roots are included.” The afflictions, we
+are told, fall into three kinds according as they occur in one, two or four
+divisions. The three named give an entrance to each kind. Moreover,
+satkāya-view sets extreme-grasping view in motion, overvaluation of
+discipline and observance sets overvaluation of views in motion, and doubt
+sets false view in motion. Thus the roots are included.
 
 ## 4. Argument and Doctrinal Determination
 
 The first account distinguishes **retention** from **return**.
-Desire for sense objects and hostility hold one within the
+Desire for sense objects and ill will hold one within the
 Desire Realm; the other three can bring one back after
 passage beyond it. The gatekeeper comparison belongs to
 that account. The `apare` account instead distinguishes a
@@ -94,8 +95,8 @@ onefold/twofold/fourfold enumeration needs review.
 
 | Named root | View set in motion |
 |---|---|
-| Personality view | Extreme view |
-| Grasping at discipline and observance | Grasping at views |
+| Satkāya-view | Extreme view |
+| Overvaluation of discipline and observance | Overvaluation of views |
 | Doubt | False view |
 
 The source says the omitted views are `pravartita` by the

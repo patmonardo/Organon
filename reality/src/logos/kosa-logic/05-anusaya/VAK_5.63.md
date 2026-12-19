@@ -31,51 +31,58 @@ destruction from repeated acquisition of disconnection.
 | `phala-prāpti` | member of locative series | attainment of a fruit of śramaṇa-hood |
 | `indriya-vivṛddhiṣu` | locative plural feminine | upon development or transition of the faculties |
 
-
 The final compound is a locative series naming occasions of repeated
 `visaṃyoga-lābha`. `Punaḥ punaḥ` modifies acquisition of disconnection, not
 destruction of the affliction.
 
+```text
+# tokens: sakṛt kṣayaḥ visaṃyoga-lābhaḥ teṣām punaḥ punaḥ pratipakṣa-udaya-phala-prāpti-indriya-vivṛddhiṣu
+```
+
 ## 4. Grammar
 
-The verse places two nominative constructions in contrast:
+**Put each adverb beside its noun.** *Sakṛt* goes with *kṣayaḥ*. Restore
+*kṣayaḥ* from *kṣayo* before *v*. In *visaṃyoga-lābhas teṣām*, the head is
+*lābhaḥ*, acquisition. That is what *punaḥ punaḥ* qualifies. The genitive
+*teṣām* refers back to the afflictions.
 
-```text
-kṣayaḥ
-    sakṛt
+The long locative plural answers “on which occasions?” Divide at *udaya*,
+*prāpti* and *vivṛddhi*. In *prāptīndriya-* two short vowels meet at the
+boundary between the second and third members.
 
-visaṃyoga-lābhaḥ teṣām
-    punaḥ punaḥ
+```nltk-fcfg
+% start S
+# tokens: sakṛt kṣayaḥ visaṃyoga-lābhaḥ teṣām punaḥ punaḥ pratipakṣa-udaya-phala-prāpti-indriya-vivṛddhiṣu
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> ONCE[SEM=?s0] AGAIN[SEM=?s1] TIMES[SEM=?s2]
+ONCE[SEM=<Frequency(?exhaustion,?once)>] -> SINGLE[SEM=?once] EXHAUSTION[CASE=nom,NUM=sg,SEM=?exhaustion]
+AGAIN[SEM=<Frequency(?acquisition,repeated)>] -> ACQUISITION[CASE=nom,NUM=sg,SEM=?acquisition] OFTHEM[CASE=gen,NUM=pl] LEXAGAIN LEXAGAIN
+TIMES[SEM=<(Occasion(counteragent) & Occasion(fruit) & Occasion(faculties))>] -> OCCASIONS[CASE=loc,NUM=pl]
+SINGLE[SEM=<once>] -> 'sakṛt'
+EXHAUSTION[CASE=nom,NUM=sg,SEM=<exhaustion>] -> 'kṣayaḥ'
+ACQUISITION[CASE=nom,NUM=sg,SEM=<acquisition>] -> 'visaṃyoga-lābhaḥ'
+OFTHEM[CASE=gen,NUM=pl] -> 'teṣām'
+LEXAGAIN -> 'punaḥ'
+OCCASIONS[CASE=loc,NUM=pl] -> 'pratipakṣa-udaya-phala-prāpti-indriya-vivṛddhiṣu'
 ```
 
-The genitive `teṣām` relates the disconnection to the afflictions whose
-destruction has just been asserted. The locative series specifies when a
-renewed acquisition may occur:
-
-```text
-pratipakṣodaye
-phala-prāptau
-indriya-vivṛddhiṣu
+```nltk-dep
+'kṣayaḥ' -> 'visaṃyoga-lābhaḥ' | 'pratipakṣa-udaya-phala-prāpti-indriya-vivṛddhiṣu' | 'sakṛt'
+'visaṃyoga-lābhaḥ' -> 'teṣām' | 'punaḥ'
 ```
-
-The Bhāṣya counts six possible occasions under these three headings: the
-liberation-path occasion, the four fruits of śramaṇa-hood, and transition of
-the faculties. Its `yathāyogam` qualifies the distribution: not every
-disconnection is acquired at all six.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Their destruction occurs once; acquisition of disconnection from them,
-> however, occurs repeatedly—upon arising of the counteragent, attainment of
-> a fruit, and development of the faculties.
+> Exhaustion occurs once. Acquisition of disconnection from them occurs
+> again and again, at the arising of the counteragent, attainment of a fruit
+> and development of the Faculties.
 
 ### Bhāṣya-informed study translation
 
-> The afflictions are destroyed once, but disconnection from them can be
-> acquired repeatedly: when the liberation path arises, when a fruit of the
-> ascetic path is attained, or when the faculties develop, as appropriate.
+> Each affliction is exhausted once. One can acquire disconnection from it
+> repeatedly, as applicable, when the Path of Release arises, when a fruit
+> is attained and when the Faculties advance.
 
 ## 6. Philosophical Translation
 
@@ -141,57 +148,50 @@ with the following verse.
 
 ## 8. Logical Determination
 
-For each affliction:
+**Count the occasions without multiplying the exhaustion.** One Path of
+Release, four fruits and one transition of Faculties give six possible
+occasions. The Bhāṣya says “as applicable.” Some afflictions admit as few as
+two.
 
-```text
-ExistsExactlyOne(
-    DestructionEvent(kleśa, itsPrahāṇaMārga)
-)
+Suppose a later fruit brings another acquisition. What would have to recur
+to justify saying that the affliction itself had been exhausted again? The
+commentary assigns its exhaustion to the Path that abandons it. It is the
+disconnection already obtained that receives a new acquisition and, in
+certain states, the name *parijñā*.
+
+```nltk-sem
+once : Frequency(exhaustion,once)
+again : Frequency(acquisition,repeated)
+times : (Occasion(counteragent) & Occasion(fruit) & Occasion(faculties))
 ```
 
-But acquisition is repeatable:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Frequency(exhaustion,once) & Frequency(acquisition,repeated) & (Occasion(counteragent) & Occasion(fruit) & Occasion(faculties)))
 
-```text
-AcquireDisconnection(practitioner, sameVisaṃyoga, pathOccasion)
+# THEORY qualified
+# EXPECT qualified T
+PossibleCount(two) & PossibleCount(six)
+
+# THEORY repeated
+# EXPECT repeated F
+Frequency(exhaustion,repeated) & Frequency(acquisition,repeated)
 ```
 
-where the possible occasions are:
-
-```text
-{VimuktiMārga,
- FirstŚrāmaṇyaFruit,
- SecondŚrāmaṇyaFruit,
- ThirdŚrāmaṇyaFruit,
- FourthŚrāmaṇyaFruit,
- IndriyaSaṃcāra}
-```
-
-Applicability is constrained:
-
-```text
-MayAcquireAt(visaṃyoga, occasion)
-    only if AppropriateTo(visaṃyoga, occasion)
-
-2 ≤ Count(ApplicableOccasions(visaṃyoga)) ≤ 6
-```
-
-Three levels must remain distinct:
-
-```text
-AfflictionLevel:   Destroyed(kleśa)
-AttainmentLevel:   Acquired(practitioner, visaṃyoga)
-DesignationLevel:  BearsName(visaṃyogaAtState, Parijñā)
-```
-
-Therefore:
-
-```text
-Repeated(AcquisitionOfDisconnection)
-    ⇏ Repeated(DestructionOfKleśa)
-
-Same(visaṃyoga)
-    is compatible with
-Distinct(acquisitionOccasions)
+```nltk-valuation
+acquisition => acquisition
+counteragent => counteragent
+exhaustion => exhaustion
+faculties => faculties
+fruit => fruit
+once => once
+repeated => repeated
+six => six
+two => two
+Frequency => {(exhaustion,once), (acquisition,repeated)}
+Occasion => {counteragent, fruit, faculties}
+PossibleCount => {six, two}
 ```
 
 ## 9. Interpretive Note

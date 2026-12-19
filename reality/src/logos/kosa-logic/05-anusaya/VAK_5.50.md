@@ -31,58 +31,61 @@ four of them to two afflictive sources. The remaining sources of `pradāśa` and
 | `pratigha-je` | nominative dual feminine | the two born from hostility |
 | `upanāha-vihiṃsane` | nominative dual feminine | sustained resentment and harmfulness |
 
-
 Each source adjective agrees with its dual pair.
+
+```text
+# tokens: pradāśaḥ upanāhaḥ ca vihiṃsā ca iti rāga-jau māyā-madau pratigha-je upanāha-vihiṃsane
+```
 
 ## 4. Grammar
 
-**Completion of the six-member list**
+**Find the full stop hidden in *ceti*.** Resolve it into *ca iti*. The first
+three nouns complete the list begun at 5.49. The following *rāgajau* opens a
+question about sources.
 
-```text
-pradāśaḥ
-upanāhaḥ ca
-vihiṃsā ca
-    iti
+Read across the line break. The masculine dual *rāga-jau* goes with
+*māyā-madau*. Then the feminine dual *pratigha-je* goes with
+*upanāha-vihiṃsane*. In each pair the final member of the compound
+determines its gender.
+
+```nltk-fcfg
+% start S
+# tokens: pradāśaḥ upanāhaḥ ca vihiṃsā ca iti rāga-jau māyā-madau pratigha-je upanāha-vihiṃsane
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> FINISH[SEM=?s0] ATTACHMENT[SEM=?s1] HOSTILITY[SEM=?s2]
+FINISH[SEM=<(Stain(?obstinacy) & Stain(?resentment) & Stain(?harmfulness))>] -> OBSTINACY[CASE=nom,NUM=sg,GEN=m,SEM=?obstinacy] RESENTMENT[CASE=nom,NUM=sg,GEN=m,SEM=?resentment] AND HARMFULNESS[CASE=nom,NUM=sg,GEN=f,SEM=?harmfulness] AND END
+ATTACHMENT[SEM=<(Source(deceit,?attachment) & Source(intoxication,?attachment))>] -> FROMATTACHMENT[CASE=nom,NUM=du,GEN=m,SEM=?attachment] FIRSTPAIR[CASE=nom,NUM=du,GEN=m]
+HOSTILITY[SEM=<(Source(resentment,?hostility) & Source(harmfulness,?hostility))>] -> FROMHOSTILITY[CASE=nom,NUM=du,GEN=f,SEM=?hostility] SECONDPAIR[CASE=nom,NUM=du,GEN=f]
+OBSTINACY[CASE=nom,NUM=sg,GEN=m,SEM=<obstinacy>] -> 'pradāśaḥ'
+RESENTMENT[CASE=nom,NUM=sg,GEN=m,SEM=<resentment>] -> 'upanāhaḥ'
+AND -> 'ca'
+HARMFULNESS[CASE=nom,NUM=sg,GEN=f,SEM=<harmfulness>] -> 'vihiṃsā'
+END -> 'iti'
+FROMATTACHMENT[CASE=nom,NUM=du,GEN=m,SEM=<attachment>] -> 'rāga-jau'
+FIRSTPAIR[CASE=nom,NUM=du,GEN=m] -> 'māyā-madau'
+FROMHOSTILITY[CASE=nom,NUM=du,GEN=f,SEM=<hostility>] -> 'pratigha-je'
+SECONDPAIR[CASE=nom,NUM=du,GEN=f] -> 'upanāha-vihiṃsane'
 ```
 
-`Iti` closes the enumeration begun with deceit, crookedness, and intoxication
-in VAK 5.49. It does not close the subsequent genetic analysis.
-
-**Attachment-born pair**
-
-```text
-māyā-madau
-    rāga-jau
+```nltk-dep
+'pradāśaḥ' -> 'rāga-jau' | 'pratigha-je' | 'upanāhaḥ' | 'ca' | 'vihiṃsā' | 'iti'
+'rāga-jau' -> 'māyā-madau'
+'pratigha-je' -> 'upanāha-vihiṃsane'
 ```
-
-The dual compound joins deceit and intoxication; `rāgajau` predicates their
-common origin in attachment.
-
-**Hostility-born pair**
-
-```text
-upanāha-vihiṃsane
-    pratigha-je
-```
-
-The dual joins sustained resentment and harmfulness; `pratighaje` predicates
-their origin in hostility. The sources of the other two stains are deliberately
-left to the next verse.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Obstinate fault-clinging, sustained resentment, and harmfulness—thus [the six
-> stains are completed]. Deceit and intoxication are the two born from
+> Obstinate fault-clinging, sustained resentment, and harmfulness—thus [the
+> six stains are completed]. Deceit and intoxication are the two born from
 > attachment; sustained resentment and harmfulness are the two born from
 > hostility.
 
 ### Bhāṣya-informed study translation
 
-> Also named are obstinate fault-clinging, sustained resentment, and
-> harmfulness. Deceit and intoxication are born from attachment; sustained
-> resentment and harmfulness from hostility.
+> Obstinate fault-clinging, sustained resentment and harmfulness complete
+> the six stains. Attachment gives rise to deceit and intoxication.
+> Hostility gives rise to sustained resentment and harmfulness.
 
 ## 6. Philosophical Translation
 
@@ -153,47 +156,47 @@ The genetic predicate of sustained resentment and harmfulness.
 
 ## 8. Logical Determination
 
-The complete class is:
+**Does the order of naming give the order of derivation?** Number the six
+stains from deceit to harmfulness. Attachment accounts for the first and
+third. Hostility accounts for the fifth and sixth. This leaves the second,
+crookedness, and the fourth, obstinate fault-clinging.
 
-```text
-Extension(KleśaMala)
-    = {Māyā, Śāṭhya, Mada, Pradāśa, Upanāha, Vihiṃsā}
+Try assigning the first two names to attachment just because they stand
+together. That would put crookedness in the place the dual reserves for
+intoxication. The next verse accounts for the two outstanding names.
+
+```nltk-sem
+finish : (Stain(obstinacy) & Stain(resentment) & Stain(harmfulness))
+attachment : (Source(deceit,attachment) & Source(intoxication,attachment))
+hostility : (Source(resentment,hostility) & Source(harmfulness,hostility))
 ```
 
-VAK 5.50 establishes four source-assertions:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Stain(obstinacy) & Stain(resentment) & Stain(harmfulness)) & (Source(deceit,attachment) & Source(intoxication,attachment)) & (Source(resentment,hostility) & Source(harmfulness,hostility)))
 
-```text
-BornFrom(Māyā, Rāga)
-BornFrom(Mada, Rāga)
+# THEORY outstanding
+# EXPECT outstanding T
+exists x.(Stain(x) & -exists y.Source(x,y))
 
-BornFrom(Upanāha, Pratigha)
-BornFrom(Vihiṃsā, Pratigha)
+# THEORY first_two
+# EXPECT first_two F
+Source(deceit,attachment) & Source(crookedness,attachment)
 ```
 
-Their operations remain differentiated:
-
-```text
-Māyā       → DeceivesAnother
-Pradāśa    → RejectsProperAdmonition
-Upanāha    → RepeatedlyIntensifiesResentment
-Vihiṃsā    → InjuresAnother
+```nltk-valuation
+attachment => attachment
+crookedness => crookedness
+deceit => deceit
+harmfulness => harmfulness
+hostility => hostility
+intoxication => intoxication
+obstinacy => obstinacy
+resentment => resentment
+Stain => {obstinacy, resentment, harmfulness, deceit, crookedness, intoxication}
+Source => {(deceit,attachment), (intoxication,attachment), (resentment,hostility), (harmfulness,hostility)}
 ```
-
-Therefore:
-
-```text
-MemberOf(x, KleśaMala)
-    ⇏ SameOrigin(x, everyOtherMember)
-
-SameOrigin(x, y)
-    ⇏ SameOperation(x, y)
-
-DefinedOperation(x)
-    ⇏ SettledOrigin(x)
-```
-
-The last rule accounts for `pradāśa` and `śāṭhya`: both have operational
-definitions before their sources are stated.
 
 ## 9. Interpretive Note
 

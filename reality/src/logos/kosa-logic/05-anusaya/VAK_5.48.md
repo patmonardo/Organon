@@ -14,7 +14,7 @@ krodha-mrakṣau ca rāgotthā āhrīkya-auddhatya-matsarāḥ |
 mrakṣe vivādaḥ avidyātaḥ styāna-middha-anapatrapāḥ || 5.48 ||
 ```
 
-VAK 5.48 continues the tenfold Vaibhāṣika `paryavasthāna` field of VAK 5.47
+VAK 5.48 extends the eight envelopments of 5.47 to the Vaibhāṣika ten
 and begins assigning particular upakleśas to their afflictive sources. The
 Bhāṣya names the relation `niḥṣyanda`, derivative or outflow, and preserves a
 three-way dispute concerning concealment.
@@ -34,64 +34,67 @@ into the kārikā.
 | `āhrīkya-auddhatya-matsarāḥ` | nominative plural masculine coordinative compound | shamelessness, excitation, and avarice |
 | `mrakṣe` | locative singular masculine | concerning concealment |
 | `vivādaḥ` | nominative singular masculine | disagreement or dispute |
-| `avidyātaḥ` | ablative singular feminine | from ignorance |
+| `avidyātaḥ` | adverb in *-tas* with ablative force | from ignorance |
 | `styāna-middha-anapatrapāḥ` | nominative plural masculine coordinative compound | torpor, sleepiness, and lack of moral concern |
-
 
 The compound `rāgotthāḥ` and the ablative `avidyātaḥ` mark
 source-relations. The Bhāṣya determines these more precisely as `rāga-niḥṣyanda` and
 `avidyā-niḥṣyanda`.
 
+```text
+# tokens: krodha-mrakṣau ca rāga-utthāḥ āhrīkya-auddhatya-matsarāḥ mrakṣe vivādaḥ avidyātaḥ styāna-middha-anapatrapāḥ
+```
+
 ## 4. Grammar
 
-**Completion of the tenfold field**
+**Where does the addition end?** *Krodha-mrakṣau* is dual. Its *ca* reaches
+back to the eight in 5.47. The next predicate *rāgotthāḥ* is plural. Match
+it with the three names that follow. Reading it with the preceding pair
+would miss the change of number.
 
-```text
-krodha-mrakṣau ca
-    [paryavasthāne]
+*Mrakṣe* is locative, “concerning concealment.” Supply “there is” with
+*vivādaḥ*. The next word *avidyātaḥ* uses the suffix *-tas* with the force
+of “from.” It supplies a source for the following three.
+
+```nltk-fcfg
+% start S
+# tokens: krodha-mrakṣau ca rāga-utthāḥ āhrīkya-auddhatya-matsarāḥ mrakṣe vivādaḥ avidyātaḥ styāna-middha-anapatrapāḥ
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> ADDED[SEM=?s0] ATTACHED[SEM=?s1] DISPUTE[SEM=?s2] IGNORANCE[SEM=?s3]
+ADDED[SEM=<(Added(anger) & Added(concealment))>] -> ADDITIONS[CASE=nom,NUM=du,GEN=m] AND
+ATTACHED[SEM=<(Source(shamelessness,?attachment) & Source(excitation,?attachment) & Source(avarice,?attachment))>] -> DERIVED[CASE=nom,NUM=pl,SEM=?attachment] TRIO[CASE=nom,NUM=pl]
+DISPUTE[SEM=<Disputed(?concealment)>] -> CONCEALMENT[CASE=loc,NUM=sg,SEM=?concealment] DISPUTED[CASE=nom,NUM=sg]
+IGNORANCE[SEM=<(Source(torpor,?ignorance) & Source(sleepiness,?ignorance) & Source(unconcern,?ignorance))>] -> FROMIGNORANCE[FORM=ablative,SEM=?ignorance] SECONDTRIO[CASE=nom,NUM=pl]
+ADDITIONS[CASE=nom,NUM=du,GEN=m] -> 'krodha-mrakṣau'
+AND -> 'ca'
+DERIVED[CASE=nom,NUM=pl,SEM=<attachment>] -> 'rāga-utthāḥ'
+TRIO[CASE=nom,NUM=pl] -> 'āhrīkya-auddhatya-matsarāḥ'
+CONCEALMENT[CASE=loc,NUM=sg,SEM=<concealment>] -> 'mrakṣe'
+DISPUTED[CASE=nom,NUM=sg] -> 'vivādaḥ'
+FROMIGNORANCE[FORM=ablative,SEM=<ignorance>] -> 'avidyātaḥ'
+SECONDTRIO[CASE=nom,NUM=pl] -> 'styāna-middha-anapatrapāḥ'
 ```
 
-The dual adds anger and concealment to the eight of VAK 5.47. It does not yet
-state that both arise from the same source.
-
-**Attachment-derived triad**
-
-```text
-āhrīkya-auddhatya-matsarāḥ
-    rāga-utthāḥ
+```nltk-dep
+'krodha-mrakṣau' -> 'rāga-utthāḥ' | 'vivādaḥ' | 'styāna-middha-anapatrapāḥ' | 'ca'
+'rāga-utthāḥ' -> 'āhrīkya-auddhatya-matsarāḥ'
+'vivādaḥ' -> 'mrakṣe'
+'styāna-middha-anapatrapāḥ' -> 'avidyātaḥ'
 ```
-
-The plural predicate agrees with the three-member compound. The Bhāṣya glosses
-the relation: `ete traya upakleśā rāga-niḥṣyandāḥ`, these three upakleśas are
-derivatives of attachment.
-
-**Disputed and ignorance-derived cases**
-
-```text
-mrakṣe
-    vivādaḥ
-
-styāna-middha-anapatrapāḥ
-    avidyātaḥ
-```
-
-The locative defines the topic of disagreement. The final ablative governs the
-three nouns that precede it syntactically in the reconstructed order. The
-Bhāṣya again supplies `niḥṣyanda` as the exact relation.
 
 ## 5. Translation
 
 ### Literal Translation
 
 > Anger and concealment are also [included]. Shamelessness, excitation, and
-> avarice arise from attachment. Concerning concealment there is disagreement.
-> Torpor, sleepiness, and lack of moral concern arise from ignorance.
+> avarice arise from attachment. Concerning concealment there is
+> disagreement. Torpor, sleepiness, and lack of moral concern arise from
+> ignorance.
 
 ### Bhāṣya-informed study translation
 
-> Anger and concealment [are included]; shamelessness, excitation, and
-> avarice arise from attachment. There is disagreement about concealment.
-> Torpor, sleepiness, and lack of moral concern arise from ignorance.
+> The Vaibhāṣikas add anger and concealment. Shamelessness, excitation and
+> avarice arise from attachment. The source of concealment is disputed.
+> Torpor, sleepiness and lack of moral concern arise from ignorance.
 
 ## 6. Philosophical Translation
 
@@ -113,7 +116,7 @@ exactly one kleśa.
 
 **`Krodha` — anger**
 
-Defined in the adjacent Bhāṣya prose as hostile striking or resentment toward
+Defined in the adjacent Bhāṣya prose as resentment toward
 sentient or non-sentient objects, excluding the more specific factors
 `vyāpāda` and `vihiṃsā`. Its own source-affiliation is treated in VAK 5.49.
 
@@ -171,47 +174,53 @@ by the tradition reported here.
 
 ## 8. Logical Determination
 
-The two undisputed triads have explicit genetic membership:
+**Can we put concealment under ignorance?** That is one reported answer. The
+others give craving or both. The change from a definite derivation to a
+report of disagreement matters. The three following names belong to the
+uncontested derivation from ignorance.
 
-```text
-NiḥṣyandaOf(Āhrīkya, Rāga)
-NiḥṣyandaOf(Auddhatya, Rāga)
-NiḥṣyandaOf(Mātsarya, Rāga)
+Count the assignments so far. Two groups of three and one disputed case
+account for seven of the ten. Look for the remaining three in the opening of
+5.49.
 
-NiḥṣyandaOf(Styāna, Avidyā)
-NiḥṣyandaOf(Middha, Avidyā)
-NiḥṣyandaOf(Anapatrāpya, Avidyā)
+```nltk-sem
+added : (Added(anger) & Added(concealment))
+attached : (Source(shamelessness,attachment) & Source(excitation,attachment) & Source(avarice,attachment))
+dispute : Disputed(concealment)
+ignorance : (Source(torpor,ignorance) & Source(sleepiness,ignorance) & Source(unconcern,ignorance))
 ```
 
-Concealment requires a set of attributed alternatives:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Added(anger) & Added(concealment)) & (Source(shamelessness,attachment) & Source(excitation,attachment) & Source(avarice,attachment)) & Disputed(concealment) & (Source(torpor,ignorance) & Source(sleepiness,ignorance) & Source(unconcern,ignorance)))
 
-```text
-PositionOne:
-    NiḥṣyandaOf(Mrakṣa, Tṛṣṇā)
+# THEORY rival
+# EXPECT rival T
+Proposed(concealment,craving) & Proposed(concealment,ignorance) & Proposed(concealment,both)
 
-PositionTwo:
-    NiḥṣyandaOf(Mrakṣa, Avidyā)
-
-PositionThree:
-    NiḥṣyandaOf(Mrakṣa, {Tṛṣṇā, Avidyā})
+# THEORY settled
+# EXPECT settled F
+all x.(Proposed(concealment,x) -> Source(concealment,x))
 ```
 
-The compact known/unknown qualification remains attached without forced
-distribution:
-
-```text
-FaultKnowledgeStatus ∈ {Known, Unknown}
-    constrains GroundAnalysis(Mrakṣa)
-```
-
-Therefore:
-
-```text
-IdentifiedAs(Mrakṣa, ConcealmentOfFault)
-    ⇏ SettledGroundOf(Mrakṣa)
-
-Upakleśa(x)
-    ⇏ ExactlyOneNiḥṣyandaSource(x)
+```nltk-valuation
+anger => anger
+attachment => attachment
+avarice => avarice
+both => both
+concealment => concealment
+craving => craving
+excitation => excitation
+ignorance => ignorance
+shamelessness => shamelessness
+sleepiness => sleepiness
+torpor => torpor
+unconcern => unconcern
+Added => {anger, concealment}
+Source => {(shamelessness,attachment), (excitation,attachment), (avarice,attachment), (torpor,ignorance), (sleepiness,ignorance), (unconcern,ignorance)}
+Disputed => {concealment}
+Proposed => {(concealment,craving), (concealment,ignorance), (concealment,both)}
 ```
 
 ## 9. Interpretive Note

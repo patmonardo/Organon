@@ -5,9 +5,9 @@
 > pradāśa upanāhaś ca vihiṃsā ceti rāgajau |
 > māyā-madau pratighaje upanāha-vihiṃsane || 5.50 ||
 
-> Also named are obstinate fault-clinging, sustained resentment, and
-> harmfulness. Deceit and intoxication are born from attachment; sustained
-> resentment and harmfulness from hostility.
+> Obstinate fault-clinging, sustained resentment and harmfulness complete
+> the six stains. Attachment gives rise to deceit and intoxication.
+> Hostility gives rise to sustained resentment and harmfulness.
 
 ## 2. Continuous Sanskrit
 
@@ -39,14 +39,11 @@ definition remain for textual review.
 
 Obstinate fault-clinging, sustained resentment, and
 harmfulness complete the six stains. Of these, deceit is
-deceiving another. Crookedness is crookedness of Consciousness,
-through which one does not disclose a matter as it is, but
-deflects it or responds unclearly [the segmentation of the
+deceiving another. Crookedness is a twist in Consciousness through which one avoids disclosing the matter as it is, evading it or answering obscurely [the segmentation of the
 last two alternatives is provisional]. Intoxication
 was explained earlier. Obstinate fault-clinging is firm
 adherence to a blameworthy matter, through which one does
-not accept proper admonition. Sustained resentment is
-repeated enlargement of a basis of injury. Harmfulness is
+not accept proper admonition. Sustained resentment consists in repeatedly dwelling on what gave rise to the grievance. Harmfulness is
 injuring others by striking, harshness, and the like.
 
 Of these six stains of affliction, the two born from

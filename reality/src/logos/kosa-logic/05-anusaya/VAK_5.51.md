@@ -41,67 +41,62 @@ distinct.
 | `uddhavaḥ` | transmitted nominative singular masculine | excitation or restlessness (`auddhatya`) |
 | `dvidhā` | indeclinable adverb | twofold with respect to abandonment |
 
-
 The Bhāṣya specifies `dvidhā` as `darśana-bhāvanā-prahātavya`: abandoned
 through seeing or through cultivation.
 
+```text
+# tokens: dṛṣṭi-āmarśāt pradāśaḥ tu śāṭhyam dṛṣṭi-samutthitam tatra āhrīkya-anapatrāpya-styāna-middha-uddhavāḥ dvidhā
+```
+
 ## 4. Grammar
 
-**The remaining stain genealogies**
+**Keep the first two compounds apart.** *Dṛṣṭyāmarśāt* gives the source of
+obstinate fault-clinging in the ablative. *Dṛṣṭi-samutthitam* agrees with
+neuter *śāṭhyam* and says what crookedness arises from. The first expression
+includes the act of holding fast.
 
-```text
-pradāśaḥ tu
-    dṛṣṭi-āmarśāt [samutthitaḥ]
+At *tatra* the commentator takes us back to the ten envelopments. Read the
+long compound as a plural enumeration ending in *-uddhavāḥ*. Its five
+members are given separately in the lexical table. *Dvidhā* answers the
+question about abandonment.
 
-śāṭhyam
-    dṛṣṭi-samutthitam
+```nltk-fcfg
+% start S
+# tokens: dṛṣṭi-āmarśāt pradāśaḥ tu śāṭhyam dṛṣṭi-samutthitam tatra āhrīkya-anapatrāpya-styāna-middha-uddhavāḥ dvidhā
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> GRASP[SEM=?s0] VIEW[SEM=?s1] MODES[SEM=?s2]
+GRASP[SEM=<Source(?obstinacy,?grasping)>] -> FROMGRASPING[CASE=abl,NUM=sg,SEM=?grasping] OBSTINACY[CASE=nom,NUM=sg,SEM=?obstinacy] BUT
+VIEW[SEM=<Source(?crookedness,?view)>] -> CROOKEDNESS[CASE=nom,NUM=sg,GEN=n,SEM=?crookedness] FROMVIEW[CASE=nom,NUM=sg,GEN=n,SEM=?view]
+MODES[SEM=<(TwoModes(shamelessness) & TwoModes(unconcern) & TwoModes(torpor) & TwoModes(sleepiness) & TwoModes(excitation))>] -> AMONG FIVE[CASE=nom,NUM=pl] TWOFOLD
+FROMGRASPING[CASE=abl,NUM=sg,SEM=<grasping>] -> 'dṛṣṭi-āmarśāt'
+OBSTINACY[CASE=nom,NUM=sg,SEM=<obstinacy>] -> 'pradāśaḥ'
+BUT -> 'tu'
+CROOKEDNESS[CASE=nom,NUM=sg,GEN=n,SEM=<crookedness>] -> 'śāṭhyam'
+FROMVIEW[CASE=nom,NUM=sg,GEN=n,SEM=<view>] -> 'dṛṣṭi-samutthitam'
+AMONG -> 'tatra'
+FIVE[CASE=nom,NUM=pl] -> 'āhrīkya-anapatrāpya-styāna-middha-uddhavāḥ'
+TWOFOLD -> 'dvidhā'
 ```
 
-The first clause supplies an ablatival source and elides the participle made
-explicit in the second. The Bhāṣya sharpens the latter as `śāṭhyaṃ
-dṛṣṭi-niḥṣyandaḥ`, crookedness is a derivative of view.
-
-**Five twofold paryavasthānas**
-
-```text
-tatra
-    āhrīkyam
-    anapatrāpyam
-    styānam
-    middham
-    uddhavaḥ [auddhatyam]
-        dvidhā
+```nltk-dep
+'pradāśaḥ' -> 'dṛṣṭi-samutthitam' | 'dvidhā' | 'dṛṣṭi-āmarśāt' | 'tu'
+'dṛṣṭi-samutthitam' -> 'śāṭhyam'
+'dvidhā' -> 'tatra' | 'āhrīkya-anapatrāpya-styāna-middha-uddhavāḥ'
 ```
-
-`Tatra` refers to the ten paryavasthānas already taught. The mixed grammatical
-genders are coordinated under the indeclinable predicate `dvidhā`.
-
-**Bhāṣya's relational explanation**
-
-```text
-ete pañca dharmāḥ
-    darśana-prahātavyāḥ
-    bhāvanā-prahātavyāḥ ca
-        ubhaya-prakāra-kleśa-saṃprayogāt
-```
-
-Their twofold status is caused by conjunction with both kinds of kleśa. It is
-not an unexplained intrinsic duplication of each named factor.
 
 ## 5. Translation
 
 ### Literal Translation
 
 > `Pradāśa`, however, arises from grasping at view, while crookedness arises
-> from view. Among these [envelopments], shamelessness, lack of moral concern,
-> torpor, sleepiness, and excitation are twofold.
+> from view. Among these [envelopments], shamelessness, lack of moral
+> concern, torpor, sleepiness, and excitation are twofold.
 
 ### Bhāṣya-informed study translation
 
-> Obstinate fault-clinging arises from grasping at view, while crookedness is
-> a derivative of view. Among the ten envelopments, shamelessness, lack of
-> moral concern, torpor, sleepiness, and excitation are twofold: they can be
-> abandoned through seeing or through cultivation.
+> Obstinate fault-clinging comes from holding fast to a view, crookedness
+> from view. Five envelopments can be abandoned through Seeing or through
+> Cultivation. They are shamelessness, lack of moral concern, torpor,
+> sleepiness and excitation.
 
 ## 6. Philosophical Translation
 
@@ -170,47 +165,53 @@ the mediating relation between factor and abandonment class.
 
 ## 8. Logical Determination
 
-The two final genealogies are:
+**How can one name have two answers?** Take torpor. First suppose it
+accompanies an affliction abandoned through Seeing suffering. Then that
+Seeing removes the associated torpor. Now take torpor conjoined with an
+affliction abandoned through Cultivation. Its mode of abandonment changes
+with its companion.
 
-```text
-ArisesFrom(Pradāśa, Dṛṣṭyāmarśa)
-IsNihsyandaOf(Śāṭhya, Dṛṣṭi)
+The twofold classification belongs to the kind across occurrences. It gives
+no reason to abandon one occurrence twice. Keep the question of what gave
+rise to torpor in 5.48 separate from the question of what removes it here.
+
+```nltk-sem
+grasp : Source(obstinacy,grasping)
+view : Source(crookedness,view)
+modes : (TwoModes(shamelessness) & TwoModes(unconcern) & TwoModes(torpor) & TwoModes(sleepiness) & TwoModes(excitation))
 ```
 
-The abandonment rule is instance- and relation-sensitive:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Source(obstinacy,grasping) & Source(crookedness,view) & (TwoModes(shamelessness) & TwoModes(unconcern) & TwoModes(torpor) & TwoModes(sleepiness) & TwoModes(excitation)))
 
-```text
-For x in {Āhrīkya, Anapatrāpya, Styāna, Middha, Auddhatya}:
+# THEORY range
+# EXPECT range T
+exists x.exists y.(Instance(x,torpor) & Instance(y,torpor) & RemovedBy(x,seeing) & RemovedBy(y,cultivation))
 
-ConjoinedWith(x, k)
-AND AbandonedBySeeing(k, seeingType)
-    → AbandonedBySeeing(x, seeingType)
-
-ConjoinedWith(x, k)
-AND AbandonedByCultivation(k)
-    → AbandonedByCultivation(x)
+# THEORY twice
+# EXPECT twice F
+exists x.(RemovedBy(x,seeing) & RemovedBy(x,cultivation))
 ```
 
-Therefore:
-
-```text
-FactorKind(x)
-    ⇏ UniqueAbandonmentMode(x)
-
-AbandonmentMode(x)
-    = function of Conjunction(x, KleśaInEvent)
+```nltk-valuation
+crookedness => crookedness
+cultivation => cultivation
+excitation => excitation
+grasping => grasping
+obstinacy => obstinacy
+seeing => seeing
+shamelessness => shamelessness
+sleepiness => sleepiness
+torpor => torpor
+unconcern => unconcern
+view => view
+Source => {(obstinacy,grasping), (crookedness,view)}
+TwoModes => {shamelessness, unconcern, torpor, sleepiness, excitation}
+Instance => {(first,torpor), (second,torpor)}
+RemovedBy => {(first,seeing), (second,cultivation)}
 ```
-
-The passage distinguishes at least four independent axes:
-
-```text
-Class(x)
-Origin(x)
-Conjunction(x, k)
-AbandonmentMode(x, pathOperation)
-```
-
-No one axis can be substituted for the others.
 
 ## 9. Interpretive Note
 

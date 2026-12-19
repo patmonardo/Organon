@@ -5,10 +5,10 @@
 > dṛṣṭyāmarśāt pradāśas tu śāṭhyaṃ dṛṣṭi-samutthitam |
 > tatrāhrīkyānapatrāpyastyānamiddhoddhavā dvidhā || 5.51 ||
 
-> Obstinate fault-clinging arises from grasping at view, while crookedness is
-> a derivative of view. Among the ten envelopments, shamelessness, lack of
-> moral concern, torpor, sleepiness, and excitation are twofold: they can be
-> abandoned through seeing or through cultivation.
+> Obstinate fault-clinging comes from holding fast to a view, crookedness
+> from view. Five envelopments can be abandoned through Seeing or through
+> Cultivation. They are shamelessness, lack of moral concern, torpor,
+> sleepiness and excitation.
 
 ## 2. Continuous Sanskrit
 
@@ -34,7 +34,7 @@ prints `āhrīkya` and also `uddhava`.
 
 ## 3. Continuous Translation
 
-Obstinate fault-clinging, however, arises from grasping at view,
+Obstinate fault-clinging, however, arises from holding fast to a view,
 while crookedness arises from view. The latter is fitting
 in light of a stanza asking, “What is crooked? An evil
 view.” Crookedness is a derivative of view.
@@ -42,11 +42,7 @@ view.” Crookedness is a derivative of view.
 Which of these factors must be abandoned in which way?
 Among the ten enveloping afflictions already stated,
 shamelessness, lack of moral concern, torpor, sleepiness,
-and excitation are twofold. These five are abandoned
-through seeing or through cultivation because they can be
-conjoined with kleśas of both kinds. A factor conjoined
-with a kleśa abandoned by a particular seeing is itself
-abandoned by that corresponding seeing.
+and excitation are twofold. These five can be abandoned through Seeing or through Cultivation because they can accompany afflictions of either kind. Whichever Truth must be seen to abandon the accompanying affliction, Seeing that very Truth abandons the associated factor too.
 
 ## 4. Argument and Doctrinal Determination
 

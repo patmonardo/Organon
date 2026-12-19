@@ -5,8 +5,8 @@
 > aprahīṇād anuśayād viṣayāt pratyupasthitāt |
 > ayoniśo manaskārāt kleśaḥ saṃpūrṇakāraṇaḥ || 5.34 ||
 
-> An affliction with its causes complete arises from an unabandoned anuśaya, a
-> Condition now present and unwise attention to it.
+> When its causes are complete, an affliction arises from an unabandoned
+> anuśaya, a Condition now present and unwise attention to that Condition.
 
 ## 2. Continuous Sanskrit
 
@@ -23,83 +23,101 @@ na hetubalena /
 yathā parihāṇadharmakasyārhata iti /
 ```
 
-The unit is [305|16–306|02] in
-`Vasubandhu/Sources/kosabhasya.txt`; [306|02–03] opens
-the classification of the same anuśayas as outflows, floods,
-yokes, and appropriations in 5.35. The verse is distributed
-across its example. The Sanskrit block retains the running
-witness's wording and slash punctuation, with only page
-labels and the Kārikā tag removed. The post-verse
-`kadācitkial` is retained as transmitted; a reading such as
-`kadācit kila` remains conjectural. [Xuanzang's Chinese Kośa](https://buddhism.lib.ntu.edu.tw/FULLTEXT/sutra/chi_pdf/sutra12/T29n1558.pdf)
-confirms the exceptional contrast between Condition power
-and cause power, without resolving the damaged Sanskrit.
+The passage begins at [305|16] in `Vasubandhu/Sources/kosabhasya.txt`
+and ends with the arhat at [306|02]. The next sentence begins the account
+of influxes. The Sanskrit block retains the electronic reading apart
+from page labels, the verse tag and spacing.
+
+[Pradhan, p. 305](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=162)
+prints the first part of the verse through *kleśaḥ*, then the example,
+then *saṃpūrṇakāraṇaḥ* on a line of its own. [Gokhale, V.35, p. 91](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=11)
+gives the verse continuously.
+
+**A reading at the page turn.** The electronic text begins [306|01]
+with *kadācitkial*. [Pradhan, p. 306](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=163)
+prints कदाचित्किल, *kadācit kila*. We translate “sometimes, we are told.”
+The reading is attested in print. The attribution to a particular school
+requires further evidence.
 
 ## 3. Continuous Translation
 
-An affliction arises through three causes.
+Now when an affliction arises, it arises through three causes.
 
-“From an unabandoned anuśaya, a Condition now present and unwise attention,
-an affliction [arises].”
+“From an unabandoned anuśaya, from a Condition now present, from unwise
+attention, an affliction [arises] …”
 
-Take attachment. The anuśaya of attachment has yet to be abandoned or fully
-comprehended. Dharmas conducive to an outbreak of sensual attachment come
-into view. One attends to them unwisely. In this way sensual attachment
-arises.
+Take attachment. The anuśaya of attachment remains unabandoned and has
+yet to be fully comprehended. Dharmas conducive to an outbreak of
+sensual attachment come into view. One attends unwisely to those very
+dharmas. In this way sensual attachment arises.
 
-These are respectively the power of the cause, the power of the Condition
-and the power of application. Understand that every other affliction arises
-in the same way when, as the verse concludes, “its causes are complete.”
+These are, in the same order, the power of the cause, the power of the
+Condition and the power of application.
 
-Sometimes afflictions arise through the power of the Condition
-alone, without the power of the cause. Such is the case of an arhat liable
-to fall away.
+Understand that any other affliction arises in the same way if it is
+one “whose causes are complete.”
+
+Sometimes, we are told, afflictions arise through the power of the
+Condition alone, without the power of the cause. Such is the case of
+an arhat liable to fall away.
 
 ## 4. Argument and Doctrinal Determination
 
-Verses 5.32–5.33 gave an order of development among the ten
-afflictions. This verse asks what makes a particular affliction
-arise on an occasion. Its example separates three contributions:
-the unabandoned `anuśaya` as `hetu-bala`; the appearing
-Condition (`viṣaya`) as `viṣaya-bala`; and `ayoniśo manaskāra` as
-`prayoga-bala`. The source thus makes the mode of attention
-a causal factor alongside the anuśaya and the Condition.
+[5.33](VAK_5.33_bhasya.md#3-continuous-translation) ended with the order
+in which the ten afflictions come into operation. It placed attachment
+and conceit together in relation to one’s own view. That still leaves a
+question. What brings attachment into operation on a given occasion?
 
-The post-verse qualification prevents treating the three
-causes as an exceptionless requirement. It reports an
-arising through Condition power without cause power in the
-case of an arhat liable to fall away. The arhat example is
-brief, and the damaged particle does not settle its reportive
-force. The passage relates anuśaya to arising kleśa without
-here defining their full ontological relation.
+The example changes. The Bhāṣya takes up sensual attachment. Look for
+the word *tatra*, “there.” It directs attention back to the very dharmas
+that have come into view. The example would lose its point if we supplied
+a present Condition in one place and unwise attention to something else.
+
+The author has held back one word of the verse. Just before returning
+to it he says *anyo ’pi kleśaḥ*, “any other affliction too,” and then
+*yaḥ*, “which.” Which other affliction arises in this way? One **whose
+causes are complete**. Read the final word before deciding how far to
+extend the example.
+
+The following sentence tests that limit. It reports an occurrence
+attributed to the power of the Condition alone and expressly denies
+the power of the cause. The example names an arhat **liable** to fall
+away. Liability by itself establishes no particular fall.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Pratyupasthita` describes a
-Condition that has become present, while `ābhāsagata`
-describes the appearance of the particular Dharmas in
-the example. `Aparijñāta` adds incomplete comprehension
-to the unabandoned condition. `Ayoniśo manaskāra`
-is unwise attention, and the prose's `prayoga-bala`
-identifies the power of this application. `Saṃpūrṇakāraṇa`
-names the complete causal configuration in the ordinary
-account. The Sanskrit uses `viṣaya` here, rendered
-Condition; it does not use `ālambana`, Support.
+**Three causes, one power of the cause.** *Tribhiḥ kāraṇaiḥ* counts all
+three contributions as causes. Within that set the narrower *hetu* names
+the first. Thus *na hetubalena* denies the power assigned to the
+anuśaya. It would be misleading to translate this as “without any cause.”
 
-**Organon reconstruction.** The passage gives a concrete
-way to hold anuśaya, presented Condition, and attentive
-activity apart while explaining their conjunction in an
-event. Basis and Support may be added as distinct project
-relations, but the verse does not itself identify either
-with `viṣaya`. The causal schema retains the text's exception.
+**Condition and attention.** *Viṣaya* is Condition in the vocabulary
+of this study. *Ābhāsagatāḥ* tells us what “present” means in the
+example. The dharmas have come into view. *Ayoniśo manaskāra* gives
+the manner of attending to them. [Pruden, vol. III, p. 828](https://lukashevichus.site/knigi/Vasubandhu%20Abhidharma%20ValleePoussin%20Pruden%203.pdf#page=85)
+uses “erroneous judgment.” We retain “unwise attention” to distinguish
+*manaskāra* from the false ascertainment, *mithyāniścaya*, of
+[5.32](VAK_5.32_bhasya.md#readings-for-532cd).
+
+**The scope of the report.** *Eva* restricts the explanation to
+Condition-power and *na* expressly excludes cause-power. The sentence
+does not describe how the arhat attends. [Xuanzang, T1558, fascicle 20](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=165)
+also contrasts the complete account with the case attributed to
+Condition-power alone.
+
+**A dispute to keep with this example.** In [6.58](../06-marga/VAK_6.58_bhasya.md#L359-L369)
+the three factors recur in an argument against loss of arhatship.
+There the quoted formula names the arising of the *kāmarāgānuśaya*.
+Here the example concludes *evaṃ kāmarāga utpadyate*, “in this way
+sensual attachment arises.” Preserve the difference when comparing
+the passages. [The Sautrāntikas](../06-marga/VAK_6.58_bhasya.md#L297-L298)
+deny regression from arhatship. [The Vaibhāṣikas](../06-marga/VAK_6.58_bhasya.md#L381-L383)
+allow it. The [Workbook](../workbooks/05-anusaya/VAK_5.34-WORKBOOK.md)
+keeps the report here distinct from the later arguments.
 
 ## 6. Review Status
 
-The full [305|16–306|02] natural unit was compared with the
-running IAST source. Its continuous Sanskrit matches after
-page labels and the Kārikā tag are removed; the translation
-covers the three causes, the sensual-attachment example,
-their corresponding powers, the completion clause, and the
-post-verse exception. The malformed `kadācitkial` and the
-brief arhat example remain marked for later textual review.
-The 5.35 unit begins at [306|02–03].
+The unit [305|16–306|02] includes both portions of the verse, the
+example, the three powers and the reported exception. The printed
+reading *kadācit kila* is recorded above. The next inquiry begins
+at [306|02–03].

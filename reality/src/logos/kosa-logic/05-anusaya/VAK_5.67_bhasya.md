@@ -5,11 +5,10 @@
 > āryamārgasya sarvāḥ dve laukikasya anvayasya ca |
 > dharmajñānasya tisras tu ṣaṭ tatpakṣasya pañca ca || 5.67 ||
 
-> All nine *parijñās* are fruits of the noble path. Two are fruits of the
-> mundane path and two of anvaya-knowledge; three are fruits of
-> dharma-knowledge. When the corresponding *kṣānti* and knowledge moments are
-> counted together, the dharma-knowledge side has six fruits, the
-> anvaya-knowledge side five.
+> All nine are fruits of the noble Path. Two belong to the mundane Path and
+> two to Anvaya-Knowing. Three belong to Dharma-Knowing. Include the
+> corresponding Acceptances and the Dharma side has six, the Anvaya side
+> five.
 
 ## 2. Continuous Sanskrit
 
@@ -42,19 +41,16 @@ includes corresponding *kṣānti* and *jñāna* moments, not one knowledge alon
 
 ## 3. Continuous Translation
 
-All nine *parijñās* are fruits of the noble path. Two are
-fruits of the mundane path: the *parijñās* of abandonment
-of the lower-part bonds and exhaustion of attachment to
-form. Two are also fruits of *anvayajñāna*: the last two
-*parijñās*. Three are fruits of *dharmajñāna*: the last
-three, because it is a counteragent to afflictions to be
-abandoned by cultivation across all three domains.
+All nine *parijñās* are fruits of the noble Path. Two are fruits of the
+mundane Path, the abandonment of the lower fetters and the exhaustion of
+attachment to form. Two are also fruits of Anvaya-Knowing, namely the last
+two. The last three are fruits of Dharma-Knowing because it counters
+afflictions abandoned through Cultivation in all three Realms.
 
-Six *parijñās* are fruits of the *dharmajñāna* side, namely
-those belonging to its *kṣānti* and *jñāna* moments. Five
-are fruits of the *anvayajñāna* side, those belonging to
-its corresponding *kṣānti* and *jñāna* moments. Saying
-“side” includes both *kṣānti* and *jñāna*.
+The Dharma-Knowing side has six fruits. These are the *parijñās* belonging
+to its moments of Acceptance and Knowing. The Anvaya-Knowing side has five,
+belonging to its corresponding moments of Acceptance and Knowing. The word
+“side” includes both Acceptance and Knowing.
 
 ## 4. Argument and Doctrinal Determination
 

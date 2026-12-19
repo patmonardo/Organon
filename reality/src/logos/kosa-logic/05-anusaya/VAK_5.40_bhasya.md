@@ -5,10 +5,10 @@
 > āsayanty āsravanty ete haranti śleṣayanty atha |
 > upagṛhṇanti cety eṣām āsravādi-niruktayaḥ || 5.40 ||
 
-> These cause beings to remain in saṃsāra and flow, hence “influxes”; they
-> carry away, hence “floods”; fasten, hence “yokes”; and take hold, hence
-> “appropriations.” Such are the explanations of these names beginning with
-> āsrava.
+> These anuśayas keep beings in saṃsāra and themselves flow. Both
+> verbs explain *āsrava*. They carry away, hence *ogha*. They bind,
+> hence *yoga*. They take hold, hence *upādāna*. Such are the
+> explanations of their names beginning with *āsrava*.
 
 ## 2. Continuous Sanskrit
 
@@ -29,97 +29,126 @@ nātimātrasamudācāriṇo 'pi yogā vividhaduḥkhasaṃyojanāt /
 ābhīkṣṇyānuṣaṅgato vā kāmādyupādānādupādānānīti /
 ```
 
-The unit is [308|14–23] in
-`Vasubandhu/Sources/kosabhasya.txt`. The verse at
-[308|24] begins 5.41. The Sanskrit block retains the
-working witness's spelling and punctuation; page labels and
-the verse tag alone are omitted. The witness reads
-`upadānāni` in the first explanation and has
-`gratiprasravdhyā` in the boat quotation. Both remain
-uncertain rather than silently repaired.
+This is `kosabhasya.txt` [308|14–23], omitting page labels and the
+verse tag. The prose continues the question at [308|08] in
+[5.39](VAK_5.39_bhasya.md#3-continuous-translation). The Sanskrit
+retains the difficult readings discussed in §5.
 
 ## 3. Continuous Translation
 
-“These cause to remain and flow; they carry away, fasten,
-and take hold. These are the explanations of their names
-beginning with *āsrava*.” They are called influxes because
-they cause [beings] to remain in saṃsāra and flow from the
-summit of existence down to Avīci through the six wounds
-of the Essences. They are floods because they carry
-away, yokes because they fasten, and appropriations because
-they take hold.
+“These make [beings] stay. They flow, carry away, bind and take
+hold. Such are the explanations of their names beginning with
+*āsrava*.”
 
-But this would be better: they are influxes because through
-them the continuum flows toward Conditions. This accords with
-the cited sūtra: “Just as, venerable ones, a boat is driven
-against the stream with great efforts, so, through the
-`gratiprasravdhyā` [uncertain; apparently relaxation] of those
-very efforts, it is carried with the stream with little
-difficulty.”
+They are called *āsravas* because they cause [beings] to remain in
+saṃsāra and because they themselves flow from the summit of existence
+down to Avīci through the six wounds that are the Essences.
 
-They are floods because of excessive force. Then one who has
-it is carried along by following it [the referent of `tadvān`
-remains uncertain]. They are yokes because they connect one
-to manifold suffering even when their manifestation is not
-extreme. Or they are appropriations because of frequent
-adherence, through appropriation of desire and so on [the
-syntax of `kāmādyupādānāt` remains uncertain].
+They are called *oghas* because they carry away, *yogas* because
+they bind, and *upādānas* because they take hold.
+
+But the following explanation would be better.
+
+They are called *āsravas* because through them the continuum flows
+toward Conditions. This accords with what the sūtra says.
+
+“Venerable ones, consider a boat. It takes great exertion to guide
+it against the current. When those very efforts slacken, the boat
+is carried along with the current with little difficulty.”
+
+They are called *oghas* because of their overwhelming force. Then
+the person subject to that force is carried along by yielding to it.
+
+They are called *yogas* because they connect one to manifold
+suffering even when their manifestation is not extreme. Or they are
+so called because they cling to one again and again.
+
+They are called *upādānas* because one takes hold of sensual
+pleasures and the rest.
 
 ## 4. Argument and Doctrinal Determination
 
-The verse's **five verbs explain four names**. `Āsayanti`
-and `āsravanti` both first explain *āsrava*; the remaining
-verbs explain *ogha*, *yoga*, and *upādāna*. The first
-account draws on the words themselves and on the image of
-flow through the six Essence “wounds.” The term
-`āyatanavraṇa` is this passage's metaphor, not a new
-definition of *āyatana*.
+**Who flows?** The author gives us a way to compare his two
+explanations. Keep the verb and change the number.
 
-`Evaṃ tu sādhīyaḥ syāt` explicitly introduces a better
-explanation. Here the subject of the flow is the continuum
-(`saṃtati`), moving toward Conditions through the influxes.
-The boat simile illustrates how countervailing effort and
-conformity to an existing current yield different movement.
-The text does not say that every effortless movement is an
-influx; the simile supports the specific causal reading
-offered here.
+| Reading | Subject | Verb | What the rest of the sentence supplies |
+|---|---|---|---|
+| *Āsravanti* | *Ete*, these anuśayas | They flow | The range from the summit of existence to Avīci and the six openings |
+| *Āsravaty ebhiḥ saṃtatir viṣayeṣu* | *Saṃtatiḥ*, the continuum | It flows | Through these factors, toward Conditions |
 
-The latter explanations distinguish two more operations:
-the flood carries away through excessive force, whereas the
-yoke binds to many forms of suffering even when its present
-manifestation is not extreme. Intensity of appearance and
-binding efficacy are therefore distinct. The final `vā`
-marks an alternative derivation of appropriation through
-frequent adherence; it should not be flattened into the
-first `upagṛhṇanti` gloss.
+The first explanation has already answered the question left open
+in [5.37](VAK_5.37_bhasya.md#4-argument-and-doctrinal-determination).
+Where do they make beings stay? In saṃsāra. Now *evaṃ tu sādhīyaḥ
+syāt*, “but the following explanation would be better,” asks us to
+reconsider the name. The very factors that occupied the nominative
+in the verse now appear in the instrumental, *ebhiḥ*, “through these.”
+
+**Follow the boat.** The first verb is *nīyate*, “is guided.”
+The second is *uhyate*, “is carried.” The boat remains the subject
+of both passives. *Teṣām eva* identifies the efforts that slacken
+as the very ones that had been taking it upstream. No one has to
+turn the boat around and start rowing downstream to explain how it
+comes to move with the current.
+
+**How much force does binding require?** The earlier account gave
+*ogha* and *yoga* the same four groups of factors. Here the test
+changes. *Adhimātravega* gives an *ogha* its overwhelming force.
+The concession *nātimātrasamudācāriṇo ’pi* allows a *yoga* to bind
+even when it comes into operation mildly. The alternative points to
+how often it attaches itself to one. Ask separately what one takes
+hold of. That question returns us to [5.38](VAK_5.38_bhasya.md#4-argument-and-doctrinal-determination).
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** “Cause to remain” supplies the
-unstated object of `āsayanti` from the commentary's
-`saṃsāre`. The damaged `gratiprasravdhyā` is left visible;
-“relaxation” is only a contextual inference from the
-upstream/downstream contrast, and no Sanskrit emendation is
-installed. `Tadvān` is rendered “one who has it,” but its
-precise referent deserves later review.
-`Ābhīkṣṇyānuṣaṅga` points to frequent adherence; the
-syntax of `kāmādyupādānāt` remains open.
+**The five verbs.** Compare [Gokhale 1946, p. 91, V.41](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=11)
+and [Pradhan 1967, p. 308, V.40](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=164).
+Both print *śleṣayanti* in the verse. Pradhan prints *upādānāni*
+in the first prose gloss where our electronic text has *upadānāni*.
+The image of the six wounds belongs to the commentary. The expression
+*āyatanavraṇa* pictures the six Essences as openings.
 
-**Organon reconstruction.** These names distinguish
-operations over the same afflictive field: flow toward
-Conditions, being carried along, bondage to suffering, and
-repeated taking up. The move to a “better” explanation is
-also a methodological cue for the Science of Citta: a name
-gains precision when its affected continuum, Condition, and
-causal operation are specified. This is a project-level
-reading, separate from the source's own niruktis.
+**The locative.** *Viṣayeṣu* is locative plural. “Toward Conditions”
+renders the movement in this context. “Among Conditions” would bring
+out the domain in which the continuum flows. The word here is
+*viṣaya*. The verse and gloss do not use *ālambana*, Support, for
+this position. Compare [Basis and Support](../workbooks/BASIS-AND-SUPPORT.md#begin-with-the-act).
+
+**The damaged word in the boat passage.** The running text has
+*gratiprasravdhyā*. In the [printed line on p. 308](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=164)
+the word begins *prati-*. I read the instrumental as
+*pratiprasrabdhyā* for sense. [Edgerton, *pratipraśrabdhi*](https://rywiki.tsadra.org/index.php/Dictionaries/Edgerton_Buddhist_Hybrid_Sanskrit_Dictionary/pratipra%C5%9Brabdhi_%2810036%29)
+also records the form with *-srabdhi*. The genitive *teṣām eva
+saṃskārāṇām* tells us what subsides. [Xuanzang, T1558, fascicle 20](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=166)
+likewise describes letting the boat go and relinquishing the effort.
+The translation gives the sense without replacing the electronic
+reading. The passive *uhyate* recurs in the next explanation.
+
+**Who is carried away?** I take *tadvān* in *tarhi tadvān uhyate*
+as the person affected by the force just mentioned. The Sanskrit
+leaves the referent of *tad* implicit. The Chinese parallel speaks
+of beings unable to resist the force. “Yielding” renders
+*tadanuvidhānāt* without assuming a deliberate decision to follow.
+
+**Where does the alternative end?** Read the passage across the
+division in the running text. The break below is editorial.
+
+| Sanskrit | Reading |
+|---|---|
+| *yogā vividhaduḥkhasaṃyojanāt / ābhīkṣṇyānuṣaṅgato vā* | They bind one to manifold suffering, or they cling to one repeatedly. |
+| *kāmādyupādānād upādānāni* | They are appropriations because one takes hold of sensual pleasures and the rest. |
+
+The particle *vā* follows a second reason that can share the preceding
+*yogāḥ*. The next ablative has its own noun, *upādānāni*.
+[Xuanzang, p. 166](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=166)
+repeats the name *yoga* after the alternative about frequent occurrence
+and then explains *upādāna* separately. [Pruden III, p. 835](https://dhamma-library.cdn.winmetta.org/13.%20Rear-Buddhist-Books-1/Abhidharmakosa%20Bhasyam%20III%20%28Leo%20M.%20Pruden%29.pdf#page=92)
+makes the same division. I retain the force of *anuṣaṅga*, clinging,
+along with the frequency expressed by *ābhīkṣṇya*.
 
 ## 6. Review Status
 
-Coverage checked against the complete unit [308|14–23].
-The Sanskrit block matches the working witness after removing
-page labels and the verse tag; the translation represents the
-boat quotation, each alternative derivation, and the final
-qualification. The forms `upadānāni`, `gratiprasravdhyā`,
-`tadvān`, and `kāmādyupādānāt` require philological review.
-The verse at [308|24] begins 5.41.
+Compared [308|14–23] with the printed Sanskrit and the parallels
+cited above. The normalized form in the boat quotation and the
+reference of *tadvān* remain judgments for review. The [Workbook](../workbooks/05-anusaya/VAK_5.40-WORKBOOK.md)
+keeps the English names provisional. [308|24] opens the fivefold
+division in [5.41](VAK_5.41_bhasya.md#3-continuous-translation).

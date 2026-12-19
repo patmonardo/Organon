@@ -35,53 +35,60 @@ preserved verbatim; the four-member interpretation is Bhāṣya-controlled.
 | `ālambanān` | transmitted ablative form; the running verse has `ālambanāt` | from or with respect to the Support |
 | `mataḥ` | nominative singular masculine past passive participle of `√man` | held, considered |
 
-
 The lexical division in brackets is not claimed as a silent critical
 emendation. It records the four names supplied by the explanatory prose.
 
+[Gokhale, p. 92, V.62](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12) gives *dūratva*, “distance,” in the first compound. The parsing exercise uses this shorter printed form. The bracketed expansion gives the commentator’s four terms.
+
+```text
+# tokens: prahāṇa-ādhāra-dūratva-dūṣaṇā-ākhyaḥ caturvidhaḥ pratipakṣaḥ prahātavyaḥ kleśaḥ ālambanāt mataḥ
+```
+
 ## 4. Grammar
 
-The first sentence is a nominal classification:
+**Two predicates in succession.** Read the printed parallel
+*prahāṇādhāradūratvadūṣaṇākhyaḥ* as four names followed by *ākhyaḥ*. Both
+this word and *caturvidhaḥ* agree with *pratipakṣaḥ* across the line break.
+The prose expands *dūratva* as *dūrībhāva*.
 
-```text
-pratipakṣaḥ
-    caturvidhaḥ
-    [four designations]-ākhyaḥ
+Now supply a new subject, *kleśaḥ*. The gerundive *prahātavyaḥ* says what is
+to be done with it. *Mataḥ* introduces what is held. Before *m*, the final
+*t* of *ālambanāt* can assimilate to *n*. Compare the separate form in the
+running verse.
+
+```nltk-fcfg
+% start S
+# tokens: prahāṇa-ādhāra-dūratva-dūṣaṇā-ākhyaḥ caturvidhaḥ pratipakṣaḥ prahātavyaḥ kleśaḥ ālambanāt mataḥ
+S[SEM=<(?s0 & ?s1)>] -> FOUR[SEM=?s0] CRITERION[SEM=?s1]
+FOUR[SEM=<(Function(?counteragent,abandonment) & Function(?counteragent,maintenance) & Function(?counteragent,distance) & Function(?counteragent,discrediting))>] -> NAMES[CASE=nom,NUM=sg,GEN=m] FOURFOLD[CASE=nom,NUM=sg,GEN=m] COUNTERAGENT[CASE=nom,NUM=sg,GEN=m,SEM=?counteragent]
+CRITERION[SEM=<SaidAbandonedFrom(?affliction,?support)>] -> ABANDONABLE[CASE=nom,NUM=sg,GEN=m] AFFLICTION[CASE=nom,NUM=sg,GEN=m,SEM=?affliction] SUPPORT[CASE=abl,NUM=sg,SEM=?support] HELD[CASE=nom,NUM=sg,GEN=m]
+NAMES[CASE=nom,NUM=sg,GEN=m] -> 'prahāṇa-ādhāra-dūratva-dūṣaṇā-ākhyaḥ'
+FOURFOLD[CASE=nom,NUM=sg,GEN=m] -> 'caturvidhaḥ'
+COUNTERAGENT[CASE=nom,NUM=sg,GEN=m,SEM=<counteragent>] -> 'pratipakṣaḥ'
+ABANDONABLE[CASE=nom,NUM=sg,GEN=m] -> 'prahātavyaḥ'
+AFFLICTION[CASE=nom,NUM=sg,GEN=m,SEM=<affliction>] -> 'kleśaḥ'
+SUPPORT[CASE=abl,NUM=sg,SEM=<support>] -> 'ālambanāt'
+HELD[CASE=nom,NUM=sg,GEN=m] -> 'mataḥ'
 ```
 
-The Bhāṣya, not the damaged compound alone, establishes the four referents.
-
-The second sentence is likewise nominal:
-
-```text
-kleśaḥ
-    prahātavyaḥ mataḥ
-    ālambanāt
+```nltk-dep
+'pratipakṣaḥ' -> 'mataḥ' | 'prahāṇa-ādhāra-dūratva-dūṣaṇā-ākhyaḥ' | 'caturvidhaḥ'
+'mataḥ' -> 'prahātavyaḥ' | 'kleśaḥ' | 'ālambanāt'
 ```
-
-The gerundive agrees with `kleśaḥ`; `mataḥ` marks the position as “held” or
-“considered.” The ablative initially identifies separation from the cognitive
-Support: the affliction no longer arises taking that Support. The Bhāṣya then
-tests and qualifies this answer, especially for past affliction.
-
-The received enumeration order differs from the operational Path-order later
-recommended by Vasubandhu. Grammatical listing must therefore not be mistaken
-for temporal sequence.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The counteragent is held to be fourfold, called abandonment, maintenance,
-> distancing, and discrediting. An affliction is considered abandoned with
-> respect to its Support.
+> The counteragent is fourfold, called abandonment, maintenance, distance
+> and discrediting. An affliction is held to be abandoned from its Support.
 
 ### Bhāṣya-informed study translation
 
-> The counteragent has four forms: abandonment; maintenance of an abandonment
-> already attained; distancing of the severed acquisition; and discrediting a
-> realm by seeing its defects. An affliction is considered abandoned with
-> respect to its Support.
+> Counteragents serve four purposes. They bring about abandonment, maintain
+> it, distance the severed acquisition or discredit a Realm by exposing its
+> defects. An affliction is said to be abandoned with respect to its
+> Support.
 
 ## 6. Philosophical Translation
 
@@ -154,59 +161,51 @@ afflictions that take them as Supports.
 
 ## 8. Logical Determination
 
-The general class differentiates by Path-function:
+**Test “from its Support” on a past affliction.** For a future occurrence we
+can say that it will no longer arise with that Support. What would a change
+in its future occurrence tell us about an affliction already past? And 5.60
+has already ruled out full comprehension of the Support as a universal test.
 
-```text
-Pratipakṣa
-    = {Discrediting, Abandoning, Maintaining, Distancing}
+The reply asks whose continuum is at issue. For my own affliction, sever its
+acquisition. For someone else’s affliction, abandon what in my continuum
+takes it as Support. The latter criterion also applies to Form and
+unafflicted dharmas. Another person’s affliction need not disappear for my
+bond to it to cease.
+
+```nltk-sem
+four : (Function(counteragent,abandonment) & Function(counteragent,maintenance) & Function(counteragent,distance) & Function(counteragent,discrediting))
+criterion : SaidAbandonedFrom(affliction,support)
 ```
 
-In operational order:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Function(counteragent,abandonment) & Function(counteragent,maintenance) & Function(counteragent,distance) & Function(counteragent,discrediting)) & SaidAbandonedFrom(affliction,support))
 
-```text
-SeesRealmAsDefective(PrayogaPath)
-    → Discredits(realm)
+# THEORY distinction
+# EXPECT distinction T
+Criterion(own,sever_acquisition) & Criterion(other,remove_own_taker)
 
-Arises(ĀnantaryaPath)
-    → Severs(Affliction)
-
-Follows(VimuktiPath, ĀnantaryaPath)
-    → Maintains(ObtainedAbandonment)
-
-Arises(ViśeṣaPath)
-    → Distances(SeveredAcquisition)
+# THEORY exchange
+# EXPECT exchange F
+Criterion(other,sever_acquisition) | Criterion(own,remove_own_taker)
 ```
 
-The classifications are non-identical:
-
-```text
-TaxonomicOrder(fourCounteragents)
-    ≠ OperationalOrder(fourCounteragents)
-```
-
-The second half distinguishes three relations:
-
-```text
-TakesAsSupport(kleśa, ālambana)
-ConjoinedWith(kleśa, associatedFactor)
-PossessedThrough(continuum, prāptiOfKleśa)
-```
-
-For one's own continuum:
-
-```text
-Severed(PrāptiOf(kleśa, ownContinuum))
-    → Abandoned(kleśa, ownContinuum)
-```
-
-Therefore neither of these is universally sufficient:
-
-```text
-CompletelyKnown(Support(kleśa))
-    ⇏ Abandoned(kleśa)
-
-SeparatedFromAssociatedFactors(kleśa)
-    [not the available mode of abandonment]
+```nltk-valuation
+abandonment => abandonment
+affliction => affliction
+counteragent => counteragent
+discrediting => discrediting
+distance => distance
+maintenance => maintenance
+other => other
+own => own
+remove_own_taker => remove_own_taker
+sever_acquisition => sever_acquisition
+support => support
+Function => {(counteragent,abandonment), (counteragent,maintenance), (counteragent,distance), (counteragent,discrediting)}
+SaidAbandonedFrom => {(affliction,support)}
+Criterion => {(own,sever_acquisition), (other,remove_own_taker), (form,remove_own_taker), (unafflicted,remove_own_taker)}
 ```
 
 ## 9. Interpretive Note

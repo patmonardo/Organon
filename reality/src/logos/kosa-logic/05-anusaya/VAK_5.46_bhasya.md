@@ -5,9 +5,9 @@
 > ye 'py anye caitasāḥ kliṣṭāḥ saṃskāraskandha-saṃjñitāḥ |
 > kleśebhyas te 'py upakleśās te tu na kleśa-saṃjñitāḥ || 5.46 ||
 
-> Other afflicted mental factors, designated as included in the Base of
-> formations and distinct from the kleśas, are also upakleśas, though they
-> are not designated kleśas.
+> Afflicted mental factors in the Base of formations other than the kleśas
+> also count as secondary afflictions. Those further factors do not bear the
+> name kleśa.
 
 ## 2. Continuous Sanskrit
 
@@ -29,14 +29,12 @@ has `paryavasthāna`; the difference remains open for textual review.
 
 ## 3. Continuous Translation
 
-“Other afflicted mental factors, designated as belonging to
-the Base of formations, are also upakleśas in addition to
-the kleśas; they are not, however, designated kleśas.”
-Those other afflicted mental dharmas, mental factors included
-in the Base of formations and distinct from the kleśas, are
-upakleśas. They are the ones listed in the *Kṣudravastuka*.
-Here, however, we will describe only those included among
-the enveloping afflictions and afflictive stains.
+“Those other afflicted mental factors in the Base of formations, distinct
+from the kleśas, are also secondary afflictions. They are not called
+kleśas.” The further factors meant here are afflicted mental dharmas
+included in the Base of formations apart from the kleśas. They are listed in
+the *Kṣudravastuka*. Here we shall describe only those included among the
+enveloping afflictions and the afflictive stains.
 
 ## 4. Argument and Doctrinal Determination
 

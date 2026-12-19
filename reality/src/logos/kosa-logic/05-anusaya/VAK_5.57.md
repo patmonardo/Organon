@@ -34,49 +34,62 @@ seven factors between mental distress and its contrary, mental gladness.
 | `tu` | contrastive particle | but, however |
 | `viparyayāt` | ablative singular | by reversal; with the contrary feeling |
 
-
 The working Bhāṣya prose transmits `upanāhaṃ` where the kārikā has nominative
 `upanāhaḥ`. The witnesses are preserved as transmitted; no silent
 normalization of the prose is imported into the verse.
 
+```text
+# tokens: daurmanasyena kaukṛtyam īrṣyā krodhaḥ vihiṃsanam upanāhaḥ pradāśaḥ ca mātsaryam tu viparyayāt
+```
+
 ## 4. Grammar
 
-The instrumental `daurmanasyena` governs six coordinated nominatives:
+**Supply the missing predicate.** The commentator says *saṃprayuktāni iti
+vartate*, “the words ‘are conjoined’ carry over.” Begin with
+*daurmanasyena*. Its instrumental governs our reading of six names, through
+*pradāśaś ca* on the second line.
 
-```text
-{kaukṛtyam, īrṣyā, krodhaḥ, vihiṃsanam, upanāhaḥ, pradāśaḥ}
-    daurmanasyena [saṃprayuktāni]
+*Tu* isolates avarice. What does *viparyayāt* reverse? The specified Feeling
+is mental distress. Its opposite here is mental gladness. In 5.55 the same
+construction reversed a pair.
+
+```nltk-fcfg
+% start S
+# tokens: daurmanasyena kaukṛtyam īrṣyā krodhaḥ vihiṃsanam upanāhaḥ pradāśaḥ ca mātsaryam tu viparyayāt
+S[SEM=<(?s0 & ?s1)>] -> DISTRESS[SEM=?s0] REVERSE[SEM=?s1]
+DISTRESS[SEM=<(With(remorse,?distress) & With(envy,?distress) & With(anger,?distress) & With(harmfulness,?distress) & With(resentment,?distress) & With(obstinacy,?distress))>] -> DISTRESSED[CASE=ins,NUM=sg,SEM=?distress] REMORSE[CASE=nom,NUM=sg] ENVY[CASE=nom,NUM=sg] ANGER[CASE=nom,NUM=sg] HARMFULNESS[CASE=nom,NUM=sg] RESENTMENT[CASE=nom,NUM=sg] OBSTINACY[CASE=nom,NUM=sg] AND
+REVERSE[SEM=<With(?avarice,gladness)>] -> AVARICE[CASE=nom,NUM=sg,SEM=?avarice] BUT OPPOSITE[CASE=abl,NUM=sg]
+DISTRESSED[CASE=ins,NUM=sg,SEM=<distress>] -> 'daurmanasyena'
+REMORSE[CASE=nom,NUM=sg] -> 'kaukṛtyam'
+ENVY[CASE=nom,NUM=sg] -> 'īrṣyā'
+ANGER[CASE=nom,NUM=sg] -> 'krodhaḥ'
+HARMFULNESS[CASE=nom,NUM=sg] -> 'vihiṃsanam'
+RESENTMENT[CASE=nom,NUM=sg] -> 'upanāhaḥ'
+OBSTINACY[CASE=nom,NUM=sg] -> 'pradāśaḥ'
+AND -> 'ca'
+AVARICE[CASE=nom,NUM=sg,SEM=<avarice>] -> 'mātsaryam'
+BUT -> 'tu'
+OPPOSITE[CASE=abl,NUM=sg] -> 'viparyayāt'
 ```
 
-Number and gender vary across the enumerated subjects, while the omitted
-predicate “are associated” is recovered from the continuing topic. The
-Bhāṣya explicitly says `saṃprayuktānīti vartate`.
-
-The second construction is contrastive:
-
-```text
-mātsaryam tu
-    viparyayāt
-    [saumanasyena saṃprayuktam]
+```nltk-dep
+'daurmanasyena' -> 'viparyayāt' | 'kaukṛtyam' | 'īrṣyā' | 'krodhaḥ' | 'vihiṃsanam' | 'upanāhaḥ' | 'pradāśaḥ' | 'ca'
+'viparyayāt' -> 'mātsaryam' | 'tu'
 ```
-
-`Viparyayāt` reverses mental distress into mental gladness. The Bhāṣya makes
-the ellipsis explicit: `saumanasyena ity arthaḥ`.
 
 ## 5. Translation
 
 ### Literal Translation
 
 > Remorse, envy, anger, harmfulness, sustained resentment, and obstinate
-> fault-clinging are
-> [associated] with mental distress; avarice, however, by reversal [with the
-> contrary].
+> fault-clinging are [associated] with mental distress; avarice, however, by
+> reversal [with the contrary].
 
 ### Bhāṣya-informed study translation
 
-> Remorse, envy, anger, harmfulness, sustained resentment, and obstinate
-> fault-clinging are conjoined with mental distress. Avarice, by contrast,
-> is conjoined with mental gladness.
+> Mental distress can accompany remorse, envy, anger, harmfulness, sustained
+> resentment and obstinate fault-clinging. Avarice goes with the opposite
+> Feeling, mental gladness.
 
 ## 6. Philosophical Translation
 
@@ -154,49 +167,48 @@ bodily painful feeling.
 
 ## 8. Logical Determination
 
-The Bhāṣya gives the common rule:
+**Why separate envy from avarice now?** In 5.42 they met the same two tests.
+In 5.48–49 envy derived from hostility and avarice from attachment. Here the
+commentator asks how each feels. The first belongs with the dejected group,
+the second with the exhilaration of greed.
 
-```text
-For x in {Kaukṛtya, Īrṣyā, Krodha, Vihiṃsā, Upanāha, Pradāśa}:
-    HasOperativeMode(x, Dainyākāra)
-    AND IsMentalPlaneFactor(x)
-    → PermitsConjunction(x, Daurmanasya)
+Gladness therefore gives no guarantee of wholesomeness. Avarice itself
+supplies the counterexample. We are still considering the particular
+pairings, before the general statement about equanimity.
+
+```nltk-sem
+distress : (With(remorse,distress) & With(envy,distress) & With(anger,distress) & With(harmfulness,distress) & With(resentment,distress) & With(obstinacy,distress))
+reverse : With(avarice,gladness)
 ```
 
-For avarice the Bhāṣya states two explanatory grounds:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((With(remorse,distress) & With(envy,distress) & With(anger,distress) & With(harmfulness,distress) & With(resentment,distress) & With(obstinacy,distress)) & With(avarice,gladness))
 
-```text
-HasAfflictiveLineage(Mātsarya, Lobha)
-AND HasOperativeMode(Mātsarya, Harṣākāra)
-    → PermitsConjunction(Mātsarya, Saumanasya)
+# THEORY different
+# EXPECT different T
+Fetter(envy) & Fetter(avarice) & With(envy,distress) & With(avarice,gladness)
+
+# THEORY ethical
+# EXPECT ethical F
+all x.(With(x,gladness) -> -Unwholesome(x))
 ```
 
-The relations remain distinct:
-
-```text
-anvaya
-    afflictive lineage
-
-ākāra
-    operative affective mode
-
-saṃprayoga
-    conjunction with feeling
+```nltk-valuation
+anger => anger
+avarice => avarice
+distress => distress
+envy => envy
+gladness => gladness
+harmfulness => harmfulness
+obstinacy => obstinacy
+remorse => remorse
+resentment => resentment
+With => {(remorse,distress), (envy,distress), (anger,distress), (harmfulness,distress), (resentment,distress), (obstinacy,distress), (avarice,gladness)}
+Unwholesome => {avarice}
+Fetter => {envy, avarice}
 ```
-
-Therefore:
-
-```text
-HasAfflictiveLineage(x, k)
-    ≠ HasOperativeMode(x, m)
-    ≠ PermitsConjunction(x, f)
-
-PleasantMentalFeeling(event)
-    ⇏ Wholesome(event)
-```
-
-This model records the local grounds without inferring a distinct object
-for each factor from this short passage.
 
 ## 9. Interpretive Note
 

@@ -34,65 +34,69 @@ the ethical value of the upakleśas according to domain.
 | `avyākṛtāḥ` | nominative plural masculine | ethically indeterminate |
 | `tataḥ` | ablatival adverb | from there, therefore or beyond that point |
 
-
 `Dvidhā` no longer refers to the two abandonment modes of VAK 5.51. The
 Bhāṣya identifies a new axis: torpor, excitation, and sleepiness may each be
 unwholesome or indeterminate within the Desire Realm.
 
+```text
+# tokens: tat-anye bhāvanā-heyāḥ sva-tantrāḥ ca tathā malāḥ kāme aśubhāḥ trayaḥ dvidhā pareṇa avyākṛtāḥ tataḥ
+```
+
 ## 4. Grammar
 
-**Remaining paryavasthānas**
+**How far does *tathā* reach?** Resolve *tad-anye* as *tat + anye*, the
+others left after 5.51. They have two predicates, *bhāvanā-heyāḥ* and
+*svatantrāḥ*. Supply both with *malāḥ*, the stains.
 
-```text
-tat-anye
-    bhāvanā-heyāḥ
-    sva-tantrāḥ ca
+The locative *kāme* opens a new question. *Trayaḥ* selects three exceptions
+within this Realm. *Dvidhā* now divides ethical values. Read *pareṇa …
+tataḥ* together, “beyond that,” to find where the final predicate applies.
+
+```nltk-fcfg
+% start S
+# tokens: tat-anye bhāvanā-heyāḥ sva-tantrāḥ ca tathā malāḥ kāme aśubhāḥ trayaḥ dvidhā pareṇa avyākṛtāḥ tataḥ
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> REST[SEM=?s0] LIKEWISE[SEM=?s1] DESIRE[SEM=?s2] HIGHER[SEM=?s3]
+REST[SEM=<(CultivationOnly(?remaining) & Independent(?remaining))>] -> OTHER[CASE=nom,NUM=pl,SEM=?remaining] ABANDONABLE[CASE=nom,NUM=pl] INDEPENDENT[CASE=nom,NUM=pl] AND
+LIKEWISE[SEM=<(CultivationOnly(?stains) & Independent(?stains))>] -> LEXLIKEWISE STAINS[CASE=nom,NUM=pl,SEM=?stains]
+DESIRE[SEM=<(NormallyUnwholesome(?desire) & TwoValues(?three,?desire))>] -> INREALM[CASE=loc,NUM=sg,SEM=?desire] UNWHOLESOME[CASE=nom,NUM=pl] THREE[CASE=nom,NUM=pl,SEM=?three] TWOFOLD
+HIGHER[SEM=<IndeterminateWherePresent(higher)>] -> ABOVE INDETERMINATE[CASE=nom,NUM=pl] THAT
+OTHER[CASE=nom,NUM=pl,SEM=<remaining>] -> 'tat-anye'
+ABANDONABLE[CASE=nom,NUM=pl] -> 'bhāvanā-heyāḥ'
+INDEPENDENT[CASE=nom,NUM=pl] -> 'sva-tantrāḥ'
+AND -> 'ca'
+LEXLIKEWISE -> 'tathā'
+STAINS[CASE=nom,NUM=pl,SEM=<stains>] -> 'malāḥ'
+INREALM[CASE=loc,NUM=sg,SEM=<desire>] -> 'kāme'
+UNWHOLESOME[CASE=nom,NUM=pl] -> 'aśubhāḥ'
+THREE[CASE=nom,NUM=pl,SEM=<three>] -> 'trayaḥ'
+TWOFOLD -> 'dvidhā'
+ABOVE -> 'pareṇa'
+INDETERMINATE[CASE=nom,NUM=pl] -> 'avyākṛtāḥ'
+THAT -> 'tataḥ'
 ```
 
-The Bhāṣya resolves `tadanye` as envy, avarice, remorse, anger, and
-concealment—the five remaining after VAK 5.51's twofold group. Both predicates
-apply to all five.
-
-**Extension to the stains**
-
-```text
-tathā
-    malāḥ [bhāvanā-heyāḥ sva-tantrāḥ ca]
+```nltk-dep
+'bhāvanā-heyāḥ' -> 'malāḥ' | 'aśubhāḥ' | 'avyākṛtāḥ' | 'tat-anye' | 'sva-tantrāḥ' | 'ca'
+'malāḥ' -> 'tathā'
+'aśubhāḥ' -> 'kāme' | 'trayaḥ' | 'dvidhā'
+'avyākṛtāḥ' -> 'pareṇa' | 'tataḥ'
 ```
-
-`Tathā` carries both properties forward. All six kleśa-malas are likewise
-cultivation-abandoned and independent.
-
-**Ethical value by domain**
-
-```text
-kāme
-    [upakleśāḥ] aśubhāḥ
-    trayaḥ dvidhā
-
-pareṇa tataḥ
-    [yathāsaṃbhavam] avyākṛtāḥ
-```
-
-The general Desire Realm rule is qualified internally by the three. Above the
-Desire Realm, only upakleśas that occur there “as applicable” are called
-indeterminate.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The others are to be abandoned through cultivation and are independent; the
-> stains are likewise. In the Desire Realm they are unwholesome, although
-> three are twofold; beyond it they are indeterminate.
+> The others are to be abandoned through Cultivation and are independent. So
+> too the stains. In desire they are unwholesome, three in two ways. Beyond
+> it they are indeterminate.
 
 ### Bhāṣya-informed study translation
 
-> The five remaining envelopments are to be abandoned through cultivation and
-> are independent; the six stains are likewise. In the Desire Realm these
-> secondary afflictions are unwholesome, except that torpor, excitation, and
-> sleepiness can also be indeterminate. Above that domain, those occurring as
-> applicable are indeterminate.
+> The other five envelopments are independent and abandoned through
+> Cultivation alone. So are the six stains. In the Desire Realm these
+> secondary afflictions are unwholesome, though torpor, excitation and
+> sleepiness can also be indeterminate. Above it, those that occur are
+> indeterminate.
 
 ## 6. Philosophical Translation
 
@@ -179,50 +183,52 @@ every named upakleśa occurs in every higher domain.
 
 ## 8. Logical Determination
 
-The abandonment distribution is complete:
+**Two ways of what?** In 5.51 torpor has two modes of abandonment. Here it
+can have two ethical values. Remorse shows why the classifications cannot be
+identified. Afflicted remorse belongs to the independent five and is
+abandoned through Cultivation alone. It is outside the three ethical
+exceptions.
 
-```text
-For x in {Īrṣyā, Mātsarya, Kaukṛtya, Krodha, Mrakṣa}:
-    AbandonedBy(x, Cultivation)
-    AND Independent(x)
+Apply the higher rule only where the factor occurs. Before assigning an
+ethical value to sleepiness above the Desire Realm, check its range in 5.53.
 
-For x in SixKleśaMalas:
-    AbandonedBy(x, Cultivation)
-    AND Independent(x)
+```nltk-sem
+rest : (CultivationOnly(remaining) & Independent(remaining))
+likewise : (CultivationOnly(stains) & Independent(stains))
+desire : (NormallyUnwholesome(desire) & TwoValues(three,desire))
+higher : IndeterminateWherePresent(higher)
 ```
 
-Ethical valuation is domain-indexed:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((CultivationOnly(remaining) & Independent(remaining)) & (CultivationOnly(stains) & Independent(stains)) & (NormallyUnwholesome(desire) & TwoValues(three,desire)) & IndeterminateWherePresent(higher))
 
-```text
-OccursIn(x, DesireDomain)
-AND Upakleśa(x)
-    → GenerallyHasValue(x, Unwholesome)
+# THEORY exceptions
+# EXPECT exceptions T
+Exception(torpor) & Exception(excitation) & Exception(sleepiness)
 
-x in {Styāna, Auddhatya, Middha}
-AND OccursIn(x, DesireDomain)
-    → HasValue(x, Unwholesome OR Indeterminate)
-
-OccursIn(x, HigherDomain)
-AND Upakleśa(x)
-AND ApplicableThere(x)
-    → HasValue(x, Indeterminate)
+# THEORY confused
+# EXPECT confused F
+Independent(remorse) & Exception(remorse)
 ```
 
-The two uses of `dvidhā` must be typed:
-
-```text
-Dvidhā(VAK_5.51, AbandonmentAxis)
-    = {Seeing, Cultivation}
-
-Dvidhā(VAK_5.52, EthicalAxis)
-    = {Unwholesome, Indeterminate}
-```
-
-Therefore:
-
-```text
-SameLexeme(dvidhā)
-    ⇏ SameDeterminationAcrossRelations
+```nltk-valuation
+desire => desire
+excitation => excitation
+higher => higher
+remaining => remaining
+remorse => remorse
+sleepiness => sleepiness
+stains => stains
+three => three
+torpor => torpor
+CultivationOnly => {remaining, stains, remorse}
+Independent => {remaining, stains, remorse}
+NormallyUnwholesome => {desire}
+TwoValues => {(three,desire)}
+IndeterminateWherePresent => {higher}
+Exception => {torpor, excitation, sleepiness}
 ```
 
 ## 9. Interpretive Note

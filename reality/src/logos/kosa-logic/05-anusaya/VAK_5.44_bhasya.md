@@ -5,8 +5,9 @@
 > agantukāmatā mārgavibhramo mārgasaṃśayaḥ |
 > ity antarāyā mokṣasya gamane 'tas trideśanā || 5.44 ||
 
-> Unwillingness to go, deviation by taking another path, and doubt about the
-> path obstruct going toward liberation; therefore three fetters are taught.
+> One may have no wish to set out, take the wrong path, or doubt the path.
+> These obstruct the journey to liberation. Hence the teaching singles out
+> three fetters.
 
 ## 2. Continuous Sanskrit
 
@@ -33,20 +34,19 @@ to “others.”
 
 ## 3. Continuous Translation
 
-Others say: “Unwillingness to go, deviation from the route,
-and doubt about the route are obstacles to going toward
-liberation; therefore the teaching names three.”
+Others give a further answer. “Unwillingness to go, losing the way and doubt
+about the way obstruct the journey to liberation. Hence the teaching of
+three.”
 
-There are three obstacles in traveling to another region:
-unwillingness to go, deviation through taking another route,
-and doubt about the route. The same three obstruct going
-toward liberation. Through personality view, one becomes
-frightened by liberation and unwilling to go. Through
-grasping at discipline and observance, one takes another
-path and deviates from liberation. Through doubt, one doubts
-the Path. To make evident the abandonment of these
-obstacles, the Blessed One taught the abandonment of these
-three afflictions in particular.
+Three things can prevent one from reaching another country. One has no wish
+to go, one loses the way by taking a different road, or one doubts the
+route. The very same three obstruct the journey to liberation.
+
+Satkāya-view makes one recoil in fear from liberation and unwilling to set
+out. Through overvaluation of discipline and observance one follows another
+path and goes astray in seeking liberation. Through doubt one is uncertain
+of the Path. To show the removal of these obstacles the Blessed One taught
+the abandonment of precisely these three afflictions.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -57,7 +57,7 @@ onto the three lower fetters singled out in scripture:
 
 | Named fetter | Obstacle to liberation |
 |---|---|
-| Personality view | Fear of liberation and unwillingness to go |
+| Satkāya-view | Fear of liberation and unwillingness to go |
 | Grasping at discipline and observance | Resort to another path and deviation |
 | Doubt | Uncertainty about the Path |
 
@@ -66,7 +66,7 @@ another route, and uncertainty about the route. The second
 is specifically `anyamārga-saṃśrayaṇa`, adoption of another
 path; the text does not specify which practice constitutes
 that path. Nor does it further explain why liberation is
-frightening to one with personality view. The final
+frightening to one with satkāya-view. The final
 sentence gives the purpose of the threefold teaching:
 making evident the abandonment of these three obstacle
 types, rather than supplying a new list of all afflictions

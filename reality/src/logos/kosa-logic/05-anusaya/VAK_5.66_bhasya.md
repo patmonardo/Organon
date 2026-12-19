@@ -6,10 +6,9 @@
 > aṣṭau sāmantakasyaikā maulārūpya-trayasya ca || 5.66 ||
 
 > All nine *parijñās* can be fruits of *anāgamya*. The fundamental dhyānas
-> have five as fruits according to the Vaibhāṣikas, or eight according to
-> Bhadanta Ghoṣaka. The preliminary concentration for the Essence of infinite
-> space has one—the destruction of attachment to form—and each of the three
-> fundamental formless attainments has one: exhaustion of all fetters.
+> yield five in the Vaibhāṣika account or eight in Ghoṣaka’s. The approach
+> to the Essence of infinite space yields one. The three fundamental
+> formless attainments also yield one kind of completion.
 
 ## 2. Continuous Sanskrit
 
@@ -48,17 +47,11 @@ fundamental dhyānas, according to the Vaibhāṣikas, five
 of afflictions belonging to the form and formless domains.
 Abandonment of Desire Realm afflictions is instead a fruit
 of *anāgamya*. According to Bhadanta Ghoṣaka, there are
-eight. He holds that even for one already free from desire
-the abandonment through seeing of Desire Realm afflictions
-is a fruit of the path of seeing, because an uncontaminated
-acquisition of disconnection is obtained. The *parijñā* of
-abandonment of the lower-part bonds, however, remains a
-fruit of *anāgamya* alone. The intermediate dhyāna is to
+eight. He holds that even someone already free of desire gains an uncontaminated acquisition of disconnection. For that reason he counts abandonment of Desire Realm afflictions through Seeing as a fruit of the Path of Seeing. The *parijñā* of abandonment of the lower fetters, however, remains a fruit of *anāgamya* alone. The intermediate dhyāna is to
 be understood like the fundamental dhyānas.
 
 For the formless attainments, one *parijñā* is a fruit of
-the preliminary stage: the preliminary stage of the sphere
-of infinite space has the *parijñā* of the exhaustion of
+the preliminary stage: the approach to the Essence of infinite space has the *parijñā* of the exhaustion of
 attachment to form as its fruit. The three fundamental
 formless attainments have only one kind of *parijñā* as
 fruit, the complete exhaustion of all fetters.

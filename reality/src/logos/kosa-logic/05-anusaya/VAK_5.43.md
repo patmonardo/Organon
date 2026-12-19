@@ -31,71 +31,71 @@ afflictions are abandoned at stream-entry.
 | `mukha-mūla-grahāt` | ablative singular compound | because the entrances and roots are included by naming them |
 | `trayam` | nominative singular neuter collective | the triad, the group of three |
 
-
 The Bhāṣya fixes `avara-bhāga` primarily as the Desire Realm. Its alternative
 explanation also distinguishes a lower condition of being—ordinary-person
 status—from the lower cosmological domain.
 
+```text
+# tokens: pañcadhā avara-bhāgīyam dvābhyām kāma-anatikramaḥ tribhiḥ tu punaḥ-āvṛttiḥ mukha-mūla-grahāt trayam
+```
+
 ## 4. Grammar
 
-**Five lower-part fetters**
+**Follow the three numbers.** Supply *saṃyojanam* with *avara-bhāgīyam*. The
+adverb *pañcadhā* divides this group. The instrumentals *dvābhyām* and
+*tribhiḥ* answer “through which fetters?” Pair them respectively with
+*anatikramaḥ* and *āvṛttiḥ*.
 
-```text
-avara-bhāgīyam [saṃyojanam]
-    pañcadhā [uktam]
+Why say “three” again? *Trayam* is a nominative singular collective. Supply
+“is taught.” The ablative *mukha-mūla-grahāt* now explains the choice of
+names. The question has changed.
+
+```nltk-fcfg
+% start S
+# tokens: pañcadhā avara-bhāgīyam dvābhyām kāma-anatikramaḥ tribhiḥ tu punaḥ-āvṛttiḥ mukha-mūla-grahāt trayam
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> LOWER[SEM=?s0] STAY[SEM=?s1] RETURNING[SEM=?s2] TEACHING[SEM=?s3]
+LOWER[SEM=<Count(?lower,?five)>] -> FIVEFOLD[SEM=?five] LOWERCLASS[CASE=nom,NUM=sg,GEN=n,SEM=?lower]
+STAY[SEM=<PreventsExit(?pair,desire)>] -> TWO[CASE=ins,NUM=du,SEM=?pair] NONPASSAGE[CASE=nom,NUM=sg,GEN=m]
+RETURNING[SEM=<BringsBack(?three,desire)>] -> THREE[CASE=ins,NUM=pl,SEM=?three] BUT RETURN[CASE=nom,NUM=sg,GEN=f]
+TEACHING[SEM=<(RepresentsKinds(?three) & NamesRoots(?three))>] -> GROUNDS[CASE=abl,NUM=sg] TRIAD[CASE=nom,NUM=sg,GEN=n,SEM=?three]
+FIVEFOLD[SEM=<five>] -> 'pañcadhā'
+LOWERCLASS[CASE=nom,NUM=sg,GEN=n,SEM=<lower>] -> 'avara-bhāgīyam'
+TWO[CASE=ins,NUM=du,SEM=<pair>] -> 'dvābhyām'
+NONPASSAGE[CASE=nom,NUM=sg,GEN=m] -> 'kāma-anatikramaḥ'
+THREE[CASE=ins,NUM=pl,SEM=<three>] -> 'tribhiḥ'
+BUT -> 'tu'
+RETURN[CASE=nom,NUM=sg,GEN=f] -> 'punaḥ-āvṛttiḥ'
+GROUNDS[CASE=abl,NUM=sg] -> 'mukha-mūla-grahāt'
+TRIAD[CASE=nom,NUM=sg,GEN=n,SEM=<three>] -> 'trayam'
 ```
 
-The neuter singular is collective. The Bhāṣya supplies the five members:
-personality-view, grasping at discipline and observance, doubt, desire for
-sense-objects, and hostility.
-
-**Functional division into two and three**
-
-```text
-dvābhyām
-    kāma-anatikramaḥ
-
-tribhiḥ tu
-    punaḥ-āvṛttiḥ
+```nltk-dep
+'avara-bhāgīyam' -> 'kāma-anatikramaḥ' | 'punaḥ-āvṛttiḥ' | 'trayam' | 'pañcadhā'
+'kāma-anatikramaḥ' -> 'dvābhyām'
+'punaḥ-āvṛttiḥ' -> 'tribhiḥ' | 'tu'
+'trayam' -> 'mukha-mūla-grahāt'
 ```
-
-The instrumentals state the causal means. Desire for sense-objects and
-hostility prevent passage beyond the Desire Realm. Through the three
-beginning with personality-view, one returns even after having passed beyond.
-
-**Reason for naming the triad**
-
-```text
-mukha-mūla-grahāt
-    trayam [uktam]
-```
-
-The ablative states why only three of the six afflictions abandoned at
-stream-entry are explicitly taught. `Graha` is here the scripture's inclusion
-or selection of representatives and roots. It does not mean that the three
-fetters themselves grasp an entrance and root as their objects.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The lower-part [fetter-group] is fivefold. Through two there is failure to
-> pass beyond the Desire Realm; through three, however, there is return again.
-> The triad [is taught] because the entrances and roots are taken [by naming
-> it].
+> The lower [group] is fivefold. Through two there is no passing beyond
+> desire, through three a return. Three are named because the entrances and
+> roots are included.
 
 ### Bhāṣya-informed study translation
 
-> The lower-part fetters are fivefold. Through two, one does not pass
-> beyond the Desire Realm; through three, however, one returns. The triad
-> is taught by taking the entrances and roots.
+> Five fetters bind one to the lower part. Two prevent passage beyond the
+> Desire Realm. Three bring one back. The teaching names just three because
+> they represent the kinds of affliction and give their roots.
 
 ## 6. Philosophical Translation
 
-> In the first explanation, desire and hostility prevent passage beyond the
-> desire domain, while the other three bring return even after passage beyond
+> In the first explanation, desire and ill will prevent passage beyond the
+> Desire Realm, while the other three bring return even after passage beyond
 > it. An attributed alternative reads “lower” along two axes: ordinary-person
-> status for the three and the desire domain for the two. The later question
+> status for the three and the Desire Realm for the two. The later question
 > asks why the teaching names only three when six afflictions are abandoned.
 > Its answer selects representative entrances and roots, then names three
 > omitted views as set in motion by those roots. The Organon can preserve both
@@ -127,7 +127,7 @@ beyond the Desire Realm.
 
 **`Kāmānatikrama` — failure to transcend the Desire Realm**
 
-The retentive function of desire for sense-objects and hostility. The Bhāṣya
+The retentive function of desire for sense-objects and ill will. The Bhāṣya
 states explicitly: through these two one does not pass beyond `kāmadhātu`.
 
 **`Punarāvṛtti` — return again**
@@ -171,58 +171,52 @@ the Bhāṣya's wording without specifying a complete causal mechanism.
 
 ## 8. Logical Determination
 
-The primary fivefold division yields two operations:
+**Which way is the traveler going?** Desire and ill will guard the exit.
+Satkāya-view, overvaluation of discipline and observance, and doubt can
+bring someone back. A second account assigns the three to ordinary being and
+the two to the lower Realm.
 
-```text
-Through({Kāmacchanda, Vyāpāda})
-    → DoesNotPassBeyond(DesireDomain)
+**Why name three when six are abandoned at stream-entry?** Count divisions
+of Seeing as in 5.04. The three named factors occur in one, two and four
+divisions respectively. Then ask what each sets in motion. In the same order
+we get extreme-grasping view, overvaluation of views and false view.
+Representation and derivation answer the question in different ways.
 
-Through({Satkāyadṛṣṭi,
-         Śīlavrataparāmarśa,
-         Vicikitsā})
-    → ReturnAfterPassingBeyond(DesireDomain)
+```nltk-sem
+lower : Count(lower,five)
+stay : PreventsExit(pair,desire)
+returning : BringsBack(three,desire)
+teaching : (RepresentsKinds(three) & NamesRoots(three))
 ```
 
-The alternative account indexes “lower” along two axes:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(lower,five) & PreventsExit(pair,desire) & BringsBack(three,desire) & (RepresentsKinds(three) & NamesRoots(three)))
 
-```text
-Triad
-    → PreventsTranscendenceOf(OrdinaryPersonStatus)
+# THEORY coverage
+# EXPECT coverage T
+all x.(Abandoned(x) -> (Named(x) | exists y.(Named(y) & Root(y,x))))
 
-Dyad
-    → PreventsTranscendenceOf(DesireDomain)
+# THEORY only_named
+# EXPECT only_named F
+all x.(Abandoned(x) -> Named(x))
 ```
 
-The three root-relations are exact:
-
-```text
-Satkāyadṛṣṭi
-    → SetsInMotion(Antagrāhadṛṣṭi)
-
-Śīlavrataparāmarśa
-    → SetsInMotion(Dṛṣṭiparāmarśa)
-
-Vicikitsā
-    → SetsInMotion(Mithyādṛṣṭi)
-```
-
-At the Organon level, the abbreviated enumeration can be recorded as:
-
-```text
-Names(Root)
-AND Records(DerivativeOf, Root)
-    → RepresentsOmittedView(Derivative)
-```
-
-This suggests a distinction between two kinds of completeness in the
-project's editorial model:
-
-```text
-CompleteByExtension
-    = every member named
-
-CompleteByGenesis
-    = sufficient roots and dependencies named
+```nltk-valuation
+desire => desire
+five => five
+lower => lower
+pair => pair
+three => three
+Count => {(lower,five)}
+PreventsExit => {(pair,desire)}
+BringsBack => {(three,desire)}
+RepresentsKinds => {three}
+NamesRoots => {three}
+Root => {(satkaya,extreme), (observance,overviews), (doubt,denial)}
+Named => {satkaya, observance, doubt}
+Abandoned => {satkaya, observance, doubt, extreme, overviews, denial}
 ```
 
 ## 9. Interpretive Note

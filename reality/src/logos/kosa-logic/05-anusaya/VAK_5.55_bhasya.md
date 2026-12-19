@@ -5,10 +5,10 @@
 > sukhābhyāṃ saṃprayukto hi rāgo dveṣo viparyayāt |
 > mohaḥ sarvair asaddṛṣṭir mano-duḥkha-sukhena tu || 5.55 ||
 
-> Attachment is conjoined with bodily pleasure and mental gladness; hostility
-> with the reverse pair, bodily pain and mental distress. Delusion is conjoined
-> with all five feeling-faculties; false view with mental distress and mental
-> gladness.
+> In the Desire Realm attachment can accompany bodily pleasure or mental
+> gladness, hostility bodily pain or mental distress. Delusion can accompany
+> any of the five Feeling Faculties. False view can accompany mental
+> distress or mental gladness.
 
 ## 2. Continuous Sanskrit
 
@@ -51,12 +51,9 @@ and mental distress. Attachment and hostility have respectively
 glad and dejected modes, and both belong to the six-Cognition
 plane.
 
-Delusion is conjoined with all five feeling faculties,
-because ignorance can be conjoined with every kleśa.
+Delusion can accompany any of the five Feeling Faculties because ignorance can be conjoined with every kleśa.
 False view is conjoined with mental pain and pleasure:
-mental distress and mental gladness. The prose identifies
-the factor as *mithyādṛṣṭi* and assigns those feelings,
-respectively, in relation to meritorious and evil actions.
+mental distress and mental gladness. Here false view (*mithyādṛṣṭi*) goes with distress in relation to meritorious actions and with gladness in relation to evil actions, respectively.
 
 ## 4. Argument and Doctrinal Determination
 

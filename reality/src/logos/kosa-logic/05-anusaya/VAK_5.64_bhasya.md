@@ -5,11 +5,10 @@
 > parijñā nava kāmādya-prakāra-dvaya-saṃkṣayaḥ |
 > ekā dvayoḥ kṣaye dve te tathordhvaṃ tisra eva tāḥ || 5.64 ||
 
-> There are nine completed abandonments called *parijñās*. In the
-> Desire Realm, exhausting the afflictions abandoned by seeing suffering and
-> origin counts as one; exhausting those abandoned by seeing cessation and by
-> seeing the Path counts as two more. The same threefold count applies to the
-> form and formless realms together.
+> Nine abandonments receive the name *parijñā*. In the Desire Realm
+> abandonment through Seeing suffering and origination counts as one,
+> abandonment through Seeing cessation as another, and abandonment through
+> Seeing the Path as a third. The higher Realms together yield three more.
 
 ## 2. Continuous Sanskrit
 
@@ -46,21 +45,20 @@ seeing-abandonment *parijñās* of the announced nine.
 
 ## 3. Continuous Translation
 
-Is all abandonment just one *parijñā*? No. There are nine.
-First, in the Desire Realm, abandoning the first pair of
-classes—those abandoned by seeing suffering and by seeing
-origin—is one *parijñā*. When the other two are exhausted,
-there are two more: abandoning the class abandoned by seeing
-cessation is one, and abandoning the class abandoned by
-seeing the path is another. Thus three completed
-abandonments concern factors in the Desire Realm.
+Does all abandonment constitute a single *parijñā*? No. How many are there?
+Nine.
 
-Likewise, for factors in the form and formless domains,
-abandonments through seeing are three: abandoning the
-suffering-and-origin classes is one, abandoning the
-cessation class is the second, and abandoning the path
-class is the third. Across the three domains, therefore,
-there are six *parijñās* of afflictions abandoned by seeing.
+Begin with the Desire Realm. Abandonment of the first two classes, those
+abandoned through Seeing suffering and origination, counts as one *parijñā*.
+Exhaustion of the remaining two gives two more. Abandonment through Seeing
+cessation counts as one and abandonment through Seeing the Path as one. Thus
+there are three for the Desire Realm.
+
+Likewise above there are just three. For the Form and Formless Realms
+together, abandonment through Seeing suffering and origination counts as
+one, through Seeing cessation as a second and through Seeing the Path as a
+third. Across the three Realms there are therefore six *parijñās* for what
+is abandoned through Seeing.
 
 ## 4. Argument and Doctrinal Determination
 

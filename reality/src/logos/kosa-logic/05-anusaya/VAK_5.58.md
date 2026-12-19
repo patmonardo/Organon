@@ -42,51 +42,56 @@ the research witness and are not silently substituted into the verse.
 | `catvāri anyāni` | nominative plural neuter | the other four specified paryavasthānas |
 | `pañcabhiḥ` | instrumental plural | with all five feeling-faculties |
 
-
 `Sarvagā` agrees with `upekṣā`: equanimity “goes with all.” It does not turn
 equanimity into an affliction or assert that every equanimous event is
 afflicted.
 
+```text
+# tokens: māyā śāṭhyam atho mrakṣaḥ middham ca ubhayathā madaḥ sukhābhyām sarvagā upekṣā catvāri anyāni pañcabhiḥ
+```
+
 ## 4. Grammar
 
-The first group shares an omitted conjunction predicate:
+**Two ways, then two pleasures.** Resolve *cobhayathā* as *ca ubhayathā*.
+The adverb closes the first four names and looks back to the two mental
+alternatives of 5.57. Carry *madaḥ* across the line break to the
+instrumental dual *sukhābhyām*.
 
-```text
-{māyā, śāṭhyam, mrakṣaḥ, middham}
-    ubhayathā [saṃprayuktāni]
+Resolve *sarvagopekṣā* into *sarvagā upekṣā*. The feminine singular makes
+equanimity the subject. At *catvāry anyāni*, restore *catvāri*. Four is the
+number of remaining factors. *Pañcabhiḥ* tells how many Faculties are
+available to each.
+
+```nltk-fcfg
+% start S
+# tokens: māyā śāṭhyam atho mrakṣaḥ middham ca ubhayathā madaḥ sukhābhyām sarvagā upekṣā catvāri anyāni pañcabhiḥ
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> EITHER[SEM=?s0] PLEASANT[SEM=?s1] NEUTRAL[SEM=?s2] REST[SEM=?s3]
+EITHER[SEM=<(EitherTone(deceit) & EitherTone(crookedness) & EitherTone(concealment) & EitherTone(sleepiness))>] -> DECEIT[CASE=nom,NUM=sg] CROOKEDNESS[CASE=nom,NUM=sg] FURTHER CONCEALMENT[CASE=nom,NUM=sg] SLEEPINESS[CASE=nom,NUM=sg] AND BOTHWAYS
+PLEASANT[SEM=<TwoPleasant(?intoxication)>] -> INTOXICATION[CASE=nom,NUM=sg,SEM=?intoxication] PLEASURES[CASE=ins,NUM=du]
+NEUTRAL[SEM=<UniversalRange(?equanimity)>] -> PERVASIVE[CASE=nom,NUM=sg,GEN=f] EQUANIMITY[CASE=nom,NUM=sg,GEN=f,SEM=?equanimity]
+REST[SEM=<(AllFive(shamelessness) & AllFive(unconcern) & AllFive(torpor) & AllFive(excitation))>] -> FOUR[CASE=nom,NUM=pl,GEN=n] OTHERS[CASE=nom,NUM=pl,GEN=n] FIVE[CASE=ins,NUM=pl]
+DECEIT[CASE=nom,NUM=sg] -> 'māyā'
+CROOKEDNESS[CASE=nom,NUM=sg] -> 'śāṭhyam'
+FURTHER -> 'atho'
+CONCEALMENT[CASE=nom,NUM=sg] -> 'mrakṣaḥ'
+SLEEPINESS[CASE=nom,NUM=sg] -> 'middham'
+AND -> 'ca'
+BOTHWAYS -> 'ubhayathā'
+INTOXICATION[CASE=nom,NUM=sg,SEM=<intoxication>] -> 'madaḥ'
+PLEASURES[CASE=ins,NUM=du] -> 'sukhābhyām'
+PERVASIVE[CASE=nom,NUM=sg,GEN=f] -> 'sarvagā'
+EQUANIMITY[CASE=nom,NUM=sg,GEN=f,SEM=<equanimity>] -> 'upekṣā'
+FOUR[CASE=nom,NUM=pl,GEN=n] -> 'catvāri'
+OTHERS[CASE=nom,NUM=pl,GEN=n] -> 'anyāni'
+FIVE[CASE=ins,NUM=pl] -> 'pañcabhiḥ'
 ```
 
-The Bhāṣya resolves `ubhayathā` as the instrumental dual
-`saumanasya-daurmanasyābhyām`: with mental gladness and mental distress.
-
-The next clause is:
-
-```text
-madaḥ
-    sukhābhyām [saṃprayuktaḥ]
+```nltk-dep
+'ubhayathā' -> 'sukhābhyām' | 'sarvagā' | 'pañcabhiḥ' | 'māyā' | 'śāṭhyam' | 'atho' | 'mrakṣaḥ' | 'middham' | 'ca'
+'sukhābhyām' -> 'madaḥ'
+'sarvagā' -> 'upekṣā'
+'pañcabhiḥ' -> 'catvāri' | 'anyāni'
 ```
-
-The kārikā states the pleasant dual compactly. The prose distributes mada by
-level and adds equanimity above the third dhyāna; this qualification must be
-kept visible rather than flattened into a timeless two-member set.
-
-The universal construction is:
-
-```text
-upekṣā
-    sarvagā
-```
-
-Finally:
-
-```text
-catvāri anyāni
-    pañcabhiḥ [indriyaiḥ saṃprayuktāni]
-```
-
-The Bhāṣya lists the four in its working forms, beginning with `āhlīkyam`;
-the study identifies them as `āhrīkya`, `anapatrāpya`, `styāna`, and
-`auddhatya`. Its prose supplies “feeling-faculties” after `pañcabhiḥ`.
 
 ## 5. Translation
 
@@ -98,12 +103,11 @@ the study identifies them as `āhrīkya`, `anapatrāpya`, `styāna`, and
 
 ### Bhāṣya-informed study translation
 
-> Deceit, crookedness, concealment, and sleepiness are conjoined with either
-> mental gladness or mental distress. Intoxication is conjoined with mental
-> gladness below the third dhyāna, bodily pleasure in the third, and neutral
-> feeling above it; neutral feeling is compatible with all the anuśayas.
-> Shamelessness, lack of moral concern, torpor, and excitation are conjoined
-> with all five feeling-faculties.
+> Deceit, crookedness, concealment and sleepiness can go with either
+> gladness or distress. Intoxication goes with gladness below the third
+> dhyāna, pleasure in the third and equanimity above it. Equanimity has
+> universal range. The remaining four envelopments can accompany any of the
+> five Feeling Faculties.
 
 ## 6. Philosophical Translation
 
@@ -182,54 +186,55 @@ uses those statuses to ground their compatibility with all five feelings.
 
 ## 8. Logical Determination
 
-The bivalent mental range is:
+**Follow intoxication through three levels.** Below the third dhyāna the pleasant Faculty is gladness. In the third it is pleasure. Above the third the commentary gives equanimity. The distinction between the two pleasures matters here. In the third dhyāna agreeable mental Feeling counts as the [Pleasure-Faculty](../02-indriya/VAK_2.07_bhasya.md#6-agreeable-mental-feeling-in-the-third-dhyāna).
 
-```text
-For x in {Māyā, Śāṭhya, Mrakṣa, Middha}:
-    CompatibleFeeling(x) includes {Saumanasya, Daurmanasya}
+**Count the sixteen.** Seven were assigned in 5.57. Add the four that admit
+either mental tone, intoxication, and the four with all five possibilities.
+The general statement about equanimity adds no seventeenth factor.
+
+```nltk-sem
+either : (EitherTone(deceit) & EitherTone(crookedness) & EitherTone(concealment) & EitherTone(sleepiness))
+pleasant : TwoPleasant(intoxication)
+neutral : UniversalRange(equanimity)
+rest : (AllFive(shamelessness) & AllFive(unconcern) & AllFive(torpor) & AllFive(excitation))
 ```
 
-Mada requires a domain-indexed relation:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((EitherTone(deceit) & EitherTone(crookedness) & EitherTone(concealment) & EitherTone(sleepiness)) & TwoPleasant(intoxication) & UniversalRange(equanimity) & (AllFive(shamelessness) & AllFive(unconcern) & AllFive(torpor) & AllFive(excitation)))
 
-```text
-CompatibleFeeling(Mada, BelowThirdDhyāna) = Saumanasya
-CompatibleFeeling(Mada, ThirdDhyāna)      = Sukha
-CompatibleFeeling(Mada, AboveThirdDhyāna) = Upekṣā
+# THEORY distribution
+# EXPECT distribution T
+At(intoxication,third,pleasure) & Mental(third,pleasure) & At(intoxication,above,equanimity)
+
+# THEORY flat
+# EXPECT flat F
+At(intoxication,third,gladness) | At(intoxication,above,pleasure)
 ```
 
-The general neutral rule is modal, not existentially universal:
-
-```text
-For every anuśaya x:
-    PermitsConjunction(x, Upekṣā)
-
-PermitsConjunction(x, Upekṣā)
-    ⇏ EveryUpekṣāEventHas(x)
+```nltk-valuation
+above => above
+concealment => concealment
+crookedness => crookedness
+deceit => deceit
+equanimity => equanimity
+excitation => excitation
+gladness => gladness
+intoxication => intoxication
+pleasure => pleasure
+shamelessness => shamelessness
+sleepiness => sleepiness
+third => third
+torpor => torpor
+unconcern => unconcern
+EitherTone => {deceit, crookedness, concealment, sleepiness}
+TwoPleasant => {intoxication}
+UniversalRange => {equanimity}
+AllFive => {shamelessness, unconcern, torpor, excitation}
+At => {(intoxication,below,gladness), (intoxication,third,pleasure), (intoxication,above,equanimity)}
+Mental => {(third,pleasure)}
 ```
-
-The four specified secondary afflictions have all five feeling faculties:
-
-```text
-For x in {Āhrīkya, Anapatrāpya, Styāna, Auddhatya}:
-    CompatibleFeeling(x)
-        = {Sukha, Duḥkha, Saumanasya, Daurmanasya, Upekṣā}
-```
-
-Their range is grounded through classification:
-
-```text
-MahābhūmikaStatus(x)
-    grounds
-BroadFeelingCompatibility(x)
-```
-
-The completed analysis therefore requires:
-
-```text
-CompatibleFeeling(Factor, Feeling, Bhūmi, CognitiveBasis)
-```
-
-rather than a unary feeling label attached to a factor.
 
 ## 9. Interpretive Note
 

@@ -39,7 +39,7 @@ difference in that world.
 | [Indriya](../02-indriya/) | 73 | All 73 | [2.01–2.73](02-indriya/README.md) |
 | [Loka](../03-loka/) | 102 | World Theory, 3.01–3.44 inclusive | [3.01–3.44](03-loka/README.md) |
 | [Karma](../04-karma/) | 127 | [Karma Theory](#karma-theory), all 127 | [Review 4.01–4.45](04-karma/REVIEW.md) · [Courses 4.45–4.95](04-karma/COURSES.md) · [Completion 4.96–4.127](04-karma/COMPLETION.md) · [Graph 4.01–4.02a](04-karma/README.md) |
-| [Anuśaya](../05-anusaya/) | 70 | Support, adherence and views, 5.29–5.32 | [Draft readings and Sanskrit evidence](05-anusaya/README.md) |
+| [Anuśaya](../05-anusaya/) | 70 | Support, adherence and appropriation, 5.29–5.41 | [Draft readings and Sanskrit evidence](05-anusaya/README.md) |
 | [Mārga](../06-marga/) | 79 | Open | — |
 | [Jñāna](../07-jnana/) | 56 | Open | — |
 | [Samāpatti](../08-samapatti/) | 43 | Open | — |
@@ -63,8 +63,27 @@ The sequential selections are drafted through 3.44 and remain under review.
 ## How to follow the argument
 
 The kārikā and Bhāṣya are the **Base** of this work. The Workbook
-expresses the **Essence** of their argument. The Distillation states
-the **Principle** to be exercised in a further judgment.
+expresses the **Essence** of their argument as a Knowledge Graph.
+The Distillation states the **Principle** to be exercised in a further
+judgment.
+
+Workbook entries group claims by question. Relations connect claims within
+and across entries. In [5.34](05-anusaya/VAK_5.34-WORKBOOK.md), follow
+the three powers into a report about the arhat and then into the
+dispute in 6.58. [5.35](05-anusaya/VAK_5.35-WORKBOOK.md) connects
+the classification of influxes to afflicted Consciousness in 2.26
+and the actions of beings in 4.01. [5.36](05-anusaya/VAK_5.36-WORKBOOK.md)
+returns to 5.02 for the name “existence” and to 5.01 for the word “root.”
+[5.37](05-anusaya/VAK_5.37-WORKBOOK.md) follows the two uses of
+sharpness and compares the operations described in 5.40.
+[5.38](05-anusaya/VAK_5.38-WORKBOOK.md) distinguishes counting a
+view from asking what it means to appropriate one.
+[5.39](05-anusaya/VAK_5.39-WORKBOOK.md) connects the four reasons
+for the name *anuśaya* to acquisition, adherence and recurrence.
+[5.40](05-anusaya/VAK_5.40-WORKBOOK.md) compares the explanations
+of four names and asks what flows through what.
+[5.41](05-anusaya/VAK_5.41-WORKBOOK.md) asks how a view can adhere
+where the fetter of view does not bind.
 
 In the three teachings, *skandha* is **Base**, *āyatana* is **Essence**
 and *dhātu* is **Principle**. [1.20](01-dhatu/VAK_1.20-DISTILLATION.md)

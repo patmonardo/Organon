@@ -32,43 +32,46 @@ discussion of kleśas and upakleśas.
 | `anye` | nominative plural masculine | the others |
 | `kāma-dhātu-jāḥ` | nominative plural masculine compound | arising or occurring in the Desire Realm |
 
-
 The locative dual does not mean the Desire Realm and all meditative states. It
 specifically joins `kāma` with `ādya-dhyāna`, the first dhyāna.
 
+```text
+# tokens: māyā śāṭhyam ca kāma-ādya-dhyānayoḥ brahma-vañcanāt styāna-auddhatya-madāḥ dhātu-traye anye kāma-dhātu-jāḥ
+```
+
 ## 4. Grammar
 
-**Two-realm range**
+**What does the dual join?** Read *kāmādya-dhyānayor* as the locative dual
+*kāma-ādya-dhyānayoḥ* before *brahma-*. Supply “Realm” with desire. The
+second location is the first dhyāna. The ablative *brahma-vañcanāt* supplies
+evidence for extending the range that far.
 
-```text
-māyā śāṭhyam ca
-    kāma-ādya-dhyānayoḥ [bhavataḥ]
-        brahma-vañcanāt
+Compare singular *dhātu-traye*, “in the triad of Realms.” *Anye* then
+collects everything left. The final *-jāḥ* agrees with these others.
+
+```nltk-fcfg
+% start S
+# tokens: māyā śāṭhyam ca kāma-ādya-dhyānayoḥ brahma-vañcanāt styāna-auddhatya-madāḥ dhātu-traye anye kāma-dhātu-jāḥ
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> PAIR[SEM=?s0] TRIO[SEM=?s1] OTHERS[SEM=?s2]
+PAIR[SEM=<(ReachesFirst(?deceit) & ReachesFirst(?crookedness) & Example(brahma,?deceit))>] -> DECEIT[CASE=nom,NUM=sg,SEM=?deceit] CROOKEDNESS[CASE=nom,NUM=sg,SEM=?crookedness] AND LEVELS[CASE=loc,NUM=du] EVIDENCE[CASE=abl,NUM=sg]
+TRIO[SEM=<(AllRealms(torpor) & AllRealms(excitation) & AllRealms(intoxication))>] -> GROUP[CASE=nom,NUM=pl] REALMS[CASE=loc,NUM=sg]
+OTHERS[SEM=<DesireOnly(?others)>] -> OTHER[CASE=nom,NUM=pl,SEM=?others] BORN[CASE=nom,NUM=pl]
+DECEIT[CASE=nom,NUM=sg,SEM=<deceit>] -> 'māyā'
+CROOKEDNESS[CASE=nom,NUM=sg,SEM=<crookedness>] -> 'śāṭhyam'
+AND -> 'ca'
+LEVELS[CASE=loc,NUM=du] -> 'kāma-ādya-dhyānayoḥ'
+EVIDENCE[CASE=abl,NUM=sg] -> 'brahma-vañcanāt'
+GROUP[CASE=nom,NUM=pl] -> 'styāna-auddhatya-madāḥ'
+REALMS[CASE=loc,NUM=sg] -> 'dhātu-traye'
+OTHER[CASE=nom,NUM=pl,SEM=<others>] -> 'anye'
+BORN[CASE=nom,NUM=pl] -> 'kāma-dhātu-jāḥ'
 ```
 
-The two differently gendered subjects share an elided dual verb. The ablative
-states the evidential reason for admitting deceit in the first-dhyāna Brahmā
-world: Mahābrahmā attempted to deceive Aśvajit by falsely presenting himself.
-
-**Three-realm range**
-
-```text
-styāna-auddhatya-madāḥ
-    dhātu-traye [bhavanti]
+```nltk-dep
+'kāma-ādya-dhyānayoḥ' -> 'dhātu-traye' | 'kāma-dhātu-jāḥ' | 'māyā' | 'śāṭhyam' | 'ca' | 'brahma-vañcanāt'
+'dhātu-traye' -> 'styāna-auddhatya-madāḥ'
+'kāma-dhātu-jāḥ' -> 'anye'
 ```
-
-The plural compound takes a plural elided copula. The Bhāṣya restates the three
-as `traidhātuka`, belonging to all three realms.
-
-**Desire Realm complement**
-
-```text
-anye
-    kāma-dhātu-jāḥ
-```
-
-`Anye` denotes the complement of the five wider-ranging factors within the
-sixteen-member upakleśa field. The Bhāṣya calculates the result as eleven.
 
 ## 5. Translation
 
@@ -80,10 +83,10 @@ sixteen-member upakleśa field. The Bhāṣya calculates the result as eleven.
 
 ### Bhāṣya-informed study translation
 
-> Deceit and crookedness occur in the Desire Realm and first dhyāna, as
-> shown by Mahābrahmā's attempted deception. Torpor, excitation, and
-> intoxication occur in all three realms; the other eleven secondary
-> afflictions arise only in the Desire Realm.
+> Deceit and crookedness occur in the Desire Realm and the first dhyāna.
+> Brahmā’s attempted deception illustrates the latter. Torpor, excitation
+> and intoxication occur in all three Realms. The other eleven occur only in
+> the Desire Realm.
 
 ## 6. Philosophical Translation
 
@@ -165,39 +168,49 @@ The five removed are deceit, crookedness, torpor, excitation, and intoxication.
 
 ## 8. Logical Determination
 
-The three realm-range assertions are:
+**What does Brahmā establish?** His attempted deception supplies a case
+outside the Desire Realm. An example in the first dhyāna cannot establish
+occurrence in every higher attainment.
 
-```text
-Range(Māyā)    = {DesireRealm, FirstDhyāna}
-Range(Śāṭhya)  = {DesireRealm, FirstDhyāna}
+Count by widest range. Two reach the first dhyāna. Three occur in all three
+Realms. Removing these five from the sixteen leaves eleven restricted to the
+Desire Realm. A count of all who occur in the Desire Realm would include the
+five again.
 
-For x in {Styāna, Auddhatya, Mada}:
-    Range(x) = {DesireRealm, FormRealm, FormlessRealm}
-
-For x in RemainingElevenUpakleśas:
-    Range(x) = {DesireRealm}
+```nltk-sem
+pair : (ReachesFirst(deceit) & ReachesFirst(crookedness) & Example(brahma,deceit))
+trio : (AllRealms(torpor) & AllRealms(excitation) & AllRealms(intoxication))
+others : DesireOnly(others)
 ```
 
-The complement is calculated rather than left vague:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((ReachesFirst(deceit) & ReachesFirst(crookedness) & Example(brahma,deceit)) & (AllRealms(torpor) & AllRealms(excitation) & AllRealms(intoxication)) & DesireOnly(others))
 
-```text
-Universe = SixteenUpakleśas
-WiderRangeSet = {Māyā, Śāṭhya, Styāna, Auddhatya, Mada}
-DesireOnlySet = Universe − WiderRangeSet
-Cardinality(DesireOnlySet) = 11
+# THEORY limited
+# EXPECT limited T
+DesireOnly(sleepiness) & InDesire(deceit)
+
+# THEORY leap
+# EXPECT leap F
+all x.(ReachesFirst(x) -> AllRealms(x))
 ```
 
-Range is independent of the previously determined axes:
-
-```text
-SameClass(x, y)
-    ⇏ SameRealmRange(x, y)
-
-OccursInHigherRealm(x)
-    ⇏ Wholesome(x)
-
-RealmTransition(d1, d2)
-    ⇏ EliminationOfEveryUpakleśa
+```nltk-valuation
+brahma => brahma
+crookedness => crookedness
+deceit => deceit
+excitation => excitation
+intoxication => intoxication
+others => others
+sleepiness => sleepiness
+torpor => torpor
+ReachesFirst => {deceit, crookedness}
+Example => {(brahma,deceit)}
+AllRealms => {torpor, excitation, intoxication}
+DesireOnly => {others, sleepiness}
+InDesire => {deceit, sleepiness}
 ```
 
 ## 9. Interpretive Note

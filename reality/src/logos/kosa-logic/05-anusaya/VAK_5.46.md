@@ -35,66 +35,66 @@ afflicted mental factors.
 | `tu` | adversative particle | but, however |
 | `na kleśa-saṃjñitāḥ` | negation with nominative plural compound | not designated as kleśas |
 
-
 The governing construction is `anye kleśebhyaḥ`, “other than the kleśas.”
 The ablative is separative, not causal; the verse does not say that these
 factors arise from kleśas.
 
+```text
+# tokens: ye api anye caitasāḥ kliṣṭāḥ saṃskāra-skandha-saṃjñitāḥ kleśebhyaḥ te api upakleśāḥ te tu na kleśa-saṃjñitāḥ
+```
+
 ## 4. Grammar
 
-**Relative specification**
+**Wait for the ablative.** *Ye … te* means “those which … they.” The cluster
+of masculine plurals describes mental factors. To complete *anye*, “other,”
+carry it across the line to *kleśebhyaḥ*, “other than the kleśas.”
 
-```text
-ye api
-    anye kleśebhyaḥ
-    caitasāḥ
-    kliṣṭāḥ
-    saṃskāra-skandha-saṃjñitāḥ
+There are two occurrences of *te*. The first takes up the whole relative
+clause. The second keeps that subject and changes what we say of it. *Na*
+governs the designation *kleśa-saṃjñitāḥ*.
+
+```nltk-fcfg
+% start S
+# tokens: ye api anye caitasāḥ kliṣṭāḥ saṃskāra-skandha-saṃjñitāḥ kleśebhyaḥ te api upakleśāḥ te tu na kleśa-saṃjñitāḥ
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> RELATIVE[SEM=?s0] INCLUDED[SEM=?s1] EXCLUDED[SEM=?s2]
+RELATIVE[SEM=<(Afflicted(?others) & InBase(?others,formations))>] -> WHICH[CASE=nom,NUM=pl] ALSO OTHER[CASE=nom,NUM=pl] FACTORS[CASE=nom,NUM=pl,SEM=?others] AFFLICTED[CASE=nom,NUM=pl] WITHINBASE[CASE=nom,NUM=pl] FROM[CASE=abl,NUM=pl]
+INCLUDED[SEM=<Secondary(?others)>] -> THEM[CASE=nom,NUM=pl,SEM=?others] TOO SECONDARY[CASE=nom,NUM=pl]
+EXCLUDED[SEM=<-Principal(?others)>] -> THEY[CASE=nom,NUM=pl,SEM=?others] BUT NEG DESIGNATED[CASE=nom,NUM=pl]
+WHICH[CASE=nom,NUM=pl] -> 'ye'
+ALSO -> 'api'
+OTHER[CASE=nom,NUM=pl] -> 'anye'
+FACTORS[CASE=nom,NUM=pl,SEM=<others>] -> 'caitasāḥ'
+AFFLICTED[CASE=nom,NUM=pl] -> 'kliṣṭāḥ'
+WITHINBASE[CASE=nom,NUM=pl] -> 'saṃskāra-skandha-saṃjñitāḥ'
+FROM[CASE=abl,NUM=pl] -> 'kleśebhyaḥ'
+THEM[CASE=nom,NUM=pl,SEM=<others>] -> 'te'
+TOO -> 'api'
+SECONDARY[CASE=nom,NUM=pl] -> 'upakleśāḥ'
+THEY[CASE=nom,NUM=pl,SEM=<others>] -> 'te'
+BUT -> 'tu'
+NEG -> 'na'
+DESIGNATED[CASE=nom,NUM=pl] -> 'kleśa-saṃjñitāḥ'
 ```
 
-The relative `ye` carries four coordinated qualifications. These factors are
-distinct from the stricter kleśa class, are mental, are afflicted, and are
-included in the Base of formations.
-
-**Correlative classification and restriction**
-
-```text
-te api
-    upakleśāḥ
-
-te tu
-    na kleśa-saṃjñitāḥ
+```nltk-dep
+'caitasāḥ' -> 'upakleśāḥ' | 'kleśa-saṃjñitāḥ' | 'ye' | 'api' | 'anye' | 'kliṣṭāḥ' | 'saṃskāra-skandha-saṃjñitāḥ' | 'kleśebhyaḥ'
+'upakleśāḥ' -> 'te' | 'api'
+'kleśa-saṃjñitāḥ' -> 'te' | 'tu' | 'na'
 ```
-
-The first `te` completes the relative-correlative construction and adds these
-factors to the `upakleśa` class. The second introduces the asymmetry: although
-they qualify as upakleśas, they are not called kleśas.
-
-**Bhāṣya's prior universal statement**
-
-```text
-ye yāvat kleśāḥ
-    upakleśāḥ api te
-        cittopakleśanāt
-```
-
-Whatever factors are kleśas are also upakleśas because they afflict
-Consciousness. This statement closes the 5.45 Bhāṣya; it controls the class
-relation but is not part of the 5.46 Sanskrit unit.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Those other afflicted mental factors, designated as belonging to the
-> Base of formations and distinct from the kleśas, are also upakleśas; but
-> they are not designated as kleśas.
+> Other afflicted mental factors designated as belonging to the Base of
+> formations, distinct from the kleśas, are also secondary afflictions. They
+> are not called kleśas.
 
 ### Bhāṣya-informed study translation
 
-> Other afflicted mental factors, designated as included in the Base of
-> formations and distinct from the kleśas, are also upakleśas, though they
-> are not designated kleśas.
+> Afflicted mental factors in the Base of formations other than the kleśas
+> also count as secondary afflictions. Those further factors do not bear the
+> name kleśa.
 
 ## 6. Philosophical Translation
 
@@ -166,47 +166,43 @@ as a scope category, not yet fully enumerated in this verse.
 
 ## 8. Logical Determination
 
-The Bhāṣya establishes an inclusion without equivalence:
+**Which way does the inclusion run?** Begin with the last sentence of 5.45.
+Every kleśa afflicts Consciousness and so counts as an upakleśa. Now add a
+further case such as envy. It too afflicts Consciousness. The designation
+kleśa does not follow.
 
-```text
-Kleśa(x)
-    → AfflictsConsciousness(x)
-    → Upakleśa(x)
+One example suffices to defeat the converse. The Bhāṣya then limits the next
+discussion to envelopments and stains. A choice of examples cannot by itself
+delimit the full extension of the term.
 
-Upakleśa(x)
-    ⇏ Kleśa(x)
+```nltk-sem
+relative : (Afflicted(others) & InBase(others,formations))
+included : Secondary(others)
+excluded : -Principal(others)
 ```
 
-The verse identifies the additional extension:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Afflicted(others) & InBase(others,formations)) & Secondary(others) & -Principal(others))
 
-```text
-MentalFactor(x)
-AND Afflicted(x)
-AND IncludedIn(x, SaṃskāraBase)
-AND DistinctFromKleśaClass(x)
-    → Upakleśa(x)
-    AND NOT Kleśa(x)
+# THEORY inclusion
+# EXPECT inclusion T
+all x.(Principal(x) -> Secondary(x))
+
+# THEORY converse
+# EXPECT converse F
+all x.(Secondary(x) -> Principal(x))
 ```
 
-The grammar blocks the former causal inference:
-
-```text
-Anya(x, KleśaClass)
-    ≠ ArisesFrom(x, Kleśa)
+```nltk-valuation
+formations => formations
+others => others
+Afflicted => {others}
+InBase => {(others,formations)}
+Secondary => {others, attachment, envy}
+Principal => {attachment}
 ```
-
-The present chapter then projects a scoped view:
-
-```text
-AllUpakleśas
-    ⊃ LocallyDiscussedUpakleśas
-
-LocallyDiscussedUpakleśas
-    = Paryavasthānas ∪ KleśaMalas
-```
-
-The last equality states the Bhāṣya's declared discussion scope, not that these
-two categories exhaust every upakleśa in all sources.
 
 ## 9. Interpretive Note
 

@@ -5,11 +5,9 @@
 > naikayā pañcabhiryāvad darśanasthaḥ samanvitaḥ |
 > bhāvanāsthaḥ punaḥ ṣaḍbhir ekayā vā dvayena vā || 5.69 ||
 
-> One standing in the Path of Seeing is endowed first with no *parijñā*,
-> then with one through five as seeing proceeds. One standing in the Path of
-> Cultivation has six if Desire Realm dispassion has not been attained or has
-> been lost; one if that dispassion or arhatship has been attained; and two if
-> dispassion from the form realm has been attained.
+> On the Path of Seeing one possesses no *parijñā* at first, then one
+> through five. On the Path of Cultivation one can possess six, one or two,
+> depending on the dispassion attained or lost and the fruit attained.
 
 ## 2. Continuous Sanskrit
 
@@ -47,32 +45,31 @@ specified Path positions, not the number of abandonments ever produced.
 
 ## 3. Continuous Translation
 
-Who is endowed with how many *parijñās*? One standing in the path of
-seeing is endowed first with none and then with as many as five. An
-ordinary person is endowed with none. Even a noble person on the path
-of seeing is endowed with none through the patience of dharma-knowledge
-concerning origin. At dharma-knowledge concerning origin, one is endowed
-with one; at subsequent knowledge concerning origin, with two; at
-dharma-knowledge concerning cessation, with three; at subsequent
-knowledge concerning cessation, with four; at dharma-knowledge
-concerning the path, with five.
+Who possesses how many *parijñās*? On the Path of Seeing one possesses none
+at first, then up to five. An ordinary person possesses none. Even a noble
+practitioner on the Path of Seeing possesses none up to and including
+Dharma-Acceptance concerning origination.
 
-One standing in the path of cultivation is endowed with six, or with
-one, or with two. At subsequent knowledge concerning the path, the noble
-person on the cultivation path is endowed with six *parijñās* so long
-as Desire Realm dispassion has not been attained, **or has been lost**.
-Someone who has attained Desire Realm dispassion, whether before or
-after, is endowed with one: the *parijñā* of abandonment of the
-lower-part fetters. Someone who has attained arhatship is likewise
-endowed with one, but this is the *parijñā* of complete exhaustion of
-all fetters. Even one who has fallen through a Form Realm afflictive
-envelopment is endowed with the one *parijñā* of abandonment of the
-lower-part fetters. One who has attained dispassion from form is endowed
-with two: abandonment of the lower-part fetters and exhaustion of
-attachment to form. Even after a fall through a Formless Realm
-afflictive envelopment, one remains endowed with those same two.
-Why, then, is only one *parijñā*, rather than more, established for the
-non-returner and the arhat?
+At Dharma-Knowing concerning origination one possesses one. At
+Anvaya-Knowing concerning origination one possesses two. At Dharma-Knowing
+concerning cessation one possesses three, at Anvaya-Knowing concerning
+cessation four, and at Dharma-Knowing concerning the Path five.
+
+On the Path of Cultivation one possesses six, one or two. At Anvaya-Knowing
+concerning the Path a noble practitioner enters Cultivation. One possesses
+six so long as one has yet to attain dispassion toward the Desire Realm, or
+has fallen away from it.
+
+One who attains that dispassion, whether earlier or later, possesses one,
+the abandonment of the lower fetters. An arhat likewise possesses one, the
+complete exhaustion of all fetters. Even after a fall through an envelopment
+of the Form Realm one possesses the single completion for abandonment of the
+lower fetters.
+
+One who attains dispassion toward form possesses two, abandonment of the
+lower fetters and exhaustion of attachment to form. Even after a fall
+through a Formless Realm envelopment one possesses these same two. Why then
+do we establish just one *parijñā* for the non-returner and for the arhat?
 
 ## 4. Argument and Doctrinal Determination
 

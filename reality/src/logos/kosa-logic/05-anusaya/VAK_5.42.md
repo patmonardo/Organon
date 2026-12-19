@@ -35,43 +35,47 @@ enumerations.
 | `pṛthak` | indeclinable adverb | separately, each apart |
 | `saṃyojana-dvayam` | nominative singular neuter | a pair of fetters, two fetters |
 
-
 The working Bhāṣya witness transmits `īṣryā` in both its question and verse,
 while the paired Kārikā study prints `īrṣyā`. The difference remains a
 witness-level issue and is not silently resolved.
 
+```text
+# tokens: ekānta-akuśalam yasmāt sva-tantram ca ubhayam yataḥ īrṣyā-mātsaryam eṣu uktam pṛthak saṃyojana-dvayam
+```
+
 ## 4. Grammar
 
-**Two proposed grounds**
+**How many does the singular name?** Resolve *cobhayam* into *ca ubhayam*.
+The two causal expressions *yasmāt* and *yataḥ* give two predicates of the
+same collective subject. Each member has both marks.
 
-```text
-yasmāt ubhayam ekānta-akuśalam
-yataḥ ca [ubhayam] sva-tantram
+In *eṣūktam* hear *eṣu uktam*. The neuter singular *uktam* agrees with the
+collective *īrṣyā-mātsaryam*. Read *pṛthak* with *saṃyojana-dvayam*. We
+count a pair of distinct fetters. In 5.41 two views made just one.
+
+```nltk-fcfg
+% start S
+# tokens: ekānta-akuśalam yasmāt sva-tantram ca ubhayam yataḥ īrṣyā-mātsaryam eṣu uktam pṛthak saṃyojana-dvayam
+S[SEM=<(?s0 & ?s1)>] -> MARKS[SEM=?s0] COUNT[SEM=?s1]
+MARKS[SEM=<(InvariablyUnwholesome(?pair) & Independent(?pair))>] -> UNWHOLESOME[CASE=nom,NUM=sg,GEN=n] BECAUSE INDEPENDENT[CASE=nom,NUM=sg,GEN=n] AND BOTH[CASE=nom,NUM=sg,GEN=n,SEM=?pair] SINCE
+COUNT[SEM=<CountsAs(?pair,?two)>] -> PAIR[CASE=nom,NUM=sg,GEN=n,SEM=?pair] AMONG[CASE=loc,NUM=pl] STATED[CASE=nom,NUM=sg,GEN=n] SEPARATELY FETTERPAIR[CASE=nom,NUM=sg,GEN=n,SEM=?two]
+UNWHOLESOME[CASE=nom,NUM=sg,GEN=n] -> 'ekānta-akuśalam'
+BECAUSE -> 'yasmāt'
+INDEPENDENT[CASE=nom,NUM=sg,GEN=n] -> 'sva-tantram'
+AND -> 'ca'
+BOTH[CASE=nom,NUM=sg,GEN=n,SEM=<pair>] -> 'ubhayam'
+SINCE -> 'yataḥ'
+PAIR[CASE=nom,NUM=sg,GEN=n,SEM=<pair>] -> 'īrṣyā-mātsaryam'
+AMONG[CASE=loc,NUM=pl] -> 'eṣu'
+STATED[CASE=nom,NUM=sg,GEN=n] -> 'uktam'
+SEPARATELY -> 'pṛthak'
+FETTERPAIR[CASE=nom,NUM=sg,GEN=n,SEM=<two>] -> 'saṃyojana-dvayam'
 ```
 
-The two causal relatives coordinate two predicates of the collective
-`ubhayam`. The conclusion applies the two marks to envy and avarice
-separately, but the Bhāṣya does not further explain the kind of independence.
-
-**Classificatory conclusion**
-
-```text
-īrṣyā-mātsaryam
-    eṣu
-    pṛthak
-    saṃyojana-dvayam uktam
+```nltk-dep
+'uktam' -> 'ekānta-akuśalam' | 'īrṣyā-mātsaryam' | 'eṣu' | 'pṛthak' | 'saṃyojana-dvayam'
+'ekānta-akuśalam' -> 'yasmāt' | 'sva-tantram' | 'ca' | 'ubhayam' | 'yataḥ'
 ```
-
-The singular compound names the pair collectively, while `pṛthak` and
-`saṃyojana-dvayam` require two separately counted fetters. `Eṣu` refers to the
-fetter classification of VAK 5.41.
-
-**Scope established by the Bhāṣya**
-
-The question compares envy and avarice specifically with the other
-`paryavasthānas`. The proposed reason is not left unqualified: the closing
-`apare`, “others,” reports a criticism of its sufficiency under a ten-member
-enumeration.
 
 ## 5. Translation
 
@@ -82,8 +86,8 @@ enumeration.
 
 ### Bhāṣya-informed study translation
 
-> Because both envy and avarice are invariably unwholesome and independent,
-> they are each stated separately among these as a fetter.
+> Envy and avarice each count as a fetter because both are invariably
+> unwholesome and both are independent.
 
 ## 6. Philosophical Translation
 
@@ -111,7 +115,7 @@ paryavasthānas.
 **`Svatantra` — independent**
 
 Independence is the second proposed mark. In what respect does a
-factor count as independent? Compare [5.52](VAK_5.52_bhasya.md#L63-L70),
+factor count as independent? Compare [5.52](VAK_5.52_bhasya.md#4-argument-and-doctrinal-determination),
 where the account turns on the strength of association.
 
 **`Īrṣyā` — envy**
@@ -156,43 +160,46 @@ of Vasubandhu's final position.
 
 ## 8. Logical Determination
 
-The proposed classificatory rule is:
+**Try the reason twice.** In the list of eight at 5.47, select the factors
+that are both invariably unwholesome and independent. Envy and avarice pass.
+Add the two factors of 5.48 without changing the test. Anger and concealment
+pass as well.
 
-```text
-For x in Paryavasthāna:
+The objection leaves both predicates true of envy and avarice. What fails
+under the count of ten is the inference from possessing both marks to being
+singled out as a fetter. The formulas compare candidates with the two
+actually named.
 
-ExclusivelyUnwholesome(x)
-AND Independent(x)
-    → QualifiesForSeparateFetterStatus(x)
+```nltk-sem
+marks : (InvariablyUnwholesome(pair) & Independent(pair))
+count : CountsAs(pair,two)
 ```
 
-Its discriminatory success depends upon the comparison domain:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((InvariablyUnwholesome(pair) & Independent(pair)) & CountsAs(pair,two))
 
-```text
-Domain = EightParyavasthānas
-Extension(Criteria)
-    = {Īrṣyā, Mātsarya}
+# THEORY eight_members
+# EXPECT eight_members T
+all x.(Candidate(eight,x) <-> Named(x))
 
-Domain = TenParyavasthānas
-Extension(Criteria)
-    = {Īrṣyā, Mātsarya, Krodha, Mrakṣa}
+# THEORY ten_members
+# EXPECT ten_members F
+all x.(Candidate(ten,x) -> Named(x))
 ```
 
-Therefore:
-
-```text
-TrueOf(IntendedMembers, Criteria)
-    ⇏ SufficientToDistinguish(IntendedMembers, Domain)
+```nltk-valuation
+eight => eight
+pair => pair
+ten => ten
+two => two
+InvariablyUnwholesome => {pair}
+Independent => {pair}
+CountsAs => {(pair,two)}
+Candidate => {(eight,envy), (eight,avarice), (ten,envy), (ten,avarice), (ten,anger), (ten,concealment)}
+Named => {envy, avarice}
 ```
-
-The counterexample does not negate the predicates:
-
-```text
-FailureOfDiscriminatorySufficiency(Criteria)
-    ≠ FalsityOfCriteriaFor(Īrṣyā, Mātsarya)
-```
-
-It shows instead that adequacy is relative to a stated universe of comparison.
 
 ## 9. Interpretive Note
 

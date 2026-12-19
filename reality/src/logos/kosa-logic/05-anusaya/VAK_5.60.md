@@ -34,56 +34,59 @@ kārikā witness is preserved above, and the research witness remains unaltered.
 | `pratipakṣa-udayāt` | ablative singular masculine compound | through arising of the counteragent |
 | `kṣayaḥ` | nominative singular masculine | exhaustion or destruction of the affliction |
 
-
 `Tad-ālambana` is relational: “taking that as Support.” The factor
 that takes the Support remains distinct from the Support it takes.
 The Bhāṣya identifies its same-domain and different-domain
 universal-affliction context.
 
+```text
+# tokens: ālambana-parijñānāt tad-ālambana-saṃkṣayāt ālambana-prahāṇāt ca pratipakṣa-udayāt kṣayaḥ
+```
+
 ## 4. Grammar
 
-The nominative `kṣayaḥ` is the subject. Four coordinated ablatives state the
-grounds from which exhaustion occurs:
+**Four ablatives, one result.** Start with the last word, *kṣayaḥ*,
+exhaustion. Work back through *udayāt*, *prahāṇāt*, *saṃkṣayāt* and
+*parijñānāt*. Restore *-prahāṇāt ca* behind *-prahāṇāc ca*. Each gives an
+answer to “through what?”
 
-```text
-kṣayaḥ
-    ālambana-parijñānāt
-    tad-ālambana-saṃkṣayāt
-    ālambana-prahāṇāt ca
-    pratipakṣodayāt
+In *tad-ālambana* ask what the demonstrative picks out. The prose says that
+other afflictions take the one at issue as Support. In *ālambana-prahāṇa* it
+is the Support of the affliction at issue that is abandoned. The direction
+changes.
+
+```nltk-fcfg
+% start S
+# tokens: ālambana-parijñānāt tad-ālambana-saṃkṣayāt ālambana-prahāṇāt ca pratipakṣa-udayāt kṣayaḥ
+S[SEM=<(?s0 & ?s1)>] -> SEEING[SEM=?s0] PRACTICE[SEM=?s1]
+SEEING[SEM=<(Ground(seeing,?comprehension) & Ground(seeing,?taker) & Ground(seeing,?support))>] -> COMPREHENSION[CASE=abl,NUM=sg,SEM=?comprehension] TAKER[CASE=abl,NUM=sg,SEM=?taker] SUPPORT[CASE=abl,NUM=sg,SEM=?support] AND
+PRACTICE[SEM=<Ground(cultivation,?counteragent)>] -> COUNTERAGENT[CASE=abl,NUM=sg,SEM=?counteragent] EXHAUSTION[CASE=nom,NUM=sg]
+COMPREHENSION[CASE=abl,NUM=sg,SEM=<comprehension>] -> 'ālambana-parijñānāt'
+TAKER[CASE=abl,NUM=sg,SEM=<taker>] -> 'tad-ālambana-saṃkṣayāt'
+SUPPORT[CASE=abl,NUM=sg,SEM=<support>] -> 'ālambana-prahāṇāt'
+AND -> 'ca'
+COUNTERAGENT[CASE=abl,NUM=sg,SEM=<counteragent>] -> 'pratipakṣa-udayāt'
+EXHAUSTION[CASE=nom,NUM=sg] -> 'kṣayaḥ'
 ```
 
-The grammar lists grounds but does not establish a temporal sequence. The
-Bhāṣya distributes them among distinct cases, so an interpretive “or” is
-appropriate when unfolding the verse.
-
-The opening problem depends upon temporal non-coincidence:
-
-```text
-when the Support is completely known
-    the affliction may not then be abandoned
-
-when the affliction is abandoned
-    its Support may not then be what is being completely known
+```nltk-dep
+'kṣayaḥ' -> 'ālambana-parijñānāt' | 'pratipakṣa-udayāt'
+'ālambana-parijñānāt' -> 'tad-ālambana-saṃkṣayāt' | 'ālambana-prahāṇāt' | 'ca'
 ```
-
-Hence `parijñāna`, `saṃkṣaya`, `prahāṇa`, and `udaya` name
-different relations whose subjects and Supports must be tracked.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Exhaustion occurs through complete knowledge of the Support,
-> through exhaustion of what has that as its Support, through abandonment
-> of the Support, and through the arising of the counteragent.
+> Exhaustion occurs through full comprehension of the Support, through
+> exhaustion of what has that as its Support, through abandonment of the
+> Support, and through the arising of the counteragent.
 
 ### Bhāṣya-informed study translation
 
-> An affliction is exhausted through complete knowledge of its cognitive
-> Support, through exhaustion of what takes it as a Support,
-> through abandonment of its Support, or through the arising of
-> its counteragent.
+> An affliction is exhausted through full comprehension of its Support,
+> through exhaustion of what takes that affliction as Support, through
+> abandonment of its Support, or through the arising of its counteragent.
 
 ## 6. Philosophical Translation
 
@@ -151,53 +154,51 @@ under `tad-ālambana-saṃkṣaya`.
 
 ## 8. Logical Determination
 
-The naive biconditional is rejected:
+**Put the affliction under examination in the middle.** In the second case a
+universally ranging affliction directed to its own Realm takes the one
+directed to another Realm as Support. Exhaust the former and the latter too
+is abandoned. In the third case the affliction under examination itself
+takes another affliction as Support. Abandon that Support and the dependent
+affliction goes too.
 
-```text
-AfflictionExhausted(k)
-    ↔ ItsSupportCompletelyKnown(k)
+Seeing covers the first three cases. Only the first expressly makes full
+comprehension of the affliction’s own Support the ground. Cultivation brings
+the counteragent appropriate to the grade. A rule demanding direct
+comprehension in every case would lose the point of the opening question.
+
+```nltk-sem
+seeing : (Ground(seeing,comprehension) & Ground(seeing,taker) & Ground(seeing,support))
+practice : Ground(cultivation,counteragent)
 ```
 
-The Bhāṣya instead allocates four modes:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Ground(seeing,comprehension) & Ground(seeing,taker) & Ground(seeing,support)) & Ground(cultivation,counteragent))
 
-```text
-Mode 1:
-    CompletelyKnown(Support(k))
-        → Exhausted(k)
-    for the specified seeing-abandonable cases
+# THEORY directions
+# EXPECT directions T
+TakesAsSupport(same_realm,other_realm) & AbandonmentGrounds(same_realm,other_realm) & TakesAsSupport(contaminated_range,pure_range) & AbandonmentGrounds(pure_range,contaminated_range)
 
-Mode 2:
-    TakesAsSupport(b, a)
-    AND Exhausted(b)
-        → Exhausted(a)
-    within the stated same-realm/different-realm universal relation
-
-Mode 3:
-    Abandoned(Support(k))
-        → Exhausted(k)
-    for the stated cessation/Path seeing-abandonables
-
-Mode 4:
-    Arises(CounteragentPathFor(k))
-        → Exhausted(k)
-    for cultivation-abandonables
+# THEORY one_direction
+# EXPECT one_direction F
+all x.all y.(TakesAsSupport(x,y) -> AbandonmentGrounds(x,y))
 ```
 
-These relations remain non-identical:
-
-```text
-CompletelyKnows(knower, support)
-    ≠ TakesAsSupport(factor, support)
-    ≠ Abandons(pathOperation, support)
-    ≠ Counteracts(path, affliction)
-```
-
-Nor do the four modes form a universal sequence:
-
-```text
-ExhaustionMode(k, m)
-    is selected by
-AbandonmentClass(k) + SupportType(k) + RealmRelation(k)
+```nltk-valuation
+comprehension => comprehension
+contaminated_range => contaminated_range
+counteragent => counteragent
+cultivation => cultivation
+other_realm => other_realm
+pure_range => pure_range
+same_realm => same_realm
+seeing => seeing
+support => support
+taker => taker
+Ground => {(seeing,comprehension), (seeing,taker), (seeing,support), (cultivation,counteragent)}
+TakesAsSupport => {(same_realm,other_realm), (contaminated_range,pure_range)}
+AbandonmentGrounds => {(same_realm,other_realm), (pure_range,contaminated_range)}
 ```
 
 ## 9. Interpretive Note

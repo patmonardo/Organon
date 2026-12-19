@@ -33,60 +33,64 @@ them as fruits.
 | `maula-ārūpya-trayasya` | genitive singular compound | of the three fundamental formless attainments |
 | `ca` | conjunction | and |
 
-
 `Phala` expresses a result relation, not identity: the meditative basis
 supports a Path whose result is a determinate parijñā.
 
+```text
+# tokens: anāgamya-phalam sarvāḥ dhyānānām pañca vā athavā aṣṭau sāmantakasya ekā maula-ārūpya-trayasya ca
+```
+
 ## 4. Grammar
 
-The first construction distributes a singular result-predicate over the full
-set:
+**Which word does “eight” complete?** Restore *sarvāḥ* before *dhyānānām*.
+The genitive asks for the fruits of the dhyānas. Resolve *vāthavā* into *vā
+athavā* and carry the question across the line to *aṣṭau*. Five and eight
+are rival answers.
 
-```text
-sarvāḥ [nava parijñāḥ]
-    anāgamya-phalam
+Resolve *sāmantakasyaikā* as *sāmantakasya ekā*. Supply *ekā* again after
+the final *ca*. The second genitive refers to a group of three attainments.
+The number of kinds of fruit remains one.
+
+```nltk-fcfg
+% start S
+# tokens: anāgamya-phalam sarvāḥ dhyānānām pañca vā athavā aṣṭau sāmantakasya ekā maula-ārūpya-trayasya ca
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> ALLFRUITS[SEM=?s0] DISPUTE[SEM=?s1] OTHER[SEM=?s2]
+ALLFRUITS[SEM=<Yield(?approach,?nine)>] -> FRUIT[CASE=nom,NUM=sg,GEN=n,SEM=?approach] EVERY[CASE=nom,NUM=pl,GEN=f,SEM=?nine]
+DISPUTE[SEM=<(Reported(vaibhasika,?five) & Reported(ghosaka,?eight))>] -> DHYANAS[CASE=gen,NUM=pl] FIVE[SEM=?five] OR ELSE EIGHT[SEM=?eight]
+OTHER[SEM=<(Yield(?space,?one) & Yield(?formless,?one))>] -> PRELIMINARY[CASE=gen,NUM=sg,SEM=?space] ONE[CASE=nom,NUM=sg,GEN=f,SEM=?one] FUNDAMENTAL[CASE=gen,NUM=sg,SEM=?formless] AND
+FRUIT[CASE=nom,NUM=sg,GEN=n,SEM=<approach>] -> 'anāgamya-phalam'
+EVERY[CASE=nom,NUM=pl,GEN=f,SEM=<nine>] -> 'sarvāḥ'
+DHYANAS[CASE=gen,NUM=pl] -> 'dhyānānām'
+FIVE[SEM=<five>] -> 'pañca'
+OR -> 'vā'
+ELSE -> 'athavā'
+EIGHT[SEM=<eight>] -> 'aṣṭau'
+PRELIMINARY[CASE=gen,NUM=sg,SEM=<space>] -> 'sāmantakasya'
+ONE[CASE=nom,NUM=sg,GEN=f,SEM=<one>] -> 'ekā'
+FUNDAMENTAL[CASE=gen,NUM=sg,SEM=<formless>] -> 'maula-ārūpya-trayasya'
+AND -> 'ca'
 ```
 
-The next construction supplies two alternative counts for the dhyānas:
-
-```text
-dhyānānām
-    pañca
-    vā athavā aṣṭau
+```nltk-dep
+'anāgamya-phalam' -> 'dhyānānām' | 'ekā' | 'sarvāḥ'
+'dhyānānām' -> 'pañca' | 'vā' | 'athavā' | 'aṣṭau'
+'ekā' -> 'sāmantakasya' | 'maula-ārūpya-trayasya' | 'ca'
 ```
-
-The Bhāṣya attributes five to the Vaibhāṣikas and eight to Bhadanta Ghoṣaka.
-The disjunction therefore records competing mappings, not uncertainty about
-the total number of parijñās.
-
-The final two genitives each govern an understood `phalam`:
-
-```text
-ākāśānantyāyatana-sāmantakasya
-    ekā [parijñā phalam]
-
-maulānām ārūpyāṇāṃ trayāṇām
-    ekā [parijñā phalam]
-```
-
-The prose also states that `dhyānāntara`, the intermediate dhyāna, is to be
-treated like the dhyānas.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> All [nine parijñās] are fruits of the anāgamya. Of the dhyānas there are
-> five—or alternatively eight. One is [the fruit] of the preliminary
-> concentration, and one of the three fundamental formless attainments.
+> All are fruits of *anāgamya*. Five or else eight are fruits of the
+> dhyānas. One belongs to the preliminary stage and one to the three
+> fundamental formless attainments.
 
 ### Bhāṣya-informed study translation
 
 > All nine *parijñās* can be fruits of *anāgamya*. The fundamental dhyānas
-> have five as fruits according to the Vaibhāṣikas, or eight according to
-> Bhadanta Ghoṣaka. The preliminary concentration for the Essence of infinite
-> space has one—the destruction of attachment to form—and each of the three
-> fundamental formless attainments has one: exhaustion of all fetters.
+> yield five in the Vaibhāṣika account or eight in Ghoṣaka’s. The approach
+> to the Essence of infinite space yields one. The three fundamental
+> formless attainments also yield one kind of completion.
 
 ## 6. Philosophical Translation
 
@@ -157,55 +161,52 @@ does not assign three different fruits to the three bases.
 
 ## 8. Logical Determination
 
-The fundamental relation is mediated:
+**What accounts for the difference of three?** Both accounts allow the five
+higher completions. Ghoṣaka adds the three Desire Realm completions of
+Seeing even for a practitioner already free of desire. His reason is the new
+uncontaminated acquisition of disconnection. The completion for abandonment
+of the lower fetters still belongs to *anāgamya* alone.
 
-```text
-MeditativeBasis
-    supports Path
-        yieldsAsFruit Parijñā
+Now compare the two single fruits. The approach to infinite space yields
+exhaustion of attachment to form. The three fundamental formless attainments
+yield complete exhaustion of the fetters. Equal counts need not name the
+same fruit.
+
+```nltk-sem
+allfruits : Yield(approach,nine)
+dispute : (Reported(vaibhasika,five) & Reported(ghosaka,eight))
+other : (Yield(space,one) & Yield(formless,one))
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Yield(approach,nine) & (Reported(vaibhasika,five) & Reported(ghosaka,eight)) & (Yield(space,one) & Yield(formless,one)))
 
-```text
-MeditativeBasis(b)
-    ≠ Parijñā(p)
+# THEORY two_results
+# EXPECT two_results T
+Fruit(space,form_attachment) & Fruit(formless,all_fetters)
 
-HigherMeditativeLevel(b)
-    ⇏ WiderParijñāFruitRange(b)
+# THEORY same_fruit
+# EXPECT same_fruit F
+exists x.(Fruit(space,x) & Fruit(formless,x))
 ```
 
-The shared assignments are:
-
-```text
-FruitSet(Anāgamya) = AllNineParijñās
-
-FruitSet(ĀkāśānantyāyatanaSāmantaka)
-    = {RūparāgaKṣayaParijñā}
-
-For b in ThreeFundamentalFormlessAttainments:
-    FruitSet(b) = {AllFetterExhaustionParijñā}
-```
-
-The disputed assignment is provenance-qualified:
-
-```text
-Vaibhāṣika:
-    Count(FruitSet(FundamentalDhyānas)) = 5
-
-BhadantaGhoṣaka:
-    Count(FruitSet(FundamentalDhyānas)) = 8
-```
-
-Ghoṣaka's inference depends on VAK 5.63's distinction:
-
-```text
-AlreadyFreeFromDesirePassion(person)
-AND Arises(PathOfSeeing, person)
-    → Acquires(person, UndefiledDisconnectionAcquisition)
-
-FreshAcquisitionOfDisconnection
-    ⇏ RepeatedDestructionOfSameAffliction
+```nltk-valuation
+all_fetters => all_fetters
+approach => approach
+eight => eight
+five => five
+form_attachment => form_attachment
+formless => formless
+ghosaka => ghosaka
+nine => nine
+one => one
+space => space
+vaibhasika => vaibhasika
+Yield => {(approach,nine), (space,one), (formless,one)}
+Reported => {(vaibhasika,five), (ghosaka,eight)}
+Fruit => {(space,form_attachment), (formless,all_fetters)}
 ```
 
 ## 9. Interpretive Note

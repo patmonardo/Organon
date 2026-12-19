@@ -5,9 +5,9 @@
 > sakṛt kṣayo visaṃyoga-lābhas teṣāṃ punaḥ punaḥ |
 > pratipakṣodaya-phala-prāptīndriya-vivṛddhiṣu || 5.63 ||
 
-> The afflictions are destroyed once, but disconnection from them can be
-> acquired repeatedly: when the liberation path arises, when a fruit of the
-> ascetic path is attained, or when the faculties develop, as appropriate.
+> Each affliction is exhausted once. One can acquire disconnection from it
+> repeatedly, as applicable, when the Path of Release arises, when a fruit
+> is attained and when the Faculties advance.
 
 ## 2. Continuous Sanskrit
 
@@ -49,29 +49,22 @@ transition.
 
 ## 3. Continuous Translation
 
-Does advancing to a further special stage of the path
-produce a further abandonment of the afflictions? No. Every
-affliction has a single exhaustion. Each is exhausted by
-the path of abandonment appropriate to it. What can occur
-again and again is the acquisition of disconnection from
-those afflictions. On how many occasions? On six: when the
-counteragent arises, when the fruits are attained, and when
-the faculties develop.
+Does reaching a higher stage of the Path produce a further abandonment of
+the afflictions? No. Each affliction is exhausted once, by the very Path
+that abandons it. One can acquire disconnection from those afflictions again
+and again.
 
-Here “counteragent” means the path of liberation
-(`vimuktimārga`). The fruits are the four fruits of the
-ascetic path; development of the faculties means transition
-of faculties (`indriyasaṃcāra`). On those occasions one
-acquires disconnection from an affliction. The rule must be
-applied as appropriate: for some afflictions it occurs on
-six occasions, for others on as few as two.
+On how many occasions? Six. The counteragent arises, fruits are attained and
+the Faculties develop. Here the counteragent means the Path of Release. The
+fruits are the four fruits of the ascetic life. Development of the Faculties
+means a transition of Faculties. On these occasions one acquires
+disconnection from an affliction. Apply this as appropriate. For some
+afflictions there are six occasions, for others as few as two.
 
-That very same disconnection receives the designation
-`parijñā` in these different conditions. There are two
-*parijñās*: knowledge as *parijñā* and abandonment as
-*parijñā*. The former is knowledge with outflows
-(`sāsravaṃ jñānam`); the latter is abandonment itself.
-The name of the cause is applied to its result.
+In these different states that same disconnection receives the name
+*parijñā*, full comprehension. There are two senses of full comprehension.
+The first is Knowing, here described as Knowing with influx. The second is
+abandonment itself. The name of the cause is applied to its fruit.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -96,9 +89,8 @@ The same `visaṃyoga` can then be called `parijñā` under
 various conditions. The text distinguishes knowledge as
 *parijñā* from abandonment as *parijñā*, and explains the
 second naming as a transfer from cause to result. The
-running Sanskrit reads `sāsravaṃ jñānam` (knowledge with
-outflows), whereas [Xuanzang's Chinese Kośa translation](https://deerpark.app/cbeta/T1558/21)
-reads `無漏智` (knowledge without outflows) at this point.
+running Sanskrit reads `sāsravaṃ jñānam` (Knowing with influx), whereas [Xuanzang's Chinese Kośa translation](https://deerpark.app/cbeta/T1558/21)
+reads `無漏智` (Knowing without influx) at this point.
 The two witnesses disagree on this predicate; the
 continuous translation follows the Sanskrit witness.
 This transitional gloss is necessary for
@@ -107,13 +99,14 @@ abandonment-*parijñās* there are.
 
 ## 5. Translation and Interpretation
 
+[Pradhan, p. 322, line 7](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=171) also prints *sāsravaṃ jñānam*. The difference from Xuanzang noted above concerns the prose definition of Knowing. The verse itself makes no such qualification.
+
 **Translation decisions.** `Kṣaya` is the affliction's
 exhaustion; `visaṃyogalābha` is acquisition of disconnection
 from it. “Repeatedly” qualifies the latter, never repeated
 destruction of the same affliction. The six occasions are
 the Bhāṣya's one-plus-four-plus-one unpacking of the verse's
-three expressions. `Sāsravaṃ` is rendered literally “with
-outflows” and remains a review point.
+three expressions. `Sāsravaṃ` is rendered “with influx” and remains a review point.
 
 **Organon reconstruction.** Our Anuśaya:Mārga dyad can
 distinguish the irreversible severance of a specific

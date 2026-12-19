@@ -5,11 +5,11 @@
 > tad-anye bhāvanā-heyāḥ svatantrāś ca tathā malāḥ |
 > kāme 'śubhāḥ trayo dvidhā pareṇāvyākṛtās tataḥ || 5.52 ||
 
-> The five remaining envelopments are to be abandoned through cultivation and
-> are independent; the six stains are likewise. In the Desire Realm these
-> secondary afflictions are unwholesome, except that torpor, excitation, and
-> sleepiness can also be indeterminate. Above that domain, those occurring as
-> applicable are indeterminate.
+> The other five envelopments are independent and abandoned through
+> Cultivation alone. So are the six stains. In the Desire Realm these
+> secondary afflictions are unwholesome, though torpor, excitation and
+> sleepiness can also be indeterminate. Above it, those that occur are
+> indeterminate.
 
 ## 2. Continuous Sanskrit
 
@@ -42,20 +42,16 @@ than silently normalized.
 
 ## 3. Continuous Translation
 
-The other upakleśas included among the enveloping
-afflictions, beyond the five just discussed, are abandoned
-only through cultivation. These are envy, avarice, remorse,
-anger, and concealment; they are also independent. The
-commentary grounds their independence in an intense mode
-of conjunction. As these five are cultivation-abandoned
-and independent, so too are the six afflictive stains.
+Of the enveloping afflictions, the five left over are abandoned only through
+Cultivation. These are envy, avarice, remorse, anger and concealment. They
+are also independent. The explanation appeals to the strength of their
+conjunction. Like these five, the six afflictive stains are independent and
+abandoned through Cultivation alone.
 
-The upakleśas under discussion are unwholesome in the
-Desire Realm. Even there, three have two possible ethical
-values: torpor, excitation, and sleepiness can be
-unwholesome or indeterminate. Above the Desire Realm,
-the upakleśas that occur there are indeterminate, as
-applicable.
+In the Desire Realm the secondary afflictions under discussion are
+unwholesome. Even there, three admit two possibilities. Torpor, excitation
+and sleepiness may be unwholesome or indeterminate. Above the Desire Realm,
+those secondary afflictions that occur are indeterminate.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -86,6 +82,8 @@ the Desire Realm. Carrying the earlier gloss forward would
 misread the verse's active classification.
 
 ## 5. Translation and Interpretation
+
+[Gokhale, p. 92, V.53](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12) prints *trayo dve vā*. We follow *trayo dvidhā* in the running commentary. It names three factors and assigns them two possible values.
 
 **Translation decisions.** `Tadanye` refers to the five
 envelopments other than 5.51's named five. `Aśubha` is

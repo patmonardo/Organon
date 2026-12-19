@@ -38,11 +38,11 @@ theories and valuations in §8. The audit counts require both sections to pass.
 | Indriya | 73 | 73 | 72 | 71 |
 | Loka | 102 | 44 | 44 | 44 |
 | Karma | 127 | 127 | 127 | 127 |
-| Anuśaya | 70 | 38 | 38 | 38 |
+| Anuśaya | 70 | 70 | 70 | 70 |
 | Mārga | 79 | 0 | — | — |
 | Jñāna | 56 | 0 | — | — |
 | Samāpatti | 43 | 43 | 43 | 0 |
-| **Total** | **598** | **373** | **351** | **305** |
+| **Total** | **598** | **405** | **383** | **337** |
 
 The 2026-12-19 update to the Anuśaya row uses Python 3.12.10 and NLTK 3.9.4. The earlier
 2026-12-16 comparison with Python 3.13.5 and NLTK 3.10.3 covered the 208
@@ -82,7 +82,7 @@ symbol declarations and an expectation for each theory.
   4.112, the four cases of benefit in 4.114 and the distinction between
   doing and accumulating in 4.120. The Bhāṣyas remain prose studies.
 - **Anuśaya.** [5.01](../05-anusaya/VAK_5.01.md#4-grammar) through
-  [5.38](../05-anusaya/VAK_5.38.md#8-logical-determination) pass both audits.
+  [5.70](../05-anusaya/VAK_5.70.md#8-logical-determination) pass both audits.
   The tests reconstruct the two divisions of the six, the 98 cases across
   the three realms and the nine comparisons of conceit from the valuations.
   They also check the eleven, nine and six cases in 5.12–5.14, the two
@@ -99,10 +99,42 @@ symbol declarations and an expectation for each theory.
   Consciousness and the higher Support excluded in 5.18.
   [5.32cd](../workbooks/05-anusaya/VAK_5.32cd-WORKBOOK.md) parses
   Gokhale’s ablative *mohāt* and tests whether denying suffering of
-  one case entails its absence in every case. The tests through 5.38
-  trace the ten afflictions and regroup the same 108
+  one case entails its absence in every case.
+  [5.33](../workbooks/05-anusaya/VAK_5.33-WORKBOOK.md) exchanges
+  permanence and annihilation and checks both readings of *anyatra*.
+  [5.34](../workbooks/05-anusaya/VAK_5.34-WORKBOOK.md) checks all
+  three powers, the reference of *tatra* and the reported exception.
+  [5.35](../workbooks/05-anusaya/VAK_5.35-WORKBOOK.md) tests the
+  scope of *vinā mohena* and *eva*, the singular locative *rūpārūpye*,
+  and the difference between occurrence and separate membership.
+  [5.36](../workbooks/05-anusaya/VAK_5.36-WORKBOOK.md) checks the
+  three shared predicates, the distinct grounds for union and division,
+  and the direction of the root relation.
+  [5.37](../workbooks/05-anusaya/VAK_5.37-WORKBOOK.md) tests the
+  scope of the two negatives and reconstructs the twelve views in each
+  realm before moving all thirty-six into a separate class.
+  [5.38](../workbooks/05-anusaya/VAK_5.38-WORKBOOK.md) locates
+  satkāya-view among the thirty, checks the six by realm and mode of
+  abandonment, and keeps the two examples of mistaken efficacy distinct.
+  The tests through 5.38 trace the ten afflictions and regroup the same 108
   factors as influxes, floods, yokes and appropriations.
-  The remaining 32 studies have prose analyses.
+  [5.39](../workbooks/05-anusaya/VAK_5.39-WORKBOOK.md) tests the scope
+  of *dvidhā* and distinguishes the effort to produce an affliction
+  from the effort to prevent it.
+  [5.40](../workbooks/05-anusaya/VAK_5.40-WORKBOOK.md) assigns five
+  verbs to four names, checks the subject of each account of flow
+  and tests the alternative explanation of *yoga*.
+  [5.41](../workbooks/05-anusaya/VAK_5.41-WORKBOOK.md) tests the
+  dual and singular, reconstructs both eighteens from 5.03–05 and
+  checks the exchange of the two rows of twelve.
+  The Anuśaya Workbook tests check cited warrants against the numbered
+  studies and resolve claim references in their target entries, including
+  links to other Workbooks.
+  The [5.42–58](../05-anusaya/VAK_5.42.md#8-logical-determination) checks
+  compare the eight and ten envelopments and recover the sixteen factors
+  from the groups assigned to Feeling. The closing studies test the
+  contrasting grounds of abandonment and the [5.69–70](../05-anusaya/VAK_5.70.md#8-logical-determination)
+  distinction between present possession and acquisition at one time.
 - **Mārga and Jñāna.** The written analyses still need conversion
   for selected passages. See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
   for the distinction between Knowledge and View in tabular and symbolic form.
@@ -124,8 +156,8 @@ python tests/audit_nltk_blocks.py --chapter 2
 python tests/audit_nltk_blocks.py --chapter 3 --end 44
 python tests/audit_nltk_blocks.py --chapter 4 --strict
 python -B -m unittest discover -s tests -p test_karma_nltk.py
-python tests/audit_nltk_blocks.py --chapter 5 --start 1 --end 38 --strict
-python -B -m unittest discover -s tests -p test_anusaya_nltk.py
+python tests/audit_nltk_blocks.py --chapter 5 --start 1 --end 70 --strict
+python -B -m unittest discover -s tests -p 'test_anusaya*.py'
 python tests/audit_nltk_blocks.py --chapter 8
 python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md
 ```

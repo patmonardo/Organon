@@ -5,8 +5,9 @@
 > pañcadhaivordhvabhāgīyaṃ dvau rāgau rūpyarūpijau |
 > auddhatyamānamohāś ca vidvaśād bandhanatrayam || 5.45 ||
 
-> The higher-part fetters are five: attachment to form, attachment to the
-> formless, excitation, conceit, and ignorance. The three bonds are governed by the three feelings.
+> The five higher fetters are attachment to the Form Realm, attachment to
+> the Formless Realm, excitation, conceit and ignorance. The three bonds are
+> distinguished according to Feeling.
 
 ## 2. Continuous Sanskrit
 
@@ -47,39 +48,33 @@ and prose `trivedanāvaśārttīṇi` remain uncertain.
 
 ## 3. Continuous Translation
 
-Just as the Blessed One taught five lower fetters, so, again,
-the higher-part [fetter-group] is precisely fivefold. How so?
-He says: the two attachments born in the form and formless
-domains. Those two, together with restlessness, conceit, and
-delusion, are the five higher-part fetters, namely attachment
-to form, attachment to the formless, restlessness, conceit,
-and ignorance. Because they remain unabandoned, one does not
-pass beyond the higher domains. The discussion of fetters is
-complete.
+Just as the Blessed One taught five lower fetters, so too there are five
+higher fetters. Which five? The two attachments arising in the Form and
+Formless Realms, together with excitation, conceit and delusion. These are
+attachment to form, attachment to the formless, excitation, conceit and
+ignorance. Until they are abandoned one cannot pass beyond the higher
+Realms. This completes the discussion of fetters.
 
-What are the bonds? There are three: all attachment is a bond,
-all hostility is a bond, and all delusion is a bond. Why
-did the Blessed One teach precisely these three as bonds?
-The Kārikā says `vidvaśād bandhanatrayam`, whose first term
-is uncertain in this witness. The prose says that the bonds
-are under the sway of the three feelings, though its form
-`trivedanāvaśārttīṇi` is also uncertain. In pleasant feeling,
-attachment lies along by Support and conjunction. In painful feeling,
-hostility; in neither painful nor pleasant feeling, delusion,
-while attachment and hostility do not do so in the same way.
-Or the restriction is based on having what belongs to one's
-own continuum as Support [the exact target is unspecified].
+What are the bonds? There are three. All attachment is a bond, all hostility
+is a bond and all delusion is a bond. Why did the Blessed One teach just
+these three as bonds?
 
-The anuśayas have already been explained. Secondary
-afflictions are next. All afflictions (*kleśas*) are also
-secondary afflictions (*upakleśas*) insofar as they afflict
-Consciousness (*citta*).
+“The three bonds accord with Feeling.” The three are distinguished according
+to the three Feelings. Attachment adheres to pleasant Feeling through
+Support and through conjunction. Hostility adheres to painful Feeling.
+Delusion adheres to Feeling that is neither painful nor pleasant. Attachment
+and hostility do not do so in the same way. Alternatively, the restriction
+concerns what one takes as Support within one’s own continuum.
+
+The anuśayas have already been explained. We must now explain secondary
+afflictions. All afflictions are also secondary afflictions because they
+afflict Consciousness.
 
 ## 4. Argument and Doctrinal Determination
 
 The Bhāṣya explicitly says `samāptaḥ saṃyojanaprasaṅgaḥ`:
 the account of fetters has ended. This controls the
-distributed verse. Restlessness, conceit, and ignorance
+distributed verse. Excitation, conceit, and ignorance
 complete the five **higher fetters**; they are not the three
 bonds. The bond question begins afterward, and its answer
 names attachment, hostility, and delusion.
@@ -103,6 +98,8 @@ ground that they afflict Consciousness (*citta*); 5.46 will distinguish other
 afflicted mental factors from the kleśas.
 
 ## 5. Translation and Interpretation
+
+[Gokhale, p. 92, V.46](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12) also prints *vidvaśād*. We retain the short expression and take its sense from the prose on Feeling.
 
 **Translation decisions.** The Kārikā's `vidvaśād` cannot
 be securely translated from this witness alone. The prose

@@ -14,308 +14,285 @@ saṃyojanādi-bhedena punas te pañcadhoditāḥ |
 dravyāmarśana-sāmānyād dṛṣṭī saṃyojanāntaram || 5.41 ||
 ```
 
-VAK 5.41 opens a new fivefold division of the same anuśayas: fetter, bond,
-anuśaya, secondary affliction, and paryavasthāna. Within the first division,
-the five views are consolidated into two distinct fetters on explicitly stated
-grounds.
+In [5.40](VAK_5.40.md#4-grammar) we asked what flows. Here the
+commentator asks whether a view can still adhere where the fetter
+of view has no hold. Try answering before reading the second line.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `saṃyojana-ādi-bhedena` | instrumental singular masculine compound | through the division beginning with fetters |
-| `punaḥ` | indeclinable adverb | again, under another division |
-| `te` | nominative plural masculine pronoun | those same anuśayas |
-| `pañcadhā` | indeclinable adverb | fivefold, in five ways |
-| `uditāḥ` | nominative plural masculine past passive participle of `ud-√vac` | stated or taught |
-| `dravya-āmarśana-sāmānyāt` | ablative singular neuter compound | because of commonality in real-item constitution and in grasping |
-| `dṛṣṭī` | nominative dual feminine | the two classes of views |
-| `saṃyojana-antaram` | nominative singular neuter used distributively | each a distinct fetter, another fetter-class |
+| *saṃyojana-ādi-bhedena* | instrumental singular of *bheda* in compound | by a division beginning with fetters |
+| *punaḥ* | adverb | again |
+| *te* | masculine nominative plural | those [anuśayas] |
+| *pañcadhā* | numeral adverb | in five ways |
+| *uditāḥ* | masculine nominative plural, past passive participle of *√vac* | taught, stated |
+| *dravya-āmarśana-sāmānyāt* | ablative singular of *sāmānya* in compound | on account of commonality in factors and in taking hold |
+| *dṛṣṭī* | feminine nominative dual | the two views |
+| *saṃyojana-antaram* | neuter nominative singular, predicate noun | a further fetter |
 
-
-The dual `dṛṣṭī` refers to two grouped classes, not two individual views. The
-Bhāṣya identifies them as the three views comprising the view-fetter and the
-two grasping-views comprising the grasping-fetter.
+```text
+# tokens: saṃyojana-ādi-bhedena punaḥ te pañcadhā uditāḥ dravya-āmarśana-sāmānyāt dṛṣṭī saṃyojana-antaram
+```
 
 ## 4. Grammar
 
-**Renewed fivefold division**
+**What is repeated?** Resolve *punas te pañcadhoditāḥ* into
+*punaḥ te pañcadhā uditāḥ*. Read *te* with *uditāḥ*. The Bhāṣya
+fills out the subject as *ta eva anuśayāḥ*, “those very anuśayas.”
+What is done again is the teaching. *Pañcadhā* tells us how.
 
-```text
-te [eva anuśayāḥ]
-    punaḥ
-    saṃyojana-ādi-bhedena
-    pañcadhā uditāḥ
+**Where does the first half end?** Stop after *uditāḥ*. The prose
+gives five headings, takes up the first, lists nine fetters and
+asks why two of those nine are needed for the five views. Only
+now read the second half.
+
+**Two of what?** Cover the English. Write a number over each noun.
+
+> *dṛṣṭī saṃyojanāntaram*
+
+Two views, one further fetter. Supply “constitute.” Go back
+to [5.03](VAK_5.03.md#4-grammar)
+and find the dual *parāmarśau*. Here those two overvaluations
+are called *dṛṣṭī*. In the prose *ete … kṛte* means “these two
+have been made [a further fetter].” Both words follow the gender
+and number of *dṛṣṭī*.
+
+**Which things are alike?** The verse gives a single ablative
+ending. The prose uses it twice, first in *dravya-sāmānyāt*,
+then in *parāmarśana-sāmānyāt*. In the first comparison put the
+two views together on one side and the three on the other. In
+the second, compare the two with one another. What do both do?
+
+```nltk-fcfg
+% start S
+# tokens: saṃyojana-ādi-bhedena punaḥ te pañcadhā uditāḥ dravya-āmarśana-sāmānyāt dṛṣṭī saṃyojana-antaram
+S[SEM=<(?a & ?b)>] -> SCHEME[SEM=?a] PAIR[SEM=?b]
+SCHEME[SEM=<(Divisions(?s,?n) & BeginsWith(?s,?f))>] -> BY[CASE=ins,SEM=?f] AGAIN THESE[CASE=nom,NUM=?m,GEN=m,SEM=?s] FIVE[SEM=?n] STATED[CASE=nom,NUM=?m,GEN=m]
+PAIR[SEM=<(TogetherForm(?p,?f) & ?g)>] -> GROUNDS[CASE=abl,SEM=?g] VIEWS[CASE=nom,NUM=du,GEN=f,SEM=?p] FETTER[CASE=nom,NUM=sg,GEN=n,SEM=?f]
+BY[CASE=ins,SEM=<fetters>] -> 'saṃyojana-ādi-bhedena'
+AGAIN -> 'punaḥ'
+THESE[CASE=nom,NUM=pl,GEN=m,SEM=<anusayas>] -> 'te'
+FIVE[SEM=<five>] -> 'pañcadhā'
+STATED[CASE=nom,NUM=pl,GEN=m] -> 'uditāḥ'
+GROUNDS[CASE=abl,SEM=<(EqualCount(pair,trio) & SharedAct(pair,overvaluing))>] -> 'dravya-āmarśana-sāmānyāt'
+VIEWS[CASE=nom,NUM=du,GEN=f,SEM=<pair>] -> 'dṛṣṭī'
+FETTER[CASE=nom,NUM=sg,GEN=n,SEM=<overvaluation>] -> 'saṃyojana-antaram'
 ```
 
-`Te` resumes the same anuśayas; `punaḥ` marks reclassification rather than a
-new inventory. The instrumental compound supplies the principle of division,
-and `pañcadhā` is specified by the Bhāṣya as:
-
-```text
-saṃyojana | bandhana | anuśaya | upakleśa | paryavasthāna
+```nltk-dep
+'uditāḥ' -> 'saṃyojana-ādi-bhedena' | 'punaḥ' | 'te' | 'pañcadhā' | 'saṃyojana-antaram'
+'saṃyojana-antaram' -> 'dravya-āmarśana-sāmānyāt' | 'dṛṣṭī'
 ```
-
-**Ground of the two view-fetters**
-
-```text
-dravya-sāmānyāt
-āmarśana-sāmānyāt ca
-    dṛṣṭī
-    saṃyojana-antaram [bhavataḥ]
-```
-
-The ablative states the causal ground of classification. The compact singular
-`saṃyojanāntaram` is distributive in sense: the two view-groups are established
-as distinct fetters. The Bhāṣya specifies the dravya-ground numerically—each
-group comprises eighteen real items—and applies commonality of grasping to the
-two parāmarśa-views.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Through the division beginning with fetters, those [same anuśayas] are again
-> taught fivefold. Because of commonality in real-item constitution and in
-> grasping, the two [classes of] views are each a distinct fetter.
+> By a division beginning with fetters, those are again stated
+> fivefold. On grounds of commonality in factors and in taking
+> hold, the two views [constitute] a further fetter.
 
 ### Bhāṣya-informed study translation
 
-> Those same anuśayas are taught again fivefold by divisions beginning
-> with fetters. Through commonality of real factors and of grasping, the
-> two classes of views are distinct fetters.
+> Those very anuśayas are taught again in five ways, beginning
+> with fetters. The two views of overvaluation together form a
+> further fetter. They equal the other three views in number of
+> factors and share a way of taking hold.
 
 ## 6. Philosophical Translation
 
-> The same afflictive determination acquires a different classificatory
-> position when the governing relation changes. As anuśaya it lies along and
-> can recur; as saṃyojana it binds under a specified relation and context.
-> Hence the presence of view as an associated anuśaya does not entail the
-> present operation of the view-fetter. Within the fetter taxonomy, the views
-> themselves are organized into two genera through determinate commonality:
-> equal real-item constitution grounds their coordination, while the pair of
-> parāmarśa-views shares the positive operation of grasping. Classification
-> therefore preserves both the identity of the afflictive field and the
-> difference of the relations through which it is judged.
+> I have a view. I also take it to be the highest. When I ask
+> what has taken hold of me, which of these two judgments am
+> I examining?
 
-The source's compact `grāhya-grāhaka-bheda` marks an asymmetry between what is
-taken up and the operation that takes hold; its exact scope should not be
-expanded beyond the Bhāṣya's concise statement.
+This is a study of the second judgment in the light of
+[5.07](VAK_5.07_bhasya.md#3-continuous-translation). It illustrates
+one of the two overvaluations. The other concerns what I take to
+be a cause or a path.
 
 ## 7. Technical Vocabulary
 
-**`Saṃyojana` — fetter**
-
-An afflictive determination considered as binding or fastening the continuum.
-The Bhāṣya enumerates nine: attraction, hostility, conceit, ignorance, view,
-grasping, doubt, envy, and avarice.
-
-**The new fivefold division**
-
-```text
-saṃyojana       fetter
-bandhana        bond
-anuśaya         underlying afflictive tendency
-upakleśa        secondary affliction
-paryavasthāna   enveloping or dominating manifestation
-```
-
-These are five classifications of the same afflictive field, not five wholly
-separate inventories.
-
-**`Anunaya-saṃyojana` — fetter of attraction**
-
-Defined as attachment across all three domains (`traidhātuka-rāga`). The Bhāṣya
-says that the remaining fetters are to be correlated with the earlier field
-as applicable.
-
-**`Dṛṣṭi-saṃyojana` — view-fetter**
-
-The three-view group, with eighteen counted factors in this Bhāṣya. Its
-members are body-view, extreme view, and false view in the wider chapter
-classification; this unit does not repeat their names.
-
-**`Parāmarśa-saṃyojana` — grasping-fetter**
-
-The grouped fetter comprising grasping at views and grasping at discipline and
-observance. These likewise constitute eighteen dravyas and share
-`parāmarśa-svabhāva`, the nature of grasping.
-
-**`Dravya-sāmānya` — commonality in dravya-constitution**
-
-Here the Bhāṣya gives a specific enumerative ground: the three-view group and
-the two-view group each comprise eighteen counted factors. This ground should
-not be replaced by an unstated common cognitive substrate.
-
-**`Āmarśana-sāmānya` — commonality of grasping**
-
-The common grasping nature attributed to the two parāmarśa views. The local
-sentence is compact; it does not specify a full theory of their operation.
-
-**`Grāhya-grāhaka-bheda` — distinction between grasped and grasper**
-
-The Bhāṣya's concluding distinction between what is grasped and what grasps.
-Its exact application to the two view groups remains open.
-
-**`Sarvatraga` and `asarvatraga` — universal and non-universal**
-
-The path-stage counterexample depends on this distinction. The relevant
-universal view has already been abandoned, and no remaining non-universal
-member of the view-fetter bears the required Support and conjunction relations.
+| Term | Study rendering | What to ask |
+|---|---|---|
+| *Saṃyojana* | Fetter | What binds the person with respect to these dharmas? |
+| *Dṛṣṭisaṃyojana* | Fetter of view | Which three views constitute it? |
+| *Parāmarśa* | Overvaluation | What standing do I give to what I grasp? |
+| *Āmarśana* | Taking hold | What act do the two have in common? |
+| *Dravya* | Factor | In how many Realms and divisions does this view occur? |
+| *Dṛṣṭyanuśaya* | View-anuśaya | Which of the five views still adheres here? |
 
 ## 8. Logical Determination
 
-The verse first separates field, division, and class:
+**How can a view adhere where the fetter of view does not bind?**
+Read the [question and answer](VAK_5.41_bhasya.md#3-continuous-translation)
+three times. Each time follow a different subject.
 
-```text
-UnderlyingField = Anuśayas
+1. *Saṃprayukteṣu* describes the **dharmas**. Choose one conjoined
+   with overvaluation of views, to be abandoned through Seeing cessation.
+2. *Saṃyuktaḥ* describes the **person**. After Knowledge of origination
+   and before Knowledge of cessation, attraction can bind this person
+   by taking that dharma as Support. Which of the three views in the
+   fetter of view can still reach it? The universal ones have been
+   abandoned. The others neither take it as Support nor accompany it.
+3. *Anuśete* has the **view-anuśaya** as subject. Overvaluation of
+   views is itself a view. It still adheres through conjunction under
+   the [rule of 5.18](VAK_5.18_bhasya.md#3-continuous-translation).
 
-ClassifyBy(UnderlyingField, FivefoldAfflictiveMode)
-    → {Saṃyojana, Bandhana, Anuśaya, Upakleśa, Paryavasthāna}
+The tempting inference is “wherever any view adheres, the fetter
+of view binds.” We have all five views available for the premise.
+Only three can supply the conclusion.
+
+**Where do the two eighteens come from?** Take one Realm first.
+Count the divisions in which each view is abandoned through Seeing.
+Use [5.04](VAK_5.04.md#8-logical-determination) and
+[5.05](VAK_5.05.md#8-logical-determination) to check the extension
+to the three Realms.
+
+| View | Suffering | Origination | Cessation | Path | Three Realms |
+|---|---:|---:|---:|---:|---:|
+| Satkāya-view | 1 | – | – | – | 3 |
+| False view | 1 | 1 | 1 | 1 | 12 |
+| Extreme-grasping view | 1 | – | – | – | 3 |
+| Overvaluation of views | 1 | 1 | 1 | 1 | 12 |
+| Overvaluation of discipline and observance | 1 | – | – | 1 | 6 |
+
+The first three give 3 + 12 + 3. The last two give 12 + 6.
+In [5.38](VAK_5.38.md#8-logical-determination) only the six
+were taken out of the thirty-six. Here the twelve cases of
+overvaluation of views join those six.
+
+**Does the count decide the division?** Exchange the two rows of
+twelve. Both totals remain eighteen. The new pair loses the act
+that the two overvaluations share. This is our test of the two
+reasons given in the prose.
+
+**A View as an Aspect.** Try our Organon proposal that an Aspect
+is a function within an Essential Relation. I can deny something real
+and then take that very denial to be supreme. What I asserted in the first
+judgment functions as what is grasped in the second. The appraisal
+itself is a view. Now mistake a practice for the Path. A practice
+can occupy the place of what is grasped without being a view.
+
+The last two formulas test these examples separately from the
+Path case. In `Grasps` the first argument does the grasping.
+We use *dṛṣṭi* for “view” throughout the translation and reserve
+“Aspect” for the proposed reading.
+
+The finite reading takes one person and one occasion from the
+answer. `target` is the chosen dharma. `FetterOf` classifies a
+kind of view. `Bound` records a judgment about a person here.
+
+```nltk-sem
+scheme : (Divisions(anusayas,five) & BeginsWith(anusayas,fetters))
+pair : (TogetherForm(pair,overvaluation) & (EqualCount(pair,trio) & SharedAct(pair,overvaluing)))
 ```
 
-The view-fetters are produced by determinate grounds:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Divisions(anusayas,five) & BeginsWith(anusayas,fetters)) & (TogetherForm(pair,overvaluation) & (EqualCount(pair,trio) & SharedAct(pair,overvaluing))))
 
-```text
-MemberCount(ThreeViewGroup) = 18
-MemberCount(TwoGraspingViewGroup) = 18
-    → DravyaCommonalityBetweenGroups
+# THEORY division
+# EXPECT division T
+TogetherForm(trio,view_fetter) & Size(trio,eighteen) & Size(pair,eighteen)
 
-ParāmarśaNature(ViewGrasping)
-AND ParāmarśaNature(DisciplineObservanceGrasping)
-    → GroupUnder(ParāmarśaSaṃyojana)
+# THEORY occasion
+# EXPECT occasion T
+Arisen(origin_knowledge) & -Arisen(cessation_knowledge) & Support(attraction,target) & Bound(person,attraction,target) & -Bound(person,view_fetter,target)
+
+# THEORY adherence
+# EXPECT adherence T
+exists x.(View(x) & FetterOf(x,overvaluation) & Conjoined(x,target) & Unabandoned(x) & Adheres(x,target))
+
+# THEORY inference
+# EXPECT inference F
+all x.((View(x) & Adheres(x,target)) -> Bound(person,view_fetter,target))
+
+# THEORY count_alone
+# EXPECT count_alone F
+all x.(EqualCount(x,trio) -> SharedAct(x,overvaluing))
+
+# THEORY view_of_view
+# EXPECT view_of_view T
+exists x.exists y.(View(x) & View(y) & Grasps(x,y) & -(x = y))
+
+# THEORY grasped_is_view
+# EXPECT grasped_is_view F
+all x.all y.((View(x) & Grasps(x,y)) -> View(y))
 ```
 
-The Bhāṣya's path-stage example proves non-equivalence of predicates:
-
-```text
-SamudayaKnowledgeArisen
-AND NirodhaKnowledgeNotYetArisen
-AND DharmaConjoinedWithParāmarśaView(x)
-AND AbandonedBySeeingCessationOrPath(x)
-    → DṛṣṭyAnuśayaLiesAlongByConjunction(x)
-    AND BoundByAnunayaSaṃyojanaThroughSupport(x)
-    AND NOT BoundByDṛṣṭiSaṃyojana(x)
+```nltk-valuation
+anusayas => anusayas
+five => five
+fetters => fetters
+pair => pair
+trio => trio
+overvaluation => overvaluation
+view_fetter => view_fetter
+overvaluing => overvaluing
+eighteen => eighteen
+person => person
+attraction => attraction
+target => target
+origin_knowledge => origin_knowledge
+cessation_knowledge => cessation_knowledge
+Divisions => {(anusayas,five)}
+BeginsWith => {(anusayas,fetters)}
+TogetherForm => {(pair,overvaluation), (trio,view_fetter)}
+Size => {(pair,eighteen), (trio,eighteen), (exchanged,eighteen)}
+EqualCount => {(pair,trio), (exchanged,trio)}
+SharedAct => {(pair,overvaluing)}
+View => {satkaya, denial, extreme, overviews, observance}
+FetterOf => {(satkaya,view_fetter), (denial,view_fetter), (extreme,view_fetter), (overviews,overvaluation), (observance,overvaluation)}
+Arisen => {origin_knowledge}
+Support => {(attraction,target)}
+Bound => {(person,attraction,target)}
+Conjoined => {(overviews,target)}
+Unabandoned => {overviews}
+Adheres => {(overviews,target)}
+Grasps => {(overviews,denial), (observance,practice)}
 ```
-
-Therefore:
-
-```text
-DṛṣṭyAnuśaya(x, context)
-    ⇏ DṛṣṭiSaṃyojana(x, context)
-```
-
-Classification is context-indexed because the relevant Support relations,
-conjunctions, and abandonments change across the Path.
 
 ## 9. Interpretive Note
 
-**Source determination.** VAK 5.41 begins a second series of classifications.
-The Bhāṣya first lists nine fetters, then uses a technically precise path-stage
-case to show that fetter and anuśaya cannot be treated as synonyms with
-identical extension.
+**An Organon experiment with persistence.** In the
+[boat of 5.40](../workbooks/05-anusaya/VAK_5.40-DISTILLATION.md)
+I can hold my place against the current. The bank appears stationary
+to me. Has the current ceased to act? I can test that by lifting
+the oars.
 
-**The counterexample.** After knowledge of arising has occurred but before
-knowledge of cessation has arisen, dharmas conjoined with the two parāmarśa-
-views to be abandoned through seeing cessation and the Path still have
-view-anuśaya lying along through conjunction. Yet the view-fetter does not bind
-them, because the universal view has already been abandoned and no suitable
-non-universal view-fetter remains in the required relations.
+Here I can leave a number unchanged while losing the very operation
+that warranted the grouping. What evidence would let me recognize
+the persistence of an activity through a change in its appearance?
+This is our question about *svadharma*. The [proposed word division](VAK_5.41_bhasya.md#5-translation-and-interpretation)
+in the commentary uses *svabhāva* of the two views.
 
-This makes the distinction operationally exact:
-
-```text
-same dharma and same broad afflictive family
-    + changed Path-context
-        → different truth-value under a different classificatory relation
-```
-
-**Commonality without flattening.** The three views and two grasping-views are
-not arbitrarily bundled, but neither are their groups generated by one vague
-similarity. The Bhāṣya preserves two levels: equality in eighteen-item
-constitution coordinates the groups, while shared grasping-nature internally
-unifies the parāmarśa pair.
-
-**Organon interpretation.** Classification must be represented at least as a
-four-place determination:
-
-```text
-Classifies(
-    AfflictiveFactor,
-    ClassificationPrinciple,
-    PathContext,
-    ResultingClass
-)
-```
-
-Entity identity alone cannot settle class membership. A proposed Dataset must
-retain the current abandonments, Support, conjunction, and governing relation.
-The `grāhya/grāhaka` distinction suggests typed roles within the grasping
-relation, though its application here remains philologically compact. This is
-an Organon architectural proposal, not a data model supplied by Vasubandhu.
+See the [Workbook](../workbooks/05-anusaya/VAK_5.41-WORKBOOK.md)
+and [Distillation](../workbooks/05-anusaya/VAK_5.41-DISTILLATION.md).
 
 ## 10. OWL++ Seed
 
 ```text
-Class: AfflictiveFactor
-Class: ClassificationPrinciple
-Class: ClassificationAssertion
-Class: PathContext
-Class: Fetter
-Class: ViewFetter
-    SubClassOf: Fetter
-Class: GraspingFetter
-    SubClassOf: Fetter
-Class: View
-Class: ViewAnusaya
-Class: GraspingRelation
-Class: GraspedRole
-Class: GrasperRole
+Claim: BoundThroughSupport
+    Subject: Person
+    Predicate: boundBy
+    Object: FetterOfAttraction
+    WithRespectTo: SelectedDharma
+    Stage: AfterKnowledgeOfOriginationBeforeKnowledgeOfCessation
 
-ObjectProperty: classifiedUnder
-    Domain: AfflictiveFactor
-    Range: ClassificationPrinciple
+Claim: ViewAdheresThroughConjunction
+    Subject: OvervaluationOfViews
+    Predicate: adheresTo
+    Object: SelectedDharma
+    Through: Conjunction
+    Stage: AfterKnowledgeOfOriginationBeforeKnowledgeOfCessation
 
-ObjectProperty: classifiedAs
-    Domain: AfflictiveFactor
-    Range: Fetter
-
-ObjectProperty: validInContext
-    Domain: ClassificationAssertion
-    Range: PathContext
-
-ObjectProperty: hasGrasped
-    Domain: GraspingRelation
-    Range: View
-
-ObjectProperty: hasGrasper
-    Domain: GraspingRelation
-    Range: AfflictiveFactor
-
-DataProperty: hasDravyaCount
-    Range: Integer
-
-Fact: hasDravyaCount(ThreeViewGroup, 18)
-Fact: hasDravyaCount(TwoGraspingViewGroup, 18)
-
-Rule: ViewGrasping(?x)
-    AND DisciplineObservanceGrasping(?y)
-    AND SharesParāmarśaNature(?x, ?y)
-    -> classifiedAs(?x, GraspingFetter)
-    AND classifiedAs(?y, GraspingFetter)
-
-Constraint: classifiedAs(?x, ViewAnusaya)
-    doesNotEntail classifiedAs(?x, ViewFetter)
-
-Constraint: ClassificationAssertion(?a)
-    requires classifiedUnder(?a, ?principle)
-    AND validInContext(?a, ?context)
-
-View: FetterClassification
-    Preserves: FactorIdentity, ClassificationPrinciple, PathContext,
-               Support, Conjunction, AbandonmentStatus, Rationale
+Claim: ViewFetterDoesNotBindHere
+    Subject: Person
+    Predicate: boundBy
+    Object: FetterOfView
+    Polarity: Negative
+    WithRespectTo: SelectedDharma
+    Stage: AfterKnowledgeOfOriginationBeforeKnowledgeOfCessation
 ```
-
-This is a project-level sketch, not executable OWL. It records the Bhāṣya's
-counterexample while leaving the exact reach of its final grasped/grasper
-distinction open.

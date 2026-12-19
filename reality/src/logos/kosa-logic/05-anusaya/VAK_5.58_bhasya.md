@@ -5,12 +5,11 @@
 > māyā śāṭhyam atho mrakṣo middhaṃ cobhayathā madaḥ |
 > sukhābhyāṃ sarvagopekṣā catvāry anyāni pañcabhiḥ || 5.58 ||
 
-> Deceit, crookedness, concealment, and sleepiness are conjoined with either
-> mental gladness or mental distress. Intoxication is conjoined with mental
-> gladness below the third dhyāna, bodily pleasure in the third, and neutral
-> feeling above it; neutral feeling is compatible with all the anuśayas.
-> Shamelessness, lack of moral concern, torpor, and excitation are conjoined
-> with all five feeling-faculties.
+> Deceit, crookedness, concealment and sleepiness can go with either
+> gladness or distress. Intoxication goes with gladness below the third
+> dhyāna, pleasure in the third and equanimity above it. Equanimity has
+> universal range. The remaining four envelopments can accompany any of the
+> five Feeling Faculties.
 
 ## 2. Continuous Sanskrit
 
@@ -51,8 +50,7 @@ sometimes a distressed person does. The same applies
 through the series as far as sleep.
 
 Intoxication is conjoined with the two pleasant feelings:
-with pleasure in the third dhyāna and with mental gladness
-below it; above it, with neutral feeling. For neutral
+with the Pleasure-Faculty in the third dhyāna and with mental gladness below it. Above it, intoxication goes with equanimity. For neutral
 feeling goes everywhere: all the anuśayas are conjoined
 with it. Neutral feeling is nowhere excluded, just as
 ignorance is not excluded.
@@ -99,6 +97,8 @@ Class membership is the stated reason for broad feeling
 range, not a claim that feeling and affliction are identical.
 
 ## 5. Translation and Interpretation
+
+On *sukha* in the third dhyāna, see [2.07](../02-indriya/VAK_2.07_bhasya.md#6-agreeable-mental-feeling-in-the-third-dhyāna). The agreeable Feeling there is mental.
 
 **Translation decisions.** The anchor follows the separate
 kārikā witness where the running text is visibly irregular.

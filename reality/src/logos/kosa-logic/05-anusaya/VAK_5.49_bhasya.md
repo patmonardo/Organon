@@ -5,9 +5,9 @@
 > kaukṛtyaṃ vicikitsātaḥ krodherṣye pratighānvaye |
 > anye ca ṣaṭ kleśa-malāḥ māyā śāṭhyaṃ madas tathā || 5.49 ||
 
-> Remorse arises from doubt; anger and envy arise from hostility. There are
-> also six other stains of affliction, beginning with deceit, crookedness, and
-> intoxication.
+> Remorse derives from doubt, anger and envy from hostility. There are six
+> further secondary afflictions called stains of affliction. The first three
+> are deceit, crookedness and intoxication.
 
 ## 2. Continuous Sanskrit
 
@@ -31,12 +31,12 @@ local meaning while leaving the spelling for review.
 
 ## 3. Continuous Translation
 
-Remorse is from doubt; anger and envy belong to hostility's
-lineage. The prose explains that these two arise from
-hostility and that these ten are secondary afflictions
-derivative of afflictions. There are also six other stains
-of affliction. Which ones? Deceit, crookedness, and
-intoxication as well.
+“Remorse comes from doubt. Anger and envy belong to the lineage of
+hostility.” That is, both arise from hostility. These ten secondary
+afflictions are derivatives of the afflictions.
+
+“There are six further stains of affliction.” Which are they? “Deceit,
+crookedness, intoxication, and likewise …”
 
 ## 4. Argument and Doctrinal Determination
 

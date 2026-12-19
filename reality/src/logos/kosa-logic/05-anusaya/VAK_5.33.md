@@ -43,32 +43,58 @@ yielding `dṛṣṭiparāmarśa`, overvaluation of views.
 
 ## 4. Grammar
 
-Read the opening *tataḥ* across the verse boundary. Its antecedent is the
-Satkāya-view that ended [5.32](VAK_5.32.md#4-grammar). *Tasmāt* then takes
-up the neuter *antagrahaṇam*, grasping an extreme.
+The last word of [5.32](VAK_5.32.md#4-grammar) and the first word here
+are both *tataḥ*, “from that.” Move back one step each time. At the end
+of 5.32 Satkāya-view arises from false view. Here grasping an extreme
+arises from Satkāya-view. The Bhāṣya supplies the ablative
+*satkāyadṛṣṭeḥ*. It also supplies the genitive *ātmanaḥ*. Whose
+permanence or annihilation is in question? That of the supposed self.
 
-At *tato dṛśaḥ* the Bhāṣya gives a precise instruction, *āmarśa iti
-vartate*. Carry *āmarśa* forward from *śīlāmarśaḥ*. Now *dṛśaḥ* is a
-genitive. What is overvalued this time? The view.
+### What carries forward?
 
-The locative *svadṛṣṭau* belongs to both *rāgaḥ* and *mānaḥ*, joined by
-*ca*. *Anyatra* shifts the reference of hostility elsewhere. *Iti* closes
-the account that began with delusion in the preceding verse.
+1. In *tasmāc chīlāmarśaḥ* restore *tasmāt*, “from that.” Its antecedent
+   is *antagrahaṇam*, the grasping of an extreme. In the explanation
+   *yam eva antaṃ gṛhṇāti … tena* means “whichever extreme one grasps …
+   by that very one.” Either choice can fill the same grammatical place.
+2. At *tato dṛśaḥ* the commentary says *āmarśa iti vartate*. Carry the
+   word *āmarśa* forward. Read *dṛśaḥ* as genitive singular, “of view.”
+   Without the supplied noun we lose a whole member of the ten.
+3. The prose now asks us to follow the same thing once more. *Yena*
+   names that **through which** one expects purity. *Tasya* picks it up
+   as what one takes to be supreme. The change of case marks a change
+   in the judgment made about it.
+
+### One view in two cases
+
+The verse gives the locative *svadṛṣṭau*, “regarding one’s own view,”
+to both *rāgaḥ* and *mānaḥ*, joined by *ca*. The prose distinguishes
+their relations to that view.
+
+| Sanskrit | Form | What does the person do? |
+|---|---|---|
+| *tasyām abhiṣvaṅgāt* | feminine locative, “in it” | Clings to the view. |
+| *tayā ca unnati-gamanāt* | feminine instrumental, “by it” | Elevates oneself by means of the view. |
+
+The feminine pronouns both resume *dṛṣṭi*. At *dveṣo ’nyatra* restore
+*dveṣaḥ anyatra*. The adverb says “elsewhere.” It leaves room for the
+[two explanations](VAK_5.33_bhasya.md#3-continuous-translation) of
+whose view is meant. Separate *anyatrety anukramaḥ* into *anyatra iti
+anukramaḥ*. The closing *iti* reaches back to the delusion of 5.32.
 
 ```nltk-fcfg
 % start S
 # tokens: tataḥ anta-grahaṇam tasmāt śīla-āmarśaḥ tataḥ dṛśaḥ rāgaḥ sva-dṛṣṭau mānaḥ ca dveṣaḥ anyatra iti anukramaḥ
 S[SEM=<(?a & ?b & ?c)>] -> VIEWS[SEM=?a] PAIR[SEM=?b] TURN[SEM=?c] END ORDER[CASE=nom,NUM=sg]
-VIEWS[SEM=<(Next(satkaya,?x) & Next(?x,?o) & Next(?o,?v))>] -> THEN EXTREME[CASE=nom,SEM=?x] FROM[CASE=abl] OBSERVANCE[CASE=nom,SEM=?o] THEN VIEW[CASE=gen,SEM=?v]
-PAIR[SEM=<(Directed(?a,?x) & Directed(?m,?x))>] -> ATTACHMENT[CASE=nom,SEM=?a] OWN[CASE=loc,SEM=?x] CONCEIT[CASE=nom,SEM=?m] AND
+VIEWS[SEM=<(Next(satkaya,?x) & Next(?x,?o) & Next(?o,?v))>] -> THEN EXTREME[CASE=nom,GEN=?g,NUM=?n,SEM=?x] FROM[CASE=abl,GEN=?g,NUM=?n] OBSERVANCE[CASE=nom,SEM=?o] THEN VIEW[CASE=gen,SEM=?v]
+PAIR[SEM=<(Directed(?a,?x) & Directed(?m,?x))>] -> ATTACHMENT[CASE=nom,SEM=?a] OWN[CASE=loc,NUM=sg,GEN=f,SEM=?x] CONCEIT[CASE=nom,SEM=?m] AND
 TURN[SEM=<Directed(?h,?y)>] -> HOSTILITY[CASE=nom,SEM=?h] ELSE[SEM=?y]
 THEN -> 'tataḥ'
-EXTREME[CASE=nom,GEN=n,SEM=<extreme>] -> 'anta-grahaṇam'
-FROM[CASE=abl,NUM=sg] -> 'tasmāt'
+EXTREME[CASE=nom,GEN=n,NUM=sg,SEM=<extreme>] -> 'anta-grahaṇam'
+FROM[CASE=abl,GEN=n,NUM=sg] -> 'tasmāt'
 OBSERVANCE[CASE=nom,SEM=<observance>] -> 'śīla-āmarśaḥ'
 VIEW[CASE=gen,NUM=sg,SEM=<overviews>] -> 'dṛśaḥ'
 ATTACHMENT[CASE=nom,SEM=<attachment>] -> 'rāgaḥ'
-OWN[CASE=loc,NUM=sg,SEM=<own>] -> 'sva-dṛṣṭau'
+OWN[CASE=loc,NUM=sg,GEN=f,SEM=<own>] -> 'sva-dṛṣṭau'
 CONCEIT[CASE=nom,SEM=<conceit>] -> 'mānaḥ'
 AND -> 'ca'
 HOSTILITY[CASE=nom,SEM=<hostility>] -> 'dveṣaḥ'
@@ -91,86 +117,113 @@ ORDER[CASE=nom,NUM=sg] -> 'anukramaḥ'
 
 ### Literal Translation
 
-> From that, grasping an extreme. From that, overvaluation of discipline. Then
-> [overvaluation] of view. Attachment and conceit with regard to one's own
+> From that, grasping an extreme. From that, overvaluation of discipline. From
+> that, [overvaluation] of view. Attachment and conceit with regard to one's own
 > view, hostility elsewhere. Such is the sequence.
 
 ### Bhāṣya-informed study translation
 
-> From Satkāya-view comes grasping an extreme. From that comes overvaluation
-> of discipline and observance, then overvaluation of views. One clings to
-> one's own view and takes pride in it. Hostility turns elsewhere. Such is the
-> order in which the ten afflictions arise.
+> From Satkāya-view comes grasping at one extreme or the other.
+> From that comes overvaluation of discipline and observance, and
+> from that, overvaluation of views. One clings to one’s own view
+> and elevates oneself by it. Hostility is directed elsewhere.
+> Such is the order in which the ten afflictions come into operation.
 
 ## 6. Philosophical Translation
 
-> Once the Bases have been appropriated as self, that constructed self
-> demands an absolute fate: permanence or annihilation. The extreme is then
-> converted from a speculative determination into a promised practice of
-> purification. The practice is elevated into the supreme doctrine; the
-> doctrine becomes an object of possessive adhesion and a ground of comparative
-> elevation; and whatever contradicts it is determined as hostile. Cognitive
-> error has thereby become practical program, identity, status, and conflict.
+> Having taken the Bases as self, I ask what becomes of me. Shall I last
+> forever, or shall I be utterly annihilated? Whichever answer I adopt,
+> I can come to believe that holding it will purify me. What promises me
+> purity I judge supreme. I cling to the view. By it I raise myself up.
+> What I cannot bear may be the very view I once called my own.
 
-The stages are not interchangeable. Holding a view, clinging to it, elevating
-oneself through it, and hating its contrary are distinct relations generated
-in an intelligible order.
+The last sentence takes up the second interpretation of *anyatra*.
+The first-person exercise is our reading of the sequence.
 
 ## 7. Technical Vocabulary
 
-**`Antagrāhadṛṣṭi` — extreme view**
+**Antagrāhadṛṣṭi — extreme-grasping view**
 
-The Bhāṣya expands `antagrahaṇa` as grasping the posited self under the extremes
-of permanence (`śāśvata`) or annihilation (`uccheda`). The extreme presupposes
-the self-construction produced in VAK 5.32.
+*Śāśvata* and *uccheda* give the alternatives of permanence and
+annihilation. Both presuppose the self posited in 5.32. In the
+[fivefold division of view](VAK_5.07_bhasya.md#3-continuous-translation)
+they count together as one kind of view.
 
-**`Śīlavrataparāmarśa` — attachment to discipline and observance**
+**Śīlavrataparāmarśa — overvaluation of discipline and observance**
 
-The full Bhāṣya term behind the verse's `śīlāmarśa`. It arises because one
-expects purification through precisely the extreme one has grasped.
+The prose expands *śīlāmarśa*. Compare 5.07 on taking a non-path for
+a path. Here one ascribes the power to purify to holding an extreme.
+The passage names no particular rite.
 
-**`Dṛṣṭiparāmarśa` — attachment to views**
+**Dṛṣṭiparāmarśa — overvaluation of views**
 
-The Bhāṣya's explicit resolution of `tato dṛśaḥ`, carrying `āmarśa` forward.
-What promised purity is now grasped as foremost or supreme.
+*Agrato grahaṇam* means taking something as foremost. This is a
+judgment of rank. Keep it distinct from *rāga*, the attachment to
+one’s view that comes next.
 
-**`Abhiṣvaṅga` — affective adhesion**
+**Abhiṣvaṅga and unnati — clinging and self-elevation**
 
-The ground of `rāga` toward one's own view: the view is no longer merely judged
-true but clung to as one's own.
+The first explains attachment, the second conceit. “This view is
+supreme” ranks the view. “I am superior on account of it” ranks the
+person who holds it.
 
-**`Unnati-gamana` — movement into elevation**
+**Pratyanīka — opposed**
 
-The ground of `māna`: the adopted view becomes a basis upon which one raises
-oneself comparatively.
+The first explanation of hostility specifies a view held by someone
+else that runs counter to one’s own. The other teachers (*apare*)
+ask whether a view in one’s own continuum can occupy this place.
 
-**`Pratyanīka` — opposed or counterposed**
+**Pravṛttikrama — order of arising**
 
-How the main Bhāṣya explanation determines the other view that becomes the
-object of hostility.
-
-**`Pravṛttikrama` — order of arising**
-
-The Bhāṣya's characterization of the entire ten-affliction sequence. It marks
-a genetic intelligibility and need not mean that every empirical occurrence
-must mechanically instantiate every stage.
+The closing sentence names the ten afflictions. The [division in
+5.03](VAK_5.03.md#8-logical-determination) tells us which ten. Here we
+follow how one comes into operation from another.
 
 ## 8. Logical Determination
 
-Once I take the Bases as self, what becomes of this self? I can claim it
-lasts forever or that it ends absolutely. The crucial step is to expect
-purification from holding to the extreme I have chosen. What I trust to
-purify me I then judge supreme. These are the two overvaluations.
+**What divides, and what follows?** In 5.03 we divided view into five
+kinds. In 5.32–33 we encounter all five again, this time in the order
+of arising. The two answers to the question about the self occupy a
+single place in that order.
 
-What has changed when I call it **my** view? I cling to it. I elevate myself
-by it. One view now sustains two different afflictions. The conjunction *ca*
-gives them a common reference. It leaves their timing open.
+| Place among the ten | What comes into operation? | What is at issue? |
+|---|---|---|
+| 1–2 | Ignorance and doubt | Is this suffering? |
+| 3–4 | False view, then Satkāya-view | Suffering is denied. The Bases are taken as self. |
+| 5 | Extreme-grasping view | Is that self permanent or annihilated? |
+| 6 | Overvaluation of discipline and observance | Holding this position will purify me. |
+| 7 | Overvaluation of views | This view is supreme. |
+| 8–9 | Attachment and conceit | I cling to my view and elevate myself by it. |
+| 10 | Hostility | Which view do I now oppose? |
 
-Where is “elsewhere”? On the first reading I resent another person's
-opposing view. On the second I have changed my mind and resent the view I
-myself once held. The second reading keeps the Support in my own continuum.
-Each explains the tenth affliction. Counting both as additional stages would
-give us eleven.
+Try the two extremes in turn. Suppose I hold that the self is
+annihilated. Can I cling to that view? Yes. Suppose I hold that it
+lasts forever. Can I be hostile to the view that it is annihilated?
+Yes again. The choice of extreme tells us the **content** of the
+view. To locate attachment and hostility we need to know which view
+I claim as my own and what stands opposed to it.
+
+The middle judgments do real work. Expecting purity from a position
+attributes an efficacy to it. Taking that position as supreme attributes
+a rank to it. Neither judgment yet says that **I** am superior. It takes
+the shift from *tasyām* to *tayā* to show how I can use what I value to
+raise myself up.
+
+### How far away is “elsewhere”?
+
+On the first reading I resent an opposing view held by someone else.
+On the second I have exchanged one view for another. I now resent the
+view I discarded. Both readings account for the same tenth affliction.
+They disagree about its Support. The second makes it possible for a
+view to be mine in the history of my continuum while no longer being
+the view I hold.
+
+In the tests *Next* records the order through the five views.
+*Directed* records the references in the second line. *Target* distinguishes
+the two readings of *anyatra*. For the [exercise](../workbooks/05-anusaya/VAK_5.33-DISTILLATION.md),
+*Trial* pairs each possible choice with attachment to that choice and
+hostility to the contrary view. These are two examples under the first
+reading. The Bhāṣya leaves the content of the opposed view open.
 
 ```nltk-sem
 views : (Next(satkaya,extreme) & Next(extreme,observance) & Next(observance,overviews))
@@ -182,6 +235,18 @@ turn : Directed(hostility,elsewhere)
 # THEORY verse
 # EXPECT verse T
 (Next(satkaya,extreme) & Next(extreme,observance) & Next(observance,overviews) & Directed(attachment,own) & Directed(conceit,own) & Directed(hostility,elsewhere))
+
+# THEORY alternatives
+# EXPECT alternatives T
+Content(extreme,permanence) & Content(extreme,annihilation) & -(permanence = annihilation)
+
+# THEORY exchange
+# EXPECT exchange T
+all x.(Content(extreme,x) -> (Trial(x,attachment,x) & Trial(x,conceit,x) & exists y.(Opposite(x,y) & Trial(x,hostility,y))))
+
+# THEORY fixed
+# EXPECT fixed F
+all x.all y.(Trial(x,attachment,y) -> (y = permanence))
 
 # THEORY two
 # EXPECT two T
@@ -209,6 +274,8 @@ Next(extreme,observance) & Next(observance,overviews)
 ```
 
 ```nltk-valuation
+annihilation => annihilation
+permanence => permanence
 attachment => attachment
 conceit => conceit
 discarded => discarded
@@ -225,88 +292,62 @@ satkaya => satkaya
 Next => {(satkaya,extreme), (extreme,observance), (observance,overviews)}
 Directed => {(attachment,own), (conceit,own), (hostility,elsewhere)}
 Target => {(first,opponent), (others,discarded)}
+Content => {(extreme,permanence), (extreme,annihilation)}
+Opposite => {(permanence,annihilation), (annihilation,permanence)}
+Trial => {(permanence,attachment,permanence), (permanence,conceit,permanence), (permanence,hostility,annihilation), (annihilation,attachment,annihilation), (annihilation,conceit,annihilation), (annihilation,hostility,permanence)}
 Mine => {own, discarded}
 HeldNow => {own}
 ```
 
 ## 9. Interpretive Note
 
-**Source determination.** The Bhāṣya presents a `pravṛttikrama`, grounding each
-affliction's emergence in a prior determination. Self-view leads to an extreme
-view. That extreme is treated as a means of purity, and what promises purity
-is grasped as supreme. Attachment and conceit arise in relation to one's own
-view; hostility takes an opposed view as Support in the principal explanation.
+**The word “my.”** Two people might agree that a view is supreme.
+One clings to it, another uses it to exalt himself. The Bhāṣya gives
+us different reasons for calling the first relation attachment and
+the second conceit. A single person can do both.
 
-**Alternative interpretation of `anyatra`.** The principal reading directs
-hostility toward an opposed view held by another. The unnamed `apare` instead
-place its Support among views in one's own continuum: one view is adopted and
-another rejected, and hostility is directed at the rejected view. The
-Sanskrit locatives are compressed; the [Chinese Kośa parallel](https://buddhism.lib.ntu.edu.tw/FULLTEXT/sutra/chi_pdf/sutra12/T29n1558.pdf)
-supports adopting and rejecting one's own views. This technical alternative
-remains distinct from the principal reading.
-
-**The production of opposition.** The opposed view is not initially present as
-an enemy. It acquires that determination only after one's own view has become
-possessed, elevated, and identity-bearing:
-
-```text
-other view
-    → contrary of my supreme view
-        → threat to my elevation
-            → object of hostility
-```
-
-This is a determinate production of the hostile object, not merely a subjective
-feeling added to a ready-made external object.
-
-**Yoga–Organon reconstruction.** The Path must undo more than the terminal
-hostility. Because each Product has become the ground of the next operation,
-liberation requires tracing the dependency backward—from antagonism through
-identity-investment and absolutized practice to the false self-determination
-and original non-comprehension that generated the series.
+**Organon reading.** Change only the ownership of the rejected view.
+If I once held it myself, what does my present hostility reveal about
+the grounds on which I rejected it? The [Workbook](../workbooks/05-anusaya/VAK_5.33-WORKBOOK.md)
+leaves that question open. The text identifies a possible Support of
+hostility. We still need a reason to judge the rejected view false.
 
 ## 10. OWL++ Seed
 
 ```text
-Class: AfflictiveSequence
 Class: View
-Class: SelfView
-Class: ExtremeView
-Class: AbsolutizedPractice
-Class: ViewAttachment
-Class: AffectiveDetermination
+Class: ExtremeGraspingView
+    SubClassOf: View
+Class: OvervaluationOfDisciplineAndObservance
+Class: OvervaluationOfViews
+Class: Attachment
+Class: Conceit
+Class: Hostility
 
-ObjectProperty: arisesFrom
 ObjectProperty: expectsPurityThrough
 ObjectProperty: graspsAsSupreme
 ObjectProperty: clingsTo
 ObjectProperty: elevatesSelfThrough
-ObjectProperty: determinesAsOpposed
 ObjectProperty: isHostileToward
 
-Rule: SelfView(?s)
-    AND graspsSelfAsPermanentOrAnnihilated(?s, ?e)
-    -> ExtremeView(?e)
+Rule: ExtremeGraspingView(?view)
+    AND expectsPurityThrough(?person, ?view)
+    -> overvaluesAsMeansOfPurity(?person, ?view)
 
-Rule: ExtremeView(?e)
-    AND expectsPurityThrough(?a, ?e)
-    -> AbsolutizedPractice(?a)
+Rule: overvaluesAsMeansOfPurity(?person, ?view)
+    AND graspsAsSupreme(?person, ?view)
+    -> overvaluesAsForemost(?person, ?view)
 
-Rule: AbsolutizedPractice(?a)
-    AND graspsAsSupreme(?v, ?a)
-    -> ViewAttachment(?v)
+Rule: holds(?person, ?view)
+    AND clingsTo(?person, ?view)
+    -> attachedToOwnView(?person, ?view)
 
-Rule: clingsTo(?agent, ?view)
-    -> AttachmentToOwnView(?agent, ?view)
-
-Rule: elevatesSelfThrough(?agent, ?view)
-    -> ConceitThroughOwnView(?agent, ?view)
-
-Rule: determinesAsOpposed(?agent, ?otherView)
-    AND clingsTo(?agent, ?ownView)
-    -> RiskOfHostility(?agent, ?otherView)
+Rule: holds(?person, ?view)
+    AND elevatesSelfThrough(?person, ?view)
+    -> conceitedOnAccountOfView(?person, ?view)
 ```
 
-The last rule remains a risk inference rather than a deterministic prediction.
-The seed records the generated dependency structure while preserving the
-distinct relation at every stage.
+Keep *isHostileToward* open for each interpretation of *anyatra*.
+The contents of two views can be opposed even when their holders feel
+no hostility. [5.34](VAK_5.34_bhasya.md#3-continuous-translation) asks
+what conditions bring an affliction into operation.

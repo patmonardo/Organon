@@ -37,39 +37,49 @@ identifies the factor as `auddhatya`. The running verse also transmits
 | `paryavasthānam` | nominative singular neuter collective | envelopment or dominating affliction |
 | `aṣṭadhā` | indeclinable adverb | eightfold |
 
-
 The list contains nouns of different grammatical genders, coordinated under
 the collective classification `paryavasthānam aṣṭadhā`.
 
+```text
+# tokens: āhrīkyam anapatrāpyam īrṣyā mātsaryam uddhavaḥ kaukṛtyam styānam middham ca paryavasthānam aṣṭadhā
+```
+
 ## 4. Grammar
 
-**Eight-member enumeration**
+**Count before translating.** The first line contains five names.
+*Kaukṛtyam* gives the sixth. Look inside *styānamiddham* for the seventh and
+eighth. Resolve the expression into *styānam* and *middham* for the count.
+The following *ca* closes the list.
 
-```text
-āhrīkyam
-anapatrāpyam
-īrṣyā
-mātsaryam
-uddhavaḥ [identified in following prose as auddhatyam]
-kaukṛtyam
-styānam
-middham ca
-    paryavasthānam aṣṭadhā
+The singular *paryavasthānam* names the class. *Aṣṭadhā* tells us how many
+ways it divides. The name of the text that makes this division comes from
+the introduction in the Bhāṣya.
+
+```nltk-fcfg
+% start S
+# tokens: āhrīkyam anapatrāpyam īrṣyā mātsaryam uddhavaḥ kaukṛtyam styānam middham ca paryavasthānam aṣṭadhā
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> FIRST[SEM=?s0] LAST[SEM=?s1] COUNT[SEM=?s2]
+FIRST[SEM=<(Eight(?shamelessness) & Eight(?unconcern) & Eight(?envy) & Eight(?avarice) & Eight(?excitation))>] -> SHAMELESSNESS[CASE=nom,NUM=sg,GEN=n,SEM=?shamelessness] UNCONCERN[CASE=nom,NUM=sg,GEN=n,SEM=?unconcern] ENVY[CASE=nom,NUM=sg,GEN=f,SEM=?envy] AVARICE[CASE=nom,NUM=sg,GEN=n,SEM=?avarice] EXCITATION[CASE=nom,NUM=sg,GEN=m,SEM=?excitation]
+LAST[SEM=<(Eight(?remorse) & Eight(?torpor) & Eight(?sleepiness))>] -> REMORSE[CASE=nom,NUM=sg,GEN=n,SEM=?remorse] TORPOR[CASE=nom,NUM=sg,GEN=n,SEM=?torpor] SLEEPINESS[CASE=nom,NUM=sg,GEN=n,SEM=?sleepiness] AND
+COUNT[SEM=<Count(?envelopment,?eight)>] -> ENVELOPMENT[CASE=nom,NUM=sg,GEN=n,SEM=?envelopment] EIGHTFOLD[SEM=?eight]
+SHAMELESSNESS[CASE=nom,NUM=sg,GEN=n,SEM=<shamelessness>] -> 'āhrīkyam'
+UNCONCERN[CASE=nom,NUM=sg,GEN=n,SEM=<unconcern>] -> 'anapatrāpyam'
+ENVY[CASE=nom,NUM=sg,GEN=f,SEM=<envy>] -> 'īrṣyā'
+AVARICE[CASE=nom,NUM=sg,GEN=n,SEM=<avarice>] -> 'mātsaryam'
+EXCITATION[CASE=nom,NUM=sg,GEN=m,SEM=<excitation>] -> 'uddhavaḥ'
+REMORSE[CASE=nom,NUM=sg,GEN=n,SEM=<remorse>] -> 'kaukṛtyam'
+TORPOR[CASE=nom,NUM=sg,GEN=n,SEM=<torpor>] -> 'styānam'
+SLEEPINESS[CASE=nom,NUM=sg,GEN=n,SEM=<sleepiness>] -> 'middham'
+AND -> 'ca'
+ENVELOPMENT[CASE=nom,NUM=sg,GEN=n,SEM=<envelopment>] -> 'paryavasthānam'
+EIGHTFOLD[SEM=<eight>] -> 'aṣṭadhā'
 ```
 
-The eight nouns are appositional members of the collective predicate. The
-verse enumerates; it does not grammatically establish four pairs, a causal
-order, or a distinct ontological stage of manifestation.
-
-**Context of the enumeration**
-
-```text
-sūtra usage: kleśas may also be called paryavasthāna
-Prakaraṇaśāstra: eight named factors
+```nltk-dep
+'paryavasthānam' -> 'āhrīkyam' | 'aṣṭadhā'
+'āhrīkyam' -> 'kaukṛtyam' | 'anapatrāpyam' | 'īrṣyā' | 'mātsaryam' | 'uddhavaḥ'
+'kaukṛtyam' -> 'styānam' | 'middham' | 'ca'
 ```
-
-The meaning of the class-label must therefore be indexed to its textual and
-doctrinal context.
 
 ## 5. Translation
 
@@ -80,8 +90,9 @@ doctrinal context.
 
 ### Bhāṣya-informed study translation
 
-> In the Prakaraṇaśāstra, envelopment is eightfold: shamelessness, lack of
-> moral concern, envy, avarice, excitation, remorse, torpor, and sleepiness.
+> The Prakaraṇaśāstra counts eight enveloping afflictions. They are
+> shamelessness, lack of moral concern, envy, avarice, excitation, remorse,
+> torpor and sleepiness.
 
 ## 6. Philosophical Translation
 
@@ -136,31 +147,50 @@ status qualification belong to the following prose.
 
 ## 8. Logical Determination
 
-The term supports context-indexed membership:
+**Which list answers the question?** A sūtra can speak of sensual attachment
+itself as an envelopment. Try inserting it into the eight just counted. All
+eight places are already occupied. The broad use of a word in a sūtra does
+not decide membership in the narrower list.
 
-```text
-ClassifiedAs(x, Paryavasthāna, SūtraUsage)
-    may include Kleśa(x)
+Keep the eight together. In 5.48 two further names will change the answer to
+the question posed at 5.42.
 
-Extension(Paryavasthāna, PrakaraṇaScheme)
-    = {Āhrīkya, Anapatrāpya, Īrṣyā, Mātsarya,
-       Uddhava [identified as Auddhatya in following prose],
-       Kaukṛtya, Styāna, Middha}
-
+```nltk-sem
+first : (Eight(shamelessness) & Eight(unconcern) & Eight(envy) & Eight(avarice) & Eight(excitation))
+last : (Eight(remorse) & Eight(torpor) & Eight(sleepiness))
+count : Count(envelopment,eight)
 ```
 
-Therefore:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Eight(shamelessness) & Eight(unconcern) & Eight(envy) & Eight(avarice) & Eight(excitation)) & (Eight(remorse) & Eight(torpor) & Eight(sleepiness)) & Count(envelopment,eight))
 
-```text
-ClassName(Paryavasthāna)
-    mayHaveDifferentDocumentedScopeAcrossSources
+# THEORY wider
+# EXPECT wider T
+Sutra(sensual_attachment) & -Eight(sensual_attachment)
 
-Enumeration(x)
-    doesNotEntail GeneticSequence(x)
+# THEORY overlap
+# EXPECT overlap F
+all x.(Sutra(x) -> Eight(x))
 ```
 
-The classifications remain determinate because every membership assertion
-preserves its scheme, scope, and operative mark.
+```nltk-valuation
+avarice => avarice
+eight => eight
+envelopment => envelopment
+envy => envy
+excitation => excitation
+remorse => remorse
+sensual_attachment => sensual_attachment
+shamelessness => shamelessness
+sleepiness => sleepiness
+torpor => torpor
+unconcern => unconcern
+Eight => {shamelessness, unconcern, envy, avarice, excitation, remorse, torpor, sleepiness}
+Count => {(envelopment,eight)}
+Sutra => {sensual_attachment}
+```
 
 ## 9. Interpretive Note
 

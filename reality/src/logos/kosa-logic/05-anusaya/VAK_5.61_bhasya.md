@@ -5,10 +5,10 @@
 > prahāṇādhārabhūtatva-dūṣaṇākhyaś caturvidhaḥ |
 > pratipakṣaḥ prahātavyaḥ kleśa ālambanān mataḥ || 5.61 ||
 
-> The counteragent has four forms: abandonment; maintenance of an abandonment
-> already attained; distancing of the severed acquisition; and discrediting a
-> realm by seeing its defects. An affliction is considered abandoned with
-> respect to its Support.
+> Counteragents serve four purposes. They bring about abandonment, maintain
+> it, distance the severed acquisition or discredit a Realm by exposing its
+> defects. An affliction is said to be abandoned with respect to its
+> Support.
 
 ## 2. Continuous Sanskrit
 
@@ -58,40 +58,32 @@ prints `ālambanān`.
 
 ## 3. Continuous Translation
 
-How many kinds of counteragent are there? Four. The
-counteragent of abandonment is the uninterrupted path
-(`ānantaryamārga`). The counteragent of maintenance is the
-noble path after it, by which the abandonment already
-obtained is maintained. The counteragent of distancing is
-the path after the path of liberation, since it distances
-the acquisition that has been cut off. Others include the
-path of liberation too, because it also distances that
-acquisition. The counteragent of discrediting is the path
-by which one sees a domain as defective and so discredits
-it.
+How many kinds of counteragent are there? Four. The counteragent of
+abandonment is the Path of Immediacy (*ānantaryamārga*). The counteragent of
+maintenance is the noble path after it, by which the abandonment already
+obtained is maintained. The counteragent of distancing is the Path following
+the Path of Release, since it distances the acquisition that has been cut
+off. Others include the Path of Release too, because it also distances that
+acquisition. The counteragent of discrediting is the path by which one sees
+a domain as defective and so discredits it.
 
-Yet a better order would be: first, the discrediting
-counteragent, the preparatory path taking suffering and
-origin as its Supports; then the abandonment counteragent,
-every uninterrupted path; then the maintenance counteragent,
-the path of liberation; and then the distancing counteragent,
-the path of further distinction (`viśeṣamārga`).
+A better order would begin with discrediting. The preparatory Path takes
+suffering and origination as Supports. Every Path of Immediacy brings about
+abandonment. The Path of Release maintains it. The Path of further
+distinction (*viśeṣamārga*) distances the severed acquisition.
 
-From what is an affliction, as it is abandoned, to be
-separated? The verse says: from its Support. An affliction
-cannot be separated from its associated factors, but it
-can be separated from its Support, since it no longer arises
-taking that Support. This might be said of a future
-affliction; how does it apply to one already past? If the
-verse instead means that an affliction is abandoned through
-complete knowledge of its Support, that too is not
-universally valid. We must therefore ask what warrants
-saying an affliction has been abandoned. For an affliction
-in one's own continuum, it is severance of its acquisition
-(`prāpti`). For an affliction in another continuum, as also
-for all material form and an unafflicted dharma, the relevant
-criterion is the abandonment of afflictions in one's own
-continuum that take it as their Support.
+From what is an affliction, as it is abandoned, to be separated? The verse
+says: from its Support. An affliction cannot be separated from its
+associated factors, but it can be separated from its Support, since it no
+longer arises taking that Support. This might be said of a future
+affliction; how does it apply to one already past? If the verse instead
+means that an affliction is abandoned through complete knowledge of its
+Support, that too is not universally valid. We must therefore ask what
+warrants saying an affliction has been abandoned. For an affliction in one's
+own continuum, it is severance of its acquisition (`prāpti`). For an
+affliction in another continuum, as also for all material form and an
+unafflicted dharma, the relevant criterion is the abandonment of afflictions
+in one's own continuum that take it as their Support.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -130,16 +122,15 @@ destruction of its Support.
 
 ## 5. Translation and Interpretation
 
+Compare [Gokhale, p. 92, V.62](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12), *prahāṇādhāradūratvadūṣaṇākhyaś*. [Pradhan, p. 320, note 1](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=170) retains *bhūtatva* in the text and favors Gokhale’s *dūratva* in the note. The latter accounts for *dūrībhāva* in the prose.
+
 **Translation decisions.** The anchor gives the prose's
 four terms in English while retaining the damaged running
 Sanskrit in the continuous section. `Ādhāra` is rendered
 “maintenance” here: it maintains the obtained abandonment
 and is distinct from `ālambana` as Support. `Dūrībhāva`
 concerns the severed acquisition;
-`vidūṣaṇā` concerns seeing a domain as defective. The
-separate kārikā's `ālambanān` and running source's
-`ālambanāt` remain a textual question, though both point
-to the Support relation in this context.
+`vidūṣaṇā` concerns seeing a domain as defective. The separate Kārikā’s *ālambanān mataḥ* permits the same ablative as the running *ālambanāt mataḥ* by nasal assimilation.
 
 **Organon reconstruction.** Our Anuśaya:Mārga dyad can
 now distinguish preparation, severance, maintenance, and

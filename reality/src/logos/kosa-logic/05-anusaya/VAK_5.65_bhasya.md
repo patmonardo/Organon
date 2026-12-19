@@ -5,10 +5,9 @@
 > anyā avarabhāgīya-rūpa-sarvāsrava-kṣayāḥ |
 > tisraḥ parijñāḥ ṣaṭ kṣānti-phalaṃ jñānasya śeṣitāḥ || 5.65 ||
 
-> The other three *parijñās* are the abandonment of the lower-part fetters,
-> the form influx, and all influxes—the last completing the exhaustion of all
-> fetters. The six seeing-abandonment *parijñās* are fruits of *kṣānti*; the
-> remaining three, attained through cultivation, are fruits of knowledge.
+> Three more *parijñās* complete the nine. They mark exhaustion of the lower
+> fetters, of the influx of form and of all influxes. The first six are
+> fruits of Acceptance. The remaining three are fruits of Knowing.
 
 ## 2. Continuous Sanskrit
 
@@ -46,31 +45,26 @@ distinct technical terms.
 
 ## 3. Continuous Translation
 
-The other three *parijñās* are the exhaustion of the
-lower-part bonds, the form influx, and all influxes. The
-abandonment of the lower-part bonds is one *parijñā*.
-Abandonment of the form influx is another, called the
-*parijñā* of the exhaustion of attachment to form. The
-abandonment of all influxes belonging to the formless range
-is one more, called the *parijñā* of the complete exhaustion
-of all fetters.
+The other three *parijñās* concern exhaustion of the lower fetters, the
+influx of form and all influxes. Abandonment of the lower fetters counts as
+one. Abandonment of the influx of form counts as another, called the
+exhaustion of attachment to form. Abandonment of all the influxes belonging
+to the Formless Realm counts as one more, called the complete exhaustion of
+all fetters.
 
-Why are the abandonments of cultivation-abandonable factors
-in the form and formless domains counted separately, while
-the seeing-abandonable factors are not separated in that
-way? Because the cultivation-abandonable factors have
-different counteragents. These, then, are the nine
-*parijñās*.
+Why count the Form and Formless Realms separately for abandonment through
+Cultivation when they were counted together for Seeing? Because the factors
+abandoned through Cultivation have different counteragents. This completes
+the nine.
 
-The earlier six, whose nature is the abandonment of what is
-abandoned through seeing, are fruits of *kṣānti*. The
-remaining ones, beginning with abandonment of the
-lower-part bonds, belong to *jñāna* because they are fruits
-of the path of cultivation. How can *parijñās* be fruits of
-the *kṣāntis*? Because the *kṣāntis* belong to the retinue
-of the knowledges, as a designation concerning a king can
-be extended to his retinue, and because they have one fruit
-together with knowledge.
+The first six, which consist in abandonment through Seeing, are fruits of
+Acceptance. The remaining three, beginning with abandonment of the lower
+fetters, are fruits of Knowing because they are fruits of the Path of
+Cultivation.
+
+How can full comprehensions be fruits of Acceptance? The Acceptances belong
+to the retinue of the Knowings. A designation applied to the king extends to
+his retinue. Moreover, Acceptance shares a fruit with Knowing.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -112,12 +106,8 @@ a collapse of the two technical terms.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Avarabhāgīya` is kept as
-“lower-part” because the verse alone does not enumerate the
-bonds. `Rūpa` is expanded through `rūpāsrava` and
-`rūparāga` in the Bhāṣya. `Kṣānti` is left untranslated in
-the anchor to protect its precise path function; “patience”
-alone would be too broad here. `Jñānasya śeṣitāḥ` gives the
+**Translation decisions.** The “lower fetters” (*avarabhāgīya*) are the five of 5.43. `Rūpa` is expanded through `rūpāsrava` and
+`rūparāga` in the Bhāṣya. *Kṣānti* is Acceptance in its precise Path sense. `Jñānasya śeṣitāḥ` gives the
 remaining three to knowledge, with the prose grounding
 them in `bhāvanāmārga`.
 

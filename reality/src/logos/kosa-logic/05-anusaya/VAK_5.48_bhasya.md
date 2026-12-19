@@ -5,9 +5,9 @@
 > krodha-mrakṣau ca rāgotthā āhrīkya-auddhatya-matsarāḥ |
 > mrakṣe vivādaḥ avidyātaḥ styāna-middha-anapatrapāḥ || 5.48 ||
 
-> Anger and concealment [are included]; shamelessness, excitation, and
-> avarice arise from attachment. There is disagreement about concealment.
-> Torpor, sleepiness, and lack of moral concern arise from ignorance.
+> The Vaibhāṣikas add anger and concealment. Shamelessness, excitation and
+> avarice arise from attachment. The source of concealment is disputed.
+> Torpor, sleepiness and lack of moral concern arise from ignorance.
 
 ## 2. Continuous Sanskrit
 
@@ -48,29 +48,23 @@ and the prose's other `niḥṣyanda` forms.
 
 ## 3. Continuous Translation
 
-According to the Vaibhāṣika method, there are ten
-enveloping afflictions: the preceding eight, plus anger and
-concealment. Shamelessness and lack of moral concern have
-already been explained. Envy is irritation of Consciousness
-at another's prosperity. Avarice is a grip of Consciousness
-that resists giving Dharma, material goods, or skill.
-Excitation is the non-pacification of Consciousness. Remorse
-and torpor have already been explained. Sleepiness is a
-contraction of Consciousness unable to maintain the body;
-only afflicted sleepiness, and likewise afflicted remorse, counts here as
-an envelopment. Anger is hostility toward beings or
-non-beings apart from ill will and harmfulness. Concealment
-is hiding a fault.
+According to the Vaibhāṣika method, there are ten enveloping afflictions:
+the preceding eight, plus anger and concealment. Shamelessness and lack of
+moral concern have already been explained. Envy is the irritation one feels
+at another’s good fortune. Avarice is a grip of Consciousness that resists
+giving Dharma, material goods, or skill. Excitation is the lack of calm in
+Consciousness. Remorse and torpor have already been explained. Sleepiness is
+a contraction of Consciousness unable to maintain the body; only afflicted
+sleepiness, and likewise afflicted remorse, counts here as an envelopment.
+Anger is resentment directed at a being or an inanimate thing, distinct here
+from ill will and harmfulness. Concealment is hiding a fault.
 
-Of these ten, shamelessness, excitation, and avarice arise
-from attachment; the commentary calls these three
-*upakleśas* derivatives (*niḥṣyandas*) of attachment.
-Concealment is disputed. Some call it a derivative of
-craving, others of ignorance, and others of both. The
-compressed qualification mentions known and unknown
-faults, without clearly distributing those cases among all
-three positions. Torpor, sleepiness, and lack of moral
-concern arise from ignorance; these three are called
+Of these ten, shamelessness, excitation, and avarice arise from attachment;
+the commentary calls these three *upakleśas* derivatives (*niḥṣyandas*) of
+attachment. Concealment is disputed. Some call it a derivative of craving,
+others of ignorance, and others of both. On this last account, the two apply
+respectively to those who know and those who do not. Torpor, sleepiness, and
+lack of moral concern arise from ignorance; these three are called
 derivatives of ignorance.
 
 ## 4. Argument and Doctrinal Determination
@@ -95,10 +89,11 @@ functional inclusion under *upakleśa* established in 5.46.
 It does not make “derived from exactly one kleśa” the
 definition of every upakleśa. Concealment is identified by
 its act of hiding a fault, yet its source remains contested:
-craving, ignorance, or both are reported. The source's
-`yathā kramaṃ jñātājñātānām` relates the disagreement to
-known and unknown cases, but the available wording is too
-compressed to assign every case securely.
+craving, ignorance, or both are reported. We read *yathā kramaṃ jñātājñātānām* with the last position.
+The two sources apply in order according to whether the person knows.
+The Sanskrit leaves the object of that knowledge unstated. Compare
+[Xuanzang, T1558, fascicle 21](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf#page=168)
+and [Pruden, III, p. 843](https://dhamma-library.cdn.winmetta.org/13.%20Rear-Buddhist-Books-1/Abhidharmakosa%20Bhasyam%20III%20%28Leo%20M.%20Pruden%29.pdf#page=100).
 
 ## 5. Translation and Interpretation
 
@@ -106,7 +101,7 @@ compressed to assign every case securely.
 `bhrakṣa` is retained in continuous Sanskrit while
 “concealment” follows the local definition
 `avadyapracchādana`. The phrase defining `krodha` is terse;
-“hostility” renders `āghāta` without adding an unstated
+“resentment” renders `āghāta` without adding an unstated
 psychological mechanism. `Niḥṣyanda` is translated as
 “derivative,” with “outflow” kept as a possible literal
 gloss. The three views of concealment's source remain
@@ -130,4 +125,4 @@ all verse fragments, intervening definitions, reported views,
 and derivative explanations are translated. The Sanskrit block
 matches the working witness after page labels and the verse tag
 are removed. The next verse begins at [313|06–07]. The anomalous
-forms and known/unknown qualification remain for textual review.
+forms and the scope of the final qualification remain for textual review.

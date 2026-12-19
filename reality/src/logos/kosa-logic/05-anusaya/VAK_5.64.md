@@ -41,60 +41,67 @@ correcting that source file.
 | `ūrdhvam` | adverb | above, in the higher realms |
 | `tisraḥ eva tāḥ` | nominative plural feminine plus particles | precisely those three |
 
-
 The Bhāṣya fixes the four `prakāras` by the Four Truths and identifies the
 relevant operation as abandonment of seeing-abandonable afflictions.
 
+```text
+# tokens: parijñāḥ nava kāma-ādya-prakāra-dvaya-saṃkṣayaḥ ekā dvayoḥ kṣaye dve te tathā ūrdhvam tisraḥ eva tāḥ
+```
+
 ## 4. Grammar
 
-The opening is a complete nominal assertion:
+**Where is the first “one”?** Read *parijñā nava* as *parijñāḥ nava*. Then
+carry masculine *saṃkṣayaḥ* over the line break to feminine *ekā*. Supply
+*parijñā* after *ekā* to see why the gender changes.
 
-```text
-parijñāḥ nava
+*Dvayoḥ* specifies the two classes remaining. *Dve te* counts what their
+exhaustion yields. Finally resolve *tathordhvam* as *tathā ūrdhvam*. The
+plural *tisraḥ* repeats the result for the higher range.
+
+```nltk-fcfg
+% start S
+# tokens: parijñāḥ nava kāma-ādya-prakāra-dvaya-saṃkṣayaḥ ekā dvayoḥ kṣaye dve te tathā ūrdhvam tisraḥ eva tāḥ
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> TOTAL[SEM=?s0] PAIR[SEM=?s1] REST[SEM=?s2] HIGHER[SEM=?s3]
+TOTAL[SEM=<Count(total,?nine)>] -> COMPLETIONS[CASE=nom,NUM=pl,GEN=f] NINE[SEM=?nine]
+PAIR[SEM=<Count(first_pair,?one)>] -> EXHAUSTION[CASE=nom,NUM=sg,GEN=m] ONE[CASE=nom,NUM=sg,GEN=f,SEM=?one]
+REST[SEM=<Count(remaining,?two)>] -> OFTWO[CASE=gen,NUM=du] WHEN[CASE=loc,NUM=sg] TWO[CASE=nom,NUM=du,GEN=f,SEM=?two] THOSE[CASE=nom,NUM=du,GEN=f]
+HIGHER[SEM=<Count(higher,?three)>] -> LIKEWISE ABOVE THREE[CASE=nom,NUM=pl,GEN=f,SEM=?three] JUST THESE[CASE=nom,NUM=pl,GEN=f]
+COMPLETIONS[CASE=nom,NUM=pl,GEN=f] -> 'parijñāḥ'
+NINE[SEM=<nine>] -> 'nava'
+EXHAUSTION[CASE=nom,NUM=sg,GEN=m] -> 'kāma-ādya-prakāra-dvaya-saṃkṣayaḥ'
+ONE[CASE=nom,NUM=sg,GEN=f,SEM=<one>] -> 'ekā'
+OFTWO[CASE=gen,NUM=du] -> 'dvayoḥ'
+WHEN[CASE=loc,NUM=sg] -> 'kṣaye'
+TWO[CASE=nom,NUM=du,GEN=f,SEM=<two>] -> 'dve'
+THOSE[CASE=nom,NUM=du,GEN=f] -> 'te'
+LIKEWISE -> 'tathā'
+ABOVE -> 'ūrdhvam'
+THREE[CASE=nom,NUM=pl,GEN=f,SEM=<three>] -> 'tisraḥ'
+JUST -> 'eva'
+THESE[CASE=nom,NUM=pl,GEN=f] -> 'tāḥ'
 ```
 
-The remainder enumerates six of the nine. In the Desire Realm:
-
-```text
-kāmadhātau
-    ādyasya prakāra-dvayasya saṃkṣayaḥ
-        ekā [parijñā]
-
-    dvayoḥ [prakārayoḥ] kṣaye
-        dve [parijñe]
+```nltk-dep
+'parijñāḥ' -> 'ekā' | 'dve' | 'tisraḥ' | 'nava'
+'ekā' -> 'kāma-ādya-prakāra-dvaya-saṃkṣayaḥ'
+'dve' -> 'dvayoḥ' | 'kṣaye' | 'te'
+'tisraḥ' -> 'tathā' | 'ūrdhvam' | 'eva' | 'tāḥ'
 ```
-
-The first `prakāra-dvaya` is suffering-seeing-abandonable plus origin-seeing-
-abandonable. The genitive dual `dvayoḥ` then refers distributively to the
-cessation- and Path-seeing-abandonable classes, each yielding one parijñā.
-
-The final clause repeats the threefold structure collectively above the
-Desire Realm:
-
-```text
-ūrdhvam
-    tathā
-    tisraḥ eva tāḥ
-```
-
-The Bhāṣya combines the form and formless realms for this enumeration. The
-verse states the grouping but does not itself give its rationale.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> There are nine parijñās. In the Desire Realm, complete exhaustion of the
-> first pair of classes is one; upon exhaustion of the [remaining] two, there
-> are those two. Likewise above, there are precisely those three.
+> There are nine full comprehensions. Exhaustion of the first pair of
+> classes in desire is one. At the exhaustion of the other two there are
+> two. Likewise above, just those three.
 
 ### Bhāṣya-informed study translation
 
-> There are nine completed abandonments called *parijñās*. In the
-> Desire Realm, exhausting the afflictions abandoned by seeing suffering and
-> origin counts as one; exhausting those abandoned by seeing cessation and by
-> seeing the Path counts as two more. The same threefold count applies to the
-> form and formless realms together.
+> Nine abandonments receive the name *parijñā*. In the Desire Realm
+> abandonment through Seeing suffering and origination counts as one,
+> abandonment through Seeing cessation as another, and abandonment through
+> Seeing the Path as a third. The higher Realms together yield three more.
 
 ## 6. Philosophical Translation
 
@@ -163,57 +170,50 @@ same truth-indexed grouping collectively for the form and formless realms.
 
 ## 8. Logical Determination
 
-The designation applies at class-completion level:
+**Four Truths, three completions.** Make one mark for suffering and
+origination together, one for cessation and one for the Path. Repeat this
+grouping once for the Form and Formless Realms taken together.
 
-```text
-IndividualAfflictionDestruction
-    ≠ CompletedAbandonmentClass
-    ≠ ParijñāDesignation
+One might obtain nine simply by giving each Realm three. That would assign
+all nine to Seeing. The Bhāṣya obtains six here and leaves room for the
+three connected with Cultivation in 5.65.
+
+```nltk-sem
+total : Count(total,nine)
+pair : Count(first_pair,one)
+rest : Count(remaining,two)
+higher : Count(higher,three)
 ```
 
-For the Desire Realm:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(total,nine) & Count(first_pair,one) & Count(remaining,two) & Count(higher,three))
 
-```text
-CompleteAbandonment(
-    {DuḥkhaSeeingAbandonables,
-     SamudayaSeeingAbandonables},
-    DesireRealm
-) → Parijñā_1
+# THEORY grouped
+# EXPECT grouped T
+Group(suffering,first_pair) & Group(origin,first_pair) & Count(seeing,six)
 
-CompleteAbandonment(NirodhaSeeingAbandonables, DesireRealm)
-    → Parijñā_2
-
-CompleteAbandonment(MārgaSeeingAbandonables, DesireRealm)
-    → Parijñā_3
+# THEORY separate
+# EXPECT separate F
+Count(seeing,nine) & Count(total,nine)
 ```
 
-For the higher-realm range:
-
-```text
-ApplySameThreefoldPartition(FormRealm + FormlessRealm)
-    → {Parijñā_4, Parijñā_5, Parijñā_6}
-```
-
-The classification is indexed by:
-
-```text
-TruthIndexedClass
-    × RealmRange
-    × AbandonmentMode(Seeing)
-```
-
-The naming relation is:
-
-```text
-Causes(JñānaParijñā, PrahāṇaResult)
-    → MayTransferDesignation(
-          Parijñā,
-          from JñānaCause,
-          to PrahāṇaResult
-      )
-
-MayTransferDesignation
-    ⇏ Identity(Jñāna, Prahāṇa)
+```nltk-valuation
+first_pair => first_pair
+higher => higher
+nine => nine
+one => one
+origin => origin
+remaining => remaining
+seeing => seeing
+six => six
+suffering => suffering
+three => three
+total => total
+two => two
+Count => {(total,nine), (first_pair,one), (remaining,two), (higher,three), (desire,three), (seeing,six)}
+Group => {(suffering,first_pair), (origin,first_pair)}
 ```
 
 ## 9. Interpretive Note

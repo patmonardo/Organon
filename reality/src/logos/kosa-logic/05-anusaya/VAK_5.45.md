@@ -31,73 +31,70 @@ precise restoration requires comparison with critical and printed witnesses.
 | `ūrdhva-bhāgīyam` | nominative singular neuter collective adjective | belonging to the higher part |
 | `dvau rāgau` | nominative dual masculine | two attachments |
 | `rūpi-arūpi-jau` | nominative dual masculine compound | arising in the form and formless domains |
-| `auddhatya-māna-mohāḥ ca` | nominative plural coordinative expression | and restlessness, conceit, and delusion or ignorance |
-| `vidvaśāt` | transmitted ablative form, textually suspect | exact lexical force unresolved; prose points to governance by the three feelings |
+| `auddhatya-māna-mohāḥ ca` | nominative plural coordinative expression | and excitation, conceit, and delusion or ignorance |
+| `vid-vaśāt` | transmitted ablative form, textually suspect | exact lexical force unresolved; prose points to governance by the three feelings |
 | `bandhana-trayam` | nominative singular neuter compound | triad of bonds |
 
-
 The first five items are fixed by the Bhāṣya as form-attachment, formless-
-attachment, restlessness, conceit, and ignorance. `Bandhana-trayam` does not
+attachment, excitation, conceit, and ignorance. `Bandhana-trayam` does not
 refer to the immediately preceding three nouns; it begins a new classification
 whose members are attachment, hostility, and delusion.
 
+```text
+# tokens: pañcadhā eva ūrdhva-bhāgīyam dvau rāgau rūpi-arūpi-jau auddhatya-māna-mohāḥ ca vid-vaśāt bandhana-trayam
+```
+
 ## 4. Grammar
 
-**Five higher-part fetters**
+**Stop at *ca*.** Resolve *pañcadhaivordhva-* as *pañcadhā eva ūrdhva-*. The
+dual runs through *dvau rāgau* to *-jau*. The plural compound ending in
+*-mohāḥ* adds three names. Two and three complete the five.
 
-```text
-ūrdhva-bhāgīyam [saṃyojanam]
-    pañcadhā eva
+The Bhāṣya explicitly closes the discussion of fetters here. The final
+ablative *vid-vaśāt* gives the principle of a new triad. Its sense comes
+from the prose on the three Feelings. Only *bandhana-trayam* names what is
+being counted.
 
-dvau rāgau
-    rūpi-arūpi-jau
-
-tau
-    auddhatya-māna-mohāḥ ca
+```nltk-fcfg
+% start S
+# tokens: pañcadhā eva ūrdhva-bhāgīyam dvau rāgau rūpi-arūpi-jau auddhatya-māna-mohāḥ ca vid-vaśāt bandhana-trayam
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> HIGHER[SEM=?s0] ATTACHMENTS[SEM=?s1] OTHERS[SEM=?s2] BONDS[SEM=?s3]
+HIGHER[SEM=<Count(?higher,?five)>] -> FIVEFOLD[SEM=?five] ALSO HIGHERCLASS[CASE=nom,NUM=sg,GEN=n,SEM=?higher]
+ATTACHMENTS[SEM=<(Higher(form_attachment) & Higher(formless_attachment))>] -> TWO[CASE=nom,NUM=du,GEN=m] LEXATTACHMENTS[CASE=nom,NUM=du,GEN=m] BORN[CASE=nom,NUM=du,GEN=m]
+OTHERS[SEM=<(Higher(excitation) & Higher(conceit) & Higher(ignorance))>] -> TRIO[CASE=nom,NUM=pl] AND
+BONDS[SEM=<DividedBy(?bonds,?feeling)>] -> FEELING[CASE=abl,NUM=sg,SEM=?feeling] BONDTRIAD[CASE=nom,NUM=sg,GEN=n,SEM=?bonds]
+FIVEFOLD[SEM=<five>] -> 'pañcadhā'
+ALSO -> 'eva'
+HIGHERCLASS[CASE=nom,NUM=sg,GEN=n,SEM=<higher>] -> 'ūrdhva-bhāgīyam'
+TWO[CASE=nom,NUM=du,GEN=m] -> 'dvau'
+LEXATTACHMENTS[CASE=nom,NUM=du,GEN=m] -> 'rāgau'
+BORN[CASE=nom,NUM=du,GEN=m] -> 'rūpi-arūpi-jau'
+TRIO[CASE=nom,NUM=pl] -> 'auddhatya-māna-mohāḥ'
+AND -> 'ca'
+FEELING[CASE=abl,NUM=sg,SEM=<feeling>] -> 'vid-vaśāt'
+BONDTRIAD[CASE=nom,NUM=sg,GEN=n,SEM=<bonds>] -> 'bandhana-trayam'
 ```
 
-The collective neuter `ūrdhvabhāgīyam` is explained by the list of five. The
-Bhāṣya's prose supplies `tau` after the two attachments and then adds the three
-remaining fetters. It explicitly closes the unit with `samāptaḥ
-saṃyojana-prasaṅgaḥ`, “the discussion of fetters is complete.”
-
-**Opening of the bond classification**
-
-```text
-bandhanāni katamāni?
-    trīṇi bandhanāni
-
-rāgaḥ bandhanam sarvaḥ
-dveṣaḥ bandhanam sarvaḥ
-mohaḥ bandhanam sarvaḥ
+```nltk-dep
+'ūrdhva-bhāgīyam' -> 'rūpi-arūpi-jau' | 'auddhatya-māna-mohāḥ' | 'bandhana-trayam' | 'pañcadhā' | 'eva'
+'rūpi-arūpi-jau' -> 'dvau' | 'rāgau'
+'auddhatya-māna-mohāḥ' -> 'ca'
+'bandhana-trayam' -> 'vid-vaśāt'
 ```
-
-The Bhāṣya's new question proves that `bandhana-trayam` crosses into another
-taxonomy. Surface adjacency cannot override this discourse boundary.
-
-**Textually uncertain causal phrase**
-
-```text
-vidvaśāt [transmitted]
-    ↔ trivedanāvaśārttīṇi bandhanāni [uncertain prose control]
-```
-
-The prose securely relates the bonds to the three feelings, but it does not
-license silently rewriting the kārikā in the official study.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The higher-part [fetter-group] likewise is precisely fivefold: the two
-> attachments born in the form and formless [domains], together with
-> restlessness, conceit, and delusion. [Under the transmitted, uncertain phrase
-> `vidvaśāt`,] there is a triad of bonds.
+> The higher [group] too is fivefold. Two attachments arise in the Form and
+> Formless Realms. Excitation, conceit and delusion complete the five. The
+> three bonds accord with Feeling.
 
 ### Bhāṣya-informed study translation
 
-> The higher-part fetters are five: attachment to form, attachment to the
-> formless, excitation, conceit, and ignorance. The three bonds are governed by the three feelings.
+> The five higher fetters are attachment to the Form Realm, attachment to
+> the Formless Realm, excitation, conceit and ignorance. The three bonds are
+> distinguished according to Feeling.
 
 ## 6. Philosophical Translation
 
@@ -147,7 +144,7 @@ three bonds that follow within the same verse.
 **`Bandhana` — bond**
 
 A new functional classification comprising all attachment, all hostility, and all
-delusion. It must not be restricted to restlessness, conceit, and ignorance.
+delusion. It must not be restricted to excitation, conceit, and ignorance.
 
 **`Trivedanā` — the three feelings**
 
@@ -175,49 +172,60 @@ three-feeling mapping.
 
 ## 8. Logical Determination
 
-The first classification is generated by domain-retention:
+**Which three?** Cover the prose and take the last three nouns before *ca*
+as the bonds. That would make conceit a bond in this list and leave out
+hostility. Now read the question following the close of the fetters. It
+supplies attachment, hostility and delusion.
 
-```text
-Unabandoned(x)
-AND MemberOf(x, {Rūparāga, Ārūpyarāga, Auddhatya, Māna, Avidyā})
-    → PreventsTranscendenceOf(x, HigherDomains)
-    → ClassifyAs(x, HigherPartFetter)
+The account pairs attachment with pleasure, hostility with pain, and
+delusion with neither. In the first case the text explicitly distinguishes
+taking Feeling as Support from being conjoined with it. The wider range of
+conjunctions in 5.55–56 will test any claim of exclusivity.
+
+```nltk-sem
+higher : Count(higher,five)
+attachments : (Higher(form_attachment) & Higher(formless_attachment))
+others : (Higher(excitation) & Higher(conceit) & Higher(ignorance))
+bonds : DividedBy(bonds,feeling)
 ```
 
-The second classification is generated by relation to feeling:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(higher,five) & (Higher(form_attachment) & Higher(formless_attachment)) & (Higher(excitation) & Higher(conceit) & Higher(ignorance)) & DividedBy(bonds,feeling))
 
-```text
-PleasantFeeling(?v)
-    → RāgaLiesAlong(?v, by Support and Conjunction)
+# THEORY triad
+# EXPECT triad T
+Bond(attachment) & Bond(hostility) & Bond(delusion)
 
-PainfulFeeling(?v)
-    → DveṣaLiesLatent(?v)
+# THEORY last_three
+# EXPECT last_three F
+Bond(excitation) & Bond(conceit) & Bond(delusion)
 
-NeitherPainfulNorPleasantFeeling(?v)
-    → MohaLiesLatent(?v)
+# THEORY feelings
+# EXPECT feelings T
+all x.(Bond(x) -> exists y.Paired(x,y))
 ```
 
-Therefore:
-
-```text
-HigherFetterClassification
-    hasRationale DomainRetention
-
-BondClassification
-    hasRationale RelationToThreeFeelings
-
-SameVerseLocation
-    ⇏ SameClassification
+```nltk-valuation
+attachment => attachment
+bonds => bonds
+conceit => conceit
+delusion => delusion
+excitation => excitation
+feeling => feeling
+five => five
+form_attachment => form_attachment
+formless_attachment => formless_attachment
+higher => higher
+hostility => hostility
+ignorance => ignorance
+Count => {(higher,five)}
+Higher => {form_attachment, formless_attachment, excitation, conceit, ignorance}
+DividedBy => {(bonds,feeling)}
+Bond => {attachment, hostility, delusion}
+Paired => {(attachment,pleasure), (hostility,pain), (delusion,neutral)}
 ```
-
-The verse is a precise warning against syntactic over-grouping:
-
-```text
-Adjacent(auddhatya, māna, moha, bandhana-trayam)
-    ⇏ MembersOf({auddhatya, māna, moha}, BondTriad)
-```
-
-Bhāṣya discourse structure overrides an otherwise tempting surface parse.
 
 ## 9. Interpretive Note
 

@@ -5,10 +5,9 @@
 > ālambana-parijñānāt tad-ālambana-saṃkṣayāt |
 > ālambana-prahāṇāc ca pratipakṣodayāt kṣayaḥ || 5.60 ||
 
-> An affliction is exhausted through complete knowledge of its cognitive
-> Support, through exhaustion of what takes it as a Support,
-> through abandonment of its Support, or through the arising of
-> its counteragent.
+> An affliction is exhausted through full comprehension of its Support,
+> through exhaustion of what takes that affliction as Support, through
+> abandonment of its Support, or through the arising of its counteragent.
 
 ## 2. Continuous Sanskrit
 
@@ -54,38 +53,35 @@ The third member of the anchor follows the separate kārikā's
 
 ## 3. Continuous Translation
 
-This is to be examined. Consider universal afflictions of
-a different domain and afflictions with contaminated Supports
-abandoned through seeing cessation or the path. When their
-Support is completely known, they are not then abandoned;
-when they are abandoned, their Support is not then being
-completely known. How, therefore, are they abandoned?
-Afflictions do not necessarily cease through complete
-knowledge of their own Support. How, then? In four ways.
-Which four?
+Consider universally ranging afflictions directed to another Realm, and
+those abandoned through Seeing cessation or the Path that take contaminated
+Supports. When their Support is fully comprehended, they are not then
+abandoned. When they are abandoned, their Support is not then being fully
+comprehended. How, then, are they abandoned?
 
-For afflictions abandoned through seeing, first: through
-complete knowledge of the Support, through exhaustion of
-what takes that as Support, and, as the anomalous running verse reads,
-through “grasping the Support.” The subsequent prose explains
-the third as **abandonment** of the Support. The first way
-applies to afflictions abandoned through seeing suffering
-and origin that take Supports on their own level, and to
-those taking uncontaminated Supports. The second applies to
-universal afflictions of a different domain: universal
-afflictions of the same domain take them as Supports; when
-the latter are abandoned, the former are abandoned too.
-The third applies to afflictions with contaminated Supports
-abandoned through seeing cessation or the path. Afflictions
-that take uncontaminated Supports are themselves the Supports
-of these; when those are abandoned, these too are abandoned.
+Exhaustion of afflictions need not come through full comprehension of their
+Support. How does it come about? In four ways. Which four?
 
-For afflictions abandoned through cultivation, exhaustion
-occurs when the counteragent arises. When the path opposing
-a particular type of affliction arises, that type is
-abandoned. Which counteragent opposes which type? For a very
-strong affliction, the counteragent is very weak; the graded
-account will be explained later.
+For those abandoned through Seeing there are three ways. First, through full
+comprehension of the Support. This applies to those abandoned through Seeing
+suffering and origination that take their own level as Support, and to those
+that take uncontaminated Supports.
+
+Second, through exhaustion of what takes them as Support. This applies to
+universally ranging afflictions directed to another Realm. Those directed to
+their own Realm take these as Support. When the latter are abandoned, the
+former too are abandoned.
+
+Third, through abandonment of the Support. This applies to those abandoned
+through Seeing cessation or the Path that take contaminated Supports. Their
+Supports are themselves afflictions that take uncontaminated Supports. When
+those are abandoned, these too are abandoned.
+
+For those abandoned through Cultivation, exhaustion comes with the arising
+of a counteragent. When the Path that counters a particular grade of
+affliction arises, that grade is abandoned. Which counteragent corresponds
+to which grade? The mildest counters the strongest. We shall explain the
+series in detail later.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -118,6 +114,8 @@ graded matching of counteragents is deferred by the prose;
 the *kinds* of counteragent become the topic of 5.61.
 
 ## 5. Translation and Interpretation
+
+The translation follows *ālambana-prahāṇāt* in the Kārikā and the explanatory prose for the third ground. Compare [Gokhale, p. 92, V.61](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12). The running verse has *-grahāṇāc ca*.
 
 **Translation decisions.** The anchor uses
 `ālambanaprahāṇāc` because the prose explicitly says

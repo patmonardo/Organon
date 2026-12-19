@@ -16,72 +16,77 @@ tisraḥ parijñāḥ ṣaṭ kṣānti-phalaṃ jñānasya śeṣitāḥ || 5.6
 
 VAK 5.64 enumerated six parijñās whose substance is abandonment of seeing-
 abandonable afflictions. VAK 5.65 supplies the remaining three cultivation-
-Path completions and overlays the nine with a patience/knowledge result
-classification.
+Path completions and distinguishes fruits of Acceptance from fruits of Knowing.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | `anyāḥ` | nominative plural feminine | the other, remaining parijñās |
-| `avarabhāgīya-kṣayaḥ` | nominative singular masculine compound | destruction or abandonment of the lower-part fetters |
+| `avarabhāgīya-kṣayaḥ` | nominative singular masculine compound | destruction or abandonment of the lower fetters |
 | `rūpa-kṣayaḥ` | nominative singular masculine compound | destruction of the form-influx, specified as destruction of attachment to form |
 | `sarvāsrava-kṣayaḥ` | nominative singular masculine compound | destruction of all influxes |
 | `tisraḥ parijñāḥ` | nominative plural feminine | three parijñās |
 | `ṣaṭ` | numeral | six |
-| `kṣānti-phalam` | nominative singular neuter used collectively | fruit of patience |
+| `kṣānti-phalam` | nominative singular neuter used collectively | fruit of Acceptance |
 | `jñānasya` | genitive singular neuter | of knowledge |
 | `śeṣitāḥ` | nominative plural feminine | the remaining ones |
-
 
 The first pāda compactly coordinates three `kṣaya` compounds with the three
 remaining parijñās. Their precise technical expansions are fixed by the
 Bhāṣya.
 
+```text
+# tokens: anyāḥ avarabhāgīya-rūpa-sarvāsrava-kṣayāḥ tisraḥ parijñāḥ ṣaṭ kṣānti-phalam jñānasya śeṣitāḥ
+```
+
 ## 4. Grammar
 
-The opening predicate is elliptical:
+**Read from the right.** The plural ending of *-kṣayāḥ* distributes
+exhaustion across three members. The prose supplies the omitted nouns. Read
+“lower” with fetters and “form” with influx. *Tisraḥ parijñāḥ* reaches back
+across the line to *anyāḥ*.
 
-```text
-anyāḥ tisraḥ parijñāḥ
-    [are]
-    avarabhāgīya-kṣayaḥ
-    rūpa-kṣayaḥ
-    sarvāsrava-kṣayaḥ
+At *ṣaṭ* begin counting the nine again. The neuter singular *kṣānti-phalam*
+is a collective predicate for six. Supply “fruit” once more after the
+genitive *jñānasya*. The remaining three are the three just introduced.
+
+```nltk-fcfg
+% start S
+# tokens: anyāḥ avarabhāgīya-rūpa-sarvāsrava-kṣayāḥ tisraḥ parijñāḥ ṣaṭ kṣānti-phalam jñānasya śeṣitāḥ
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> FINAL[SEM=?s0] SIX[SEM=?s1] THREE[SEM=?s2]
+FINAL[SEM=<(Final(lower_fetters) & Final(form_influx) & Final(all_influxes))>] -> REMAINING[CASE=nom,NUM=pl,GEN=f] EXHAUSTIONS[CASE=nom,NUM=pl,GEN=m] LEXTHREE[CASE=nom,NUM=pl,GEN=f] COMPLETIONS[CASE=nom,NUM=pl,GEN=f]
+SIX[SEM=<FruitOf(?six,?acceptance)>] -> FIRSTSIX[SEM=?six] ACCEPTANCE[CASE=nom,NUM=sg,GEN=n,SEM=?acceptance]
+THREE[SEM=<FruitOf(?three,?knowing)>] -> KNOWING[CASE=gen,NUM=sg,SEM=?knowing] LASTTHREE[CASE=nom,NUM=pl,GEN=f,SEM=?three]
+REMAINING[CASE=nom,NUM=pl,GEN=f] -> 'anyāḥ'
+EXHAUSTIONS[CASE=nom,NUM=pl,GEN=m] -> 'avarabhāgīya-rūpa-sarvāsrava-kṣayāḥ'
+LEXTHREE[CASE=nom,NUM=pl,GEN=f] -> 'tisraḥ'
+COMPLETIONS[CASE=nom,NUM=pl,GEN=f] -> 'parijñāḥ'
+FIRSTSIX[SEM=<six>] -> 'ṣaṭ'
+ACCEPTANCE[CASE=nom,NUM=sg,GEN=n,SEM=<acceptance>] -> 'kṣānti-phalam'
+KNOWING[CASE=gen,NUM=sg,SEM=<knowing>] -> 'jñānasya'
+LASTTHREE[CASE=nom,NUM=pl,GEN=f,SEM=<three>] -> 'śeṣitāḥ'
 ```
 
-The masculine singular names of the three abandonment-completions stand in
-apposition to the feminine plural class `parijñāḥ` by sense rather than simple
-surface agreement.
-
-The second half partitions the full set of nine:
-
-```text
-ṣaṭ [parijñāḥ]
-    kṣānti-phalam
-
-śeṣitāḥ [tisraḥ]
-    jñānasya [phalam]
+```nltk-dep
+'parijñāḥ' -> 'kṣānti-phalam' | 'śeṣitāḥ' | 'anyāḥ' | 'avarabhāgīya-rūpa-sarvāsrava-kṣayāḥ' | 'tisraḥ'
+'kṣānti-phalam' -> 'ṣaṭ'
+'śeṣitāḥ' -> 'jñānasya'
 ```
-
-The Bhāṣya explains that the six are the seeing-abandonment parijñās and the
-remaining three are fruits of the cultivation path. It then qualifies the
-`kṣānti-phala` designation through the patiences' relation to knowledge.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The other three parijñās are the destructions of the lower-part [fetters],
-> of form, and of all influxes. Six are the fruit of patience; the remaining
-> ones are of knowledge.
+> The other three full comprehensions are the exhaustions of the lower
+> [fetters], of the form [influx] and of all influxes. Six are the fruit of
+> Acceptance, the remainder of Knowing.
 
 ### Bhāṣya-informed study translation
 
-> The other three *parijñās* are the abandonment of the lower-part fetters,
-> the form influx, and all influxes—the last completing the exhaustion of all
-> fetters. The six seeing-abandonment *parijñās* are fruits of *kṣānti*; the
-> remaining three, attained through cultivation, are fruits of knowledge.
+> Three more *parijñās* complete the nine. They mark exhaustion of the lower
+> fetters, of the influx of form and of all influxes. The first six are
+> fruits of Acceptance. The remaining three are fruits of Knowing.
 
 ## 6. Philosophical Translation
 
@@ -89,7 +94,7 @@ remaining three are fruits of the cultivation path. It then qualifies the
 > the fetters binding one to the lower part, release from the form-influx and
 > attachment to form, and complete exhaustion of every influx and fetter. The
 > counting follows not realm alone but the operative structure of removal:
-> distinct counteragents yield distinct cultivation-completions. Patience and
+> distinct counteragents yield distinct cultivation-completions. Acceptance and
 > knowledge name related contributors to the result without becoming
 > identical; the result-language follows their ordered association and shared
 > fruit.
@@ -99,7 +104,7 @@ abandonment-mode, range, counteragent, and result-designation.
 
 ## 7. Technical Vocabulary
 
-**`Avarabhāgīya-prahāṇa` — abandonment of the lower-part fetters**
+**`Avarabhāgīya-prahāṇa` — abandonment of the lower fetters**
 
 The seventh parijñā. `Avarabhāgīya` refers to the technically established
 fetters binding the practitioner to the lower range, not vaguely to “lower
@@ -124,21 +129,21 @@ ranges count as separate parijñās even though the corresponding higher-realm
 seeing-abandonments were grouped. The unit of completion follows the structure
 of counteraction, not realm-count alone.
 
-**`Kṣānti-phala` — fruit of patience**
+**`Kṣānti-phala` — fruit of Acceptance**
 
 Designation of the six parijñās whose nature is abandonment of seeing-
-abandonable afflictions. It should not be construed as though patience acted
+abandonable afflictions. It should not be construed as though Acceptance acted
 in isolation from knowledge.
 
 **`Jñāna-parivāra` — retinue of knowledge**
 
-The patiences stand in the entourage of the knowledges. The Bhāṣya compares
+The Acceptances stand in the entourage of the Knowings. The Bhāṣya compares
 the transferred usage to applying the king's designation to the royal
 retinue (`rājopacāra`).
 
 **`Jñānaika-phalatva` — sharing one fruit with knowledge**
 
-The second stated reason for calling the six fruits of patience. Patience and
+The second stated reason for calling the six fruits of Acceptance. Acceptance and
 knowledge converge upon one result while remaining distinct Path-factors.
 
 **`Jñāna-phala` — fruit of knowledge**
@@ -148,57 +153,50 @@ cultivation (`bhāvanā-mārga-phala`).
 
 ## 8. Logical Determination
 
-The final three parijñās are:
+**Why separate the higher Realms here?** In 5.64 Seeing gave a single higher
+series. In Cultivation the corresponding afflictions have different
+counteragents. Exhaustion of attachment to form and exhaustion of all
+fetters therefore receive separate designations.
 
-```text
-Parijñā_7
-    = CompleteAbandonment(LowerPartFetters)
+**How can Acceptance yield full comprehension?** Recall the transfer of the
+name from cause to fruit in 5.63. The commentary adduces two reasons.
+Acceptance belongs to the retinue of Knowing, as a king’s attendants can
+share a designation with the king. The two also share a fruit. Neither
+reason requires that the two moments coincide.
 
-Parijñā_8
-    = Abandonment(FormInflux)
-    = Destruction(AttachmentToForm)
-
-Parijñā_9
-    = Abandonment(AllInfluxes)
-    = CompleteExhaustion(AllFetters)
+```nltk-sem
+final : (Final(lower_fetters) & Final(form_influx) & Final(all_influxes))
+six : FruitOf(six,acceptance)
+three : FruitOf(three,knowing)
 ```
 
-Together with VAK 5.64:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Final(lower_fetters) & Final(form_influx) & Final(all_influxes)) & FruitOf(six,acceptance) & FruitOf(three,knowing))
 
-```text
-Count(SeeingAbandonmentParijñā)     = 6
-Count(CultivationPathParijñā)       = 3
-Count(AllPrahāṇaParijñās)           = 9
+# THEORY joint
+# EXPECT joint T
+Associated(acceptance,knowing) & SharedFruit(acceptance,knowing)
+
+# THEORY collapse
+# EXPECT collapse F
+(acceptance = knowing) | FruitOf(three,acceptance)
 ```
 
-The counting rule is counteragent-sensitive:
-
-```text
-NonIdenticalCounteragent(classA, classB)
-    → DistinctParijñāCompletion(classA, classB)
+```nltk-valuation
+acceptance => acceptance
+all_influxes => all_influxes
+form_influx => form_influx
+knowing => knowing
+lower_fetters => lower_fetters
+six => six
+three => three
+Final => {lower_fetters, form_influx, all_influxes}
+FruitOf => {(six,acceptance), (three,knowing)}
+Associated => {(acceptance,knowing)}
+SharedFruit => {(acceptance,knowing)}
 ```
-
-Therefore:
-
-```text
-SameBroadAbandonmentMode(x, y)
-    ⇏ SameParijñā(x, y)
-```
-
-The result-designations are relational:
-
-```text
-SeeingAbandonmentParijñā(x)
-AND RetinueOf(Kṣānti, Jñāna)
-AND SharesFruitWith(Kṣānti, Jñāna)
-    → BearsResultDesignation(x, KṣāntiPhala)
-
-CultivationPathParijñā(x)
-    → BearsResultDesignation(x, JñānaPhala)
-```
-
-The royal-retinue analogy explains transferred designation, not numerical or
-functional identity between patience and knowledge.
 
 ## 9. Interpretive Note
 
@@ -212,7 +210,7 @@ were collectively counted in VAK 5.64. Their cultivation-abandonments separate
 because their counteragents are not alike. Relation to the effective remedy,
 not parallel wording or realm alone, governs the parijñā unit.
 
-**Patience is not isolated from knowledge.** The Bhāṣya answers an anticipated
+**Acceptance is not isolated from knowledge.** The Bhāṣya answers an anticipated
 problem with two relations: retinue and shared fruit. Calling the six
 `kṣānti-phala` therefore depends on structured association rather than an
 unqualified causal slogan.

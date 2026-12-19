@@ -5,10 +5,10 @@
 > māyā śāṭhyaṃ ca kāmādya-dhyānayor brahma-vañcanāt |
 > styānauddhatya-madā dhātu-traye 'nye kāma-dhātujāḥ || 5.53 ||
 
-> Deceit and crookedness occur in the Desire Realm and first dhyāna, as
-> shown by Mahābrahmā's attempted deception. Torpor, excitation, and
-> intoxication occur in all three realms; the other eleven secondary
-> afflictions arise only in the Desire Realm.
+> Deceit and crookedness occur in the Desire Realm and the first dhyāna.
+> Brahmā’s attempted deception illustrates the latter. Torpor, excitation
+> and intoxication occur in all three Realms. The other eleven occur only in
+> the Desire Realm.
 
 ## 2. Continuous Sanskrit
 
@@ -38,20 +38,17 @@ question is how many of these factors belong where.
 
 ## 3. Continuous Translation
 
-How many of these factors are to be understood as occurring
-in which places? Deceit and crookedness occur in the desire
-domain and in the first dhyāna. How can there be deceit in
-the Brahmā world? Because of the Brahmā-world deception:
-Mahābrahmā there attempted to deceive the venerable
-Aśvajit through a false presentation of himself.
-Crookedness, though already mentioned, is stated again
-because it has become relevant to this question.
+Where do these factors occur, and how many occur in each range? Deceit and
+crookedness occur in the Desire Realm and the first dhyāna. How can there be
+deceit in the world of Brahmā? Consider Brahmā’s attempt at deception. There
+Mahābrahmā tried to deceive the venerable Aśvajit by presenting himself as
+something he was not. Crookedness, already discussed, is mentioned again
+because it arises in this connection.
 
-Torpor, excitation, and intoxication occur in all three
-domains. The other factors belong to the Desire Realm.
-Taking five with a wider range away from the sixteen
-upakleśas leaves eleven that occur only in the desire
-domain. The kleśas and upakleśas have now been explained.
+Torpor, excitation and intoxication occur in all three Realms. The rest
+arise in the Desire Realm. Subtract five from the sixteen and eleven
+secondary afflictions remain, restricted to the Desire Realm. This concludes
+the account of the afflictions and secondary afflictions.
 
 ## 4. Argument and Doctrinal Determination
 

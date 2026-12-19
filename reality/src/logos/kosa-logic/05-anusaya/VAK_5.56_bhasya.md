@@ -5,10 +5,10 @@
 > daurmanasyena kāṅkṣā anye saumanasyena kāmajāḥ |
 > sarve 'py upekṣayā svaiḥ svair yathā-bhūmy ūrdhva-bhūmikāḥ || 5.56 ||
 
-> Doubt is conjoined with mental distress; the four other views and conceit,
-> when born in the Desire Realm, with mental gladness. All the anuśayas are
-> also conjoined with equanimity. Those on higher levels are conjoined with
-> the feeling-faculties proper to each level.
+> In the Desire Realm doubt goes with mental distress, the four remaining
+> views and conceit with mental gladness. Equanimity can accompany all these
+> anuśayas. On higher levels each is conjoined with the Faculties available
+> to it there.
 
 ## 2. Continuous Sanskrit
 
@@ -50,19 +50,13 @@ higher-level rule; the Sanskrit is not silently emended.
 ## 3. Continuous Translation
 
 Doubt is conjoined with mental distress, for a person in
-doubt seeks certainty and becomes distressed. The other
-anuśayas are conjoined with mental gladness in this specific
-assignment. Which others? Four views and conceit, because
+doubt seeks certainty and becomes distressed. In the specific assignment the other anuśayas go with mental gladness alone. Which others? Four views and conceit, because
 they operate in a glad mode. With reference to which
 anuśayas is this stated? Those born in the Desire Realm.
 
 After stating their specific conjunctions, the text speaks
 generally: all these anuśayas can also be conjoined with
-the equanimity faculty. It is said that equanimity
-necessarily remains when the stream of the kleśas is being
-cut off. The prose then asks, “How about those of lower
-levels?”; the verse and its explanation answer for the
-higher-level anuśayas. They are conjoined with their own
+the equanimity faculty. It is said that equanimity always remains as the flow of afflictions breaks off. The transmitted question asks about “those on lower levels.” The answer concerns the higher levels. They are conjoined with their own
 feeling faculties according to the faculties present at
 each level. There too, factors belonging to four Cognition
 groups are conjoined with faculties of those groups, and

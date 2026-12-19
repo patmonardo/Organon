@@ -27,79 +27,85 @@ belongs.
 | `sarvāḥ` | nominative plural feminine | all nine parijñās |
 | `dve` | nominative dual feminine | two parijñās |
 | `laukikasya` | genitive singular masculine | of the mundane path |
-| `anvayasya` | genitive singular | of `anvayajñāna`, higher-realm subsequent knowledge |
+| `anvayasya` | genitive singular | of `anvayajñāna`, higher-realm Anvaya-Knowing |
 | `ca` | conjunction | and, also |
-| `dharmajñānasya` | genitive singular neuter | of dharma-knowledge |
+| `dharmajñānasya` | genitive singular neuter | of Dharma-Knowing |
 | `tisraḥ` | nominative plural feminine | three parijñās |
 | `tu` | contrastive particle | but, whereas |
 | `ṣaṭ` | numeral | six |
 | `tat-pakṣasya` | genitive singular masculine | of its side, the dharmajñāna family |
 | `pañca` | numeral | five, of the other knowledge-side |
 
-
 The final `pañca` is supplied by the Bhāṣya as the count for the
 `anvayajñāna-pakṣa`. The compact `tatpakṣa` clause cannot be safely expanded
 from surface syntax without that prose control.
 
+```text
+# tokens: āryamārgasya sarvāḥ dve laukikasya anvayasya ca dharmajñānasya tisraḥ tu ṣaṭ tat-pakṣasya pañca ca
+```
+
 ## 4. Grammar
 
-The verse comprises a sequence of genitive fruit-relations with understood
-`parijñāḥ phalam`:
+**Read each genitive with the missing “fruit.”** *Sarvāḥ* supplies the full
+nine. Supply *dve* again with *anvayasya ca*. The second “two” tells us how
+many. The prose must tell us which two.
 
-```text
-āryamārgasya
-    sarvāḥ [nava parijñāḥ phalam]
+In *ṣaṭ tatpakṣasya*, “six of its side,” *tat* picks up Dharma-Knowing. The
+final *pañca ca* supplies a second total. Restore the corresponding side of
+Anvaya-Knowing. A side includes Acceptance as well as Knowing.
 
-laukikasya
-    dve [parijñe phalam]
-
-anvayajñānasya ca
-    dve [parijñe phalam]
-
-dharmajñānasya tu
-    tisraḥ [parijñāḥ phalam]
+```nltk-fcfg
+% start S
+# tokens: āryamārgasya sarvāḥ dve laukikasya anvayasya ca dharmajñānasya tisraḥ tu ṣaṭ tat-pakṣasya pañca ca
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> PATH[SEM=?s0] TWO[SEM=?s1] THREE[SEM=?s2] SIDES[SEM=?s3]
+PATH[SEM=<Count(?noble,?nine)>] -> NOBLE[CASE=gen,NUM=sg,SEM=?noble] EVERY[CASE=nom,NUM=pl,GEN=f,SEM=?nine]
+TWO[SEM=<(Count(?mundane,?two) & Count(?anvaya,?two))>] -> PAIR[CASE=nom,NUM=du,GEN=f,SEM=?two] MUNDANE[CASE=gen,NUM=sg,SEM=?mundane] ANVAYA[CASE=gen,NUM=sg,SEM=?anvaya] AND
+THREE[SEM=<Count(?dharma,?three)>] -> DHARMA[CASE=gen,NUM=sg,SEM=?dharma] LEXTHREE[CASE=nom,NUM=pl,GEN=f,SEM=?three] BUT
+SIDES[SEM=<(Count(?dharma_side,?six) & Count(anvaya_side,?five))>] -> SIX[SEM=?six] SIDE[CASE=gen,NUM=sg,SEM=?dharma_side] FIVE[SEM=?five] AND
+NOBLE[CASE=gen,NUM=sg,SEM=<noble>] -> 'āryamārgasya'
+EVERY[CASE=nom,NUM=pl,GEN=f,SEM=<nine>] -> 'sarvāḥ'
+PAIR[CASE=nom,NUM=du,GEN=f,SEM=<two>] -> 'dve'
+MUNDANE[CASE=gen,NUM=sg,SEM=<mundane>] -> 'laukikasya'
+ANVAYA[CASE=gen,NUM=sg,SEM=<anvaya>] -> 'anvayasya'
+AND -> 'ca'
+DHARMA[CASE=gen,NUM=sg,SEM=<dharma>] -> 'dharmajñānasya'
+LEXTHREE[CASE=nom,NUM=pl,GEN=f,SEM=<three>] -> 'tisraḥ'
+BUT -> 'tu'
+SIX[SEM=<six>] -> 'ṣaṭ'
+SIDE[CASE=gen,NUM=sg,SEM=<dharma_side>] -> 'tat-pakṣasya'
+FIVE[SEM=<five>] -> 'pañca'
 ```
 
-The final pāda changes the subject-level from a knowledge alone to its side:
-
-```text
-dharmajñānapakṣasya
-    ṣaṭ [parijñāḥ phalam]
-
-anvayajñānapakṣasya
-    pañca [parijñāḥ phalam]
+```nltk-dep
+'sarvāḥ' -> 'dve' | 'tisraḥ' | 'tat-pakṣasya' | 'āryamārgasya'
+'dve' -> 'laukikasya' | 'anvayasya' | 'ca'
+'tisraḥ' -> 'dharmajñānasya' | 'tu'
+'tat-pakṣasya' -> 'ṣaṭ' | 'pañca' | 'ca'
 ```
-
-The Bhāṣya defines `pakṣa` inclusively: the corresponding kṣānti-moments and
-jñāna-moments are both taken. The increased count therefore comes from an
-expanded operative family, not an altered intrinsic capacity of one isolated
-knowledge-event.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> All [nine parijñās] are of the noble path; two are of the mundane [path] and
-> also of the subsequent [knowledge]. But three are of dharma-knowledge; six
-> are of its side, and five [of the other side].
+> All are fruits of the noble Path, two of the mundane and also of Anvaya,
+> but three of Dharma-Knowing. Six belong to its side and five to the other.
 
 ### Bhāṣya-informed study translation
 
-> All nine *parijñās* are fruits of the noble path. Two are fruits of the
-> mundane path and two of anvaya-knowledge; three are fruits of
-> dharma-knowledge. When the corresponding *kṣānti* and knowledge moments are
-> counted together, the dharma-knowledge side has six fruits, the
-> anvaya-knowledge side five.
+> All nine are fruits of the noble Path. Two belong to the mundane Path and
+> two to Anvaya-Knowing. Three belong to Dharma-Knowing. Include the
+> corresponding Acceptances and the Dharma side has six, the Anvaya side
+> five.
 
 ## 6. Philosophical Translation
 
 > A completed abandonment may be fruit of the noble Path as a whole, of a
 > particular knowledge in its counteractive operation, and of the larger
-> patience-and-knowledge family containing that operation. These predicates do
+> group of Acceptance and Knowing containing that operation. These predicates do
 > not compete because they determine the result at different levels. The
-> numerical asymmetry follows from operative reach: dharma-knowledge counters
+> numerical asymmetry follows from operative reach: Dharma-Knowing counters
 > cultivation-abandonable afflictions across all three realms, while
-> subsequent knowledge reaches the final two higher-realm completions.
+> Anvaya-Knowing reaches the final two higher-realm completions.
 
 The verse therefore measures relational efficacy, not the intrinsic dignity
 of one knowledge over another.
@@ -123,7 +129,7 @@ rūparāga-kṣaya-parijñā
 
 Its abandonment-efficacy is genuine but its parijñā range is restricted.
 
-**`Anvayajñāna` — subsequent knowledge**
+**`Anvayajñāna` — Anvaya-Knowing**
 
 Knowledge concerning the higher-realm truths. Its fruits are the final two
 parijñās:
@@ -133,7 +139,7 @@ rūparāga-kṣaya-parijñā
 sarva-saṃyojana-paryādāna-parijñā
 ```
 
-**`Dharmajñāna` — dharma-knowledge**
+**`Dharmajñāna` — Dharma-Knowing**
 
 Its fruits are the final three parijñās. The Bhāṣya's exact ground is
 `tridhātuka-bhāvanāheya-pratipakṣatva`: it functions as counteragent to
@@ -159,59 +165,56 @@ dharmajñāna-pakṣa   → six parijñās
 anvayajñāna-pakṣa   → five parijñās
 ```
 
-The additional fruits belong to patience-moments included by the expanded
+The additional fruits belong to moments of Acceptance included by the expanded
 family scope.
 
 ## 8. Logical Determination
 
-The fruit relation is many-to-many:
+**Do the two twos coincide?** The mundane Path yields abandonment of the
+lower fetters and exhaustion of attachment to form. Anvaya-Knowing yields
+exhaustion of attachment to form and the final exhaustion of all fetters.
+The middle member is common to both.
 
-```text
-YieldsFruit(PathOrKnowledgeSubject, Parijñā)
+**Why can six and five be counted among nine?** Add three completions of
+Seeing to the respective three and two of Knowing. On this reconstruction
+the two final completions occur on both sides. Counting the union gives
+nine. The prose gives the totals and the rule for including Acceptance.
+
+```nltk-sem
+path : Count(noble,nine)
+two : (Count(mundane,two) & Count(anvaya,two))
+three : Count(dharma,three)
+sides : (Count(dharma_side,six) & Count(anvaya_side,five))
 ```
 
-Its cardinalities are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(noble,nine) & (Count(mundane,two) & Count(anvaya,two)) & Count(dharma,three) & (Count(dharma_side,six) & Count(anvaya_side,five)))
 
-```text
-Count(FruitSet(Āryamārga))          = 9
-Count(FruitSet(Laukikamārga))       = 2
-Count(FruitSet(Anvayajñāna))        = 2
-Count(FruitSet(Dharmajñāna))        = 3
-Count(FruitSet(DharmajñānaPakṣa))   = 6
-Count(FruitSet(AnvayajñānaPakṣa))   = 5
+# THEORY overlap
+# EXPECT overlap T
+exists x.(Fruit(mundane,x) & Fruit(anvaya,x))
+
+# THEORY identical
+# EXPECT identical F
+all x.(Fruit(mundane,x) <-> Fruit(anvaya,x))
 ```
 
-The subject-levels remain distinct:
-
-```text
-PathClass
-    ≠ KnowledgeOperation
-    ≠ KnowledgeSide
-```
-
-Thus one parijñā may satisfy several predicates:
-
-```text
-FruitOf(p, Āryamārga)
-AND FruitOf(p, Dharmajñāna)
-AND FruitOf(p, DharmajñānaPakṣa)
-```
-
-without causal contradiction. The inclusion rule is:
-
-```text
-DharmajñānaPakṣa
-    includes {DharmajñānaKṣāntiMoments, DharmajñānaMoments}
-
-AnvayajñānaPakṣa
-    includes {AnvayajñānaKṣāntiMoments, AnvayajñānaMoments}
-```
-
-And the asymmetry follows from counteractive range:
-
-```text
-Counteracts(Dharmajñāna, CultivationAbandonables(AllThreeRealms))
-    → Count(DirectParijñāFruits) = 3
+```nltk-valuation
+anvaya => anvaya
+anvaya_side => anvaya_side
+dharma => dharma
+dharma_side => dharma_side
+five => five
+mundane => mundane
+nine => nine
+noble => noble
+six => six
+three => three
+two => two
+Count => {(noble,nine), (mundane,two), (anvaya,two), (dharma,three), (dharma_side,six), (anvaya_side,five)}
+Fruit => {(mundane,lower), (mundane,form), (anvaya,form), (anvaya,final), (dharma,lower), (dharma,form), (dharma,final)}
 ```
 
 ## 9. Interpretive Note
@@ -231,7 +234,7 @@ separately.
 
 **Knowledge versus knowledge-family.** Moving from `jñāna` to `pakṣa` changes
 the classificatory subject. The extra fruits do not belong to an isolated
-knowledge considered more powerful; they belong to the patience-and-knowledge
+knowledge considered more powerful; they belong to the Acceptance-and-knowledge
 sequence taken as a whole.
 
 **Organon interpretation.** A later Dataset should type both the producer and

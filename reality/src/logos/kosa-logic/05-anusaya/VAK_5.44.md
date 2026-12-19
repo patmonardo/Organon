@@ -32,57 +32,60 @@ directed travel and, by analogy, in going toward liberation.
 | `ataḥ` | ablatival adverb | therefore, for this reason |
 | `tri-deśanā` | nominative singular feminine compound | teaching of the three, threefold teaching |
 
-
 The compounds locate three distinct interruptions within one directed process:
 refusal to begin, deviation through a different route, and uncertainty about
 the route.
 
+```text
+# tokens: a-gantu-kāmatā mārga-vibhramaḥ mārga-saṃśayaḥ iti antarāyāḥ mokṣasya gamane ataḥ tri-deśanā
+```
+
 ## 4. Grammar
 
-**Enumeration of obstacles**
+**Where does the list end?** The abstract noun *a-gantu-kāmatā* names
+unwillingness to go. The next two nouns share *mārga*. In one I have gone
+astray, in the other I am uncertain of the way.
 
-```text
-a-gantu-kāmatā
-mārga-vibhramaḥ
-mārga-saṃśayaḥ
-    iti antarāyāḥ
+Read *ity antarāyā* as *iti antarāyāḥ*. The plural gathers up the three
+singulars. *Gamane* gives the undertaking in which they interfere, and
+*mokṣasya* gives its goal. Resolve *gamane ’tas* as *gamane ataḥ*. The
+conclusion is about what the teacher names.
+
+```nltk-fcfg
+% start S
+# tokens: a-gantu-kāmatā mārga-vibhramaḥ mārga-saṃśayaḥ iti antarāyāḥ mokṣasya gamane ataḥ tri-deśanā
+S[SEM=<(?s0 & ?s1)>] -> JOURNEY[SEM=?s0] LESSON[SEM=?s1]
+JOURNEY[SEM=<(Obstructs(?reluctance,?release) & Obstructs(?error,?release) & Obstructs(?doubt,?release))>] -> UNWILLING[CASE=nom,NUM=sg,GEN=f,SEM=?reluctance] ERROR[CASE=nom,NUM=sg,GEN=m,SEM=?error] DOUBT[CASE=nom,NUM=sg,GEN=m,SEM=?doubt] END OBSTACLES[CASE=nom,NUM=pl] LIBERATION[CASE=gen,NUM=sg,SEM=?release] GOING[CASE=loc,NUM=sg]
+LESSON[SEM=<TaughtTogether(?three)>] -> HENCE TEACHING[CASE=nom,NUM=sg,GEN=f,SEM=?three]
+UNWILLING[CASE=nom,NUM=sg,GEN=f,SEM=<reluctance>] -> 'a-gantu-kāmatā'
+ERROR[CASE=nom,NUM=sg,GEN=m,SEM=<error>] -> 'mārga-vibhramaḥ'
+DOUBT[CASE=nom,NUM=sg,GEN=m,SEM=<doubt>] -> 'mārga-saṃśayaḥ'
+END -> 'iti'
+OBSTACLES[CASE=nom,NUM=pl] -> 'antarāyāḥ'
+LIBERATION[CASE=gen,NUM=sg,SEM=<release>] -> 'mokṣasya'
+GOING[CASE=loc,NUM=sg] -> 'gamane'
+HENCE -> 'ataḥ'
+TEACHING[CASE=nom,NUM=sg,GEN=f,SEM=<three>] -> 'tri-deśanā'
 ```
 
-The three singular nouns form the plural subject of `antarāyāḥ`. `Iti` closes
-the list and presents its members collectively as obstacles.
-
-**Teleological setting and conclusion**
-
-```text
-mokṣasya gamane
-    [ete antarāyāḥ]
-
-ataḥ
-    tri-deśanā [bhavati]
+```nltk-dep
+'antarāyāḥ' -> 'tri-deśanā' | 'a-gantu-kāmatā' | 'mārga-vibhramaḥ' | 'mārga-saṃśayaḥ' | 'iti' | 'mokṣasya' | 'gamane'
+'tri-deśanā' -> 'ataḥ'
 ```
-
-The locative `gamane` supplies the process in which they obstruct, while the
-genitive `mokṣasya` specifies its end. `Ataḥ` draws the pedagogical conclusion:
-therefore scripture teaches the abandonment of three.
-
-**Voice attribution**
-
-The Bhāṣya introduces the kārikā with `apare punar āhuḥ`, “others, however,
-say.” The whole travel explanation is therefore reported as an alternative to
-the `mukha-mūla-graha` account of VAK 5.43.
 
 ## 5. Translation
 
 ### Literal Translation
 
 > Unwillingness to go, deviation from the route, and doubt concerning the
-> route—these are obstacles in going toward liberation; therefore there is the
-> teaching of three.
+> route—these are obstacles in going toward liberation; therefore there is
+> the teaching of three.
 
 ### Bhāṣya-informed study translation
 
-> Unwillingness to go, deviation by taking another path, and doubt about the
-> path obstruct going toward liberation; therefore three fetters are taught.
+> One may have no wish to set out, take the wrong path, or doubt the path.
+> These obstruct the journey to liberation. Hence the teaching singles out
+> three fetters.
 
 ## 6. Philosophical Translation
 
@@ -103,19 +106,19 @@ its status as an alternative explanation.
 **`Agantukāmatā` — unwillingness to go**
 
 The first obstacle to travel. In liberative movement the Bhāṣya derives it
-from personality-view: one becomes frightened by liberation and does not wish
+from satkāya-view: one becomes frightened by liberation and does not wish
 to proceed toward it.
 
 **`Mokṣād utrāsa` — fright at liberation**
 
-The intermediate state linking personality-view to unwillingness. The Bhāṣya
+The intermediate state linking satkāya-view to unwillingness. The Bhāṣya
 does not further analyze this fright here as a particular theory of personal
 extinction.
 
 **`Mārga-vibhrama` — deviation from the route**
 
 Going astray by adopting another route. In the liberative analogy it is
-produced by grasping at discipline and observance.
+produced by overvaluation of discipline and observance.
 
 **`Anyamārga-saṃśrayaṇa` — resorting to another path**
 
@@ -141,7 +144,7 @@ liberation.
 
 **`Tri-deśanā` — teaching of three**
 
-The pedagogical selection of personality-view, discipline-and-observance
+The pedagogical selection of satkāya-view, discipline-and-observance
 grasping, and doubt in order to illuminate the abandonment of the complete
 threefold obstacle structure.
 
@@ -152,52 +155,47 @@ three afflictions to reveal the abandonment of the corresponding obstacles.
 
 ## 8. Logical Determination
 
-The Bhāṣya maps each affliction through an intermediate obstacle:
+**Another answer to 5.43.** Imagine a traveler who knows the way but is
+afraid of the destination. Directions alone will do little good.
+Satkāya-view makes liberation frightening. A second traveler confidently
+follows the wrong road. Overvaluation of discipline and observance gives a
+false path its authority. A third hesitates over the way itself.
 
-```text
-Satkāyadṛṣṭi
-    → FrightAt(Liberation)
-        → UnwillingToDepart
+The three departures from a successful journey explain why the teacher
+singles out these three abandonments. The opening *apare* assigns this
+explanation to others.
 
-Śīlavrataparāmarśa
-    → Adopts(AnotherPath)
-        → DeviatesFrom(Liberation)
-
-Vicikitsā
-    → Doubts(Path)
-        → PathMovementUnresolved
+```nltk-sem
+journey : (Obstructs(reluctance,release) & Obstructs(error,release) & Obstructs(doubt,release))
+lesson : TaughtTogether(three)
 ```
 
-Successful directed travel presupposes three distinct conditions:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Obstructs(reluctance,release) & Obstructs(error,release) & Obstructs(doubt,release)) & TaughtTogether(three))
 
-```text
-WillingnessToDepart(agent)
-CorrectRoute(agent, destination)
-ResolvedOrientation(agent, route)
+# THEORY wrong_road
+# EXPECT wrong_road T
+Explains(observance,error) & Explains(satkaya,reluctance)
+
+# THEORY confusion
+# EXPECT confusion F
+Explains(doubt,error) | Explains(satkaya,doubt)
 ```
 
-The obstacles negate different relations:
-
-```text
-Agantukāmatā
-    → NOT WillingnessToDepart
-
-MārgaVibhrama
-    → NOT CorrectRoute
-
-MārgaSaṃśaya
-    → NOT ResolvedOrientation
+```nltk-valuation
+doubt => doubt
+error => error
+observance => observance
+release => release
+reluctance => reluctance
+satkaya => satkaya
+three => three
+Obstructs => {(reluctance,release), (error,release), (doubt,release)}
+TaughtTogether => {three}
+Explains => {(satkaya,reluctance), (observance,error), (doubt,doubt)}
 ```
-
-Therefore:
-
-```text
-CommonEnd(ThreeObstacles, Liberation)
-    ≠ SameModeOfObstruction(ThreeObstacles)
-```
-
-Their unity is teleological; their difference is positional within the
-mediated process of going.
 
 ## 9. Interpretive Note
 

@@ -29,55 +29,61 @@ Bhāṣya supplies an example for each.
 | `bhūta` | compound member | the Great Elements, example of characteristic-distance |
 | `śīla` | compound member | discipline, paired with misconduct as opposition-distance |
 | `pradeśa` | compound member | regions or places, example of spatial distance |
-| `adhva-dvayānām` | genitive plural/dual sense within compound | of the two temporal courses, past and future |
+| `adhva-dvayānām` | genitive plural ending of the whole compound | of the two temporal courses, past and future |
 | `iva` | comparative particle | as, like, as in the cases of |
 | `dūratāḥ` | nominative plural feminine | distances or modes of remoteness |
-
 
 The Bhāṣya resolves the compressed illustrative compound: Great Elements;
 discipline and misconduct; eastern and western oceans; past and future.
 
+```text
+# tokens: vailakṣaṇyāt vipakṣatvāt deśa-viccheda-kālataḥ bhūta-śīla-pradeśa-adhva-dvayānām iva dūratāḥ
+```
+
 ## 4. Grammar
 
-The four ablative expressions state four different grounds of `dūratā`:
+**Read the two lines in parallel.** Restore *vailakṣaṇyāt* and *vipakṣatvāt*
+before the voiced consonants. Resolve the last expression as “from
+separation in place and from time.” The commentary expands each member in
+turn.
 
-```text
-dūratā
-    vailakṣaṇyāt
-    vipakṣatvāt
-    deśavicchedāt
-    kālataḥ
+*Iva* introduces examples. The genitive ending in *-dvayānām* serves the
+whole series. Here *adhva-dvaya* names the past and future. The local
+*dūratāḥ* counts modes of distance. The running *dūratā* names distance
+collectively.
+
+```nltk-fcfg
+% start S
+# tokens: vailakṣaṇyāt vipakṣatvāt deśa-viccheda-kālataḥ bhūta-śīla-pradeśa-adhva-dvayānām iva dūratāḥ
+S[SEM=<(?s0 & ?s1)>] -> GROUNDS[SEM=?s0] EXAMPLES[SEM=?s1]
+GROUNDS[SEM=<(Ground(?difference) & Ground(?opposition) & Ground(place) & Ground(time))>] -> DIFFERENCE[CASE=abl,NUM=sg,SEM=?difference] OPPOSITION[CASE=abl,NUM=sg,SEM=?opposition] PLACEANDTIME[FORM=ablative]
+EXAMPLES[SEM=<(Example(difference,mahabhutas) & Example(opposition,discipline) & Example(place,regions) & Example(time,past_future))>] -> SERIES[CASE=gen,NUM=pl] LIKE DISTANCES[CASE=nom,NUM=pl,GEN=f]
+DIFFERENCE[CASE=abl,NUM=sg,SEM=<difference>] -> 'vailakṣaṇyāt'
+OPPOSITION[CASE=abl,NUM=sg,SEM=<opposition>] -> 'vipakṣatvāt'
+PLACEANDTIME[FORM=ablative] -> 'deśa-viccheda-kālataḥ'
+SERIES[CASE=gen,NUM=pl] -> 'bhūta-śīla-pradeśa-adhva-dvayānām'
+LIKE -> 'iva'
+DISTANCES[CASE=nom,NUM=pl,GEN=f] -> 'dūratāḥ'
 ```
 
-They are coordinate alternatives, not stages of increasing distance. The
-genitive compound governed by `iva` supplies parallel examples in the same
-order:
-
-```text
-mahābhūtas                    → vailakṣaṇya
-śīla and dauḥśīlya            → vipakṣatva
-distant regions/oceans        → deśa-viccheda
-past and future               → kāla
+```nltk-dep
+'dūratāḥ' -> 'vailakṣaṇyāt' | 'bhūta-śīla-pradeśa-adhva-dvayānām' | 'iva'
+'vailakṣaṇyāt' -> 'vipakṣatvāt' | 'deśa-viccheda-kālataḥ'
 ```
-
-The plural `dūratāḥ` signals differentiated kinds of remoteness. The prose's
-rapid question-and-answer sequence subsequently tests the precise ground of
-the fourth kind.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Distances arise through difference of characteristic, through opposition,
-> through separation in place, and through time, as in the cases of the
-> Elements, discipline, regions, and the two temporal courses.
+> Distance arises from dissimilarity, opposition, separation in place and
+> time, as with the Elements, discipline, regions and the two temporal
+> courses.
 
 ### Bhāṣya-informed study translation
 
-> Distance has four grounds: unlike characteristics, as among the co-arising
-> Great Elements; opposition, as between discipline and misconduct; separation
-> in place, as between the eastern and western oceans; and time, as for the
-> future and past in relation to a dharma's own characteristic.
+> Distance can arise from difference of characteristic, opposition,
+> separation in place or time. Compare the Great Elements, discipline in
+> relation to misconduct, widely separated regions, and the past and future.
 
 ## 6. Philosophical Translation
 
@@ -140,55 +146,47 @@ yet attained it (`asaṃprāptatva`), while the past has fallen away from it
 
 ## 8. Logical Determination
 
-The general predicate is qualified by its ground:
+**Can two things arise together and still be distant?** The Great Elements
+can. Their characteristics differ even when their arising coincides. A
+measure of elapsed time could never account for that case.
 
-```text
-Distance(x, y, ground)
+**How far away is the immediately past?** An appeal to a long interval fails
+at once. The final proposal changes the point of reference. The future has
+yet to attain a dharma’s own characteristic. The past has fallen away from
+it. Keep this proposed answer distinct from the four examples in the verse.
+
+```nltk-sem
+grounds : (Ground(difference) & Ground(opposition) & Ground(place) & Ground(time))
+examples : (Example(difference,mahabhutas) & Example(opposition,discipline) & Example(place,regions) & Example(time,past_future))
 ```
 
-The four forms are:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Ground(difference) & Ground(opposition) & Ground(place) & Ground(time)) & (Example(difference,mahabhutas) & Example(opposition,discipline) & Example(place,regions) & Example(time,past_future)))
 
-```text
-CharacteristicDistance(x, y)
-    ← UnlikeDefiningCharacteristics(x, y)
+# THEORY coexist
+# EXPECT coexist T
+Coarise(mahabhutas) & Distant(mahabhutas)
 
-OppositionDistance(x, y)
-    ← ContraryDeterminations(x, y)
-
-SpatialDistance(x, y)
-    ← SeparatedByPlace(x, y)
-
-TemporalDistance(dharma, temporalStatus)
-    ← RelationToOwnCharacteristic(dharma, temporalStatus)
+# THEORY excludes_coexistence
+# EXPECT excludes_coexistence F
+all x.(Distant(x) -> -Coarise(x))
 ```
 
-These relations cannot be substituted:
-
-```text
-NonIdentity(x, y)
-    ≠ Opposition(x, y)
-    ≠ SpatialSeparation(x, y)
-    ≠ TemporalRemoteness(x, y)
-```
-
-The preferred temporal rules are:
-
-```text
-Future(d)
-AND NotYetAttained(OwnCharacteristic(d))
-    → TemporallyRemote(d)
-
-Past(d)
-AND FallenAwayFrom(OwnCharacteristic(d))
-    → TemporallyRemote(d)
-```
-
-The rejected proposals remain part of the reasoning record:
-
-```text
-TemporalCourseDifference alone  insufficient
-AbsenceOfPresentActivity alone   insufficient
-InterveningPresent alone         insufficient
+```nltk-valuation
+difference => difference
+discipline => discipline
+mahabhutas => mahabhutas
+opposition => opposition
+past_future => past_future
+place => place
+regions => regions
+time => time
+Ground => {difference, opposition, place, time}
+Example => {(difference,mahabhutas), (opposition,discipline), (place,regions), (time,past_future)}
+Coarise => {mahabhutas}
+Distant => {mahabhutas, immediately_past}
 ```
 
 ## 9. Interpretive Note

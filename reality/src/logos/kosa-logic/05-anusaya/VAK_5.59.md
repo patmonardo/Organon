@@ -29,64 +29,68 @@ the prose-secured sense without silently replacing the witness.
 |---|---|---|
 | `kāme` | locative singular neuter | in the Desire Realm |
 | `nivaraṇāni` | nominative plural neuter | hindrances; factors classified by Path-obstructing function |
-| `eka-vipakṣa-āhāra-kṛtyataḥ` | ablative singular compound | because of one counter-condition, nourishment, and function |
+| `eka-vipakṣa-āhāra-kṛtyataḥ` | compound with ablatival *-tas* | because of one counter-condition, nourishment, and function |
 | `dvayakaitāḥ` | transmitted, grammatically problematic form | resolved by the Bhāṣya through `dvyekatā`, the unity of two |
 | `pañcatā` | nominative singular feminine abstract noun | fivefoldness, the state of being five |
 | `skandha-vighāta` | compound member | obstruction of the Path-Bases; Bhāṣya anchor reads `vidhāta` |
 | `vicikitsanāt` | ablative singular action noun | because of doubting or uncertainty |
 
-
 Here `skandha` is controlled by the prose as the organized Path-complex of
 ethical discipline, concentration, and discriminative comprehension—not the
 ordinary list of five appropriated Bases.
 
+[Gokhale, p. 92, V.60](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12) prints *dvyekatā* in agreement with the Bhāṣya gloss. The grammatical reading follows them.
+
+```text
+# tokens: kāme nivaraṇāni eka-vipakṣa-āhāra-kṛtyataḥ dvy-ekatā pañcatā skandha-vighāta-vicikitsanāt
+```
+
 ## 4. Grammar
 
-The opening is a locative predication:
+**Two abstracts answer two questions.** With the running gloss read
+*dvy-ekatā*, literally “the unity of two.” The compound ending in *-taḥ*
+supplies the reason. Distribute *eka-* over the counteragent, the
+nourishment and the function within each pair.
 
-```text
-nivaraṇāni
-    kāme [santi]
+Then *pañcatā* asks about the whole list. The final ablative *-vicikitsanāt*
+joins doubting with obstruction of the Bases. Read the two explanations
+separately before trying to match the obstacles with the Bases.
+
+```nltk-fcfg
+% start S
+# tokens: kāme nivaraṇāni eka-vipakṣa-āhāra-kṛtyataḥ dvy-ekatā pañcatā skandha-vighāta-vicikitsanāt
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> REALM[SEM=?s0] UNITY[SEM=?s1] FIVE[SEM=?s2]
+REALM[SEM=<Realm(?hindrances,?desire)>] -> DESIRE[CASE=loc,NUM=sg,SEM=?desire] HINDRANCES[CASE=nom,NUM=pl,SEM=?hindrances]
+UNITY[SEM=<(By(?pairing,counteragent) & By(?pairing,nourishment) & By(?pairing,function))>] -> SHARED[FORM=ablative] PAIRING[CASE=nom,NUM=sg,GEN=f,SEM=?pairing]
+FIVE[SEM=<(By(?five,obstruction) & By(?five,doubt))>] -> FIVEFOLD[CASE=nom,NUM=sg,GEN=f,SEM=?five] REASON[CASE=abl,NUM=sg]
+DESIRE[CASE=loc,NUM=sg,SEM=<desire>] -> 'kāme'
+HINDRANCES[CASE=nom,NUM=pl,SEM=<hindrances>] -> 'nivaraṇāni'
+SHARED[FORM=ablative] -> 'eka-vipakṣa-āhāra-kṛtyataḥ'
+PAIRING[CASE=nom,NUM=sg,GEN=f,SEM=<pairing>] -> 'dvy-ekatā'
+FIVEFOLD[CASE=nom,NUM=sg,GEN=f,SEM=<five>] -> 'pañcatā'
+REASON[CASE=abl,NUM=sg] -> 'skandha-vighāta-vicikitsanāt'
 ```
 
-The technical five hindrances belong to the Desire Realm. The long ablative
-compound gives the reason that each of two pairs counts as one hindrance:
-
-```text
-dvyekatā
-    eka-vipakṣa-āhāra-kṛtyataḥ
+```nltk-dep
+'nivaraṇāni' -> 'dvy-ekatā' | 'pañcatā' | 'kāme'
+'dvy-ekatā' -> 'eka-vipakṣa-āhāra-kṛtyataḥ'
+'pañcatā' -> 'skandha-vighāta-vicikitsanāt'
 ```
-
-The prose parses `dvyekatā` as `dvayor ekatā`: unity of two. It also equates
-`vipakṣa`, `pratipakṣa`, and `anāhāra` in this context, so the shared relations
-are nourishment, non-nourishment/counteragent, and operation.
-
-The final ablative compound explains fivefoldness:
-
-```text
-pañcatā
-    skandha-vighāta-vicikitsanāt
-```
-
-The compact compound permits competing assignments of the paired hindrances
-to the Path-Bases. The Bhāṣya preserves these accounts rather than
-settling them through grammar alone.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The hindrances are in the Desire Realm. [There is] unity of two because of
-> one counter-condition, nourishment, and function. [There is] fivefoldness
-> because of obstruction of the Bases and doubt.
+> The hindrances are in desire. Two count as one through sameness of
+> counteragent, nourishment and function. There are five on account of
+> obstruction of the Bases and doubting.
 
 ### Bhāṣya-informed study translation
 
-> The five hindrances belong to the Desire Realm. Torpor with sleepiness and
-> restlessness with remorse each count as one because each pair shares a
-> counteragent, nourishment, and function. They are five because they obstruct
-> the Path-Bases of discipline, concentration, and
-> discriminative comprehension, and leave doubt concerning the Truths.
+> The hindrances belong to the Desire Realm. Two factors count as one when
+> they share a counteragent, nourishment and function. Five are taught
+> because they obstruct the Bases of discipline, concentration and Prajñā
+> and leave one in doubt about the Truths.
 
 ## 6. Philosophical Translation
 
@@ -167,58 +171,57 @@ It is counted as its own hindrance rather than folded into either paired unit.
 
 ## 8. Logical Determination
 
-The paired classification is relation-indexed:
+**Count seven factors as five hindrances.** Torpor and sleepiness both make
+Consciousness sink. Excitation and remorse both leave it unsettled. Each
+pair has its own common nourishment and remedy. Sensual desire, ill will and
+doubt each stand alone.
 
-```text
-SameNourishment(x, y)
-AND SameCounterCondition(x, y)
-AND SameObstructiveFunction(x, y)
-    → SameHindranceUnit(x, y)
+**Which pair impairs concentration?** The first account assigns excitation
+and remorse to concentration. The objection asks why that pair then comes
+second. The alternative follows the order of the list and assigns torpor and
+sleepiness to concentration. Both accounts preserve the five. Keep the
+speaker in the judgment.
+
+```nltk-sem
+realm : Realm(hindrances,desire)
+unity : (By(pairing,counteragent) & By(pairing,nourishment) & By(pairing,function))
+five : (By(five,obstruction) & By(five,doubt))
 ```
 
-For the first pair:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Realm(hindrances,desire) & (By(pairing,counteragent) & By(pairing,nourishment) & By(pairing,function)) & (By(five,obstruction) & By(five,doubt)))
 
-```text
-HindranceUnit(Styāna, Middha)
-    nourishment: five sinking conditions
-    counterCondition: Ālokasaṃjñā
-    function: CittaLaya
+# THEORY different
+# EXPECT different T
+Impairs(first,unrest,concentration) & Impairs(other,sinking,concentration)
+
+# THEORY identical
+# EXPECT identical F
+all x.(Impairs(first,x,concentration) -> Impairs(other,x,concentration))
 ```
 
-For the second:
-
-```text
-HindranceUnit(Auddhatya, Kaukṛtya)
-    nourishment: four classes of discursive recollection
-    counterCondition: Śamatha
-    function: AvyupaśāntaCitta
+```nltk-valuation
+concentration => concentration
+counteragent => counteragent
+desire => desire
+doubt => doubt
+first => first
+five => five
+function => function
+hindrances => hindrances
+nourishment => nourishment
+obstruction => obstruction
+other => other
+pairing => pairing
+sinking => sinking
+unrest => unrest
+Realm => {(hindrances,desire)}
+By => {(pairing,counteragent), (pairing,nourishment), (pairing,function), (five,obstruction), (five,doubt)}
+Together => {(torpor,sleepiness), (excitation,remorse)}
+Impairs => {(first,sinking,discernment), (first,unrest,concentration), (other,sinking,concentration), (other,unrest,discernment)}
 ```
-
-Functional unity does not erase numerical difference:
-
-```text
-SameHindranceUnit(x, y)
-    ⇏ SameDharma(x, y)
-```
-
-The principal received account of fivefoldness gives:
-
-```text
-Kāmacchanda + Vyāpāda      → obstruct Śīla-skandha
-Styāna + Middha            → obstruct Prajñā-skandha
-Auddhatya + Kaukṛtya       → obstruct Samādhi-skandha
-Lack of Samādhi + Prajñā   → Vicikitsā concerning the Truths
-```
-
-But an alternative (`apare`) reverses the two middle assignments:
-
-```text
-Styāna + Middha            → obstruct Samādhi-skandha
-Auddhatya + Kaukṛtya       → obstruct Prajñā-skandha
-```
-
-Both assignments must remain attributed rather than synthesized into a false
-single source position.
 
 ## 9. Interpretive Note
 

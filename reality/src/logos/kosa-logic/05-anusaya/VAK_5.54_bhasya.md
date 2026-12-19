@@ -5,10 +5,9 @@
 > samānasiddhā dṛg-gheyā manovijñāna-bhūmikāḥ |
 > upakleśāḥ svatantrāś ca ṣaḍ-vijñānāśrayāḥ pare || 5.54 ||
 
-> Those abandoned through seeing, together with two cultivation-abandoned
-> factors whose names are uncertain in this witness, belong to the plane of
-> mental Cognition. Independent secondary afflictions do likewise; the
-> remaining afflictions and secondary afflictions have the six Cognitions
+> All afflictions abandoned through Seeing belong to mental Cognition alone.
+> So do conceit and sleepiness even when abandoned through Cultivation, and
+> all independent secondary afflictions. The others have the six Cognitions
 > as their Basis.
 
 ## 2. Continuous Sanskrit
@@ -43,22 +42,19 @@ has `āhlīkya` in the closing list.
 
 ## 3. Continuous Translation
 
-Of these anuśayas, how many belong to the mental level, and
-how many to the six Cognition groups? In brief, all those
-abandoned through seeing are at the level of mental Cognition.
-The prose adds two
-cultivation-abandoned cases under an uncertain transmitted
-expression; both are wholly mental. Independent upakleśas
-are likewise understood as mental-level factors even
-though they are abandoned through cultivation.
+How many of these anuśayas belong to the mental plane, and how many to the
+six groups of Cognition? In brief, all those abandoned through Seeing belong
+to mental Cognition. So do conceit and sleepiness, even in their forms
+abandoned through Cultivation. Both belong entirely to the mental plane.
+Independent secondary afflictions, although abandoned through Cultivation,
+must likewise be understood to belong to mental Cognition alone.
 
-The remaining kleśas and upakleśas have the six Cognitions
-as their Basis and belong to the six Cognition planes. Which
-ones? Attachment, hostility, and
-ignorance in their cultivation-abandoned forms, together
-with the upakleśas conjoined with them: shamelessness, lack
-of moral concern, torpor, excitation, and the factors
-already taught among the *kleśa-mahābhūmikas*.
+The remaining afflictions and secondary afflictions have the six Cognitions
+as their Basis. Which are these? Attachment, hostility and ignorance in
+their forms abandoned through Cultivation, together with the secondary
+afflictions conjoined with them. These include shamelessness, lack of moral
+concern, torpor, excitation and the factors listed among the
+*kleśa-mahābhūmikas*.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -90,21 +86,20 @@ the same as the genetic `niḥṣyanda` relation of 5.48–5.51.
 
 ## 5. Translation and Interpretation
 
+**Evidence for the names.** [Gokhale, p. 92, V.55](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12) prints *samānamiddhā*. Its *sa-māna-middha-* accounts for both factors and agrees with the Chinese parallel. The translation uses this reading. Compare [Pradhan, p. 315](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=167), which also has *samānamiddhā* in the verse. Sections 1–2 preserve the local spellings.
+
 **Translation decisions.** `Manovijñānabhūmika` is
 “belonging to the mental-Cognition level,” while
 `ṣaḍvijñānāśraya` gives six Cognitions as Basis across their groups.
 The malformed or opaque `samānasiddhā` is not
 translated as though its parts were securely parsed;
 the local prose supports only the additional pair and its Path
-status. The Chinese parallel supplies a tentative identification,
-which does not silently alter the Sanskrit witness. “Independent” retains the technical `svatantra`
+status. The printed Sanskrit and Chinese parallel supply the identification used here. “Independent” retains the technical `svatantra`
 classification established in 5.52.
 
 **Organon reconstruction.** A factor's cognitive Basis,
 its conjoined companions, its source, and its Path status
-need separate predicates. The uncertain pair shows that a
-study can preserve known count and Basis while leaving
-names unresolved. This is a project-level discipline for
+need separate predicates. The prose establishes the count and Basis. A comparison of witnesses supplies the names. This is a project-level discipline for
 the Science of Citta, not a claim that the Kośa specifies
 a modern data model.
 

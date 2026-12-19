@@ -39,51 +39,61 @@ The second half is elliptical. The Bhāṣya fixes the permitted counts:
 relinquishment of one, two, five, or six; acquisition of one, two, or six,
 never five.
 
+```text
+# tokens: tāsām saṃkalanam dhātu-vairāgya-phala-lābhataḥ ekām dve pañca ṣaṭ kaścit jahāti āpnoti pañca na
+```
+
 ## 4. Grammar
 
-The first sentence states a causal rule:
+**Whose consolidation?** The genitive *tāsām* takes up the *parijñās* of
+5.69. Resolve the long expression ending in *-taḥ* into the two grounds
+expanded in the prose. Both are present at the transitions under discussion.
 
-```text
-tāsāṃ parijñānāṃ saṃkalanam
-    dhātu-vairāgyataḥ
-    phala-lābhataḥ ca
+Restore *kaścit jahāti āpnoti*. One subject serves two verbs. Read the four
+accusatives with *jahāti*, “relinquishes.” Repeat them with *āpnoti*,
+“acquires,” then apply the final *pañca na* to the second list alone.
+Compare *ekām* here with instrumental *ekayā* in 5.69.
+
+```nltk-fcfg
+% start S
+# tokens: tāsām saṃkalanam dhātu-vairāgya-phala-lābhataḥ ekām dve pañca ṣaṭ kaścit jahāti āpnoti pañca na
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> UNION[SEM=?s0] LOSS[SEM=?s1] GAIN[SEM=?s2]
+UNION[SEM=<(Requires(?consolidation,dispassion) & Requires(?consolidation,fruit))>] -> OFTHEM[CASE=gen,NUM=pl,GEN=f] CONSOLIDATION[CASE=nom,NUM=sg,GEN=n,SEM=?consolidation] CONDITIONS[FORM=ablative]
+LOSS[SEM=<(Relinquishes(?one) & Relinquishes(?two) & Relinquishes(?five) & Relinquishes(?six))>] -> ONE[CASE=acc,NUM=sg,GEN=f,SEM=?one] TWO[CASE=acc,NUM=du,GEN=f,SEM=?two] FIVE[CASE=acc,NUM=pl,SEM=?five] SIX[CASE=acc,NUM=pl,SEM=?six] SOMEONE[CASE=nom,NUM=sg] RELINQUISHES[FORM=present,NUM=sg]
+GAIN[SEM=<(Acquires(one) & Acquires(two) & Acquires(six) & -Acquires(?five))>] -> ACQUIRES[FORM=present,NUM=sg] FIVE[CASE=acc,NUM=pl,SEM=?five] NEG
+OFTHEM[CASE=gen,NUM=pl,GEN=f] -> 'tāsām'
+CONSOLIDATION[CASE=nom,NUM=sg,GEN=n,SEM=<consolidation>] -> 'saṃkalanam'
+CONDITIONS[FORM=ablative] -> 'dhātu-vairāgya-phala-lābhataḥ'
+ONE[CASE=acc,NUM=sg,GEN=f,SEM=<one>] -> 'ekām'
+TWO[CASE=acc,NUM=du,GEN=f,SEM=<two>] -> 'dve'
+FIVE[CASE=acc,NUM=pl,SEM=<five>] -> 'pañca'
+SIX[CASE=acc,NUM=pl,SEM=<six>] -> 'ṣaṭ'
+SOMEONE[CASE=nom,NUM=sg] -> 'kaścit'
+RELINQUISHES[FORM=present,NUM=sg] -> 'jahāti'
+ACQUIRES[FORM=present,NUM=sg] -> 'āpnoti'
+NEG -> 'na'
 ```
 
-The singular `saṃkalanam` is glossed by the prose as `ekatvena vyavasthāpanam`,
-establishment as one. At the relevant stages, realm-dispassion and fruit-
-attainment coincide; all the relevant abandonments are gathered and one
-parijñā is designated.
-
-The second sentence coordinates objects of `jahāti` and then contrasts the
-elliptical acquisition series:
-
-```text
-kaścit
-    ekām, dve, pañca, ṣaṭ [parijñāḥ] jahāti
-
-kaścit
-    [ekām, dve, ṣaṭ] āpnoti
-    pañca na [āpnoti]
+```nltk-dep
+'saṃkalanam' -> 'jahāti' | 'āpnoti' | 'tāsām' | 'dhātu-vairāgya-phala-lābhataḥ'
+'jahāti' -> 'ekām' | 'dve' | 'pañca' | 'ṣaṭ' | 'kaścit'
+'āpnoti' -> 'pañca' | 'na'
 ```
-
-The asymmetry is grammatical and doctrinal: five belongs to the relinquishment
-set but not the acquisition set.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Their consolidation occurs through dispassion toward a realm and through
-> attainment of a fruit. A certain practitioner relinquishes one, two, five,
-> or six; one acquires [one, two, or six], but not five.
+> Their consolidation comes through dispassion toward a Realm and attainment
+> of a fruit. Someone relinquishes one, two, five or six. One acquires [the
+> same numbers] except five.
 
 ### Bhāṣya-informed study translation
 
-> Previously distinct *parijñās* are established as one when dispassion from
-> a realm and attainment of a fruit coincide: the completed abandonments are
-> gathered under one designation. At the specified Path transitions, a
-> practitioner relinquishes one, two, five, or six *parijñās* and acquires
-> one, two, or six; no one acquires five.
+> When dispassion toward a Realm and attainment of a fruit coincide, the
+> abandonments are gathered under one designation. One can relinquish one,
+> two, five or six *parijñās*. One can acquire one, two or six. No one
+> acquires five at once.
 
 ## 6. Philosophical Translation
 
@@ -164,51 +174,57 @@ acquired possession-set.
 
 ## 8. Logical Determination
 
-The consolidation rule is:
+**How can I have five if I never acquire five at once?** The five of 5.69
+accumulated at successive moments. At Anvaya-Knowing concerning the Path
+someone already free of desire relinquishes those five and gains the single
+completion for the lower fetters. Someone proceeding in sequence
+relinquishes six on attaining dispassion toward desire.
 
-```text
-Attains(person, RealmDispassion(d))
-AND Attains(person, CorrespondingFruit)
-    → ConsolidateAsOne(
-          RelevantCompletedAbandonments(person, d),
-          Parijñā
-      )
+The same new designation can therefore follow different earlier counts.
+Relinquishing the five in the first case accompanies a further attainment. A
+fall can also change the count. To distinguish the two, record what was
+held, what was relinquished and what was acquired on that occasion.
+
+```nltk-sem
+union : (Requires(consolidation,dispassion) & Requires(consolidation,fruit))
+loss : (Relinquishes(one) & Relinquishes(two) & Relinquishes(five) & Relinquishes(six))
+gain : (Acquires(one) & Acquires(two) & Acquires(six) & -Acquires(five))
 ```
 
-The layers remain distinct:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Requires(consolidation,dispassion) & Requires(consolidation,fruit)) & (Relinquishes(one) & Relinquishes(two) & Relinquishes(five) & Relinquishes(six)) & (Acquires(one) & Acquires(two) & Acquires(six) & -Acquires(five)))
 
-```text
-AfflictionDestruction
-    ≠ DisconnectionAcquisition
-    ≠ ParijñāDesignation
-    ≠ PresentParijñāPossession
+# THEORY previous
+# EXPECT previous T
+Change(prior,five,one) & Change(gradual,six,one)
+
+# THEORY at_once
+# EXPECT at_once F
+all x.(Possesses(x) -> Acquires(x))
+
+# THEORY symmetric
+# EXPECT symmetric F
+all x.(Relinquishes(x) -> Acquires(x))
 ```
 
-Permitted cardinalities are asymmetric:
-
-```text
-RelinquishmentCount ∈ {1, 2, 5, 6}
-AcquisitionCount    ∈ {1, 2, 6}
-AcquisitionCount    ≠ 5
+```nltk-valuation
+consolidation => consolidation
+dispassion => dispassion
+five => five
+fruit => fruit
+gradual => gradual
+one => one
+prior => prior
+six => six
+two => two
+Requires => {(consolidation,dispassion), (consolidation,fruit)}
+Relinquishes => {one, two, five, six}
+Acquires => {one, two, six}
+Possesses => {five}
+Change => {(prior,five,one), (gradual,six,one)}
 ```
-
-The clearest consolidation transition is:
-
-```text
-PreviouslyPossesses(person, FiveSeeingParijñās)
-AND Acquires(person, LowerPartFetterAbandonmentParijñā)
-    → RelinquishesCurrentCount(person, 5)
-```
-
-This does not entail:
-
-```text
-RelinquishesParijñāDesignation(person, p)
-    → RepeatedDestructionOrRestorationOfOriginalAffliction(p)
-```
-
-The path-state graph is directed rather than numerically reversible: a set may
-be relinquished even though the same cardinality is never newly acquired.
 
 ## 9. Interpretive Note
 

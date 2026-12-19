@@ -5,15 +5,10 @@
 > tāsāṃ saṃkalanaṃ dhātuvairāgyaphalalābhataḥ |
 > ekāṃ dve pañca ṣaṭ kaścij jahāty āpnoti pañca na || 5.70 ||
 
-> Previously distinct *parijñās* are established as one when dispassion from
-> a realm and attainment of a fruit coincide: the completed abandonments are
-> gathered under one designation. At the specified Path transitions, a
-> practitioner relinquishes one, two, five, or six *parijñās* and acquires
-> one, two, or six; no one acquires five.
-
-The first half answers 5.69's closing question about why the
-non-returner and arhat are each established with one *parijñā*. The
-second half accounts for changes in present possession.
+> When dispassion toward a Realm and attainment of a fruit coincide, the
+> abandonments are gathered under one designation. One can relinquish one,
+> two, five or six *parijñās*. One can acquire one, two or six. No one
+> acquires five at once.
 
 ## 2. Continuous Sanskrit
 
@@ -63,36 +58,32 @@ opening of the sixth section.
 
 ## 3. Continuous Translation
 
-Because their consolidation occurs through dispassion from a domain
-and attainment of a fruit. Two causes bring about the consolidation
-of the *parijñās*, their establishment as one: dispassion from a
-domain and attainment of a fruit. In both states just asked about—the
-non-returner's and the arhat's—both conditions are present.
-Therefore, gathering all the abandonment together, one *parijñā* is
-designated.
+Because dispassion toward a Realm coincides with attainment of a fruit.
+These are the two grounds for consolidating the *parijñās*, that is,
+establishing them as one. Both conditions obtain in the two cases just
+mentioned, the non-returner and the arhat. Gathering the abandonments
+together, one designates a single *parijñā*.
 
-Now who relinquishes or acquires how many *parijñās*? Someone
-relinquishes one, two, five, or six; one acquires [one, two, or six],
-but not five. One who falls from arhatship or from Desire Realm
-dispassion relinquishes one. A non-returner free from passion for form
-who falls from Desire Realm dispassion relinquishes two. One who was
-previously free from passion relinquishes five at subsequent knowledge
-concerning the path: in acquiring the *parijñā* of abandonment of the
-lower-part fetters, that person relinquishes the former five. One
-proceeding in sequence relinquishes six upon attainment of
-Desire Realm dispassion.
+Who relinquishes or acquires how many? Someone relinquishes one, two, five
+or six. One can acquire the same numbers except five.
 
-The account of acquisition is analogous. Someone acquires one
-*parijñā*: any person who acquires one not previously possessed.
-Someone who falls solely from dispassion toward the formless domain
-acquires two; someone who falls from the fruit of non-returning
-acquires six. No one acquires five. Thus the discussion of *parijñā*
-is complete.
+One who falls from arhatship or from dispassion toward desire relinquishes
+one. A non-returner already free of attachment to form who falls from
+dispassion toward desire relinquishes two. Someone previously free of desire
+relinquishes five at Anvaya-Knowing concerning the Path. In acquiring the
+completion for abandonment of the lower fetters, that person relinquishes
+the previous five. One who proceeds in sequence relinquishes six upon
+attaining dispassion toward desire.
 
-The closing paratext states: “In the *Abhidharmakośabhāṣya*, the fifth
-Kośa section, named *Anuśayanirdeśa*, is complete.” It then gives the
-fragment “whatever merit is here of Śrīlāmāvāka” and announces the
-sixth Kośa section.
+The corresponding cases of acquisition are as follows. One who gains a
+completion not previously possessed acquires one. Someone who falls only
+from dispassion toward the Formless Realm acquires two. Someone who falls
+from the fruit of non-return acquires six. No one acquires five at once.
+This concludes the discussion of *parijñā*.
+
+**Colophon.** The fifth section of the *Abhidharmakośabhāṣya*, entitled
+*Anuśayanirdeśa*, is complete. The fragment “whatever merit of Śrīlāmāvāka
+there is here” follows, then the heading of the sixth section.
 
 ## 4. Argument and Doctrinal Determination
 

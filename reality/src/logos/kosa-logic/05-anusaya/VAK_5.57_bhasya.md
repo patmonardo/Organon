@@ -5,9 +5,9 @@
 > daurmanasyena kaukṛtyam īrṣyā krodho vihiṃsanam |
 > upanāhaḥ pradāśaś ca mātsaryaṃ tu viparyayāt || 5.57 ||
 
-> Remorse, envy, anger, harmfulness, sustained resentment, and obstinate
-> fault-clinging are conjoined with mental distress. Avarice, by contrast,
-> is conjoined with mental gladness.
+> Mental distress can accompany remorse, envy, anger, harmfulness, sustained
+> resentment and obstinate fault-clinging. Avarice goes with the opposite
+> Feeling, mental gladness.
 
 ## 2. Continuous Sanskrit
 
@@ -32,15 +32,13 @@ page labels, indentation, and the verse tag are omitted.
 
 ## 3. Continuous Translation
 
-Now, concerning the secondary afflictions: remorse, envy,
-anger, harmfulness, sustained resentment, and obstinate
-fault-clinging are conjoined with mental distress. The words
-“are conjoined” carry over. These factors operate in a mode
-of dejection and belong to the mental level.
+We turn to the secondary afflictions. Remorse, envy, anger, harmfulness,
+sustained resentment and obstinate fault-clinging go with mental distress.
+Supply “are conjoined” from the preceding discussion. These factors manifest
+as dejection and belong to the mental plane.
 
-Avarice, however, goes with the opposite feeling: that is,
-with mental gladness. It belongs to the lineage of greed
-and operates in a mode of exhilaration.
+Avarice goes with the opposite Feeling, mental gladness. It derives from
+greed and manifests as exhilaration.
 
 ## 4. Argument and Doctrinal Determination
 

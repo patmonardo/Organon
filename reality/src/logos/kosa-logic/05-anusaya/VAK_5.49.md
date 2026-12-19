@@ -29,7 +29,7 @@ normalized.
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | `kaukṛtyam` | nominative singular neuter | remorse or regret |
-| `vicikitsātaḥ` | ablative singular feminine | from doubt |
+| `vicikitsātaḥ` | adverb in *-tas* with ablative force | from doubt |
 | `krodha-īrṣye` | nominative dual | anger and envy |
 | `pratigha-anvaye` | nominative dual predicate compound | belonging to the lineage of hostility; glossed as arising from it |
 | `anye ca` | nominative plural with conjunction | and other [factors] |
@@ -39,55 +39,66 @@ normalized.
 | `madaḥ` | nominative singular masculine | intoxication or infatuation |
 | `tathā` | indeclinable adverb | likewise, with the remaining members following |
 
-
 The Bhāṣya glosses `pratighānvaye` as `pratighasamutthe`, “arisen from
 hostility,” giving the compound a genetic rather than merely taxonomic force.
 
+```text
+# tokens: kaukṛtyam vicikitsātaḥ krodha-īrṣye pratigha-anvaye anye ca ṣaṭ kleśa-malāḥ māyā śāṭhyam madaḥ tathā
+```
+
 ## 4. Grammar
 
-**Completion of the paryavasthāna genealogy**
+**Two endings that look alike.** In *krodherṣye pratighānvaye*, restore
+*krodha-īrṣye* and *pratigha-anvaye*. The first dual names anger and envy.
+The second says that both belong to the lineage of hostility. The dual gloss
+*pratighasamutthe*, “arisen from hostility,” confirms the construction.
 
-```text
-kaukṛtyam
-    vicikitsātaḥ [utthitam]
+*Anye ca ṣaṭ* starts a new count. The plural *kleśa-malāḥ* names the class.
+The three singulars that follow get us only halfway. Read on to *iti* in
+5.50.
 
-krodha-īrṣye
-    pratigha-anvaye
+```nltk-fcfg
+% start S
+# tokens: kaukṛtyam vicikitsātaḥ krodha-īrṣye pratigha-anvaye anye ca ṣaṭ kleśa-malāḥ māyā śāṭhyam madaḥ tathā
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> DOUBT[SEM=?s0] LINEAGE[SEM=?s1] COUNT[SEM=?s2] START[SEM=?s3]
+DOUBT[SEM=<Source(?remorse,?doubt)>] -> REMORSE[CASE=nom,NUM=sg,GEN=n,SEM=?remorse] FROMDOUBT[FORM=ablative,SEM=?doubt]
+LINEAGE[SEM=<(Source(anger,?hostility) & Source(envy,?hostility))>] -> ANGERENVY[CASE=nom,NUM=du,GEN=f] LEXLINEAGE[CASE=nom,NUM=du,GEN=f,SEM=?hostility]
+COUNT[SEM=<Count(?stains,?six)>] -> OTHER[CASE=nom,NUM=pl] AND SIX[SEM=?six] STAINS[CASE=nom,NUM=pl,SEM=?stains]
+START[SEM=<(Stain(?deceit) & Stain(?crookedness) & Stain(?intoxication))>] -> DECEIT[CASE=nom,NUM=sg,GEN=f,SEM=?deceit] CROOKEDNESS[CASE=nom,NUM=sg,GEN=n,SEM=?crookedness] INTOXICATION[CASE=nom,NUM=sg,GEN=m,SEM=?intoxication] LIKEWISE
+REMORSE[CASE=nom,NUM=sg,GEN=n,SEM=<remorse>] -> 'kaukṛtyam'
+FROMDOUBT[FORM=ablative,SEM=<doubt>] -> 'vicikitsātaḥ'
+ANGERENVY[CASE=nom,NUM=du,GEN=f] -> 'krodha-īrṣye'
+LEXLINEAGE[CASE=nom,NUM=du,GEN=f,SEM=<hostility>] -> 'pratigha-anvaye'
+OTHER[CASE=nom,NUM=pl] -> 'anye'
+AND -> 'ca'
+SIX[SEM=<six>] -> 'ṣaṭ'
+STAINS[CASE=nom,NUM=pl,SEM=<stains>] -> 'kleśa-malāḥ'
+DECEIT[CASE=nom,NUM=sg,GEN=f,SEM=<deceit>] -> 'māyā'
+CROOKEDNESS[CASE=nom,NUM=sg,GEN=n,SEM=<crookedness>] -> 'śāṭhyam'
+INTOXICATION[CASE=nom,NUM=sg,GEN=m,SEM=<intoxication>] -> 'madaḥ'
+LIKEWISE -> 'tathā'
 ```
 
-The ablative supplies doubt as the source of remorse. The dual expression
-for anger and envy is qualified by `pratighānvaye`; the Bhāṣya's
-`pratighasamutthe` confirms that both are meant.
-
-**Opening of the six stains**
-
-```text
-anye ca
-    ṣaṭ kleśa-malāḥ
-
-māyā
-śāṭhyam
-madaḥ
-tathā [continuation in 5.50]
+```nltk-dep
+'kaukṛtyam' -> 'pratigha-anvaye' | 'kleśa-malāḥ' | 'māyā' | 'vicikitsātaḥ'
+'pratigha-anvaye' -> 'krodha-īrṣye'
+'kleśa-malāḥ' -> 'anye' | 'ca' | 'ṣaṭ'
+'māyā' -> 'śāṭhyam' | 'madaḥ' | 'tathā'
 ```
-
-`Anye` marks a new group of upakleśas rather than further members of the ten
-paryavasthānas. This verse names the first three; the remaining three and their
-definitions begin with the distributed 5.50 verse.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Remorse arises from doubt; anger and envy arise in dependence upon hostility.
-> There are also six other stains of affliction: deceit, crookedness,
-> intoxication, and likewise [three further stains].
+> Remorse arises from doubt; anger and envy arise in dependence upon
+> hostility. There are also six other stains of affliction: deceit,
+> crookedness, intoxication, and likewise [three further stains].
 
 ### Bhāṣya-informed study translation
 
-> Remorse arises from doubt; anger and envy arise from hostility. There are
-> also six other stains of affliction, beginning with deceit, crookedness, and
-> intoxication.
+> Remorse derives from doubt, anger and envy from hostility. There are six
+> further secondary afflictions called stains of affliction. The first three
+> are deceit, crookedness and intoxication.
 
 ## 6. Philosophical Translation
 
@@ -127,21 +138,52 @@ force of “stain.”
 
 ## 8. Logical Determination
 
-```text
-NiḥṣyandaOf(Kaukṛtya, Vicikitsā)
-ArisesFrom(Krodha, Pratigha)
-ArisesFrom(Īrṣyā, Pratigha)
+**Which side of the break does anger belong to?** Add remorse to the seven
+cases accounted for in 5.48. Add the dual anger and envy. Ten sources have
+now been considered, including the disputed case. Anger has a place among
+the ten even though it occurs in the same line as the transition to the
+stains.
 
-For x in TenVaibhāṣikaParyavasthānas:
-    Upakleśa(x) AND KleśaNiḥṣyanda(x)
+The six stains are additional. Deceit opens their list. It cannot fill a
+supposed gap in the ten.
 
-Count(KleśaMala) = 6
-NamedHere(KleśaMala) = {Māyā, Śāṭhya, Mada}
+```nltk-sem
+doubt : Source(remorse,doubt)
+lineage : (Source(anger,hostility) & Source(envy,hostility))
+count : Count(stains,six)
+start : (Stain(deceit) & Stain(crookedness) & Stain(intoxication))
 ```
 
-The collective derivation does not settle the disputed particular ground of
-`mrakṣa`. Nor does the announcement of six stains establish the unlisted
-members' definitions or sources in this unit.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Source(remorse,doubt) & (Source(anger,hostility) & Source(envy,hostility)) & Count(stains,six) & (Stain(deceit) & Stain(crookedness) & Stain(intoxication)))
+
+# THEORY completion
+# EXPECT completion T
+Envelopment(anger) & Envelopment(envy) & Envelopment(remorse)
+
+# THEORY crossed
+# EXPECT crossed F
+Stain(anger) | Envelopment(deceit)
+```
+
+```nltk-valuation
+anger => anger
+crookedness => crookedness
+deceit => deceit
+doubt => doubt
+envy => envy
+hostility => hostility
+intoxication => intoxication
+remorse => remorse
+six => six
+stains => stains
+Source => {(remorse,doubt), (anger,hostility), (envy,hostility)}
+Count => {(stains,six)}
+Stain => {deceit, crookedness, intoxication}
+Envelopment => {anger, envy, remorse}
+```
 
 ## 9. Interpretive Note
 

@@ -34,63 +34,66 @@ conjoined.
 | `mano-duḥkha-sukhena` | instrumental singular neuter collective compound | with mental pain and mental pleasure, namely distress and gladness |
 | `tu` | contrastive particle | but, however |
 
-
 The verse does not call feeling an affliction. Its instrumental forms mark the
 feeling with which an independently determined affliction is compatible.
 
+```text
+# tokens: sukhābhyām saṃprayuktaḥ hi rāgaḥ dveṣaḥ viparyayāt mohaḥ sarvaiḥ asaddṛṣṭiḥ mano-duḥkha-sukhena tu
+```
+
 ## 4. Grammar
 
-The first pāda supplies the governing predicate:
+**Follow the instrumentals.** The dual *sukhābhyām* goes with
+*saṃprayuktaḥ*, “conjoined with.” The Bhāṣya expands it as pleasure and
+gladness. *Viparyayāt* asks us to reverse both, giving pain and distress.
 
-```text
-rāgaḥ
-    sukhābhyām saṃprayuktaḥ hi
+Supply the predicate again with *sarvaiḥ*, “with all [five].” The last
+instrumental is singular. In the compound *mano-duḥkha-sukhena*, apply
+“mental” to both pain and pleasure. These are the two mental alternatives
+for false view.
+
+```nltk-fcfg
+% start S
+# tokens: sukhābhyām saṃprayuktaḥ hi rāgaḥ dveṣaḥ viparyayāt mohaḥ sarvaiḥ asaddṛṣṭiḥ mano-duḥkha-sukhena tu
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> PLEASANT[SEM=?s0] PAINFUL[SEM=?s1] ALLFIVE[SEM=?s2] MENTAL[SEM=?s3]
+PLEASANT[SEM=<(With(?attachment,pleasure) & With(?attachment,gladness))>] -> PLEASURES[CASE=ins,NUM=du] CONJOINED[CASE=nom,NUM=sg,GEN=m] FOR ATTACHMENT[CASE=nom,NUM=sg,GEN=m,SEM=?attachment]
+PAINFUL[SEM=<(With(?hostility,pain) & With(?hostility,distress))>] -> HOSTILITY[CASE=nom,NUM=sg,SEM=?hostility] REVERSE[CASE=abl,NUM=sg]
+ALLFIVE[SEM=<(With(?delusion,pleasure) & With(?delusion,pain) & With(?delusion,gladness) & With(?delusion,distress) & With(?delusion,equanimity))>] -> DELUSION[CASE=nom,NUM=sg,SEM=?delusion] EVERY[CASE=ins,NUM=pl]
+MENTAL[SEM=<(With(?denial,distress) & With(?denial,gladness))>] -> FALSEVIEW[CASE=nom,NUM=sg,GEN=f,SEM=?denial] MENTALPAIR[CASE=ins,NUM=sg] BUT
+PLEASURES[CASE=ins,NUM=du] -> 'sukhābhyām'
+CONJOINED[CASE=nom,NUM=sg,GEN=m] -> 'saṃprayuktaḥ'
+FOR -> 'hi'
+ATTACHMENT[CASE=nom,NUM=sg,GEN=m,SEM=<attachment>] -> 'rāgaḥ'
+HOSTILITY[CASE=nom,NUM=sg,SEM=<hostility>] -> 'dveṣaḥ'
+REVERSE[CASE=abl,NUM=sg] -> 'viparyayāt'
+DELUSION[CASE=nom,NUM=sg,SEM=<delusion>] -> 'mohaḥ'
+EVERY[CASE=ins,NUM=pl] -> 'sarvaiḥ'
+FALSEVIEW[CASE=nom,NUM=sg,GEN=f,SEM=<denial>] -> 'asaddṛṣṭiḥ'
+MENTALPAIR[CASE=ins,NUM=sg] -> 'mano-duḥkha-sukhena'
+BUT -> 'tu'
 ```
 
-`Sukhābhyām` is a dual whose members the Bhāṣya specifies as `sukha` and
-`saumanasya`. In the second construction the predicate and an instrumental
-dual are understood by ellipsis:
-
-```text
-dveṣaḥ
-    [duḥkhābhyām saṃprayuktaḥ]
-    viparyayāt
+```nltk-dep
+'saṃprayuktaḥ' -> 'viparyayāt' | 'sarvaiḥ' | 'mano-duḥkha-sukhena' | 'sukhābhyām' | 'hi' | 'rāgaḥ'
+'viparyayāt' -> 'dveṣaḥ'
+'sarvaiḥ' -> 'mohaḥ'
+'mano-duḥkha-sukhena' -> 'asaddṛṣṭiḥ' | 'tu'
 ```
-
-Here `viparyayāt` reverses the pleasant pair into bodily pain and mental
-distress. The third construction extends conjunction universally:
-
-```text
-mohaḥ
-    sarvaiḥ [saṃprayuktaḥ]
-```
-
-The final construction restricts false view to mental feeling:
-
-```text
-asaddṛṣṭiḥ tu
-    mano-duḥkha-sukhena [saṃprayuktā]
-```
-
-The singular collective compound embraces the two mental members,
-`daurmanasya` and `saumanasya`. The Bhāṣya fixes `asaddṛṣṭi` here as
-`mithyādṛṣṭi`. Its following prose reads `tābhyaṃ`, referring back to
-the two faculties; that witness form is retained in the Bhāṣya study.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Attachment is indeed conjoined with the two pleasant [feelings]; hostility,
-> by reversal, [with the two painful feelings]. Delusion is conjoined with
-> all; false view, however, with mental pain and pleasure.
+> Attachment is indeed conjoined with the two pleasant [feelings];
+> hostility, by reversal, [with the two painful feelings]. Delusion is
+> conjoined with all; false view, however, with mental pain and pleasure.
 
 ### Bhāṣya-informed study translation
 
-> Attachment is conjoined with bodily pleasure and mental gladness; hostility
-> with the reverse pair, bodily pain and mental distress. Delusion is conjoined
-> with all five feeling-faculties; false view with mental distress and mental
-> gladness.
+> In the Desire Realm attachment can accompany bodily pleasure or mental
+> gladness, hostility bodily pain or mental distress. Delusion can accompany
+> any of the five Feeling Faculties. False view can accompany mental
+> distress or mental gladness.
 
 ## 6. Philosophical Translation
 
@@ -165,45 +168,48 @@ and hostility operate.
 
 ## 8. Logical Determination
 
-The verse names these conjunctions; the next verse adds a general equanimity
-rule, so these sets are not exhaustive compatibility ranges:
+**What does “with all five” allow?** It distributes the possibilities for
+delusion over cases. The contrast with false view is clearest if we ask
+about bodily pain. A false view is mental. Distress can accompany it, bodily
+pain cannot.
 
-```text
-NamedFeelingHere(Rāga)
-    = {Sukha, Saumanasya}
+The Bhāṣya preserves an order within the mental pair. Read *yathākramam*
+with meritorious and evil actions respectively. Distress comes first,
+gladness second. The general provision for equanimity follows in 5.56.
 
-NamedFeelingHere(Dveṣa)
-    = {Duḥkha, Daurmanasya}
-
-NamedFeelingHere(Moha)
-    = {Sukha, Duḥkha, Saumanasya, Daurmanasya, Upekṣā}
-
-NamedFeelingHere(Mithyādṛṣṭi)
-    = {Daurmanasya, Saumanasya}
+```nltk-sem
+pleasant : (With(attachment,pleasure) & With(attachment,gladness))
+painful : (With(hostility,pain) & With(hostility,distress))
+allfive : (With(delusion,pleasure) & With(delusion,pain) & With(delusion,gladness) & With(delusion,distress) & With(delusion,equanimity))
+mental : (With(denial,distress) & With(denial,gladness))
 ```
 
-The relation has strict logical limits:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((With(attachment,pleasure) & With(attachment,gladness)) & (With(hostility,pain) & With(hostility,distress)) & (With(delusion,pleasure) & With(delusion,pain) & With(delusion,gladness) & With(delusion,distress) & With(delusion,equanimity)) & (With(denial,distress) & With(denial,gladness)))
 
-```text
-ConjoinedWith(x, feeling)
-    ≠ IdenticalWith(x, feeling)
-    ≠ ProducedBy(x, feeling)
+# THEORY contrast
+# EXPECT contrast T
+With(delusion,pain) & With(denial,distress)
 
-ConjoinedWith(x, PleasantFeeling)
-    ⇏ Wholesome(x)
+# THEORY bodily
+# EXPECT bodily F
+With(denial,pain) | With(denial,pleasure)
 ```
 
-VAK 5.54 and 5.55 therefore supply independent coordinates:
-
-```text
-AfflictiveOccurrence
-    hasCognitiveBasis CognitionGroup
-    hasConjoinedFeeling FeelingFaculty
+```nltk-valuation
+attachment => attachment
+delusion => delusion
+denial => denial
+distress => distress
+equanimity => equanimity
+gladness => gladness
+hostility => hostility
+pain => pain
+pleasure => pleasure
+With => {(attachment,pleasure), (attachment,gladness), (hostility,pain), (hostility,distress), (delusion,pleasure), (delusion,pain), (delusion,gladness), (delusion,distress), (delusion,equanimity), (denial,distress), (denial,gladness)}
 ```
-
-The first relation answers where the factor can occur; the second answers the
-affective tone with which it can occur. Neither relation can replace the
-other.
 
 ## 9. Interpretive Note
 

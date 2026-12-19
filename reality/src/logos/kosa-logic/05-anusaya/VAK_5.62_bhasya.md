@@ -5,10 +5,9 @@
 > vailakṣaṇyād vipakṣatvād deśa-viccheda-kālataḥ |
 > bhūta-śīla-pradeśādhva-dvayānām iva dūratāḥ || 5.62 ||
 
-> Distance has four grounds: unlike characteristics, as among the co-arising
-> Great Elements; opposition, as between discipline and misconduct; separation
-> in place, as between the eastern and western oceans; and time, as for the
-> future and past in relation to a dharma's own characteristic.
+> Distance can arise from difference of characteristic, opposition,
+> separation in place or time. Compare the Great Elements, discipline in
+> relation to misconduct, widely separated regions, and the past and future.
 
 ## 2. Continuous Sanskrit
 
@@ -69,9 +68,7 @@ exemplified by widely separated regions, such as the eastern
 and western oceans. Temporal distance is exemplified by
 calling the past and future distant.
 
-From what are the past and future distant? From the present.
-But how is what occurred immediately before, or what is
-just coming into being, distant? Perhaps by belonging to
+Distant from what? From the present. But how can what has just occurred or what is just coming into being be distant? Perhaps by belonging to
 different temporal courses, rather than by a long interval.
 Then the present too would count as distant in this way.
 Perhaps the past and future are distant through lack of
@@ -84,10 +81,7 @@ Perhaps instead past and future are distant from each other
 because the present intervenes. The present would be near
 both, and the unconditioned near because nothing intervenes.
 Even then, both [nearness and distance] would follow for
-past and future, given the present's nearness. A more fitting
-account is that the future is distant from a dharma's own
-characteristic because it has not yet attained it, while
-the past is distant because it has fallen away from it.
+past and future, given the present's nearness. A better account would take the dharma’s own characteristic as the point of reference. The future is distant because it has yet to attain that characteristic. The past is distant because it has fallen away from it.
 
 ## 4. Argument and Doctrinal Determination
 

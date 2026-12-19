@@ -38,53 +38,60 @@ one.” The witness is preserved verbatim rather than silently regularized.
 | `ekayā vā` | instrumental singular plus particle | or with one |
 | `dvayena vā` | instrumental singular neuter collective expression | or with two |
 
-
 The understood noun after every numeral is `parijñā`. The governing relation
 is current endowment, not the historical occurrence of every prior attainment.
 
+```text
+# tokens: na ekayā pañcabhiḥ yāvat darśanasthaḥ samanvitaḥ bhāvanāsthaḥ punaḥ ṣaḍbhiḥ ekayā vā dvayena vā
+```
+
 ## 4. Grammar
 
-The first half establishes a range whose exact Path-moments are supplied by
-the Bhāṣya:
+**Separate *naikayā*.** In isolation *na ekayā* can leave us wondering
+whether one is excluded. The question is “endowed with how many?” The prose
+starts with “not even one.” *Yāvat* gives the upper limit, *pañcabhiḥ*, with
+five. Both numerals are instrumental with *samanvitaḥ*.
 
-```text
-darśanasthaḥ
-    [na ekayā] ... pañcabhiḥ yāvat
-    samanvitaḥ
+Carry *samanvitaḥ* into the second line. The repeated *vā* marks
+alternatives. *Dvayena* is an instrumental singular because the word means
+“a pair.” It counts two completions.
+
+```nltk-fcfg
+% start S
+# tokens: na ekayā pañcabhiḥ yāvat darśanasthaḥ samanvitaḥ bhāvanāsthaḥ punaḥ ṣaḍbhiḥ ekayā vā dvayena vā
+S[SEM=<(?s0 & ?s1)>] -> SEEING[SEM=?s0] PRACTICE[SEM=?s1]
+SEEING[SEM=<(Initial(?seeing,zero) & Limit(?seeing,?five))>] -> NEG ONE[CASE=ins,NUM=sg,GEN=f] FIVE[CASE=ins,NUM=pl,SEM=?five] LIMIT ONSEEING[CASE=nom,NUM=sg,GEN=m,SEM=?seeing] ENDOWED[CASE=nom,NUM=sg,GEN=m]
+PRACTICE[SEM=<(Possible(?cultivation,?six) & Possible(?cultivation,?one) & Possible(?cultivation,?two))>] -> ONCULTIVATION[CASE=nom,NUM=sg,GEN=m,SEM=?cultivation] THEN SIX[CASE=ins,NUM=pl,SEM=?six] ONE[CASE=ins,NUM=sg,GEN=f,SEM=?one] OR PAIR[CASE=ins,NUM=sg,GEN=n,SEM=?two] OR
+NEG -> 'na'
+FIVE[CASE=ins,NUM=pl,SEM=<five>] -> 'pañcabhiḥ'
+LIMIT -> 'yāvat'
+ONSEEING[CASE=nom,NUM=sg,GEN=m,SEM=<seeing>] -> 'darśanasthaḥ'
+ENDOWED[CASE=nom,NUM=sg,GEN=m] -> 'samanvitaḥ'
+ONCULTIVATION[CASE=nom,NUM=sg,GEN=m,SEM=<cultivation>] -> 'bhāvanāsthaḥ'
+THEN -> 'punaḥ'
+SIX[CASE=ins,NUM=pl,SEM=<six>] -> 'ṣaḍbhiḥ'
+ONE[CASE=ins,NUM=sg,GEN=f,SEM=<one>] -> 'ekayā'
+OR -> 'vā'
+PAIR[CASE=ins,NUM=sg,GEN=n,SEM=<two>] -> 'dvayena'
 ```
 
-The compressed `naikayā pañcabhir yāvat` covers possession of none and then
-one through five as seeing proceeds. It is not merely an indefinite range.
-
-The second half contrasts the cultivation-stage possibilities:
-
-```text
-bhāvanāsthaḥ punaḥ
-    ṣaḍbhiḥ
-    ekayā vā
-    dvayena vā
-    [parijñābhiḥ samanvitaḥ]
+```nltk-dep
+'samanvitaḥ' -> 'bhāvanāsthaḥ' | 'na' | 'ekayā' | 'pañcabhiḥ' | 'yāvat' | 'darśanasthaḥ'
+'bhāvanāsthaḥ' -> 'punaḥ' | 'ṣaḍbhiḥ' | 'ekayā' | 'vā' | 'dvayena'
 ```
-
-The alternatives describe different attainment-states, not a free variation
-in counting the same state. `Samanvitaḥ` applies throughout and asks what is
-presently possessed.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One standing in the Path of Seeing is endowed with none and, progressively,
-> with as many as five. One standing in the Path of Cultivation, however, is
-> endowed with six, or with one, or with two.
+> On Seeing one is endowed with none, then up to five. On Cultivation one is
+> endowed with six, or with one, or with a pair.
 
 ### Bhāṣya-informed study translation
 
-> One standing in the Path of Seeing is endowed first with no *parijñā*,
-> then with one through five as seeing proceeds. One standing in the Path of
-> Cultivation has six if Desire Realm dispassion has not been attained or has
-> been lost; one if that dispassion or arhatship has been attained; and two if
-> dispassion from the form realm has been attained.
+> On the Path of Seeing one possesses no *parijñā* at first, then one
+> through five. On the Path of Cultivation one can possess six, one or two,
+> depending on the dispassion attained or lost and the fruit attained.
 
 ## 6. Philosophical Translation
 
@@ -109,7 +116,7 @@ the historical production of an abandonment or acquisition of disconnection.
 **`Darśanastha` — standing in the Path of Seeing**
 
 The context of the exact zero-to-five sequence. Counts change at determinate
-knowledge-moments, not by an unlocated gradual accumulation.
+moments of Knowing, not by an unlocated gradual accumulation.
 
 **The seeing-stage sequence**
 
@@ -133,7 +140,7 @@ dispassion has not been attained or has been lost.
 **`Kāmavairāgya` — dispassion from the Desire Realm**
 
 Whether obtained earlier or later, its relevant possession-state is one:
-`avarabhāgīya-prahāṇa-parijñā`, abandonment of the lower-part fetters. The
+`avarabhāgīya-prahāṇa-parijñā`, abandonment of the lower fetters. The
 same one remains in the stated fall through a Form Realm paryavasthāna.
 
 **Arhatship**
@@ -163,61 +170,51 @@ parijñā.
 
 ## 8. Logical Determination
 
-The count is a function of state:
+**At what moment does five become possible?** Dharma-Knowing concerning
+origination gives the first completion. Follow the two Knowings of
+origination, the two of cessation and Dharma-Knowing concerning the Path.
+That gives five. Anvaya-Knowing concerning the Path falls under Cultivation.
 
-```text
-PresentParijñāCount(person)
-    = f(PathMoment,
-        RealmDispassionState,
-        AttainmentOrFallState,
-        PresentlyPossessedParijñāSet)
+**What can a count of one tell us?** A non-returner can possess the
+completion for the lower fetters. An arhat possesses the one for all
+fetters. Ask which completion is held before drawing any conclusion about
+the person. The reason for consolidation comes in 5.70.
+
+```nltk-sem
+seeing : (Initial(seeing,zero) & Limit(seeing,five))
+practice : (Possible(cultivation,six) & Possible(cultivation,one) & Possible(cultivation,two))
 ```
 
-For seeing:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Initial(seeing,zero) & Limit(seeing,five)) & (Possible(cultivation,six) & Possible(cultivation,one) & Possible(cultivation,two)))
 
-```text
-CountAt(SamudayaDharmajñānaKṣānti) = 0
-CountAt(SamudayaDharmajñāna)        = 1
-CountAt(SamudayaAnvayajñāna)        = 2
-CountAt(NirodhaDharmajñāna)         = 3
-CountAt(NirodhaAnvayajñāna)         = 4
-CountAt(MārgaDharmajñāna)           = 5
+# THEORY equal
+# EXPECT equal T
+Number(nonreturner,one) & Number(arhat,one)
+
+# THEORY identical
+# EXPECT identical F
+all x.(Holds(nonreturner,x) <-> Holds(arhat,x))
 ```
 
-At entry into cultivation:
-
-```text
-CountAt(MārgaAnvayajñāna)
-    = 6
-    if NotYetAttained(Kāmavairāgya) OR FallenFrom(Kāmavairāgya)
+```nltk-valuation
+arhat => arhat
+cultivation => cultivation
+five => five
+nonreturner => nonreturner
+one => one
+seeing => seeing
+six => six
+two => two
+zero => zero
+Initial => {(seeing,zero)}
+Limit => {(seeing,five)}
+Possible => {(cultivation,six), (cultivation,one), (cultivation,two)}
+Holds => {(nonreturner,lower), (arhat,all_fetters)}
+Number => {(nonreturner,one), (arhat,one)}
 ```
-
-Later cases include:
-
-```text
-Possesses(KāmavairāgyaState,
-          {LowerPartFetterAbandonment})
-
-Possesses(RūpavairāgyaState,
-          {LowerPartFetterAbandonment,
-           FormAttachmentDestruction})
-
-Possesses(ArhatState,
-          {AllFetterExhaustion})
-```
-
-Therefore:
-
-```text
-LaterPathState(person)
-    ⇏ GreaterNumericalParijñāCount(person)
-
-SameCount(personA, personB)
-    ⇏ SameParijñāScope(personA, personB)
-```
-
-One at Desire Realm dispassion and one at arhatship have equal cardinality
-but radically different parijñā identities and ranges.
 
 ## 9. Interpretive Note
 
@@ -225,7 +222,7 @@ but radically different parijñā identities and ranges.
 five range into a determinate sequence. Before origin is completed, earlier
 abandonments do not yet receive the technical designation.
 
-**Six marks the seeing completion.** At Path-subsequent-knowledge the six
+**Six marks the seeing completion.** At Anvaya-Knowing concerning the Path the six
 seeing-abandonment parijñās are possessed and the practitioner is now located
 in the cultivation Path.
 

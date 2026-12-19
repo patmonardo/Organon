@@ -5,8 +5,9 @@
 > āhrīkyam anapatrāpyam īrṣyā mātsaryam uddhavaḥ |
 > kaukṛtyaṃ styānamiddhaṃ ca paryavasthānam aṣṭadhā || 5.47 ||
 
-> In the Prakaraṇaśāstra, envelopment is eightfold: shamelessness, lack of
-> moral concern, envy, avarice, excitation, remorse, torpor, and sleepiness.
+> The Prakaraṇaśāstra counts eight enveloping afflictions. They are
+> shamelessness, lack of moral concern, envy, avarice, excitation, remorse,
+> torpor and sleepiness.
 
 ## 2. Continuous Sanskrit
 
@@ -31,13 +32,13 @@ and also has `uddhavaḥ`.
 
 ## 3. Continuous Translation
 
-What, then, are the envelopments? He says: even the kleśas
-are called envelopment here, since a sūtra speaks of
-“suffering conditioned by the envelopment of sensual
-attachment.” In the *Prakaraṇaśāstra*, however, envelopment
-is eightfold:
-shamelessness, lack of moral concern, envy, avarice,
-excitation, remorse, torpor, and sleepiness.
+Which are the enveloping afflictions? Here even the kleśas can be called
+envelopments. A sūtra speaks of suffering conditioned by the envelopment of
+sensual attachment.
+
+In the *Prakaraṇaśāstra*, however, the division is eightfold. It comprises
+shamelessness, lack of moral concern, envy, avarice, excitation, remorse,
+torpor and sleepiness.
 
 ## 4. Argument and Doctrinal Determination
 

@@ -14,29 +14,27 @@ yathoktā eva sāvidyā dvidhā dṛṣṭivivecanāt |
 upādānāni avidyā tu grāhikā neti miśritā || 5.38 ||
 ```
 
-VAK 5.38 reclassifies the yokes of VAK 5.37 as four appropriations. Ignorance
-is mixed into the appropriation-complexes, while the former view-yoke is
-divided into appropriation through views and appropriation through discipline
-and observance.
+In [5.37](VAK_5.37.md#8-logical-determination) we set the views
+apart. Now we must reach into that very group and take six out.
+Meanwhile the fifteen cases of ignorance lose their separate heading.
+Follow the two operations before counting the result.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `yathā-uktāḥ eva` | nominative plural masculine with restrictive particle | precisely those previously stated, namely the yokes |
-| `sa-avidyāḥ` | nominative plural masculine compound | together with ignorance |
-| `dvidhā` | indeclinable adverb | in two, twofold |
-| `dṛṣṭi-vivecanāt` | ablative singular neuter compound | through separation of the views |
-| `upādānāni` | nominative plural neuter | appropriations or graspings |
-| `avidyā tu` | nominative singular feminine with adversative particle | ignorance, however |
-| `grāhikā` | nominative singular feminine agent adjective | grasping or seizing |
-| `na iti` | negation followed by reason-marking `iti` | on the ground that it is not |
-| `miśritā` | nominative singular feminine past passive participle | mixed or included in combination |
-
-
-`Upādāna`, from `upa-ā-√dā`, denotes taking up, laying hold of, or
-appropriating. Here it names a functional classification of afflictions, not a
-new set of underlying dharmas.
+| *yathā-uktāḥ* | participial expression, nominative masculine plural | as just described |
+| *eva* | restrictive particle | those very ones |
+| *sa-avidyāḥ* | adjective, nominative masculine plural | with ignorance included |
+| *dvidhā* | adverb | in two |
+| *dṛṣṭi-vivecanāt* | ablative neuter singular | by separating the views |
+| *upādānāni* | predicate noun, nominative neuter plural | appropriations |
+| *avidyā* | nominative feminine singular | ignorance |
+| *tu* | adversative particle | however |
+| *grāhikā* | feminine agent noun, nominative singular | one that grasps |
+| *na* | negative particle | denies grasping |
+| *iti* | closes the thought giving the reason | on this ground |
+| *miśritā* | past passive participle, nominative feminine singular | mixed in |
 
 ```text
 # tokens: yathā-uktāḥ eva sa-avidyāḥ dvidhā dṛṣṭi-vivecanāt upādānāni avidyā tu grāhikā na iti miśritā
@@ -44,26 +42,41 @@ new set of underlying dharmas.
 
 ## 4. Grammar
 
-Supply *yogāḥ*, the yokes of [5.37](VAK_5.37.md#4-grammar), with the
-masculine plural *yathoktāḥ*. Read *sāvidyāḥ* as *sa-avidyāḥ*, “with
-ignorance.” The prose tells us where to include it. The neuter plural
-*upādānāni* names what the groups become.
+**Which noun is missing?** Go back one sentence in the Bhāṣya.
+*Oghavad yogā veditavyāḥ* ends 5.37. Pick up *yogāḥ* as the
+masculine plural subject of *yathoktāḥ*. The particle *eva* insists
+on the identity of the material. We have those very *yogas* again.
 
-What is divided in two? Attach *dvidhā* to *dṛṣṭivivecanāt*. The division is
-within the yoke of views. Read the ablative as the reason why there are
-still four appropriations once ignorance loses its separate place.
+**Hear ignorance twice.** The first time, it is tucked inside an
+adjective. Resolve *sāvidyā* here as *sa-avidyāḥ*, “with ignorance.”
+The prose opens the compound twice with *sahāvidyayā*. Undo that
+sandhi and we have *saha* with the instrumental *avidyayā*. Once
+with desire and once with existence. The second time, *avidyā tu*,
+ignorance stands on its own as the subject of a new sentence.
 
-Then *avidyā tu* starts a fresh clause. Now ignorance itself is the feminine
-singular subject. Read *na* back with *grāhikā*. The thought enclosed by
-*iti* is “ignorance does not grasp.” *Miśritā* gives the consequence, “it is
-mixed in.”
+**Where does the first sentence end?** Carry *dvidhā* into
+*dṛṣṭivivecanāt*. What we divide in two is the group of views.
+Read one word into the next line and stop at *upādānāni*. This
+neuter plural names what the masculine plural *yogāḥ* now count as.
+The commentator stops at exactly this point to do the reckoning.
+
+**What does the negative deny?** Separate *neti* into *na* and *iti*.
+
+> *Avidyā tu grāhikā na* — “Ignorance, however, does not grasp.”
+>
+> *Iti miśritā* — “For that reason it is mixed in.”
+
+Both *grāhikā* and *miśritā* agree with *avidyā*. The first tells
+us what is denied of ignorance. The second tells us what the
+classifiers do with it. The object of grasping comes from the prose
+immediately before the verse resumes, *bhavagrahaṇāt*.
 
 ```nltk-fcfg
 % start S
 # tokens: yathā-uktāḥ eva sa-avidyāḥ dvidhā dṛṣṭi-vivecanāt upādānāni avidyā tu grāhikā na iti miśritā
 S[SEM=<(?a & ?b)>] -> DIVISION[REF=?i,SEM=?a] EXPLANATION[REF=?i,SEM=?b]
-DIVISION[REF=?i,SEM=<(Recast(?y,?r) & Includes(?r,?i) & Split(?v,?t))>] -> STATED[CASE=nom,NUM=?n,GEN=?g,SEM=?y] EXACT WITH[CASE=nom,NUM=?n,GEN=?g,SEM=?i] TWO[SEM=?t] SPLIT[CASE=abl,SEM=?v] RESULT[CASE=nom,NUM=?n,GEN=n,SEM=?r]
-EXPLANATION[REF=?i,SEM=<(-Grasper(?i) & Mixed(?i))>] -> SUBJECT[CASE=nom,NUM=?n,GEN=?g,SEM=?i] BUT GRASPER[CASE=nom,NUM=?n,GEN=?g] NEG REASON MIXED[CASE=nom,NUM=?n,GEN=?g]
+DIVISION[REF=?i,SEM=<(Recast(?y,?r) & Includes(?r,?i) & Split(?v,?t))>] -> STATED[CASE=nom,NUM=?n,GEN=m,SEM=?y] EXACT WITH[CASE=nom,NUM=?n,GEN=m,SEM=?i] TWO[SEM=?t] SPLIT[CASE=abl,NUM=sg,SEM=?v] RESULT[CASE=nom,NUM=?n,GEN=n,SEM=?r]
+EXPLANATION[REF=?i,SEM=<(-Grasps(?i,existence) & Mixed(?i))>] -> SUBJECT[CASE=nom,NUM=?n,GEN=?g,SEM=?i] BUT GRASPER[CASE=nom,NUM=?n,GEN=?g] NEG REASON MIXED[CASE=nom,NUM=?n,GEN=?g]
 STATED[CASE=nom,NUM=pl,GEN=m,SEM=<yokes>] -> 'yathā-uktāḥ'
 EXACT -> 'eva'
 WITH[CASE=nom,NUM=pl,GEN=m,SEM=<ignorance>] -> 'sa-avidyāḥ'
@@ -91,124 +104,96 @@ MIXED[CASE=nom,NUM=sg,GEN=f] -> 'miśritā'
 
 ### Literal Translation
 
-> Those very [yokes] just stated, together with ignorance, are the
-> appropriations through the division of views in two. Ignorance, however, is
-> mixed in because it is no grasper.
+> Those very [*yogas*] as stated, with ignorance included, are the
+> appropriations upon dividing the views in two. Ignorance, however,
+> is mixed in on the ground that it does not grasp.
 
 ### Bhāṣya-informed study translation
 
-> The yokes become four appropriations when ignorance is included with desire
-> and existence and the views are divided in two. Ignorance is mixed in
-> because it cannot grasp existence on its own.
+> To obtain the four appropriations, take the *yogas* just described.
+> Include ignorance with desire and with existence, and divide the
+> views in two. Ignorance is counted with the others because it does
+> not grasp existence.
 
 ## 6. Philosophical Translation
 
-> Under the relation of appropriation, the afflictive inventory is
-> repartitioned according to grasping existence. Ignorance was counted
-> separately as a root in 5.36; here the Bhāṣya says it does not grasp by
-> itself, so it is counted in mixture. Six discipline-and-observance views
-> receive their own class because their path claims mislead householders and
-> renunciants. The Organon can record these as distinct classificatory
-> relations without assigning a new nature to any factor.
+> I give up something I enjoy. I take this very relinquishment to
+> guarantee my purity. What have I taken hold of in giving it up?
 
-The same factor can be a separate root under one relation and counted in
-mixture under another without contradiction.
+This is our Organon exercise on the second example in the Bhāṣya.
 
 ## 7. Technical Vocabulary
 
-**`Upādāna` — appropriation or grasping**
-
-An afflictive operation of taking hold of existence or of a determination.
-The Bhāṣya explains the term through `bhava-grahaṇa`, grasping existence.
-
-**`Kāmopādāna` — appropriation of desire**
-
-The desire-yoke recombined with Desire Realm ignorance: thirty-four items,
-consisting of twenty instances of attachment, hostility, conceit, and ignorance,
-four doubts, and ten paryavasthānas.
-
-**`Ātmavādopādāna` — appropriation of self-doctrine**
-
-The existence-yoke recombined with higher-domain ignorance: thirty-eight
-items, consisting of thirty instances of attachment, conceit, and ignorance and
-eight doubts. The technical class-name should not be expanded into a claim
-that every member is itself a formulated self-view.
-
-**`Dṛṣṭyupādāna` — appropriation through views**
-
-Thirty views remaining after the six discipline-and-observance views have been
-extracted from the view-yoke.
-
-**`Śīlavratopādāna` — appropriation through discipline and observance**
-
-The six discipline-and-observance views treated separately because they oppose
-the Path and deceive both householders and renunciants.
-
-**`Grāhikā` — grasping or seizing power**
-
-The operative criterion for a separate appropriation class in this explanation.
-The Bhāṣya says ignorance is not a grasper because it is non-discerning and
-unsharp.
-
-**`Asaṃprakhyāna-lakṣaṇa` — characterized by non-discernment**
-
-The Bhāṣya's determination of ignorance. Along with its lack of sharpness,
-this is the stated reason ignorance is not a separate grasper.
-
-**`Mārgapratidvandvitva` — opposition to the Path**
-
-One reason for isolating discipline-and-observance appropriation. It installs
-an ineffective practice in the functional place of the Path.
-
-**`Ubhayapakṣavipralambhana` — deception of both parties**
-
-The second reason. Householders mistake fasting and similar observances for a
-path to heaven; renunciants mistake mere abstention from desired objects for
-the attainment of purification.
-
-**Exact appropriation counts**
-
-```text
-kāmopādāna             34
-ātmavādopādāna         38
-dṛṣṭyupādāna           30
-śīlavratopādāna         6
-```
+| Term | Study rendering | What to watch |
+|---|---|---|
+| *Upādāna* | Appropriation | Ask what grasps and what is grasped. |
+| *Kāmopādāna* | Appropriation of desire | The first group receives the five cases of ignorance in Desire. |
+| *Ātmavādopādāna* | Appropriation of a doctrine of self | The second receives the ten higher cases. Its new name can mislead us about its members. |
+| *Dṛṣṭyupādāna* | Appropriation of views | Thirty views remain after the division. |
+| *Śīlavratopādāna* | Appropriation of discipline and observance | The six concern the efficacy attributed to a practice. |
+| *Asaṃprakhyāna* | Non-discernment | The characteristic assigned to ignorance. |
+| *Apaṭutva* | Lack of sharpness | Compare the *paṭutva* of views in [5.37](VAK_5.37_bhasya.md#4-argument-and-doctrinal-determination). |
+| *Chandarāga* | Desire and attachment | Read with the locative naming what they are directed toward. |
 
 ## 8. Logical Determination
 
-Follow ignorance first. Put the five Desire cases back with the 29 of the
-desire yoke. Put the ten higher cases with the 28 of the existence yoke. The
-second group now bears a new name, appropriation of a doctrine of self. What
-made ignorance a separate influx in 5.36? It was the root. What would make
-it a separate appropriation? It would have to grasp existence on its own.
+**Can we produce the four classes?** Begin with the four *yogas*.
+Distribute the fifteen cases of ignorance by realm. We now have
+three groups. Divide the thirty-six views and we have four again.
 
-Now follow the views. Which six are singled out? Look back to
-[5.04](VAK_5.04.md#8-logical-determination). Overvaluation of discipline and
-observance occurs in two classes, Seeing suffering and Seeing the Path, in
-each of three realms. That leaves thirty other views.
+| Appropriation | From 5.37 | Result |
+|---|---|---:|
+| Desire | 29 + 5 from Desire | 34 |
+| Doctrine of self | 28 + 10 from Form and Formless | 38 |
+| Views | 36 less the six taken out | 30 |
+| Discipline and observance | 2 in each of three realms | 6 |
 
-Why separate these six? Someone fasts in the expectation of heaven. Someone
-else renounces pleasing things in the expectation of purity. What unites the
-cases is the judgment that this particular practice secures the end.
+**Why six?** The two classes of people in the examples might tempt
+us to multiply two by three. Check [5.04](VAK_5.04.md#8-logical-determination)
+and [5.08](VAK_5.08_bhasya.md#L84-L109). The two occurrences in each
+realm differ in how the view is abandoned. One is abandoned through
+Seeing suffering, the other through Seeing the Path. The householder and the person who has gone
+forth illustrate how the view misleads. They supply no rule assigning
+one person to each mode of abandonment.
 
-The closing sūtra citation changes the question again. It asks what actually
-takes possession of Consciousness. Keep the account of desire and attachment
-in that passage distinct from the enumeration of factors.
+**Which group contains the self-view?** The thirty-eight under
+*ātmavāda* consist of attachment, conceit, ignorance and doubt.
+Every one of the thirty-six views has already gone elsewhere.
+The [view of self or mine](VAK_5.07_bhasya.md#L67-L84) is among
+the thirty. The name of a class alone cannot tell us what it contains.
+
+**Why does ignorance lose its place?** In [5.36](VAK_5.36.md#8-logical-determination)
+the question was what serves as root. Here it is what grasps existence.
+Ignorance lacks sharpness and is said to be no grasper. To infer
+grasping from being root would require a premise the passage never gives.
+
+**What does the closing citation change?** In the count I can point
+to a view and say, “This is one of the thirty.” Now read *sūtre tu*
+and follow the argument to *kāmādiṣu*. If I appropriate that very
+view, the view is what my desire and attachment are directed toward.
+Which of these two questions does the number thirty answer?
+
+The model retains the count and the two mistaken means–end judgments.
+*TakenAsMeans* records what the person believes. The false readings
+test the scope of the claims in this model.
 
 ```nltk-sem
 division : (Recast(yokes,appropriations) & Includes(appropriations,ignorance) & Split(views,two))
-explanation : (-Grasper(ignorance) & Mixed(ignorance))
+explanation : (-Grasps(ignorance,existence) & Mixed(ignorance))
 ```
 
 ```nltk-fol
 # THEORY verse
 # EXPECT verse T
-(Recast(yokes,appropriations) & Includes(appropriations,ignorance) & Split(views,two) & -Grasper(ignorance) & Mixed(ignorance))
+(Recast(yokes,appropriations) & Includes(appropriations,ignorance) & Split(views,two) & -Grasps(ignorance,existence) & Mixed(ignorance))
 
 # THEORY root
 # EXPECT root T
-Root(ignorance) & -Grasper(ignorance) & Mixed(ignorance)
+RootOf(ignorance,them_all) & -Grasps(ignorance,existence)
+
+# THEORY implied
+# EXPECT implied F
+all x.(RootOf(x,them_all) -> Grasps(x,existence))
 
 # THEORY redistribution
 # EXPECT redistribution T
@@ -229,6 +214,14 @@ all x.(Heading(x) <-> exists y.Goes(y,x))
 # THEORY fifth
 # EXPECT fifth F
 Heading(ignorance) & Includes(appropriations,ignorance)
+
+# THEORY practices
+# EXPECT practices T
+TakenAsMeans(householder,fasting,heaven) & TakenAsMeans(renunciant,avoidance,purity)
+
+# THEORY exchanged
+# EXPECT exchanged F
+TakenAsMeans(householder,fasting,purity) | TakenAsMeans(renunciant,avoidance,heaven)
 ```
 
 ```nltk-valuation
@@ -244,12 +237,21 @@ self_doctrine => self_doctrine
 two => two
 views => views
 yokes => yokes
+existence => existence
+them_all => them_all
+householder => householder
+fasting => fasting
+heaven => heaven
+renunciant => renunciant
+avoidance => avoidance
+purity => purity
 Recast => {(yokes,appropriations)}
 Includes => {(appropriations,ignorance)}
 Split => {(views,two)}
-Grasper => {attachment}
+Grasps => {(appropriations,existence)}
 Mixed => {ignorance}
-Root => {ignorance}
+RootOf => {(ignorance,them_all)}
+TakenAsMeans => {(householder,fasting,heaven), (renunciant,avoidance,purity)}
 Goes => {(desire_yoke,desire), (desire_ignorance,desire), (existence_yoke,self_doctrine), (higher_ignorance,self_doctrine), (remaining_views,views), (observance,discipline)}
 Heading => {desire, self_doctrine, views, discipline}
 Size => {(desire,count_34), (self_doctrine,count_38), (views,count_30), (discipline,count_6)}
@@ -257,108 +259,40 @@ Size => {(desire,count_34), (self_doctrine,count_38), (views,count_30), (discipl
 
 ## 9. Interpretive Note
 
-**Source determination.** The Bhāṣya begins with the four yokes, redistributes
-ignorance into the desire- and existence-based complexes, and divides the
-view-yoke into two. The result is not five appropriations but four, because
-ignorance lacks independent grasping power.
+**A question for the Subjective Wheel.** In [Loka 3.28](../03-loka/VAK_3.28_bhasya.md#L486-L502)
+we followed Craving into appropriation and appropriation into the
+accumulation of karma productive of renewed existence. Here we can
+ask the living individual a more exact question. When I keep an
+observance because I am convinced it will purify me, where in that
+account is the observance, where is the view and where is my attachment
+to it?
 
-**Root and grasper.** VAK 5.36 separated ignorance as the root of the
-afflictions. VAK 5.38 does not revoke that determination; it applies the
-criterion of grasping to the same factor:
-
-```text
-ignorance is separately classified as a root
-    ≠
-ignorance independently grasps existence
-```
-
-The Bhāṣya explicitly denies the second proposition and places ignorance
-among the appropriations in mixture. Any account of how ignorance conditions
-another factor's grasping would require a further source argument.
-
-**The counterfeit Path.** The six discipline-and-observance views become a
-separate class because the Bhāṣya says they oppose the Path and mislead both
-householders and renunciants:
-
-```text
-fasting and similar acts → taken as a path to heaven
-avoidance of desired objects → expected to yield purification
-```
-
-The examples differ in content but share a mistaken means–end claim. The
-formal relation is an Organon interpretation of the two source examples.
-
-**Organon interpretation.** A proposed Dataset should distinguish root
-status, inclusion in mixture, and independent grasping:
-
-```text
-Avidyā
-    isMixedInto AppropriationComplex
-    isNotAnIndependentGrasper
-
-ŚīlavrataView
-    mistakes ObservanceForPath
-    opposes Path
-```
-
-This is a project-level relation model. The cited sūtra usage at the end of
-the Bhāṣya complicates any claim that the scriptural names always carry the
-full 108-factor extension: desire yoke and appropriation are there discussed
-in terms of desire-attachment. The scholastic counts and cited usage should
-remain distinct in the record.
+The [Distillation](../workbooks/05-anusaya/VAK_5.38-DISTILLATION.md)
+tries varying one of these at a time. The comparison with 3.28 is
+our proposal for study. The verse itself ends at *miśritā*.
 
 ## 10. OWL++ Seed
 
 ```text
-Class: AfflictiveFactor
-Class: Ignorance
-    SubClassOf: AfflictiveFactor
-Class: Appropriation
-Class: DesireAppropriation
-    SubClassOf: Appropriation
-Class: SelfDoctrineAppropriation
-    SubClassOf: Appropriation
-Class: ViewAppropriation
-    SubClassOf: Appropriation
-Class: DisciplineObservanceAppropriation
-    SubClassOf: Appropriation
-Class: Practice
-Class: Path
+Claim: IgnoranceIncluded
+    Scope: AppropriationCount
+    Subject: Ignorance
+    Predicate: countedWithOthers
+    Ground: DoesNotGraspExistence
 
-ObjectProperty: mixedInto
-ObjectProperty: opposesPath
-ObjectProperty: takesAsPath
+Claim: SixViewsCountApart
+    Scope: AppropriationCount
+    Subject: OvervaluationOfDisciplineAndObservance
+    Predicate: countedSeparately
+    Grounds: OpposesPath, MisleadsBothGroups
 
-DataProperty: hasSharpness
-DataProperty: hasDiscernment
-DataProperty: hasMemberCount
-
-Fact: hasMemberCount(DesireAppropriation, 34)
-Fact: hasMemberCount(SelfDoctrineAppropriation, 38)
-Fact: hasMemberCount(ViewAppropriation, 30)
-Fact: hasMemberCount(DisciplineObservanceAppropriation, 6)
-
-Rule: Ignorance(?x)
-    AND hasDiscernment(?x, false)
-    AND hasSharpness(?x, low)
-    -> mixedInto(?x, DesireOrSelfDoctrineAppropriation)
-    AND NOT independentGrasper(?x)
-
-Rule: DisciplineObservanceView(?x)
-    AND takesAsPath(?x, ?observance)
-    -> opposesPath(?x, ActualPath)
-
-Constraint: RootOfAfflictions(?x)
-    doesNotEntail independentGrasper(?x)
-
-View: AppropriationClassification
-    Projects: UnderlyingAfflictiveField
-    Preserves: FactorIdentity, Domain, Count, Rationale, Provenance
+Claim: AppropriatingAView
+    Scope: ReadingOfSutraConclusionWithLoka328
+    Subject: DesireAndAttachment
+    Predicate: directedToward
+    Object: View
 ```
 
-This is a project-level sketch, not executable OWL. It does not infer that
-ignorance causally conditions each act of appropriation from this unit alone.
-
-The sketch records ignorance in mixture without inventing an independent
-ignorance appropriation. It also records the two mistaken path claims given
-for discipline-and-observance views.
+The [Workbook](../workbooks/05-anusaya/VAK_5.38-WORKBOOK.md) records
+the textual warrants. Keep the third claim distinct from the first
+two when asking what a member of the enumeration is.

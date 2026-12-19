@@ -14,306 +14,274 @@ aṇavo 'nugatāś caite dvidhā cāpy anuśerate |
 anubadhnanti yasmāc ca tasmād anuśayāḥ smṛtāḥ || 5.39 ||
 ```
 
-After showing that the same afflictive field is designated as influx, flood,
-yoke, and appropriation, VAK 5.39 explains the name `anuśaya` through four
-determinations: subtlety, accompaniment, twofold lying-along, and continued
-binding.
+The previous verse ended by returning four names to the very same
+anuśayas. Now the commentator asks what the names mean. Before
+explaining any of the four, he asks about the word *anuśaya* itself.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `aṇavaḥ` | nominative plural masculine | subtle or minute in operation |
-| `anugatāḥ` | nominative plural masculine past passive participle of `anu-√gam` | accompanying or following along |
-| `ca ete` | conjunction with nominative plural pronoun | and these [afflictive tendencies] |
-| `dvidhā` | indeclinable adverb | in two ways |
-| `ca api` | connective and additive particles | and also |
-| `anuśerate` | third-person plural present middle of `anu-√śī` | they lie along, lodge upon, or adhere latently |
-| `anubadhnanti` | third-person plural present active of `anu-√bandh` | they continue to bind |
-| `yasmāt ... tasmāt` | ablatival relative-correlative pair | because ... therefore |
-| `anuśayāḥ` | nominative plural masculine | anuśayas, underlying afflictive tendencies |
-| `smṛtāḥ` | nominative plural masculine past passive participle | are called, recognized, or traditionally designated |
+| *aṇavaḥ* | nominative masculine plural of *aṇu* | subtle, minute |
+| *anugatāḥ* | past participle of *anu-√gam*, nominative masculine plural | following along |
+| *ca* | conjunction | and |
+| *ete* | demonstrative, nominative masculine plural | these |
+| *dvidhā* | adverb | in two ways |
+| *ca api* | connective and additive particles | and also |
+| *anuśerate* | present middle, third plural of *anu-√śī* | they adhere |
+| *anubadhnanti* | present active, third plural of *anu-√bandh* | they keep binding |
+| *yasmāt ca* | ablative relative used causally, with conjunction | and because |
+| *tasmāt* | corresponding ablative demonstrative | for that reason |
+| *anuśayāḥ* | predicate noun, nominative masculine plural | anuśayas |
+| *smṛtāḥ* | past passive participle of *√smṛ*, nominative masculine plural | traditionally called |
 
-
-`Aṇu` here concerns subtle operation and consequent difficulty of discernment;
-it does not by itself assert that an anuśaya is a material atom. `Anuśerate`
-supports the traditional designation by wordplay upon `anuśaya`, while the
-Bhāṣya supplies its exact two relational modes.
+```text
+# tokens: aṇavaḥ anugatāḥ ca ete dvidhā ca api anuśerate anubadhnanti yasmāt ca tasmāt anuśayāḥ smṛtāḥ
+```
 
 ## 4. Grammar
 
-**Three initial predicates**
+**Find “these.”** Read *aṇavo ’nugatāś caite* backwards from *ete*.
+Resolve *caite* into *ca* and *ete* and recover the initial *a* of *anugatāḥ* at the
+avagraha. Two descriptions are already waiting for their subject.
+“These [are] subtle and follow along.” No finite verb has appeared.
 
-```text
-ete
-    aṇavaḥ
-    anugatāḥ ca
-    dvidhā ca api anuśerate
+**Now listen for the verbs.** In *cāpy anuśerate* separate *ca*,
+*api* and *anuśerate*. The ending *-rate* belongs to a third-person
+plural middle form here. At the turn of the line *anubadhnanti*
+is active. Keep *ete* as the subject of both verbs. What adheres
+also keeps binding. The person bound becomes explicit only in the
+commentary on the second verb.
+
+**What is twofold?** Move *dvidhā* next to *anuśerate*.
+The gloss repeats the verb and expands the adverb to *dvābhyāṃ
+prakārābhyām*, “in two ways.” Then come *ālambanataḥ* and
+*saṃprayogataḥ*. The two ways belong to adherence. Try moving
+*dvidhā* back to *anugatāḥ* and the prose no longer matches.
+
+**How far does “because” reach?** Restore *yasmāt ca* in *yasmāc ca*
+and *tasmāt* in *tasmād anuśayāḥ*. We hear the last reason before
+we hear the word “because.” The answer comes at the very end,
+“therefore they are called anuśayas.” The commentator then goes
+back to the first word, explains each expression in turn, and closes
+with the plural *ebhiḥ kāraṇaiḥ*, “for these reasons.”
+
+```nltk-fcfg
+% start S
+# tokens: aṇavaḥ anugatāḥ ca ete dvidhā ca api anuśerate anubadhnanti yasmāt ca tasmāt anuśayāḥ smṛtāḥ
+S[SEM=<(?a & ?b & ?c & ?d)>] -> DESCRIPTION[NUM=?n,GEN=?g,REF=?x,SEM=?a] ADHERENCE[NUM=?n,REF=?x,SEM=?b] BINDING[NUM=?n,REF=?x,SEM=?c] NAME[NUM=?n,GEN=?g,REF=?x,SEM=?d]
+DESCRIPTION[NUM=?n,GEN=?g,REF=?x,SEM=<(Subtle(?x) & Follows(?x))>] -> FINE[CASE=nom,NUM=?n,GEN=?g] FOLLOW[CASE=nom,NUM=?n,GEN=?g] AND THESE[CASE=nom,NUM=?n,GEN=?g,SEM=?x]
+ADHERENCE[NUM=?n,REF=?x,SEM=<Ways(?x,adherence,?k)>] -> TWOFOLD[SEM=?k] AND ALSO ADHERE[NUM=?n,PERS=3,VOICE=middle]
+BINDING[NUM=?n,REF=?x,SEM=<Binds(?x)>] -> BIND[NUM=?n,PERS=3,VOICE=active] BECAUSE[CASE=abl] AND
+NAME[NUM=?n,GEN=?g,REF=?x,SEM=<Called(?x,?name)>] -> THEREFORE[CASE=abl] TERM[CASE=nom,NUM=?n,GEN=?g,SEM=?name] CALLED[CASE=nom,NUM=?n,GEN=?g]
+FINE[CASE=nom,NUM=pl,GEN=m] -> 'aṇavaḥ'
+FOLLOW[CASE=nom,NUM=pl,GEN=m] -> 'anugatāḥ'
+AND -> 'ca'
+THESE[CASE=nom,NUM=pl,GEN=m,SEM=<these>] -> 'ete'
+TWOFOLD[SEM=<two>] -> 'dvidhā'
+ALSO -> 'api'
+ADHERE[NUM=pl,PERS=3,VOICE=middle] -> 'anuśerate'
+BIND[NUM=pl,PERS=3,VOICE=active] -> 'anubadhnanti'
+BECAUSE[CASE=abl] -> 'yasmāt'
+THEREFORE[CASE=abl] -> 'tasmāt'
+TERM[CASE=nom,NUM=pl,GEN=m,SEM=<anusaya>] -> 'anuśayāḥ'
+CALLED[CASE=nom,NUM=pl,GEN=m] -> 'smṛtāḥ'
 ```
 
-`Ete` refers to the anuśayas discussed throughout the chapter. The adjective
-`aṇavaḥ`, participle `anugatāḥ`, and finite middle verb `anuśerate` coordinate
-three determinations. `Dvidhā` qualifies `anuśerate`, not `anugatāḥ`: according
-to the Bhāṣya, anuśayas lie along by Support and through
-conjunction.
-
-**Reason and designation**
-
-```text
-yasmāt ca anubadhnanti
-    tasmāt anuśayāḥ smṛtāḥ
+```nltk-dep
+'smṛtāḥ' -> 'ete' | 'tasmāt' | 'anuśayāḥ' | 'anubadhnanti'
+'anubadhnanti' -> 'anuśerate' | 'yasmāt' | 'ca'
+'anuśerate' -> 'aṇavaḥ' | 'anugatāḥ' | 'dvidhā' | 'ca' | 'api'
+'anugatāḥ' -> 'ca'
 ```
-
-The relative-correlative construction gives continued binding as a further
-reason for the name. The passive `smṛtāḥ` marks the recognized designation:
-for these stated reasons they are called anuśayas.
-
-**Bhāṣya expansion**
-
-```text
-aṇavaḥ
-    → sūkṣma-pracāratvāt durvijñānatayā
-
-anugatāḥ
-    → prāpti-anuṣaṅgataḥ
-
-dvidhā anuśerate
-    → ālambanataḥ
-    → saṃprayogataḥ
-
-anubadhnanti
-    → aprayogeṇa
-    → prativārayataḥ api
-    → punaḥ punaḥ saṃmukhībhāvāt
-```
-
-The prose changes the verse's compressed naming account into four explicit
-functional reasons.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> These are subtle and accompanying; they also lie along in two ways. And
-> because they continue to bind, they are therefore called anuśayas.
+> These are subtle and follow along. They also adhere in two ways.
+> And because they keep binding [one], they are therefore called
+> anuśayas.
 
 ### Bhāṣya-informed study translation
 
-> These are subtle and accompany through acquisition; they lie along in two
-> ways, through Support and conjunction. Because they continue to
-> bind, they are called anuśayas.
+> Their subtle operation is hard to discern. They follow us through
+> acquisition and adhere in two ways, through Support and through
+> conjunction. They keep binding us, for they recur without our trying
+> to bring them about, even when we try to prevent them. For these
+> reasons they are called anuśayas.
 
 ## 6. Philosophical Translation
 
-> An anuśaya is known neither by constant manifestation nor by an isolated
-> hidden presence. Its mode is subtle; it accompanies a continuum under the
-> source's technical relation of acquisition; it lies along by Support and
-> by conjunction; and its continued binding is explained by repeated
-> manifestation without deliberate application, even during attempted
-> restraint. The passage thereby distinguishes the subtle mode, two relations,
-> and recurrent manifestation without reducing them to one hidden thing.
+> I made no effort to bring the attachment back. I made an effort
+> to prevent it. It came back. What was I doing in the meantime?
 
-This philosophical rendering is an analytical reconstruction of the Bhāṣya's
-relations. It does not replace the Vaibhāṣika category of `prāpti` with a
-modern theory of disposition.
+The last question belongs to the Organon study. It turns the inquiry
+back toward how I was attending to what lay before me.
 
 ## 7. Technical Vocabulary
 
-**`Aṇu` — subtle or minute**
-
-Explained through `sūkṣma-pracāratva`, subtlety of operation, and
-`durvijñānatā`, difficulty of being discerned. The term determines how the
-anuśaya operates and is known.
-
-**`Anugata` — accompanying**
-
-Explained by `prāptyanuṣaṅga`, association with acquisition or possession.
-The Bhāṣya thus gives a technical ground for accompaniment rather than
-merely saying that the anuśaya persists through time.
-
-**`Prāpti` — acquisition or possession**
-
-Here named as the ground for `anugata`, accompaniment. Its broader
-Vaibhāṣika status belongs to a wider source discussion and remains distinct
-from the Organon's relational modeling.
-
-**`Anuśayana` — lying along**
-
-The operation expressed by `anuśerate`. It occurs in two ways: through
-Support (`ālambanataḥ`) and through conjunction (`saṃprayogataḥ`).
-
-**`Ālambana` — Support**
-
-One stated mode of lying along. This unit identifies the mode as a relation
-by Support but does not further specify its object or scope.
-
-**`Saṃprayoga` — conjunction**
-
-The second stated mode of lying along. This unit names conjunction without
-specifying the conjoined factors; the wider citta-caitta account belongs to
-its own source discussion.
-
-**`Anubandhana` — continued binding**
-
-Continued binding, explained here through repeated manifestation without
-deliberate application and despite attempted restraint.
-
-**`Aprayoga` — absence of deliberate application**
-
-The recurrence does not require a present intentional effort to manufacture
-the affliction.
-
-**`Saṃmukhībhāva` — becoming present or manifest**
-
-Literally, coming face-to-face. Repeated manifestation despite restraint is
-the Bhāṣya's practical evidence of continued binding.
+| Expression | Study rendering | Question it answers |
+|---|---|---|
+| *Sūkṣmapracāratva* | Subtlety of operation | Why is it hard to discern? |
+| *Prāptyanuṣaṅga* | Connection with acquisition | In what sense does it follow one? |
+| *Ālambanataḥ* | Through Support | To what does it adhere by taking it as Support? |
+| *Saṃprayogataḥ* | Through conjunction | With what is it conjoined? |
+| *Aprayogeṇa* | Without effort to bring it about | Did I set out to produce it? |
+| *Prativārayato ’pi* | Even for one trying to prevent it | Which way was my effort directed? |
+| *Punaḥ punaḥ saṃmukhībhāvāt* | Because it becomes manifest again and again | How does continued binding show itself? |
 
 ## 8. Logical Determination
 
-The verse and Bhāṣya give four stated grounds for the designation:
+**Four reasons for one name.** The Bhāṣya starts each explanation
+by repeating the word to be explained. Follow those four cues.
+Subtlety concerns discernment. Following concerns acquisition.
+Adherence concerns two relations. Binding concerns recurrence.
+Only the third cue calls for a count of two.
 
-```text
-Anuśaya(x)
-    → SubtleOperation(x)
-    AND AssociatedWithPrāpti(x)
-    AND LiesAlongBySupportOrConjunction(x)
-    AND ContinuesToBind(x)
+**Three occurrences of “in two ways.”** Cover the column on the
+right. Which word must you recover to decide what to put there?
+
+| Verse | What does *dvidhā* qualify? | The division |
+|---|---|---|
+| [5.32ab](VAK_5.32.md#4-grammar) | Defiled Consciousness bearing anuśaya | Through those that adhere and those that no longer adhere |
+| [5.38](VAK_5.38.md#4-grammar) | Separating the views | Thirty views and the six concerning discipline and observance |
+| 5.39 | Adhering | Through Support and through conjunction |
+
+The first and last rows fit inside one another. Both modes in 5.39
+belong under the first way of bearing in 5.32ab. In the second way
+the conjoined anuśaya has been abandoned. It no longer adheres.
+And [5.18](VAK_5.18_bhasya.md#L84-L92) gives a case in which only
+conjunction affords adherence, though a Support is taken.
+
+**What effort is absent?** In [5.34](VAK_5.34_bhasya.md#L46-L55)
+one attends unwisely to the very dharmas that have come into view.
+Here one makes no effort to produce the affliction. Could both
+descriptions hold of the same occasion? Try this case.
+
+> I mean to stop thinking about the pleasure of the dish. To check
+> whether I still want it, I dwell on the taste. The wanting returns.
+
+For the exercise, suppose this dwelling on the taste is unwise
+attention. I have supplied an instance of application in the sense
+of 5.34 without giving myself the purpose of producing attachment.
+The two descriptions are compatible on this reading. Whether the
+actual attention was unwise is a further judgment.
+
+The finite model distinguishes the four glosses from the proposed
+example. `check` names the occasion just imagined. `Again` describes
+the recurrence reported in the prose. No rule infers that resisting
+an affliction brings it about.
+
+```nltk-sem
+description : (Subtle(these) & Follows(these))
+adherence : Ways(these,adherence,two)
+binding : Binds(these)
+designation : Called(these,anusaya)
 ```
 
-The two modes of lying-along remain typed and irreducible:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Subtle(these) & Follows(these) & Ways(these,adherence,two) & Binds(these) & Called(these,anusaya))
 
-```text
-HasAsSupport(x, y)
-    ≠ ConjoinedWith(x, y)
+# THEORY grounds
+# EXPECT grounds T
+Explains(subtle_operation,difficulty) & Explains(acquisition,following) & Explains(recurrence,binding)
+
+# THEORY two
+# EXPECT two T
+all x.(Mode(adherence,x) <-> ((x = support) | (x = conjunction)))
+
+# THEORY displaced
+# EXPECT displaced F
+Ways(these,following,two) | Ways(these,binding,two)
+
+# THEORY recurrence
+# EXPECT recurrence T
+Again(ordinary) & -Effort(ordinary,produce) & Again(resisted) & Effort(resisted,prevent) & -Effort(resisted,produce)
+
+# THEORY no_effort
+# EXPECT no_effort F
+all x.(-Effort(x,produce) -> -Effort(x,prevent))
+
+# THEORY exercise
+# EXPECT exercise T
+AttendsUnwisely(check,taste) & Effort(check,prevent) & -Effort(check,produce) & Again(check)
+
+# THEORY intention
+# EXPECT intention F
+all x.all y.(AttendsUnwisely(x,y) -> Effort(x,produce))
 ```
 
-The recurrence clause supports this Organon inference from events to a
-continuing afflictive relation:
-
-```text
-NoDeliberateApplication(x)
-AND AttemptedRestraint(x)
-AND RepeatedManifestation(x)
-    → EvidenceOf(ContinuedBindingByAnuśaya(x))
+```nltk-valuation
+these => these
+anusaya => anusaya
+adherence => adherence
+two => two
+subtle_operation => subtle_operation
+difficulty => difficulty
+acquisition => acquisition
+following => following
+recurrence => recurrence
+binding => binding
+support => support
+conjunction => conjunction
+ordinary => ordinary
+resisted => resisted
+check => check
+taste => taste
+produce => produce
+prevent => prevent
+Subtle => {these}
+Follows => {these}
+Ways => {(these,adherence,two)}
+Binds => {these}
+Called => {(these,anusaya)}
+Explains => {(subtle_operation,difficulty), (acquisition,following), (recurrence,binding)}
+Mode => {(adherence,support), (adherence,conjunction)}
+Again => {ordinary, resisted, check}
+Effort => {(resisted,prevent), (check,prevent)}
+AttendsUnwisely => {(check,taste)}
 ```
-
-The source distinguishes a subtle mode and repeated becoming manifest. A
-further Organon distinction is:
-
-```text
-SubtleModeOfAnuśaya(x)
-    ≠ ManifestEpisode(x)
-```
-
-The passage does not specify a complete theory of latency, activation, or
-abandonment. Those require their own source arguments.
 
 ## 9. Interpretive Note
 
-**Source determination.** The Bhāṣya explicitly says that the anuśayas
-themselves were designated in the sūtras as influxes, floods, yokes, and
-appropriations. VAK 5.39 now asks for the meaning of `anuśaya`, beginning a
-sequence of functional explanations rather than introducing another inventory.
+**The living individual.** The speaker in our example can say
+truthfully, “I was trying to prevent it.” What that judgment tells
+us about the purpose of the effort leaves open how the person
+attended to the Condition. That difference gives us a question we
+can put to ourselves on the next occasion.
 
-**Four determinations, one name.** The name is not exhausted by a one-word
-gloss such as “latency”:
-
-```text
-subtle operation
-    → difficult discernment
-
-association with prāpti
-    → accompaniment of the continuum
-
-Support and conjunction
-    → two typed modes of lying-along
-
-recurrent manifestation
-    → continued bondage
-```
-
-The term becomes meaningful through the complete system of mode, relation,
-transition, and consequence.
-
-**Recurrence under resistance.** The Bhāṣya says these factors repeatedly
-become manifest without deliberate application, even for one who restrains
-them. The Organon may distinguish:
-
-```text
-attempted restraint of an episode
-    ≠ assurance that binding has ended
-```
-
-**Organon interpretation.** A latent determination should be represented not
-as an isolated Boolean attribute but as a typed relational and temporal
-structure:
-
-```text
-Anuśaya
-    isPossessedBy Continuum
-    hasSupport Dharma
-    mayBeConjoinedIn CognitiveEvent
-    mayManifestAs KleśaEvent
-    continuesToBind Continuum
-```
-
-This is project architecture, not a restatement of source ontology. Its aim is
-to preserve the distinctions made by the source: acquisition, Support,
-conjunction, manifestation, restraint, and recurrence. Abandonment is a
-further project question rather than a term defined by this unit.
+The earlier dispute in [5.02](VAK_5.02_bhasya.md#L115-L144) remains
+important. A recurrence invites an account of what makes a further
+occurrence possible. The fact of recurrence alone cannot settle
+the dispute over the nature of an anuśaya. See the [Workbook](../workbooks/05-anusaya/VAK_5.39-WORKBOOK.md)
+and [Distillation](../workbooks/05-anusaya/VAK_5.39-DISTILLATION.md).
 
 ## 10. OWL++ Seed
 
 ```text
-Class: AfflictiveFactor
-Class: Anusaya
-    SubClassOf: AfflictiveFactor
-Class: CognitiveContinuum
-Class: CognitiveEvent
-Class: KlesaEvent
-Class: Support
-Class: Prapti
-Class: PathOperation
+Claim: Accompaniment
+    Subject: FollowingAlong
+    Ground: ConnectionWithAcquisition
 
-ObjectProperty: associatedWithAcquisition
-    Domain: Anusaya
-    Range: Prapti
+Claim: TwoModes
+    Subject: Adherence
+    Modes: ThroughSupport, ThroughConjunction
 
-ObjectProperty: hasSupport
-    Domain: Anusaya
-    Range: Support
+Claim: ContinuingBond
+    Subject: ContinuedBinding
+    Ground: RepeatedManifestation
+    IncludesCase: RecurrenceDespiteRestraint
 
-ObjectProperty: conjoinedIn
-    Domain: Anusaya
-    Range: CognitiveEvent
-
-ObjectProperty: mayManifestAs
-    Domain: Anusaya
-    Range: KlesaEvent
-
-ObjectProperty: continuesToBind
-    Domain: Anusaya
-    Range: CognitiveContinuum
-
-ObjectProperty: attemptedRestraintBy
-    Domain: Anusaya
-    Range: PathOperation
-
-DataProperty: hasOperationalSubtlety
-DataProperty: isDeliberatelyApplied
-Rule: RepeatedlyManifests(?x)
-    AND isDeliberatelyApplied(?x, false)
-    AND attemptedRestraintBy(?x, ?operation)
-    -> EvidenceOfContinuedBinding(?x)
-
-Constraint: hasSupport(?x, ?y)
-    doesNotEntail conjoinedIn(?x, ?event)
-
-View: AnusayaDisposition
-    Preserves: Continuum, Prapti, Support, Conjunction,
-               ManifestationHistory, RestraintHistory
+Example: CheckingForAttachment
+    Voice: Organon
+    Aim: PreventAttachment
+    Attention: UnwiseAttentionToTaste
+    Outcome: AttachmentRecurs
 ```
 
-This is a project-level sketch, not executable OWL. It keeps `prāpti` and
-Support visible as source vocabulary without supplying a full theory of
-abandonment from this short naming passage.
+Keep the example separate from the claim it illustrates. The next
+verse [5.40](VAK_5.40.md) returns to the question with which the
+commentator opened this one.

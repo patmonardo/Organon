@@ -5,10 +5,10 @@
 > anāsrava-viyogāpter bhavāgra-vikalīkṛteḥ |
 > hetu-dvaya-samudghātāt parijñā dhātv-atikramāt || 5.68 ||
 
-> An abandonment counts as *parijñā* when uncontaminated disconnection is
-> acquired, the summit of existence is rendered ineffective, and the two
-> causes are eradicated. For a fruit of knowledge, complete transcendence of a
-> realm provides a fourth ground.
+> An abandonment counts as *parijñā* when there is uncontaminated
+> acquisition of disconnection, the summit of existence has been impaired
+> and the two causes have been eradicated. A fruit of Knowing also requires
+> passage beyond a Realm.
 
 ## 2. Continuous Sanskrit
 
@@ -51,39 +51,33 @@ grounds an undifferentiated condition for every *parijñā*.
 
 ## 3. Continuous Translation
 
-Why is not each individual abandonment established as a
-*parijñā*? First, abandonment that is a fruit of *kṣānti*
-receives that designation because of uncontaminated
-acquisition of disconnection, the disabling of the summit
-of existence, and eradication of the two causes. Where
-these three grounds are present, an abandonment is called
-*parijñā*.
+Why does each separate abandonment not receive the name *parijñā*? For an
+abandonment that is a fruit of Acceptance, the name rests on three grounds.
+There is uncontaminated acquisition of disconnection, impairment of the
+summit of existence and uprooting of the two causes. Where these three are
+present, the abandonment is called *parijñā*.
 
-An ordinary person has neither uncontaminated acquisition
-of disconnection nor disabling of the summit of existence;
-such an abandonment therefore does not receive the name.
-For an ārya's *kṣānti*-fruit abandonment, up through the
-*anvayajñāna-kṣānti* concerning suffering there is
-uncontaminated acquisition of disconnection, but the summit
-of existence has not yet been disabled. At the
-*anvayajñāna* concerning suffering, both are present, but
-the two causes have not yet been eradicated: the universal
-cause belonging to afflictions abandoned through seeing
-origin has not been abandoned. In the subsequent
-*dharmajñānas* and *anvayajñānas*, all three grounds are
-present. In those states the abandonment receives the name
-*parijñā*.
+An ordinary person has neither uncontaminated acquisition of disconnection
+nor impairment of the summit. Such an abandonment does not receive the name.
+Even for a noble practitioner, up to and including Anvaya-Acceptance
+concerning suffering there is uncontaminated acquisition of disconnection,
+but the summit has yet to be impaired.
 
-An abandonment that is the fruit of *jñāna* receives the
-designation from those three grounds and from a fourth:
-transcendence of a domain, when one passes beyond that
-domain. Others propose a fifth ground, disconnection from
-both bonds upon complete dispassion toward a whole domain:
-when a type has been abandoned, one is also disconnected
-there from another affliction taking it as its Support. The
-expositor does not count this separately, because it is
-already covered by eradication of the two causes and
-transcendence of the domain.
+At Anvaya-Knowing concerning suffering both are present. The two causes have
+yet to be uprooted, for the universally ranging cause abandoned through
+Seeing origination has not been abandoned. At the subsequent moments of
+Dharma-Knowing and Anvaya-Knowing all three conditions obtain. There the
+abandonment receives the name *parijñā*.
+
+An abandonment that is a fruit of Knowing receives this name on the same
+three grounds and a fourth, passage beyond a Realm, when one passes beyond
+that Realm.
+
+Others give a fifth ground, disconnection from both bonds through complete
+dispassion toward a Realm. When a class has been abandoned, one is also
+disconnected from another affliction taking that class as Support. We do not
+count this separately, since uprooting both causes and passing beyond the
+Realm already cover it.
 
 ## 4. Argument and Doctrinal Determination
 

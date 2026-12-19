@@ -28,10 +28,26 @@ covering [continuity and restraint](workbooks/04-karma/REVIEW.md),
 [the Courses of Action](workbooks/04-karma/COURSES.md) and
 [obstructions, giving and cultivation](workbooks/04-karma/COMPLETION.md).
 The Karma claim graph covers the opening 4.01–4.02a.
-[Anuśaya 5.29–32](workbooks/05-anusaya/README.md) follows the Pleasure-Faculty
+[Anuśaya 5.29–41](workbooks/05-anusaya/README.md) follows the Pleasure-Faculty
 through the Support Matrix and asks when a Consciousness bears an
-anuśaya that no longer adheres. The second half of 5.32 turns to the
-arising of doubt and views.
+anuśaya that no longer adheres. From 5.32cd the inquiry follows doubt
+into views and asks how one’s view becomes a ground for conceit.
+[5.34](workbooks/05-anusaya/VAK_5.34-WORKBOOK.md) connects the powers
+involved in an affliction’s arising with the dispute over loss of arhatship.
+[5.35](workbooks/05-anusaya/VAK_5.35-DISTILLATION.md) asks whose
+ignorance has been set aside when we count the influxes.
+[5.36](workbooks/05-anusaya/VAK_5.36-WORKBOOK.md) asks why ignorance
+counts apart and what the Bhāṣya means by “the root of them all.”
+[5.37](workbooks/05-anusaya/VAK_5.37-DISTILLATION.md) asks what a
+view can do when we take away its companions.
+[5.38](workbooks/05-anusaya/VAK_5.38-DISTILLATION.md) follows the
+act of appropriation back to Loka 3.28 and the production of karma.
+[5.39](workbooks/05-anusaya/VAK_5.39-DISTILLATION.md) asks how an
+affliction returns even while one is trying to prevent it.
+[5.40](workbooks/05-anusaya/VAK_5.40-WORKBOOK.md) follows the change
+of subject in the two accounts of flow and the boat in the current.
+[5.41](workbooks/05-anusaya/VAK_5.41-DISTILLATION.md) asks how a view
+itself becomes the object of a second view.
 Begin with the [opening Distillation](workbooks/01-dhatu/OPENING-DISTILLATION.md)
 and [Workbook](workbooks/01-dhatu/OPENING-WORKBOOK.md) on instruction and
 the Treasury in Dhātu 1.01–1.03. The [Grammar and Logic inventory](tests/README.md#nltk-block-audit)
@@ -121,7 +137,7 @@ Māyā inquiry explicitly separate from the Kośa's stated classifications.
 - The NLTK studies pair a feature grammar (`nltk-fcfg`) and dependency
   grammar (`nltk-dep`) with first-order theories (`nltk-fol` by `# THEORY`)
   and a finite valuation (`nltk-valuation`). A separate `nltk-sem` block
-  occurs in 1.01–3.44, 4.01–4.127, 5.01–5.38 and 24 Samāpatti studies.
+  occurs in 1.01–3.44, 4.01–4.127, 5.01–5.70 and 24 Samāpatti studies.
   Check them with
   `tests/audit_nltk_blocks.py`; claim only what was run. A `SEM` feature in
   the grammar may derive the §8 formula by the parse (see 8.13). `Pred => {}`

@@ -41,51 +41,52 @@ working Sanskrit witness.
 | `yathā-bhūmi` | adverbial compound | according to the level or domain |
 | `ūrdhva-bhūmikāḥ` | nominative plural masculine | afflictions belonging to higher levels |
 
-
 `Kāmajāḥ` limits the determinate pairings in the first half to the desire-
 domain. `Yathābhūmi` makes the final rule domain-relative rather than a simple
 extension of that matrix upward.
 
+```text
+# tokens: daurmanasyena kāṅkṣā anye saumanasyena kāma-jāḥ sarve api upekṣayā svaiḥ svaiḥ yathā-bhūmi ūrdhva-bhūmikāḥ
+```
+
 ## 4. Grammar
 
-The first clause is elliptical for the conjunction predicate carried forward
-from VAK 5.55:
+**How far back does *kāmajāḥ* reach?** The Bhāṣya asks which anuśayas the
+preceding assignments describe. “Born in desire” gives the range of the
+whole account begun in 5.55. *Anye* picks out the four views left after
+false view, together with conceit.
 
-```text
-kāṅkṣā
-    daurmanasyena [saṃprayuktā]
+Resolve *sarve ’py upekṣayā* into *sarve api upekṣayā*. The added
+possibility applies to all. The repetition *svaiḥ svaiḥ* distributes the
+Faculties level by level. Supply *indriyaiḥ* in the instrumental plural.
+
+```nltk-fcfg
+% start S
+# tokens: daurmanasyena kāṅkṣā anye saumanasyena kāma-jāḥ sarve api upekṣayā svaiḥ svaiḥ yathā-bhūmi ūrdhva-bhūmikāḥ
+S[SEM=<(?s0 & ?s1 & ?s2 & ?s3)>] -> DOUBT[SEM=?s0] REST[SEM=?s1] NEUTRAL[SEM=?s2] HIGHER[SEM=?s3]
+DOUBT[SEM=<With(?doubt,?distress)>] -> DISTRESS[CASE=ins,NUM=sg,SEM=?distress] LEXDOUBT[CASE=nom,NUM=sg,SEM=?doubt]
+REST[SEM=<With(?others,?gladness)>] -> OTHERS[CASE=nom,NUM=pl,SEM=?others] GLADNESS[CASE=ins,NUM=sg,SEM=?gladness] BORN[CASE=nom,NUM=pl]
+NEUTRAL[SEM=<With(?all_desire,?equanimity)>] -> ALL[CASE=nom,NUM=pl,SEM=?all_desire] ALSO EQUANIMITY[CASE=ins,NUM=sg,SEM=?equanimity]
+HIGHER[SEM=<RestrictedBy(?higher,level)>] -> OWN[CASE=ins,NUM=pl] OWN[CASE=ins,NUM=pl] BYLEVEL LEXHIGHER[CASE=nom,NUM=pl,SEM=?higher]
+DISTRESS[CASE=ins,NUM=sg,SEM=<distress>] -> 'daurmanasyena'
+LEXDOUBT[CASE=nom,NUM=sg,SEM=<doubt>] -> 'kāṅkṣā'
+OTHERS[CASE=nom,NUM=pl,SEM=<others>] -> 'anye'
+GLADNESS[CASE=ins,NUM=sg,SEM=<gladness>] -> 'saumanasyena'
+BORN[CASE=nom,NUM=pl] -> 'kāma-jāḥ'
+ALL[CASE=nom,NUM=pl,SEM=<all_desire>] -> 'sarve'
+ALSO -> 'api'
+EQUANIMITY[CASE=ins,NUM=sg,SEM=<equanimity>] -> 'upekṣayā'
+OWN[CASE=ins,NUM=pl] -> 'svaiḥ'
+BYLEVEL -> 'yathā-bhūmi'
+LEXHIGHER[CASE=nom,NUM=pl,SEM=<higher>] -> 'ūrdhva-bhūmikāḥ'
 ```
 
-The next clause shares the same omitted predicate:
-
-```text
-anye kāmajāḥ
-    saumanasyena [saṃprayuktāḥ]
+```nltk-dep
+'kāṅkṣā' -> 'saumanasyena' | 'upekṣayā' | 'ūrdhva-bhūmikāḥ' | 'daurmanasyena'
+'saumanasyena' -> 'anye' | 'kāma-jāḥ'
+'upekṣayā' -> 'sarve' | 'api'
+'ūrdhva-bhūmikāḥ' -> 'svaiḥ' | 'yathā-bhūmi'
 ```
-
-Although `anye` is lexically “others,” the Bhāṣya explicitly answers its own
-question `ke punar anye?`: the other four views and conceit. It must not be
-expanded to every remaining affliction.
-
-The third clause shifts from specifically fixed pairings to a general rule:
-
-```text
-sarve api
-    upekṣayā [saṃprayuktāḥ]
-```
-
-The final clause is distributive:
-
-```text
-ūrdhva-bhūmikāḥ
-    svaiḥ svaiḥ [indriyaiḥ saṃprayuktāḥ]
-    yathā-bhūmi
-```
-
-The repeated `svaiḥ svaiḥ` assigns to each higher-level affliction the
-faculties proper to its own level. The Bhāṣya further preserves the distinction
-between factors belonging to four Cognition bodies and those restricted to the
-mental plane.
 
 ## 5. Translation
 
@@ -93,15 +94,15 @@ mental plane.
 
 > Doubt is [conjoined] with mental distress; the other desire-born
 > [afflictions] with mental gladness. All are also [conjoined] with
-> equanimity. Those belonging to higher levels [are conjoined] with their own
-> respective [faculties], according to the level.
+> equanimity. Those belonging to higher levels [are conjoined] with their
+> own respective [faculties], according to the level.
 
 ### Bhāṣya-informed study translation
 
-> Doubt is conjoined with mental distress; the four other views and conceit,
-> when born in the Desire Realm, with mental gladness. All the anuśayas are
-> also conjoined with equanimity. Those on higher levels are conjoined with
-> the feeling-faculties proper to each level.
+> In the Desire Realm doubt goes with mental distress, the four remaining
+> views and conceit with mental gladness. Equanimity can accompany all these
+> anuśayas. On higher levels each is conjoined with the Faculties available
+> to it there.
 
 ## 6. Philosophical Translation
 
@@ -174,57 +175,47 @@ conjunction to that level's available faculties and cognitive Basis.
 
 ## 8. Logical Determination
 
-The specific Desire Realm rules are:
+**Can a doubtful person feel equanimity?** A person seeking certainty may be
+distressed. That explains the particular assignment. The statement about
+equanimity then applies to doubt too. The two judgments concern possible
+conjunctions on different occasions.
 
-```text
-PermitsConjunction(Kāṅkṣā, Daurmanasya, DesireDomain)
+To carry an assignment upward, first ask which Faculties exist on the level
+in question. Then ask which Cognitions the factor can accompany.
+Availability on the level alone does not settle compatibility.
 
-For x in {FourOtherViews, Māna}:
-    PermitsConjunction(x, Saumanasya, DesireDomain)
+```nltk-sem
+doubt : With(doubt,distress)
+rest : With(others,gladness)
+neutral : With(all_desire,equanimity)
+higher : RestrictedBy(higher,level)
 ```
 
-The general rule adds:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(With(doubt,distress) & With(others,gladness) & With(all_desire,equanimity) & RestrictedBy(higher,level))
 
-```text
-For every anuśaya x under discussion:
-    PermitsConjunction(x, Upekṣā, AppropriateDomain)
+# THEORY added
+# EXPECT added T
+With(doubt,distress) & With(doubt,equanimity)
+
+# THEORY exhaustive
+# EXPECT exhaustive F
+all x.(With(doubt,x) -> (x = distress))
 ```
 
-Consequently:
-
-```text
-CharacteristicFeeling(x, f)
-    ⇏ ExclusiveFeeling(x, f)
-
-EquanimousFeeling(event)
-    ⇏ Unafflicted(event)
-```
-
-The higher-level rule is a constraint on possibility:
-
-```text
-PermitsConjunction(x, f, d)
-    → AfflictionAvailableIn(x, d)
-      AND FeelingFacultyAvailableIn(f, d)
-      AND CognitiveBasisCompatible(x, f, d)
-```
-
-At least four coordinates must therefore remain distinct:
-
-```text
-AfflictionType
-FeelingFaculty
-DomainOrLevel
-CognitivePlane
-```
-
-This also maintains the difference between relations already established in
-Chapter 5:
-
-```text
-niḥṣyanda    genetic derivation
-saṃprayoga   synchronic conjunction
-bhūmi        field of possible occurrence
+```nltk-valuation
+all_desire => all_desire
+distress => distress
+doubt => doubt
+equanimity => equanimity
+gladness => gladness
+higher => higher
+level => level
+others => others
+With => {(doubt,distress), (others,gladness), (all_desire,equanimity), (doubt,equanimity), (others,equanimity)}
+RestrictedBy => {(higher,level)}
 ```
 
 ## 9. Interpretive Note

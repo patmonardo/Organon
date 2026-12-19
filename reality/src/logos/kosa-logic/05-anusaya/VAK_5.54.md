@@ -31,7 +31,7 @@ emending the local Sanskrit.
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `samāna-siddhāḥ` | nominative plural masculine, textually opaque | transmitted designation connected by the prose with two cultivation-abandoned cases |
+| `sa-māna-middhāḥ` | nominative plural masculine, comparative reading | together with conceit and sleepiness |
 | `dṛk-heyāḥ` | nominative plural masculine compound | to be abandoned through seeing |
 | `manas-vijñāna-bhūmikāḥ` | nominative plural masculine compound | belonging to the plane of mental Cognition |
 | `upakleśāḥ` | nominative plural masculine | secondary afflictions |
@@ -40,54 +40,63 @@ emending the local Sanskrit.
 | `ṣaṭ-vijñāna-āśrayāḥ` | nominative plural masculine compound | having the six Cognitions as Basis |
 | `pare` | nominative plural masculine | the others, the remaining cases |
 
-
 The verse contrasts two ranges of cognitive Basis. `Bhūmi` locates a factor on the
 mental-Cognition plane; `āśraya` names the Cognition group upon which
 an afflictive occurrence depends.
 
+[Gokhale, p. 92, V.55](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12) reads *samānamiddhā* before *dṛggheyā*. The analysis follows that reading. Sections 1–2 retain the local text.
+
+```text
+# tokens: sa-māna-middhāḥ dṛg-gheyāḥ manas-vijñāna-bhūmikāḥ upakleśāḥ sva-tantrāḥ ca ṣaṭ-vijñāna-āśrayāḥ pare
+```
+
 ## 4. Grammar
 
-**Mental-plane group**
+**Where does *sa-* end?** Read *sa-māna-middhāḥ* with the printed parallel
+cited below the verse. The first syllable means “together with.” The last
+two members name conceit and sleepiness. Compare the prose construction
+*saha* with an instrumental dual. The plural ending of the verse belongs
+with the class described by *dṛg-gheyāḥ*.
 
-```text
-[samāna-siddhāḥ]
-dṛk-heyāḥ
-    manovijñāna-bhūmikāḥ
+Carry *manovijñāna-bhūmikāḥ* forward to *upakleśāḥ svatantrāḥ*. Only *pare*
+changes the predicate. Its compound ends in *-āśrayāḥ*, “having as Basis.”
 
-upakleśāḥ svatantrāḥ ca
-    [manovijñāna-bhūmikāḥ]
+```nltk-fcfg
+% start S
+# tokens: sa-māna-middhāḥ dṛg-gheyāḥ manas-vijñāna-bhūmikāḥ upakleśāḥ sva-tantrāḥ ca ṣaṭ-vijñāna-āśrayāḥ pare
+S[SEM=<(?s0 & ?s1 & ?s2)>] -> MENTAL[SEM=?s0] FURTHER[SEM=?s1] OTHERS[SEM=?s2]
+MENTAL[SEM=<(MentalOnly(?seeing) & MentalOnly(conceit) & MentalOnly(sleepiness))>] -> WITHPAIR[CASE=nom,NUM=pl] ABANDONABLE[CASE=nom,NUM=pl,SEM=?seeing] MENTALPLANE[CASE=nom,NUM=pl]
+FURTHER[SEM=<MentalOnly(?independent)>] -> SECONDARY[CASE=nom,NUM=pl] INDEPENDENT[CASE=nom,NUM=pl,SEM=?independent] AND
+OTHERS[SEM=<SixBases(?others)>] -> BASIS[CASE=nom,NUM=pl] REST[CASE=nom,NUM=pl,SEM=?others]
+WITHPAIR[CASE=nom,NUM=pl] -> 'sa-māna-middhāḥ'
+ABANDONABLE[CASE=nom,NUM=pl,SEM=<seeing>] -> 'dṛg-gheyāḥ'
+MENTALPLANE[CASE=nom,NUM=pl] -> 'manas-vijñāna-bhūmikāḥ'
+SECONDARY[CASE=nom,NUM=pl] -> 'upakleśāḥ'
+INDEPENDENT[CASE=nom,NUM=pl,SEM=<independent>] -> 'sva-tantrāḥ'
+AND -> 'ca'
+BASIS[CASE=nom,NUM=pl] -> 'ṣaṭ-vijñāna-āśrayāḥ'
+REST[CASE=nom,NUM=pl,SEM=<others>] -> 'pare'
 ```
 
-The predicate applies first to all seeing-abandoned afflictions together with
-the uncertainly transmitted additional pair, then by ellipsis to all
-independent upakleśas.
-
-**Six-cognition group**
-
-```text
-pare
-    ṣaḍ-vijñāna-āśrayāḥ
+```nltk-dep
+'manas-vijñāna-bhūmikāḥ' -> 'upakleśāḥ' | 'ṣaṭ-vijñāna-āśrayāḥ' | 'sa-māna-middhāḥ' | 'dṛg-gheyāḥ'
+'upakleśāḥ' -> 'sva-tantrāḥ' | 'ca'
+'ṣaṭ-vijñāna-āśrayāḥ' -> 'pare'
 ```
-
-The adjective `pare` establishes a complementary class. The Bhāṣya identifies
-the principal remainder as cultivation-abandoned attachment, hostility, and
-ignorance together with their associated upakleśas.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The seeing-abandoned [afflictions], together with the cases indicated by the
-> uncertain transmitted expression, belong to the plane of mental
-> Cognition; the independent upakleśas do so as well. The others have the
-> six Cognitions as Basis.
+> Those abandoned through Seeing, together with conceit and sleepiness,
+> belong to the plane of mental Cognition. So do independent secondary
+> afflictions. The rest have the six Cognitions as Basis.
 
 ### Bhāṣya-informed study translation
 
-> Those abandoned through seeing, together with two cultivation-abandoned
-> factors whose names are uncertain in this witness, belong to the plane of
-> mental Cognition. Independent secondary afflictions do likewise; the
-> remaining afflictions and secondary afflictions have the six Cognitions
+> All afflictions abandoned through Seeing belong to mental Cognition alone.
+> So do conceit and sleepiness even when abandoned through Cultivation, and
+> all independent secondary afflictions. The others have the six Cognitions
 > as their Basis.
 
 ## 6. Philosophical Translation
@@ -101,8 +110,7 @@ ignorance together with their associated upakleśas.
 > dictate its Path-status. Complete determination therefore requires a matrix
 > of relations rather than a single hierarchy.
 
-This reconstruction remains deliberately agnostic about the two names obscured
-by the present textual transmission.
+The comparative reading in section 3 supplies the names for this distinction.
 
 ## 7. Technical Vocabulary
 
@@ -117,12 +125,12 @@ One Path-classification of affliction. VAK 5.54 assigns its entire extension
 to mental Cognition without making cognitive Basis identical to mode of
 abandonment.
 
-**The uncertain additional pair**
+**The additional pair in the parallel**
 
 The prose indicates two factors that are cultivation-abandoned yet wholly
 mental-plane. The transmitted `samānasiddhā` / `mānasiddhābhyām` does not
 permit their secure lexical identification in this provisional edition.
-The Chinese parallel identifies them as conceit and sleepiness.
+Gokhale’s Sanskrit and the Chinese parallel agree on conceit and sleepiness.
 
 **`Svatantra upakleśa` — independent upakleśa**
 
@@ -165,47 +173,45 @@ abandonment.
 
 ## 8. Logical Determination
 
-The secure mental-only rules are:
+**Does Cultivation decide the Basis?** Compare conceit with attachment,
+taking the Cultivation case of each. Conceit remains on the mental plane.
+Attachment can occur with sensory Cognition too. The mode of abandonment
+alone gives no answer.
 
-```text
-AbandonedBySeeing(x)
-    → HasOnlyCognitiveBasis(x, MentalCognition)
+The six are five sensory Cognitions and mental Cognition. A range of six
+tells us which kinds can furnish a Basis across cases. It does not require
+six simultaneous acts of Cognition.
 
-IndependentUpakleśa(x)
-    → HasOnlyCognitiveBasis(x, MentalCognition)
+```nltk-sem
+mental : (MentalOnly(seeing) & MentalOnly(conceit) & MentalOnly(sleepiness))
+further : MentalOnly(independent)
+others : SixBases(others)
 ```
 
-The second rule blocks an invalid inference:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((MentalOnly(seeing) & MentalOnly(conceit) & MentalOnly(sleepiness)) & MentalOnly(independent) & SixBases(others))
 
-```text
-AbandonedByCultivation(x)
-    ⇏ HasSixCognitionBasisRange(x)
+# THEORY contrast
+# EXPECT contrast T
+Cultivated(conceit) & MentalOnly(conceit) & Cultivated(attachment) & SixBases(attachment)
+
+# THEORY all_six
+# EXPECT all_six F
+all x.(Cultivated(x) -> SixBases(x))
 ```
 
-The remainder is:
-
-```text
-For x in {CultivationAbandonedRāga,
-          CultivationAbandonedPratigha,
-          CultivationAbandonedAvidyā,
-          TheirSpecifiedAssociatedUpakleśas}:
-    HasCognitiveBasisRange(x, SixCognitionGroups)
-```
-
-Basis remains independent of other relations:
-
-```text
-HasCognitiveBasis(x, vijñāna)
-    ≠ HasGeneticGround(x, kleśa)
-    ≠ HasObjectSupport(x, ālambana)
-    ≠ HasAbandonmentMode(x, pathOperation)
-```
-
-The unresolved pair must remain formally open:
-
-```text
-Cardinality(UncertainMentalOnlyPair) = 2
-LexicalIdentity(UncertainMentalOnlyPair) = Unresolved
+```nltk-valuation
+attachment => attachment
+conceit => conceit
+independent => independent
+others => others
+seeing => seeing
+sleepiness => sleepiness
+MentalOnly => {seeing, conceit, sleepiness, independent}
+SixBases => {others, attachment, hostility, ignorance}
+Cultivated => {conceit, sleepiness, attachment}
 ```
 
 ## 9. Interpretive Note
@@ -216,8 +222,7 @@ six Cognition groups. The answer divides the field by cognitive Basis.
 
 **Textual restraint.** The two extra cultivation-abandoned cases are real
 members of the argument, but their names are not secure in the available
-e-text. A durable provisional edition preserves both determinate cardinality
-and indeterminate identity rather than filling the gap from conjecture.
+e-text. The printed Sanskrit gives a reading that can be checked against the Chinese parallel.
 
 **Basis and origin.** The Cognition group named by `āśraya` and the
 genetic source named by `niḥṣyanda` are separate determinations.
@@ -238,9 +243,7 @@ CognitiveBasisAssertion
     supportedBy SourceSpan
 ```
 
-The unresolved pair also requires uncertainty about identity without loss of
-its other known predicates. This is project architecture designed to preserve
-the Bhāṣya's actual evidential state.
+Record the source of the two names alongside the spellings of the local witness.
 
 ## 10. OWL++ Seed
 
@@ -255,7 +258,7 @@ Class: SensoryCognition
     SubClassOf: CognitionGroup
 Class: CognitiveBasisAssertion
 Class: TextualCertainty
-Class: UnresolvedIdentity
+Class: ParallelReading
 
 ObjectProperty: concernsFactor
     Domain: CognitiveSupportAssertion
@@ -290,9 +293,9 @@ Rule: RemainingSixfoldAffliction(?x)
 Constraint: CultivationAbandoned(?x)
     doesNotEntail isMentalOnly(?x, false)
 
-Constraint: UncertainMentalOnlyPair(?group)
+Constraint: MentalOnlyPair(?group)
     hasMemberCount 2
-    AND hasMemberIdentity UnresolvedIdentity
+    AND hasMembers Conceit, Sleepiness
 
 View: AfflictionCognitiveBasisMatrix
     Preserves: FactorIdentity, CognitionRange, AbandonmentMode,
@@ -300,4 +303,4 @@ View: AfflictionCognitiveBasisMatrix
 ```
 
 The seed treats cognitive Basis as an independent classificatory axis and
-preserves the unresolved pair without conjectural normalization.
+records the pair on the evidence of the printed parallel.

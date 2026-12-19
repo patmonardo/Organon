@@ -1,4 +1,4 @@
-# Anuśaya 5.29–32 · Support, adherence and the arising of views
+# Anuśaya 5.29–41 · Support, adherence and appropriation
 
 [Workbooks](../README.md) · [Basis and Support](../BASIS-AND-SUPPORT.md) · [The complete matrix](../../05-anusaya/VAK_5.31.md#8-logical-determination)
 
@@ -13,6 +13,15 @@ Cognition? Try answering before reading the count in 5.31.
 | 5.31 | [Where do the two extra Cognitions come from?](VAK_5.31-DISTILLATION.md) | [The same question asked twice](VAK_5.31-WORKBOOK.md) |
 | 5.32ab | [What does “in two ways” count?](VAK_5.32ab-DISTILLATION.md) | [Keep the same pair](VAK_5.32ab-WORKBOOK.md) |
 | 5.32cd | [What happened to “this”?](VAK_5.32cd-DISTILLATION.md) | [The two occurrences of tataḥ](VAK_5.32cd-WORKBOOK.md) |
+| 5.33 | [What changes when I exchange the extremes?](VAK_5.33-DISTILLATION.md) | [Whose view is “elsewhere”?](VAK_5.33-WORKBOOK.md) |
+| 5.34 | [Why does the last word wait?](VAK_5.34-DISTILLATION.md) | [What does “complete” qualify?](VAK_5.34-WORKBOOK.md) |
+| 5.35 | [Who has set ignorance aside?](VAK_5.35-DISTILLATION.md) | [What has been left out?](VAK_5.35-WORKBOOK.md) |
+| 5.36 | [What am I savoring now?](VAK_5.36-DISTILLATION.md) | [What warrants the division?](VAK_5.36-WORKBOOK.md) |
+| 5.37 | [What keeps me in the argument?](VAK_5.37-DISTILLATION.md) | [What does sharpness explain?](VAK_5.37-WORKBOOK.md) |
+| 5.38 | [What have I taken hold of in giving it up?](VAK_5.38-DISTILLATION.md) | [Where is the self-view?](VAK_5.38-WORKBOOK.md) |
+| 5.39 | [I was trying to prevent it](VAK_5.39-DISTILLATION.md) | [What keeps coming back?](VAK_5.39-WORKBOOK.md) |
+| 5.40 | [Who is rowing downstream?](VAK_5.40-DISTILLATION.md) | [What flows through what?](VAK_5.40-WORKBOOK.md) |
+| 5.41 | [What is the second view doing?](VAK_5.41-DISTILLATION.md) | [Where does a view still adhere?](VAK_5.41-WORKBOOK.md) |
 
 “Support Matrix” names our arrangement of the Bhāṣya's *ālambana-vyavasthā*,
 the ordering of Supports. The name and the table are editorial. The
@@ -72,6 +81,12 @@ below reproduces Pradhan's label for a reading in his notes.
 | Summary of the counts | Quoted in the prose following 5.31 | V.32 |
 | Repeated rule adding one's own class | Third line of the quotation | Repetition of V.31ab reported in the [note on pp. 101–102](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=17), omitted in his printed verse text |
 | Bearing anuśaya, *dvidhā sānuśayam* | 5.32 | V.33 |
+| Common traits and the root, *avyākṛtāntarmukhā hi te* | 5.36 | V.37 |
+| Separate standing of views, [opening variant](../../05-anusaya/VAK_5.37_bhasya.md#5-translation-and-interpretation) | 5.37 | V.38 |
+| Four appropriations, [*sāvidyā* and the question about the six](../../05-anusaya/VAK_5.38_bhasya.md#5-translation-and-interpretation) | 5.38 | V.39 |
+| Four reasons for the name, [*smṛtāḥ* and *matāḥ*](../../05-anusaya/VAK_5.39_bhasya.md#5-translation-and-interpretation) | 5.39 | V.40 |
+| Five verbs and four names, [the boat and the scope of *vā*](../../05-anusaya/VAK_5.40_bhasya.md#5-translation-and-interpretation) | 5.40 | V.41 |
+| Two views, one further fetter, [the division *svabhāve na*](../../05-anusaya/VAK_5.41_bhasya.md#5-translation-and-interpretation) | 5.41 | V.42 |
 
 This is why an incipit matters as much as a verse number. For a second
 example of what to check, compare the readings at our 5.23 discussed by

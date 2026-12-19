@@ -5,8 +5,8 @@
 > ekāntākuśalaṃ yasmāt svatantraṃ cobhayaṃ yataḥ |
 > īrṣyā-mātsaryam eṣūktaṃ pṛthak saṃyojana-dvayam || 5.42 ||
 
-> Because both envy and avarice are invariably unwholesome and independent,
-> they are each stated separately among these as a fetter.
+> Envy and avarice each count as a fetter because both are invariably
+> unwholesome and both are independent.
 
 ## 2. Continuous Sanskrit
 
@@ -31,17 +31,16 @@ remains open for textual review.
 
 ## 3. Continuous Translation
 
-Why are envy and avarice each stated separately as a fetter,
-but no other enveloping affliction is? “Because both are
-invariably unwholesome and independent, envy and avarice
-are stated separately among these as two fetters.” For no
-other enveloping affliction of this kind has both traits:
-invariable unwholesomeness and independence.
+Why are envy and avarice each counted as a fetter? Why is no other
+enveloping affliction counted separately in this way?
 
-That would work for someone who counts eight enveloping
-afflictions. But for someone who counts ten, anger and
-concealment also have both traits. Therefore, others say,
-this is not a sufficient answer.
+“Because both are invariably unwholesome and both are independent, envy and
+avarice are taught separately as two fetters.” No other enveloping
+affliction, on this account, has both marks together.
+
+Others object that this would hold for someone who counts eight enveloping
+afflictions. For someone who counts ten, anger and concealment also have
+both marks. So the proposed answer fails.
 
 ## 4. Argument and Doctrinal Determination
 

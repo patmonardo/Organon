@@ -5,11 +5,10 @@
 > kāme nivaraṇāny ekavipakṣāhārakṛtyataḥ |
 > dvayakaitāḥ pañcatā skandhavighātavicikitsanāt || 5.59 ||
 
-> The five hindrances belong to the Desire Realm. Torpor with sleepiness and
-> restlessness with remorse each count as one because each pair shares a
-> counteragent, nourishment, and function. They are five because they obstruct
-> the Path-Bases of discipline, concentration, and
-> discriminative comprehension, and leave doubt concerning the Truths.
+> The hindrances belong to the Desire Realm. Two factors count as one when
+> they share a counteragent, nourishment and function. Five are taught
+> because they obstruct the Bases of discipline, concentration and Prajñā
+> and leave one in doubt about the Truths.
 
 ## 2. Continuous Sanskrit
 
@@ -73,61 +72,51 @@ The anchor copies the separate kārikā witness exactly. The running text's
 
 ## 3. Continuous Translation
 
-The sūtra teaches five hindrances: sensual desire, ill will,
-torpor and sleepiness, restlessness and remorse, and doubt.
-Does it include torpor, restlessness, and doubt occurring in
-all three domains, or only those connected with the desire
-domain? The sūtra calls the five hindrances a complete mass
-of the unwholesome. Since they are declared exclusively
-unwholesome, the hindrances belong to the Desire Realm,
-not another domain.
+The sūtra teaches five hindrances. These are sensual desire, ill will,
+torpor with sleepiness, excitation with remorse, and doubt. Does it include
+torpor, excitation, and doubt occurring in all three Realms, or only those
+connected with the Desire Realm? The sūtra calls the five hindrances a
+complete mass of the unwholesome. Since they are declared exclusively
+unwholesome, the five as hindrances belong only to the Desire Realm.
 
-Why are torpor and sleepiness, though two, called one
-hindrance, and likewise restlessness and remorse? Each pair
-counts as one because its members have one counteragent,
-one nourishment, and one function. “Unity of two” explains
-`dvyekatā`; in this context `vipakṣa`, `pratipakṣa`, and
-`anāhāra` express the same opposing relation.
+Why are torpor and sleepiness, though two, called one hindrance, and
+likewise excitation and remorse? Within each pair both factors have the same
+counteragent, draw on the same nourishment and perform the same function.
+“Unity of two” explains `dvyekatā`; in this context `vipakṣa`, `pratipakṣa`,
+and `anāhāra` express the same opposing relation.
 
-For torpor and sleepiness, the sūtra gives one nourishment
-and one non-nourishment. Their nourishment is five factors:
-languor, discontent, yawning, imbalance regarding food, and
-sinking of Consciousness. Their non-nourishment is the perception of
-light. They also have one function: both drive Consciousness
-toward collapse. Restlessness and remorse likewise have one
-nourishment and one non-nourishment. Their nourishment is
-four factors: thought about relatives, thought about a
-locality, the transmitted `amara-vitarka`, and recalling
-former laughter, play, and enjoyment. Their non-nourishment
-is calming (`śamatha`). Both keep Consciousness unpacified.
-Thus each pair counts as one through its common counteragent,
-nourishment, and function.
+For torpor and sleepiness, the sūtra gives one nourishment and one
+non-nourishment. Their nourishment is five factors: languor, discontent,
+yawning, imbalance regarding food, and sinking of Consciousness. Their
+non-nourishment is the perception of light. They also have one function:
+both drive Consciousness toward collapse. Excitation and remorse likewise
+have one nourishment and one non-nourishment. Their nourishment is four
+factors: thought about relatives, thought about a locality, the transmitted
+`amara-vitarka`, and recalling former laughter, play, and enjoyment. Their
+non-nourishment is calming (`śamatha`). Both keep Consciousness unpacified.
+Thus each pair counts as one through its common counteragent, nourishment,
+and function.
 
-If all afflictions can hinder, why name only five? Because
-they obstruct the Path-Bases and occasion doubt.
-Sensual desire and ill will obstruct the Base of ethical
-discipline; torpor and sleepiness obstruct discernment;
-restlessness and remorse obstruct concentration. Without
-concentration and discernment, one doubts the truths. Yet
-this explanation would require restlessness and remorse,
-which oppose concentration, to be listed before torpor and
-sleepiness. Others therefore say that, in list order, the
-two pairs impair concentration and discernment respectively:
-the one engaged in concentration fears torpor and sleepiness;
-the one engaged in examining dharmas fears restlessness and
-remorse.
+If all afflictions can hinder, why name only five? Because they obstruct the
+Path-Bases and occasion doubt. Sensual desire and ill will obstruct the Base
+of ethical discipline; torpor and sleepiness obstruct discernment;
+excitation and remorse obstruct concentration. Without concentration and
+discernment, one doubts the truths. Yet this explanation would require
+excitation and remorse, which oppose concentration, to be listed before
+torpor and sleepiness. Others therefore say that, in list order, the two
+pairs impair concentration and discernment respectively: the one engaged in
+concentration fears torpor and sleepiness; the one engaged in examining
+dharmas fears excitation and remorse.
 
-Still others explain it differently. How? When someone
-has been moving about and grasping signs in agreeable and
-disagreeable Conditions, sensual desire and ill will arise
-from that prior activity when the person returns to the
-dwelling; they obstruct entry into concentration at the outset.
-For one who has entered concentration, nonapplication in
-cultivating calm and insight is followed by torpor with
-sleepiness, restlessness with remorse, and doubt as obstacles
-to calm and insight “in order.” The mapping in this compressed
-sentence is not fully explicit. Even after one emerges, doubt
-obstructs contemplation of Dharma. Thus five hindrances are taught.
+Still others explain it differently. How? When someone has been moving about
+and grasping signs in agreeable and disagreeable Conditions, sensual desire
+and ill will arise from that prior activity when the person returns to the
+dwelling; they obstruct entry into concentration at the outset. For one who
+has entered concentration, nonapplication in cultivating calm and insight is
+followed by torpor with sleepiness, excitation with remorse, and doubt as
+obstacles to calm and insight “in order.” The mapping in this compressed
+sentence is not fully explicit. Even after one emerges, doubt obstructs
+contemplation of Dharma. Thus five hindrances are taught.
 
 ## 4. Argument and Doctrinal Determination
 
@@ -144,7 +133,7 @@ shared nourishment (`āhāra`), opposing or non-nourishing
 condition (`vipakṣa` / `pratipakṣa` / `anāhāra`), and effect
 (`kṛtya`). The text supplies the concrete conditions and
 effects for each pair. Torpor and sleepiness tend toward
-`citta-laya`; restlessness and remorse keep Consciousness
+`citta-laya`; excitation and remorse keep Consciousness
 `avyupaśānta`. These are different failures of Consciousness's
 readiness, not one generic “distraction.”
 
@@ -152,7 +141,7 @@ The fivefold explanation concerns **śīla-, samādhi-, and
 prajñā-skandhas**, not the five appropriated Bases.
 The first proposed assignment places
 torpor/sleepiness against discernment and
-restlessness/remorse against concentration. The prose then
+excitation/remorse against concentration. The prose then
 objects on grounds of **list order** and reports `apare`,
 who reverse those two assignments. `Anye` introduce a
 third, practice-sequence account. The text presents these
