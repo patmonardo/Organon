@@ -1,0 +1,66 @@
+{
+  "engine": "0.55.2",
+  "prices": [
+    2,
+    3
+  ],
+  "rows": [
+    {
+      "items": [
+        "plain",
+        "seeded",
+        "plain"
+      ],
+      "counts": [
+        2,
+        1
+      ],
+      "receipt": {
+        "plain": 2,
+        "seeded": 1,
+        "total": 7
+      }
+    },
+    {
+      "items": [
+        "seeded"
+      ],
+      "counts": [
+        0,
+        1
+      ],
+      "receipt": {
+        "plain": 0,
+        "seeded": 1,
+        "total": 3
+      }
+    },
+    {
+      "items": [
+        "plain",
+        "plain"
+      ],
+      "counts": [
+        2,
+        0
+      ],
+      "receipt": {
+        "plain": 2,
+        "seeded": 0,
+        "total": 4
+      }
+    },
+    {
+      "items": [],
+      "counts": [
+        0,
+        0
+      ],
+      "receipt": {
+        "plain": 0,
+        "seeded": 0,
+        "total": 0
+      }
+    }
+  ]
+}

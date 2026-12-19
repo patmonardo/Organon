@@ -109,7 +109,7 @@ impl NodeObject {
             .get_column(attribute)
             .map_err(|error| error.to_string())?;
         let mut values = BTreeMap::new();
-        for (row, id) in keys.into_iter().enumerate() {
+        for (row, id) in keys.iter().enumerate() {
             let id = id.ok_or_else(|| format!("a realized row has no `{key}`"))?;
             let value = match column.get(row).map_err(|error| error.to_string())? {
                 AnyValue::Null => None,
@@ -337,7 +337,7 @@ impl NodeValue {
             if let AnyValue::List(labels) = self.property(key)? {
                 return Ok(labels
                     .str()?
-                    .into_iter()
+                    .iter()
                     .flatten()
                     .map(str::to_owned)
                     .collect());

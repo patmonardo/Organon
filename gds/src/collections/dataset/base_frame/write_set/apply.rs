@@ -372,7 +372,7 @@ impl Batch {
             if let Ok(graphs) = frame.get_column("_graph") {
                 if graphs
                     .str()?
-                    .into_iter()
+                    .iter()
                     .any(|name| name != Some("default"))
                 {
                     return Err(SourceError::Unsupported(
@@ -727,7 +727,7 @@ fn row_index(frame: &GDSDataFrame, id: &str) -> Option<usize> {
         .ok()?
         .str()
         .ok()?
-        .into_iter()
+        .iter()
         .position(|value| value == Some(id))
 }
 fn require_id(frame: &GDSDataFrame, id: &str) -> SourceResult<usize> {
@@ -876,7 +876,7 @@ fn unpack_labels(value: AnyValue<'_>) -> SourceResult<Vec<String>> {
         AnyValue::StringOwned(value) => Ok(vec![value.to_string()]),
         AnyValue::List(value) => value
             .str()?
-            .into_iter()
+            .iter()
             .map(|value| {
                 value
                     .map(str::to_owned)

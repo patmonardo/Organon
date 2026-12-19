@@ -665,7 +665,7 @@ mod tests {
             .unwrap()
             .u32()
             .unwrap()
-            .into_iter()
+            .iter()
             .map(|n| n.unwrap())
             .collect();
         let at = |sort: &str| totals[ancestors.iter().position(|a| a == sort).unwrap()];

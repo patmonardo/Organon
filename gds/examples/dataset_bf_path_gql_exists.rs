@@ -55,7 +55,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Evidence for lemma 'sing'\n{}", result.dataframe());
     assert_eq!(result.row_count(), 2);
     let counts = result.dataframe().column("count")?.u32()?;
-    assert_eq!(counts.into_no_null_iter().collect::<Vec<_>>(), [2, 0]);
+    assert_eq!(counts.no_null_iter().collect::<Vec<_>>(), [2, 0]);
     assert_eq!(
         runner.trace_row(0)?["forms"].bindings[0]
             .binding

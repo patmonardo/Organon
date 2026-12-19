@@ -692,7 +692,7 @@ impl Corpus {
         let series = df.column("text")?.as_materialized_series();
         Ok(series
             .str()?
-            .into_iter()
+            .iter()
             .map(|value| value.unwrap_or_default().to_string())
             .collect())
     }
@@ -753,7 +753,7 @@ fn collect_text_files(
 
 fn unique_document_row(dataset: &Dataset, fileid: &str) -> Result<usize, CorpusError> {
     let keys = dataset.table().dataframe().column(DOCUMENT_COL_FILEID)?.str()?;
-    unique_key(keys.into_iter(), fileid)
+    unique_key(keys.iter(), fileid)
 }
 
 fn unique_key<'a>(keys: impl Iterator<Item = Option<&'a str>>, fileid: &str) -> Result<usize, CorpusError> {
@@ -812,7 +812,7 @@ fn string_column(dataset: &Dataset, name: &str) -> Result<Vec<String>, CorpusErr
         .map_err(|_| CorpusError::MissingColumn(name.to_string()))?;
     Ok(column
         .str()?
-        .into_iter()
+        .iter()
         .map(|value| value.unwrap_or("").to_string())
         .collect())
 }
@@ -881,9 +881,9 @@ mod tests {
         let rows: Vec<(String, String)> = start
             .u64()
             .unwrap()
-            .into_iter()
-            .zip(end.u64().unwrap().into_iter())
-            .zip(value.str().unwrap().into_iter())
+            .iter()
+            .zip(end.u64().unwrap().iter())
+            .zip(value.str().unwrap().iter())
             .map(|((start, end), value)| {
                 let (start, end) = (start.unwrap() as usize, end.unwrap() as usize);
                 (text[start..end].to_string(), value.unwrap().to_string())

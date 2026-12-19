@@ -1870,7 +1870,7 @@ fn missing_label_metadata_falls_back_per_node_in_both_execution_modes() {
             .unwrap()
             .str()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         live
     );
@@ -1988,7 +1988,7 @@ fn scoped_link_ids_agree_on_a_return_walk_to_the_same_token() {
             .unwrap()
             .str()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
     };
     let mut pairs = tags("first").zip(tags("second")).collect::<Vec<_>>();
     pairs.sort_unstable();

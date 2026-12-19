@@ -64,7 +64,7 @@ pub(crate) fn strings(
         .dataframe()
         .column(name)?
         .str()?
-        .into_iter()
+        .iter()
         .enumerate()
         .map(|(row, value)| {
             value.map(str::to_owned).ok_or(KnowledgeGraphError::Null {

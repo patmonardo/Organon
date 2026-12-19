@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ids = trace["sentences"].inputs.unwrap();
             println!(
                 "  {first} from {:?}",
-                ids.str()?.into_no_null_iter().collect::<Vec<_>>()
+                ids.str()?.no_null_iter().collect::<Vec<_>>()
             );
         }
     }

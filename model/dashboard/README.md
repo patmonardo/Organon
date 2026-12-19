@@ -244,7 +244,76 @@ shows the three Links for a selection. The Dashboard reads the recording offline
 Refresh it from the Organon root with
 `cargo run --locked -p gds --example dataset_bf_path_gql_scope -- --record`.
 
-Open [Recorded studies](http://127.0.0.1:3000/analytics#studies).
+## DataFrame lessons
+
+Open [Design → DataFrame](http://127.0.0.1:3000/dataframe). Select Tuesday's
+seeded rolls. Compare **Full bags**, **Leftovers** and **Divide**. Switch
+from **One per day** to **Two tables** to give each variety its own bag size.
+
+Choose **Compare, filter & summarize**. Select the missing count for Wednesday's
+seeded batch and switch from **Keep matches** to **Remove matches**. The
+second result has two rows and one known count. Set **>** and **30 rolls**
+with **Keep matches** to explore an empty result.
+
+In **Clean & count labels**, compare batches 4 and 5 under **Lowercase**.
+The labels look the same. Select **Normalize** to see their two counts
+merge. Select a group to find its first batch and inspect its Unicode
+code points and byte length.
+
+In **Price an order**, choose order 1. Follow its three rolls through
+**Array**, **Struct** and **Unnest**. The pair of counts becomes three
+named columns once the total has been added. Try the empty fourth order.
+
+The page reads [arithmetic](../../gds/fixtures/collections/dataframe/dataframe_arithmetic.json),
+[selection](../../gds/fixtures/collections/dataframe/dataframe_selection.json),
+[label](../../gds/fixtures/collections/dataframe/dataframe_labels.json)
+and [order](../../gds/fixtures/collections/dataframe/dataframe_nested.json)
+results recorded by the Rust client.
+Refresh and verify them from the workspace root.
+
+```sh
+cargo run --locked -p gds --example dataframe_arithmetic -- --record
+cargo run --locked -p gds --example dataframe_selection -- --record
+cargo run --locked -p gds --example dataframe_labels -- --record
+cargo run --locked -p gds --example dataframe_nested -- --record
+cargo test --locked -p gds --example dataframe_arithmetic --test dataframe_arithmetic
+cargo test --locked -p gds --example dataframe_selection --test dataframe_selection
+cargo test --locked -p gds --example dataframe_labels --test dataframe_strings
+cargo test --locked -p gds --example dataframe_nested --test dataframe_nested
+```
+
+Embed `SelectionLesson` from `@view/dataframe/selection` with the parsed
+`selection` data from `@model/dataframe` for the whole exercise.
+For text, embed `LabelLesson` from `@view/dataframe/labels` with `data={labels}`
+from the same model. For orders, import `NestedLesson` from
+`@view/dataframe/nested` and pass `data={nested}`.
+Import `FrameTable` and `SeriesDetails` from `@view/dataframe/frame` to
+present a table on another page. The host supplies rows, typed columns,
+the selected cell and a callback. In BaseFrame the same selection controls
+the graph trace. In DataFrame it follows the operands into the result.
+
+## BaseFrame design
+
+Open [Design → BaseFrame](http://127.0.0.1:3000/baseframe). Choose **Token
+and Lemma**, then select a walk in **Graph**. Switch to **GQL** and select
+a result cell. **Schema** shows which graph role and expression supplied
+that field. **Trace in Graph** returns to the selected walk.
+
+Select a Component in the diagram to inspect the same study in **Polars**.
+
+- **Node** shows the collected DataFrame, Series types, distinct counts and null counts.
+- **Link** shows the LazyFrame operations and expressions. Compare **Same Token**
+  with **Distinct Links** to see how the two graph constraints become filters.
+- **Path** shows the resolved and optimized plans. Select an operation to inspect
+  its expression inputs and output schema. Positions are local to each plan.
+  Expand **Path replay** to compare the original and recollected fingerprints.
+
+The Kernel records the data, bindings, expressions and plans. The Dashboard
+supplies the explanatory readings. The proposed MetaFrame checks under
+**Schema** are design questions. The [GQL browser](http://127.0.0.1:3000/analytics/gql)
+opens a separate query session.
+
+The same studies appear in [Analytics](http://127.0.0.1:3000/analytics#studies).
 This page works without PostgreSQL or a daemon. Its two studies come from
 [Exemplar 034](../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
 

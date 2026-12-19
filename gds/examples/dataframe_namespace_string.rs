@@ -57,14 +57,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let has_pre = str_ns.starts_with("pre")?;
     let has_tion = str_ns.ends_with("tion")?;
 
-    println!(
-        "starts_with('pre'): {:?}",
-        bool_vec(&GDSSeries::new(has_pre.clone()))
-    );
-    println!(
-        "ends_with('tion'):  {:?}",
-        bool_vec(&GDSSeries::new(has_tion.clone()))
-    );
+    println!("starts_with('pre'): {:?}", bool_vec(&has_pre));
+    println!("ends_with('tion'):  {:?}", bool_vec(&has_tion));
 
     let sw_with_flags = build_token_table()?.with_columns(&[
         gds::col!("token")
@@ -90,14 +84,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let has_dash = str_ns.contains("-", true, false)?; // literal '-'
     let has_parse = str_ns.contains("parse", true, false)?;
-    println!(
-        "contains('-'):     {:?}",
-        bool_vec(&GDSSeries::new(has_dash.clone()))
-    );
-    println!(
-        "contains('parse'): {:?}",
-        bool_vec(&GDSSeries::new(has_parse.clone()))
-    );
+    println!("contains('-'):     {:?}", bool_vec(&has_dash));
+    println!("contains('parse'): {:?}", bool_vec(&has_parse));
 
     let cnt_table = build_token_table()?.with_columns(&[
         gds::col!("token")
@@ -122,10 +110,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let find_dash = str_ns.find("-", true, false)?;
-    println!(
-        "find('-') offsets: {:?}",
-        opt_u32_vec(&GDSSeries::new(find_dash.clone()))
-    );
+    println!("find('-') offsets: {:?}", opt_u32_vec(&find_dash));
 
     let find_table = build_token_table()?.with_columns(&[gds::col!("token")
         .str()
@@ -145,10 +130,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Capture the first word before a dash (group 1)
     let prefix = str_ns.extract(r"^([a-z]+)", 1)?;
-    println!(
-        "extract('^([a-z]+)', 1): {:?}",
-        str_opt_vec(&GDSSeries::new(prefix.clone()))
-    );
+    println!("extract('^([a-z]+)', 1): {:?}", str_opt_vec(&prefix));
 
     let ext_table = build_token_table()?.with_columns(&[gds::col!("token")
         .str()
@@ -173,7 +155,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // ── display helpers ───────────────────────────────────────────────────────────
 
 fn bool_vec(series: &GDSSeries) -> Vec<Option<bool>> {
-    series.series().bool().unwrap().into_iter().collect()
+    series.series().bool().unwrap().iter().collect()
 }
 
 fn opt_u32_vec(series: &GDSSeries) -> Vec<Option<u32>> {
@@ -183,7 +165,7 @@ fn opt_u32_vec(series: &GDSSeries) -> Vec<Option<u32>> {
         .unwrap()
         .u32()
         .unwrap()
-        .into_iter()
+        .iter()
         .collect()
 }
 
@@ -192,7 +174,7 @@ fn str_opt_vec(series: &GDSSeries) -> Vec<Option<String>> {
         .series()
         .str()
         .unwrap()
-        .into_iter()
+        .iter()
         .map(|v| v.map(|s| s.to_string()))
         .collect()
 }

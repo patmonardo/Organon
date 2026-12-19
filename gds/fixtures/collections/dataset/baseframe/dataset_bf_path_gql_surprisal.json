@@ -1,5 +1,53 @@
 {
   "walks": {
+    "sources": {
+      "nodes": [
+        {
+          "name": "id",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "label",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "form",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 3
+        }
+      ],
+      "links": [
+        {
+          "name": "id",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "source",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "target",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "kind",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 1
+        }
+      ]
+    },
     "nodes": [
       {
         "id": "t1",
@@ -52,44 +100,2187 @@
       }
     ],
     "plan": {
+      "columns": [
+        {
+          "name": "token",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "first",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 2
+        },
+        {
+          "name": "lemma",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "second",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 2
+        }
+      ],
+      "lazy": [
+        {
+          "kind": "Select",
+          "reads": [],
+          "expressions": [
+            "[cs.all() - cs.by_name('__fq_provenance_0', '__fq_provenance_1', '__fq_provenance_2', '__fq_provenance_3', '__fq_provenance_4', '__fq_provenance_5', '__fq_provenance_6', '__fq_provenance_7', '__fq_provenance_8', '__fq_provenance_9', '__fq_provenance_10', '__fq_provenance_11', '__fq_provenance_12', '__fq_provenance_13', require_all=true)]"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_10",
+            "__fq_provenance_11",
+            "__fq_provenance_12",
+            "__fq_provenance_13",
+            "__fq_provenance_2",
+            "__fq_provenance_3",
+            "__fq_provenance_4",
+            "__fq_provenance_5",
+            "__fq_provenance_6",
+            "__fq_provenance_7",
+            "__fq_provenance_8",
+            "__fq_provenance_9",
+            "__fq_return_0",
+            "__fq_return_1",
+            "__fq_return_2",
+            "__fq_return_3"
+          ],
+          "expressions": [
+            "col(\"__fq_return_0\").alias(\"token\")",
+            "col(\"__fq_return_1\").alias(\"first\")",
+            "col(\"__fq_return_2\").alias(\"lemma\")",
+            "col(\"__fq_return_3\").alias(\"second\")",
+            "col(\"__fq_provenance_0\")",
+            "col(\"__fq_provenance_1\")",
+            "col(\"__fq_provenance_2\")",
+            "col(\"__fq_provenance_3\")",
+            "col(\"__fq_provenance_4\")",
+            "col(\"__fq_provenance_5\")",
+            "col(\"__fq_provenance_6\")",
+            "col(\"__fq_provenance_7\")",
+            "col(\"__fq_provenance_8\")",
+            "col(\"__fq_provenance_9\")",
+            "col(\"__fq_provenance_10\")",
+            "col(\"__fq_provenance_11\")",
+            "col(\"__fq_provenance_12\")",
+            "col(\"__fq_provenance_13\")"
+          ]
+        },
+        {
+          "kind": "HStack",
+          "reads": [
+            "l0_id",
+            "l1_id",
+            "n0_id",
+            "n1_id"
+          ],
+          "expressions": [
+            "col(\"n0_id\").alias(\"__fq_return_0\")",
+            "col(\"l0_id\").alias(\"__fq_return_1\")",
+            "col(\"n1_id\").alias(\"__fq_return_2\")",
+            "col(\"l1_id\").alias(\"__fq_return_3\")"
+          ]
+        },
+        {
+          "kind": "HStack",
+          "reads": [
+            "l0_id",
+            "l0_kind",
+            "l0_source",
+            "l0_target",
+            "l1_id",
+            "l1_kind",
+            "l1_source",
+            "l1_target",
+            "n0_form",
+            "n0_id",
+            "n0_label",
+            "n1_form",
+            "n1_id",
+            "n1_label"
+          ],
+          "expressions": [
+            "col(\"n0_id\").alias(\"__fq_provenance_0\")",
+            "col(\"n0_label\").alias(\"__fq_provenance_1\")",
+            "col(\"n0_form\").alias(\"__fq_provenance_2\")",
+            "col(\"n1_id\").alias(\"__fq_provenance_3\")",
+            "col(\"n1_label\").alias(\"__fq_provenance_4\")",
+            "col(\"n1_form\").alias(\"__fq_provenance_5\")",
+            "col(\"l0_id\").alias(\"__fq_provenance_6\")",
+            "col(\"l0_source\").alias(\"__fq_provenance_7\")",
+            "col(\"l0_target\").alias(\"__fq_provenance_8\")",
+            "col(\"l0_kind\").alias(\"__fq_provenance_9\")",
+            "col(\"l1_id\").alias(\"__fq_provenance_10\")",
+            "col(\"l1_source\").alias(\"__fq_provenance_11\")",
+            "col(\"l1_target\").alias(\"__fq_provenance_12\")",
+            "col(\"l1_kind\").alias(\"__fq_provenance_13\")"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "n0_id",
+            "n2_id"
+          ],
+          "expressions": [
+            "[(col(\"n0_id\")) == (col(\"n2_id\"))]"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "l0_id",
+            "l0_kind",
+            "l1_id",
+            "l1_kind"
+          ],
+          "expressions": [
+            "[([([(col(\"l1_id\")) != (col(\"l0_id\"))]) | ([(col(\"l1_kind\").fill_null([\"\"])) != (col(\"l0_kind\").fill_null([\"\"]))])]) | ([(null.cast(String)) ==v (null.cast(String))].not())]"
+          ]
+        },
+        {
+          "kind": "Join",
+          "reads": [
+            "l1_source",
+            "n2_id"
+          ],
+          "expressions": [
+            "col(\"l1_source\")",
+            "col(\"n2_id\")"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "expressions": [
+            "col(\"id\").alias(\"n2_id\")",
+            "col(\"label\").alias(\"n2_label\")",
+            "col(\"form\").alias(\"n2_form\")"
+          ]
+        },
+        {
+          "kind": "DataFrameScan",
+          "reads": [],
+          "expressions": []
+        },
+        {
+          "kind": "Join",
+          "reads": [
+            "l1_target",
+            "n1_id"
+          ],
+          "expressions": [
+            "col(\"n1_id\")",
+            "col(\"l1_target\")"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "id",
+            "kind",
+            "source",
+            "target"
+          ],
+          "expressions": [
+            "col(\"id\").alias(\"l1_id\")",
+            "col(\"source\").alias(\"l1_source\")",
+            "col(\"target\").alias(\"l1_target\")",
+            "col(\"kind\").alias(\"l1_kind\")"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "kind"
+          ],
+          "expressions": [
+            "[(col(\"kind\")) == (\"HAS_LEMMA\")]"
+          ]
+        },
+        {
+          "kind": "DataFrameScan",
+          "reads": [],
+          "expressions": []
+        },
+        {
+          "kind": "Join",
+          "reads": [
+            "l0_target",
+            "n1_id"
+          ],
+          "expressions": [
+            "col(\"l0_target\")",
+            "col(\"n1_id\")"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "expressions": [
+            "col(\"id\").alias(\"n1_id\")",
+            "col(\"label\").alias(\"n1_label\")",
+            "col(\"form\").alias(\"n1_form\")"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "label"
+          ],
+          "expressions": [
+            "[(col(\"label\")) == (\"Lemma\")]"
+          ]
+        },
+        {
+          "kind": "DataFrameScan",
+          "reads": [],
+          "expressions": []
+        },
+        {
+          "kind": "Join",
+          "reads": [
+            "l0_source",
+            "n0_id"
+          ],
+          "expressions": [
+            "col(\"n0_id\")",
+            "col(\"l0_source\")"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "id",
+            "kind",
+            "source",
+            "target"
+          ],
+          "expressions": [
+            "col(\"id\").alias(\"l0_id\")",
+            "col(\"source\").alias(\"l0_source\")",
+            "col(\"target\").alias(\"l0_target\")",
+            "col(\"kind\").alias(\"l0_kind\")"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "kind"
+          ],
+          "expressions": [
+            "[(col(\"kind\")) == (\"HAS_LEMMA\")]"
+          ]
+        },
+        {
+          "kind": "DataFrameScan",
+          "reads": [],
+          "expressions": []
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "expressions": [
+            "col(\"id\").alias(\"n0_id\")",
+            "col(\"label\").alias(\"n0_label\")",
+            "col(\"form\").alias(\"n0_form\")"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "form"
+          ],
+          "expressions": [
+            "[(col(\"form\")) ==v (\"runs\")]"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "label"
+          ],
+          "expressions": [
+            "[(col(\"label\")) == (\"Token\")]"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "id"
+          ],
+          "expressions": [
+            "[(col(\"id\")) ==v (\"t1\")]"
+          ]
+        },
+        {
+          "kind": "DataFrameScan",
+          "reads": [],
+          "expressions": []
+        }
+      ],
+      "resolvedOps": [
+        {
+          "kind": "projection",
+          "reads": [
+            "first",
+            "lemma",
+            "second",
+            "token"
+          ],
+          "fields": [
+            {
+              "name": "token",
+              "dtype": "String"
+            },
+            {
+              "name": "first",
+              "dtype": "String"
+            },
+            {
+              "name": "lemma",
+              "dtype": "String"
+            },
+            {
+              "name": "second",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_10",
+            "__fq_provenance_11",
+            "__fq_provenance_12",
+            "__fq_provenance_13",
+            "__fq_provenance_2",
+            "__fq_provenance_3",
+            "__fq_provenance_4",
+            "__fq_provenance_5",
+            "__fq_provenance_6",
+            "__fq_provenance_7",
+            "__fq_provenance_8",
+            "__fq_provenance_9",
+            "__fq_return_0",
+            "__fq_return_1",
+            "__fq_return_2",
+            "__fq_return_3"
+          ],
+          "fields": [
+            {
+              "name": "token",
+              "dtype": "String"
+            },
+            {
+              "name": "first",
+              "dtype": "String"
+            },
+            {
+              "name": "lemma",
+              "dtype": "String"
+            },
+            {
+              "name": "second",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_3",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_5",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_6",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_7",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_8",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_9",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_10",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_11",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_12",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_13",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "l0_id",
+            "l1_id",
+            "n0_id",
+            "n1_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_form",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_3",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_5",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_6",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_7",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_8",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_9",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_10",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_11",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_12",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_13",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_2",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_3",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "l0_id",
+            "l0_kind",
+            "l0_source",
+            "l0_target",
+            "l1_id",
+            "l1_kind",
+            "l1_source",
+            "l1_target",
+            "n0_form",
+            "n0_id",
+            "n0_label",
+            "n1_form",
+            "n1_id",
+            "n1_label"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_form",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_3",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_5",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_6",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_7",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_8",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_9",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_10",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_11",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_12",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_13",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "n0_id",
+            "n2_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "l0_id",
+            "l0_kind",
+            "l1_id",
+            "l1_kind"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l1_source",
+            "n2_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l1_target",
+            "n1_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id",
+            "kind",
+            "source",
+            "target"
+          ],
+          "fields": [
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "kind"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l0_target",
+            "n1_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l0_source",
+            "n0_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id",
+            "kind",
+            "source",
+            "target"
+          ],
+          "fields": [
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "kind"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "form"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "id"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            }
+          ]
+        }
+      ],
+      "optimizedOps": [
+        {
+          "kind": "projection",
+          "reads": [
+            "__fq_return_0",
+            "__fq_return_1",
+            "__fq_return_2",
+            "__fq_return_3"
+          ],
+          "fields": [
+            {
+              "name": "token",
+              "dtype": "String"
+            },
+            {
+              "name": "first",
+              "dtype": "String"
+            },
+            {
+              "name": "lemma",
+              "dtype": "String"
+            },
+            {
+              "name": "second",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "l0_id",
+            "l1_id",
+            "n0_id",
+            "n1_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_2",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_3",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "simple_projection",
+          "reads": [],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l1_source",
+            "n2_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id"
+          ],
+          "fields": [
+            {
+              "name": "n2_id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "l0_id",
+            "l0_kind",
+            "l1_id",
+            "l1_kind",
+            "l1_source",
+            "n0_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l1_target",
+            "n1_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id",
+            "kind",
+            "source",
+            "target"
+          ],
+          "fields": [
+            {
+              "name": "l1_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l1_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "cache",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "kind"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "simple_projection",
+          "reads": [],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l0_target",
+            "n1_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            },
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id"
+          ],
+          "fields": [
+            {
+              "name": "n1_id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "join",
+          "reads": [
+            "l0_source",
+            "n0_id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id",
+            "kind",
+            "source",
+            "target"
+          ],
+          "fields": [
+            {
+              "name": "l0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_source",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_target",
+              "dtype": "String"
+            },
+            {
+              "name": "l0_kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "cache",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "kind"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "source",
+              "dtype": "String"
+            },
+            {
+              "name": "target",
+              "dtype": "String"
+            },
+            {
+              "name": "kind",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "form",
+            "id",
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "form",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            }
+          ]
+        }
+      ],
       "authored": "SELECT [col(\"token\"), col(\"first\"), col(\"lemma\"), col(\"second\")]\n  SELECT [col(\"__fq_return_0\").alias(\"token\"), col(\"__fq_return_1\").alias(\"first\"), col(\"__fq_return_2\").alias(\"lemma\"), col(\"__fq_return_3\").alias(\"second\"), col(\"__fq_provenance_0\"), col(\"__fq_provenance_1\"), col(\"__fq_provenance_2\"), col(\"__fq_provenance_3\"), col(\"__fq_provenance_4\"), col(\"__fq_provenance_5\"), col(\"__fq_provenance_6\"), col(\"__fq_provenance_7\"), col(\"__fq_provenance_8\"), col(\"__fq_provenance_9\"), col(\"__fq_provenance_10\"), col(\"__fq_provenance_11\"), col(\"__fq_provenance_12\"), col(\"__fq_provenance_13\")]\n     WITH_COLUMNS:\n     [col(\"n0_id\").alias(\"__fq_return_0\"), col(\"l0_id\").alias(\"__fq_return_1\"), col(\"n1_id\").alias(\"__fq_return_2\"), col(\"l1_id\").alias(\"__fq_return_3\")] \n       WITH_COLUMNS:\n       [col(\"n0_id\").alias(\"__fq_provenance_0\"), col(\"n0_label\").alias(\"__fq_provenance_1\"), col(\"n0_form\").alias(\"__fq_provenance_2\"), col(\"n1_id\").alias(\"__fq_provenance_3\"), col(\"n1_label\").alias(\"__fq_provenance_4\"), col(\"n1_form\").alias(\"__fq_provenance_5\"), col(\"l0_id\").alias(\"__fq_provenance_6\"), col(\"l0_source\").alias(\"__fq_provenance_7\"), col(\"l0_target\").alias(\"__fq_provenance_8\"), col(\"l0_kind\").alias(\"__fq_provenance_9\"), col(\"l1_id\").alias(\"__fq_provenance_10\"), col(\"l1_source\").alias(\"__fq_provenance_11\"), col(\"l1_target\").alias(\"__fq_provenance_12\"), col(\"l1_kind\").alias(\"__fq_provenance_13\")] \n        FILTER [(col(\"n0_id\")) == (col(\"n2_id\"))]\n        FROM\n          FILTER [([([(col(\"l1_id\")) != (col(\"l0_id\"))]) | ([(col(\"l1_kind\").fill_null([\"\"])) != (col(\"l0_kind\").fill_null([\"\"]))])]) | ([(null.cast(String)) ==v (null.cast(String))].not())]\n          FROM\n            INNER JOIN:\n            LEFT PLAN ON: [col(\"l1_source\")]\n              INNER JOIN:\n              LEFT PLAN ON: [col(\"n1_id\")]\n                INNER JOIN:\n                LEFT PLAN ON: [col(\"l0_target\")]\n                  INNER JOIN:\n                  LEFT PLAN ON: [col(\"n0_id\")]\n                    SELECT [col(\"id\").alias(\"n0_id\"), col(\"label\").alias(\"n0_label\"), col(\"form\").alias(\"n0_form\")]\n                      FILTER [(col(\"form\")) ==v (\"runs\")]\n                      FROM\n                        FILTER [(col(\"label\")) == (\"Token\")]\n                        FROM\n                          FILTER [(col(\"id\")) ==v (\"t1\")]\n                          FROM\n                            DF [\"id\", \"label\", \"form\"]; PROJECT */3 COLUMNS\n                  RIGHT PLAN ON: [col(\"l0_source\")]\n                    SELECT [col(\"id\").alias(\"l0_id\"), col(\"source\").alias(\"l0_source\"), col(\"target\").alias(\"l0_target\"), col(\"kind\").alias(\"l0_kind\")]\n                      FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                      FROM\n                        DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n                  END INNER JOIN\n                RIGHT PLAN ON: [col(\"n1_id\")]\n                  SELECT [col(\"id\").alias(\"n1_id\"), col(\"label\").alias(\"n1_label\"), col(\"form\").alias(\"n1_form\")]\n                    FILTER [(col(\"label\")) == (\"Lemma\")]\n                    FROM\n                      DF [\"id\", \"label\", \"form\"]; PROJECT */3 COLUMNS\n                END INNER JOIN\n              RIGHT PLAN ON: [col(\"l1_target\")]\n                SELECT [col(\"id\").alias(\"l1_id\"), col(\"source\").alias(\"l1_source\"), col(\"target\").alias(\"l1_target\"), col(\"kind\").alias(\"l1_kind\")]\n                  FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                  FROM\n                    DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n              END INNER JOIN\n            RIGHT PLAN ON: [col(\"n2_id\")]\n              SELECT [col(\"id\").alias(\"n2_id\"), col(\"label\").alias(\"n2_label\"), col(\"form\").alias(\"n2_form\")]\n                DF [\"id\", \"label\", \"form\"]; PROJECT */3 COLUMNS\n            END INNER JOIN",
-      "optimized": "SELECT [col(\"__fq_return_0\").alias(\"token\"), col(\"__fq_return_1\").alias(\"first\"), col(\"__fq_return_2\").alias(\"lemma\"), col(\"__fq_return_3\").alias(\"second\")]\n   WITH_COLUMNS:\n   [col(\"n0_id\").alias(\"__fq_return_0\"), col(\"l0_id\").alias(\"__fq_return_1\"), col(\"n1_id\").alias(\"__fq_return_2\"), col(\"l1_id\").alias(\"__fq_return_3\")] \n    simple π 7/7 [\"n0_id\", \"l0_id\", \"n1_id\", ... 4 other columns]\n      INNER JOIN:\n      LEFT PLAN ON: [col(\"l1_source\")]\n        FILTER [([([([(col(\"l1_id\")) != (col(\"l0_id\"))]) | ([(col(\"l1_kind\").fill_null([\"\"])) != (col(\"l0_kind\").fill_null([\"\"]))])]) | ([(null.cast(String)) ==v (null.cast(String))].not())]) & ([(col(\"n0_id\")) == (col(\"l1_source\"))])]\n        FROM\n          INNER JOIN:\n          LEFT PLAN ON: [col(\"n1_id\")]\n            simple π 4/4 [\"n0_id\", \"l0_id\", \"l0_kind\", ... 1 other column]\n              INNER JOIN:\n              LEFT PLAN ON: [col(\"l0_target\")]\n                INNER JOIN:\n                LEFT PLAN ON: [col(\"n0_id\")]\n                  SELECT [col(\"id\").alias(\"n0_id\")]\n                    FILTER [([([(col(\"id\")) ==v (\"t1\")]) & ([(col(\"form\")) ==v (\"runs\")])]) & ([(col(\"label\")) == (\"Token\")])]\n                    FROM\n                      DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\", \"form\", \"label\"] 3/3 COLUMNS\n                RIGHT PLAN ON: [col(\"l0_source\")]\n                  SELECT [col(\"id\").alias(\"l0_id\"), col(\"source\").alias(\"l0_source\"), col(\"target\").alias(\"l0_target\"), col(\"kind\").alias(\"l0_kind\")]\n                    CACHE[id: 06cc1989-1910-4855-a6af-58c315f59fd4]\n                      FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                      FROM\n                        DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n                END INNER JOIN\n              RIGHT PLAN ON: [col(\"n1_id\")]\n                SELECT [col(\"id\").alias(\"n1_id\")]\n                  FILTER [(col(\"label\")) == (\"Lemma\")]\n                  FROM\n                    DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\", \"label\"] 2/3 COLUMNS\n              END INNER JOIN\n          RIGHT PLAN ON: [col(\"l1_target\")]\n            SELECT [col(\"id\").alias(\"l1_id\"), col(\"source\").alias(\"l1_source\"), col(\"target\").alias(\"l1_target\"), col(\"kind\").alias(\"l1_kind\")]\n              CACHE[id: 06cc1989-1910-4855-a6af-58c315f59fd4]\n                FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                FROM\n                  DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT */4 COLUMNS\n          END INNER JOIN\n      RIGHT PLAN ON: [col(\"n2_id\")]\n        SELECT [col(\"id\").alias(\"n2_id\")]\n          DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\"] 1/3 COLUMNS\n      END INNER JOIN",
+      "optimized": "SELECT [col(\"__fq_return_0\").alias(\"token\"), col(\"__fq_return_1\").alias(\"first\"), col(\"__fq_return_2\").alias(\"lemma\"), col(\"__fq_return_3\").alias(\"second\")]\n   WITH_COLUMNS:\n   [col(\"n0_id\").alias(\"__fq_return_0\"), col(\"l0_id\").alias(\"__fq_return_1\"), col(\"n1_id\").alias(\"__fq_return_2\"), col(\"l1_id\").alias(\"__fq_return_3\")] \n    simple π 7/7 [\"n0_id\", \"l0_id\", \"n1_id\", ... 4 other columns]\n      INNER JOIN:\n      LEFT PLAN ON: [col(\"l1_source\")]\n        FILTER [([([([(col(\"l1_id\")) != (col(\"l0_id\"))]) | ([(col(\"l1_kind\").fill_null([\"\"])) != (col(\"l0_kind\").fill_null([\"\"]))])]) | ([(null.cast(String)) ==v (null.cast(String))].not())]) & ([(col(\"n0_id\")) == (col(\"l1_source\"))])]\n        FROM\n          INNER JOIN:\n          LEFT PLAN ON: [col(\"n1_id\")]\n            simple π 4/4 [\"n0_id\", \"l0_id\", \"l0_kind\", ... 1 other column]\n              INNER JOIN:\n              LEFT PLAN ON: [col(\"l0_target\")]\n                INNER JOIN:\n                LEFT PLAN ON: [col(\"n0_id\")]\n                  SELECT [col(\"id\").alias(\"n0_id\")]\n                    FILTER [([([(col(\"form\")) ==v (\"runs\")]) & ([(col(\"id\")) ==v (\"t1\")])]) & ([(col(\"label\")) == (\"Token\")])]\n                    FROM\n                      DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\", \"form\", \"label\"] 3/3 COLUMNS\n                RIGHT PLAN ON: [col(\"l0_source\")]\n                  SELECT [col(\"id\").alias(\"l0_id\"), col(\"source\").alias(\"l0_source\"), col(\"target\").alias(\"l0_target\"), col(\"kind\").alias(\"l0_kind\")]\n                    CACHE[id: d7fdca08-6eda-4f3e-bf54-8564cd2bd6a8]\n                      FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                      FROM\n                        DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT[\"id\", \"source\", \"target\", \"kind\"] 4/4 COLUMNS\n                END INNER JOIN\n              RIGHT PLAN ON: [col(\"n1_id\")]\n                SELECT [col(\"id\").alias(\"n1_id\")]\n                  FILTER [(col(\"label\")) == (\"Lemma\")]\n                  FROM\n                    DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\", \"label\"] 2/3 COLUMNS\n              END INNER JOIN\n          RIGHT PLAN ON: [col(\"l1_target\")]\n            SELECT [col(\"id\").alias(\"l1_id\"), col(\"source\").alias(\"l1_source\"), col(\"target\").alias(\"l1_target\"), col(\"kind\").alias(\"l1_kind\")]\n              CACHE[id: d7fdca08-6eda-4f3e-bf54-8564cd2bd6a8]\n                FILTER [(col(\"kind\")) == (\"HAS_LEMMA\")]\n                FROM\n                  DF [\"id\", \"source\", \"target\", \"kind\"]; PROJECT[\"id\", \"source\", \"target\", \"kind\"] 4/4 COLUMNS\n          END INNER JOIN\n      RIGHT PLAN ON: [col(\"n2_id\")]\n        SELECT [col(\"id\").alias(\"n2_id\")]\n          DF [\"id\", \"label\", \"form\"]; PROJECT[\"id\"] 1/3 COLUMNS\n      END INNER JOIN",
       "result": "eefc5f4a9a21a656b8b9c20fb73f504c946fc313f2abb2f24dc01a250c1da4a2",
       "replay": "eefc5f4a9a21a656b8b9c20fb73f504c946fc313f2abb2f24dc01a250c1da4a2"
     }
   },
   "surprisal": {
+    "sources": {
+      "nodes": [
+        {
+          "name": "id",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 8
+        },
+        {
+          "name": "label",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 1
+        },
+        {
+          "name": "word",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 4
+        }
+      ]
+    },
     "tokens": [
       {
         "id": "t1",
+        "label": "Token",
         "word": "birds"
       },
       {
         "id": "t2",
+        "label": "Token",
         "word": "sing"
       },
       {
         "id": "t3",
+        "label": "Token",
         "word": "birds"
       },
       {
         "id": "t4",
+        "label": "Token",
         "word": "fly"
       },
       {
         "id": "t5",
+        "label": "Token",
         "word": "birds"
       },
       {
         "id": "t6",
+        "label": "Token",
         "word": "sing"
       },
       {
         "id": "t7",
+        "label": "Token",
         "word": "birds"
       },
       {
         "id": "t8",
+        "label": "Token",
         "word": "rest"
       }
     ],
@@ -136,6 +2327,777 @@
       }
     ],
     "plan": {
+      "columns": [
+        {
+          "name": "word",
+          "dtype": "String",
+          "nulls": 0,
+          "distinct": 4
+        },
+        {
+          "name": "n",
+          "dtype": "UInt32",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "p",
+          "dtype": "Float64",
+          "nulls": 0,
+          "distinct": 3
+        },
+        {
+          "name": "bits",
+          "dtype": "Float64",
+          "nulls": 0,
+          "distinct": 3
+        }
+      ],
+      "lazy": [
+        {
+          "kind": "Select",
+          "reads": [],
+          "expressions": [
+            "[cs.all() - cs.by_name('__fq_provenance_0', '__fq_provenance_1', '__fq_provenance_2', '__fq_input_3', '__fq_input_4', '__fq_input_5', require_all=true)]"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "__fq_input_3",
+            "__fq_input_4",
+            "__fq_input_5",
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_2",
+            "__fq_return_0",
+            "__fq_return_1",
+            "__fq_return_2",
+            "__fq_return_3"
+          ],
+          "expressions": [
+            "col(\"__fq_return_0\").alias(\"word\")",
+            "col(\"__fq_return_1\").alias(\"n\")",
+            "col(\"__fq_return_2\").alias(\"p\")",
+            "col(\"__fq_return_3\").alias(\"bits\")",
+            "col(\"__fq_provenance_0\")",
+            "col(\"__fq_provenance_1\")",
+            "col(\"__fq_provenance_2\")",
+            "col(\"__fq_input_3\")",
+            "col(\"__fq_input_4\")",
+            "col(\"__fq_input_5\")"
+          ]
+        },
+        {
+          "kind": "HStack",
+          "reads": [
+            "__fq_with_0",
+            "__fq_with_1",
+            "__fq_with_2"
+          ],
+          "expressions": [
+            "col(\"__fq_with_0\").alias(\"__fq_return_0\")",
+            "col(\"__fq_with_1\").alias(\"__fq_return_1\")",
+            "col(\"__fq_with_2\").alias(\"__fq_return_2\")",
+            "[([([(col(\"__fq_with_2\").strict_cast(Float64).log([dyn float: 2.718281828459045]).negate()) rust_div (dyn int: 2.strict_cast(Float64).log([dyn float: 2.718281828459045]))].strict_cast(Float64)) * (dyn float: 1000)].round()) rust_div (dyn float: 1000)].alias(\"__fq_return_3\")"
+          ]
+        },
+        {
+          "kind": "HStack",
+          "reads": [
+            "__fq_with_1"
+          ],
+          "expressions": [
+            "[(col(\"__fq_with_1\").cast(Float64)) rust_div (dyn float: 8)].alias(\"__fq_with_2\")"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "__fq_input_3",
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_2",
+            "n",
+            "word"
+          ],
+          "expressions": [
+            "col(\"__fq_provenance_0\")",
+            "col(\"__fq_provenance_1\")",
+            "col(\"__fq_provenance_2\")",
+            "col(\"__fq_input_3\")",
+            "col(\"word\").alias(\"__fq_with_0\")",
+            "col(\"word\").alias(\"__fq_input_4\")",
+            "col(\"n\").alias(\"__fq_with_1\")",
+            "col(\"n\").alias(\"__fq_input_5\")"
+          ]
+        },
+        {
+          "kind": "GroupBy",
+          "reads": [
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_2",
+            "n",
+            "word"
+          ],
+          "expressions": [
+            "col(\"word\")",
+            "col(\"n\").count().alias(\"n\")",
+            "col(\"__fq_provenance_0\").list().alias(\"__fq_provenance_0\")",
+            "col(\"__fq_provenance_1\").list().alias(\"__fq_provenance_1\")",
+            "col(\"__fq_provenance_2\").list().alias(\"__fq_provenance_2\")",
+            "col(\"n\").list().alias(\"__fq_input_3\")"
+          ]
+        },
+        {
+          "kind": "HStack",
+          "reads": [
+            "n0_word"
+          ],
+          "expressions": [
+            "col(\"n0_word\").alias(\"word\")",
+            "col(\"n0_word\").alias(\"n\")"
+          ]
+        },
+        {
+          "kind": "HStack",
+          "reads": [
+            "n0_id",
+            "n0_label",
+            "n0_word"
+          ],
+          "expressions": [
+            "col(\"n0_id\").alias(\"__fq_provenance_0\")",
+            "col(\"n0_label\").alias(\"__fq_provenance_1\")",
+            "col(\"n0_word\").alias(\"__fq_provenance_2\")"
+          ]
+        },
+        {
+          "kind": "Select",
+          "reads": [
+            "id",
+            "label",
+            "word"
+          ],
+          "expressions": [
+            "col(\"id\").alias(\"n0_id\")",
+            "col(\"label\").alias(\"n0_label\")",
+            "col(\"word\").alias(\"n0_word\")"
+          ]
+        },
+        {
+          "kind": "Filter",
+          "reads": [
+            "label"
+          ],
+          "expressions": [
+            "[(col(\"label\")) == (\"Token\")]"
+          ]
+        },
+        {
+          "kind": "DataFrameScan",
+          "reads": [],
+          "expressions": []
+        }
+      ],
+      "resolvedOps": [
+        {
+          "kind": "projection",
+          "reads": [
+            "bits",
+            "n",
+            "p",
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "p",
+              "dtype": "Float64"
+            },
+            {
+              "name": "bits",
+              "dtype": "Float64"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "__fq_input_3",
+            "__fq_input_4",
+            "__fq_input_5",
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_2",
+            "__fq_return_0",
+            "__fq_return_1",
+            "__fq_return_2",
+            "__fq_return_3"
+          ],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "p",
+              "dtype": "Float64"
+            },
+            {
+              "name": "bits",
+              "dtype": "Float64"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_input_3",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_input_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_input_5",
+              "dtype": "UInt32"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "__fq_with_0",
+            "__fq_with_1",
+            "__fq_with_2"
+          ],
+          "fields": [
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_input_3",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_with_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_input_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_with_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_input_5",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_with_2",
+              "dtype": "Float64"
+            },
+            {
+              "name": "__fq_return_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_return_2",
+              "dtype": "Float64"
+            },
+            {
+              "name": "__fq_return_3",
+              "dtype": "Float64"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "__fq_with_1"
+          ],
+          "fields": [
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_input_3",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_with_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_input_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_with_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_input_5",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_with_2",
+              "dtype": "Float64"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "__fq_input_3",
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_2",
+            "n",
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_input_3",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_with_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_input_4",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_with_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_input_5",
+              "dtype": "UInt32"
+            }
+          ]
+        },
+        {
+          "kind": "aggregate",
+          "reads": [
+            "__fq_provenance_0",
+            "__fq_provenance_1",
+            "__fq_provenance_2",
+            "n",
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "List(String)"
+            },
+            {
+              "name": "__fq_input_3",
+              "dtype": "List(String)"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "n0_word"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_word",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "String"
+            },
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "n0_id",
+            "n0_label",
+            "n0_word"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_word",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_1",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_provenance_2",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "id",
+            "label",
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "n0_id",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_label",
+              "dtype": "String"
+            },
+            {
+              "name": "n0_word",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "word",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "id",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            },
+            {
+              "name": "word",
+              "dtype": "String"
+            }
+          ]
+        }
+      ],
+      "optimizedOps": [
+        {
+          "kind": "projection",
+          "reads": [
+            "__fq_return_0",
+            "__fq_return_1",
+            "__fq_return_2",
+            "__fq_return_3"
+          ],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "p",
+              "dtype": "Float64"
+            },
+            {
+              "name": "bits",
+              "dtype": "Float64"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "__fq_with_2"
+          ],
+          "fields": [
+            {
+              "name": "__fq_with_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_with_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_with_2",
+              "dtype": "Float64"
+            },
+            {
+              "name": "__fq_return_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_return_2",
+              "dtype": "Float64"
+            },
+            {
+              "name": "__fq_return_3",
+              "dtype": "Float64"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "__fq_with_0",
+            "__fq_with_1"
+          ],
+          "fields": [
+            {
+              "name": "__fq_with_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_with_1",
+              "dtype": "UInt32"
+            },
+            {
+              "name": "__fq_with_2",
+              "dtype": "Float64"
+            },
+            {
+              "name": "__fq_return_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_return_1",
+              "dtype": "UInt32"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "n",
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "__fq_with_0",
+              "dtype": "String"
+            },
+            {
+              "name": "__fq_with_1",
+              "dtype": "UInt32"
+            }
+          ]
+        },
+        {
+          "kind": "aggregate",
+          "reads": [
+            "n",
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "UInt32"
+            }
+          ]
+        },
+        {
+          "kind": "hstack",
+          "reads": [
+            "n0_word"
+          ],
+          "fields": [
+            {
+              "name": "n0_word",
+              "dtype": "String"
+            },
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "n",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "projection",
+          "reads": [
+            "word"
+          ],
+          "fields": [
+            {
+              "name": "n0_word",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "filter",
+          "reads": [
+            "label"
+          ],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            }
+          ]
+        },
+        {
+          "kind": "df",
+          "reads": [],
+          "fields": [
+            {
+              "name": "word",
+              "dtype": "String"
+            },
+            {
+              "name": "label",
+              "dtype": "String"
+            }
+          ]
+        }
+      ],
       "authored": "SELECT [col(\"word\"), col(\"n\"), col(\"p\"), col(\"bits\")]\n  SELECT [col(\"__fq_return_0\").alias(\"word\"), col(\"__fq_return_1\").alias(\"n\"), col(\"__fq_return_2\").alias(\"p\"), col(\"__fq_return_3\").alias(\"bits\"), col(\"__fq_provenance_0\"), col(\"__fq_provenance_1\"), col(\"__fq_provenance_2\"), col(\"__fq_input_3\"), col(\"__fq_input_4\"), col(\"__fq_input_5\")]\n     WITH_COLUMNS:\n     [col(\"__fq_with_0\").alias(\"__fq_return_0\"), col(\"__fq_with_1\").alias(\"__fq_return_1\"), col(\"__fq_with_2\").alias(\"__fq_return_2\"), [([([(col(\"__fq_with_2\").log([dyn float: 2.718281828459045]).negate()) rust_div (2.0.log([dyn float: 2.718281828459045]))]) * (1000.0)].round()) rust_div (1000.0)].alias(\"__fq_return_3\")] \n       WITH_COLUMNS:\n       [[(col(\"__fq_with_1\").cast(Float64)) rust_div (8.0)].alias(\"__fq_with_2\")] \n        SELECT [col(\"__fq_provenance_0\"), col(\"__fq_provenance_1\"), col(\"__fq_provenance_2\"), col(\"__fq_input_3\"), col(\"word\").alias(\"__fq_with_0\"), col(\"word\").alias(\"__fq_input_4\"), col(\"n\").alias(\"__fq_with_1\"), col(\"n\").alias(\"__fq_input_5\")]\n          AGGREGATE[maintain_order: true]\n            [col(\"n\").count(), col(\"__fq_provenance_0\").implode(), col(\"__fq_provenance_1\").implode(), col(\"__fq_provenance_2\").implode(), col(\"n\").implode().alias(\"__fq_input_3\")] BY [col(\"word\")]\n            FROM\n             WITH_COLUMNS:\n             [col(\"n0_word\").alias(\"word\"), col(\"n0_word\").alias(\"n\")] \n               WITH_COLUMNS:\n               [col(\"n0_id\").alias(\"__fq_provenance_0\"), col(\"n0_label\").alias(\"__fq_provenance_1\"), col(\"n0_word\").alias(\"__fq_provenance_2\")] \n                SELECT [col(\"id\").alias(\"n0_id\"), col(\"label\").alias(\"n0_label\"), col(\"word\").alias(\"n0_word\")]\n                  FILTER [(col(\"label\")) == (\"Token\")]\n                  FROM\n                    DF [\"id\", \"label\", \"word\"]; PROJECT */3 COLUMNS",
       "optimized": "SELECT [col(\"__fq_return_0\").alias(\"word\"), col(\"__fq_return_1\").alias(\"n\"), col(\"__fq_return_2\").alias(\"p\"), col(\"__fq_return_3\").alias(\"bits\")]\n   WITH_COLUMNS:\n   [col(\"__fq_with_2\").alias(\"__fq_return_2\"), [([([(col(\"__fq_with_2\").log([dyn float: 2.718281828459045]).negate()) rust_div (2.0.log([dyn float: 2.718281828459045]))]) * (1000.0)].round()) rust_div (1000.0)].alias(\"__fq_return_3\")] \n     WITH_COLUMNS:\n     [[(col(\"__fq_with_1\").cast(Float64)) rust_div (8.0)].alias(\"__fq_with_2\"), col(\"__fq_with_0\").alias(\"__fq_return_0\"), col(\"__fq_with_1\").alias(\"__fq_return_1\")] \n      SELECT [col(\"word\").alias(\"__fq_with_0\"), col(\"n\").alias(\"__fq_with_1\")]\n        AGGREGATE[maintain_order: true]\n          [col(\"n\").count()] BY [col(\"word\")]\n          FROM\n           WITH_COLUMNS:\n           [col(\"n0_word\").alias(\"word\"), col(\"n0_word\").alias(\"n\")] \n            SELECT [col(\"word\").alias(\"n0_word\")]\n              FILTER [(col(\"label\")) == (\"Token\")]\n              FROM\n                DF [\"id\", \"label\", \"word\"]; PROJECT[\"word\", \"label\"] 2/3 COLUMNS",
       "result": "54513cf97b90b947a2dc99bfb0dc698689a867df2122b18d18f6940766a29811",

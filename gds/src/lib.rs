@@ -1,6 +1,7 @@
 //! Rust GDS - Graph Data Science library
 //!
-//! A modular graph data structure and algorithms library.
+//! Start with [`dataframe`] for the Polars-backed root DSL. Dataset and graph
+//! applications build on the same [`GDSDataFrame`] used by standalone programs.
 #![allow(ambiguous_wide_pointer_comparisons)]
 #![allow(clippy::all)]
 // Real algorithm implementations are in procedures/ module
@@ -24,7 +25,8 @@ pub mod values;
 
 pub mod applications;
 
-pub use collections::graphframe;
+pub use collections::dataframe::{DataFrame, GDSDataFrame};
+pub use collections::{dataframe, graphframe};
 
 // pub use core::*;
 // pub use ml::*;

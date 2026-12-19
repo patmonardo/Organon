@@ -336,7 +336,7 @@ fn read_required_i64(frame: &GDSDataFrame, column: &str) -> Result<Vec<i64>, Gra
         .dataframe()
         .column(column)?
         .i64()?
-        .into_iter()
+        .iter()
         .enumerate()
         .map(|(row, value)| {
             value.ok_or_else(|| GraphStoreLoadError::NullValue {
@@ -355,7 +355,7 @@ fn read_required_string(
         .dataframe()
         .column(column)?
         .str()?
-        .into_iter()
+        .iter()
         .enumerate()
         .map(|(row, value)| {
             value

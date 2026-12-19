@@ -695,7 +695,7 @@ mod tests {
             .unwrap()
             .bool()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect();
         assert_eq!(answers, [Some(true), None, None]);
         assert_eq!(
@@ -1034,7 +1034,7 @@ mod tests {
             .unwrap()
             .clone();
         assert_eq!(
-            quad.i64().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+            quad.i64().unwrap().no_null_iter().collect::<Vec<_>>(),
             [8, 12]
         );
         // Both stages are on record, oldest first, with their own admissions.
@@ -1104,7 +1104,7 @@ mod tests {
             double
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             [4, 6]
         );
@@ -1136,7 +1136,7 @@ mod tests {
             .unwrap()
             .i64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect();
         assert_eq!(stages, [0, 1]);
         let later = frame
@@ -1489,7 +1489,7 @@ mod tests {
             .expect("column")
             .i64()
             .expect("i64")
-            .into_iter()
+            .iter()
             .flatten()
             .collect()
     }

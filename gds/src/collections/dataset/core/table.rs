@@ -209,7 +209,7 @@ impl<'a> Rows<'a> {
     }
 
     pub fn opt_f64(&self, column: &str) -> Result<Vec<Option<f64>>, FrameError> {
-        Ok(self.frame.get_column(column)?.f64()?.into_iter().collect())
+        Ok(self.frame.get_column(column)?.f64()?.iter().collect())
     }
 
     pub fn bool(&self, column: &str) -> Result<Vec<bool>, FrameError> {

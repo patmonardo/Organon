@@ -69,7 +69,7 @@ impl StatementSourceProvider {
                 if query.capture && !rows.is_empty() {
                     let ids = records.dataframe().column("id")?.str()?;
                     let mut indexed = std::collections::HashMap::new();
-                    for (id, row) in ids.into_iter().zip(rows) {
+                    for (id, row) in ids.iter().zip(rows) {
                         let id = id.ok_or_else(|| {
                             SourceError::Response("missing virtual identity".into())
                         })?;

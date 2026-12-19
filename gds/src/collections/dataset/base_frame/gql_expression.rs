@@ -13,7 +13,7 @@ use crate::collections::dataframe::{
     col,
     pl::{
         BooleanFunction, DataTypeExpr, DataTypeFunction, EvalVariant, FunctionExpr, ListFunction,
-        LiteralValue, StringFunction, UnitVec,
+        LiteralValue, StringFunction, StructFunction, UnitVec,
     },
     row_functions, structure, GDSExpr,
 };
@@ -210,6 +210,20 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
             | GDSExpr::Cast { .. }
             | GDSExpr::Ternary { .. } => true,
             GDSExpr::Literal(LiteralValue::Scalar(_) | LiteralValue::Dyn(_)) => true,
+            // A list-local Boolean reduction consumes only its own element.
+            // Other aggregations still require an explicit query context.
+            GDSExpr::Eval {
+                expr,
+                evaluation,
+                variant: EvalVariant::ListAgg,
+            } if matches!(evaluation.as_ref(), GDSExpr::Function {
+                    function: FunctionExpr::Boolean(BooleanFunction::Any { ignore_nulls: true } | BooleanFunction::All { ignore_nulls: true }),
+                    input,
+                } if matches!(input.as_slice(), [GDSExpr::Element])) =>
+            {
+                pending.push(expr.as_ref());
+                continue;
+            }
             // A nested body can be the only use of an enclosing element.
             GDSExpr::Eval {
                 expr,
@@ -230,6 +244,16 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
                 function: FunctionExpr::Coalesce,
                 input,
             } => !input.is_empty(),
+            // A record and a list of entries preserve the current row.
+            // Only exact field access is scalar. Selectors can expand columns.
+            GDSExpr::Function {
+                function: FunctionExpr::AsStruct | FunctionExpr::ListExpr(ListFunction::Concat),
+                input,
+            } => !input.is_empty(),
+            GDSExpr::Function {
+                function: FunctionExpr::StructExpr(StructFunction::FieldByName(_)),
+                input,
+            } => input.len() == 1,
             GDSExpr::AnonymousFunction { .. } => row_functions::is_builtin(node),
             GDSExpr::Function { function, .. } => row_function(function),
             _ => false,
@@ -253,9 +277,7 @@ fn row_function(function: &FunctionExpr) -> bool {
         | FunctionExpr::Round { .. } => true,
         FunctionExpr::ListExpr(function) => matches!(
             function,
-            ListFunction::Any
-                | ListFunction::All
-                | ListFunction::Sum
+            ListFunction::Sum
                 | ListFunction::Length
                 | ListFunction::Get(true)
                 | ListFunction::Slice

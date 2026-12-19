@@ -1,5 +1,15 @@
-//! Polars DataFrame integration for Collections.
+//! The Polars-backed DataFrame DSL. Import `gds::dataframe::prelude::*`.
+//!
+//! - Frame ([`GDSDataFrame`]) presents typed Series and an ordered schema.
+//! - [`GDSLazyFrame`] composes expressions without collecting the result.
+//! - [`GDSPlan`] exposes the logical plan. [`GDSLazyFrame::prepare`] checks
+//!   its output schema across optimization and retains the configured computation.
+//!
+//! [`GDSLazyFrame::collect_frame`] and [`GDSPlan::collect_frame`] return the
+//! same root type. Higher-level graph identity and Model admission live in Dataset.
 
+mod arithmetic;
+mod comparison;
 pub mod column;
 pub mod config;
 pub mod datatype_expr;
@@ -17,12 +27,14 @@ pub mod lazy;
 pub mod namespace;
 pub mod namespaces;
 pub mod pl;
+pub(crate) mod property_map;
+mod reductions;
 pub mod row;
+pub(crate) mod row_functions;
 pub mod schema;
 pub mod selectors;
 pub mod series;
 pub mod streaming;
-pub(crate) mod row_functions;
 mod string_distance;
 pub mod table;
 pub mod utils;
@@ -30,6 +42,7 @@ pub mod workbench;
 
 pub mod macros;
 pub mod prelude;
+mod prepared;
 
 pub use column::*;
 pub use datatype_expr::*;
@@ -42,10 +55,11 @@ pub use interchange::*;
 pub use ir_plan::*;
 pub use lazy::*;
 pub use namespace::*;
+pub use prepared::{DataFramePlanError, PreparedDataFramePlan};
 pub use row::*;
 pub use schema::*;
 pub use selectors::{
-    expand_exprs, expand_selector, selector_all, selector_by_dtype, selector_by_name,
+    expand_selector, selector_all, selector_by_dtype, selector_by_name,
     selector_contains, selector_matches, selector_numeric, selector_starts_with, selector_string,
     selector_temporal, Selector,
 };

@@ -37,7 +37,7 @@ fn report(
     let result = frames.query::<LanguageFrames>("judgment_values", query, None)?;
     assert_eq!(result.row_count(), 3);
     let decisions = result.node().property("decision")?;
-    let decisions = decisions.str()?.into_iter().collect::<Vec<_>>();
+    let decisions = decisions.str()?.iter().collect::<Vec<_>>();
     assert!(decisions.contains(&Some("true")));
     assert!(decisions.contains(&Some("false")));
     assert!(decisions.contains(&None));

@@ -13,7 +13,7 @@ use crate::collections::backends::polars::{
     PolarsNodePropertyValues, PolarsRelationshipPropertyValues,
 };
 use crate::collections::dataframe::pl::{DataType, IdxCa, IdxSize, PolarsError, PolarsResult};
-use crate::collections::dataframe::{col, lit, GDSDataFrame, GDSExpr, GDSLazyFrame};
+use crate::collections::dataframe::{col, lit, GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::link::component::Link as Computation;
 use crate::collections::dataset::{link::object::Link, node::object::Node};
 use crate::config::GraphStoreConfig;
@@ -171,8 +171,8 @@ impl GraphSources {
     /// Explicit materialization boundary, including identity/endpoint validation.
     pub fn collect_graph(&self) -> Result<KnowledgeGraph, KnowledgeGraphError> {
         KnowledgeGraph::new(
-            GDSDataFrame::new(self.nodes.scan().collect()?),
-            GDSDataFrame::new(self.links.scan().collect()?),
+            self.nodes.scan().collect_frame()?,
+            self.links.scan().collect_frame()?,
         )
     }
 
@@ -303,6 +303,7 @@ impl KnowledgeGraph {
 mod tests {
     use super::*;
     use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
+    use crate::collections::dataframe::GDSDataFrame;
     use crate::collections::graphframe::gql::parse_match;
     use crate::collections::graphframe::GraphFrame;
     use crate::procedures::pathfinding::bfs::BfsFacade;
@@ -404,7 +405,7 @@ mod tests {
                 .unwrap()
                 .str()
                 .unwrap()
-                .into_iter()
+                .iter()
                 .collect::<Vec<_>>(),
             [Some("virtual name"), Some("virtual name")]
         );

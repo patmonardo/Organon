@@ -119,7 +119,7 @@ impl NodePropertyValues for PolarsNodePropertyValues {
                     .column
                     .list()
                     .ok()?
-                    .into_iter()
+                    .series_iter()
                     .flatten()
                     .map(|s: Series| s.len());
                 let first = lengths.next()?;
@@ -193,6 +193,9 @@ pub(super) fn double(value: AnyValue<'_>) -> PropertyValuesResult<f64> {
 
 pub(super) fn value_type(dtype: &DataType) -> ValueType {
     use ValueType as V;
+    if let Some(kind) = crate::collections::dataframe::property_map::kind(dtype) {
+        return kind;
+    }
     match dtype {
         DataType::Int8 => V::Byte,
         DataType::Int16 | DataType::UInt8 => V::Short,
@@ -266,7 +269,7 @@ mod tests {
         let column = values.polars_column().unwrap();
         let inner = column.list().unwrap().get_as_series(0).unwrap();
         assert_eq!(
-            inner.i64().unwrap().into_iter().collect::<Vec<_>>(),
+            inner.i64().unwrap().iter().collect::<Vec<_>>(),
             [Some(1), None]
         );
     }

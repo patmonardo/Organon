@@ -1,12 +1,10 @@
 //! Expression parsing helpers (py-polars inspired).
 
-use std::collections::HashMap;
-
 use polars::error::PolarsError;
-use polars::lazy::dsl::all_horizontal;
-use polars::prelude::{col, lit, AnyValue, DataFrame, Expr, PlSmallStr, Series};
+use polars::lazy::dsl::as_struct;
+use polars::prelude::{col, lit, AnyValue, Expr, LiteralValue, Series};
 
-use crate::collections::dataframe::selectors::{expand_exprs, Selector};
+use crate::collections::dataframe::{selectors::Selector, GDSSeries};
 
 /// Input types that can be parsed into Polars expressions.
 #[derive(Debug, Clone)]
@@ -67,6 +65,42 @@ impl From<AnyValue<'static>> for ExprInput {
     }
 }
 
+impl From<GDSSeries> for ExprInput {
+    fn from(value: GDSSeries) -> Self {
+        Self::Series(value.into_series())
+    }
+}
+
+impl From<&GDSSeries> for ExprInput {
+    fn from(value: &GDSSeries) -> Self {
+        Self::Series(value.series().clone())
+    }
+}
+
+impl polars::prelude::Literal for GDSSeries {
+    fn lit(self) -> Expr {
+        self.into()
+    }
+}
+
+impl polars::prelude::Literal for &GDSSeries {
+    fn lit(self) -> Expr {
+        self.into()
+    }
+}
+
+impl From<GDSSeries> for Expr {
+    fn from(value: GDSSeries) -> Self {
+        lit(value.into_series())
+    }
+}
+
+impl From<&GDSSeries> for Expr {
+    fn from(value: &GDSSeries) -> Self {
+        lit(value.series().clone())
+    }
+}
+
 impl From<Series> for ExprInput {
     fn from(value: Series) -> Self {
         Self::Series(value)
@@ -97,121 +131,58 @@ impl Default for ParseExprOptions {
     }
 }
 
-/// Parse a single input into a Polars expression.
+impl From<bool> for ExprInput {
+    fn from(value: bool) -> Self {
+        Self::Literal(AnyValue::Boolean(value))
+    }
+}
+
+/// Strings name columns by default. A scalar literal must remain scalar so
+/// Polars can broadcast it alongside any number of input rows.
 pub fn parse_into_expression(
     input: impl Into<ExprInput>,
     options: ParseExprOptions,
 ) -> Result<Expr, PolarsError> {
-    match input.into() {
-        ExprInput::Expr(expr) => Ok(expr),
-        ExprInput::String(value) => {
-            if options.str_as_lit {
-                Ok(lit(value))
-            } else if options.require_selector {
-                Ok(col(&value))
-            } else {
-                Ok(col(&value))
-            }
-        }
-        ExprInput::Column(value) => Ok(col(&value)),
-        ExprInput::Literal(value) => {
-            if options.require_selector {
-                Err(PolarsError::ComputeError(
-                    "selector required; literal provided".into(),
-                ))
-            } else {
-                let series = Series::from_any_values(PlSmallStr::from(""), &[value], true)?;
-                Ok(lit(series))
-            }
-        }
-        ExprInput::Series(value) => {
-            if options.require_selector {
-                Err(PolarsError::ComputeError(
-                    "selector required; series provided".into(),
-                ))
-            } else {
-                Ok(lit(value))
-            }
-        }
-        ExprInput::Selector(_) => Err(PolarsError::ComputeError(
-            "selector requires DataFrame context".into(),
-        )),
-    }
-    .map(|expr| if options.structify { expr } else { expr })
-}
-
-/// Parse inputs into a list of expressions.
-pub fn parse_into_list_of_expressions(
-    inputs: &[ExprInput],
-    named_inputs: Option<&HashMap<String, ExprInput>>,
-    options: ParseExprOptions,
-) -> Result<Vec<Expr>, PolarsError> {
-    parse_into_list_of_expressions_with_df(None, inputs, named_inputs, options)
-}
-
-/// Parse inputs into a list of expressions with DataFrame context.
-pub fn parse_into_list_of_expressions_for_df(
-    df: &DataFrame,
-    inputs: &[ExprInput],
-    named_inputs: Option<&HashMap<String, ExprInput>>,
-    options: ParseExprOptions,
-) -> Result<Vec<Expr>, PolarsError> {
-    parse_into_list_of_expressions_with_df(Some(df), inputs, named_inputs, options)
-}
-
-fn parse_into_list_of_expressions_with_df(
-    df: Option<&DataFrame>,
-    inputs: &[ExprInput],
-    named_inputs: Option<&HashMap<String, ExprInput>>,
-    options: ParseExprOptions,
-) -> Result<Vec<Expr>, PolarsError> {
-    let mut exprs = Vec::new();
-
-    for input in inputs {
-        match input {
-            ExprInput::Selector(selector) => {
-                let df = df.ok_or_else(|| {
-                    PolarsError::ComputeError("selector requires DataFrame context".into())
-                })?;
-                exprs.extend(expand_exprs(df, selector));
-            }
-            _ => exprs.push(parse_into_expression(input.clone(), options)?),
-        }
-    }
-
-    if let Some(named) = named_inputs {
-        for (name, input) in named {
-            let expr = match input {
-                ExprInput::Selector(selector) => {
-                    let df = df.ok_or_else(|| {
-                        PolarsError::ComputeError(
-                            "selector requires DataFrame context for named input".into(),
-                        )
-                    })?;
-                    let mut expanded = expand_exprs(df, selector);
-                    if expanded.len() != 1 {
-                        return Err(PolarsError::ComputeError(
-                            "named selector must resolve to a single column".into(),
-                        ));
-                    }
-                    expanded.pop().expect("selector expanded to one expression")
-                }
-                _ => parse_into_expression(input.clone(), options)?,
-            };
-            exprs.push(expr.alias(name));
-        }
-    }
-
-    if exprs.is_empty() {
-        return Err(PolarsError::ComputeError(
-            "no expressions provided for evaluation".into(),
+    let expr = match input.into() {
+        ExprInput::Expr(expr) => expr,
+        ExprInput::Selector(selector) => selector.as_expr(),
+        ExprInput::String(value) if options.str_as_lit => lit(value),
+        ExprInput::String(value) => col(value),
+        ExprInput::Column(value) => Expr::Column(value.into()),
+        ExprInput::Literal(value) => lit(LiteralValue::from(value)),
+        ExprInput::Series(value) => lit(value),
+    };
+    if options.require_selector && !expr.clone().meta().is_column_selection(false) {
+        return Err(PolarsError::InvalidOperation(
+            "expected a column name or selector".into(),
         ));
     }
-
-    if options.require_selector {
-        let expr = all_horizontal(exprs)?;
-        Ok(vec![expr])
-    } else {
-        Ok(exprs)
+    if options.structify {
+        let unaliased = expr.clone().meta().undo_aliases();
+        if unaliased.clone().meta().has_multiple_outputs() {
+            return Ok(match expr.clone().meta().output_name() {
+                Ok(name) => as_struct(vec![unaliased]).alias(name),
+                Err(_) => as_struct(vec![expr]),
+            });
+        }
     }
+    Ok(expr)
+}
+
+/// Python positional expressions followed by keyword expressions in call order.
+/// Selectors remain in the plan until schema resolution.
+pub fn parse_projection(
+    inputs: &[ExprInput],
+    named: &[(&str, ExprInput)],
+    options: ParseExprOptions,
+) -> Result<Vec<Expr>, PolarsError> {
+    let mut exprs = inputs
+        .iter()
+        .cloned()
+        .map(|input| parse_into_expression(input, options))
+        .collect::<Result<Vec<_>, _>>()?;
+    for (name, input) in named {
+        exprs.push(parse_into_expression(input.clone(), options)?.alias(*name));
+    }
+    Ok(exprs)
 }

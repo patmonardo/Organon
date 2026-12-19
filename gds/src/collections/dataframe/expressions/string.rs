@@ -1,7 +1,8 @@
 //! String namespace for expressions (py-polars inspired).
 
 use polars::prelude::{
-    lit, DataType, DataTypeExpr, Expr, StrptimeOptions, TimeUnit, TimeZone, UnicodeForm,
+    lit, DataType, DataTypeExpr, Expr, PolarsResult, StrptimeOptions, TimeUnit, TimeZone,
+    UnicodeForm,
 };
 
 use crate::collections::dataframe::expressions::binary::BinaryEncoding;
@@ -12,6 +13,10 @@ pub struct ExprString {
 }
 
 impl ExprString {
+    pub fn format(template: &str, args: &[Expr]) -> PolarsResult<Expr> {
+        crate::collections::dataframe::functions::format(template, args)
+    }
+
     pub fn new(expr: Expr) -> Self {
         Self { expr }
     }
@@ -40,16 +45,12 @@ impl ExprString {
         self.expr.str().starts_with(sub)
     }
 
-    pub fn contains(self, pat: &str, literal: bool, strict: bool) -> Expr {
-        if literal {
-            self.expr.str().contains_literal(lit(pat))
-        } else {
-            self.expr.str().contains(lit(pat), strict)
-        }
+    pub fn contains(self, pat: &str, literal: impl Into<Option<bool>>, strict: bool) -> Expr {
+        self.contains_expr(lit(pat), literal, strict)
     }
 
-    pub fn contains_expr(self, pat: Expr, literal: bool, strict: bool) -> Expr {
-        if literal {
+    pub fn contains_expr(self, pat: Expr, literal: impl Into<Option<bool>>, strict: bool) -> Expr {
+        if literal.into() == Some(true) {
             self.expr.str().contains_literal(pat)
         } else {
             self.expr.str().contains(pat, strict)
@@ -62,16 +63,12 @@ impl ExprString {
             .contains_any(patterns, ascii_case_insensitive)
     }
 
-    pub fn find(self, pat: &str, literal: bool, strict: bool) -> Expr {
-        if literal {
-            self.expr.str().find_literal(lit(pat))
-        } else {
-            self.expr.str().find(lit(pat), strict)
-        }
+    pub fn find(self, pat: &str, literal: impl Into<Option<bool>>, strict: bool) -> Expr {
+        self.find_expr(lit(pat), literal, strict)
     }
 
-    pub fn find_expr(self, pat: Expr, literal: bool, strict: bool) -> Expr {
-        if literal {
+    pub fn find_expr(self, pat: Expr, literal: impl Into<Option<bool>>, strict: bool) -> Expr {
+        if literal.into() == Some(true) {
             self.expr.str().find_literal(pat)
         } else {
             self.expr.str().find(pat, strict)
@@ -84,6 +81,10 @@ impl ExprString {
 
     pub fn extract_expr(self, pat: Expr, group_index: usize) -> Expr {
         self.expr.str().extract(pat, group_index)
+    }
+
+    pub fn extract_groups(self, pat: &str) -> PolarsResult<Expr> {
+        self.expr.str().extract_groups(pat)
     }
 
     pub fn extract_all(self, pat: &str) -> Expr {
@@ -151,10 +152,16 @@ impl ExprString {
         patterns: Expr,
         replace_with: Expr,
         ascii_case_insensitive: bool,
+        leftmost: bool,
     ) -> Expr {
         self.expr
             .str()
-            .replace_many(patterns, replace_with, ascii_case_insensitive, false)
+            .replace_many(patterns, replace_with, ascii_case_insensitive, leftmost)
+    }
+
+    /// Strip Unicode whitespace on both sides.
+    pub fn strip_whitespace(self) -> Expr {
+        self.expr.str().strip_chars(lit(polars::prelude::NULL))
     }
 
     pub fn strip_chars(self, matches: &str) -> Expr {
@@ -237,14 +244,20 @@ impl ExprString {
         self.expr.str().split_inclusive(by)
     }
 
-    pub fn split_regex(self, pat: Expr, _strict: bool) -> Expr {
-        // Polars 0.52 does not provide split_regex, forward to `split` which accepts an Expr.
-        self.expr.str().split(pat)
+    pub fn split_regex(self, pat: Expr, strict: bool) -> Expr {
+        self.split_regex_with_strict(pat, strict)
     }
 
-    pub fn split_regex_inclusive(self, pat: Expr, _strict: bool) -> Expr {
-        // Polars 0.52 does not provide split_regex_inclusive, forward to `split_inclusive`.
-        self.expr.str().split_inclusive(pat)
+    pub fn split_regex_inclusive(self, pat: Expr, strict: bool) -> Expr {
+        self.split_regex_inclusive_with_strict(pat, strict)
+    }
+
+    pub fn split_regex_with_strict(self, pat: Expr, strict: bool) -> Expr {
+        self.expr.str().split_regex(pat, strict)
+    }
+
+    pub fn split_regex_inclusive_with_strict(self, pat: Expr, strict: bool) -> Expr {
+        self.expr.str().split_regex_inclusive(pat, strict)
     }
 
     pub fn split_exact(self, by: &str, n: usize) -> Expr {
@@ -285,6 +298,16 @@ impl ExprString {
 
     pub fn normalize(self, form: UnicodeForm) -> Expr {
         self.expr.str().normalize(form)
+    }
+
+    /// Unicode scalar of the first character. Empty strings yield null.
+    pub fn to_code_point(self) -> Expr {
+        crate::collections::dataframe::row_functions::TO_CODE_POINT.call(vec![self.expr])
+    }
+
+    /// Convert integer Unicode scalars to single-character strings.
+    pub fn from_code_point(self) -> Expr {
+        crate::collections::dataframe::row_functions::FROM_CODE_POINT.call(vec![self.expr])
     }
 
     pub fn len_bytes(self) -> Expr {
@@ -346,6 +369,14 @@ impl ExprString {
 
     pub fn to_integer_expr(self, base: Expr, dtype: Option<DataType>, strict: bool) -> Expr {
         self.expr.str().to_integer(base, dtype, strict)
+    }
+
+    pub fn hex_encode(self) -> Expr {
+        self.expr.str().hex_encode()
+    }
+
+    pub fn base64_encode(self) -> Expr {
+        self.expr.str().base64_encode()
     }
 
     pub fn hex_decode(self, strict: bool) -> Expr {

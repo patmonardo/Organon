@@ -56,7 +56,7 @@ fn ids(frame: &GDSDataFrame) -> Vec<String> {
         .unwrap()
         .str()
         .unwrap()
-        .into_no_null_iter()
+        .no_null_iter()
         .map(str::to_owned)
         .collect()
 }

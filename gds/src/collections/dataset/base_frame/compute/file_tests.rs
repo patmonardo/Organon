@@ -469,7 +469,7 @@ fn catalog_load_keeps_duplicate_visits_sparse_fields_and_both_row_positions() {
             .unwrap()
             .str()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         ["birds", "time", "flies", "birds"]
     );

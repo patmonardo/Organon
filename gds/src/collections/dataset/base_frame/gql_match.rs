@@ -409,7 +409,7 @@ impl BoundFrame {
                 let schema = rows.collect_schema()?;
                 let dtype = schema.get(RESULT).expect("projected subquery column");
                 let empty = Scalar::new_list(Series::new_empty(Default::default(), dtype));
-                snapshots.push(col(RESULT).implode());
+                snapshots.push(col(RESULT).implode(true));
                 let groups = rows.group_by(projection, true).agg(snapshots);
                 (groups, col(RESULT).fill_null(lit(empty)))
             }
@@ -662,8 +662,8 @@ impl BoundFrame {
                 }
                 Reducer::Min => value.min(),
                 Reducer::Max => value.max(),
-                Reducer::Collect => value.drop_nulls().implode(),
-                Reducer::CollectDistinct => value.drop_nulls().unique_stable().implode(),
+                Reducer::Collect => value.drop_nulls().implode(true),
+                Reducer::CollectDistinct => value.drop_nulls().unique_stable().implode(true),
             };
             reductions.push(result.alias(name));
         }
@@ -672,14 +672,14 @@ impl BoundFrame {
                 capture
                     .hidden
                     .iter()
-                    .map(|key| operand(key).implode().alias(key)),
+                    .map(|key| operand(key).implode(true).alias(key)),
             );
             capture.begin_group();
             // A DISTINCT projection is a group with keys alone. Retain the
             // duplicate key values in input order, just like reducer operands.
             let mut snapshot = |alias: &str| {
                 let key = capture.register_input(alias);
-                reductions.push(operand(alias).implode().alias(key));
+                reductions.push(operand(alias).implode(true).alias(key));
             };
             if aggregates.is_empty() {
                 for key in keys {
@@ -706,14 +706,14 @@ impl BoundFrame {
 
     /// Filter a half-open interval of positions within each invocation.
     /// The caller index is non-null, so its cumulative count is one-based.
-    fn local_page(mut self, start: u32, end: u32) -> Self {
+    fn local_page(mut self, start: u32, end: u32) -> Result<Self, MatchError> {
         use crate::collections::dataframe::lit;
         if start >= end {
             self.frame = self.frame.limit(0);
         } else {
-            let position = col(PARENT_ROW).cum_count(false).over([col(PARENT_ROW)]);
+            let position = col(PARENT_ROW).cum_count(false).over([col(PARENT_ROW)])?;
             let keep = match (start, end) {
-                (0, u32::MAX) => return self,
+                (0, u32::MAX) => return Ok(self),
                 (0, _) => position.lt_eq(lit(end)),
                 (_, u32::MAX) => position.gt(lit(start)),
                 _ => position
@@ -723,7 +723,7 @@ impl BoundFrame {
             };
             self.frame = self.frame.filter(keep);
         }
-        self
+        Ok(self)
     }
 
     fn modify(
@@ -1110,9 +1110,9 @@ impl AstNode {
                     }
                     source = input;
                 }
-                Ok(source
+                source
                     .lower_bindings(graph, args, records, scope, capture)?
-                    .local_page(start, end))
+                    .local_page(start, end)
             }
             // A stable sort also preserves the requested order within
             // each invocation, including ties and their witness columns.
@@ -1380,7 +1380,7 @@ mod tests {
         let mut values: Vec<_> = result.columns()[0]
             .str()
             .unwrap()
-            .into_iter()
+            .iter()
             .map(|name| name.unwrap().to_owned())
             .collect();
         values.sort();
@@ -1420,7 +1420,7 @@ mod tests {
         let mut values: Vec<_> = result.columns()[0]
             .str()
             .unwrap()
-            .into_iter()
+            .iter()
             .map(|value| value.map(str::to_owned))
             .collect();
         values.sort();

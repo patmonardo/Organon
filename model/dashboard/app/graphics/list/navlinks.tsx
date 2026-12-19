@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import {
-  Bars3Icon, BookOpenIcon, ChartBarIcon, ChevronDownIcon, CommandLineIcon, DocumentDuplicateIcon,
+  Bars3Icon, BookOpenIcon, CubeTransparentIcon, ChartBarIcon, ChevronDownIcon, CommandLineIcon, DocumentDuplicateIcon,
   HomeIcon, IdentificationIcon, PuzzlePieceIcon, PresentationChartLineIcon, QueueListIcon,
-  RectangleStackIcon, ShareIcon, UserGroupIcon, XMarkIcon,
+  RectangleStackIcon, ShareIcon, TableCellsIcon, UserGroupIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -15,6 +15,10 @@ const groups = [
     { name: 'Workbench', href: '/workbench', icon: HomeIcon },
     { name: 'Doctrine', href: '/doctrine', icon: BookOpenIcon },
     { name: 'Shell', href: '/doctrine/shell', icon: CommandLineIcon },
+  ] },
+  { title: 'Design', items: [
+    { name: 'DataFrame', href: '/dataframe', icon: TableCellsIcon },
+    { name: 'BaseFrame', href: '/baseframe', icon: CubeTransparentIcon },
   ] },
   { title: 'Applications', items: [
     { name: 'Analytics', href: '/analytics', icon: ChartBarIcon },

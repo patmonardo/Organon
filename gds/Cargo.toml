@@ -38,7 +38,7 @@ thiserror = "1.0"
 lazy_static = "1.4"
 chrono = { version = "0.4", features = ["serde"] }
 chrono-tz = "0.6"
-polars = { version = "0.53.0", features = [
+polars = { version = "0.55.2", features = [
     "dtype-array",
     "dtype-decimal",
     "dtype-date",
@@ -76,6 +76,11 @@ polars = { version = "0.53.0", features = [
     "is_first_distinct",
     "is_last_distinct",
     "checked_arithmetic",
+    "approx_unique",
+    "bitwise",
+    "dataframe_arithmetic",
+    "list_arithmetic",
+    "array_arithmetic",
     "dot_product",
     "concat_str",
     "reinterpret",
@@ -85,6 +90,7 @@ polars = { version = "0.53.0", features = [
     "rolling_window",
     "interpolate",
     "extract_jsonpath",
+    "extract_groups",
     "list_gather",
     "rank",
     "moment",
@@ -117,25 +123,25 @@ polars = { version = "0.53.0", features = [
     "lazy",
     "meta",
     "partition_by",
-    "list_any_all",
     "list_drop_nulls",
     "list_sample",
     "list_sets",
-    "array_any_all",
     "array_count",
     "array_to_struct",
     "binary_encoding",
     "find_many",
     "asof_join",
 ] }
-polars-io = { version = "0.53.0" }
-polars-lazy = { version = "0.53.0" }
-polars-plan = { version = "0.53.0" }
-polars-parquet = { version = "0.53.0" }
-polars-ops = { version = "0.53.0", features = ["pivot", "to_dummies", "asof_join"] }
-polars-utils = { version = "0.53.0" }
-polars-buffer = { version = "0.53.0" }
-arrow = { package = "polars-arrow", version = "0.53.0" }
+polars-core = { version = "0.55.2", default-features = false }
+polars-io = { version = "0.55.2" }
+polars-lazy = { version = "0.55.2" }
+polars-plan = { version = "0.55.2" }
+polars-parquet = { version = "0.55.2" }
+polars-ops = { version = "0.55.2", features = ["pivot", "to_dummies", "asof_join"] }
+polars-utils = { version = "0.55.2" }
+polars-buffer = { version = "0.55.2" }
+stacker = "0.1.25"
+arrow = { package = "polars-arrow", version = "0.55.2" }
 arrow2 = { version = "0.18", features = ["io_ipc", "io_parquet", "io_parquet_compression"] }
 rand = { version = "0.8", features = ["std", "std_rng"] }
 rand_chacha = "0.3"

@@ -9,7 +9,10 @@ reading, see [Doctrine of the DataFrame](dataframe.md).
 
 ## Definition
 
-The Beginning has three immediate terms:
+This reading follows the immediate Objects into Dataset. For Component
+ownership see [Frame, LazyFrame and Plan](dataframe.md#the-three-components).
+Frame presents Series, LazyFrame composes Expr, and Plan exposes the
+computation. The following three terms describe what Dataset receives.
 
 | Term | Role |
 |---|---|

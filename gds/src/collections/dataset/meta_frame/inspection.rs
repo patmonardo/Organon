@@ -24,7 +24,7 @@ impl MetaFrame {
         crate::collections::dataset::base_frame::graph_source::GraphSources,
         crate::collections::dataset::core::frame::FrameError,
     > {
-        use crate::collections::dataframe::{lit, GDSDataFrame};
+        use crate::collections::dataframe::lit;
         use crate::collections::dataset::{
             base_frame::graph_source::{GraphSources, LinkSource, NodeSource},
             core::{
@@ -53,7 +53,10 @@ impl MetaFrame {
             .opt_text("modality", vec![None])
             .opt_text("subject", vec![None])
             .build()?;
-        let nodes = GDSDataFrame::new(context.nodes.scan().collect()?)
+        let nodes = context
+            .nodes
+            .scan()
+            .collect_frame()?
             .vstack(&root)?
             .with_columns(&[
                 lit(instance.beginning.clone()).alias("beginning"),
@@ -75,7 +78,7 @@ impl MetaFrame {
             .text("kind", kinds)
             .text("target", targets)
             .build()?;
-        let links = GDSDataFrame::new(context.links.scan().collect()?).vstack(&root_links)?;
+        let links = context.links.scan().collect_frame()?.vstack(&root_links)?;
         Ok(GraphSources::new(
             NodeSource::from_lazy(nodes.lazy())?,
             LinkSource::from_lazy(links.lazy())?,
@@ -107,7 +110,6 @@ impl MetaFrameMaterialization {
         use crate::collections::dataframe::{
             col, lit,
             pl::{DataType, NULL},
-            GDSDataFrame,
         };
         use crate::collections::dataset::{
             base_frame::graph_source::{GraphSources, LinkSource},
@@ -158,7 +160,8 @@ impl MetaFrameMaterialization {
             .links
             .scan()
             .filter(col("kind").neq(lit("DEPENDS_ON")));
-        let links = GDSDataFrame::new(others.collect()?)
+        let links = others
+            .collect_frame()?
             .with_columns(
                 &["column", "requires", "provides", "typing"]
                     .map(|field| lit(NULL).cast(DataType::String).alias(field)),
@@ -414,8 +417,8 @@ mod tests {
         let entries: Vec<_> = names
             .str()
             .unwrap()
-            .into_iter()
-            .zip(statuses.str().unwrap().into_iter())
+            .iter()
+            .zip(statuses.str().unwrap().iter())
             .collect();
         assert!(entries.contains(&(Some("missing"), Some("unrealizable"))));
         assert!(entries.contains(&(Some("chars"), Some("admitted"))));

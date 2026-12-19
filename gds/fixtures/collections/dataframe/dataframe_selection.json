@@ -1,0 +1,428 @@
+{
+  "engine": "0.55.2",
+  "batches": [
+    "Mon plain",
+    "Mon seeded",
+    "Tue plain",
+    "Tue seeded",
+    "Wed plain",
+    "Wed seeded"
+  ],
+  "rolls": [
+    14,
+    9,
+    23,
+    17,
+    30,
+    null
+  ],
+  "cases": [
+    {
+      "method": "gt_eq",
+      "threshold": 14,
+      "mask": [
+        true,
+        false,
+        true,
+        true,
+        true,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon plain",
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain"
+        ],
+        "rows": 4,
+        "known": 4,
+        "total": 84,
+        "average": 21.0
+      },
+      "remove": {
+        "included": [
+          "Mon seeded",
+          "Wed seeded"
+        ],
+        "rows": 2,
+        "known": 1,
+        "total": 9,
+        "average": 9.0
+      }
+    },
+    {
+      "method": "gt",
+      "threshold": 14,
+      "mask": [
+        false,
+        false,
+        true,
+        true,
+        true,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain"
+        ],
+        "rows": 3,
+        "known": 3,
+        "total": 70,
+        "average": 23.333333333333332
+      },
+      "remove": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Wed seeded"
+        ],
+        "rows": 3,
+        "known": 2,
+        "total": 23,
+        "average": 11.5
+      }
+    },
+    {
+      "method": "eq",
+      "threshold": 14,
+      "mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon plain"
+        ],
+        "rows": 1,
+        "known": 1,
+        "total": 14,
+        "average": 14.0
+      },
+      "remove": {
+        "included": [
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain",
+          "Wed seeded"
+        ],
+        "rows": 5,
+        "known": 4,
+        "total": 79,
+        "average": 19.75
+      }
+    },
+    {
+      "method": "neq",
+      "threshold": 14,
+      "mask": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain"
+        ],
+        "rows": 4,
+        "known": 4,
+        "total": 79,
+        "average": 19.75
+      },
+      "remove": {
+        "included": [
+          "Mon plain",
+          "Wed seeded"
+        ],
+        "rows": 2,
+        "known": 1,
+        "total": 14,
+        "average": 14.0
+      }
+    },
+    {
+      "method": "lt",
+      "threshold": 14,
+      "mask": [
+        false,
+        true,
+        false,
+        false,
+        false,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon seeded"
+        ],
+        "rows": 1,
+        "known": 1,
+        "total": 9,
+        "average": 9.0
+      },
+      "remove": {
+        "included": [
+          "Mon plain",
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain",
+          "Wed seeded"
+        ],
+        "rows": 5,
+        "known": 4,
+        "total": 84,
+        "average": 21.0
+      }
+    },
+    {
+      "method": "lt_eq",
+      "threshold": 14,
+      "mask": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon plain",
+          "Mon seeded"
+        ],
+        "rows": 2,
+        "known": 2,
+        "total": 23,
+        "average": 11.5
+      },
+      "remove": {
+        "included": [
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain",
+          "Wed seeded"
+        ],
+        "rows": 4,
+        "known": 3,
+        "total": 70,
+        "average": 23.333333333333332
+      }
+    },
+    {
+      "method": "gt_eq",
+      "threshold": 30,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Wed plain"
+        ],
+        "rows": 1,
+        "known": 1,
+        "total": 30,
+        "average": 30.0
+      },
+      "remove": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded",
+          "Wed seeded"
+        ],
+        "rows": 5,
+        "known": 4,
+        "total": 63,
+        "average": 15.75
+      }
+    },
+    {
+      "method": "gt",
+      "threshold": 30,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        null
+      ],
+      "filter": {
+        "included": [],
+        "rows": 0,
+        "known": 0,
+        "total": 0,
+        "average": null
+      },
+      "remove": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain",
+          "Wed seeded"
+        ],
+        "rows": 6,
+        "known": 5,
+        "total": 93,
+        "average": 18.6
+      }
+    },
+    {
+      "method": "eq",
+      "threshold": 30,
+      "mask": [
+        false,
+        false,
+        false,
+        false,
+        true,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Wed plain"
+        ],
+        "rows": 1,
+        "known": 1,
+        "total": 30,
+        "average": 30.0
+      },
+      "remove": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded",
+          "Wed seeded"
+        ],
+        "rows": 5,
+        "known": 4,
+        "total": 63,
+        "average": 15.75
+      }
+    },
+    {
+      "method": "neq",
+      "threshold": 30,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded"
+        ],
+        "rows": 4,
+        "known": 4,
+        "total": 63,
+        "average": 15.75
+      },
+      "remove": {
+        "included": [
+          "Wed plain",
+          "Wed seeded"
+        ],
+        "rows": 2,
+        "known": 1,
+        "total": 30,
+        "average": 30.0
+      }
+    },
+    {
+      "method": "lt",
+      "threshold": 30,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded"
+        ],
+        "rows": 4,
+        "known": 4,
+        "total": 63,
+        "average": 15.75
+      },
+      "remove": {
+        "included": [
+          "Wed plain",
+          "Wed seeded"
+        ],
+        "rows": 2,
+        "known": 1,
+        "total": 30,
+        "average": 30.0
+      }
+    },
+    {
+      "method": "lt_eq",
+      "threshold": 30,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        null
+      ],
+      "filter": {
+        "included": [
+          "Mon plain",
+          "Mon seeded",
+          "Tue plain",
+          "Tue seeded",
+          "Wed plain"
+        ],
+        "rows": 5,
+        "known": 5,
+        "total": 93,
+        "average": 18.6
+      },
+      "remove": {
+        "included": [
+          "Wed seeded"
+        ],
+        "rows": 1,
+        "known": 0,
+        "total": 0,
+        "average": null
+      }
+    }
+  ]
+}

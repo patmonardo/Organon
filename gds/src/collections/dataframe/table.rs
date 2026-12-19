@@ -86,7 +86,7 @@ pub fn scale_f64_column(
     let series = column.as_materialized_series();
     let scaled = series
         .f64()?
-        .into_iter()
+        .iter()
         .map(|value| value.map(|v| v * factor))
         .collect::<Vec<Option<f64>>>();
     let mut new_series = Series::new(column_name.into(), scaled);

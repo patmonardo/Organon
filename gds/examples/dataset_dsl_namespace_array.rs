@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let values: Vec<Vec<i64>> = ARRAY_VALUES.iter().map(|row| row.to_vec()).collect();
     let list_series = GDSSeries::from_list_i64("vals", &values);
-    let series = GDSSeries::new(list_series.list().to_array(ARRAY_WIDTH)?);
+    let series = list_series.list().to_array(ARRAY_WIDTH)?;
     let arr_ns = series.arr();
 
     println!("source series: {:?}", series);

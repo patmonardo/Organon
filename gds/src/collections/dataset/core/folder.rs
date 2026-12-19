@@ -3130,13 +3130,13 @@ mod tests {
         let road = RelationshipType::of("ROAD");
         let ids = store.relationship_property_values(&road, "id").unwrap();
         let ids = ids.polars_column().unwrap().str().unwrap();
-        assert_eq!(ids.into_iter().collect::<Vec<_>>(), [Some("ab-fast"), Some("ab-cheap"), Some("bc")]);
+        assert_eq!(ids.iter().collect::<Vec<_>>(), [Some("ab-fast"), Some("ab-cheap"), Some("bc")]);
         let weight = store.relationship_property_values(&road, "weight").unwrap();
         assert_eq!(weight.double_value(RelationshipIndex::new(0)).unwrap(), 9.0);
         assert_eq!(weight.double_value(RelationshipIndex::new(1)).unwrap(), 1.0);
         let note = store.relationship_property_values(&road, "note").unwrap();
         let notes = note.polars_column().unwrap().str().unwrap();
-        assert_eq!(notes.into_iter().collect::<Vec<_>>(), [Some("fast"), Some("cheap"), None]);
+        assert_eq!(notes.iter().collect::<Vec<_>>(), [Some("fast"), Some("cheap"), None]);
         assert_eq!(store.relationship_property_values(&RelationshipType::of("OTHER"), "weight")
             .unwrap().double_value(RelationshipIndex::new(0)).unwrap(), 0.5);
 
@@ -3234,7 +3234,7 @@ mod tests {
         incoming.sort_by(|left, right| left.1.total_cmp(&right.1));
         assert_eq!(incoming, [(a, 1.0), (a, 7.0)]);
         let indexed_ids = GraphStoreRead::relationship_property_values(&indexed, &road, "id").unwrap();
-        assert_eq!(indexed_ids.polars_column().unwrap().str().unwrap().into_iter().collect::<Vec<_>>(),
+        assert_eq!(indexed_ids.polars_column().unwrap().str().unwrap().iter().collect::<Vec<_>>(),
                    [Some("ab-fast"), Some("ab-cheap"), Some("bc")]);
         let index_spec = IndexInverseAlgorithmSpec::new("roads".into());
         let parsed = index_spec.parse_config(&serde_json::json!({"relationshipTypes": ["ROAD"]})).unwrap();

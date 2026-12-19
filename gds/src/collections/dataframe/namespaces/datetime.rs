@@ -34,7 +34,7 @@ impl DateTimeNameSpace {
         &self,
         n: i64,
         week_mask: [bool; 7],
-        holidays: Vec<i32>,
+        holidays: Expr,
         roll: polars::prelude::Roll,
     ) -> PolarsResult<Series> {
         self.apply_expr(|expr| expr.add_business_days(n, week_mask, holidays, roll))
@@ -44,7 +44,7 @@ impl DateTimeNameSpace {
         &self,
         n: Expr,
         week_mask: [bool; 7],
-        holidays: Vec<i32>,
+        holidays: Expr,
         roll: polars::prelude::Roll,
     ) -> PolarsResult<Series> {
         self.apply_expr(|expr| expr.add_business_days_expr(n, week_mask, holidays, roll))
@@ -94,7 +94,7 @@ impl DateTimeNameSpace {
     pub fn is_business_day(
         &self,
         week_mask: [bool; 7],
-        holidays: Vec<i32>,
+        holidays: Expr,
     ) -> PolarsResult<Series> {
         self.apply_expr(|expr| expr.is_business_day(week_mask, holidays))
     }

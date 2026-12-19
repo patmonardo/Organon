@@ -89,7 +89,7 @@ Distance runs as a named elementwise Rust function in the Polars plan.
 It reuses one row of costs across a batch. BaseFrame validates both operands
 and admits only this implementation. When restoring a distance plan,
 `GDSPlan::from_bytes` recognizes the exact versioned function identifier
-and reconstructs the Rust expression. This depends on Polars 0.53's named
+and reconstructs the Rust expression. This depends on Polars 0.55.2's named
 function encoding. Retest the serialized Path when upgrading Polars.
 
 ## Scalar conversions
@@ -257,6 +257,57 @@ RETURN words AS tokens, size(words) AS n, head(words) AS first,
 
 Both rows in the second run yield `can fly`. Their source cells distinguish
 `birds can fly` from `time can fly`.
+
+## Property Maps
+
+The Kernel declares `StringMap`, `LongMap`, `DoubleMap`, `BooleanMap`,
+their arrays and `UntypedMap` in [ValueType](../../../types/value_type.rs).
+The Rust GQL client can build a property Map per matched row and use it
+through WITH, WHERE and RETURN.
+
+```rust,ignore
+let query = matching(node("n"), []);
+let scores = gql_map_literal([
+    ("now", gql_col("n", "score")),
+    ("next", gql_col("n", "score") + lit(1_i64)),
+]);
+let query = gql_with!(query; scores = scores);
+let query = query.where_expr(gql_map_get(gql_var("scores"), lit("next")).gt(lit(5)));
+let query = gql_return!(query;
+    current = gql_map_get(gql_var("scores"), lit("now")),
+    keys = gql_map_keys(gql_var("scores")),
+    values = gql_map_values(gql_var("scores"))
+);
+```
+
+For keys supplied by data, pass a list of entries such as
+`[{"key":"lang","value":"en"}]` to `gql_map_from_entries`.
+Lookup also accepts the entries directly. For example,
+`gql_map_get(gql_col("r", "entries"), gql_col("r", "pick"))`
+reads a different key on each row. Keys must be unique, non-null strings
+within one Map. Keys and values retain entry order and values share a
+common Polars type. The existing `gql_map(items, closure)` transforms a list.
+
+| Case | `gql_map_get` | `gql_map_contains_key` |
+|---|---|---|
+| Key present | Stored value | true |
+| Key present with a null value | null | true |
+| Key absent, including an empty Map | null | false |
+| Map itself missing | null | null |
+
+A JSON object with fixed fields still loads as a Struct. Use
+`gql_field(gql_col("r", "meta"), "lang")` for an exact field known to
+the schema. The loader merges field names across rows, so a missing
+field and an explicitly null field can be indistinguishable there.
+Use the entry representation when key presence matters.
+
+Polars 0.55.2 stores the ordered entries as `List<Struct<key: String, value: T>>`.
+The catalog and node property reader recognize that exact shape and one
+additional List level for Map arrays. Shape recognition alone cannot prove
+key uniqueness. The GQL operation validates entries at execution. An
+`UntypedMap` declaration alone supplies too little information to build
+a physical schema. The [integration tests](../../../../tests/gql_property_maps.rs)
+exercise these boundaries and replay the serialized Path.
 
 ## Ranges, lookup and predicate sums
 

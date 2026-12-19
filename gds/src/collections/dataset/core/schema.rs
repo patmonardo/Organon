@@ -178,7 +178,7 @@ impl FeatureSchema {
 
     /// Derive a new view as NOT(base).
     pub fn derive_not(self, name: impl Into<String>, base: &str) -> Result<Self, PlanError> {
-        let sel = self.selector(base)?.not();
+        let sel = !self.selector(base)?;
         Ok(self.view(name, sel))
     }
 

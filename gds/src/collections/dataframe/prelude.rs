@@ -1,15 +1,25 @@
-//! DataFrame prelude: curated, stable exports for common DataFrame usage.
+//! Standalone Frame, LazyFrame and Plan authoring with Polars as the engine.
+//! The combined `gds::dsl` also exports Dataset's distinct `Plan`.
 
-// Common expression helpers
-pub use crate::collections::dataframe::col;
-pub use crate::collections::dataframe::lit;
-pub use crate::collections::dataframe::when;
-
-// Core types & builders
-pub use crate::collections::dataframe::GDSFrameError;
-pub use crate::collections::dataframe::PolarsSortMultipleOptions;
-pub use crate::collections::dataframe::TableBuilder;
-
-// Expose some useful helpers from frame and streaming
-pub use crate::collections::dataframe::DataFrame;
-pub use crate::collections::dataframe::GDSDataFrame;
+pub use super::expr::{arr_ns, list_ns, str_ns, struct_ns};
+pub use super::expressions::{
+    array::ExprArray, list::ExprList, string::ExprString, structure::ExprStruct,
+};
+pub use super::functions::{
+    aggregation::*, col_exact, concat_arr, concat_str, field, format as format_str, len, record,
+    structure,
+};
+pub use super::pl::{AnyValue, DataType, PolarsResult, QuantileMethod, Series};
+pub use super::selectors as cs;
+pub use super::utils::parse::{
+    parse_into_expression, parse_projection, ExprInput, ParseExprOptions,
+};
+pub use super::{
+    col, element, lit, when, DataFrame, DataFramePlanError, GDSDataFrame, GDSExpr, GDSFrameError,
+    GDSIrPlan, GDSLazyFrame, GDSPlan, GDSSeries, PolarsSortMultipleOptions, PreparedDataFramePlan,
+    QueryOptFlags, Selector, TableBuilder,
+};
+pub use crate::{agg, expr, filter, group_by, join, mutate, select, tbl, tbl_def};
+pub use polars::prelude::{StrptimeOptions, TimeUnit, UnicodeForm, NULL};
+pub use polars::series::ops::NullBehavior;
+pub use polars_ops::prelude::SetOperation;

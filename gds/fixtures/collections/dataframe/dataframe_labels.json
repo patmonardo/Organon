@@ -1,0 +1,227 @@
+{
+  "engine": "0.55.2",
+  "raw": {
+    "rows": [
+      {
+        "label": " Rye ",
+        "chars": 5,
+        "bytes": 5
+      },
+      {
+        "label": "RYE",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "Café",
+        "chars": 4,
+        "bytes": 5
+      },
+      {
+        "label": "Café",
+        "chars": 5,
+        "bytes": 6
+      },
+      {
+        "label": null,
+        "chars": null,
+        "bytes": null
+      }
+    ],
+    "groups": [
+      {
+        "label": " Rye ",
+        "batches": 1
+      },
+      {
+        "label": "Café",
+        "batches": 1
+      },
+      {
+        "label": "Café",
+        "batches": 1
+      },
+      {
+        "label": "RYE",
+        "batches": 1
+      },
+      {
+        "label": "rye",
+        "batches": 1
+      },
+      {
+        "label": null,
+        "batches": 1
+      }
+    ],
+    "distinct": 6
+  },
+  "trimmed": {
+    "rows": [
+      {
+        "label": "Rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "RYE",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "Café",
+        "chars": 4,
+        "bytes": 5
+      },
+      {
+        "label": "Café",
+        "chars": 5,
+        "bytes": 6
+      },
+      {
+        "label": null,
+        "chars": null,
+        "bytes": null
+      }
+    ],
+    "groups": [
+      {
+        "label": "Café",
+        "batches": 1
+      },
+      {
+        "label": "Café",
+        "batches": 1
+      },
+      {
+        "label": "RYE",
+        "batches": 1
+      },
+      {
+        "label": "Rye",
+        "batches": 1
+      },
+      {
+        "label": "rye",
+        "batches": 1
+      },
+      {
+        "label": null,
+        "batches": 1
+      }
+    ],
+    "distinct": 6
+  },
+  "lower": {
+    "rows": [
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "café",
+        "chars": 4,
+        "bytes": 5
+      },
+      {
+        "label": "café",
+        "chars": 5,
+        "bytes": 6
+      },
+      {
+        "label": null,
+        "chars": null,
+        "bytes": null
+      }
+    ],
+    "groups": [
+      {
+        "label": "café",
+        "batches": 1
+      },
+      {
+        "label": "café",
+        "batches": 1
+      },
+      {
+        "label": "rye",
+        "batches": 3
+      },
+      {
+        "label": null,
+        "batches": 1
+      }
+    ],
+    "distinct": 4
+  },
+  "normalized": {
+    "rows": [
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "rye",
+        "chars": 3,
+        "bytes": 3
+      },
+      {
+        "label": "café",
+        "chars": 4,
+        "bytes": 5
+      },
+      {
+        "label": "café",
+        "chars": 4,
+        "bytes": 5
+      },
+      {
+        "label": null,
+        "chars": null,
+        "bytes": null
+      }
+    ],
+    "groups": [
+      {
+        "label": "café",
+        "batches": 2
+      },
+      {
+        "label": "rye",
+        "batches": 3
+      },
+      {
+        "label": null,
+        "batches": 1
+      }
+    ],
+    "distinct": 3
+  }
+}

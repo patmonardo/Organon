@@ -132,7 +132,7 @@ impl Data {
     }
     pub fn build_index(&mut self, key: &str, level: usize) -> PolarsResult<()> {
         let mut index = HashMap::new();
-        for (position, value) in self.records.get_column(key)?.str()?.into_iter().enumerate() {
+        for (position, value) in self.records.get_column(key)?.str()?.iter().enumerate() {
             let value = value.ok_or_else(|| {
                 PolarsError::ComputeError(
                     format!("Data index `{key}` is null at row {position}").into(),

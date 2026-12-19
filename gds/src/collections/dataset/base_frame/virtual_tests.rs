@@ -2077,7 +2077,7 @@ fn virtual_token_to_concept_chain_keeps_each_hops_definition_and_evidence() {
     assert_eq!(runner.source_stats().scans, 3);
     let ids = runner.results().unwrap().get_column("id").unwrap();
     assert_eq!(
-        ids.str().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+        ids.str().unwrap().no_null_iter().collect::<Vec<_>>(),
         ["a2", "a1"]
     );
 }

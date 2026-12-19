@@ -72,7 +72,7 @@ fn computed_return_and_where_use_node_link_properties_and_current_arguments() {
         .unwrap()
         .i64()
         .unwrap()
-        .into_no_null_iter()
+        .no_null_iter()
         .collect();
     weighted.sort_unstable();
     assert_eq!(weighted, [10, 14]);
@@ -171,7 +171,7 @@ fn expressions_work_on_loaded_record_bindings_and_are_discovered_under_where() {
         .unwrap()
         .i64()
         .unwrap()
-        .into_no_null_iter()
+        .no_null_iter()
         .collect();
     assert_eq!(values, [8, 14]);
 }
@@ -356,14 +356,14 @@ fn loaded_list_expressions_preserve_fields_nulls_and_source_cells() {
     ] {
         let column = base.node().property(name).unwrap();
         assert_eq!(
-            column.str().unwrap().into_iter().collect::<Vec<_>>(),
+            column.str().unwrap().iter().collect::<Vec<_>>(),
             expected,
             "{name}"
         );
     }
     let membership = base.node().property("has_two").unwrap();
     assert_eq!(
-        membership.bool().unwrap().into_iter().collect::<Vec<_>>(),
+        membership.bool().unwrap().iter().collect::<Vec<_>>(),
         [Some(true), Some(false), Some(false), Some(false), None]
     );
     assert_eq!(
@@ -372,7 +372,7 @@ fn loaded_list_expressions_preserve_fields_nulls_and_source_cells() {
             .unwrap()
             .u32()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect::<Vec<_>>(),
         [Some(3), Some(1), Some(3), Some(1), None]
     );
@@ -618,7 +618,7 @@ fn list_predicates_follow_flowquery_on_empty_null_and_repeated_elements() {
                 .unwrap()
                 .bool()
                 .unwrap()
-                .into_iter()
+                .iter()
                 .collect::<Vec<_>>(),
             expected.map(Some),
             "{name}"
@@ -689,7 +689,7 @@ fn list_comprehension_filters_before_mapping_and_rebinds_arguments() {
             .unwrap()
             .str()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         ["SING", "SING"]
     );
@@ -699,7 +699,7 @@ fn list_comprehension_filters_before_mapping_and_rebinds_arguments() {
             .unwrap()
             .bool()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect::<Vec<_>>(),
         [Some(false), Some(true)]
     );
@@ -774,7 +774,7 @@ fn grouped_with_filters_collected_scores_and_preserves_input_rows() {
             .unwrap()
             .i64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [16, 49]
     );
@@ -808,7 +808,7 @@ fn searched_case_reports_the_first_match_even_when_labels_are_equal() {
             .unwrap()
             .str()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect::<Vec<_>>(),
         [Some("yes"), Some("yes"), None]
     );
@@ -1183,7 +1183,7 @@ fn scalar_conversion_maps_text_inside_list_scope() {
         .get_as_series(0)
         .unwrap();
     assert_eq!(
-        first.i64().unwrap().into_iter().collect::<Vec<_>>(),
+        first.i64().unwrap().iter().collect::<Vec<_>>(),
         [Some(1), Some(2), Some(-3)]
     );
 }
@@ -1276,7 +1276,7 @@ fn string_distance_handles_utf16_empty_strings_and_nulls() {
                 .unwrap()
                 .f64()
                 .unwrap()
-                .into_iter()
+                .iter()
                 .collect::<Vec<_>>(),
             [Some(expected); 3]
         );
@@ -1291,7 +1291,7 @@ fn string_distance_handles_utf16_empty_strings_and_nulls() {
         .get_as_series(0)
         .unwrap();
     assert_eq!(
-        list.f64().unwrap().into_iter().collect::<Vec<_>>(),
+        list.f64().unwrap().iter().collect::<Vec<_>>(),
         [Some(1. / 3.), Some(0.25)]
     );
     let empty = gql_return!(matching(node("n"),[]).where_expr(lit(false)); x = gql_string_distance(gql_col("n","name"),lit("a")));
@@ -1390,7 +1390,7 @@ fn collection_ranges_include_endpoints_and_replay_lookup_and_sums() {
         list("middle")
             .i64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [2, 3]
     );
@@ -1398,7 +1398,7 @@ fn collection_ranges_include_endpoints_and_replay_lookup_and_sums() {
         list("fraction")
             .f64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [1.5, 2.5, 3.5]
     );
@@ -1550,7 +1550,7 @@ fn correlated_token_predicates_read_each_nodes_target_and_trace_both_fields() {
         let row = runner.trace_row(i).unwrap();
         let hits = row["hits"].value.list().unwrap().get_as_series(0).unwrap();
         assert_eq!(
-            hits.str().unwrap().into_iter().collect::<Vec<_>>(),
+            hits.str().unwrap().iter().collect::<Vec<_>>(),
             vec![Some(target); n]
         );
         assert_eq!(row["n"].value.i32().unwrap().get(0), Some(n as i32));
@@ -1597,7 +1597,7 @@ fn correlated_constant_lists_broadcast_over_joined_nodes_and_links() {
                 .unwrap()
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>()
         };
         let weight = row["weighted"].bindings[0]
@@ -1666,7 +1666,7 @@ fn correlated_load_preserves_empty_lists_null_lists_and_null_elements() {
                 .unwrap()
                 .i64()
                 .unwrap()
-                .into_iter()
+                .iter()
                 .collect::<Vec<_>>()
         };
         if key == "scaled" {
@@ -1705,7 +1705,7 @@ fn correlated_group_uses_current_argument_and_with_alias_and_rejects_expired_nam
         list("above")
             .i64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [7]
     );
@@ -1713,7 +1713,7 @@ fn correlated_group_uses_current_argument_and_with_alias_and_rejects_expired_nam
         list("scaled")
             .f64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [26., 52., 91.]
     );
@@ -1760,7 +1760,7 @@ fn nested_quantifiers_and_sums_distinguish_words_from_search_terms() {
             list("counts")
                 .i32()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             counts
         );
@@ -1769,7 +1769,7 @@ fn nested_quantifiers_and_sums_distinguish_words_from_search_terms() {
             list("missing")
                 .str()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             missing
         );
@@ -1819,12 +1819,12 @@ fn nested_ranges_keep_the_outer_source_and_three_lexical_levels_distinct() {
     let matrix = |s: Series| {
         s.list()
             .unwrap()
-            .into_iter()
+            .series_iter()
             .map(|row| {
                 row.unwrap()
                     .i64()
                     .unwrap()
-                    .into_no_null_iter()
+                    .no_null_iter()
                     .collect::<Vec<_>>()
             })
             .collect::<Vec<_>>()
@@ -1868,7 +1868,7 @@ fn nested_sum_reads_both_elements_the_current_row_and_rebound_arguments() {
                 values
                     .f64()
                     .unwrap()
-                    .into_no_null_iter()
+                    .no_null_iter()
                     .collect::<Vec<_>>(),
                 [left + 2. * delta, right + delta]
             );
@@ -1992,7 +1992,7 @@ fn correlated_exists_filters_witnesses_without_exporting_them() {
     let names = base.node().property("name").unwrap();
     let names = names.str().unwrap();
     assert_eq!(
-        names.into_no_null_iter().collect::<Vec<_>>(),
+        names.no_null_iter().collect::<Vec<_>>(),
         ["alpha", "beta"]
     );
     assert_eq!(runner.provenance().len(), 2);
@@ -2037,7 +2037,7 @@ fn exists_correlates_all_shared_ids_and_preserves_outer_duplicates() {
         .unwrap()
         .str()
         .unwrap()
-        .into_no_null_iter()
+        .no_null_iter()
         .collect();
     ids.sort_unstable();
     assert_eq!(ids, ["ab1", "ab2"]);
@@ -2100,7 +2100,7 @@ fn subquery_values_preserve_rows_null_positions_and_replay() {
             values
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             expected
         );
@@ -2144,7 +2144,7 @@ fn subquery_values_preserve_rows_null_positions_and_replay() {
         .unwrap()
         .u32()
         .unwrap()
-        .into_iter()
+        .iter()
         .all(|n| n == Some(0)));
     assert!(frame
         .column("weights")
@@ -2205,7 +2205,7 @@ fn nested_counts_keep_parallel_witnesses_and_distinguish_empty_scopes() {
             .get_as_series(i)
             .unwrap();
         assert_eq!(
-            list.u32().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+            list.u32().unwrap().no_null_iter().collect::<Vec<_>>(),
             expected
         );
         let rows = &runner.provenance()[i].subqueries;
@@ -2332,7 +2332,7 @@ fn distant_sentence_binding_constrains_each_shared_subject_and_its_trace() {
                 values
                     .str()
                     .unwrap()
-                    .into_no_null_iter()
+                    .no_null_iter()
                     .collect::<Vec<_>>(),
                 [expected]
             );
@@ -2452,7 +2452,7 @@ fn nested_subqueries_resolve_free_values_and_keep_local_aliases_private() {
             counts
                 .u32()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             expected
         );
@@ -2499,7 +2499,7 @@ fn local_with_snapshots_siblings_before_rebinding_and_keeps_the_outer_value() {
             .unwrap()
             .i64()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [2, 4, 7]
     );
@@ -2511,7 +2511,7 @@ fn local_with_snapshots_siblings_before_rebinding_and_keeps_the_outer_value() {
                 .unwrap()
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             expected
         );
@@ -2568,7 +2568,7 @@ fn a_local_with_can_supply_a_deeper_predicate_without_leaking_its_names() {
         .unwrap()
         .u32()
         .unwrap();
-    assert_eq!(counts.into_no_null_iter().collect::<Vec<_>>(), [1, 0, 0]);
+    assert_eq!(counts.no_null_iter().collect::<Vec<_>>(), [1, 0, 0]);
     let witness = &runner.provenance()[0].subqueries[0].witnesses[0];
     assert_eq!(witness.binding("r").unwrap().id.as_deref(), Some("ab1"));
     let nested = &witness.subqueries[0].witnesses[0];
@@ -2694,7 +2694,7 @@ fn grouped_with_filters_per_occurrence_and_traces_group_inputs() {
                 group.inputs["total"]
                     .i64()
                     .unwrap()
-                    .into_no_null_iter()
+                    .no_null_iter()
                     .collect::<Vec<_>>(),
                 [2, 3]
             );
@@ -2779,7 +2779,7 @@ fn local_unwind_preserves_null_elements_and_distinguishes_empty_and_missing_list
             .unwrap()
             .u32()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [3, 0, 0]
     );
@@ -2791,7 +2791,7 @@ fn local_unwind_preserves_null_elements_and_distinguishes_empty_and_missing_list
             .unwrap()
             .i64()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect::<Vec<_>>(),
         [None, Some(7), Some(7)]
     );
@@ -2810,7 +2810,7 @@ fn local_unwind_preserves_null_elements_and_distinguishes_empty_and_missing_list
         positions
             .u32()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [1, 2]
     );
@@ -2862,7 +2862,7 @@ fn local_unwind_can_shadow_its_input_and_feed_a_nested_graph_predicate() {
             .get_as_series(i)
             .unwrap();
         assert_eq!(
-            hits.u32().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+            hits.u32().unwrap().no_null_iter().collect::<Vec<_>>(),
             expected
         );
         assert_eq!(
@@ -2968,7 +2968,7 @@ fn local_pages_rank_graph_matches_per_parent_and_replay_the_selected_links() {
             .get_as_series(i)
             .unwrap();
         assert_eq!(list.len(), usize::from(expected.is_some()));
-        assert_eq!(list.str().unwrap().into_iter().next().flatten(), expected);
+        assert_eq!(list.str().unwrap().iter().next().flatten(), expected);
         assert_eq!(
             frame.column("first").unwrap().u32().unwrap().get(i),
             Some(u32::from(expected.is_some()))
@@ -3028,7 +3028,7 @@ fn local_order_uses_outer_values_preserves_ties_and_respects_modifier_order() {
             positions
                 .u32()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             [expected]
         );
@@ -3081,7 +3081,7 @@ fn local_group_ranking_keeps_all_contributors_of_the_selected_group() {
             .get_as_series(i)
             .unwrap();
         assert_eq!(
-            terms.str().unwrap().into_no_null_iter().collect::<Vec<_>>(),
+            terms.str().unwrap().no_null_iter().collect::<Vec<_>>(),
             [term]
         );
         let witness = &runner.provenance()[i].subqueries[0].witnesses[0];

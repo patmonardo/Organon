@@ -1,51 +1,242 @@
-# Doctrine of the DataFrame
+# DataFrame as the root DSL
 
-`DataFrame` is the immediate analytic body of the Collections system. It is the
-first formed place where contents appear as rows, columns, dtypes, and
-expressions before Dataset mediation begins.
+**A DataFrame makes a determination over typed Series expressible, inspectable
+and executable.** Polars supplies the engine. `gds::GDSDataFrame` is the
+root Object, also available as `gds::DataFrame`. A program can start here,
+compose its work and return another DataFrame without invoking Dataset,
+GQL or the Shell.
+See the [Rust client comparison](../../../doc/POLARS-UPSTREAM-SYNC.md) for the Polars source, engine version and parity tests.
 
-This reference defines DataFrame in the new doctrinal method. It starts from the
-ordinary Polars-facing body and then names why that body becomes EssentialBeing
-for Dataset.
+## The three Components
 
----
-
-## Ordinary Definition
-
-In current code, the primary body is `GDSDataFrame`: a Rust wrapper around a
-Polars `DataFrame` with lazy access, expression helpers, construction helpers,
-serialization, grouping, sorting, joins, IO, and table-formatting surfaces.
-
-Its ordinary responsibilities are:
-
-- construct tabular bodies from rows, columns, records, and series
-- preserve column names and dtypes
-- expose row and column shape
-- provide eager operations where appropriate
-- produce lazy Polars plans through `LazyFrame`
-- serialize, deserialize, and write table artifacts
-
-This is the first truth of DataFrame: it is a practical analytic table body.
-
----
-
-## The Immediate Triad
-
-The DataFrame beginning appears as three immediate terms:
-
-| Term | Ordinary Meaning | Doctrinal Meaning |
+| Component | Rust API | What it makes available |
 |---|---|---|
-| `Frame` | whole table body | enclosure of live data |
-| `Series` | named typed column | line of appearance |
-| `Expr` | executable expression | operation still in Being |
+| [Frame](../../../src/collections/dataframe/frame.rs) | `GDSDataFrame` | Rows, named Series, values, nulls and the ordered schema |
+| [LazyFrame](../../../src/collections/dataframe/lazy.rs) | `GDSLazyFrame` | Expressions composed into filters, projections, joins and aggregations |
+| [Plan](../../../src/collections/dataframe/dsl_plan.rs) | `GDSPlan` | The logical operations, their expressions and the plan that can be inspected or replayed |
 
-Compactly:
+Series belongs to Frame. Expr belongs to the language of LazyFrame.
+An Expr can be written independently and used through an eager Frame method.
+For example, `filter_expr` delegates to LazyFrame and collects immediately.
+The earlier [Intuition reading](dataframe-intuition.md) follows the table,
+a column and a judgment into Dataset. The table above describes the Component
+design of the root DSL itself.
 
-`DataFrame = Frame:Series::Expr as immediate analytic body`
+## Start with one column
 
-This triad remains in the sphere of Being. Rows and columns still behave as
-extensional data; expressions still behave as executable operations. Nothing has
-yet been held up as Dataset mediation.
+A bakery made 14 plain rolls on Monday. A bag holds four. That gives
+three full bags and two rolls left over. The same calculation can answer
+the question for three days at once.
+
+```rust
+use gds::dataframe::prelude::*;
+
+let rolls = tbl_def!(
+    (plain: i64 => [14, 23, 30]),
+    (seeded: i64 => [9, 17, 12]),
+)?;
+let plain = rolls.column("plain")?;
+let bags = plain.floordiv(4_i64)?;
+let loose = (&plain % 4_i64)?;
+assert_eq!(bags.get_index(0)?, AnyValue::Int64(3));
+assert_eq!(loose.get_index(0)?, AnyValue::Int64(2));
+```
+
+Change the right operand to change how values are paired.
+
+| Question | Rust expression | Pairing |
+|---|---|---|
+| How many full bags of each variety? | `rolls.floordiv(4_i64)?` | One number for every cell |
+| What if the bag size changes daily? | `rolls.floordiv(&daily)?` | One Series shared across the columns |
+| What if the two varieties use different bags? | `rolls.floordiv_df(&sizes)?` | Two Frames paired by position |
+
+Use `plain.div(4_f64)?` to include fractional bags. With two integer operands,
+Polars' Rust division returns an integer. An unknown count stays null.
+The [arithmetic example](../../../examples/dataframe_arithmetic.rs) uses
+floating-point columns so you can compare the two divisions. It leaves
+Wednesday's seeded count missing to show how that uncertainty travels.
+
+## Which batches had at least 14 rolls?
+
+Put each batch on its own row. The comparison answers the question once
+per row. That column of answers is called a **mask**.
+
+```rust
+use gds::dataframe::prelude::*;
+
+let batches = TableBuilder::new()
+    .with_str_column("batch", &["Mon plain", "Mon seeded", "Tue plain",
+                                "Tue seeded", "Wed plain", "Wed seeded"])
+    .with_i64_opt_column("rolls", &[Some(14), Some(9), Some(23), Some(17), Some(30), None])
+    .build()?;
+let rolls = batches.column("rolls")?;
+let mask = rolls.gt_eq(14)?;
+let selected = batches.filter(&mask)?;
+assert_eq!(selected.height(), 4);
+assert_eq!(rolls.filter(&mask)?.sum()?, AnyValue::Int64(84));
+
+let remaining = batches.remove(&mask)?;
+assert_eq!(remaining.height(), 2);
+assert_eq!(remaining.column("rolls")?.count(), 1);
+```
+
+Wednesday's seeded batch has no recorded count. Its comparison is unknown.
+`filter` keeps only true answers. `remove` drops only true answers. That
+leaves two rows after removal, with just one known count, nine. The mean
+of the known counts is nine.
+
+A mask belongs to the rows that produced it. For a reusable question,
+write an **Expr**. LazyFrame evaluates it against the rows at that point
+in the Plan.
+
+```rust
+let summary = batches.lazy()
+    .filter(col("rolls").gt_eq(lit(14)))
+    .select_exprs(vec![
+        len().alias("rows"),
+        col("rolls").count().alias("known"),
+        col("rolls").sum().alias("total"),
+        col("rolls").mean().alias("average"),
+    ])
+    .collect_frame()?;
+assert_eq!(summary.column("average")?.first(false), AnyValue::Float64(21.0));
+```
+
+Try **Compare, filter & summarize** on the DataFrame dashboard. Its
+[worked example](../../../examples/dataframe_selection.rs) checks the
+Series and LazyFrame summaries against each other. For a different scope,
+`list_ns(col("batches")).filter(element().gt_eq(lit(14)))` filters the
+values inside each list. An empty list still occupies its original row.
+
+## Which labels belong together?
+
+A namespace gives a Series a vocabulary for a particular kind of value.
+For text, enter it with `.str()`. Every String operation below returns a
+Series. Once the labels are ready, `value_counts` gives us a Frame again.
+
+```rust
+use gds::dataframe::prelude::*;
+
+let labels = GDSSeries::from("label", &[
+    Some(" Rye "), Some("RYE"), Some("rye"),
+    Some("Café"), Some("Cafe\u{301}"), None,
+][..]);
+let trimmed = labels.str().strip_whitespace()?;
+let lower = trimmed.str().to_lowercase()?;
+let cleaned = lower.str().normalize(UnicodeForm::NFC)?;
+let counts = cleaned.value_counts(false, false, "batches", false)?;
+assert_eq!(lower.n_unique()?, 4);
+assert_eq!(counts.height(), 3);
+```
+
+Two labels look like *Café*. The fourth batch has one code point for
+`é`. The fifth has two, an `e` followed by a combining accent. Lowercasing
+merges the three rye labels. Unicode normalization then merges the two
+café labels. The last batch has no recorded label, so it forms a separate
+group. Choosing which distinctions to preserve is part of the question.
+
+The [worked example](../../../examples/dataframe_labels.rs) expresses the
+same operations on a LazyFrame and checks every stage against the
+serialized Plan. Open **Clean & count labels** on the DataFrame dashboard
+to follow one batch through those stages.
+
+## How much does each order cost?
+
+A **List** can hold any number of rolls. An **Array** has two positions
+here because we sell two varieties. A **Struct** gives those counts names
+and keeps the total beside them. Each step preserves one row per order.
+
+```rust
+use gds::dataframe::prelude::*;
+
+let items = GDSSeries::from_list_str("items", &[
+    &["plain", "seeded", "plain"], &["seeded"], &[],
+]);
+let orders = items.to_frame()?;
+let prices = GDSSeries::from("prices", &[2_u32, 3][..]).reshape(&[1, 2])?;
+let counts = concat_arr(&[
+    list_ns(col("items")).count_matches("plain"),
+    list_ns(col("items")).count_matches("seeded"),
+])?;
+let pair = arr_ns(col("counts"));
+let named = pair.clone().to_struct_named(&["plain", "seeded"]);
+let receipt = struct_ns(named).with_fields(vec![pair.dot(&prices).alias("total")]);
+let table = orders.lazy()
+    .with_columns_exprs(vec![counts.alias("counts")])
+    .select_exprs(vec![struct_ns(receipt).unnest()])
+    .collect_frame()?;
+assert_eq!(table.column("total")?.first(false), AnyValue::UInt32(7));
+assert_eq!(table.column("total")?.last(false), AnyValue::UInt32(0));
+```
+
+The first order has two plain rolls at $2 each and one seeded roll at $3.
+The dot product pairs each count with the price in the same position.
+The empty order still has a price of zero. In **Price an order** on the
+Dashboard, switch between the four shapes to see the same order at each
+step. The [Rust example](../../../examples/dataframe_nested.rs) checks
+the eager Series against a replayed Plan.
+
+Inside a struct, `field("plain")` reads the count. `col("plain")` reads a
+column of the surrounding Frame. Use `with_fields` to keep the existing
+fields and `eval` to return only the fields you request. For example,
+`receipt.struct_().eval(vec![(field("plain") + field("seeded")).alias("rolls")])?`
+on a Series gives a one-field Struct. Calling `unnest()?` on its struct
+namespace opens the fields as columns of a Frame.
+
+## One judgment, two applications
+
+Run the [standalone example](../../../examples/dataframe_root.rs) from the
+workspace root with `cargo run --locked -p gds --example dataframe_root`.
+
+```rust
+use gds::dataframe::prelude::*;
+
+let frame = tbl_def!(
+    (word: ["birds", "sing", "fly", "rest"]),
+    (occurrences: i64 => [4, 2, 1, 1]),
+)?;
+let repeated = expr!(occurrences > 1_i64);
+let marked = frame.with_columns(&[repeated.clone().alias("repeated")])?;
+let prepared = frame.lazy().filter(repeated).select_exprs(vec![col("word")]).prepare()?;
+let result: GDSDataFrame = prepared.collect_frame()?;
+```
+
+The mark records a Boolean for all four rows. The filter admits two rows.
+The example checks that reading the mark back as a predicate yields the same
+words in the same order. Both paths use the same judgment. A caller can
+use either result as the beginning of another computation.
+
+## What the Plan preserves
+
+`lazy.plan()` exposes the logical plan already inside the LazyFrame.
+`plan.lazy()` reopens it for composition. `plan.collect_frame()` replays
+it with Polars defaults. Reopening a plan can read its sources again.
+
+Use [`lazy.prepare()`](../../../src/collections/dataframe/prepared.rs)
+to retain the configured computation. Preparation resolves the ordered
+output schema and compares it with the optimized schema before collecting
+the result. Each [IR operation](../../../src/collections/dataframe/ir_plan.rs)
+exposes its own output fields and the columns its expressions read.
+`prepared.collect_frame()` checks the returned Frame against that schema.
+The IR views describe planning. The configured LazyFrame performs collection.
+
+`lazy.collect_frame()` provides direct collection when separate inspection
+is unnecessary. The existing `lazy.collect()` returns a native Polars table
+for interoperability. Neither collection attaches a plan to the resulting
+Frame. Keep the plan if later inspection or replay matters.
+
+## How higher Designs use DataFrame
+
+BaseFrame gives the three Components graph-specific roles. Its Node holds the
+result, Link the deferred computation, and Path the retained logical plan.
+The [graph pattern](../dataset/baseframe.md) supplies the identity constraints
+that explain why particular joins and predicates occur.
+
+[Dataset Plan](plan.md) adds commitments about a Model and its Features.
+[BaseFrame preparation](../../../src/collections/dataset/base_frame/optimizer.rs)
+first asks Dataset to lower those commitments, then delegates the Polars
+schema check to DataFrame. Equal output schemas alone cannot establish that
+a query counted the right observations.
 
 ---
 
@@ -109,24 +300,6 @@ for Plan. But inside DataFrame they remain ordinary tabular transformations.
 
 ---
 
-## Relation To Plan
-
-Plan does not live inside DataFrame as doctrine. DataFrame offers lazy and eager
-tabular behavior; Plan is Dataset's reflective holding of that behavior.
-
-The passage is:
-
-```text
-Expr in DataFrame Being
-  -> Plan in Dataset Essence
-```
-
-This matters because a DataFrame expression can execute without becoming a Plan.
-A Plan begins only when Dataset mediation retains, names, and orders an
-expression sequence for reflective use.
-
----
-
 ## Relation To Dataset
 
 The relation is asymmetrical:
@@ -171,7 +344,7 @@ DataFrame does not by itself:
 - name semantic intent
 - prepare Model essence
 - bind Feature roles
-- govern Plan commitments
+- govern Dataset Plan commitments
 - produce SemDataset meaning
 - validate PureForm return
 
@@ -219,7 +392,7 @@ When reviewing a DataFrame change, ask:
 
 1. Does it preserve the ordinary Polars-facing body?
 2. Are columns, dtypes, rows, schema, and shape still inspectable?
-3. Does it clarify or obscure the `Frame:Series::Expr` triad?
+3. Which Component owns the change and which Objects does it expose?
 4. Does it keep DataFrame operations distinct from Dataset Plan mediation?
 5. Can Shell still seed its immediate register from the resulting body?
 
@@ -247,7 +420,7 @@ enough to mediate, but not yet mediated.
 
 Question:
 
-> Where does the raw content become a `Frame:Series::Expr` body?
+> Where does the raw content become a Frame with named, typed Series?
 
 Acceptable answer form:
 
@@ -279,53 +452,22 @@ dependent on Dataset awareness it should not carry.
 
 ---
 
-### Step 3 — Name the Passage (Vanishing Rule)
+### Step 3 — Identify what Dataset adds
 
-Governing doctrine: Being vanishes as independent sphere inside Essence. The
-immediate `Frame:Series::Expr` does not remain as an independent object inside
-Dataset mediation. It persists only as mediated form:
-
-```text
-Frame  ->  Frame as Model
-Series ->  Series as Feature
-Expr   ->  Expr as Plan
-```
-
-Question:
-
-> What becomes of this DataFrame body when Dataset mediates it?
-
-Acceptable answer form:
-
-- name which columns become Model body
-- name which Series become Feature candidates
-- name which Expr operations become Plan steps (or remain raw and unmediated)
-
-If the full immediate body is assumed to persist unchanged inside Dataset, the
-Vanishing Rule has been violated. Correct it by making the mediation explicit.
+When Dataset takes up the Frame, identify the Model requirements, the
+Series proposed as Features and the expressions that implement them.
+Name the rule or decision by which each proposal is admitted or refused.
+Standalone DataFrame computations need no such admission.
 
 ---
 
-### Step 4 — Check the Plan Boundary
+### Step 4 — Check the Plan boundary
 
-Governing doctrine: Plan is deferred reflection over DataFrame immediacy. It is
-not a copy of everything in DataFrame. A Plan retains, names, and orders — it
-does not claim to exhaust all immediate variation.
-
-Question:
-
-> Where does this work make a Plan, and what does the Plan explicitly exclude?
-
-Acceptable answer form:
-
-- name the Plan: `{ name, source, steps }` at minimum
-- name at least one thing the Plan does not retain (excluded columns, raw IO,
-  uninterpreted Expr operations)
-- confirm the three demands are satisfiable: ontological (body?),
-  epistemological (inspectable?), mathematical (composable?)
-
-If no exclusion can be named, the Plan is implicitly claiming to be total
-Dataset representation. That claim is false and must be corrected.
+Which Plan does the caller hold? A DataFrame `GDSPlan` exposes logical
+operations. A prepared DataFrame plan also keeps the configured LazyFrame.
+A Dataset `Plan` can contain commitments that still await lowering.
+Show which columns the plan reads, which survive projection, and what
+evidence remains available after collection.
 
 ---
 
@@ -357,7 +499,7 @@ that the path into Dataset and PureForm return is severed. This is a hard stop.
 |---|---|---|
 | 1 | EssentialBeing | Where does raw content become Frame? |
 | 2 | Asymmetry | Can this body execute without Dataset? |
-| 3 | Vanishing Rule | What becomes of Frame as Dataset mediates? |
+| 3 | Dataset mediation | What determinations does Dataset add? |
 | 4 | Plan Boundary | What does the Plan retain and exclude? |
 | 5 | Shell Seed | Can Shell still read the minimum register? |
 

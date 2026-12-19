@@ -245,7 +245,7 @@ impl DataCache {
                 .dataframe()
                 .column(field)?
                 .str()?
-                .into_iter()
+                .iter()
                 .enumerate()
             {
                 if let Some(id) = id {

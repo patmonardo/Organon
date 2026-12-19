@@ -262,11 +262,11 @@ References are organized by topic, not by project.
 
 ### DataFrame
 
-- [dataframe.md](REFERENCES/dataframe/dataframe.md) — DataFrame as ordinary Polars-facing analytic body and immediate triad
+- [dataframe.md](REFERENCES/dataframe/dataframe.md) — The root DSL and its Frame, LazyFrame and Plan Components
 - [dataframe-intuition.md](REFERENCES/dataframe/dataframe-intuition.md) — DataFrame as Intuition and first formed body
 - [frame-dsl.md](REFERENCES/dataframe/frame-dsl.md) — Dataset authoring over DataFrame execution
 - [modeling-credos.md](REFERENCES/dataframe/modeling-credos.md) — Best-practice credos for DataFrame/Dataset model creation across tabular, relational, and graph projections
-- [plan.md](REFERENCES/dataframe/plan.md) — Plan as deferred Polars-facing reflection over DataFrame immediacy
+- [plan.md](REFERENCES/dataframe/plan.md) — Dataset Plan and its relation to the DataFrame logical plan
 
 ### Dataset
 

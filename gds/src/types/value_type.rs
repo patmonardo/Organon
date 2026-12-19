@@ -189,6 +189,10 @@ impl ValueType {
                     | ValueType::BooleanArray
                     | ValueType::StringArray
                     | ValueType::BigIntArray
+                    | ValueType::StringMapArray
+                    | ValueType::LongMapArray
+                    | ValueType::DoubleMapArray
+                    | ValueType::BooleanMapArray
                     | ValueType::UntypedArray
             )
         } else if other == ValueType::UntypedMap {

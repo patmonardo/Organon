@@ -269,13 +269,13 @@ mod tests {
         );
 
         let ids_col = out.get_column("id")?;
-        let ids = ids_col.i64()?.into_no_null_iter().collect::<Vec<_>>();
+        let ids = ids_col.i64()?.no_null_iter().collect::<Vec<_>>();
         assert_eq!(ids, vec![2, 3]);
 
         let text_lower_col = out.get_column("text_lower")?;
         let text_lower = text_lower_col
             .str()?
-            .into_no_null_iter()
+            .no_null_iter()
             .map(str::to_string)
             .collect::<Vec<_>>();
         assert_eq!(

@@ -183,25 +183,25 @@ impl FrameSchema {
 /// A string column as optional values, in row order. A column of another dtype is refused (with the Polars ground).
 pub fn strings(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<String>>, FrameError> {
     let series = frame.get_column(column)?;
-    Ok(series.str()?.into_iter().map(|v| v.map(str::to_string)).collect())
+    Ok(series.str()?.iter().map(|v| v.map(str::to_string)).collect())
 }
 
 /// A `u64` column as optional values, in row order.
 pub fn u64s(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<u64>>, FrameError> {
     let series = frame.get_column(column)?;
-    Ok(series.u64()?.into_iter().collect())
+    Ok(series.u64()?.iter().collect())
 }
 
 /// An `i64` column as optional values, in row order.
 pub fn i64s(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<i64>>, FrameError> {
     let series = frame.get_column(column)?;
-    Ok(series.i64()?.into_iter().collect())
+    Ok(series.i64()?.iter().collect())
 }
 
 /// A boolean column as optional values, in row order.
 pub fn bools(frame: &GDSDataFrame, column: &str) -> Result<Vec<Option<bool>>, FrameError> {
     let series = frame.get_column(column)?;
-    Ok(series.bool()?.into_iter().collect())
+    Ok(series.bool()?.iter().collect())
 }
 
 /// A Component's named Object Frames, backed by BaseFrame in memory.

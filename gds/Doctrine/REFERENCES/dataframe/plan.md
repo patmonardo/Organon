@@ -1,46 +1,27 @@
-# Doctrine of the Plan
+# Doctrine of the Dataset Plan
 
-`Plan` is the deferred DataFrame recipe inside the Dataset Meta Pipeline. It is
-the ordinary Polars-facing form of reflection: a sequence of lazy tabular steps
-held up before execution.
-
-This reference begins with the ordinary sense of Plan. The larger ontological,
-epistemological, and mathematical readings must remain grounded in this simple
-fact: a Plan is a deferred recipe over a DataFrame body.
-
----
+This reference concerns the Plan of Model, Feature and Plan. For the logical
+plan within LazyFrame, see [DataFrame Plan](dataframe.md#what-the-plan-preserves).
 
 ## Ordinary Definition
 
-In current code, `Plan` is a Dataset-side wrapper over Polars-shaped lazy work:
+The [Dataset Plan](../../../src/collections/dataset/plan/component.rs)
+holds a source, ordered steps, synthesis and optional principle and name.
+The [source](../../../src/collections/dataset/plan/runtime.rs) can be
+a variable, an inline Dataset or a BaseFrame with a retained computation.
 
-```rust
-pub struct Plan {
-    name: Option<String>,
-    source: Source,
-    steps: Vec<Step>,
-}
-```
+The distinction matters when a program asks which operations it can execute.
 
-Its source is either:
+| Authored step | What must happen |
+|---|---|
+| `Filter`, `Select`, `WithColumns`, `Item` | Apply expressions to a LazyFrame. |
+| `Project`, `SelectWhere` | Resolve the named columns or Features used for selection. |
+| `InferSubsort` | MetaFrame must establish the inference against its taxonomy before lowering. |
+| `Split`, `Batch`, `DataOp` | Handle these outside strict tabular lowering. |
 
-- a bound Dataset variable (`Source::Var`)
-- an inline Dataset value (`Source::Value`)
-
-Its steps are ordinary tabular directions:
-
-- `Filter`
-- `Select`
-- `WithColumns`
-- `Item`
-- `Split`
-- `Batch`
-- `DataOp`
-
-The core ordinary behavior is this:
-
-`Plan` receives a DataFrame body through Dataset and applies lazy tabular steps
-without becoming a new runtime beside Polars.
+A DataFrame client can inspect a `GDSPlan` independently. A Dataset client
+can also ask what licensed a step. The Polars schema of a Boolean result,
+for instance, cannot establish the taxonomy behind an inference.
 
 ---
 

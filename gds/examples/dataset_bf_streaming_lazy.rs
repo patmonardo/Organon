@@ -24,8 +24,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut batches = Vec::new();
     for batch in stream.iter() {
         let frame = batch?;
-        let ids = frame.column("id")?.i64()?.into_no_null_iter();
-        let scores = frame.column("adjusted")?.i64()?.into_no_null_iter();
+        let ids = frame.column("id")?.i64()?.no_null_iter();
+        let scores = frame.column("adjusted")?.i64()?.no_null_iter();
         batches.push(ids.zip(scores).collect::<Vec<_>>());
     }
     assert_eq!(

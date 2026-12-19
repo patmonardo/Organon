@@ -100,11 +100,7 @@ pub fn get_series_item_by_key(series: &Series, key: SeriesKey) -> PolarsResult<S
 pub fn get_df_item_by_key(df: &DataFrame, key: DataFrameKey) -> PolarsResult<DataFrameGetItem> {
     match key {
         DataFrameKey::Column(name) => {
-            let series = df
-                .column(&name)?
-                .as_series()
-                .cloned()
-                .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))?;
+            let series = df.column(&name)?.as_materialized_series().clone();
             Ok(DataFrameGetItem::Series(series))
         }
         DataFrameKey::Columns(names) => {
@@ -174,10 +170,7 @@ enum ColumnSelection {
 fn select_columns(df: &DataFrame, selector: ColSelector) -> PolarsResult<ColumnSelection> {
     match selector {
         ColSelector::Name(name) => Ok(ColumnSelection::Series(
-            df.column(&name)?
-                .as_series()
-                .cloned()
-                .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))?,
+            df.column(&name)?.as_materialized_series().clone(),
         )),
         ColSelector::Names(names) => {
             let refs: Vec<&str> = names.iter().map(|name| name.as_str()).collect();
@@ -269,20 +262,20 @@ fn column_at_index(df: &DataFrame, index: usize) -> PolarsResult<Series> {
     let column = df.columns().get(index).ok_or_else(|| {
         PolarsError::ComputeError(format!("column index {index} is out of bounds").into())
     })?;
-    column
-        .as_series()
-        .cloned()
-        .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))
+    Ok(column.as_materialized_series().clone())
 }
 
-fn normalize_index(index: i64, len: usize) -> PolarsResult<usize> {
+pub(in crate::collections::dataframe) fn normalize_index(
+    index: i64,
+    len: usize,
+) -> PolarsResult<usize> {
     let len_i64 = len as i64;
     let mut idx = index;
     if idx < 0 {
         idx += len_i64;
     }
     if idx < 0 || idx >= len_i64 {
-        return Err(PolarsError::ComputeError(
+        return Err(PolarsError::OutOfBounds(
             format!("index {index} is out of bounds for length {len}").into(),
         ));
     }

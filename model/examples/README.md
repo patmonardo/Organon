@@ -17,6 +17,11 @@ implementations. The [component map](../../gds/examples/dataset_mvc/form_target.
 shows which sources each Agent component installs. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
 governs the two business examples.
 
+## Design studies
+
+[Kośa](kosa/README.md) explores review of one Workbook claim at a time.
+Its offline prototype reads the curated Karma example.
+
 ## Review a change
 
 Run these commands inside the example package with workspace dependencies installed.

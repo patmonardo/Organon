@@ -7,9 +7,9 @@ import type { Studies, Study } from '@data/schema/baseframe';
 import type { doctrineReading } from '@model/doctrine';
 import { DoctrineHelp } from './doctrine';
 
-const lessons = { walks: 'Token and Lemma', surprisal: 'Unigram surprisal' };
+export const lessons = { walks: 'Token and Lemma', surprisal: 'Unigram surprisal' };
 const panels = { query: 'GQL notation', authored: 'Authored plan', optimized: 'Optimized plan' };
-function Choices<T extends string>({ label, options, value, select }: {
+export function Choices<T extends string>({ label, options, value, select }: {
   label: string; options: Record<T, string>; value: T; select: (option: T) => void;
 }) {
   return <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
@@ -28,7 +28,7 @@ const selected = 'border-blue-500 bg-blue-50 ring-1 ring-blue-500';
 const idle = 'border-slate-200 bg-white hover:border-blue-400';
 
 // The arrows show traversal. The graph stores all three relationships from Token to Lemma.
-function Walks({ data, index, select }: Selection & { data: Studies['walks'] }) {
+export function Walks({ data, index, select }: Selection & { data: Studies['walks'] }) {
   const row = data.rows[index];
   const token = data.nodes.find(n => n.id === row.token)!;
   const lemma = data.nodes.find(n => n.id === row.lemma)!;
@@ -92,7 +92,7 @@ function Walks({ data, index, select }: Selection & { data: Studies['walks'] }) 
   </>;
 }
 
-function Surprisal({ data, index, select }: Selection & { data: Studies['surprisal'] }) {
+export function Surprisal({ data, index, select }: Selection & { data: Studies['surprisal'] }) {
   const row = data.rows[index];
   const maxBits = Math.max(1, ...data.rows.map(r => r.bits));
   return <>
@@ -132,7 +132,6 @@ function Surprisal({ data, index, select }: Selection & { data: Studies['surpris
 
 function PlanInspector({ query, plan }: { query: string; plan: Studies[Study]['plan'] }) {
   const [panel, setPanel] = useState<keyof typeof panels>('query');
-  const matches = plan.result === plan.replay;
   return <section className={card}>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="font-semibold">Query and Polars plan</h2>
@@ -143,7 +142,13 @@ function PlanInspector({ query, plan }: { query: string; plan: Studies[Study]['p
       : 'Polars output from the recorded Path. Compare which columns and filters reach each scan.'}</p>
     <pre aria-label={panels[panel]} tabIndex={0}
       className="max-h-96 overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] rounded-lg bg-slate-950 p-4 text-xs leading-6 text-slate-100">{panel === 'query' ? query : plan[panel]}</pre>
-    <details className="mt-4 text-sm">
+    <Replay plan={plan} />
+  </section>;
+}
+
+export function Replay({ plan }: { plan: Studies[Study]['plan'] }) {
+  const matches = plan.result === plan.replay;
+  return <details className="mt-4 text-sm">
       <summary className="cursor-pointer font-medium">
         {matches && <CheckCircleIcon className="mr-1 inline size-5 text-teal-700" />}
         Path replay · {matches ? 'Fingerprints match' : 'Fingerprints differ'}
@@ -154,8 +159,7 @@ function PlanInspector({ query, plan }: { query: string; plan: Studies[Study]['p
         <dt>Result</dt><dd className="break-all font-mono">{plan.result}</dd>
         <dt>Replay</dt><dd className="break-all font-mono">{plan.replay}</dd>
       </dl>
-    </details>
-  </section>;
+    </details>;
 }
 
 export function BaseFrameView({ studies, notation, reading }: {

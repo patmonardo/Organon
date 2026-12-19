@@ -76,7 +76,7 @@ fn proof_evidence(frames: &ConceptFrames) -> Result<[String; 2], Box<dyn std::er
     let ids = basis.node().property("basis")?;
     assert_eq!(ids.str()?.get(0), ids.str()?.get(1));
     let proved = basis.node().property("proved")?;
-    let outcomes: Vec<_> = proved.bool()?.into_iter().collect();
+    let outcomes: Vec<_> = proved.bool()?.iter().collect();
     assert!(outcomes.contains(&Some(true)) && outcomes.contains(&Some(false)));
     println!(
         "Two attempts share a recorded premise basis\n{}",

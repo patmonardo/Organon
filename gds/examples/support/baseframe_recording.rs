@@ -1,11 +1,12 @@
 //! Collect the two independent experiments in Doctrine 034 for the TS Workbench.
-use gds::collections::dataframe::{lit, GDSDataFrame};
+use gds::collections::dataframe::{lit, GDSDataFrame, GDSIrPlan};
 use gds::collections::dataset::{
     base_frame::{compute::Runner, kg::KnowledgeGraph, statement::Statement},
     dsl::functions::graph::{incoming, matching, node, outgoing},
 };
 use gds::{gql_return, tbl_def};
 use serde_json::{json, Value};
+use std::collections::BTreeSet;
 use std::error::Error;
 
 #[path = "doctrine_fixture.rs"]
@@ -13,12 +14,65 @@ mod doctrine_fixture;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
+fn profile(frame: &GDSDataFrame) -> Result<Vec<Value>> {
+    frame
+        .column_names()
+        .into_iter()
+        .map(|name| {
+            let series = frame.get_column(&name)?;
+            Ok(json!({
+                "name": name, "dtype": format!("{:?}", series.dtype()),
+                "nulls": series.null_count(), "distinct": series.n_unique()?,
+            }))
+        })
+        .collect()
+}
+
+// Preserve each IR operation's own schema. Optimization can remove or combine
+// operations, so the two traversals have independent positions.
+fn operations(plan: &GDSIrPlan) -> Vec<Value> {
+    plan.nodes()
+        .iter()
+        .map(|node| {
+            let fields: Vec<_> = node
+                .schema()
+                .iter()
+                .map(|(name, dtype)| json!({"name": name.as_str(), "dtype": format!("{dtype:?}")}))
+                .collect();
+            json!({"kind": node.kind(), "reads": node.column_references(), "fields": fields})
+        })
+        .collect()
+}
+
 fn plans(runner: &Runner) -> Result<Value> {
     let base = runner.base().ok_or("Missing collected result")?;
     let fingerprint = base.node().fingerprint();
     let replay = base.path().collect()?.fingerprint();
     assert_eq!(fingerprint, replay);
+    let resolved = base.plan().resolved()?;
+    let optimized = base.plan().optimized()?;
+    assert_eq!(resolved.schema().as_ref(), optimized.schema().as_ref());
+    assert_eq!(resolved.schema().as_ref(), &base.dataframe().schema());
+    let lazy = base.lazyframe().plan();
+    let steps: Vec<_> = lazy
+        .nodes()
+        .iter()
+        .map(|node| {
+            let exprs = node.exprs();
+            let reads: BTreeSet<_> = exprs
+                .iter()
+                .flat_map(|expr| (*expr).clone().meta().root_names())
+                .map(|name| name.to_string())
+                .collect();
+            let expressions: Vec<_> = exprs.iter().map(|expr| format!("{expr:?}")).collect();
+            json!({"kind": node.kind(), "reads": reads, "expressions": expressions})
+        })
+        .collect();
     Ok(json!({
+        "columns": profile(base.dataframe())?,
+        "lazy": steps,
+        "resolvedOps": operations(&resolved),
+        "optimizedOps": operations(&optimized),
         "authored": base.plan().explain(false)?,
         "optimized": base.plan().explain(true)?,
         "result": fingerprint, "replay": replay,
@@ -29,7 +83,7 @@ fn text_rows(frame: &GDSDataFrame, fields: &[&str]) -> Result<Vec<Value>> {
     let mut rows = vec![json!({}); frame.row_count()];
     for field in fields {
         let column = frame.get_column(field)?;
-        for (row, value) in rows.iter_mut().zip(column.str()?) {
+        for (row, value) in rows.iter_mut().zip(column.str()?.iter()) {
             row[*field] = json!(value.ok_or("Missing graph property")?);
         }
     }
@@ -82,6 +136,7 @@ fn lemma_walks() -> Result<Value> {
         }
     }
     Ok(json!({
+        "sources": {"nodes": profile(&nodes)?, "links": profile(&links)?},
         "nodes": text_rows(&nodes, &["id", "label", "form"])?,
         "links": text_rows(&links, &["id", "source", "target", "kind"])?,
         "rows": rows, "plan": plans(&runner)?,
@@ -111,7 +166,8 @@ pub fn write(runner: &Runner, tokens: &GDSDataFrame) -> Result<()> {
     let recording = json!({
         "walks": lemma_walks()?,
         "surprisal": {
-            "tokens": text_rows(tokens, &["id", "word"])?,
+            "sources": {"nodes": profile(tokens)?},
+            "tokens": text_rows(tokens, &["id", "label", "word"])?,
             "rows": rows, "plan": plans(runner)?,
         }
     });

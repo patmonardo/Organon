@@ -10,7 +10,7 @@ use std::error::Error;
 fn batches(stream: StreamingDataset) -> Result<Vec<Vec<i64>>, Box<dyn Error>> {
     let mut result = Vec::new();
     for frame in stream.iter() {
-        result.push(frame?.column("id")?.i64()?.into_no_null_iter().collect());
+        result.push(frame?.column("id")?.i64()?.no_null_iter().collect());
     }
     Ok(result)
 }

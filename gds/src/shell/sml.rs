@@ -218,10 +218,10 @@ impl PreparedModel {
         let mut columns = Vec::new();
         for column in table.dataframe().columns() {
             let values = if let Ok(numbers) = column.i64() {
-                numbers.into_iter().take(100).collect::<Vec<_>>()
+                numbers.iter().take(100).collect::<Vec<_>>()
             } else if let Ok(numbers) = column.u32() {
                 numbers
-                    .into_iter()
+                    .iter()
                     .take(100)
                     .map(|v| v.map(i64::from))
                     .collect()

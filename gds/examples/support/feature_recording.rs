@@ -8,7 +8,7 @@ fn record(baseline: &MetaFrame) -> Result<Value, Box<dyn Error>> {
         .table()
         .get_column("value")?
         .i64()?
-        .into_no_null_iter()
+        .no_null_iter()
         .collect();
     let dependencies = baseline.dependencies();
     let names = dependencies.labels();
@@ -70,7 +70,7 @@ fn record(baseline: &MetaFrame) -> Result<Value, Box<dyn Error>> {
             let values: Vec<_> = table
                 .get_column(&name)?
                 .i64()?
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect();
             assert_eq!(values.len(), table.row_count());
             columns.push(json!({"name": name, "values": values}));

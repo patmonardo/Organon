@@ -7,7 +7,7 @@ use super::{
     walk::PathWalk,
 };
 use crate::collections::dataframe::pl::PolarsResult;
-use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSIrPlan, GDSPlan};
+use crate::collections::dataframe::{GDSExpr, GDSIrPlan, GDSPlan};
 use crate::collections::dataset::base_frame::{
     data_resolver::DataResolver, graph_source::GraphSources, source_provider::SourceArguments,
 };
@@ -59,11 +59,7 @@ impl Path {
 
     /// Execute the lowered plan and return the Node that appeared.
     pub fn collect(&self) -> PolarsResult<Node> {
-        self.plan
-            .lazy()
-            .collect()
-            .map(GDSDataFrame::new)
-            .map(Node::new)
+        self.plan.collect_frame().map(Node::new)
     }
 
     pub fn optimized(&self) -> PolarsResult<GDSIrPlan> {

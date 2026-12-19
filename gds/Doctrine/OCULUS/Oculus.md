@@ -98,7 +98,12 @@ A Frame encloses and relates determinations. The three Frames below each hold a 
 
 ### 2.2 DataFrame
 
-A DataFrame presents tabular determinations as addressable rows and columns, with types, values, and operations for transforming them. It is computational material within the Frames. Before BaseFrame was developed, this document treated DataFrame as its counterpart to MetaFrame; that earlier distinction does not describe the present architecture.
+[DataFrame](../REFERENCES/dataframe/dataframe.md) is the root DSL.
+Its Components are Frame, LazyFrame and Plan. Frame presents named Series,
+LazyFrame composes expressions, and Plan exposes the computation for inspection
+and replay. `GDSDataFrame` wraps the Polars table. A standalone program can
+begin and end with this Object. Dataset takes up these powers in its own
+Components.
 
 ### 2.3 BaseFrame
 

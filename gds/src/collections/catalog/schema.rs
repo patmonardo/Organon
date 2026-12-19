@@ -110,19 +110,14 @@ pub fn value_type_to_polars_dtype(
                 .unwrap_or(TimeUnit::Milliseconds),
             None,
         )))),
-        ValueType::StringMap
-        | ValueType::LongMap
-        | ValueType::DoubleMap
-        | ValueType::BooleanMap
-        | ValueType::StringMapArray
-        | ValueType::LongMapArray
-        | ValueType::DoubleMapArray
-        | ValueType::BooleanMapArray => None,
-        _ => None,
+        other => crate::collections::dataframe::property_map::storage(other),
     }
 }
 
 pub fn polars_dtype_to_value_type(dtype: &DataType) -> ValueType {
+    if let Some(kind) = crate::collections::dataframe::property_map::kind(dtype) {
+        return kind;
+    }
     match dtype {
         DataType::Int8 => ValueType::Byte,
         DataType::Int16 => ValueType::Short,
@@ -152,6 +147,7 @@ pub fn polars_dtype_to_value_type(dtype: &DataType) -> ValueType {
             DataType::Datetime(_, _) => ValueType::DateTimeArray,
             _ => ValueType::UntypedArray,
         },
+        DataType::Struct(_) => ValueType::UntypedMap,
         DataType::Null => ValueType::Null,
         _ => ValueType::Unknown,
     }

@@ -110,7 +110,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ) -> Result<(), Box<dyn std::error::Error>> {
         let a = table.get_column(left)?;
         let b = table.get_column(right)?;
-        let actual: BTreeSet<_> = a.str()?.into_iter().zip(b.str()?).collect();
+        let actual: BTreeSet<_> = a.str()?.iter().zip(b.str()?.iter()).collect();
         let wanted = expected.iter().map(|&(x, y)| (Some(x), Some(y))).collect();
         if table.row_count() != expected.len() || actual != wanted {
             return Err(

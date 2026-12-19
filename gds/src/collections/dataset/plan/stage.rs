@@ -90,7 +90,7 @@ impl Plan {
                     continue;
                 };
                 let offending: BTreeSet<String> = values
-                    .into_iter()
+                    .iter()
                     .flatten()
                     .filter(|value| !schema.keeps_promise(&column, &promised, value))
                     .map(str::to_string)

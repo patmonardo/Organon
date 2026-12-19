@@ -187,7 +187,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     let dummies = cleaned.to_dummies(Some(&["domain", "split"]), Some("__"), false, false)?;
-    let sampled = cleaned.sample(Some(4), None, false, true, Some(7))?;
+    let sampled = cleaned.sample(Some(4), None, false, Some(true), Some(7))?;
     let every2 = cleaned.gather_every(2, 0)?;
 
     println!("dummies columns: {}", dummies.column_count());

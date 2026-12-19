@@ -310,7 +310,7 @@ impl LinkAnchors {
                     candidates
                         .column("id")?
                         .str()?
-                        .into_iter()
+                        .iter()
                         .flatten()
                         .map(str::to_owned),
                 );

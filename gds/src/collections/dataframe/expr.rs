@@ -1,7 +1,6 @@
 //! Series/Expr pipeline helpers.
 
-use polars::error::PolarsError;
-use polars::prelude::{col as pl_col, Column, DataFrame, Expr, IntoLazy, PolarsResult, Series};
+use polars::prelude::{Expr, PolarsResult, Series};
 
 use crate::collections::dataframe::expressions::array::ExprArray;
 use crate::collections::dataframe::expressions::binary::ExprBinary;
@@ -120,13 +119,18 @@ pub fn arr_ns(expr: Expr) -> ExprArray {
     ExprArray::new(expr)
 }
 
+/// Expr namespace helper for struct operations.
+pub fn struct_ns(expr: Expr) -> ExprStruct {
+    ExprStruct::new(expr)
+}
+
 /// Expr namespace helper for string operations.
 pub fn str_ns(expr: Expr) -> ExprString {
     ExprString::new(expr)
 }
 
 fn series_col_expr(series: &Series) -> Expr {
-    pl_col(series.name().as_str())
+    super::col_exact(series.name().as_str())
 }
 
 impl SeriesExpr {
@@ -210,7 +214,7 @@ impl SeriesExpr {
     }
 }
 
-impl_series_expr_ns!(SeriesExprString, ExprString);
+impl_series_expr_ns!(SeriesExprString, ExprString, result);
 impl_series_expr_ns!(SeriesExprList, ExprList);
 impl_series_expr_ns!(SeriesExprDateTime, ExprDateTime);
 impl_series_expr_ns!(SeriesExprBinary, ExprBinary, result);
@@ -222,9 +226,16 @@ impl_series_expr_ns!(SeriesExprMeta, ExprMeta);
 impl_series_expr_ns!(SeriesExprExt, ExprExt);
 
 fn eval_series_expr(series: &Series, expr: Expr) -> PolarsResult<Series> {
-    let df = DataFrame::new_infer_height(vec![Column::from(series.clone())])?;
-    let out = df.lazy().select([expr]).collect()?;
-    out.select_at_idx(0)
-        .map(|column| column.as_materialized_series().clone())
-        .ok_or_else(|| PolarsError::ComputeError("expression produced no output".into()))
+    let df = super::GDSDataFrame::from_series(vec![series.clone()])?;
+    let out = df.select(&[expr])?;
+    if out.width() != 1 {
+        return Err(polars::prelude::PolarsError::ShapeMismatch(
+            format!(
+                "expected one Series, got {} columns. Use a Frame projection for multiple columns",
+                out.width()
+            )
+            .into(),
+        ));
+    }
+    out.to_series(0)
 }

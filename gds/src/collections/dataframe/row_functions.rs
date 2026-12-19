@@ -1,5 +1,5 @@
-//! Named elementwise Rust operations for serializable BaseFrame expressions.
-//! Only the implementations below can enter a graph row or be restored by name.
+//! Named elementwise Rust operations for serializable DataFrame expressions.
+//! BaseFrame only admits the graph operations listed in GRAPH_BUILTINS.
 use super::string_distance;
 use polars::prelude::{
     Column, DataType, Expr, Field, Float64Type, Int64Type, IntoColumn, ListBuilderTrait,
@@ -18,6 +18,13 @@ pub(crate) struct Builtin {
 }
 
 impl Builtin {
+    pub(crate) fn matches(&self, expr: &Expr) -> bool {
+        matches!(expr, Expr::AnonymousFunction {
+            input, function: LazySerde::Named {name, payload:None, value: Some(fun)}, options, ..
+        } if *options == FunctionOptions::elementwise() && name == self.name
+            && input.len() == self.arity && Arc::ptr_eq(fun, &self.implementation))
+    }
+
     pub(crate) fn call(&self, input: Vec<Expr>) -> Expr {
         Expr::AnonymousFunction {
             input,
@@ -57,16 +64,171 @@ pub(crate) static LIST_SCOPE: LazyLock<Builtin> = LazyLock::new(|| Builtin {
     implementation: Arc::new(BaseColumnUdf::new(list_scope, list_scope_field)),
 });
 
-const BUILTINS: [&LazyLock<Builtin>; 4] = [&DISTANCE, &RANGE, &SUM_INPUT, &LIST_SCOPE];
+// These two operations exist in the reference client after 0.55.2. Register
+// their versioned names for Plan replay separately from GQL admission.
+pub(super) static TO_CODE_POINT: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.str.to_code_point.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        to_code_point,
+        |_: &Schema, fields: &[Field]| Ok(Field::new(fields[0].name().clone(), DataType::UInt32)),
+    )),
+});
+pub(super) static FROM_CODE_POINT: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.str.from_code_point.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        from_code_point,
+        |_: &Schema, fields: &[Field]| Ok(Field::new(fields[0].name().clone(), DataType::String)),
+    )),
+});
 
-pub(crate) fn is_builtin(expr: &Expr) -> bool {
-    matches!(expr, Expr::AnonymousFunction {
-        input, function: LazySerde::Named {name, payload:None, value: Some(fun)}, options, ..
-    } if *options == FunctionOptions::elementwise() && BUILTINS.iter().any(|b|
-        name == b.name && input.len()==b.arity && Arc::ptr_eq(fun, &b.implementation)))
+fn to_code_point(columns: &mut [Column]) -> PolarsResult<Column> {
+    let source = &columns[0];
+    if source.dtype() == &DataType::Null {
+        return Ok(Column::full_null(
+            source.name().clone(),
+            source.len(),
+            &DataType::UInt32,
+        ));
+    }
+    let points: polars::prelude::UInt32Chunked =
+        polars::prelude::arity::unary_elementwise(source.str()?, |word| {
+            word.and_then(|s| s.chars().next()).map(u32::from)
+        });
+    Ok(points.into_column())
 }
 
-// Polars 0.53's generic opaque function materializer requires Python.
+fn from_code_point(columns: &mut [Column]) -> PolarsResult<Column> {
+    let source = &columns[0];
+    if !source.dtype().is_integer() && source.dtype() != &DataType::Null {
+        return Err(PolarsError::InvalidOperation(
+            format!("expected an integer code point, got {}", source.dtype()).into(),
+        ));
+    }
+    let points = source.cast(&DataType::UInt32)?;
+    if points.null_count() != source.null_count() {
+        let invalid = source.filter(&(source.is_not_null() & points.is_null()))?;
+        return Err(PolarsError::ComputeError(
+            format!("invalid Unicode code point: {}", invalid.get(0)?).into(),
+        ));
+    }
+    let strings = points
+        .u32()?
+        .try_apply_into_string_amortized(|point, buf| {
+            buf.push(char::from_u32(point).ok_or_else(|| {
+                PolarsError::ComputeError(format!("invalid Unicode code point: {point}").into())
+            })?);
+            PolarsResult::Ok(())
+        })?;
+    Ok(strings.into_column())
+}
+
+// The pinned engine supports array arithmetic (including scalar multiplication).
+// Require equal-width arrays here before using its native per-row sum for dot.
+pub(super) static ARRAY_PRODUCTS: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.arr.products.v1",
+    arity: 2,
+    implementation: Arc::new(BaseColumnUdf::new(
+        |columns: &mut [Column]| {
+            let dtype = product_dtype(columns[0].dtype(), columns[1].dtype())?;
+            &columns[0].cast(&dtype)? * &columns[1].cast(&dtype)?
+        },
+        |_: &Schema, fields: &[Field]| {
+            let dtype = product_dtype(fields[0].dtype(), fields[1].dtype())?;
+            Ok(Field::new(fields[0].name().clone(), dtype))
+        },
+    )),
+});
+
+fn product_dtype(left: &DataType, right: &DataType) -> PolarsResult<DataType> {
+    let (DataType::Array(a, width), DataType::Array(b, other)) = (left, right) else {
+        return Err(PolarsError::InvalidOperation(
+            format!("arr.dot expects two arrays, got {left} and {right}").into(),
+        ));
+    };
+    if width != other {
+        return Err(PolarsError::ShapeMismatch(
+            format!("arr.dot requires equal widths, got {width} and {other}").into(),
+        ));
+    }
+    let inner = polars_core::utils::try_get_supertype(a, b)?;
+    if !inner.is_primitive_numeric() || inner == DataType::Float16 {
+        return Err(PolarsError::InvalidOperation(
+            format!("arr.dot requires numeric elements, got {inner}").into(),
+        ));
+    }
+    Ok(DataType::Array(Box::new(inner), *width))
+}
+
+// Native 0.55.2 rename_fields silently zips unequal widths. Carry the
+// requested names as a typed scalar so planning and execution both see
+// the same ordered schema, including when the input has zero rows.
+pub(super) static STRUCT_RENAME: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.struct.rename_fields.v1",
+    arity: 2,
+    implementation: Arc::new(BaseColumnUdf::new(
+        |columns: &mut [Column]| {
+            let fields = renamed_fields(columns[0].dtype(), columns[1].dtype())?;
+            let mut iter = fields.into_iter();
+            let out = columns[0].struct_()?.try_apply_fields(|s| {
+                let field = iter
+                    .next()
+                    .ok_or_else(|| PolarsError::ShapeMismatch("missing field name".into()))?;
+                Ok(s.clone().with_name(field.name))
+            })?;
+            Ok(out.into_column())
+        },
+        |_: &Schema, fields: &[Field]| {
+            let out = renamed_fields(fields[0].dtype(), fields[1].dtype())?;
+            Ok(Field::new(fields[0].name().clone(), DataType::Struct(out)))
+        },
+    )),
+});
+
+fn renamed_fields(input: &DataType, template: &DataType) -> PolarsResult<Vec<Field>> {
+    let (DataType::Struct(fields), DataType::Struct(names)) = (input, template) else {
+        return Err(PolarsError::InvalidOperation(
+            "rename_fields expects a struct".into(),
+        ));
+    };
+    if fields.len() != names.len() {
+        return Err(PolarsError::SchemaMismatch(
+            format!("expected {} field names, got {}", fields.len(), names.len()).into(),
+        ));
+    }
+    let mut seen = std::collections::HashSet::with_capacity(names.len());
+    fields
+        .iter()
+        .zip(names)
+        .map(|(field, name)| {
+            if !seen.insert(name.name()) {
+                return Err(PolarsError::Duplicate(
+                    format!("duplicate struct field {}", name.name()).into(),
+                ));
+            }
+            Ok(Field::new(name.name().clone(), field.dtype().clone()))
+        })
+        .collect()
+}
+
+pub(crate) static MAP_ENTRIES: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.map.entries.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        super::property_map::validate,
+        super::property_map::output,
+    )),
+});
+
+const GRAPH_BUILTINS: [&LazyLock<Builtin>; 5] =
+    [&DISTANCE, &RANGE, &SUM_INPUT, &LIST_SCOPE, &MAP_ENTRIES];
+
+pub(crate) fn is_builtin(expr: &Expr) -> bool {
+    GRAPH_BUILTINS.iter().any(|builtin| builtin.matches(expr))
+}
+
+// Polars 0.55.2's generic opaque function materializer requires Python.
 // Reconstruct only our exact versioned, payload-free encodings.
 pub(super) fn restore(expr: Expr) -> PolarsResult<Expr> {
     expr.try_map_expr(|node| match node {
@@ -76,8 +238,15 @@ pub(super) fn restore(expr: Expr) -> PolarsResult<Expr> {
             options,
             fmt_str,
         } => {
-            let Some(b) = BUILTINS
+            let Some(b) = GRAPH_BUILTINS
                 .iter()
+                .copied()
+                .chain([
+                    &TO_CODE_POINT,
+                    &FROM_CODE_POINT,
+                    &ARRAY_PRODUCTS,
+                    &STRUCT_RENAME,
+                ])
                 .find(|b| bytes.as_ref() == format!("PLNAMEDFN{}!", b.name).as_bytes())
             else {
                 return Ok(Expr::AnonymousFunction {

@@ -33,6 +33,9 @@ export function AnalyticsView({ guides, children }: { guides: typeof analyticsGu
         </Link>
       ))}
     </section>
+    <Link href="/baseframe" className="flex items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm font-medium text-blue-900 hover:bg-blue-100">
+      Inspect BaseFrame Components and Polars plans <ArrowRightIcon className="size-4 shrink-0" />
+    </Link>
     <MetaFrameStudies />
     <Link href="/doctrine/documents" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 px-5 py-4 text-sm font-medium text-amber-950 hover:bg-amber-100">
       <span>Why is the cat undetermined? Follow a document through all three Frames.</span>

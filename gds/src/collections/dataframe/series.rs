@@ -1,6 +1,7 @@
-//! Series builders and helpers (py-polars shaped).
+//! Frame's Series client. See `polars-python/src/series/general.rs`.
 
-use polars::prelude::{DataType, NamedFrom, Series};
+mod manipulation;
+use polars::prelude::{AnyValue, DataType, NamedFrom, PolarsError, PolarsResult, Series};
 
 use crate::collections::dataframe::namespaces::array::ArrayNameSpace;
 use crate::collections::dataframe::namespaces::binary::BinaryNameSpace;
@@ -10,6 +11,7 @@ use crate::collections::dataframe::namespaces::ext::ExtNameSpace;
 use crate::collections::dataframe::namespaces::list::ListNameSpace;
 use crate::collections::dataframe::namespaces::string::StringNameSpace;
 use crate::collections::dataframe::namespaces::structure::StructNameSpace;
+use crate::collections::dataframe::utils::getitem::normalize_index;
 use crate::collections::dataframe::utils::udfs::{
     suggest_from_function_name, MapTarget, UdfError, UdfRewriteSuggestion,
 };
@@ -18,6 +20,52 @@ use crate::collections::dataframe::utils::udfs::{
 #[derive(Debug, Clone)]
 pub struct GDSSeries {
     series: Series,
+}
+
+impl From<&GDSSeries> for GDSSeries {
+    fn from(value: &GDSSeries) -> Self {
+        value.clone()
+    }
+}
+
+impl From<Series> for GDSSeries {
+    fn from(value: Series) -> Self {
+        Self::new(value)
+    }
+}
+
+impl From<&Series> for GDSSeries {
+    fn from(value: &Series) -> Self {
+        Self::new(value.clone())
+    }
+}
+
+pub(super) fn check_lengths(left: usize, right: usize, broadcast_left: bool) -> PolarsResult<()> {
+    if left == right || right == 1 || (broadcast_left && left == 1) {
+        return Ok(());
+    }
+    Err(PolarsError::ShapeMismatch(
+        format!("cannot pair {left} rows with {right} values. Supply one value or one per row")
+            .into(),
+    ))
+}
+
+impl From<bool> for GDSSeries {
+    fn from(value: bool) -> Self {
+        Self::from("literal", &[value][..])
+    }
+}
+
+impl From<&str> for GDSSeries {
+    fn from(value: &str) -> Self {
+        Self::from("literal", &[value][..])
+    }
+}
+
+impl From<String> for GDSSeries {
+    fn from(value: String) -> Self {
+        value.as_str().into()
+    }
 }
 
 macro_rules! series_ns_getter {
@@ -43,6 +91,21 @@ impl GDSSeries {
         }
     }
 
+    /// One string list per row, including typed empty lists.
+    pub fn from_list_str(name: &str, rows: &[&[&str]]) -> Self {
+        if rows.is_empty() {
+            return Self::new(Series::new_empty(
+                name.into(),
+                &DataType::List(Box::new(DataType::String)),
+            ));
+        }
+        let lists: Vec<_> = rows
+            .iter()
+            .map(|values| Series::new("".into(), *values))
+            .collect();
+        Self::from(name, lists.as_slice())
+    }
+
     pub fn from_list_i64(name: &str, values: &[Vec<i64>]) -> Self {
         Self {
             series: series_list_i64(name, values),
@@ -65,6 +128,70 @@ impl GDSSeries {
         self.series.dtype()
     }
 
+    pub fn len(&self) -> usize {
+        self.series.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.series.is_empty()
+    }
+
+    pub fn null_count(&self) -> usize {
+        self.series.null_count()
+    }
+
+    pub fn has_nulls(&self) -> bool {
+        self.series.has_nulls()
+    }
+
+    /// Compare values, treating corresponding nulls as equal.
+    pub fn equals(&self, other: &Self) -> bool {
+        self.equals_with_options(other, false, false, true)
+    }
+
+    pub fn equals_with_options(
+        &self,
+        other: &Self,
+        check_dtypes: bool,
+        check_names: bool,
+        null_equal: bool,
+    ) -> bool {
+        if (check_dtypes && self.dtype() != other.dtype())
+            || (check_names && self.name() != other.name())
+        {
+            return false;
+        }
+        if null_equal {
+            self.series.equals_missing(&other.series)
+        } else {
+            self.series.equals(&other.series)
+        }
+    }
+
+    /// Keep only the values where the mask is true.
+    pub fn filter(&self, mask: &Self) -> PolarsResult<Self> {
+        check_lengths(self.len(), mask.len(), false)?;
+        self.series.filter(mask.series.bool()?).map(Self::new)
+    }
+
+    /// Drop the true entries, retaining both false and unknown entries.
+    pub fn remove(&self, mask: &Self) -> PolarsResult<Self> {
+        mask.series.bool()?;
+        self.filter(&mask.neq_missing(true)?)
+    }
+
+    pub fn get_index(&self, index: usize) -> PolarsResult<AnyValue<'_>> {
+        self.series.get(index)
+    }
+
+    pub fn get_index_signed(&self, index: isize) -> PolarsResult<AnyValue<'_>> {
+        self.get_index(normalize_index(index as i64, self.len())?)
+    }
+
+    pub fn gather_with_series(&self, indices: &Self) -> PolarsResult<Self> {
+        self.series.take(indices.series.idx()?).map(Self::new)
+    }
+
     series_ns_getter!(bin, BinaryNameSpace);
 
     series_ns_getter!(cat, CategoricalNameSpace);
@@ -76,6 +203,10 @@ impl GDSSeries {
     series_ns_getter!(dt, DateTimeNameSpace);
 
     series_ns_getter!(structure, StructNameSpace);
+
+    pub fn struct_(&self) -> StructNameSpace {
+        self.structure()
+    }
 
     pub fn record(&self) -> StructNameSpace {
         self.structure()

@@ -81,7 +81,7 @@ fn chained_let_uses_current_args_and_only_final_path_survives() {
         .unwrap()
         .i64()
         .unwrap()
-        .into_no_null_iter()
+        .no_null_iter()
         .collect();
     assert_eq!(answers, [2, 3]);
     runner.set_args(Some(args(2.0)));
@@ -681,7 +681,7 @@ fn let_records_materialize_lemma_links_in_one_program() {
     assert_eq!(rows.row_count(), 2);
     let forms = rows.get_column("form").unwrap();
     let positions = rows.get_column("position").unwrap();
-    for (i, form) in forms.str().unwrap().into_no_null_iter().enumerate() {
+    for (i, form) in forms.str().unwrap().no_null_iter().enumerate() {
         let (position, reference) = match form {
             "runs" => (1, "$a1"),
             "ran" => (2, "$a2"),

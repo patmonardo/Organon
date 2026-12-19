@@ -62,7 +62,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let appearance = base.node().dataframe().sort(&["id"], Default::default())?;
     println!("{}", appearance.dataframe());
     let ids = appearance.dataframe().column("id")?.str()?;
-    assert_eq!(ids.into_iter().collect::<Vec<_>>(), [Some("a"), Some("b")]);
+    assert_eq!(ids.iter().collect::<Vec<_>>(), [Some("a"), Some("b")]);
 
     println!("\n4. Link: the deferred computation that can produce the appearance.");
     let linked = GDSDataFrame::new(base.link().lazyframe().clone().collect()?)

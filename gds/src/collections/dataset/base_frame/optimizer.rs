@@ -4,22 +4,15 @@
 //! This entry point accepts a strictly lowerable Plan, resolves its Polars
 //! representation and exposes the optimizer's IR without collecting data.
 
-use crate::collections::dataframe::{GDSIrPlan, GDSLazyFrame, GDSPlan};
+use crate::collections::dataframe::{
+    DataFramePlanError, GDSIrPlan, GDSLazyFrame, GDSPlan, PreparedDataFramePlan,
+};
 use crate::collections::dataset::plan::{Plan, PlanError};
 
 use super::BaseFrame;
 
-/// A lowered computation and the Polars IR before and after optimization.
-///
-/// The lazy frame is retained for execution, so its optimization settings are
-/// not lost by reconstructing it from the authored DSL plan. The IR views use
-/// the default Polars settings of `GDSPlan::resolved` and `optimized`.
-pub struct BaseFramePlan {
-    lazy: GDSLazyFrame,
-    plan: GDSPlan,
-    resolved: GDSIrPlan,
-    optimized: GDSIrPlan,
-}
+/// A Dataset Plan lowered by BaseFrame and prepared by the DataFrame DSL.
+pub struct BaseFramePlan(PreparedDataFramePlan);
 
 #[derive(Debug, thiserror::Error)]
 pub enum BaseFramePlanError {
@@ -34,35 +27,33 @@ pub enum BaseFramePlanError {
 impl BaseFramePlan {
     /// Lower onto the supplied input, which may already contain admitted Features.
     pub fn lower(plan: &Plan, input: GDSLazyFrame) -> Result<Self, BaseFramePlanError> {
-        let lazy = plan.lower(input)?;
-        let authored = lazy.plan();
-        let resolved = authored.resolved()?;
-        let optimized = authored.optimized()?;
-        if resolved.schema().as_ref() != optimized.schema().as_ref() {
-            return Err(BaseFramePlanError::SchemaChanged);
-        }
-        Ok(Self {
-            lazy,
-            plan: authored,
-            resolved,
-            optimized,
-        })
+        let prepared = plan.lower(input)?.prepare().map_err(|error| match error {
+            DataFramePlanError::Polars(source) => BaseFramePlanError::DataFrame(source),
+            DataFramePlanError::SchemaChanged | DataFramePlanError::OutputSchemaChanged => {
+                BaseFramePlanError::SchemaChanged
+            }
+        })?;
+        Ok(Self(prepared))
+    }
+
+    pub fn into_prepared(self) -> PreparedDataFramePlan {
+        self.0
     }
 
     pub fn lazyframe(&self) -> &GDSLazyFrame {
-        &self.lazy
+        self.0.lazyframe()
     }
     pub fn into_lazyframe(self) -> GDSLazyFrame {
-        self.lazy
+        self.0.into_lazyframe()
     }
     pub fn plan(&self) -> &GDSPlan {
-        &self.plan
+        self.0.plan()
     }
     pub fn resolved(&self) -> &GDSIrPlan {
-        &self.resolved
+        self.0.resolved()
     }
     pub fn optimized(&self) -> &GDSIrPlan {
-        &self.optimized
+        self.0.optimized()
     }
 }
 
@@ -76,7 +67,7 @@ impl BaseFrame {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataframe::{col, lit, GDSDataFrame};
+    use crate::collections::dataframe::{col, lit};
     use crate::tbl_def;
 
     #[test]
@@ -92,7 +83,7 @@ mod tests {
             ["Select", "Filter", "DataFrameScan"]
         );
         assert_eq!(prepared.resolved().schema(), prepared.optimized().schema());
-        let actual = GDSDataFrame::new(prepared.into_lazyframe().collect().unwrap());
+        let actual = prepared.into_prepared().collect_frame().unwrap();
         let expected = tbl_def!((value: i64 => [2, 3])).unwrap();
         assert_eq!(actual.fingerprint(), expected.fingerprint());
     }

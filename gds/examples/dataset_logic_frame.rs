@@ -149,7 +149,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .dataframe()
             .column("has_noun")?
             .bool()?
-            .into_iter()
+            .iter()
             .collect();
         assert_eq!(noun_judgments, [Some(true), Some(true), Some(false)]);
         let noun_language = frame.structure_from_feature("has_noun").map(|structure| structure.module("noun-judgment").expect("realized Structure produces a module"))?;

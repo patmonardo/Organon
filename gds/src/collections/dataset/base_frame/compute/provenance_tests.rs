@@ -384,7 +384,7 @@ fn grouped_reducers_preserve_parallel_links_and_ordered_inputs() {
         .unwrap()
         .str()
         .unwrap()
-        .into_iter()
+        .iter()
         .position(|x| x == Some("b"))
         .unwrap();
     let trace = runner.trace_row(index).unwrap();
@@ -485,9 +485,9 @@ fn global_reducers_preserve_null_positions_and_empty_input() {
             .get_as_series(0)
             .unwrap();
         assert_eq!(
-            scores.i64().unwrap().into_iter().collect::<Vec<_>>(),
+            scores.i64().unwrap().iter().collect::<Vec<_>>(),
             values
-                .into_iter()
+                .iter()
                 .filter(Option::is_some)
                 .collect::<Vec<_>>()
         );
@@ -752,7 +752,7 @@ fn return_distinct_uses_the_whole_tuple_and_retains_duplicate_rows() {
             .unwrap()
             .i64()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect::<Vec<_>>(),
         [Some(2), Some(1), None, Some(1), None]
     );
@@ -828,7 +828,7 @@ fn distinct_reducers_skip_nulls_keep_first_order_and_leave_other_inputs_intact()
             .get_as_series(0)
             .unwrap();
         assert_eq!(
-            values.i64().unwrap().into_iter().collect::<Vec<_>>(),
+            values.i64().unwrap().iter().collect::<Vec<_>>(),
             [Some(2), Some(1)]
         );
         let inputs = cells["values"].inputs.unwrap();
@@ -954,7 +954,7 @@ fn order_by_source_expression_and_descending_nulls_before_return() {
             .unwrap()
             .str()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         ["a", "c", "b", "e", "d", "f"]
     );
@@ -1122,7 +1122,7 @@ fn unwind_load_skips_null_and_empty_lists_but_keeps_null_elements() {
             .unwrap()
             .i64()
             .unwrap()
-            .into_iter()
+            .iter()
             .collect::<Vec<_>>(),
         [Some(1), None, Some(1), Some(2)]
     );
@@ -1132,7 +1132,7 @@ fn unwind_load_skips_null_and_empty_lists_but_keeps_null_elements() {
             .unwrap()
             .u32()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .collect::<Vec<_>>(),
         [0, 1, 2, 0]
     );

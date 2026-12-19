@@ -31,7 +31,7 @@ gds/Doctrine/
     │   ├── shell/                  ← Runtime connector and DataPipeline protocol
     │   ├── procedures/             ← Public operation routes and facade exemplars
     │   ├── algorithms/             ← Algorithm workbooks and internal descent exemplars
-    │   ├── dataframe/              ← Immediate Frame:Series::Expr body
+    │   ├── dataframe/              ← Frame, LazyFrame and Plan
     │   └── dataset/                ← Mediated Model:Feature::Plan and SemDataset
   │
     └── REFERENCES/                 ← Consulted definitions by the same roots
@@ -75,8 +75,8 @@ The top-level fold is fixed everywhere:
 form -> shell -> dataframe -> dataset
 ```
 
-Form names the PureForm return. Shell connects the runtime. DataFrame supplies
-the immediate body. Dataset supplies the mediated semantic controller.
+Form names the PureForm return. Shell connects the runtime. [DataFrame](REFERENCES/dataframe/dataframe.md) supplies
+the root DSL and the immediate body. Dataset supplies the mediated semantic controller.
 
 ---
 

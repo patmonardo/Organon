@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let ids = trace["sentences"].inputs.unwrap();
             println!(
                 "  {first} from {:?}",
-                ids.str()?.into_no_null_iter().collect::<Vec<_>>()
+                ids.str()?.no_null_iter().collect::<Vec<_>>()
             );
         }
         assert_eq!(
@@ -96,7 +96,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .enumerate()
         {
             let list = result.column(name)?.list()?.get_as_series(i).unwrap();
-            assert_eq!(list.str()?.into_no_null_iter().collect::<Vec<_>>(), words);
+            assert_eq!(list.str()?.no_null_iter().collect::<Vec<_>>(), words);
             let indices = runner.provenance()[i].subqueries[page]
                 .witnesses
                 .iter()

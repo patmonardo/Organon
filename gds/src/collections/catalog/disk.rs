@@ -15,7 +15,7 @@ use crate::collections::catalog::unity::{ColumnInfo, DataSourceFormat, TableInfo
 use crate::collections::dataframe::Selector;
 use crate::collections::io::{csv, ipc, json, parquet};
 use crate::collections::GDSDataFrame;
-use polars::prelude::{col, DataFrame, LazyFrame};
+use polars::prelude::LazyFrame;
 use polars_utils::pl_path::PlRefPath;
 
 pub const CATALOG_MANIFEST_FILE: &str = "catalog.json";
@@ -271,14 +271,7 @@ impl CollectionsCatalogDisk {
         entry: &CollectionsCatalogDiskEntry,
         selector: &Selector,
     ) -> Result<LazyFrame, CatalogError> {
-        let mut lazy = self.scan_table(entry)?;
-        let schema = lazy
-            .collect_schema()
-            .map_err(|e| CatalogError::Polars(e.to_string()))?;
-        let df = DataFrame::empty_with_schema(schema.as_ref());
-        let names = crate::collections::dataframe::selectors::expand_selector(&df, selector);
-        let exprs = names.into_iter().map(|name| col(&name)).collect::<Vec<_>>();
-        Ok(lazy.select(exprs))
+        Ok(self.scan_table(entry)?.select([selector.as_expr()]))
     }
 
     /// Validate a path is inside the catalog root.

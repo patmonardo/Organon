@@ -114,7 +114,8 @@ export function GqlBrowser({ lesson, graphs, unavailable, measure, featureGraph,
     <header>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-blue-700">
         <Link href="/analytics" className="flex items-center gap-1 hover:underline"><ArrowLeftIcon className="size-4" />Analytics</Link>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
+          <Link href="/baseframe" className="hover:underline">BaseFrame design</Link>
           <Link href="/doctrine?view=designer" className="text-blue-700 hover:underline">Query a Model →</Link>
           {study ? <Link href="/doctrine/features">Doctrine 038</Link> : <DoctrineHelp reading={lesson.reading} />}
           <Link href={'/doctrine/shell?component=' + gqlComponent} className="flex items-center gap-1 hover:underline">

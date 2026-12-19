@@ -430,7 +430,7 @@ impl Taxonomy {
                 .map_err(DagFrameError::Frame)?
                 .str()
                 .map_err(DagFrameError::Frame)?
-                .into_iter()
+                .iter()
                 .map(|value| value.unwrap_or_default().to_string())
                 .collect())
         };
@@ -644,7 +644,7 @@ fn common_below(dag: &Graph<String>) -> Result<(GDSDataFrame, GDSDataFrame), Tax
         .join_on(&subtree, &[X], JoinType::Inner, None)?
         .with_columns(&[col(X)
             .len()
-            .over([col(UNIFY_A_COLUMN), col(UNIFY_B_COLUMN)])
+            .over([col(UNIFY_A_COLUMN), col(UNIFY_B_COLUMN)])?
             .alias(COMMON)])?;
 
     let unifiers = common

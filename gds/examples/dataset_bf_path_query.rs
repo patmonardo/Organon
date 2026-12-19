@@ -5,7 +5,7 @@
 //! Layer: Kernel. Target: conceptual validity through a reproducible selection.
 //!
 //! cargo run -p gds --example dataset_bf_path_query
-use gds::collections::dataframe::{col, lit, pl, pl::NamedFrom, when, GDSDataFrame};
+use gds::dataframe::prelude::{col, lit, when, GDSExpr, TableBuilder};
 use gds::collections::dataset::base_frame::{
     graph_source::{GraphSources, LinkSource, NodeSource},
     statement::Statement,
@@ -67,7 +67,7 @@ fn references(corpus: &Corpus) -> ExampleResult<BaseFrame> {
 }
 
 // The first lowering translates the reading-list guard over its two Feature bindings.
-fn lower_guard(guard: &Term, and: &Term, bindings: &[&Variable]) -> ExampleResult<pl::Expr> {
+fn lower_guard(guard: &Term, and: &Term, bindings: &[&Variable]) -> ExampleResult<GDSExpr> {
     if let TermKind::Variable(variable) = guard.kind() {
         if let Some(binding) = bindings.iter().find(|binding| **binding == variable) {
             return Ok(col(binding.name.component()));
@@ -81,7 +81,7 @@ fn lower_guard(guard: &Term, and: &Term, bindings: &[&Variable]) -> ExampleResul
     Err("unsupported reading-list guard".into())
 }
 
-fn lower_review(program: &CaseProgram<'_>, core: &CoreTheory) -> ExampleResult<pl::Expr> {
+fn lower_review(program: &CaseProgram<'_>, core: &CoreTheory) -> ExampleResult<GDSExpr> {
     let [first, fallback] = program.clauses() else {
         return Err("expected a guarded clause and a fallback".into());
     };
@@ -94,7 +94,7 @@ fn lower_review(program: &CaseProgram<'_>, core: &CoreTheory) -> ExampleResult<p
     if !matches!(fallback.pattern, Pattern::Wildcard(_)) || fallback.guard.is_some() {
         return Err("expected an unconditional wildcard fallback".into());
     }
-    let action = |term: &Term| -> ExampleResult<pl::Expr> {
+    let action = |term: &Term| -> ExampleResult<GDSExpr> {
         if term == &boolean(core, true)? {
             Ok(lit("Keep"))
         } else if term == &boolean(core, false)? {
@@ -126,13 +126,8 @@ fn main() -> ExampleResult<()> {
     println!("1. BaseFrame follows REFERENCES from doc/0.");
     let base = references(&corpus)?;
     let matches = base.dataframe().sort(&["fileid"], Default::default())?;
-    let ids: Vec<_> = matches
-        .dataframe()
-        .column("fileid")?
-        .str()?
-        .into_iter()
-        .collect();
-    assert_eq!(ids, [Some("doc/1"), Some("doc/2"), Some("doc/3")]);
+    let expected = tbl_def!((fileid: ["doc/1", "doc/2", "doc/3"]))?;
+    assert!(matches.select_columns(&["fileid"])?.equals(&expected));
     println!("Matched documents\n{}", matches.dataframe());
     println!("doc/4 is linked by MENTIONS, so it never enters the review.");
 
@@ -235,14 +230,15 @@ fn main() -> ExampleResult<()> {
         .dataframe()
         .select_columns(&["fileid", "chars", "mentions_graph", "long_enough", "action"])?
         .sort(&["fileid"], Default::default())?;
-    let rows = feature_values.dataframe();
-    let ids = rows.column("fileid")?.str()?;
-    let mentions = rows.column("mentions_graph")?.bool()?;
-    let long = rows.column("long_enough")?.bool()?;
-    let actions = rows.column("action")?.str()?;
-    assert_eq!(rows.height(), 3);
+    let ids = feature_values.column("fileid")?;
+    let mentions = feature_values.column("mentions_graph")?;
+    let long = feature_values.column("long_enough")?;
+    let actions = feature_values.column("action")?;
+    assert_eq!(feature_values.height(), 3);
+    // Check the lowered rule for the whole column before replaying each proof.
+    assert!(mentions.and(&long)?.equals(&actions.eq("Keep")?));
     println!("3. Compare the HOL₂ cases and HOL₃ theorem with the lowered Plan.");
-    println!("{rows}");
+    println!("{}", feature_values.dataframe());
     for (row, (expected_id, expected_action)) in
         [("doc/1", "Keep"), ("doc/2", "Review"), ("doc/3", "Review")]
             .into_iter()
@@ -250,9 +246,17 @@ fn main() -> ExampleResult<()> {
     {
         let mention = boolean(
             &core,
-            mentions.get(row).ok_or("missing mentions_graph Feature")?,
+            mentions
+                .get_index(row)?
+                .extract_bool()
+                .ok_or("missing mentions_graph Feature")?,
         )?;
-        let length = boolean(&core, long.get(row).ok_or("missing long_enough Feature")?)?;
+        let length = boolean(
+            &core,
+            long.get_index(row)?
+                .extract_bool()
+                .ok_or("missing long_enough Feature")?,
+        )?;
         let (verified_clause, verified_value) =
             theory.check_pair_selection(&theorem, mention.clone(), length.clone())?;
         let input = pairs.mk_pair(mention, length)?;
@@ -266,8 +270,8 @@ fn main() -> ExampleResult<()> {
         } else {
             "Review"
         };
-        assert_eq!(ids.get(row), Some(expected_id));
-        assert_eq!(actions.get(row), Some(action));
+        assert_eq!(ids.get_index(row)?.extract_str(), Some(expected_id));
+        assert_eq!(actions.get_index(row)?.extract_str(), Some(action));
         assert_eq!(action, expected_action);
         println!("{expected_id} chose clause {} ({action})", clause + 1);
     }
@@ -278,18 +282,12 @@ fn main() -> ExampleResult<()> {
     assert!(replay.dataframe().equals(result.dataframe()));
     println!("Path replay reproduced the graph match and review actions.");
     let pairs_to_check = [(true, true), (true, false), (false, true), (false, false)];
-    let boolean_pairs = GDSDataFrame::new(pl::DataFrame::new(
-        pairs_to_check.len(),
-        vec![
-            pl::Series::new("mentions_graph".into(), pairs_to_check.map(|(m, _)| m)).into(),
-            pl::Series::new("long_enough".into(), pairs_to_check.map(|(_, l)| l)).into(),
-        ],
-    )?);
-    let decisions = boolean_pairs
-        .lazy()
-        .with_columns_exprs(vec![action.alias("action")])
-        .collect()?;
-    let actions = decisions.column("action")?.str()?;
+    let boolean_pairs = TableBuilder::new()
+        .with_bool_column("mentions_graph", &pairs_to_check.map(|(m, _)| m))
+        .with_bool_column("long_enough", &pairs_to_check.map(|(_, l)| l))
+        .build()?;
+    let decisions = boolean_pairs.with_columns(&[action.alias("action")])?;
+    let actions = decisions.column("action")?;
     for (row, (mention, length)) in pairs_to_check.into_iter().enumerate() {
         let (clause, value) = theory.check_pair_selection(
             &theorem,
@@ -301,7 +299,7 @@ fn main() -> ExampleResult<()> {
         } else {
             "Review"
         };
-        assert_eq!(actions.get(row), Some(action));
+        assert_eq!(actions.get_index(row)?.extract_str(), Some(action));
         println!("({mention}, {length}) → clause {} ({action})", clause + 1);
     }
     Ok(())

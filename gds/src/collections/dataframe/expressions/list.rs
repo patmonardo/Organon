@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use polars::prelude::{lit, Expr, Literal, PlSmallStr, SortOptions};
 use polars::series::ops::NullBehavior;
+use polars_ops::prelude::SetOperation;
 
 #[derive(Debug, Clone)]
 pub struct ExprList {
@@ -24,11 +25,11 @@ impl ExprList {
     }
 
     pub fn all(self) -> Expr {
-        self.expr.list().all()
+        self.agg(Expr::Element.all(true))
     }
 
     pub fn any(self) -> Expr {
-        self.expr.list().any()
+        self.agg(Expr::Element.any(true))
     }
 
     pub fn len(self) -> Expr {
@@ -43,7 +44,7 @@ impl ExprList {
         self,
         n: i64,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Expr {
         self.expr
@@ -55,7 +56,7 @@ impl ExprList {
         self,
         n: Expr,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Expr {
         self.expr
@@ -67,7 +68,7 @@ impl ExprList {
         self,
         fraction: f64,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Expr {
         self.expr
@@ -79,7 +80,7 @@ impl ExprList {
         self,
         fraction: Expr,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Expr {
         self.expr
@@ -115,29 +116,29 @@ impl ExprList {
         self.expr.list().var(ddof)
     }
 
-    pub fn sort(self, descending: bool, nulls_last: bool, multithreaded: bool) -> Expr {
+    pub fn sort(self, descending: bool, nulls_last: bool) -> Expr {
         self.expr.list().sort(SortOptions {
             descending,
             nulls_last,
-            multithreaded,
             ..SortOptions::default()
         })
     }
 
     pub fn reverse(self) -> Expr {
-        self.expr.list().reverse()
+        self.eval(Expr::Element.reverse())
     }
 
     pub fn unique(self, maintain_order: bool) -> Expr {
-        if maintain_order {
-            self.expr.list().unique_stable()
+        let unique = if maintain_order {
+            Expr::Element.unique_stable()
         } else {
-            self.expr.list().unique()
-        }
+            Expr::Element.unique()
+        };
+        self.eval(unique)
     }
 
     pub fn n_unique(self) -> Expr {
-        self.expr.list().n_unique()
+        self.agg(Expr::Element.n_unique())
     }
 
     pub fn get(self, index: i64, null_on_oob: bool) -> Expr {
@@ -200,12 +201,16 @@ impl ExprList {
         self.expr.list().shift(periods)
     }
 
-    pub fn slice(self, offset: i64, length: i64) -> Expr {
-        self.expr.list().slice(lit(offset), lit(length))
+    pub fn slice(self, offset: i64, length: impl Into<Option<i64>>) -> Expr {
+        self.expr
+            .list()
+            .slice(lit(offset), lit(length.into().unwrap_or(i64::MAX)))
     }
 
-    pub fn slice_expr(self, offset: Expr, length: Expr) -> Expr {
-        self.expr.list().slice(offset, length)
+    pub fn slice_expr(self, offset: Expr, length: impl Into<Option<Expr>>) -> Expr {
+        self.expr
+            .list()
+            .slice(offset, length.into().unwrap_or_else(|| lit(i64::MAX)))
     }
 
     pub fn head(self, n: i64) -> Expr {
@@ -256,6 +261,16 @@ impl ExprList {
         self.expr.list().count_matches(item)
     }
 
+    pub fn set_operation(self, other: impl Into<Expr>, operation: SetOperation) -> Expr {
+        let other = other.into();
+        match operation {
+            SetOperation::Union => self.set_union_expr(other),
+            SetOperation::Difference => self.set_difference_expr(other),
+            SetOperation::Intersection => self.set_intersection_expr(other),
+            SetOperation::SymmetricDifference => self.set_symmetric_difference_expr(other),
+        }
+    }
+
     pub fn set_union<I: Literal>(self, other: I) -> Expr {
         self.expr.list().union(lit(other))
     }
@@ -289,10 +304,19 @@ impl ExprList {
     }
 
     pub fn explode(self) -> Expr {
+        self.explode_with_options(true, true)
+    }
+
+    pub fn explode_with_options(self, empty_as_null: bool, keep_nulls: bool) -> Expr {
         self.expr.explode(polars::prelude::ExplodeOptions {
-            empty_as_null: true,
-            keep_nulls: true,
+            empty_as_null,
+            keep_nulls,
         })
+    }
+
+    /// Keep matching elements inside each list, preserving the outer rows.
+    pub fn filter(self, predicate: Expr) -> Expr {
+        self.eval(Expr::Element.filter(predicate))
     }
 
     pub fn eval(self, expr: Expr) -> Expr {

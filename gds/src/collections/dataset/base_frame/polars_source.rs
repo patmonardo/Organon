@@ -166,7 +166,7 @@ impl PolarsPages {
     fn next_page(&mut self) -> SourceResult<Option<GDSDataFrame>> {
         self.context.signal.check()?;
         if let Some(plan) = self.plan.take() {
-            let records = GDSDataFrame::new(plan.collect()?);
+            let records = plan.collect_frame()?;
             self.context.signal.check()?;
             if self.graph_link {
                 let kind = records

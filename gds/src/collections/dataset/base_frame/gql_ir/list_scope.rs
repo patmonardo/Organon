@@ -57,10 +57,12 @@ pub(crate) fn rewrite(
         GDSExpr::Eval {
             expr,
             evaluation,
-            variant: EvalVariant::List,
-        } => rewrite(Arc::unwrap_or_clone(expr), depth, f)
-            .list()
-            .eval(rewrite(Arc::unwrap_or_clone(evaluation), depth + 1, f)),
+            variant: variant @ (EvalVariant::List | EvalVariant::ListAgg),
+        } => GDSExpr::Eval {
+            expr: Arc::new(rewrite(Arc::unwrap_or_clone(expr), depth, f)),
+            evaluation: Arc::new(rewrite(Arc::unwrap_or_clone(evaluation), depth + 1, f)),
+            variant,
+        },
         GDSExpr::DataTypeFunction(DataTypeFunction::Eq(DataTypeExpr::OfExpr(inner), dtype)) => {
             DataTypeExpr::OfExpr(Box::new(rewrite(*inner, depth, f))).equals(dtype)
         }

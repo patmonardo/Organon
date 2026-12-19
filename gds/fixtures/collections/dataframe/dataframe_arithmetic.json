@@ -1,0 +1,484 @@
+{
+  "engine": "0.55.2",
+  "rolls": [
+    {
+      "name": "plain",
+      "dtype": "f64",
+      "values": [
+        14.0,
+        23.0,
+        30.0
+      ]
+    },
+    {
+      "name": "seeded",
+      "dtype": "f64",
+      "values": [
+        9.0,
+        17.0,
+        null
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "name": "plain",
+      "dtype": "f64",
+      "values": [
+        4.0,
+        2.0,
+        5.0
+      ]
+    },
+    {
+      "name": "seeded",
+      "dtype": "f64",
+      "values": [
+        2.0,
+        4.0,
+        2.0
+      ]
+    }
+  ],
+  "fixed": 4.0,
+  "results": {
+    "add": {
+      "series": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            18.0,
+            25.0,
+            35.0
+          ]
+        }
+      ],
+      "scalar": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            18.0,
+            27.0,
+            34.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            13.0,
+            21.0,
+            null
+          ]
+        }
+      ],
+      "broadcast": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            18.0,
+            25.0,
+            35.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            13.0,
+            19.0,
+            null
+          ]
+        }
+      ],
+      "paired": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            18.0,
+            25.0,
+            35.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            11.0,
+            21.0,
+            null
+          ]
+        }
+      ]
+    },
+    "sub": {
+      "series": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            10.0,
+            21.0,
+            25.0
+          ]
+        }
+      ],
+      "scalar": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            10.0,
+            19.0,
+            26.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            5.0,
+            13.0,
+            null
+          ]
+        }
+      ],
+      "broadcast": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            10.0,
+            21.0,
+            25.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            5.0,
+            15.0,
+            null
+          ]
+        }
+      ],
+      "paired": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            10.0,
+            21.0,
+            25.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            7.0,
+            13.0,
+            null
+          ]
+        }
+      ]
+    },
+    "mul": {
+      "series": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            56.0,
+            46.0,
+            150.0
+          ]
+        }
+      ],
+      "scalar": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            56.0,
+            92.0,
+            120.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            36.0,
+            68.0,
+            null
+          ]
+        }
+      ],
+      "broadcast": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            56.0,
+            46.0,
+            150.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            36.0,
+            34.0,
+            null
+          ]
+        }
+      ],
+      "paired": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            56.0,
+            46.0,
+            150.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            18.0,
+            68.0,
+            null
+          ]
+        }
+      ]
+    },
+    "div": {
+      "series": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.5,
+            11.5,
+            6.0
+          ]
+        }
+      ],
+      "scalar": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.5,
+            5.75,
+            7.5
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            2.25,
+            4.25,
+            null
+          ]
+        }
+      ],
+      "broadcast": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.5,
+            11.5,
+            6.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            2.25,
+            8.5,
+            null
+          ]
+        }
+      ],
+      "paired": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.5,
+            11.5,
+            6.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            4.5,
+            4.25,
+            null
+          ]
+        }
+      ]
+    },
+    "floordiv": {
+      "series": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.0,
+            11.0,
+            6.0
+          ]
+        }
+      ],
+      "scalar": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.0,
+            5.0,
+            7.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            2.0,
+            4.0,
+            null
+          ]
+        }
+      ],
+      "broadcast": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.0,
+            11.0,
+            6.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            2.0,
+            8.0,
+            null
+          ]
+        }
+      ],
+      "paired": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            3.0,
+            11.0,
+            6.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            4.0,
+            4.0,
+            null
+          ]
+        }
+      ]
+    },
+    "rem": {
+      "series": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            2.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "scalar": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            2.0,
+            3.0,
+            2.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            1.0,
+            1.0,
+            null
+          ]
+        }
+      ],
+      "broadcast": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            2.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            1.0,
+            1.0,
+            null
+          ]
+        }
+      ],
+      "paired": [
+        {
+          "name": "plain",
+          "dtype": "f64",
+          "values": [
+            2.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "name": "seeded",
+          "dtype": "f64",
+          "values": [
+            1.0,
+            1.0,
+            null
+          ]
+        }
+      ]
+    }
+  }
+}

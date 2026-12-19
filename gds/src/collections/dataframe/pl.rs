@@ -15,7 +15,8 @@
 //! use `pl::` for what has no GDS wrapper, such as `Series` and `DataType`.
 
 pub use polars::df;
-pub use polars::prelude::{RoundMode, NULL};
+pub use polars::prelude::{QuantileMethod, RoundMode, NULL};
+pub(crate) use polars_plan::dsl::function_expr::StructFunction;
 pub use polars_plan::dsl::{DataTypeExpr, DataTypeFunction, EvalVariant, ListFunction, Operator};
 pub(crate) use polars_utils::idx_vec::UnitVec;
 pub(crate) use polars_plan::plans::{visitor::TreeWalker, DynLiteralValue};

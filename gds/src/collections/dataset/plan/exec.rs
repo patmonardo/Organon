@@ -692,7 +692,7 @@ mod tests {
         let collected = exec.lazyframe.collect().unwrap();
         assert_eq!(collected.height(), 2);
         let pos = collected.column("pos").unwrap().str().unwrap();
-        assert!(pos.into_no_null_iter().all(|v| v == "noun"));
+        assert!(pos.no_null_iter().all(|v| v == "noun"));
     }
 
     #[test]
@@ -802,7 +802,7 @@ mod tests {
                 .unwrap()
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             [4, 8, 12]
         );
@@ -936,7 +936,7 @@ mod tests {
                 .unwrap()
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             [2, 4, 6]
         );

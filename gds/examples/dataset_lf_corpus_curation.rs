@@ -164,7 +164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .dataframe()
             .get_column("ground")?
             .str()?
-            .into_iter()
+            .iter()
             .flatten()
             .collect::<Vec<_>>()
     );

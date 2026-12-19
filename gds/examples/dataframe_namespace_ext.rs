@@ -181,7 +181,7 @@ fn i64_opt_vec(series: &GDSSeries) -> Vec<Option<i64>> {
         .unwrap()
         .i64()
         .unwrap()
-        .into_iter()
+        .iter()
         .collect()
 }
 
@@ -192,7 +192,7 @@ fn f64_opt_vec(series: &GDSSeries) -> Vec<Option<f64>> {
         .unwrap()
         .f64()
         .unwrap()
-        .into_iter()
+        .iter()
         .collect()
 }
 

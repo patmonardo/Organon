@@ -113,7 +113,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let changed = pairs.dataframe().get_column("changed")?;
     assert_eq!(
-        changed.bool()?.into_iter().collect::<Vec<_>>(),
+        changed.bool()?.iter().collect::<Vec<_>>(),
         [Some(true), Some(false)]
     );
 

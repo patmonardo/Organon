@@ -37,3 +37,32 @@ pub fn mean(names: &[&str]) -> Expr {
 pub fn cum_sum(names: &[&str], reverse: bool) -> Expr {
     select_expr_from_names(names).cum_sum(reverse)
 }
+
+/// Count present values in each selected column. Use `len()` for rows.
+pub fn count(names: &[&str]) -> Expr {
+    select_expr_from_names(names).count()
+}
+
+pub fn n_unique(names: &[&str]) -> Expr {
+    select_expr_from_names(names).n_unique()
+}
+
+pub fn median(names: &[&str]) -> Expr {
+    select_expr_from_names(names).median()
+}
+
+pub fn product(names: &[&str]) -> Expr {
+    select_expr_from_names(names).product()
+}
+
+pub fn std(names: &[&str], ddof: u8) -> Expr {
+    select_expr_from_names(names).std(ddof)
+}
+
+pub fn var(names: &[&str], ddof: u8) -> Expr {
+    select_expr_from_names(names).var(ddof)
+}
+
+pub fn quantile(names: &[&str], fraction: f64, method: polars::prelude::QuantileMethod) -> Expr {
+    select_expr_from_names(names).quantile(polars::prelude::lit(fraction), method)
+}

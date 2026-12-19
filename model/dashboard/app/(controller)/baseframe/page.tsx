@@ -1,5 +1,8 @@
-import { redirect } from 'next/navigation';
+import { notation, reading, studies } from '@model/baseframe';
+import { BaseFrameDesign } from '@view/baseframe-design';
+
+export const metadata = { title: 'BaseFrame · Organon Dashboard' };
 
 export default function BaseFrame() {
-  redirect('/analytics');
+  return <BaseFrameDesign studies={studies} notation={notation} reading={reading} />;
 }

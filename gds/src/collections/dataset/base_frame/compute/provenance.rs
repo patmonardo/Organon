@@ -637,7 +637,7 @@ impl Capture {
             .hidden
             .iter()
             .zip(&columns)
-            .map(|(local, outer)| (outer.clone(), col(local).implode()))
+            .map(|(local, outer)| (outer.clone(), col(local).implode(true)))
             .collect();
         self.branches.push(BranchCapture {
             alias: alias.map(str::to_owned),

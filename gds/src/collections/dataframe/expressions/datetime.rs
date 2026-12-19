@@ -36,7 +36,7 @@ impl ExprDateTime {
         self,
         n: i64,
         week_mask: [bool; 7],
-        holidays: Vec<i32>,
+        holidays: Expr,
         roll: polars::prelude::Roll,
     ) -> Expr {
         self.expr
@@ -48,7 +48,7 @@ impl ExprDateTime {
         self,
         n: Expr,
         week_mask: [bool; 7],
-        holidays: Vec<i32>,
+        holidays: Expr,
         roll: polars::prelude::Roll,
     ) -> Expr {
         self.expr
@@ -99,7 +99,7 @@ impl ExprDateTime {
         self.expr.dt().year()
     }
 
-    pub fn is_business_day(self, week_mask: [bool; 7], holidays: Vec<i32>) -> Expr {
+    pub fn is_business_day(self, week_mask: [bool; 7], holidays: Expr) -> Expr {
         self.expr.dt().is_business_day(week_mask, holidays)
     }
 

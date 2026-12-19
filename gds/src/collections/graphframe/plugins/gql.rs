@@ -112,7 +112,7 @@ impl PreparedWorkflow for GqlQuery {
                 let values: Vec<_> = column
                     .str()
                     .map_err(|e| e.to_string())?
-                    .into_iter()
+                    .iter()
                     .take(100)
                     .collect();
                 columns.push(json!({"name":column.name().as_str(),"values":values}));
@@ -130,7 +130,7 @@ impl PreparedWorkflow for GqlQuery {
         let values: Vec<_> = column
             .str()
             .map_err(|e| e.to_string())?
-            .into_iter()
+            .iter()
             .take(100)
             .collect();
         Ok(json!({

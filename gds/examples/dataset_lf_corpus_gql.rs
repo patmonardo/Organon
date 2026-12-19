@@ -158,7 +158,7 @@ fn inspect(
         .node()
         .property("direct_supersort")?
         .str()?
-        .into_iter()
+        .iter()
         .all(|sort| sort == Some("N")));
     println!("{}", result.dataframe().dataframe());
     let query = gql_return!(matching(node("layer").with_label("Layer"), [

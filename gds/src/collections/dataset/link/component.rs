@@ -515,7 +515,7 @@ mod tests {
             .unwrap()
             .str()
             .unwrap()
-            .into_no_null_iter()
+            .no_null_iter()
             .map(str::to_owned)
             .collect();
         ids.sort();
@@ -622,7 +622,7 @@ mod tests {
                 .unwrap()
                 .str()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             ["Ada", "Ada"]
         );

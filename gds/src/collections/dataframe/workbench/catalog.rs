@@ -13,7 +13,14 @@ pub struct DataFrameWorkbenchTrack {
     pub status: &'static str,
 }
 
-const DATAFRAME_TRACKS: [DataFrameWorkbenchTrack; 6] = [
+const DATAFRAME_TRACKS: [DataFrameWorkbenchTrack; 7] = [
+    DataFrameWorkbenchTrack {
+        id: "df-root",
+        title: "Frame, LazyFrame and Plan",
+        focus: "one expression as a mark and a filter, from Series to checked collection",
+        exemplar: "examples/dataframe_root.rs",
+        status: "covered",
+    },
     DataFrameWorkbenchTrack {
         id: "df-select-filter",
         title: "Select and Filter",

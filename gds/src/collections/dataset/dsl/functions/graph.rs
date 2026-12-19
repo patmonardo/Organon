@@ -290,6 +290,58 @@ pub fn gql_split(text: GDSExpr, separator: GDSExpr) -> GDSExpr {
     text.str().split(separator)
 }
 
+/// Read a statically named field from a record, including JSON objects.
+/// The name is literal, even for "*" and names containing dots.
+pub fn gql_field(record: GDSExpr, name: &str) -> GDSExpr {
+    crate::collections::dataframe::struct_ns(record).field_exact(name)
+}
+
+/// Interpret one list of {key: String, value: T} entries per row as a
+/// property Map. Reject missing or duplicate keys within a non-null Map.
+pub fn gql_map_from_entries(entries: GDSExpr) -> GDSExpr {
+    if row_functions::MAP_ENTRIES.matches(&entries) {
+        return entries;
+    }
+    row_functions::MAP_ENTRIES.call(vec![entries])
+}
+
+/// Construct a property Map in declaration order. Values share a Polars
+/// supertype. Use a record for heterogeneous fields with fixed names.
+pub fn gql_map_literal<'a>(entries: impl IntoIterator<Item = (&'a str, GDSExpr)>) -> GDSExpr {
+    use crate::collections::dataframe::{concat_list, property_map, record};
+    let pairs: Vec<_> = entries
+        .into_iter()
+        .map(|(key, value)| record(vec![lit(key.to_owned()).alias("key"), value.alias("value")]))
+        .collect();
+    let items = if pairs.is_empty() {
+        property_map::empty()
+    } else {
+        concat_list(&pairs).expect("nonempty list of map entries")
+    };
+    gql_map_from_entries(items)
+}
+
+/// Look up a dynamic key. A missing key and a present null both return null.
+/// Use gql_map_contains_key to distinguish the two cases.
+pub fn gql_map_get(map: GDSExpr, key: GDSExpr) -> GDSExpr {
+    let matches = gql_filter(gql_map_from_entries(map), |entry| {
+        gql_field(entry, "key").eq(key)
+    });
+    gql_field(gql_head(matches), "value")
+}
+
+pub fn gql_map_contains_key(map: GDSExpr, key: GDSExpr) -> GDSExpr {
+    gql_in(key, gql_map_keys(map))
+}
+
+pub fn gql_map_keys(map: GDSExpr) -> GDSExpr {
+    gql_map(gql_map_from_entries(map), |entry| gql_field(entry, "key"))
+}
+
+pub fn gql_map_values(map: GDSExpr) -> GDSExpr {
+    gql_map(gql_map_from_entries(map), |entry| gql_field(entry, "value"))
+}
+
 /// Map each element in order. The closure builds a Polars expression once.
 pub fn gql_map(items: GDSExpr, map: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
     let (mapped, uses_item) = list_scope::body(map);
@@ -319,11 +371,17 @@ fn matches(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExp
 }
 
 pub fn gql_any(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    matches(items, predicate).list().any().fill_null(lit(false))
+    matches(items, predicate)
+        .list()
+        .agg(GDSExpr::Element.any(true))
+        .fill_null(lit(false))
 }
 
 pub fn gql_all(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    matches(items, predicate).list().all().fill_null(lit(true))
+    matches(items, predicate)
+        .list()
+        .agg(GDSExpr::Element.all(true))
+        .fill_null(lit(true))
 }
 
 pub fn gql_none(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {

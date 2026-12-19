@@ -21,7 +21,7 @@
 //!
 //! The in-memory [`Graph`](super::graph::Graph) is the oracle these are tested against.
 
-use crate::collections::dataframe::pl::{DataType, Expr};
+use crate::collections::dataframe::prelude::{DataType, GDSExpr};
 use crate::collections::dataframe::{col, lit, GDSDataFrame, JoinType, UniqueKeepStrategy};
 use crate::collections::dataset::core::graph::{DagFrameError, DAG_ABOVE_COLUMN, DAG_NODE_COLUMN};
 
@@ -37,7 +37,7 @@ const NEXT: &str = "next";
 /// A `u32` column of one value. Polars reads a bare integer literal as a *dynamic*
 /// integer and gives the column the narrowest default it likes (`i32` here), so the
 /// type is asked for.
-fn count(value: u32) -> Expr {
+fn count(value: u32) -> GDSExpr {
     lit(value).cast(DataType::UInt32)
 }
 

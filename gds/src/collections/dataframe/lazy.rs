@@ -4,8 +4,9 @@ use std::collections::HashMap;
 use std::num::NonZeroUsize;
 use std::sync::Arc;
 
+use polars::lazy::dsl::all_horizontal;
 use polars::prelude::{
-    col, CsvWriterOptions, DataFrame, DataType, DynamicGroupOptions, Expr, IdxSize,
+    col, AnyValue, CsvWriterOptions, DataFrame, DataType, DynamicGroupOptions, Expr, IdxSize,
     InterpolationMethod, IntoLazy, IpcWriterOptions, JoinArgs, LazyFrame, ParquetWriteOptions,
     PlSmallStr, PolarsResult, QuantileMethod, RollingGroupOptions, Schema, SchemaRef, Selector,
     SortMultipleOptions, UniqueKeepStrategy,
@@ -21,14 +22,17 @@ use polars_plan::dsl::{
 use polars_plan::frame::OptFlags;
 use polars_plan::plans::{HintIR, Sorted as SortedHint};
 
+use super::GDSDataFrame;
 use crate::collections::dataframe::utils::parse::{
-    parse_into_list_of_expressions_for_df, ExprInput, ParseExprOptions,
+    parse_into_expression, parse_projection, ExprInput, ParseExprOptions,
 };
 
-fn lazyframe_schema_df(lf: &LazyFrame) -> PolarsResult<DataFrame> {
-    let mut cloned = lf.clone();
-    let schema = cloned.collect_schema()?;
-    Ok(DataFrame::empty_with_schema(schema.as_ref()))
+// Polars 0.55 recursively resolves the logical plan. Deep joins can exhaust
+// a 2 MiB worker stack during schema inference, even before collection.
+// Keep execution on the caller's thread and grow only on small stacks.
+pub(super) fn with_plan_stack<T>(f: impl FnOnce() -> T) -> T {
+    const MIB: usize = 1024 * 1024;
+    stacker::maybe_grow(3 * MIB, 8 * MIB, f)
 }
 
 fn selector_from_names(names: &[&str], strict: bool) -> Selector {
@@ -291,21 +295,21 @@ impl GDSLazyFrame {
     }
 
     pub fn columns(&mut self) -> PolarsResult<Vec<String>> {
-        let schema = self.lf.collect_schema()?;
+        let schema = self.collect_schema()?;
         Ok(schema.iter().map(|(name, _)| name.to_string()).collect())
     }
 
     pub fn dtypes(&mut self) -> PolarsResult<Vec<DataType>> {
-        let schema = self.lf.collect_schema()?;
+        let schema = self.collect_schema()?;
         Ok(schema.iter().map(|(_, dtype)| dtype.clone()).collect())
     }
 
     pub fn schema(&mut self) -> PolarsResult<Schema> {
-        Ok(self.lf.collect_schema()?.as_ref().clone())
+        Ok(self.collect_schema()?.as_ref().clone())
     }
 
     pub fn width(&mut self) -> PolarsResult<usize> {
-        Ok(self.lf.collect_schema()?.len())
+        Ok(self.collect_schema()?.len())
     }
 
     pub fn with_optimizations(self, optimizations: QueryOptFlags) -> Self {
@@ -342,8 +346,14 @@ impl GDSLazyFrame {
         self.with_columns_exprs(vec![expr])
     }
 
+    /// Execute with this LazyFrame's settings and return to the DataFrame DSL.
+    pub fn collect_frame(self) -> PolarsResult<GDSDataFrame> {
+        self.collect().map(GDSDataFrame::new)
+    }
+
+    /// Collect the native Polars table for callers that need the engine API.
     pub fn collect(self) -> PolarsResult<DataFrame> {
-        self.lf.collect()
+        with_plan_stack(|| self.lf.collect())
     }
 
     pub fn collect_async(self) -> PolarsResult<DataFrame> {
@@ -351,11 +361,11 @@ impl GDSLazyFrame {
     }
 
     pub fn fetch(self, n_rows: usize) -> PolarsResult<DataFrame> {
-        self.lf.limit(n_rows as IdxSize).collect()
+        self.limit(n_rows as IdxSize).collect()
     }
 
     pub fn explain(&self, optimized: bool) -> PolarsResult<String> {
-        self.lf.explain(optimized)
+        with_plan_stack(|| self.lf.explain(optimized))
     }
 
     pub fn show(&self, n_rows: Option<usize>) -> PolarsResult<String> {
@@ -372,13 +382,11 @@ impl GDSLazyFrame {
         self,
         optimizations: QueryOptFlags,
     ) -> PolarsResult<DataFrame> {
-        self.lf
-            .with_optimizations(optimizations.into_opt_flags())
-            .collect()
+        self.with_optimizations(optimizations).collect()
     }
 
     pub fn profile(self) -> PolarsResult<(DataFrame, DataFrame)> {
-        self.lf.profile()
+        with_plan_stack(|| self.lf.profile())
     }
 
     pub fn describe(
@@ -438,7 +446,7 @@ impl GDSLazyFrame {
     }
 
     pub fn collect_schema(&mut self) -> PolarsResult<SchemaRef> {
-        self.lf.collect_schema()
+        with_plan_stack(|| self.lf.collect_schema())
     }
 
     pub fn select_exprs(self, exprs: Vec<Expr>) -> Self {
@@ -456,35 +464,27 @@ impl GDSLazyFrame {
     pub fn select(
         self,
         inputs: Vec<ExprInput>,
-        named_inputs: Option<HashMap<String, ExprInput>>,
+        named_inputs: Option<&[(&str, ExprInput)]>,
     ) -> PolarsResult<Self> {
-        let df = lazyframe_schema_df(&self.lf)?;
-        let exprs = parse_into_list_of_expressions_for_df(
-            &df,
+        let exprs = parse_projection(
             &inputs,
-            named_inputs.as_ref(),
+            named_inputs.unwrap_or_default(),
             ParseExprOptions::default(),
         )?;
-        Ok(Self {
-            lf: self.lf.select(exprs),
-        })
+        Ok(self.select_exprs(exprs))
     }
 
     pub fn select_seq(
         self,
         inputs: Vec<ExprInput>,
-        named_inputs: Option<HashMap<String, ExprInput>>,
+        named_inputs: Option<&[(&str, ExprInput)]>,
     ) -> PolarsResult<Self> {
-        let df = lazyframe_schema_df(&self.lf)?;
-        let exprs = parse_into_list_of_expressions_for_df(
-            &df,
+        let exprs = parse_projection(
             &inputs,
-            named_inputs.as_ref(),
+            named_inputs.unwrap_or_default(),
             ParseExprOptions::default(),
         )?;
-        Ok(Self {
-            lf: self.lf.select_seq(exprs),
-        })
+        Ok(self.select_seq_exprs(exprs))
     }
 
     pub fn with_columns_exprs(self, exprs: Vec<Expr>) -> Self {
@@ -502,46 +502,114 @@ impl GDSLazyFrame {
     pub fn with_columns(
         self,
         inputs: Vec<ExprInput>,
-        named_inputs: Option<HashMap<String, ExprInput>>,
+        named_inputs: Option<&[(&str, ExprInput)]>,
     ) -> PolarsResult<Self> {
-        let df = lazyframe_schema_df(&self.lf)?;
-        let exprs = parse_into_list_of_expressions_for_df(
-            &df,
+        let exprs = parse_projection(
             &inputs,
-            named_inputs.as_ref(),
+            named_inputs.unwrap_or_default(),
             ParseExprOptions::default(),
         )?;
-        Ok(Self {
-            lf: self.lf.with_columns(exprs),
-        })
+        Ok(self.with_columns_exprs(exprs))
     }
 
     pub fn with_columns_seq(
         self,
         inputs: Vec<ExprInput>,
-        named_inputs: Option<HashMap<String, ExprInput>>,
+        named_inputs: Option<&[(&str, ExprInput)]>,
     ) -> PolarsResult<Self> {
-        let df = lazyframe_schema_df(&self.lf)?;
-        let exprs = parse_into_list_of_expressions_for_df(
-            &df,
+        let exprs = parse_projection(
             &inputs,
-            named_inputs.as_ref(),
+            named_inputs.unwrap_or_default(),
             ParseExprOptions::default(),
         )?;
-        Ok(Self {
-            lf: self.lf.with_columns_seq(exprs),
+        Ok(self.with_columns_seq_exprs(exprs))
+    }
+
+    /// Positional predicates and named equality constraints, as in Python filter.
+    pub fn filter_inputs(
+        self,
+        predicates: &[ExprInput],
+        constraints: &[(&str, ExprInput)],
+    ) -> PolarsResult<Self> {
+        self.filter_or_remove(predicates, constraints, false)
+    }
+
+    /// Remove rows where the combined predicate is true. Nulls survive removal.
+    pub fn remove_inputs(
+        self,
+        predicates: &[ExprInput],
+        constraints: &[(&str, ExprInput)],
+    ) -> PolarsResult<Self> {
+        self.filter_or_remove(predicates, constraints, true)
+    }
+
+    fn filter_or_remove(
+        self,
+        predicates: &[ExprInput],
+        constraints: &[(&str, ExprInput)],
+        invert: bool,
+    ) -> PolarsResult<Self> {
+        if constraints.is_empty() && predicates.is_empty() {
+            return Ok(if invert { self.clear() } else { self });
+        }
+        let mut exprs = Vec::new();
+        for predicate in predicates {
+            match predicate {
+                ExprInput::Literal(AnyValue::Boolean(value)) => {
+                    if *value == invert {
+                        return Ok(self.clear());
+                    }
+                    continue;
+                }
+                ExprInput::Literal(_) => {
+                    return Err(polars::error::PolarsError::InvalidOperation(
+                        "expected a Boolean predicate".into(),
+                    ))
+                }
+                ExprInput::Series(s) if s.dtype() != &DataType::Boolean => {
+                    return Err(polars::error::PolarsError::InvalidOperation(
+                        "expected a Boolean mask".into(),
+                    ))
+                }
+                _ => exprs.push(parse_into_expression(
+                    predicate.clone(),
+                    ParseExprOptions::default(),
+                )?),
+            }
+        }
+        let literal_strings = ParseExprOptions {
+            str_as_lit: true,
+            ..Default::default()
+        };
+        for (name, value) in constraints {
+            exprs.push(col(*name).eq(parse_into_expression(value.clone(), literal_strings)?));
+        }
+        let predicate = match exprs.len() {
+            0 if predicates.len() == 1 => return Ok(self),
+            0 => {
+                return Err(polars::error::PolarsError::InvalidOperation(
+                    "at least one predicate or constraint must be provided".into(),
+                ))
+            }
+            1 => exprs.pop().unwrap(),
+            _ => all_horizontal(exprs)?,
+        };
+        Ok(if invert {
+            self.remove(predicate)
+        } else {
+            self.filter(predicate)
         })
     }
 
-    pub fn filter(self, expr: Expr) -> Self {
+    pub fn filter(self, expr: impl Into<Expr>) -> Self {
         Self {
-            lf: self.lf.filter(expr),
+            lf: self.lf.filter(expr.into()),
         }
     }
 
-    pub fn remove(self, expr: Expr) -> Self {
+    pub fn remove(self, expr: impl Into<Expr>) -> Self {
         Self {
-            lf: self.lf.remove(expr),
+            lf: self.lf.remove(expr.into()),
         }
     }
 
@@ -697,7 +765,7 @@ impl GDSLazyFrame {
 
     pub fn approx_n_unique(self) -> Self {
         Self {
-            lf: self.lf.select([col("*").n_unique()]),
+            lf: self.lf.select([col("*").approx_n_unique()]),
         }
     }
 
@@ -707,6 +775,10 @@ impl GDSLazyFrame {
 
     pub fn sum(self) -> Self {
         Self { lf: self.lf.sum() }
+    }
+
+    pub fn product(self) -> Self {
+        self.select_exprs(vec![col("*").product()])
     }
 
     pub fn mean(self) -> Self {
@@ -1069,10 +1141,15 @@ impl GDSLazyFrame {
     pub fn merge_sorted(
         self,
         other: GDSLazyFrame,
-        key: impl Into<PlSmallStr>,
+        keys: &[&str],
+        maintain_order: bool,
     ) -> PolarsResult<Self> {
         Ok(Self {
-            lf: self.lf.merge_sorted(other.into_lazyframe(), key)?,
+            lf: self.lf.merge_sorted(
+                other.into_lazyframe(),
+                keys.iter().copied(),
+                maintain_order,
+            )?,
         })
     }
 

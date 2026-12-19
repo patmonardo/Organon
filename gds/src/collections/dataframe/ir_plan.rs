@@ -18,16 +18,13 @@ use crate::collections::dataframe::GDSPlan;
 impl GDSPlan {
     /// The plan with every node's schema resolved, before any optimization.
     pub fn resolved(&self) -> PolarsResult<GDSIrPlan> {
-        Ok(GDSIrPlan {
-            plan: LazyFrame::from(self.dsl().clone()).to_alp()?,
-        })
+        GDSIrPlan::resolve(LazyFrame::from(self.dsl().clone()))
     }
 
-    /// The plan as Polars will run it, after the optimizer has rewritten it.
+    /// Optimize this standalone logical plan with Polars defaults.
+    /// Use `GDSLazyFrame::prepare` to inspect a configured computation.
     pub fn optimized(&self) -> PolarsResult<GDSIrPlan> {
-        Ok(GDSIrPlan {
-            plan: LazyFrame::from(self.dsl().clone()).to_alp_optimized()?,
-        })
+        GDSIrPlan::optimize(LazyFrame::from(self.dsl().clone()))
     }
 }
 
@@ -37,6 +34,18 @@ pub struct GDSIrPlan {
 }
 
 impl GDSIrPlan {
+    pub(super) fn resolve(lazy: LazyFrame) -> PolarsResult<Self> {
+        Ok(Self {
+            plan: super::lazy::with_plan_stack(|| lazy.to_alp())?,
+        })
+    }
+
+    pub(super) fn optimize(lazy: LazyFrame) -> PolarsResult<Self> {
+        Ok(Self {
+            plan: super::lazy::with_plan_stack(|| lazy.to_alp_optimized())?,
+        })
+    }
+
     pub fn ir(&self) -> &IRPlan {
         &self.plan
     }

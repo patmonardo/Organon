@@ -12,7 +12,7 @@ use std::io::Cursor;
 use polars::prelude::{LazyFrame, PolarsResult};
 use polars_plan::dsl::{DslPlan, PlanSerializationContext};
 
-use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
+use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSLazyFrame};
 
 /// The logical plan inside a `LazyFrame`, as an owned, inspectable value.
 #[derive(Clone, Debug)]
@@ -36,6 +36,12 @@ impl GDSPlan {
     /// Re-enter the compute moment: the `LazyFrame` this plan describes.
     pub fn lazy(&self) -> GDSLazyFrame {
         GDSLazyFrame::new(LazyFrame::from(self.plan.clone()))
+    }
+
+    /// Replay the logical plan with Polars defaults. To retain custom settings,
+    /// collect the original LazyFrame or its prepared plan.
+    pub fn collect_frame(&self) -> PolarsResult<GDSDataFrame> {
+        self.lazy().collect_frame()
     }
 
     /// Every operation in the plan, depth-first from the output toward its
@@ -86,7 +92,7 @@ impl GDSPlan {
 
     /// Polars' own rendering of the plan, as authored or after optimization.
     pub fn explain(&self, optimized: bool) -> PolarsResult<String> {
-        LazyFrame::from(self.plan.clone()).explain(optimized)
+        self.lazy().explain(optimized)
     }
 
     /// The plan, not its result: versioned Polars bytes that do not run the query.

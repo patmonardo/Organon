@@ -46,7 +46,7 @@ fn inspect_mediation(
             let decisions_column = result.node().property("decision")?;
             let names = names_column.str()?;
             let decisions = decisions_column.str()?;
-            let entries: Vec<_> = names.into_iter().zip(decisions.into_iter()).collect();
+            let entries: Vec<_> = names.iter().zip(decisions.iter()).collect();
             assert!(entries.contains(&(Some("chars"), Some("admitted"))));
             assert!(entries.contains(&(Some("long"), Some("admitted"))));
             assert!(entries.contains(&(Some("ghost"), Some("unrealizable"))));

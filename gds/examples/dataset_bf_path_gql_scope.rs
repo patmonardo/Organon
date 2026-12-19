@@ -163,11 +163,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let actions = result.column("actions")?.list()?.get_as_series(i).unwrap();
         let letters = result.column("letters")?.list()?.get_as_series(i).unwrap();
         assert_eq!(
-            actions.str()?.into_no_null_iter().collect::<Vec<_>>(),
+            actions.str()?.no_null_iter().collect::<Vec<_>>(),
             [expected]
         );
         assert_eq!(
-            letters.str()?.into_no_null_iter().collect::<String>(),
+            letters.str()?.no_null_iter().collect::<String>(),
             expected
         );
         assert_eq!(row.subqueries[0].witnesses.len(), 1);

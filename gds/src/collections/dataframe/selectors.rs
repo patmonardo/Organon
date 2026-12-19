@@ -1,168 +1,199 @@
-//! Selector helpers for DataFrame-backed column selection (py-polars inspired).
+//! Rust counterparts of `polars-python/src/expr/selector.rs`. Both clients
+//! hand Polars a selector expression, including for deferred inputs.
 
-use polars::prelude::{col, DataFrame, DataType, Expr};
+pub use polars::prelude::TimeUnit;
+use polars::prelude::{DataFrame, DataType, Expr, PolarsError, PolarsResult};
+use polars_plan::dsl::{DataTypeSelector as D, Selector as Native};
+pub use polars_plan::dsl::{TimeUnitSet, TimeZoneSet};
 use regex::Regex;
+use std::sync::Arc;
 
-/// Column selector for DataFrame schemas.
+/// A selector stays in the plan until Polars resolves the input schema.
 #[derive(Debug, Clone)]
-pub enum Selector {
-    All,
-    ByName(Vec<String>),
-    ByIndex(Vec<usize>),
-    ByIndexSigned {
-        indices: Vec<isize>,
-        require_all: bool,
-    },
-    StartsWith(String),
-    StartsWithAny(Vec<String>),
-    EndsWith(String),
-    EndsWithAny(Vec<String>),
-    Contains(String),
-    ContainsAny(Vec<String>),
-    Matches(Regex),
-    ByDtype(Vec<DataType>),
-    Numeric,
-    Integer,
-    SignedInteger,
-    UnsignedInteger,
-    Float,
-    Boolean,
-    String,
-    Binary,
-    Temporal,
-    Date,
-    Datetime,
-    Time,
-    Duration,
-    Categorical,
-    Enum,
-    Decimal,
-    Object,
-    List,
-    Array,
-    Struct,
-    Nested,
-    First,
-    Last,
-    Or(Vec<Selector>),
-    And(Vec<Selector>),
-    Not(Box<Selector>),
-    Exclude {
-        base: Box<Selector>,
-        remove: Box<Selector>,
-    },
-}
+pub struct Selector(Native);
 
 impl Selector {
-    /// Combine selectors using logical OR.
-    pub fn or(self, other: Selector) -> Selector {
-        Selector::Or(vec![self, other])
+    pub fn as_expr(&self) -> Expr {
+        self.0.clone().as_expr()
     }
 
-    /// Combine selectors using logical AND.
-    pub fn and(self, other: Selector) -> Selector {
-        Selector::And(vec![self, other])
+    pub fn by_name(names: &[&str], strict: bool, expand_patterns: bool) -> Self {
+        Self(polars_plan::dsl::functions::by_name(
+            names.iter().copied(),
+            strict,
+            expand_patterns,
+        ))
     }
 
-    /// Negate a selector.
-    pub fn not(self) -> Selector {
-        Selector::Not(Box::new(self))
+    pub fn by_index(indices: &[i64], strict: bool) -> Self {
+        Self(Native::ByIndex {
+            indices: indices.into(),
+            strict,
+        })
     }
 
-    /// Exclude a selector from another.
-    pub fn exclude(self, other: Selector) -> Selector {
-        Selector::Exclude {
-            base: Box::new(self),
-            remove: Box::new(other),
+    pub fn first(strict: bool) -> Self {
+        Self::by_index(&[0], strict)
+    }
+
+    pub fn last(strict: bool) -> Self {
+        Self::by_index(&[-1], strict)
+    }
+
+    pub fn empty() -> Self {
+        Self(Native::Empty)
+    }
+
+    pub fn union(&self, other: &Self) -> Self {
+        Self(self.0.clone() | other.0.clone())
+    }
+
+    pub fn intersect(&self, other: &Self) -> Self {
+        Self(self.0.clone() & other.0.clone())
+    }
+
+    pub fn difference(&self, other: &Self) -> Self {
+        Self(self.0.clone() - other.0.clone())
+    }
+
+    pub fn exclusive_or(&self, other: &Self) -> Self {
+        Self(self.0.clone() ^ other.0.clone())
+    }
+
+    fn inner_dtype(&self) -> PolarsResult<Arc<D>> {
+        // Polars 0.55.2 to_dtype_selector lowers Intersect to ExclusiveOr.
+        // Recurse through set operations until we can use the fixed upstream version.
+        fn convert(s: &Native) -> PolarsResult<Arc<D>> {
+            let dtype = match s {
+                Native::Intersect(l, r) => D::Intersect(convert(l)?, convert(r)?),
+                Native::Union(l, r) => D::Union(convert(l)?, convert(r)?),
+                Native::Difference(l, r) => D::Difference(convert(l)?, convert(r)?),
+                Native::ExclusiveOr(l, r) => D::ExclusiveOr(convert(l)?, convert(r)?),
+                _ => s.to_dtype_selector().ok_or_else(|| {
+                    PolarsError::InvalidOperation("expected a datatype selector".into())
+                })?,
+            };
+            Ok(Arc::new(dtype))
         }
+        convert(&self.0)
+    }
+
+    pub fn datetime(units: TimeUnitSet, zones: TimeZoneSet) -> Self {
+        Self(D::Datetime(units, zones).as_selector())
+    }
+
+    pub fn duration(units: TimeUnitSet) -> Self {
+        Self(D::Duration(units).as_selector())
+    }
+
+    /// Hash the native selector for in-process comparisons only.
+    pub fn hash(&self) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        let mut hasher = DefaultHasher::new();
+        self.0.hash(&mut hasher);
+        hasher.finish()
+    }
+
+    pub fn list(inner: Option<&Self>) -> PolarsResult<Self> {
+        let dtype = inner.map(Self::inner_dtype).transpose()?;
+        Ok(Self(D::List(dtype).as_selector()))
+    }
+
+    pub fn array(inner: Option<&Self>, width: Option<usize>) -> PolarsResult<Self> {
+        let dtype = inner.map(Self::inner_dtype).transpose()?;
+        Ok(Self(D::Array(dtype, width).as_selector()))
+    }
+
+    pub fn or(self, other: Selector) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    pub fn and(self, other: Selector) -> Self {
+        Self(self.0 & other.0)
+    }
+
+    pub fn exclude(self, other: Selector) -> Self {
+        Self(self.0 - other.0)
     }
 }
-/// Select all columns.
-pub fn all() -> Selector {
-    Selector::All
+
+impl std::ops::Not for Selector {
+    type Output = Self;
+    fn not(self) -> Self {
+        Self(!self.0)
+    }
 }
 
-/// Selector helper: explicit prefix to avoid name clashes with functions::all.
+pub fn all() -> Selector {
+    Selector(Native::Wildcard)
+}
+
 pub fn selector_all() -> Selector {
     all()
 }
 
-/// Select columns by name.
+/// Select exact names in caller order.
 pub fn by_name(names: &[&str]) -> Selector {
-    Selector::ByName(names.iter().map(|name| (*name).to_string()).collect())
+    Selector::by_name(names, true, false)
 }
 
-/// Selector helper: explicit prefix for by-name selection.
+pub fn by_name_optional(names: &[&str]) -> Selector {
+    Selector::by_name(names, false, false)
+}
+
 pub fn selector_by_name(names: &[&str]) -> Selector {
     by_name(names)
 }
 
-/// Select columns by index.
-pub fn by_index(indices: &[usize]) -> Selector {
-    Selector::ByIndex(indices.to_vec())
+pub fn by_index(indices: &[i64]) -> Selector {
+    Selector::by_index(indices, true)
 }
 
-/// Select columns by signed index (negative indices are relative to the end).
-pub fn by_index_signed(indices: &[isize], require_all: bool) -> Selector {
-    Selector::ByIndexSigned {
-        indices: indices.to_vec(),
-        require_all,
+fn literal_pattern(values: &[&str], start: &str, end: &str) -> Selector {
+    if values.is_empty() {
+        return Selector::empty();
     }
+    let patterns = values.iter().map(|s| regex::escape(s)).collect::<Vec<_>>();
+    Selector(Native::Matches(
+        format!("{start}(?:{}){end}", patterns.join("|")).into(),
+    ))
 }
 
-/// Select columns whose name starts with the prefix.
 pub fn starts_with(prefix: &str) -> Selector {
-    Selector::StartsWith(prefix.to_string())
+    starts_with_any(&[prefix])
 }
 
-/// Selector helper: explicit prefix for starts-with selection.
 pub fn selector_starts_with(prefix: &str) -> Selector {
     starts_with(prefix)
 }
 
-/// Select columns whose name starts with any of the prefixes.
 pub fn starts_with_any(prefixes: &[&str]) -> Selector {
-    Selector::StartsWithAny(
-        prefixes
-            .iter()
-            .map(|prefix| (*prefix).to_string())
-            .collect(),
-    )
+    literal_pattern(prefixes, "^", "")
 }
 
-/// Select columns whose name ends with the suffix.
 pub fn ends_with(suffix: &str) -> Selector {
-    Selector::EndsWith(suffix.to_string())
+    ends_with_any(&[suffix])
 }
 
-/// Select columns whose name ends with any of the suffixes.
 pub fn ends_with_any(suffixes: &[&str]) -> Selector {
-    Selector::EndsWithAny(
-        suffixes
-            .iter()
-            .map(|suffix| (*suffix).to_string())
-            .collect(),
-    )
+    literal_pattern(suffixes, "", "$")
 }
 
-/// Select columns whose name contains the substring.
 pub fn contains(needle: &str) -> Selector {
-    Selector::Contains(needle.to_string())
+    contains_any(&[needle])
 }
 
-/// Selector helper: explicit prefix for contains selection.
 pub fn selector_contains(needle: &str) -> Selector {
     contains(needle)
 }
 
-/// Select columns whose name contains any of the substrings.
 pub fn contains_any(needles: &[&str]) -> Selector {
-    Selector::ContainsAny(needles.iter().map(|needle| (*needle).to_string()).collect())
+    literal_pattern(needles, "", "")
 }
 
-/// Select columns whose name matches the regex.
 pub fn matches(pattern: &str) -> Result<Selector, regex::Error> {
-    Ok(Selector::Matches(Regex::new(pattern)?))
+    Regex::new(pattern)?;
+    Ok(Selector(Native::Matches(pattern.into())))
 }
 
 /// Selector helper: explicit prefix for regex selection.
@@ -204,7 +235,7 @@ pub fn digit(ascii_only: bool) -> Result<Selector, regex::Error> {
 
 /// Select columns by dtype.
 pub fn by_dtype(dtypes: &[DataType]) -> Selector {
-    Selector::ByDtype(dtypes.to_vec())
+    Selector(polars_plan::dsl::functions::dtype_cols(dtypes).as_selector())
 }
 
 /// Selector helper: explicit prefix for dtype selection.
@@ -214,7 +245,7 @@ pub fn selector_by_dtype(dtypes: &[DataType]) -> Selector {
 
 /// Select numeric columns (integers and floats).
 pub fn numeric() -> Selector {
-    Selector::Numeric
+    Selector(D::Numeric.as_selector())
 }
 
 /// Selector helper: explicit prefix for numeric selection.
@@ -224,32 +255,32 @@ pub fn selector_numeric() -> Selector {
 
 /// Select integer columns (signed + unsigned).
 pub fn integer() -> Selector {
-    Selector::Integer
+    Selector(D::Integer.as_selector())
 }
 
 /// Select signed integer columns.
 pub fn signed_integer() -> Selector {
-    Selector::SignedInteger
+    Selector(D::SignedInteger.as_selector())
 }
 
 /// Select unsigned integer columns.
 pub fn unsigned_integer() -> Selector {
-    Selector::UnsignedInteger
+    Selector(D::UnsignedInteger.as_selector())
 }
 
 /// Select float columns.
 pub fn float() -> Selector {
-    Selector::Float
+    Selector(D::Float.as_selector())
 }
 
 /// Select boolean columns.
 pub fn boolean() -> Selector {
-    Selector::Boolean
+    by_dtype(&[DataType::Boolean])
 }
 
 /// Select string columns.
 pub fn string() -> Selector {
-    Selector::String
+    by_dtype(&[DataType::String])
 }
 
 /// Selector helper: explicit prefix for string selection.
@@ -259,17 +290,17 @@ pub fn selector_string() -> Selector {
 
 /// Select string and categorical columns.
 pub fn string_with_categorical() -> Selector {
-    Selector::String.or(Selector::Categorical)
+    string().or(categorical())
 }
 
 /// Select binary columns.
 pub fn binary() -> Selector {
-    Selector::Binary
+    by_dtype(&[DataType::Binary, DataType::BinaryOffset])
 }
 
 /// Select temporal columns (date, datetime, time, duration).
 pub fn temporal() -> Selector {
-    Selector::Temporal
+    Selector(D::Temporal.as_selector())
 }
 
 /// Selector helper: explicit prefix for temporal selection.
@@ -279,57 +310,62 @@ pub fn selector_temporal() -> Selector {
 
 /// Select date columns.
 pub fn date() -> Selector {
-    Selector::Date
+    by_dtype(&[DataType::Date])
 }
 
 /// Select datetime columns.
 pub fn datetime() -> Selector {
-    Selector::Datetime
+    Selector::datetime(TimeUnitSet::all(), TimeZoneSet::Any)
 }
 
 /// Select time columns.
 pub fn time() -> Selector {
-    Selector::Time
+    by_dtype(&[DataType::Time])
 }
 
 /// Select duration columns.
 pub fn duration() -> Selector {
-    Selector::Duration
+    Selector::duration(TimeUnitSet::all())
 }
 
 /// Select categorical columns.
 pub fn categorical() -> Selector {
-    Selector::Categorical
+    Selector(D::Categorical.as_selector())
 }
 
 /// Select enum columns.
 pub fn enum_() -> Selector {
-    Selector::Enum
+    Selector(D::Enum.as_selector())
 }
 
 /// Select decimal columns.
 pub fn decimal() -> Selector {
-    Selector::Decimal
+    Selector(D::Decimal.as_selector())
 }
 
 /// Select object columns.
 pub fn object() -> Selector {
-    Selector::Object
+    Selector(D::Object.as_selector())
 }
 
 /// Select list columns.
 pub fn list() -> Selector {
-    Selector::List
+    Selector(D::List(None).as_selector())
 }
 
 /// Select array columns.
 pub fn array() -> Selector {
-    Selector::Array
+    Selector(D::Array(None, None).as_selector())
 }
 
 /// Select struct columns.
 pub fn structure() -> Selector {
-    Selector::Struct
+    Selector(D::Struct.as_selector())
+}
+
+/// Spelling used by the Rust PySelector binding.
+pub fn struct_() -> Selector {
+    structure()
 }
 
 /// Select struct columns.
@@ -339,189 +375,24 @@ pub fn record() -> Selector {
 
 /// Select nested columns (list/array/struct).
 pub fn nested() -> Selector {
-    Selector::Nested
+    Selector(D::Nested.as_selector())
 }
 
 /// Select first column.
 pub fn first() -> Selector {
-    Selector::First
+    Selector::first(true)
 }
 
 /// Select last column.
 pub fn last() -> Selector {
-    Selector::Last
+    Selector::last(true)
 }
 
-/// Expand a selector to column names for a specific DataFrame.
-pub fn expand_selector(df: &DataFrame, selector: &Selector) -> Vec<String> {
-    let total = df.width();
-    let by_index_signed = resolve_signed_indices(selector, total);
-    df.columns()
-        .iter()
-        .enumerate()
-        .filter_map(|(index, series)| {
-            let info = ColumnInfo {
-                name: series.name(),
-                dtype: series.dtype(),
-                index,
-                total,
-            };
-            if selector_matches_impl(selector, &info, by_index_signed.as_ref()) {
-                Some(info.name.to_string())
-            } else {
-                None
-            }
-        })
-        .collect()
-}
-
-/// Expand a selector to Polars expressions for a specific DataFrame.
-pub fn expand_exprs(df: &DataFrame, selector: &Selector) -> Vec<Expr> {
-    expand_selector(df, selector)
-        .into_iter()
-        .map(|name| col(&name))
-        .collect()
-}
-
-fn resolve_signed_indices(selector: &Selector, total: usize) -> Option<Vec<usize>> {
-    match selector {
-        Selector::ByIndexSigned {
-            indices,
-            require_all,
-        } => {
-            let mut resolved = Vec::with_capacity(indices.len());
-            for index in indices {
-                let idx = if *index < 0 {
-                    let offset = total as isize + *index;
-                    if offset < 0 {
-                        if *require_all {
-                            return Some(Vec::new());
-                        }
-                        continue;
-                    }
-                    offset as usize
-                } else {
-                    *index as usize
-                };
-                if idx >= total {
-                    if *require_all {
-                        return Some(Vec::new());
-                    }
-                    continue;
-                }
-                resolved.push(idx);
-            }
-            Some(resolved)
-        }
-        _ => None,
-    }
-}
-
-#[derive(Debug)]
-struct ColumnInfo<'a> {
-    name: &'a str,
-    dtype: &'a DataType,
-    index: usize,
-    total: usize,
-}
-
-fn selector_matches_impl(
-    selector: &Selector,
-    info: &ColumnInfo<'_>,
-    resolved_indices: Option<&Vec<usize>>,
-) -> bool {
-    match selector {
-        Selector::All => true,
-        Selector::ByName(names) => names.iter().any(|name| name == info.name),
-        Selector::ByIndex(indices) => indices.iter().any(|index| *index == info.index),
-        Selector::ByIndexSigned { .. } => resolved_indices
-            .map(|indices| indices.iter().any(|index| *index == info.index))
-            .unwrap_or(false),
-        Selector::StartsWith(prefix) => info.name.starts_with(prefix),
-        Selector::StartsWithAny(prefixes) => {
-            prefixes.iter().any(|prefix| info.name.starts_with(prefix))
-        }
-        Selector::EndsWith(suffix) => info.name.ends_with(suffix),
-        Selector::EndsWithAny(suffixes) => {
-            suffixes.iter().any(|suffix| info.name.ends_with(suffix))
-        }
-        Selector::Contains(needle) => info.name.contains(needle),
-        Selector::ContainsAny(needles) => needles.iter().any(|needle| info.name.contains(needle)),
-        Selector::Matches(regex) => regex.is_match(info.name),
-        Selector::ByDtype(dtypes) => dtypes.iter().any(|dtype| dtype == info.dtype),
-        Selector::Numeric => is_numeric(info.dtype),
-        Selector::Integer => is_integer(info.dtype),
-        Selector::SignedInteger => is_signed_integer(info.dtype),
-        Selector::UnsignedInteger => is_unsigned_integer(info.dtype),
-        Selector::Float => is_float(info.dtype),
-        Selector::Boolean => matches!(info.dtype, DataType::Boolean),
-        Selector::String => matches!(info.dtype, DataType::String),
-        Selector::Binary => matches!(info.dtype, DataType::Binary | DataType::BinaryOffset),
-        Selector::Temporal => is_temporal(info.dtype),
-        Selector::Date => matches!(info.dtype, DataType::Date),
-        Selector::Datetime => matches!(info.dtype, DataType::Datetime(_, _)),
-        Selector::Time => matches!(info.dtype, DataType::Time),
-        Selector::Duration => matches!(info.dtype, DataType::Duration(_)),
-        Selector::Categorical => matches!(info.dtype, DataType::Categorical(_, _)),
-        Selector::Enum => matches!(info.dtype, DataType::Enum(_, _)),
-        Selector::Decimal => matches!(info.dtype, DataType::Decimal(_, _)),
-        Selector::Object => matches!(info.dtype, DataType::Object(_)),
-        Selector::List => matches!(info.dtype, DataType::List(_)),
-        Selector::Array => matches!(info.dtype, DataType::Array(_, _)),
-        Selector::Struct => matches!(info.dtype, DataType::Struct(_)),
-        Selector::Nested => matches!(
-            info.dtype,
-            DataType::List(_) | DataType::Array(_, _) | DataType::Struct(_)
-        ),
-        Selector::First => info.index == 0,
-        Selector::Last => info.index + 1 == info.total,
-        Selector::Or(selectors) => selectors
-            .iter()
-            .any(|sel| selector_matches_impl(sel, info, resolved_indices)),
-        Selector::And(selectors) => selectors
-            .iter()
-            .all(|sel| selector_matches_impl(sel, info, resolved_indices)),
-        Selector::Not(selector) => !selector_matches_impl(selector, info, resolved_indices),
-        Selector::Exclude { base, remove } => {
-            selector_matches_impl(base, info, resolved_indices)
-                && !selector_matches_impl(remove, info, resolved_indices)
-        }
-    }
-}
-
-fn is_numeric(dtype: &DataType) -> bool {
-    is_integer(dtype) || is_float(dtype) || matches!(dtype, DataType::Decimal(_, _))
-}
-
-fn is_integer(dtype: &DataType) -> bool {
-    is_signed_integer(dtype) || is_unsigned_integer(dtype)
-}
-
-fn is_signed_integer(dtype: &DataType) -> bool {
-    matches!(
-        dtype,
-        DataType::Int8 | DataType::Int16 | DataType::Int32 | DataType::Int64 | DataType::Int128
-    )
-}
-
-fn is_unsigned_integer(dtype: &DataType) -> bool {
-    matches!(
-        dtype,
-        DataType::UInt8
-            | DataType::UInt16
-            | DataType::UInt32
-            | DataType::UInt64
-            | DataType::UInt128
-    )
-}
-
-fn is_float(dtype: &DataType) -> bool {
-    matches!(dtype, DataType::Float32 | DataType::Float64)
-}
-
-fn is_temporal(dtype: &DataType) -> bool {
-    matches!(
-        dtype,
-        DataType::Date | DataType::Datetime(_, _) | DataType::Time | DataType::Duration(_)
-    )
+/// Resolve explicitly for schema inspection. Execution uses `Selector::as_expr`.
+pub fn expand_selector(df: &DataFrame, selector: &Selector) -> PolarsResult<Vec<String>> {
+    let columns = selector
+        .0
+        .clone()
+        .into_columns(df.schema(), &Default::default())?;
+    Ok(columns.into_iter().map(|name| name.to_string()).collect())
 }

@@ -5,9 +5,9 @@ use polars::error::{ErrString, PolarsError};
 use polars::frame::row::Row;
 use polars::lazy::dsl::{len as expr_len, lit as expr_lit};
 use polars::prelude::{
-    col, AnyValue, Column, DataFrame, DataFrameJoinOps, Expr, FillNullStrategy, IntoLazy,
-    IntoSeries, JoinArgs, JoinType, JoinTypeOptions, PlSmallStr, QuantileMethod, Schema, SchemaExt,
-    SchemaRef, Series, SortMultipleOptions, UniqueKeepStrategy, UnpivotArgsIR,
+    col, AnyValue, Column, DataFrame, DataFrameJoinOps, Expr, FillNullStrategy, IdxCa, IdxSize,
+    IntoLazy, IntoSeries, JoinArgs, JoinType, JoinTypeOptions, PlSmallStr, QuantileMethod, Schema,
+    SchemaExt, SchemaRef, Series, SortMultipleOptions, UniqueKeepStrategy, UnpivotArgsIR,
 };
 use std::collections::{HashMap, HashSet};
 
@@ -21,17 +21,16 @@ use crate::collections::dataframe::functions::{
     min_horizontal as expr_min_horizontal, sum_horizontal as expr_sum_horizontal,
 };
 use crate::collections::dataframe::lazy::GDSLazyFrame;
-use crate::collections::dataframe::selectors::{expand_selector, Selector};
+use crate::collections::dataframe::selectors::Selector;
+use crate::collections::dataframe::series::GDSSeries;
 use crate::collections::dataframe::utils::construction::{
     dataframe_from_columns, dataframe_from_columns_vec, dataframe_from_records,
     dataframe_from_rows, dataframe_from_series, ConstructionOptions,
 };
 use crate::collections::dataframe::utils::getitem::{
-    get_df_item_by_key, DataFrameGetItem, DataFrameKey,
+    get_df_item_by_key, normalize_index, DataFrameGetItem, DataFrameKey,
 };
-use crate::collections::dataframe::utils::parse::{
-    parse_into_list_of_expressions_for_df, ExprInput, ParseExprOptions,
-};
+use crate::collections::dataframe::utils::parse::{parse_projection, ExprInput, ParseExprOptions};
 use crate::collections::dataframe::utils::slice::{slice_dataframe, SliceSpec};
 use crate::collections::extensions::framing::{
     FrameShape, FramingConfig, FramingError, FramingSupport,
@@ -62,6 +61,11 @@ impl GDSDataFrame {
             framing_config: None,
             is_framing_enabled: false,
         }
+    }
+
+    /// A table with rows and no columns.
+    pub fn empty_with_height(height: IdxSize) -> Self {
+        Self::new(DataFrame::empty_with_height(height as usize))
     }
 
     /// Create an empty DataFrame with a given schema.
@@ -132,7 +136,15 @@ impl GDSDataFrame {
     }
 
     pub fn equals(&self, other: &GDSDataFrame) -> bool {
-        self.df == other.df
+        self.equals_with_nulls(other, true)
+    }
+
+    pub fn equals_with_nulls(&self, other: &Self, null_equal: bool) -> bool {
+        if null_equal {
+            self.df.equals_missing(&other.df)
+        } else {
+            self.df.equals(&other.df)
+        }
     }
 
     pub fn estimated_size(&self) -> usize {
@@ -199,11 +211,24 @@ impl GDSDataFrame {
 
     /// Find the index of a column by name.
     pub fn get_column_index(&self, name: &str) -> Result<usize, PolarsError> {
+        self.df.try_get_column_index(name)
+    }
+
+    /// Replace the ordered names together, including swaps.
+    pub fn set_column_names(&mut self, names: &[&str]) -> Result<(), PolarsError> {
+        self.df.set_column_names(names)
+    }
+
+    /// Select rows in index order, retaining duplicates.
+    pub fn gather(&self, indices: Vec<IdxSize>) -> Result<Self, PolarsError> {
         self.df
-            .get_column_names()
-            .iter()
-            .position(|col| *col == name)
-            .ok_or_else(|| PolarsError::ColumnNotFound(ErrString::from(name.to_string())))
+            .take(&IdxCa::from_vec("".into(), indices))
+            .map(Self::new)
+    }
+
+    /// The index Series must use the engine's index dtype.
+    pub fn gather_with_series(&self, indices: &Series) -> Result<Self, PolarsError> {
+        self.df.take(indices.idx()?).map(Self::new)
     }
 
     /// Rename a single column by name.
@@ -252,6 +277,12 @@ impl GDSDataFrame {
         Self::new(df)
     }
 
+    /// Replace values by name, retaining the existing column's position and name.
+    pub fn replace(&mut self, name: &str, column: Series) -> Result<(), PolarsError> {
+        self.df.replace(name, column.into())?;
+        Ok(())
+    }
+
     /// Replace a column at an index with a new Series.
     pub fn replace_column(&self, index: usize, column: Series) -> Result<Self, PolarsError> {
         let mut df = self.df.clone();
@@ -293,10 +324,7 @@ impl GDSDataFrame {
     /// Drop a column in place and return it.
     pub fn drop_in_place(&mut self, name: &str) -> Result<Series, PolarsError> {
         let column = self.df.drop_in_place(name)?;
-        column
-            .as_series()
-            .cloned()
-            .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))
+        Ok(column.as_materialized_series().clone())
     }
 
     /// Fill null values using a strategy (forward/backward/mean/min/max).
@@ -428,7 +456,7 @@ impl GDSDataFrame {
         &self,
         n: usize,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Result<Self, PolarsError> {
         let df = self
@@ -442,7 +470,7 @@ impl GDSDataFrame {
         &self,
         fraction: f64,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Result<Self, PolarsError> {
         let n = (self.df.height() as f64 * fraction) as usize;
@@ -455,7 +483,7 @@ impl GDSDataFrame {
         n: Option<usize>,
         fraction: Option<f64>,
         with_replacement: bool,
-        shuffle: bool,
+        shuffle: Option<bool>,
         seed: Option<u64>,
     ) -> Result<Self, PolarsError> {
         match (n, fraction) {
@@ -638,16 +666,25 @@ impl GDSDataFrame {
             .ok_or_else(|| PolarsError::ComputeError("missing value while extracting item".into()))
     }
 
-    pub fn to_series(&self, index: Option<usize>) -> Result<Series, PolarsError> {
-        let idx = index.unwrap_or(0);
-        let column = self
-            .df
-            .select_at_idx(idx)
-            .ok_or_else(|| PolarsError::ComputeError("series index out of bounds".into()))?;
-        column
-            .as_series()
-            .cloned()
-            .ok_or_else(|| PolarsError::ComputeError("column is not a series".into()))
+    /// Index a Series from either end, as in PyDataFrame::to_series.
+    pub fn to_series(&self, index: isize) -> Result<Series, PolarsError> {
+        self.series_at(normalize_index(index as i64, self.width())?)
+    }
+
+    /// Open a column through the Series client, counting from the end for negative indices.
+    pub fn series(&self, index: isize) -> Result<GDSSeries, PolarsError> {
+        self.to_series(index).map(GDSSeries::new)
+    }
+
+    fn series_at(&self, position: usize) -> Result<Series, PolarsError> {
+        self.df
+            .select_at_idx(position)
+            .map(|c| c.as_materialized_series().clone())
+            .ok_or_else(|| {
+                PolarsError::OutOfBounds(
+                    format!("column {position} outside width {}", self.width()).into(),
+                )
+            })
     }
 
     pub fn is_unique(&self) -> Result<Series, PolarsError> {
@@ -793,58 +830,65 @@ impl GDSDataFrame {
 
     /// Select columns using Polars expressions (py-polars style).
     pub fn select(&self, exprs: &[Expr]) -> Result<Self, PolarsError> {
-        let df = self.df.clone().lazy().select(exprs.to_vec()).collect()?;
-        Ok(Self::new(df))
+        self.lazy().select_exprs(exprs.to_vec()).collect_frame()
     }
 
     pub fn select_seq(&self, exprs: &[Expr]) -> Result<Self, PolarsError> {
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select_seq(exprs.to_vec())
-            .collect()?;
-        Ok(Self::new(df))
+        self.lazy().select_seq_exprs(exprs.to_vec()).collect_frame()
     }
 
     /// Select columns from parsed inputs (py-polars parsing helpers).
     pub fn select_inputs(
         &self,
         inputs: &[ExprInput],
-        named_inputs: Option<&HashMap<String, ExprInput>>,
+        named_inputs: Option<&[(&str, ExprInput)]>,
         options: ParseExprOptions,
     ) -> Result<Self, PolarsError> {
-        let exprs = parse_into_list_of_expressions_for_df(&self.df, inputs, named_inputs, options)?;
+        let exprs = parse_projection(inputs, named_inputs.unwrap_or_default(), options)?;
         self.select(&exprs)
     }
 
     /// Select columns using a selector (py-polars style).
     pub fn select_selector(&self, selector: &Selector) -> Result<Self, PolarsError> {
-        let names = expand_selector(&self.df, selector);
-        let columns: Vec<&str> = names.iter().map(|name| name.as_str()).collect();
-        self.select_columns(&columns)
+        self.select(&[selector.as_expr()])
+    }
+
+    /// Apply the same predicate and equality grammar as LazyFrame.
+    pub fn filter_inputs(
+        &self,
+        predicates: &[ExprInput],
+        constraints: &[(&str, ExprInput)],
+    ) -> Result<Self, PolarsError> {
+        self.lazy()
+            .filter_inputs(predicates, constraints)?
+            .collect_frame()
+    }
+
+    pub fn remove_inputs(
+        &self,
+        predicates: &[ExprInput],
+        constraints: &[(&str, ExprInput)],
+    ) -> Result<Self, PolarsError> {
+        self.lazy()
+            .remove_inputs(predicates, constraints)?
+            .collect_frame()
     }
 
     /// Filter rows using a Polars predicate expression.
     pub fn filter_expr(&self, predicate: Expr) -> Result<Self, PolarsError> {
-        let df = self.df.clone().lazy().filter(predicate).collect()?;
-        Ok(Self::new(df))
+        self.lazy().filter(predicate).collect_frame()
     }
 
-    /// Python-Polars alias for filter expression.
-    pub fn filter(&self, predicate: Expr) -> Result<Self, PolarsError> {
-        self.filter_expr(predicate)
+    /// Keep rows where a Boolean Series or expression is true.
+    pub fn filter(&self, predicate: impl Into<Expr>) -> Result<Self, PolarsError> {
+        self.filter_expr(predicate.into())
     }
 
     /// Add or replace columns using Polars expressions.
     pub fn with_columns_exprs(&self, exprs: &[Expr]) -> Result<Self, PolarsError> {
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .with_columns(exprs.to_vec())
-            .collect()?;
-        Ok(Self::new(df))
+        self.lazy()
+            .with_columns_exprs(exprs.to_vec())
+            .collect_frame()
     }
 
     /// Python-Polars alias for with_columns.
@@ -853,22 +897,18 @@ impl GDSDataFrame {
     }
 
     pub fn with_columns_seq(&self, exprs: &[Expr]) -> Result<Self, PolarsError> {
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .with_columns_seq(exprs.to_vec())
-            .collect()?;
-        Ok(Self::new(df))
+        self.lazy()
+            .with_columns_seq_exprs(exprs.to_vec())
+            .collect_frame()
     }
 
     pub fn drop(&self, columns: &[&str], strict: bool) -> Result<Self, PolarsError> {
         self.drop_columns(columns, strict)
     }
 
-    pub fn remove(&self, predicate: Expr) -> Result<Self, PolarsError> {
-        let df = self.df.clone().lazy().remove(predicate).collect()?;
-        Ok(Self::new(df))
+    /// Drop matching rows. Unknown predicate values stay in the result.
+    pub fn remove(&self, predicate: impl Into<Expr>) -> Result<Self, PolarsError> {
+        self.lazy().remove(predicate).collect_frame()
     }
 
     pub fn rename(
@@ -916,19 +956,25 @@ impl GDSDataFrame {
         Ok(Self::new(df))
     }
 
+    /// Count distinct rows after expanding the optional expression subset.
+    pub fn n_unique(&self, subset: Option<&[Expr]>) -> Result<usize, PolarsError> {
+        let selected = match subset {
+            Some(exprs) => self.select(exprs)?,
+            None => self.clone(),
+        };
+        match selected.width() {
+            0 => Ok(self.height().min(1)),
+            1 => selected.df.columns()[0].n_unique(),
+            _ => selected.to_struct(None)?.n_unique(),
+        }
+    }
+
     pub fn approx_n_unique(&self) -> Result<Self, PolarsError> {
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select([col("*").n_unique()])
-            .collect()?;
-        Ok(Self::new(df))
+        self.lazy().approx_n_unique().collect_frame()
     }
 
     pub fn null_count(&self) -> Result<Self, PolarsError> {
-        let df = self.df.clone().lazy().null_count().collect()?;
-        Ok(Self::new(df))
+        self.lazy().null_count().collect_frame()
     }
 
     pub fn interpolate(&self) -> Result<Self, PolarsError> {
@@ -977,10 +1023,15 @@ impl GDSDataFrame {
         Ok(Self::new(df))
     }
 
-    pub fn merge_sorted(&self, other: &GDSDataFrame, key: &str) -> Result<Self, PolarsError> {
+    pub fn merge_sorted(
+        &self,
+        other: &GDSDataFrame,
+        keys: &[&str],
+        maintain_order: bool,
+    ) -> Result<Self, PolarsError> {
         let df = self
             .lazy()
-            .merge_sorted(other.lazy(), key)
+            .merge_sorted(other.lazy(), keys, maintain_order)
             .and_then(GDSLazyFrame::collect)?;
         Ok(Self::new(df))
     }
@@ -1035,111 +1086,31 @@ impl GDSDataFrame {
     }
 
     pub fn std(&self, ddof: u8) -> Result<Self, PolarsError> {
-        let df = self.lazy().std(ddof).collect()?;
-        Ok(Self::new(df))
+        self.lazy().std(ddof).collect_frame()
     }
 
     pub fn var(&self, ddof: u8) -> Result<Self, PolarsError> {
-        let df = self.lazy().var(ddof).collect()?;
-        Ok(Self::new(df))
+        self.lazy().var(ddof).collect_frame()
     }
 
     pub fn product(&self) -> Result<Self, PolarsError> {
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select([col("*").product()])
-            .collect()?;
-        Ok(Self::new(df))
+        self.lazy().product().collect_frame()
     }
 
-    pub fn max_horizontal(&self) -> Result<Series, PolarsError> {
-        let exprs: Vec<Expr> = self
-            .df
-            .get_column_names()
-            .iter()
-            .map(|name| col(name.as_str()))
-            .collect();
-        let expr = expr_max_horizontal(&exprs)?;
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select([expr.alias("max")])
-            .collect()?;
-        let column = df
-            .select_at_idx(0)
-            .ok_or_else(|| PolarsError::ComputeError("max_horizontal produced no column".into()))?;
-        column.as_series().cloned().ok_or_else(|| {
-            PolarsError::ComputeError("max_horizontal result is not a series".into())
-        })
+    pub fn max_horizontal(&self) -> Result<GDSSeries, PolarsError> {
+        self.select(&[expr_max_horizontal([col("*")])?.alias("max")])?.series(0)
     }
 
-    pub fn min_horizontal(&self) -> Result<Series, PolarsError> {
-        let exprs: Vec<Expr> = self
-            .df
-            .get_column_names()
-            .iter()
-            .map(|name| col(name.as_str()))
-            .collect();
-        let expr = expr_min_horizontal(&exprs)?;
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select([expr.alias("min")])
-            .collect()?;
-        let column = df
-            .select_at_idx(0)
-            .ok_or_else(|| PolarsError::ComputeError("min_horizontal produced no column".into()))?;
-        column.as_series().cloned().ok_or_else(|| {
-            PolarsError::ComputeError("min_horizontal result is not a series".into())
-        })
+    pub fn min_horizontal(&self) -> Result<GDSSeries, PolarsError> {
+        self.select(&[expr_min_horizontal([col("*")])?.alias("min")])?.series(0)
     }
 
-    pub fn sum_horizontal(&self, ignore_nulls: bool) -> Result<Series, PolarsError> {
-        let exprs: Vec<Expr> = self
-            .df
-            .get_column_names()
-            .iter()
-            .map(|name| col(name.as_str()))
-            .collect();
-        let expr = expr_sum_horizontal(&exprs, ignore_nulls)?;
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select([expr.alias("sum")])
-            .collect()?;
-        let column = df
-            .select_at_idx(0)
-            .ok_or_else(|| PolarsError::ComputeError("sum_horizontal produced no column".into()))?;
-        column.as_series().cloned().ok_or_else(|| {
-            PolarsError::ComputeError("sum_horizontal result is not a series".into())
-        })
+    pub fn sum_horizontal(&self, ignore_nulls: bool) -> Result<GDSSeries, PolarsError> {
+        self.select(&[expr_sum_horizontal([col("*")], ignore_nulls)?.alias("sum")])?.series(0)
     }
 
-    pub fn mean_horizontal(&self, ignore_nulls: bool) -> Result<Series, PolarsError> {
-        let exprs: Vec<Expr> = self
-            .df
-            .get_column_names()
-            .iter()
-            .map(|name| col(name.as_str()))
-            .collect();
-        let expr = expr_mean_horizontal(&exprs, ignore_nulls)?;
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .select([expr.alias("mean")])
-            .collect()?;
-        let column = df.select_at_idx(0).ok_or_else(|| {
-            PolarsError::ComputeError("mean_horizontal produced no column".into())
-        })?;
-        column.as_series().cloned().ok_or_else(|| {
-            PolarsError::ComputeError("mean_horizontal result is not a series".into())
-        })
+    pub fn mean_horizontal(&self, ignore_nulls: bool) -> Result<GDSSeries, PolarsError> {
+        self.select(&[expr_mean_horizontal([col("*")], ignore_nulls)?.alias("mean")])?.series(0)
     }
 
     pub fn map_columns<F>(&self, mut function: F) -> Result<Self, PolarsError>
@@ -1165,21 +1136,12 @@ impl GDSDataFrame {
     }
 
     pub fn to_struct(&self, name: Option<&str>) -> Result<Series, PolarsError> {
-        let exprs: Vec<Expr> = self
-            .df
-            .get_column_names()
-            .iter()
-            .map(|column_name| col(column_name.as_str()))
-            .collect();
-        let expr = polars::lazy::dsl::as_struct(exprs).alias(name.unwrap_or("struct"));
-        let df = self.df.clone().lazy().select([expr]).collect()?;
-        let column = df
-            .select_at_idx(0)
-            .ok_or_else(|| PolarsError::ComputeError("to_struct produced no column".into()))?;
-        column
-            .as_series()
-            .cloned()
-            .ok_or_else(|| PolarsError::ComputeError("to_struct result is not a series".into()))
+        Ok(polars::prelude::StructChunked::from_columns(
+            name.unwrap_or("struct").into(),
+            self.height(),
+            self.df.columns(),
+        )?
+        .into_series())
     }
 
     pub fn to_numpy(&self) -> Result<Vec<Vec<AnyValue<'static>>>, PolarsError> {
@@ -1382,10 +1344,10 @@ impl GDSDataFrame {
     pub fn with_columns_inputs(
         &self,
         inputs: &[ExprInput],
-        named_inputs: Option<&HashMap<String, ExprInput>>,
+        named_inputs: Option<&[(&str, ExprInput)]>,
         options: ParseExprOptions,
     ) -> Result<Self, PolarsError> {
-        let exprs = parse_into_list_of_expressions_for_df(&self.df, inputs, named_inputs, options)?;
+        let exprs = parse_projection(inputs, named_inputs.unwrap_or_default(), options)?;
         self.with_columns(&exprs)
     }
 
@@ -1435,14 +1397,7 @@ impl GDSDataFrame {
 
     /// Group by columns and aggregate using Polars expressions.
     pub fn group_by_exprs(&self, keys: &[Expr], aggs: &[Expr]) -> Result<Self, PolarsError> {
-        let df = self
-            .df
-            .clone()
-            .lazy()
-            .group_by(keys.to_vec())
-            .agg(aggs.to_vec())
-            .collect()?;
-        Ok(Self::new(df))
+        self.lazy().group_by(keys.to_vec(), false).agg(aggs.to_vec()).collect_frame()
     }
 
     /// Group by named columns and aggregate using Polars expressions.
@@ -1475,7 +1430,7 @@ impl GDSDataFrame {
         let aggs: Vec<Expr> = self
             .non_key_columns(keys)
             .into_iter()
-            .map(|name| col(name.as_str()).implode())
+            .map(|name| col(name.as_str()).implode(true))
             .collect();
         self.group_by_columns(keys, &aggs)
     }

@@ -33,7 +33,16 @@ impl ExprArray {
     }
 
     pub fn sum(self) -> Expr {
-        self.expr.arr().sum()
+        // The 0.55.2 fixed-size reducer panics on step_by(0). The list
+        // reducer preserves outer validity and gives the empty sum its zero.
+        self.to_list().list().sum()
+    }
+
+    /// Pairwise products summed within each row. A single row broadcasts.
+    pub fn dot(self, other: impl Into<Expr>) -> Expr {
+        let products = crate::collections::dataframe::row_functions::ARRAY_PRODUCTS
+            .call(vec![self.expr, other.into()]);
+        Self::new(products).sum()
     }
 
     pub fn mean(self) -> Expr {
@@ -53,15 +62,16 @@ impl ExprArray {
     }
 
     pub fn unique(self, maintain_order: bool) -> Expr {
-        if maintain_order {
-            self.expr.arr().unique_stable()
+        let unique = if maintain_order {
+            Expr::Element.unique_stable()
         } else {
-            self.expr.arr().unique()
-        }
+            Expr::Element.unique()
+        };
+        self.eval(unique, true)
     }
 
     pub fn n_unique(self) -> Expr {
-        self.expr.arr().n_unique()
+        self.agg(Expr::Element.n_unique())
     }
 
     pub fn to_list(self) -> Expr {
@@ -69,11 +79,11 @@ impl ExprArray {
     }
 
     pub fn any(self) -> Expr {
-        self.expr.arr().any()
+        self.agg(Expr::Element.any(true))
     }
 
     pub fn all(self) -> Expr {
-        self.expr.arr().all()
+        self.agg(Expr::Element.all(true))
     }
 
     pub fn sort(self, descending: bool, nulls_last: bool) -> Expr {
@@ -85,7 +95,7 @@ impl ExprArray {
     }
 
     pub fn reverse(self) -> Expr {
-        self.expr.arr().reverse()
+        self.eval(Expr::Element.reverse(), false)
     }
 
     pub fn arg_min(self) -> Expr {
@@ -121,9 +131,13 @@ impl ExprArray {
     }
 
     pub fn explode(self) -> Expr {
+        self.explode_with_options(true, true)
+    }
+
+    pub fn explode_with_options(self, empty_as_null: bool, keep_nulls: bool) -> Expr {
         self.expr.arr().explode(polars::prelude::ExplodeOptions {
-            empty_as_null: true,
-            keep_nulls: true,
+            empty_as_null,
+            keep_nulls,
         })
     }
 
@@ -147,12 +161,34 @@ impl ExprArray {
         self.expr.arr().to_struct(None)
     }
 
-    pub fn slice(self, offset: i64, length: i64, as_array: bool) -> PolarsResult<Expr> {
-        self.expr.arr().slice(lit(offset), lit(length), as_array)
+    pub fn to_struct_named(self, names: &[&str]) -> Expr {
+        super::structure::ExprStruct::new(self.to_struct()).rename_fields(names)
     }
 
-    pub fn slice_expr(self, offset: Expr, length: Expr, as_array: bool) -> PolarsResult<Expr> {
-        self.expr.arr().slice(offset, length, as_array)
+    pub fn slice(
+        self,
+        offset: i64,
+        length: impl Into<Option<i64>>,
+        as_array: bool,
+    ) -> PolarsResult<Expr> {
+        self.expr.arr().slice(
+            lit(offset),
+            lit(length.into().unwrap_or(i64::MAX)),
+            as_array,
+        )
+    }
+
+    pub fn slice_expr(
+        self,
+        offset: Expr,
+        length: impl Into<Option<Expr>>,
+        as_array: bool,
+    ) -> PolarsResult<Expr> {
+        self.expr.arr().slice(
+            offset,
+            length.into().unwrap_or_else(|| lit(i64::MAX)),
+            as_array,
+        )
     }
 
     pub fn head(self, n: i64, as_array: bool) -> PolarsResult<Expr> {

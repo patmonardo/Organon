@@ -105,9 +105,6 @@ pub struct ParquetColumnChunkMetadataSummary {
     pub path_in_schema: Vec<String>,
     pub physical_type: PhysicalType,
     pub compression: Compression,
-    pub encodings: Vec<String>,
-    pub file_path: Option<String>,
-    pub file_offset: i64,
     pub num_values: i64,
     pub compressed_size: i64,
     pub uncompressed_size: i64,
@@ -170,7 +167,7 @@ pub fn read_column_chunk_metadata(
     let mut flat = Vec::new();
     for (row_group_index, row_group) in metadata.row_groups.iter().enumerate() {
         for (column_index, column) in row_group.parquet_columns().iter().enumerate() {
-            let summary = summarize_column_chunk(column)?;
+            let summary = summarize_column_chunk(column, &metadata.footer_buf)?;
             flat.push(ParquetColumnChunkMetadataFlat {
                 row_group_index,
                 column_index,
@@ -193,7 +190,7 @@ pub fn read_row_group_metadata(
             let columns = row_group
                 .parquet_columns()
                 .iter()
-                .map(|column| summarize_column_chunk(column))
+                .map(|column| summarize_column_chunk(column, &metadata.footer_buf))
                 .collect::<Result<Vec<_>, PolarsError>>()?;
             Ok(ParquetRowGroupMetadataSummary {
                 num_rows: row_group.num_rows(),
@@ -219,6 +216,7 @@ pub fn read_schema_field_metadata(
 
 fn summarize_column_chunk(
     column: &polars_parquet::parquet::metadata::ColumnChunkMetadata,
+    footer_buf: &[u8],
 ) -> Result<ParquetColumnChunkMetadataSummary, PolarsError> {
     let path_in_schema = column
         .descriptor()
@@ -226,7 +224,7 @@ fn summarize_column_chunk(
         .iter()
         .map(|part| part.to_string())
         .collect::<Vec<_>>();
-    let statistics = match column.statistics() {
+    let statistics = match column.statistics(footer_buf) {
         Some(Ok(stats)) => Some(summarize_statistics(stats)),
         Some(Err(err)) => {
             return Err(PolarsError::ComputeError(
@@ -239,13 +237,6 @@ fn summarize_column_chunk(
         path_in_schema,
         physical_type: column.physical_type(),
         compression: column.compression(),
-        encodings: column
-            .column_encoding()
-            .iter()
-            .map(|encoding| format!("{encoding:?}"))
-            .collect(),
-        file_path: column.file_path().clone(),
-        file_offset: column.file_offset(),
         num_values: column.num_values(),
         compressed_size: column.compressed_size(),
         uncompressed_size: column.uncompressed_size(),

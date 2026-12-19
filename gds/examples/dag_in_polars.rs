@@ -84,7 +84,7 @@ fn max_depth(table: &GDSDataFrame) -> u32 {
         .unwrap()
         .u32()
         .unwrap()
-        .into_iter()
+        .iter()
         .flatten()
         .max()
         .unwrap_or(0)

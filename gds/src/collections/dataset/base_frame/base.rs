@@ -124,7 +124,7 @@ impl BaseFrame {
         keep: impl Fn(Option<&str>) -> bool,
     ) -> PolarsResult<Self> {
         let values = self.dataframe().get_column(column)?;
-        let mask: BooleanChunked = values.str()?.into_iter().map(keep).collect();
+        let mask: BooleanChunked = values.str()?.iter().map(keep).collect();
         let appearance = self.dataframe().dataframe().filter(&mask)?;
         Ok(Self::of(GDSDataFrame::new(appearance)))
     }

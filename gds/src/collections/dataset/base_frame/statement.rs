@@ -142,7 +142,7 @@ impl Statement {
             .dataframe()
             .column("id")?
             .str()?
-            .into_iter()
+            .iter()
             .flatten()
         {
             if !ids.insert(id) {

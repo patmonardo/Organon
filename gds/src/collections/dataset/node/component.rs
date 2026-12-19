@@ -373,7 +373,7 @@ mod tests {
                 .unwrap()
                 .i64()
                 .unwrap()
-                .into_no_null_iter()
+                .no_null_iter()
                 .collect::<Vec<_>>(),
             [22, 22, 41]
         );
