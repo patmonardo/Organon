@@ -6,10 +6,8 @@
 //! envelope and dispatches a registered plugin through Dataset Core.
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::base_frame::{
-    source_provider::{CancellationToken, SourceArguments, SourceResult},
-    statement::Statement,
-    BaseFrame,
+use crate::collections::dataset::base_frame::api::{
+    BaseFrame, CancellationToken, SourceArguments, SourceResult, Statement,
 };
 use crate::collections::dataset::core::bus::{ConceptEnvelope, ConceptReceipt};
 use crate::collections::dataset::core::{
@@ -69,7 +67,7 @@ impl OculusHandle {
         args: Option<&SourceArguments>,
         signal: Option<&CancellationToken>,
     ) -> SourceResult<BaseFrame> {
-        statement.run_base(args, signal)
+        BaseFrame::gql(statement, args, signal)
     }
 
     /// Evaluate the internal Model, Feature and Plan IR (SML) on the Plan's

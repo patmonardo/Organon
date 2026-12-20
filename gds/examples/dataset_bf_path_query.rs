@@ -6,12 +6,9 @@
 //!
 //! cargo run -p gds --example dataset_bf_path_query
 use gds::dataframe::prelude::{col, lit, when, GDSExpr, TableBuilder};
-use gds::collections::dataset::base_frame::{
-    graph_source::{GraphSources, LinkSource, NodeSource},
-    statement::Statement,
-    BaseFrame,
+use gds::collections::dataset::base_frame::api::{
+    gql_return, matching, node, outgoing, BaseFrame, GraphSources, LinkSource, NodeSource, Statement,
 };
-use gds::collections::dataset::dsl::functions::graph::{matching, node, outgoing};
 use gds::collections::dataset::{
     corpus::Corpus,
     logic_frame::LogicFrame,
@@ -34,7 +31,7 @@ use gds::ml::hol::{
 };
 use std::path::Path;
 
-use gds::{gql_return, meta_frame, tbl_def};
+use gds::{meta_frame, tbl_def};
 
 type ExampleResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
@@ -63,7 +60,8 @@ fn references(corpus: &Corpus) -> ExampleResult<BaseFrame> {
         [outgoing("r", node("note")).with_type("REFERENCES")],
     );
     let query = gql_return!(query; note.fileid as fileid, note.text as text);
-    Ok(Statement::new(query, sources).run_base(None, None)?)
+    let statement = Statement::new(query, sources);
+    Ok(BaseFrame::gql(&statement, None, None)?)
 }
 
 // The first lowering translates the reading-list guard over its two Feature bindings.

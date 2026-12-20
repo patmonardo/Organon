@@ -358,18 +358,13 @@ impl Statement {
     ) -> SourceResult<GDSDataFrame> {
         self.run_base(args, signal).map(BaseFrame::into_dataframe)
     }
-    /// Execute through the same Runner, retaining Node, Link and Path together.
+    /// Statement-oriented spelling of [`BaseFrame::gql`].
     pub fn run_base(
         &self,
         args: Option<&SourceArguments>,
         signal: Option<&CancellationToken>,
     ) -> SourceResult<BaseFrame> {
-        let mut runner = Runner::new(self.clone(), args.cloned());
-        if let Some(signal) = signal {
-            runner = runner.with_signal(signal.clone());
-        }
-        runner.run()?;
-        runner.into_base()
+        BaseFrame::gql(self, args, signal)
     }
     pub fn run_with_bindings(
         &self,

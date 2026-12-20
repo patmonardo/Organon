@@ -8,6 +8,7 @@ use std::fmt;
 
 use super::PipelineIntension;
 
+use crate::collections::dataset::base_frame::api::GQL_COMPONENT;
 use crate::collections::dataset::core::DatasetPluginOperation;
 use crate::collections::graphframe::plugins::{GraphWorkflow, GRAPH_WORKFLOWS};
 use crate::projection::eval::algorithm::{algorithm, algorithms, ExecutionMode};
@@ -66,7 +67,7 @@ const LEGACY_NAMES: &[(&str, &str)] = &[
     ("oculus.compile", "analytics.compile"),
     ("oculus.execute", "analytics.execute"),
     ("oculus.materialize", "analytics.materialize"),
-    ("oculus.gql", "analytics.gql"),
+    ("oculus.gql", GQL_COMPONENT),
 ];
 
 impl ShellComponent {

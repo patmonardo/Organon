@@ -54,11 +54,39 @@ it to Oculus is proposed work.
 
 ## Control in the current Kernel
 
+### Who defines and runs GQL?
+
+The [BaseFrame API](../src/collections/dataset/base_frame/api.rs) defines
+`analytics.gql` and composes Node, Link and Path. The
+[Shell](../src/shell/component.rs) registers the operation and controls its
+execution in a job. The request determines how the graph is bound.
+
+```mermaid
+flowchart TD
+    Shell["Shell · analytics.gql"] -->|analysis ID| Native["Host-bound Statement"]
+    Shell -->|query text| Workflow["GraphFrame workflow"]
+    Workflow -->|bind GraphStore or fitted stage| Oculus["Oculus · Concept mediation"]
+    Oculus --> Plugin["Dataset plugin"]
+    Native --> GQL
+    Plugin --> Match
+    subgraph API["BaseFrame · api.rs"]
+        GQL["gql"] --> Result["BaseFrame · Node, Link, Path"]
+        Match["match_pattern"] --> Collect["collect_link"]
+        Collect --> Result
+    end
+    Result --> Artifact["Named Frame in the run's Dataset"]
+```
+
+The individual Components implement their behavior in `component.rs`.
+The Frame defines how a caller uses them together. A Component driver can
+supply graph sources from stored state. In-memory GQL also works directly
+on caller-supplied sources without opening a folder.
+
 ### Direct evaluation at one level
 
-The [Oculus handle](../src/collections/dataset/oculus.rs) gives the caller
-two independent choices. `gql` runs a bound `Statement` through
-`Statement::run_base`. `sml` runs a prepared `MetaFrame` through
+Call `BaseFrame::gql` directly for a bound Statement.
+`Statement::run_base` and [`OculusHandle::gql`](../src/collections/dataset/oculus.rs)
+delegate to it. `OculusHandle::sml` runs a prepared `MetaFrame` through
 `MetaFrame::materialize`. SML here means the internal Model, Feature and
 Plan representation. The input to the Plan can be an ordinary Dataset.
 Neither call selects a successor stage or opens a Folder.
@@ -150,7 +178,7 @@ host’s bindings and owns its outputs. Plugin workflows continue to use
    and its rational and empirical determinations.
    [DatasetOrb](../src/collections/dataset/core/dataset.rs) dispatches to
    the registered plugin. **The plugin calls `BaseFrame::match_pattern`
-   directly.** [BaseFrame](../src/collections/dataset/base_frame/base.rs)
+   directly.** [BaseFrame](../src/collections/dataset/base_frame/api.rs)
    builds the Link, derives the Path and collects the Node.
 4. The plugin returns the BaseFrame as `baseframe.gql.matches`. Its Node
    table remains available to table readers. The Shell receipt exposes at
@@ -314,7 +342,7 @@ The BF and MF operations can complete without calling LF or HOL.
 The first two routes converge at [ConceptFrames::query](../src/collections/dataset/core/frame.rs).
 The driver checks reconstruction and supplies its named graph interpretation.
 [Statement::run_base](../src/collections/dataset/base_frame/statement.rs)
-executes the AST against those sources and retains Node, Link and Path.
+passes the bound query to `BaseFrame::gql`, which retains Node, Link and Path.
 These reads can run independently of Shell and Oculus. A caller needing
 individual match witnesses can also use the [Runner with provenance](../examples/dataset_bf_path_gql_scope.rs).
 

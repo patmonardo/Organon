@@ -2,13 +2,14 @@
 //! Preparation checks only the query. Projection and collection happen in the task.
 pub(super) mod stage;
 use super::{GraphWorkflow, PreparedWorkflow};
-use crate::collections::dataset::base_frame::{gql_ir::AstNode, graph_source::GraphSources};
+use crate::collections::dataset::base_frame::api::{
+    AstNode, BaseFrame, GraphSources, KnowledgeGraph, GQL_COMPONENT,
+};
 use crate::shell::SML_OUTPUT;
 use serde_json::{json, Value};
 use std::sync::Arc;
 
 use crate::collections::dataframe::GDSDataFrame;
-use crate::collections::dataset::base_frame::{kg::KnowledgeGraph, BaseFrame};
 use crate::collections::dataset::core::{
     bus::ConceptEnvelope, DatasetArtifactKind, DatasetConcept, DatasetEmpiricalConcept,
     DatasetLanguagePlugin, DatasetOrb, DatasetPluginArtifact, DatasetPluginCapabilities,
@@ -22,7 +23,7 @@ use crate::types::graph::MappedNodeId;
 use crate::types::graph_store::{DefaultGraphStore, GraphStore};
 
 pub(super) const WORKFLOW_SPEC: GraphWorkflow = GraphWorkflow {
-    name: "analytics.gql",
+    name: GQL_COMPONENT,
     output: OUTPUT,
     prepare: |settings| {
         let text = settings

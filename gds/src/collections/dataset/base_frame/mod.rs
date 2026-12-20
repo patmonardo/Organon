@@ -1,5 +1,6 @@
 //! The Base Frame: `bf` of `bf + mf = lf`.
 //!
+//! [`api`] defines the GQL operations over Node, Link and Path.
 //! `base` defines [`BaseFrame`], the DataFrame appearance and execution evidence for a stage.
 //! The Dataset-facing DSL lives in `core`, `expr`, `lazy`, `series`, and `streaming`.
 //!
@@ -7,6 +8,7 @@
 //! surface from `core`, and host the Dataset-facing expr/lazy/series/
 //! streaming body modules under one home.
 
+pub mod api;
 pub mod base;
 pub mod ast_node;
 pub mod core;

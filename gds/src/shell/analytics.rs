@@ -1,7 +1,7 @@
 //! Host-bound Frame operations. A Shell call carries a name. The typed inputs
 //! stay with the compiled intent and each Task owns its returned objects.
 use crate::collections::dataset::{
-    base_frame::{gql_ir::AstNode, source_provider::SourceArguments, statement::Statement},
+    base_frame::api::{AstNode, BaseFrame, SourceArguments, Statement, GQL_COMPONENT},
     core::{DatasetOrb, FrameObject},
     corpus::Corpus,
     language::Language,
@@ -59,7 +59,7 @@ impl Level {
 impl FrameAnalysis {
     pub fn component(&self) -> &'static str {
         match self {
-            Self::Gql { .. } => "analytics.gql",
+            Self::Gql { .. } => GQL_COMPONENT,
             Self::Sml { .. } => "analytics.sml",
             Self::Hol { .. } => "analytics.hol",
             Self::Inspect { .. } => "analytics.inspect",
@@ -89,7 +89,6 @@ impl FrameAnalysis {
     }
 
     pub(super) fn run(&self, id: &str, world: &mut DatasetOrb) -> Result<Value, String> {
-        let eye = OculusHandle::new();
         let input = self
             .input()
             .map(|(name, expected)| {
@@ -102,8 +101,7 @@ impl FrameAnalysis {
             .transpose()?;
         let (object, facts) = match self {
             Self::Gql { statement, args } => {
-                let base = eye
-                    .gql(statement, args.as_ref(), None)
+                let base = BaseFrame::gql(statement, args.as_ref(), None)
                     .map_err(|e| e.to_string())?;
                 (FrameObject::Base(Arc::new(base)), json!({}))
             }
@@ -114,7 +112,9 @@ impl FrameAnalysis {
                 {
                     env = env.bind_base(name, base.as_ref().clone());
                 }
-                let stage = eye.sml(frame, &env, *mode).map_err(|e| e.to_string())?;
+                let stage = OculusHandle::new()
+                    .sml(frame, &env, *mode)
+                    .map_err(|e| e.to_string())?;
                 let facts = json!({
                     "mode": format!("{mode:?}"),
                     "admitted": stage.admission().admitted().len(),
@@ -146,8 +146,7 @@ impl FrameAnalysis {
                 };
                 let sources = logic.stage_sources().map_err(|e| e.to_string())?;
                 let statement = Statement::new(query.clone(), sources);
-                let base = eye
-                    .gql(&statement, args.as_ref(), None)
+                let base = BaseFrame::gql(&statement, args.as_ref(), None)
                     .map_err(|e| e.to_string())?;
                 (FrameObject::Base(Arc::new(base)), json!({}))
             }

@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 
 use super::sml::PreparedModel;
 use super::{FrameAnalysis, ShellCall};
+use crate::collections::dataset::base_frame::api::GQL_COMPONENT;
 use crate::collections::dataset::core::bus::{ConceptEnvelope, ConceptJudgment};
 use crate::collections::dataset::core::{DatasetOrb, DatasetPluginOperation, DatasetPluginRequest};
 use crate::collections::dataset::oculus::OculusHandle;
@@ -89,7 +90,7 @@ impl OculusPipeline {
         pipeline: Option<&'a Self>,
     ) -> Result<Option<(&'a str, &'a FrameAnalysis)>, String> {
         let name = call.component().canonical_name();
-        let bound_query = name == "analytics.gql" && call.config().contains_key("analysis");
+        let bound_query = name == GQL_COMPONENT && call.config().contains_key("analysis");
         if !call.component().requires_analysis() && !bound_query {
             return Ok(None);
         }

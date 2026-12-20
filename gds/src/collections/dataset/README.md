@@ -23,6 +23,41 @@ A `.frame` folder saves Component state across stages. You can resume from the
 latest stage, inspect saved objects, and verify the recorded history.
 [Frame schema map](../../../doc/FRAME-SCHEMA-MAP.md)
 
+## BaseFrame GQL Component API
+
+The [Frame API](base_frame/api.rs) brings the Rust GQL vocabulary and the
+three Components together. Given a `KnowledgeGraph` named `graph`, find
+each citation and keep the identity of the Link that supports it.
+
+```rust
+use gds::collections::dataset::base_frame::api::{
+    gql_return, matching, node, outgoing, BaseFrame, Statement,
+};
+
+let citations = matching(node("a"), [outgoing("r", node("b")).with_type("CITES")]);
+let query = gql_return!(citations; r.id as witness, b.id as cited);
+let statement = Statement::new(query, graph.sources());
+let base = BaseFrame::gql(&statement, None, None)?;
+let replay = base.path().collect()?;
+assert!(replay.dataframe().equals(base.node().dataframe()));
+```
+
+| Starting point | Frame operation | What it does |
+| --- | --- | --- |
+| Bound Statement | `BaseFrame::gql(&statement, args, signal)` | Resolves providers and arguments for this run and honors cancellation. |
+| Local pattern and sources | `BaseFrame::match_pattern(&query, &sources)` | Lowers the pattern into a Link and collects it. |
+| Deferred Link | `BaseFrame::collect_link(link)` | Derives the Path and collects its Node. |
+
+Each operation returns a BaseFrame. The [Node](node/component.rs) exposes
+the rows, the [Link](link/component.rs) retains the deferred computation,
+and the [Path](path/component.rs) can replay the plan. The
+[API tests](../../../tests/base_frame_api.rs) check parallel citations,
+query arguments, cancellation and replay.
+
+Shell registers `analytics.gql` for execution. The
+[control flow](../../../doc/OCULUS-CONTROL-FLOW.md#control-in-the-current-kernel)
+shows how native Statements and Dashboard queries reach this API.
+
 ## Run a complete cognitive cycle
 
 Run the example from the repository root.

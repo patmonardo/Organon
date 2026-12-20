@@ -26,17 +26,6 @@ pub struct BaseFrame {
 }
 
 impl BaseFrame {
-    /// Realize a pattern through the stage Components: Link owns deferred
-    /// computation, Path retains its plan, and Node holds its collected result.
-    pub fn match_pattern(
-        pattern: &super::gql_ir::AstNode,
-        sources: &super::graph_source::GraphSources,
-    ) -> Result<Self, super::gql_match::MatchError> {
-        let link = Link::match_pattern(pattern, sources)?;
-        let path = Path::from_link(&link);
-        let node = path.collect()?;
-        Ok(Self::from_components(node, link, path))
-    }
     pub fn new(dataframe: GDSDataFrame, lazyframe: GDSLazyFrame, plan: GDSPlan) -> Self {
         Self::from_components(Node::new(dataframe), Link::new(lazyframe), Path::new(plan))
     }
@@ -111,10 +100,7 @@ impl BaseFrame {
 
     /// Execute a query and retain its Link and Path with the Node appearance.
     pub(crate) fn materialize(query: GDSLazyFrame) -> PolarsResult<Self> {
-        let link = Link::new(query);
-        let path = Path::from_link(&link);
-        let node = path.collect()?;
-        Ok(Self::from_components(node, link, path))
+        Self::collect_link(Link::new(query))
     }
 
     /// Materialize a subset of the Node appearance, preserving its columns.
