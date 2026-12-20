@@ -23,6 +23,36 @@ A `.frame` folder saves Component state across stages. You can resume from the
 latest stage, inspect saved objects, and verify the recorded history.
 [Frame schema map](../../../doc/FRAME-SCHEMA-MAP.md)
 
+## DataFrame → BaseFrame → MetaFrame
+
+Which shipments exceed the receiving depot's limit for one delivery?
+Run the [shipment study](../../../examples/dataset_oculus_shipments.rs) in memory.
+
+```sh
+cargo run -p gds --example dataset_oculus_shipments
+```
+
+| View | What the caller supplies | What becomes visible |
+| --- | --- | --- |
+| Relational · DataFrame | Depot and shipment tables | The shipment weights and each depot's limit |
+| Network · BaseFrame | Node identities, directed Link endpoints and a GQL pattern | Each shipment alongside the limit at its destination |
+| Planning · MetaFrame | A Model, proposed Features and a selection Plan | Which computations depend on others, which are admitted and which shipments need review |
+
+`BaseFrame::of(table)` gives one table a scan and a replayable Path. The
+network interpretation in this study begins with `KnowledgeGraph::new`,
+which checks identities and endpoints. The query keeps the shipment ID.
+Two deliveries between the same depots can receive different decisions.
+
+Use `base.inspect()` to borrow the Node's DataFrame, the Link's LazyFrame
+and the Path's Plan before handing the result to `Plan::from_base`.
+That handoff retains the graph joins for replay.
+
+Before Fit, `meta.dependency_order()` puts `excess_kg` before its reader
+`over_limit`. It also includes the proposed `cost` calculation. After Fit,
+`stage.admission()` explains why the missing rate column prevented that
+calculation. The example queries `stage.mediation().binding_sources()`
+with GQL to see which Features actually reached the Plan.
+
 ## BaseFrame GQL Component API
 
 The [Frame API](base_frame/api.rs) brings the Rust GQL vocabulary and the

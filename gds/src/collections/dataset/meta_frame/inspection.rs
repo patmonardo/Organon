@@ -12,6 +12,17 @@ use crate::collections::dataset::{
 };
 
 impl MetaFrame {
+    /// Proposed Features in dependency order, available before Preview or Fit.
+    /// Providers precede readers. Admission can still refuse a definition.
+    pub fn dependency_order(&self) -> Vec<&str> {
+        let features = &self.essence().features;
+        self.dependencies()
+            .order()
+            .into_iter()
+            .filter_map(|index| features[index].feature.name())
+            .collect()
+    }
+
     /// Project one MetaFrame instance and its three Component records as a
     /// graph. The caller must supply records from the same stage. Component
     /// validation does not verify their shared provenance or folder chain.
@@ -223,13 +234,7 @@ impl StageInspection<'_> {
     /// Providers before readers, derived from the existing dependency analysis.
     /// Includes refused definitions and does not claim to record runtime events.
     pub fn dependency_order(&self) -> Vec<&str> {
-        let features = &self.meta().essence().features;
-        self.meta()
-            .dependencies()
-            .order()
-            .into_iter()
-            .filter_map(|index| features[index].feature.name())
-            .collect()
+        self.meta().dependency_order()
     }
 }
 
@@ -249,21 +254,7 @@ impl fmt::Display for StageInspection<'_> {
         writeln!(f, "  Beginning: {}", current.beginning)?;
         writeln!(f, "  End:       {}", current.end)?;
 
-        writeln!(f, "BaseFrame — realization")?;
-        writeln!(f, "  Node: {} row(s)", self.base().row_count())?;
-        for (name, dtype) in self.base().dataframe().schema().iter() {
-            writeln!(f, "    {name}: {dtype}")?;
-        }
-        writeln!(
-            f,
-            "  Link operators: {:?}",
-            self.base().link().lazyframe().plan().kinds()
-        )?;
-        writeln!(
-            f,
-            "  Path operators: {:?}",
-            self.base().path().plan().kinds()
-        )?;
+        writeln!(f, "{}", self.base().inspect())?;
 
         writeln!(f, "MetaFrame — determination")?;
         writeln!(f, "  Model: {}", self.meta().essence().spec.id.0)?;
@@ -382,6 +373,8 @@ mod tests {
                 .select_where("long"),
         )
         .unwrap();
+        let proposed_order = meta.dependency_order();
+        assert!(proposed_order.contains(&"missing"));
         let stage = meta.materialize(&PlanEnv::new(), EvalMode::Fit).unwrap();
         let end = stage.appearance().table().fingerprint();
         let before = stage.admission().clone();
@@ -389,12 +382,14 @@ mod tests {
         assert!(std::ptr::eq(report.base(), stage.base_ref()));
         assert!(std::ptr::eq(report.meta(), stage.meta_frame()));
         let order = report.dependency_order();
+        assert_eq!(order, proposed_order);
         assert!(
             order.iter().position(|&n| n == "chars").unwrap()
                 < order.iter().position(|&n| n == "long").unwrap()
         );
         assert!(order.contains(&"missing"));
         let text = report.to_string();
+        assert!(text.contains(&report.base().inspect().to_string()));
         assert!(text.contains("BaseFrame — realization"));
         assert!(text.contains("MetaFrame — determination"));
         assert!(text.contains("refused: unrealizable"));

@@ -5,6 +5,36 @@ Agent and Logic. The target is **conceptual validity**. A caller should be
 able to establish which data answered a question, what the answer warrants,
 and why it was used in a subsequent judgment.
 
+## Start with the tables
+
+The [shipment study](../examples/dataset_oculus_shipments.rs) follows two
+ordinary DataFrames through a network query and a planning decision. One
+table records deliveries. The other gives each depot's receiving limit.
+Direction matters because the applicable limit belongs to the destination.
+
+```mermaid
+flowchart TD
+    Tables["DataFrames · depots and deliveries"] -->|identities and endpoints| Graph["KnowledgeGraph"]
+    Graph -->|GQL| Base["BaseFrame · one row per delivery"]
+    Base -->|inspect| Physical["Node · DataFrame<br/>Link · LazyFrame<br/>Path · Plan"]
+    Base -->|Plan::from_base| Meta["MetaFrame · Model, Feature, Plan"]
+    Meta -->|before Fit| Order["Feature dependency order"]
+    Meta -->|Fit| Stage["Materialized stage"]
+    Stage -->|base| Output["BaseFrame · deliveries over the limit"]
+    Stage -->|mediation| Relations["Model → Feature → Plan relations"]
+    Relations -->|GQL| Evidence["BaseFrame · Features that reached the Plan"]
+```
+
+There are two senses of Plan here. BaseFrame's Path retains a computational
+plan that Polars can replay. MetaFrame's Plan expresses what to do with
+the Features that pass admission. In the study, the former retains the
+joins that identify the receiver, and the latter selects excess deliveries.
+
+The dependency order is available as soon as the MetaFrame is prepared.
+The [mediation report](../src/collections/dataset/plan/mediator.rs) records
+which proposals reached the Plan in a particular run. Querying that report
+gives the next investigation a network of decisions to work with.
+
 ## The question determines which Frames participate
 
 The original Oculus application lets us see a complete cognitive cycle.

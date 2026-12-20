@@ -7,7 +7,8 @@
 //! [`BaseFrame::link`] and the replayable plan with [`BaseFrame::path`].
 
 use super::compute::Runner;
-use crate::collections::dataframe::pl::PolarsResult;
+use crate::collections::dataframe::{pl::PolarsResult, GDSDataFrame, GDSLazyFrame, GDSPlan};
+use std::fmt;
 
 pub use super::{
     base::BaseFrame,
@@ -29,7 +30,40 @@ pub use crate::gql_return;
 /// Shell registers this operation for both native Statements and graph workflows.
 pub const GQL_COMPONENT: &str = "analytics.gql";
 
+/// The three physical objects already held by a BaseFrame. A materialized
+/// stage can have further Plan steps on its Path beyond the Link computation.
+pub struct BaseFrameInspection<'a> {
+    pub dataframe: &'a GDSDataFrame,
+    pub lazyframe: &'a GDSLazyFrame,
+    pub plan: &'a GDSPlan,
+}
+
+impl fmt::Display for BaseFrameInspection<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        writeln!(f, "BaseFrame — realization")?;
+        writeln!(
+            f,
+            "  Node (DataFrame): {} row(s)",
+            self.dataframe.row_count()
+        )?;
+        for (name, dtype) in self.dataframe.schema().iter() {
+            writeln!(f, "    {name}: {dtype}")?;
+        }
+        writeln!(f, "  Link (LazyFrame): {:?}", self.lazyframe.plan().kinds())?;
+        write!(f, "  Path (Plan): {:?}", self.plan.kinds())
+    }
+}
+
 impl BaseFrame {
+    /// Borrow the DataFrame, LazyFrame and Plan without collecting or replaying.
+    pub fn inspect(&self) -> BaseFrameInspection<'_> {
+        BaseFrameInspection {
+            dataframe: self.dataframe(),
+            lazyframe: self.lazyframe(),
+            plan: self.plan(),
+        }
+    }
+
     /// Execute one Statement with its bound sources and provider overrides.
     /// Arguments and cancellation apply only to this invocation.
     pub fn gql(

@@ -22,6 +22,22 @@ fn citations() -> AstNode {
 }
 
 #[test]
+fn inspecting_a_table_exposes_its_data_and_scan_without_a_graph() -> Result<()> {
+    let table = tbl_def!((amount: i64 => [30, 40]))?;
+    let base = BaseFrame::of(table.clone());
+    let inspected = base.inspect();
+    assert!(inspected.dataframe.equals(&table));
+    assert!(std::ptr::eq(inspected.dataframe, base.node().dataframe()));
+    assert!(std::ptr::eq(inspected.lazyframe, base.link().lazyframe()));
+    assert!(std::ptr::eq(inspected.plan, base.path().plan()));
+    assert!(!inspected.plan.kinds().contains(&"Join"));
+    let report = inspected.to_string();
+    assert!(report.contains("Node (DataFrame): 2 row(s)"));
+    assert!(report.contains("amount"));
+    Ok(())
+}
+
+#[test]
 fn local_and_bound_matches_retain_the_same_witnesses_and_replay() -> Result<()> {
     let query = gql_return!(citations(); r.id as witness, b.id as cited);
     let sources = graph()?.sources();
@@ -52,7 +68,7 @@ fn local_and_bound_matches_retain_the_same_witnesses_and_replay() -> Result<()> 
                 (Some("second"), Some("b")),
             ]
         );
-        assert!(path.plan().kinds().contains(&"Join"));
+        assert!(base.inspect().plan.kinds().contains(&"Join"));
         assert!(path.collect()?.dataframe().equals(rows));
         assert!(Path::from_link(link).collect()?.dataframe().equals(rows));
     }

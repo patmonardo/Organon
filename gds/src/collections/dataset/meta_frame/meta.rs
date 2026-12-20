@@ -568,7 +568,9 @@ impl MetaFrameMaterialization {
         self.base.path().optimized()
     }
 
-    /// The relations among the triple: the Model conditions every Feature, and
+    /// Report the relations established by this stage's admission. For the
+    /// order before execution, use [`MetaFrame::dependency_order`].
+    /// The Model conditions every Feature, and
     /// each admitted Feature projects toward the Plan. A refused Feature is
     /// conditioned but never reaches the Plan.
     pub fn mediation(&self) -> RationalMediatingFrame {
