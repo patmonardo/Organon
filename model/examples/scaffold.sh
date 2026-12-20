@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
-# Run from an example package. Keep one installed app and its Dataset together.
+# Keep each installed app and its Dataset together.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
+build_drivers() (
+  cd "$root"
+  CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked -j 4 -p gds "$@"
+)
+
+# The workspace builds both drivers before pnpm starts the examples in parallel.
+if [[ ${1:-} == --build-drivers ]]; then
+  build_drivers --example dataset_mvc --example dataset_doctrine
+  exit
+fi
+
 name=${PWD##*/}
 mode=${1:-check}
 case "$name" in
@@ -16,8 +27,9 @@ case "$mode" in
   *) echo "Unknown scaffold mode $mode" >&2; exit 2 ;;
 esac
 
-export CARGO_PROFILE_DEV_DEBUG=0
-(cd "$root" && cargo build --locked -j 4 -p gds --example "$driver")
+if [[ ${ORGANON_SCAFFOLD_PREBUILT:-} != 1 ]]; then
+  build_drivers --example "$driver"
+fi
 target=${CARGO_TARGET_DIR:-target}
 [[ $target == /* ]] || target="$root/$target"
 kernel="$target/debug/examples/$driver"

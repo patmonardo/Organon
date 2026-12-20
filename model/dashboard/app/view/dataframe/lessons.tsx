@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
-import type { ArithmeticStudy, LabelStudy, NestedStudy, SelectionStudy } from '@data/schema/dataframe';
+import { DoctrineLesson, titles } from './doctrine';
+import type { DoctrineStudies, ArithmeticStudy, LabelStudy, NestedStudy, SelectionStudy } from '@data/schema/dataframe';
 import { ArithmeticLesson } from './arithmetic';
 import { LabelLesson } from './labels';
 import { NestedLesson } from './nested';
@@ -11,8 +12,8 @@ import { SelectionLesson } from './selection';
 
 const lessons = ['Arithmetic', 'Compare, filter & summarize', 'Clean & count labels', 'Price an order'] as const;
 
-export function DataFrameLessons({ arithmetic, selection, labels, nested }: {
-  arithmetic: ArithmeticStudy; selection: SelectionStudy; labels: LabelStudy; nested: NestedStudy;
+export function DataFrameLessons({ arithmetic, selection, labels, nested, studies }: {
+  arithmetic: ArithmeticStudy; selection: SelectionStudy; labels: LabelStudy; nested: NestedStudy; studies: DoctrineStudies;
 }) {
   const [lesson, setLesson] = useState(0);
   return <main className="mx-auto max-w-6xl space-y-5 text-slate-900">
@@ -26,7 +27,7 @@ export function DataFrameLessons({ arithmetic, selection, labels, nested }: {
       </Link>
     </header>
     <div className="flex flex-wrap gap-2" role="group" aria-label="DataFrame lessons">
-      {lessons.map((label, i) => <button type="button" key={label} onClick={() => setLesson(i)}
+      {[...lessons, ...titles].map((label, i) => <button type="button" key={label} onClick={() => setLesson(i)}
         aria-pressed={lesson === i}
         className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium hover:bg-blue-100 aria-pressed:bg-blue-700 aria-pressed:text-white">
         {label}
@@ -36,5 +37,6 @@ export function DataFrameLessons({ arithmetic, selection, labels, nested }: {
     {lesson === 1 && <SelectionLesson data={selection} />}
     {lesson === 2 && <LabelLesson data={labels} />}
     {lesson === 3 && <NestedLesson data={nested} />}
+    {lesson >= lessons.length && <DoctrineLesson key={lesson} data={studies} lesson={lesson - lessons.length} />}
   </main>;
 }

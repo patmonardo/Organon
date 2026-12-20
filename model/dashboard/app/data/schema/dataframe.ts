@@ -113,3 +113,32 @@ export const NestedRecording = z.object({
 'Each order must agree with its counts, named fields and total.');
 
 export type NestedStudy = z.infer<typeof NestedRecording>;
+
+const answer = z.boolean().nullable();
+const id = z.number().int();
+export const DoctrineRecordings = z.object({
+  types: z.object({
+    orders: z.array(z.object({ plain: id, seeded: id, named: id, prices_2_3: id, prices_3_2: id })).min(1),
+    fields: z.array(z.object({ name: z.string(), source: z.string(), catalog: z.string(),
+      reconstructed: z.string().nullable(), preserved: z.boolean() })).min(1),
+  }),
+  clock: z.object({
+    rows: z.array(z.object({ raw: z.string().nullable(), missing: z.boolean(), rejected: z.boolean(),
+      scale_first_ns: z.number().nullable(), subtract_first_ns: z.number().nullable() })).min(1),
+  }),
+  predicates: z.object({
+    rows: z.array(z.object({ event: id, a: answer, b: answer, both: answer, either: answer, exactly_one: answer })).min(1),
+  }),
+  scope: z.object({
+    runs: z.array(z.object({ run: z.string(), events: id, every_event: answer, same_detector: answer,
+      a_always: answer, b_always: answer, nonempty_coverage: answer })).min(1),
+    readings: z.array(z.object({ run: z.string(), event: id, eligible: z.boolean(), a: answer, b: answer })).min(1),
+  }),
+  windows: z.object({
+    groups: z.record(z.string(), z.object({ events: id, run_mean: z.number() })),
+    window_rows: z.array(z.object({ event: id, run: z.string(), tick: id, signal: id, run_mean: z.number(),
+      deviation: z.number(), above: z.boolean(), previous_event: id.nullable() })).min(1),
+  }).refine(w => w.window_rows.every(row => w.groups[row.run]?.run_mean === row.run_mean),
+    'Window means must match the recorded groups'),
+});
+export type DoctrineStudies = z.infer<typeof DoctrineRecordings>;

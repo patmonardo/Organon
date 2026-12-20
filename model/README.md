@@ -56,7 +56,7 @@ before replacing an installation.
 | [src/sdsl](src/sdsl/index.ts) | Record, Form and Agent MVC. The original Dashboard and both business examples resolve selected modules directly from source. Doctrine runs its own server model against Rust. |
 | [src/ui](src/ui/README.md) | Reference library for shared React components and adapters. The [package entry point](src/index.ts) exports the adapters. The original Dashboard re-exports shared components. Each generator installs its selection under `app/graphics`. |
 | [src/data](src/data/index.ts) and [src/execution](src/execution/index.ts) | SDK services, FactStore, SQL generation and hydration, exercised in [package tests](test). The business apps have separate Prisma clients. |
-| [prisma](prisma) | Package-level schema and database scripts. The original Dashboard has [its own schema](dashboard/app/data/prisma/schema.prisma). Both [Dashboard](dashboard/scripts/demo.sh) and [Business Dashboard](examples/business-dashboard/scripts/postgres.sh) read the shared seed SQL in `prisma/backups`. |
+| [prisma](prisma) | Package-level schema and database scripts. The original Dashboard has [its own schema](dashboard/app/data/prisma/schema.prisma). Both [Dashboard](dashboard/scripts/dashboard.sh) and [Business Dashboard](examples/business-dashboard/scripts/postgres.sh) read the shared seed SQL in `prisma/backups`. |
 
 ### One name, three Form contracts
 

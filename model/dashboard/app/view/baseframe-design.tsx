@@ -216,7 +216,10 @@ export function BaseFrameDesign({ studies, notation, reading }: {
         <p className="mt-1">{walk
           ? 'Could a Model requiring one observation per Token detect that these two walks would count t1 twice?'
           : 'Could a Model requiring bits reject a probability column even when both columns are Float64?'}</p>
-        <Link className={action + ' mt-2'} href="/doctrine?view=designer">Open Model Designer <ArrowRightIcon className="size-4" /></Link>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+          <Link className={action} href={'/metaframe?study=' + study}>Try this in MetaFrame <ArrowRightIcon className="size-4" /></Link>
+          <Link className={action} href="/doctrine?view=designer">Open Model Designer <ArrowRightIcon className="size-4" /></Link>
+        </div>
       </aside>
     </>}
     {view === 'polars' && (part === 'Node' ? projection : part === 'Link'

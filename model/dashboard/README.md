@@ -1,9 +1,34 @@
 # Organon Dashboard
 
-The Dashboard lives in `model/dashboard` and keeps the pnpm package name
-`dashboard-v4`. From that directory, run `pnpm workbench --demo` to start
-the Application Server, live Jobs monitor, private PostgreSQL demo and Next.js
-development server together.
+From `model/dashboard`, run `pnpm workbench --demo` for the full local setup.
+From the workspace root, use `corepack pnpm --filter dashboard-v4 workbench --demo`.
+
+| Command in `model/dashboard` | Services alongside Next.js | Default mode |
+| --- | --- | --- |
+| `pnpm dev` | None, for recorded studies | Development |
+| `pnpm demo` | Private PostgreSQL with sample data | Production |
+| `pnpm workbench` | Application Server and Jobs monitor | Development |
+| `pnpm workbench --demo` | Application Server, Jobs monitor and PostgreSQL | Development |
+
+Both `demo` and `workbench` accept `--dev` for live editing or `--production`
+to build and serve the app locally. Use `--help` to see the options.
+
+## DataFrame studies
+
+From the Organon root, start just the Dashboard for the recorded lessons.
+
+```sh
+PORT=3000 corepack pnpm --filter dashboard-v4 dev
+```
+
+Open [DataFrame](http://127.0.0.1:3000/dataframe). Choose **046 · Windows**
+and switch from GroupBy to Window. The red mean of 12 returns to event
+102. Lessons 042–046 read the checked-in Rust recordings without a database
+or a running Kernel. The replay commands on the page require Cargo.
+
+For the full Workbench with the private demo database, use
+`PORT=3000 corepack pnpm --filter dashboard-v4 workbench --demo`
+instead. Reuse an existing server when the page is already available.
 
 ## Workbench home
 
@@ -50,7 +75,7 @@ From the Organon workspace root, with workspace dependencies installed, run
 corepack pnpm --filter dashboard-v4 run demo
 ```
 
-The demo builds the app before starting it. For live editing, use `corepack pnpm --filter dashboard-v4 run demo --dev` instead. Run one mode at a time on port 3000. Both commands use Webpack to resolve the workspace TypeScript sources with ESM `.js` imports.
+For live editing, append `--dev`. Both modes use Webpack to resolve the workspace TypeScript sources with ESM `.js` imports.
 
 Open [the business overview](http://127.0.0.1:3000/dashboard). Use the terminal URL if port 3000 was occupied. Stop with Ctrl+C.
 
@@ -333,6 +358,20 @@ the Dashboard. Polars can change cache IDs and predicate order between runs.
 ```sh
 cargo run --locked -p gds --example dataset_bf_path_gql_surprisal -- --record
 ```
+
+## MetaFrame design
+
+[Design → MetaFrame](http://127.0.0.1:3000/metaframe) takes the two recorded
+BaseFrame results from Exemplar 034 and asks what each row means. The
+Dashboard simulates the proposed rules locally. Only the given rows are
+Kernel evidence.
+
+1. In **Token and Lemma**, select the returned Token to trace both walks.
+   Choose **Keep walks**. The key now repeats. Change only the Model to
+   **Ordered walk** and see why two rows can return with `supported = false`.
+2. In **Unigram surprisal**, select **sing**. Choose **As given** to try
+   using its probability as bits. Change the Feature to **bits** to read
+   the recorded value directly, or reset to compute it from `p`.
 
 ## Form Manager
 

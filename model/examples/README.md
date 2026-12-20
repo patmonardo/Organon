@@ -17,6 +17,18 @@ implementations. The [component map](../../gds/examples/dataset_mvc/form_target.
 shows which sources each Agent component installs. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
 governs the two business examples.
 
+## Build the workspace
+
+From the repository root, run `corepack pnpm build` or `corepack pnpm b`.
+Cargo builds `dataset_mvc` and `dataset_doctrine` together before pnpm
+starts the parallel package builds. Each example still checks its own
+installation. The first Rust build can take several minutes after a Polars
+update.
+
+Running `corepack pnpm build` inside one example builds just its driver.
+Running `pnpm -r build` directly skips the shared step, so the examples can
+wait on one another for Cargo's build directory.
+
 ## Design studies
 
 [Kośa](kosa/README.md) explores review of one Workbook claim at a time.
