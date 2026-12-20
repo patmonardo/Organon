@@ -39,12 +39,12 @@ theories and valuations in §8. The audit counts require both sections to pass.
 | Loka | 102 | 44 | 44 | 44 |
 | Karma | 127 | 127 | 127 | 127 |
 | Anuśaya | 70 | 70 | 70 | 70 |
-| Mārga | 79 | 0 | — | — |
+| Mārga | 79 | 25 | 25 | 25 |
 | Jñāna | 56 | 0 | — | — |
 | Samāpatti | 43 | 43 | 43 | 0 |
-| **Total** | **598** | **405** | **383** | **337** |
+| **Total** | **598** | **430** | **408** | **362** |
 
-The 2026-12-19 update to the Anuśaya row uses Python 3.12.10 and NLTK 3.9.4. The earlier
+The Anuśaya and Mārga checks used Python 3.12.10 and NLTK 3.9.4. The earlier
 2026-12-16 comparison with Python 3.13.5 and NLTK 3.10.3 covered the 208
 studies available before the Karma review. These checks concern internal
 consistency. Textual fidelity and execution in Oculus NLP require separate
@@ -135,8 +135,90 @@ symbol declarations and an expectation for each theory.
   from the groups assigned to Feeling. The closing studies test the
   contrasting grounds of abandonment and the [5.69–70](../05-anusaya/VAK_5.70.md#8-logical-determination)
   distinction between present possession and acquisition at one time.
-- **Mārga and Jñāna.** The written analyses still need conversion
-  for selected passages. See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
+- **Mārga.** [6.01](../06-marga/VAK_6.01.md#4-grammar) passes both audits.
+  The tests check the two singular predicates, exchange the mundane status
+  between the Paths and test supramundane Cultivation as a counterexample
+  to the converse of the restriction on Seeing.
+  [6.02](../06-marga/VAK_6.02.md#8-logical-determination) passes both audits.
+  All 24 permutations of the four names parse. Only one teaching sequence
+  agrees with the realization order supplied by the Bhāṣya.
+  [6.03](../06-marga/VAK_6.03.md#8-logical-determination) passes both audits.
+  Tests distinguish the initial three assignments from formation-suffering
+  shared across all three classes. They track one pleasant Feeling under
+  two ways of seeing and vary the Basis while holding the Condition fixed.
+  [6.04](../06-marga/VAK_6.04.md#4-grammar) passes both audits. Tests
+  recover the negative in *bhinne na*, distinguish Cognition of a shard
+  from pot-Cognition, and check loss, persistence and missing observations
+  separately for division and exclusion.
+  [6.05](../06-marga/VAK_6.05.md#8-logical-determination) passes both audits.
+  Tests permute the three Condition assignments, show why either Support
+  leaves two candidates, and check the reciprocal acts of reflection,
+  causal origins and reliance on earlier Prajñā separately.
+  [6.06](../06-marga/VAK_6.06.md#8-logical-determination) passes both audits.
+  Tests distinguish ease of withdrawal from success in cultivation,
+  reproduce the objection about a second robe, and vary vexation and
+  the desired provision independently in the revised account.
+  [6.07](../06-marga/VAK_6.07.md#8-logical-determination) passes both audits.
+  Tests check the two uses of *iti vartate*, vary Realm and influx
+  independently, and try every subset of four lineages. The verse
+  counts three forms of contentment. The prose identifies which three.
+  [6.08](../06-marga/VAK_6.08.md#8-logical-determination) passes both audits.
+  Tests check the division *karma antena*, exchange livelihood and work,
+  and vary the targets of temporary and final pacification. They distinguish
+  the four occasions of thirst from the two kinds of desire and separate
+  the stated purposes from their accomplishment.
+  [6.09](../06-marga/VAK_6.09.md#8-logical-determination) passes both audits.
+  Tests check the position of each *ca*, exchange the two means of entry,
+  and vary the predominant tendency of one practitioner. They distinguish
+  the common Support from a third means of entry and check suppression
+  independently of abandonment.
+  [6.10](../06-marga/VAK_6.10.md#8-logical-determination) passes both audits.
+  Tests distinguish the two grounds of designation from the starting
+  ablative, exchange the purposes of expansion and contraction, and vary
+  both the half set aside and the half attended to.
+  [6.11](../06-marga/VAK_6.11.md#8-logical-determination) passes both audits.
+  Tests distinguish practitioner and practice, require all four combinations
+  of Support and mastery, count the ten grounds and check the temporal exception.
+  [6.12](../06-marga/VAK_6.12.md#8-logical-determination) passes both audits.
+  Tests separate name from nature, check the six factors and three faults,
+  vary the two roles of Consciousness and distinguish the reported accounts
+  of the grounds and of purification.
+  [6.13](../06-marga/VAK_6.13.md#8-logical-determination) passes both audits.
+  Tests distinguish the conditions of breathing from the grounds of
+  discernment and check the dual agreement and causal exclusions.
+  [6.14](../06-marga/VAK_6.14.md#8-logical-determination) passes both audits.
+  Tests distinguish accomplished calm from the aim of insight and check
+  the two kinds of characteristic and the ranges of the common marks.
+  [6.15](../06-marga/VAK_6.15.md#8-logical-determination) passes both audits.
+  Tests check both explanations of the name, the four counterforces
+  and the distinction between continua and mixed Supports.
+  [6.16](../06-marga/VAK_6.16.md#8-logical-determination) passes both audits.
+  Tests resolve the plural object, distinguish partial combinations
+  from all four headings and check the four aspects of seeing.
+  [6.17](../06-marga/VAK_6.17.md#8-logical-determination) passes both audits.
+  Tests check the shared description of Heat and the Summits, the sixteen
+  assignments to the Truths and the two possibilities at the Summits.
+  [6.18](../06-marga/VAK_6.18.md#8-logical-determination) passes both audits.
+  Tests distinguish first placement from strengthening, the two grades
+  compared with the Summits and the rule for all three grades of Acceptance.
+  [6.19](../06-marga/VAK_6.19.md#8-logical-determination) passes both audits.
+  Tests check the one-moment comparison, the scope of the five Bases
+  and nine cases of present and future cultivation.
+  [6.20](../06-marga/VAK_6.20.md#8-logical-determination) passes both audits.
+  Tests check cultivation and comparative strength, the six grounds and
+  Ghoṣaka's alternative, and the distinction between completion and projection.
+  [6.21](../06-marga/VAK_6.21.md#8-logical-determination) passes both audits.
+  Tests distinguish first arising from manifestation, check the bodily
+  Bases of acquisition and vary the ground in the two rules of relinquishment.
+  [6.22](../06-marga/VAK_6.22.md#8-logical-determination) passes both audits.
+  Tests distinguish the two duals, new acquisition from restoration,
+  and the causes and consequences of loss.
+  [6.23](../06-marga/VAK_6.23.md#8-logical-determination) through
+  [6.25](../06-marga/VAK_6.25.md#8-logical-determination) pass both audits.
+  Tests check lineage limits, the two starting points for the single sitting
+  in [6.24](../06-marga/VAK_6.24.md#8-logical-determination), and the three
+  accounts of the displacement of ordinary status.
+- **Jñāna.** See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
   for the distinction between Knowledge and View in tabular and symbolic form.
 - **Samāpatti.** All 43 run under the standard audit. They lack the
   required matching §3 token annotation and explicit theory expectations
@@ -158,6 +240,8 @@ python tests/audit_nltk_blocks.py --chapter 4 --strict
 python -B -m unittest discover -s tests -p test_karma_nltk.py
 python tests/audit_nltk_blocks.py --chapter 5 --start 1 --end 70 --strict
 python -B -m unittest discover -s tests -p 'test_anusaya*.py'
+python tests/audit_nltk_blocks.py --chapter 6 --start 1 --end 25 --strict
+python -B -m unittest discover -s tests -p test_marga_nltk.py
 python tests/audit_nltk_blocks.py --chapter 8
 python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md
 ```

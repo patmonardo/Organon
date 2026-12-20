@@ -1,16 +1,18 @@
-# VAK_6.14 Bhāṣya — Śamatha and Two-Characteristic Examination
+# VAK_6.14 Bhāṣya — From Accomplished Calm to Examination
 
 ## 1. Kārikā Anchor
 
-> niṣpanna-śamathaḥ kuryāt smṛtyupasthāna-bhāvanām |
-> kāya-vic-citta-dharmāṇāṃ dvi-lakṣaṇa-parīkṣaṇāt || 6.14 ||
+> niṣpannaśamathaḥ kuryāt smṛtyupasthānabhāvanām |
+> kāyaviccittadharmāṇāṃ dvilakṣaṇaparīkṣaṇāt || 6.14 ||
 
-> With śamatha accomplished, one should cultivate the establishments of
-> recollection by examining body, feeling, Consciousness, and dharmas through
-> their two characteristics.
+> Having gained concentration through the means of entry and
+> accomplished calm, one should cultivate the establishments of
+> recollection to bring insight to completion. One examines body,
+> feeling, Consciousness and the remaining dharmas, each according
+> to its own characteristic and the characteristics it shares.
 
-The Bhāṣya identifies the four fields, the two kinds of characteristic, and
-the different ranges of the common characteristics.
+The commentary supplies the purpose of cultivation between
+the two halves of the stanza.
 
 ## 2. Continuous Sanskrit
 
@@ -39,74 +41,136 @@ dharmāstribhyo 'nye /
 sāmāhitasya kila kāyaṃ paramāṇuśaḥ kṣaṇikataśca paśyataḥ kāyasmṛtyupasthāṇaṃ niṣpannaṃ bhavati /
 ```
 
-This is the complete running unit at [341|07–341|15] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. The transmitted `śunyatā 'nātmate` and
-`kāyasmṛtyupasthāṇaṃ` remain visible; the local argument supports the
-conventional renderings “emptiness and not-self” and “establishment of
-recollection of the body.” The question at [341|16] opens 6.15.
+The running Sanskrit reproduces `Vasubandhu/Sources/kosabhasya.txt`
+[341|07–341|15], with source labels removed and editorial line
+breaks. At [341|16] the question changes to the intrinsic nature
+of the establishments themselves.
 
 ## 3. Continuous Translation
 
-The two entry practices have been stated. Having gained concentration through
-them, the practitioner whose śamatha is accomplished should cultivate the
-establishments of recollection in order to complete vipaśyanā. How? By
-examining body, feeling, Consciousness (`citta`), and dharmas according to two
-kinds of characteristic.
+The two means of entry have been stated. Now one who has gained
+concentration through them,
 
-One examines body through its own characteristic and its common
-characteristics; likewise feeling, Consciousness, and dharmas. Each field's
-own nature is its own characteristic. The common characteristics are
-impermanence of conditioned dharmas, suffering of dharmas with influx, and
-emptiness and not-self of all dharmas. What is body's own nature? It consists
-of the Great Elements and Form derived from them. “Dharmas” here
-means those other than body, feeling, and Consciousness. For a concentrated
-practitioner who sees body atom by atom and moment by moment, it is said,
-the establishment of recollection of the body becomes complete.
+> whose calm is accomplished, should undertake the cultivation
+> of the establishments of recollection
+
+in order to bring insight to completion.
+
+And how should one do this?
+
+> By examining body, feeling, Consciousness and dharmas with
+> respect to two kinds of characteristic.
+
+One examines the body according to its own characteristic and
+its common characteristic. Likewise feeling, Consciousness and
+dharmas.
+
+The very intrinsic nature of each of these is its own characteristic.
+
+As for the common characteristic, there is impermanence for
+conditioned things, suffering for those with influx, and emptiness
+and absence of self for all dharmas.
+
+What, then, is the intrinsic nature of the body? Its consisting
+of the Great Elements and Form derived from them.
+
+“Dharmas” are those other than the three.
+
+For one who is concentrated and sees the body atom by atom and
+as momentary, the establishment of recollection of the body is
+said to reach completion.
 
 ## 4. Movement of the Commentary
 
-The commentary closes the two entry practices by naming their result:
-concentration and accomplished śamatha. It prescribes cultivation of the
-establishments of recollection for the completion of vipaśyanā. The verse's
-compressed four-field and two-characteristic expressions are unpacked by the
-prose. Its three common-characteristic scopes are different. The final
-reported formulation describes completion of examination of the body through
-atom-by-atom and moment-by-moment seeing.
+**Two entrances converge.** *Ukte dve avatāramukhe* closes
+the sequence begun in [6.09](VAK_6.09.md#5-translation).
+Contemplation of the impure and recollection of breathing were
+assigned according to different predominances. *Tābhyām* takes
+up both routes. The dual by itself imposes no requirement that
+each practitioner perform both in succession.
+
+**One question intervenes in the verse.** The commentator first
+supplies a purpose, *vipaśyanāyāḥ saṃpādanārtham*. He then
+repeats the verb of the prescription in his question. The
+answer changes a nominal expression, “by examination,” into
+a description of what the practitioner does, *parīkṣate*.
+
+**The general rule is given before the example.** The intrinsic
+nature of each is its own characteristic. The common characteristic
+requires a further specification of range. Only after distributing
+those ranges does the commentary return to the intrinsic nature
+of the body.
+
+**The final sentence narrows the subject.** The commentary
+has spoken of four objects. Its reported criterion of completion
+concerns the establishment of recollection of the body alone.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** The compressed `vic` is resolved as feeling
-(`vedanā`) by the prose. `Dvi-lakṣaṇa` is own and common characteristic, not
-two additional fields. `Kuryāt` prescribes a further operation after
-śamatha; vipaśyanā is its stated purpose. The Bhāṣya specifies the distinct
-scope of each common mark: conditioned, with influx, and all dharmas. The
-atom-and-moment completion claim is reported with `kila` and remains so in
-the continuous translation.
+Compare [Pradhan, p. 341](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180)
+with the transcription in §2.
 
-**Organon determination.** Stabilization makes examination possible, while
-each of the four fields receives its own determination and every common mark
-retains its proper range. A future Feature Grammar can expose field,
-own-characteristic, common-characteristic, and applicability as features;
-a LogicFrame can then check which predications follow. This reflective model
-is the project layer, grounded in the commentary's distribution.
+**Who has gained concentration?** *Ukte*, *dve* and
+*avatāramukhe* agree in the neuter nominative dual.
+*Tābhyām* is instrumental dual. Read *samādhilabdhā* as
+the masculine nominative singular of the agent noun
+*samādhi-labdhṛ*. It carries the subject across the boundary
+between prose and verse into *niṣpannaśamathaḥ kuryāt*.
+The practitioner has attained concentration. The purpose
+expression still points forward to insight.
 
-## 6. The Four Fields and Scoped Marks
+**The objects of examination.** *Vedanāṃ cittaṃ dharmāśca*
+continues *kāyaṃ ... parīkṣate*. The transcription's
+*dharmāś ca* looks nominative. Parallel government would give
+accusative *dharmān* before sandhi, *dharmāṃś ca*. The
+translation supplies “one examines” across the list, leaving
+the local form visible. The later *dharmās tribhyo 'nye*
+is a nominative definition. The ablative *tribhyaḥ* with
+*anye* sets the fourth member apart from the preceding three.
 
-| Examined field | Own characteristic | Common characteristics when applicable |
-|---|---|---|
-| Body | Great Elements and derived Form | Impermanence if conditioned; suffering if with influx; emptiness and not-self |
-| Feeling | Its own nature as feeling | Same scoped tests |
-| Consciousness (`citta`) | Its own nature as Consciousness | Same scoped tests |
-| Remaining dharmas | Their respective own natures | Same scoped tests |
+**Two characteristics with the widest range.** In
+*svabhāva evaiṣām*, resolve *svabhāvaḥ eva eṣām*. The emphasis
+falls on intrinsic nature itself. In the subsequent list the
+local *śunyatā 'nātmate* corresponds to printed *śūnyatā'nātmate*.
+Read *śūnyatā-anātmate* as a feminine dual compound joining
+*śūnyatā* and *anātmatā*. The single genitive *sarvadharmāṇām*
+governs both. Here “all dharmas” includes body, feeling and
+Consciousness.
 
-The Bhāṣya supplies body's own nature here. It does not separately specify
-the other three fields' own natures in this unit. The next verse opens the
-question about the nature of the establishments themselves.
+**How does the practitioner see?** *Sāmāhitasya* and *paśyataḥ*
+agree in the genitive singular. *Kāyam* is the object of seeing.
+*Paramāṇuśaḥ* distributes the examination atom by atom.
+*Kṣaṇikataḥ* takes *kṣaṇika*, “momentary,” as its base. “As
+momentary” preserves the judgment being made about the body.
+“Moment by moment” could also describe the rhythm of observing
+it. The printed *kāyasmṛtyupasthānam* supports dental *n* where
+the local transcription has *-sthāṇaṃ*. The neuter *niṣpannam*
+agrees with this establishment. *Kila* marks the account as
+reported.
+
+## 6. What Has Been Accomplished?
+
+| Expression | What the text places here |
+|---|---|
+| *niṣpannaśamathaḥ* | Calm has been accomplished by the practitioner. |
+| *kuryāt* | The practitioner should undertake cultivation. |
+| *vipaśyanāyāḥ saṃpādanārtham* | The purpose is to bring insight to completion. |
+| *kāyasmṛtyupasthānaṃ niṣpannaṃ bhavati* | The reported completion concerns recollection of the body. |
+
+A question for comparative study is what concentration makes
+possible in the way of knowing. [Yoga Sūtra III.4–5](https://www.sallykempton.com/wp-content/uploads/2021/01/InnerPath_YogaSutra_Book3_Translations.pdf#page=2)
+names the three together on one object *saṃyama* and connects
+mastery of it with *prajñāloka*, the light of Prajñā. The
+Kośa gives us a precise point of comparison in the examination
+undertaken by one who has gained concentration. Its own next
+question is “What is the intrinsic nature of the establishments
+of recollection?” The identification with Prajñā begins in
+[6.15](VAK_6.15_bhasya.md#2-continuous-sanskrit). The comparison
+with Yoga remains a question for study.
 
 ## 7. Review Status
 
-Reviewed against the complete running unit at [341|07–341|15]. The preceding
-6.13 ends at [341|06], and the question at [341|16] opens 6.15. The transmitted
-`śunyatā 'nātmate` and `kāyasmṛtyupasthāṇaṃ` remain visible and uncertain.
-The kārikā anchor exactly matches the study translation.
+Reviewed [341|07–341|15] between the closing restriction on
+discernment of the breaths and the new question at [341|16].
+The local readings are preserved in §2. The construction of
+*dharmāś ca* remains provisional.

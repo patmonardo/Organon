@@ -1,169 +1,315 @@
-# VAK_6.22 — Regression, Reacquisition, and Non-Possession
+# VAK_6.22 — Regression, Reacquisition and Non-Possession
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
-आद्ये द्वे परिहाण्या च मौलेस्तत्रैव सत्यदृक् ।
+आद्ये द्वे परिहाण्या च मौलैस्तत्रैव सत्यदृक् ।
 अपूर्वाप्तिर्विहीनेषु हानी द्वे असमन्वितिः ॥ ६.२२ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
-ādye dve parihāṇyā ca maules tatraiva satyadṛk |
+ādye dve parihāṇyā ca maulais tatraiva satyadṛk |
 apūrvāptir vihīneṣu hānī dve asamanvitiḥ || 6.22 ||
 ```
+
+The study adopts *maulais* from [Gokhale, p. 93, VI.23](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+[Pradhan, p. 347, VI.22](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=183),
+the separate local verse (`vakobhau.txt`, lines 1048–1049)
+and the running transcription give *maules*. The instrumental
+plural *maulaiḥ* supplies a regular form of *maula* and fits
+the plural roots in the prose. The interpretation of the
+passage rests on the commentary's explicit relative clause.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **ādye dve** | neuter nominative dual | the first two preparatory roots: Heat and the Summits |
-| **parihāṇyā** | feminine instrumental singular | through regression or decline |
-| **ca** | connective particle | also; adds regression to the previously stated modes of loss |
-| **mauleḥ** | genitive or ablative singular of *maula* | belonging to or arising from a principal dhyāna |
-| **tatra eva** | adverbial expression | there itself; in that very birth, according to the Bhāṣya |
-| **satya-dṛk** | masculine nominative singular compound | one who sees the Truths |
-| **apūrva-āptiḥ** | feminine nominative singular compound | a new acquisition; acquisition of new dharmas rather than the ones formerly relinquished |
-| **vihīneṣu** | locative plural past passive participle from *vi-√hā* | when the preparatory roots have been relinquished or lost |
-| **hānī dve** | feminine nominative dual | the two losses: relinquishment and regression |
-| **asamanvitiḥ** | feminine nominative singular | non-possession, no longer being endowed with the relevant dharmas |
+| *ādye* | neuter accusative dual of *ādya* | the first [roots] |
+| *dve* | neuter accusative dual of *dvi* | two, Heat and the Summits |
+| *parihāṇyā* | feminine instrumental singular of *parihāṇi* | through regression |
+| *ca* | connective particle | also, in addition to death |
+| *maulaiḥ* | instrumental plural of *maula*, construed with the neuter roots | through [roots] belonging to a principal Dhyāna |
+| *tatra* | adverb | there, glossed as in that birth |
+| *eva* | restrictive particle | that very |
+| *satya-dṛk* | masculine nominative singular, compound in *-dṛś* | one who sees the Truths |
+| *apūrva-āptiḥ* | feminine nominative singular, head *āpti* | acquisition of what is new |
+| *vihīneṣu* | neuter locative plural, past participle of *vi* + √*hā* | when the roots have been relinquished |
+| *hānī* | feminine nominative dual of *hāni* | losses |
+| *dve* | feminine nominative dual of *dvi* | the two, relinquishment and regression |
+| *asamanvitiḥ* | feminine nominative singular | non-possession, the nature common to both |
 
 ```text
-ādye | dve | parihāṇyā | ca | mauleḥ | tatra | eva | satya-dṛk |
-apūrva-āptiḥ | vihīneṣu | hānī | dve | asamanvitiḥ
+# tokens: ādye dve₁ parihāṇyā ca maulaiḥ tatra eva satya-dṛk apūrva-āptiḥ vihīneṣu hānī dve₂ asamanvitiḥ
 ```
-
-The kārikā uses **asamanvitiḥ** for the common character of the two losses; the Bhāṣya formulates the same determination with the technical noun **asamanvāgama**.
 
 ## 4. Grammar
 
-The first clause, **ādye dve parihāṇyā ca**, is elliptical: “the first two [are also lost] through regression.” The verb of relinquishment is carried forward from 6.21. The dual identifies Heat and the Summits, not Acceptance and the Highest Mundane Dharmas.
+**Two occurrences of *dve*.** The first continues the
+construction of [6.21](VAK_6.21.md). Supply *tyajati* from
+the gloss. The ordinary practitioner relinquishes *ādye dve*,
+the first two wholesome roots. The first dual is its object.
+The last dual, *hānī dve*, is the subject of a nominal
+judgment. Here “two” counts ways of losing possession.
+The subscripts in the grammar distinguish these occurrences.
 
-**maules tatraiva satyadṛk** is another compressed nominal statement. The understood subject is a practitioner whose factor conducive to penetration belongs to a principal dhyāna: “[one whose preparation is] from a principal [dhyāna] is a seer of the Truths there itself.” The Bhāṣya resolves **tatraiva** temporally as “in that very birth.”
+**The scope of *ca*.** Read *parihāṇyā ca* with the prose
+*tyajati mṛtyunā ca pṛthagjana eva*. The instrumentals
+*parihāṇyā* and *mṛtyunā* name two circumstances of loss.
+The restriction *pṛthagjana eva* supplies the practitioner.
+The verse adds regression to the preceding account of death.
 
-In **apūrvāptir vihīneṣu**, the locative absolute-like expression supplies the condition: “when [the preparations] have been lost, there is a new acquisition.” The former dharmas do not return numerically; new dharmas are acquired.
+**Which birth?** Before *tatra*, *maulaiḥ* becomes *maulais*.
+In *tatra + eva* the vowels yield *ai*. The prose supplies
+the relative construction *yo ... utpādayati sa ... paśyati*,
+“whoever produces ... sees.” Its *tatraiva janmani* fixes
+the time of Seeing as the very birth in which the roots
+are produced on a principal Dhyāna ground.
 
-The final equation **hānī dve asamanvitiḥ** has a dual subject and singular predicate: “the two losses are non-possession.” Their resultant status is common even though the Bhāṣya distinguishes their causes.
+**What is new?** *Apūrva + āptiḥ* gives *apūrvāptiḥ*, with
+final *-r* before *vihīneṣu*. In the gloss the feminine
+singular noun for acquisition gives way to a neuter plural
+subject, *apūrvāṇy eva ... labhyante*. The contrast term
+*pūrvaṃ tyaktāni*, “those previously relinquished,” is also
+neuter plural. The newness belongs to what is acquired.
+*Yadā ... punarlābho bhavati* makes reacquisition conditional.
 
-**Future Feature Grammar sketch (not executable):**
+**One nature for two losses.** In *dve asamanvitiḥ* the
+dual ending *-e* is retained before the following vowel
+(*pragṛhya*). The predicate noun is singular. The Bhāṣya
+expands it into the dual adjective *asamanvāgamasvabhāve*,
+“both having non-possession as their nature.”
 
-```text
-LOSS[MEMBERS=Heat+Summits, MODE=regression, AGENT=ordinary]
-  ← ādye dve parihāṇyā ca
-TRUTH-SEEING[GROUND=principal-dhyāna, TIME=same-life]
-  ← maules tatraiva satyadṛk
-ACQUISITION[AFTER=loss, IDENTITY=numerically-new]
-  ← apūrvāptir vihīneṣu
-LOSS[COUNT=two, RESULT=non-possession]
-  ← hānī dve asamanvitiḥ
+The grammar separates the four clauses. It uses the prose
+to resolve the subject of the opening clause, the referent
+of *tatra* and the terms of the comparison in reacquisition.
+
+```nltk-fcfg
+% start S
+# tokens: ādye dve₁ parihāṇyā ca maulaiḥ tatra eva satya-dṛk apūrva-āptiḥ vihīneṣu hānī dve₂ asamanvitiḥ
+S[SEM=<(?fall & ?seeing & ?new & ?nature)>] -> FALL[SEM=?fall] SEEING[SEM=?seeing] AGAIN[SEM=?new] NATURE[SEM=?nature]
+FALL[SEM=<(?first(?pair) & ?by(?pair))>] -> FIRST[CASE=acc,NUM=?n,GEN=?g,SEM=?first] TWO[CASE=acc,NUM=?n,GEN=?g,SEM=?pair] REGRESSION[CASE=ins,NUM=sg,SEM=?by] ALSO
+SEEING[SEM=<?see(?level,?time)>] -> PRINCIPAL[CASE=ins,NUM=pl,SEM=?level] TIME[SEM=?time] EMPHASIS SEER[CASE=nom,NUM=sg,SEM=?see]
+AGAIN[SEM=<?gain(?lost)>] -> ACQUISITION[CASE=nom,NUM=sg,SEM=?gain] LOST[CASE=loc,NUM=pl,GEN=n,SEM=?lost]
+NATURE[SEM=<(?count(?losses) & ?common(?losses))>] -> LOSSES[CASE=nom,NUM=?n,GEN=?g,SEM=?losses] TWO[CASE=nom,NUM=?n,GEN=?g,SEM=?count] ABSENCE[CASE=nom,NUM=sg,SEM=?common]
+FIRST[CASE=acc,NUM=du,GEN=n,SEM=<\x.FirstPair(x,roots)>] -> 'ādye'
+TWO[CASE=acc,NUM=du,GEN=n,SEM=<firsttwo>] -> 'dve₁'
+REGRESSION[CASE=ins,NUM=sg,SEM=<\x.MayRegress(ordinary,x)>] -> 'parihāṇyā'
+ALSO -> 'ca'
+PRINCIPAL[CASE=ins,NUM=pl,SEM=<principal>] -> 'maulaiḥ'
+TIME[SEM=<samebirth>] -> 'tatra'
+EMPHASIS -> 'eva'
+SEER[CASE=nom,NUM=sg,SEM=<\x y.EnsuresSeeing(x,y)>] -> 'satya-dṛk'
+ACQUISITION[CASE=nom,NUM=sg,SEM=<\x.all y.(ObtainedAfter(y,x) -> NewRoots(y))>] -> 'apūrva-āptiḥ'
+LOST[CASE=loc,NUM=pl,GEN=n,SEM=<relinquishment>] -> 'vihīneṣu'
+LOSSES[CASE=nom,NUM=du,GEN=f,SEM=<losses>] -> 'hānī'
+TWO[CASE=nom,NUM=du,GEN=f,SEM=<\x.Both(x)>] -> 'dve₂'
+ABSENCE[CASE=nom,NUM=sg,SEM=<\x.Nature(x,nonpossession)>] -> 'asamanvitiḥ'
 ```
 
-The prose restricts regression to an ordinary practitioner, explains
-`maula` and `tatraiva`, and distinguishes the two causes of non-possession.
+```nltk-dep
+'satya-dṛk' -> 'dve₁' | 'maulaiḥ' | 'tatra' | 'apūrva-āptiḥ' | 'hānī'
+'dve₁' -> 'ādye' | 'parihāṇyā'
+'parihāṇyā' -> 'ca'
+'tatra' -> 'eva'
+'apūrva-āptiḥ' -> 'vihīneṣu'
+'hānī' -> 'dve₂' | 'asamanvitiḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The first two may also be lost through regression. One whose preparation
-> belongs to a principal dhyāna sees the Truths in that life. When lost
-> roots are obtained again, the acquisition is new. Both losses are
-> non-possession.
+> The first two [one relinquishes] also through regression.
+> Through [roots] of the principal [Dhyānas], one sees the
+> Truths in that very [birth]. When they have been relinquished,
+> acquisition is of new ones. The two losses are non-possession.
 
 ### Bhāṣya-informed study translation
 
-> The first two [roots] may also be lost through regression. On a principal
-> dhyāna ground, one sees the Truths in that very life. When lost roots are
-> reacquired, the acquisition is new; both losses are non-possession.
+> An ordinary practitioner can also lose Heat and the Summits
+> through regression. Whoever produces the roots on a principal
+> Dhyāna ground necessarily sees the Truths in that very birth.
+> If relinquished roots are acquired again, one acquires new
+> ones. Relinquishment and regression share the nature of
+> non-possession.
 
 ## 6. Philosophical Translation
 
-The preparatory Path crosses a threshold of modal stability. Heat and Summit can still regress; Acceptance and the Highest Mundane Dharmas cannot. When the preparation is grounded in a principal dhyāna, its intensity determines a temporal consequence: seeing the Truths in that very life.
+> I have lost what I once attained. If I acquire it again,
+> what I acquire is new. Must I therefore begin at the beginning?
+> That depends in part on whether someone can show me where
+> the earlier work had brought me.
 
-Yet stability does not imply the persistence of an identical cognitive entity. If a lost preparation is obtained again, a new dharma arises rather than the old one returning. Continuity belongs to the causal formation of the series, not to an enduring substance.
-
-Finally, the cessation of possession must be read genetically. Regression and relinquishment have non-possession as their common result, but only regression is necessarily caused by a fault. A difference in quality can also occasion relinquishment.
+In this Organon reading of the Wheel, the history of an
+attainment can matter to the next beginning even when the
+former attainment is no longer possessed. The interpretation
+of the guide follows the parallel discussed in the
+[translation notes](VAK_6.22_bhasya.md#5-translation-and-interpretation).
 
 ## 7. Technical Vocabulary
 
-**`Parihāṇi` — regression**
+**Parihāṇi and vihāni — regression and relinquishment.**
+The first implies a fault. The second can accompany a gain
+in excellence. *Asamanviti* names the non-possession common
+to both. Compare [2.36](../02-indriya/VAK_2.36.md) on obtaining
+and possession.
 
-Decline from an attainment, produced by a fault (*doṣakṛta*). Heat and Summit are liable to it; Acceptance and the Highest Mundane Dharmas do not regress.
+**Maula — principal.** [6.20](VAK_6.20.md) distinguished
+the first access, intermediate Dhyāna and four principal
+Dhyānas. The guarantee concerning this very birth is attached
+to production on a principal ground. The passage leaves the
+time of Seeing on other grounds undetermined.
 
-**`Vihāni` — relinquishment**
+**Punarlābha and apūrvāpti — obtaining again and acquisition
+of new roots.** The first expression tells us that the
+practitioner has a history of acquisition. The second asks
+which dharmas are obtained on the new occasion.
 
-Loss of possession, not necessarily caused by a fault: it may occur through a difference in quality (*guṇaviśeṣa*).
-
-**`Asamanviti` / `asamanvāgama` — non-possession**
-
-No longer possessing the dharmas. This states the loss, not its cause.
-
-**`Maula` — principal dhyāna**
-
-A principal dhyāna, as against preliminary or intermediate concentration. Preparation there leads necessarily to seeing the Truths in that birth, through intense urgency (*tīvra-saṃvega*).
-
-**`Apūrvāpti` — new acquisition**
-
-Acquisition after loss. The reacquired preparation is numerically new.
-
-**`Ūṣmagata` — the residual consequence of Heat**
-
-One who regresses after Heat is still determined toward nirvāṇa and nearer to seeing the Truths. This is a changed causal orientation, not a surviving latent cognition.
+**Niyata and āsannatara — assured and nearer.** After regression
+from Heat, the commentary still speaks of an assured eventual
+outcome. Its final comparative concerns proximity to Seeing
+when no obstacle intervenes. Neither expression by itself
+specifies the birth in which Seeing occurs.
 
 ## 8. Logical Determination
 
-The four roots divide by regressibility:
+**Which losses are possible?** The first *dve* restricts
+regression. Combine the gloss with the preceding verse to
+see why this restriction matters.
 
-| Preparatory root | Regressible? |
-|---|---|
-| Heat | yes |
-| Summit | yes |
-| Acceptance | no |
-| Highest Mundane Dharmas | no |
+| Practitioner | Heat and Summits | Acceptance and Highest Mundane Dharmas |
+|---|---|---|
+| Ordinary | Regression possible | Regression excluded |
+| Noble | Regression excluded | Regression excluded |
 
-Loss is then modeled by result and cause separately:
+The table concerns regression alone. The rules for leaving
+a ground and for death remain those of [6.21](VAK_6.21.md).
 
-```text
-common result:
-    relinquishment → non-possession
-    regression     → non-possession
+**What is acquired again?** Consider two acquisitions of
+Heat separated by relinquishment. Give the earlier root the
+name *oldheat* and the later one *freshheat*. Their kind is
+the same. The test of identity asks whether the practitioner
+has received the very dharma previously relinquished.
+The commentary explicitly denies this. The comparison with
+the two starting points for renewed practice is tested
+separately.
 
-different genesis:
-    regression     → caused by defect
-    relinquishment → may result from a difference in quality
+**What follows from non-possession?** Use the commentary's
+case of relinquishment through an advance in quality as a
+counterexample to the claim that every loss requires a fault.
+The two cases below illustrate possible causes. They do not
+make every relinquishment an advance.
+
+```nltk-sem
+regression : (FirstPair(firsttwo,roots) & MayRegress(ordinary,firsttwo))
+seeing : EnsuresSeeing(principal,samebirth)
+newness : all y.(ObtainedAfter(y,relinquishment) -> NewRoots(y))
+loss : (Both(losses) & Nature(losses,nonpossession))
 ```
 
-Reacquisition introduces numerical discontinuity within causal continuity:
-
-```text
-loss of Dharma₁
-    → non-possession
-    → renewed acquisition
-    → arising of Dharma₂
-
-Dharma₂ is not numerically identical with Dharma₁.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(FirstPair(firsttwo,roots) & MayRegress(ordinary,firsttwo) & EnsuresSeeing(principal,samebirth) & all y.(ObtainedAfter(y,relinquishment) -> NewRoots(y)) & Both(losses) & Nature(losses,nonpossession))
+# THEORY regression_scope
+# EXPECT regression_scope T
+all x y.(RegressesFrom(x,y) <-> ((x = ordinary) & ((y = heat) | (y = summits))))
+# THEORY same_birth
+# EXPECT same_birth T
+(ProducesOn(practitioner,principal) & IntenseImpetus(practitioner) & SeesIn(practitioner,samebirth))
+# THEORY renewal
+# EXPECT renewal T
+(Relinquished(oldheat) & ObtainedAfter(freshheat,relinquishment) & Kind(oldheat,heat) & Kind(freshheat,heat) & -(oldheat = freshheat))
+# THEORY restoration
+# EXPECT restoration F
+exists x.(Relinquished(x) & ObtainedAfter(x,relinquishment))
+# THEORY guidance
+# EXPECT guidance T
+(StartsAt(guided,later) & StartsAt(unguided,beginning))
+# THEORY shared_nature
+# EXPECT shared_nature T
+(Nature(regression,nonpossession) & Nature(relinquishment,nonpossession))
+# THEORY causes
+# EXPECT causes T
+(RequiresFault(regression) & -RequiresFault(relinquishment) & CanFollow(relinquishment,advance))
+# THEORY loss_implies_fault
+# EXPECT loss_implies_fault F
+all x.(((x = regression) | (x = relinquishment)) -> (Nature(x,nonpossession) -> RequiresFault(x)))
+# THEORY heat
+# EXPECT heat T
+(PreviouslyObtained(caseone,heat) & FellFrom(caseone,heat) & Assured(caseone,finalnirvana))
+# THEORY proximity
+# EXPECT proximity T
+(PreviouslyObtained(caseone,heat) & -Obstructed(caseone) & NearerSeeing(caseone,liberationroot))
 ```
 
-In Organon terms, explicitly as project synthesis, a Path-state is determined not only by present possession but by its **modal profile**: whether it can regress, what causes its loss, whether it can be reacquired, and which future possibilities remain after its cessation.
+```nltk-valuation
+firsttwo => firsttwo
+roots => roots
+ordinary => ordinary
+noble => noble
+acceptance => acceptance
+highest => highest
+principal => principal
+samebirth => samebirth
+relinquishment => relinquishment
+losses => losses
+nonpossession => nonpossession
+heat => heat
+summits => summits
+practitioner => practitioner
+oldheat => oldheat
+freshheat => freshheat
+guided => guided
+unguided => unguided
+later => later
+beginning => beginning
+regression => regression
+advance => advance
+caseone => caseone
+finalnirvana => finalnirvana
+liberationroot => liberationroot
+FirstPair => {(firsttwo,roots)}
+MayRegress => {(ordinary,firsttwo)}
+EnsuresSeeing => {(principal,samebirth)}
+ObtainedAfter => {(freshheat,relinquishment)}
+NewRoots => {freshheat}
+Both => {losses}
+Nature => {(losses,nonpossession),(regression,nonpossession),(relinquishment,nonpossession)}
+RegressesFrom => {(ordinary,heat),(ordinary,summits)}
+ProducesOn => {(practitioner,principal)}
+IntenseImpetus => {practitioner}
+SeesIn => {(practitioner,samebirth)}
+Relinquished => {oldheat}
+Kind => {(oldheat,heat),(freshheat,heat)}
+StartsAt => {(guided,later),(unguided,beginning)}
+RequiresFault => {regression}
+CanFollow => {(relinquishment,advance)}
+PreviouslyObtained => {(caseone,heat)}
+FellFrom => {(caseone,heat)}
+Assured => {(caseone,finalnirvana)}
+Obstructed => {}
+NearerSeeing => {(caseone,liberationroot)}
+```
+
+*RegressesFrom* records admissible cases. *FellFrom* records
+an actual regression within the example. The guided case
+uses the provisional interpretation of *pareṇa* in the
+[paired translation](VAK_6.22_bhasya.md#5-translation-and-interpretation).
+The practitioner in the same-birth example and the one who
+has fallen from Heat are separate examples. Only the former
+is specified as having produced the roots on a principal ground.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya specifies the practitioner's status, the
-stability of Acceptance and Highest Mundane Dharmas, and the cause of same-
-life seeing. It also explains new acquisition, the distinct causes of non-
-possession, and the qualified consequence of regression from Heat. The
-compressed explanation of renewed effort is handled in the continuous
-translation.
-
-
-VAK 6.21 distinguished modes of relinquishment according to living continuum, meditative ground, and practitioner-status. VAK 6.22 adds a deeper distinction: not every loss is regression, and not every ceased state represents a reversal of the Path.
-
-This prevents two opposed errors. One should not treat stable Path Meaning as a permanent entity surviving change, because reacquisition produces new dharmas. Nor should one treat every cessation as total erasure, because the prior attainment can alter the causal orientation and future possibilities of the continuum.
-
-Practical Meaning is therefore historical without being substantial. Its actuality lies in a conditioned series whose acquisitions, losses, and reacquisitions transform what can follow. The Bhāṣya's final qualification concerning one who has regressed from Heat makes this especially clear: present non-possession and retained causal orientation are compatible.
-
-The kārikā states the regressibility of the first two roots, same-life Truth-seeing from a principal-dhyāna preparation, new acquisition after loss, and non-possession as the nature of both losses. The stability of the higher two roots, intense impetus, the differing causes of the losses, and the residual orientation after regression from Heat are Bhāṣya determinations. “Modal profile” and “historical without being substantial” are Organon reconstructions.
+At the close of the passage the person who has fallen from
+Heat is still called *ūṣmagatalābhī*, “one who has obtained
+Heat.” This description remains true of the person's history
+when present possession has ended. In the Organon reading of
+the Wheel, that history has a further significance. It changes
+what can be said of the practitioner's future.
 
 ## 10. OWL++ Seed
 
@@ -178,6 +324,11 @@ Class: Acceptance
 Class: HighestMundaneDharma
   SubClassOf: FactorConduciveToPenetration
 
+Class: Practitioner
+Class: NoblePractitioner
+  SubClassOf: Practitioner
+Class: OrdinaryPractitioner
+  SubClassOf: Practitioner
 Class: Regression
 Class: Relinquishment
 Class: NonPossession
@@ -185,19 +336,21 @@ Class: NewAcquisition
 Class: PrincipalDhyānaPreparation
 Class: SameLifeTruthSeeing
 Class: DefectCondition
-Class: DifferenceOfQuality
+Class: AdvanceInQuality
 
-ObjectProperty: mayRegressThrough
+ObjectProperty: mayRegressFrom
 ObjectProperty: cannotRegressFrom
 ObjectProperty: hasResult
 ObjectProperty: causedBy
 ObjectProperty: ensures
 ObjectProperty: reacquiresAs
 
-Heat mayRegressThrough Regression
-Summit mayRegressThrough Regression
-Acceptance cannotRegressFrom Regression
-HighestMundaneDharma cannotRegressFrom Regression
+OrdinaryPractitioner mayRegressFrom Heat
+OrdinaryPractitioner mayRegressFrom Summit
+NoblePractitioner cannotRegressFrom Heat
+NoblePractitioner cannotRegressFrom Summit
+Practitioner cannotRegressFrom Acceptance
+Practitioner cannotRegressFrom HighestMundaneDharma
 
 Regression Facts:
   hasResult NonPossession
@@ -205,13 +358,12 @@ Regression Facts:
 
 Relinquishment Facts:
   hasResult NonPossession
-  mayBeCausedBy DifferenceOfQuality
+  mayBeCausedBy AdvanceInQuality
 
 PrincipalDhyānaPreparation ensures SameLifeTruthSeeing
 NewAcquisition reacquiresAs NewPreparatoryDharma
 
 Constraint: Reacquired dharmas are numerically new, not restored identical entities.
 Constraint: A common state of non-possession does not entail a common cause of loss.
-BhāṣyaRule: Regression from Heat can leave the continuum nearer to Truth-seeing.
-ProjectRule: ModalProfile = regressibility + cause of loss + reacquisition structure + altered future possibility.
+BhāṣyaRule: Even after regression from Heat, final nirvāṇa is assured. Nearness to Seeing is qualified by the absence of an obstacle.
 ```

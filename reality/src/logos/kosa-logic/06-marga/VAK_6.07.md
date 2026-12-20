@@ -1,335 +1,310 @@
-# VAK_6.07 — Counterforces, Non-Greed, Noble Lineages
+# VAK_6.07 — Two Counterforces, One Root and Four Noble Lineages
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
-विपर्यासात्तद्विपक्षौ त्रिधात्वाप्तावमलौ च तौ ।
+विपर्यासात्तद्विपक्षौ त्रिधात्वाप्तामलौ च तौ ।
 अलोभ आर्यवंशाश्च तेषां तुष्ट्यात्मकास्त्रयः ॥ ६.७ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
-viparyāsāt tad-vipakṣau tri-dhātv-āptāv amalau ca tau |
-alobha āryavaṃśāś ca teṣāṃ tuṣṭy-ātmakās trayaḥ || 6.7 ||
+viparyāsāt tad-vipakṣau tridhātvāptāmalau ca tau |
+alobha āryavaṃśāś ca teṣāṃ tuṣṭyātmakās trayaḥ || 6.7 ||
 ```
 
-VAK 6.07 positively determines the counterforces to the two obstacles analyzed
-in 6.06. Contentment and fewness of desires oppose discontent and great desire.
-They extend across all three realms, may also be uncontaminated, and share
-non-greed as their intrinsic nature. The verse then introduces the noble
-lineages, three of which have contentment as their nature.
+[6.06](VAK_6.06.md#8-logical-determination) distinguished vexation
+at what one has from desire for what one hopes to acquire. The
+[Bhāṣya](VAK_6.07_bhasya.md#3-continuous-translation) now asks us
+to reverse each relation. How many counterforces do we find? How
+many answers are there to the question of their intrinsic nature?
+
+**Textual note.** The separate kārikā and the running Bhāṣya agree
+on *viparyāsāt*. [Pradhan, p. 335 n. 9](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=177)
+records the reading *viparyayāt* printed by
+[Gokhale, p. 93, VI.7](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+The prose gloss *viparyayeṇa* makes the intended reversal clear
+under either reading.
+
+The second pāda has eight syllables in both printed editions.
+[Pradhan, p. 336](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=178)
+prints *tridhātvāptāmalau*, Gokhale *tridhātvāptā’malau*. Expanding
+this to *tridhātvāptāv amalau* adds a syllable. Both editions support
+*tuṣṭyātmakās* in the last pāda, where the separate electronic text
+has *tuṣṭayātmakās* and the running text *tuṣṭacyātmakās*.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `viparyāsāt` | ablative singular masculine | by reversal or inversion |
-| `tad-vipakṣau` | nominative dual masculine compound | the two counterforces to those |
-| `tri-dhātu-āptau` | nominative dual masculine compound | occurring in the three realms |
-| `amalau` | nominative dual masculine | stainless or uncontaminated |
-| `ca` | conjunction | and, also |
-| `tau` | nominative dual masculine demonstrative | those two |
-| `alobhaḥ` | nominative singular masculine | non-greed |
-| `ārya-vaṃśāḥ` | nominative plural masculine | noble lineages |
-| `ca` | conjunction | and, also |
-| `teṣām` | genitive plural masculine | among them |
-| `tuṣṭi-ātmakāḥ` | nominative plural masculine compound | having contentment as their nature |
-| `trayaḥ` | nominative plural masculine | three |
+| *viparyāsāt* | masculine ablative singular of *viparyāsa* | by reversing the preceding pair |
+| *tad-vipakṣau* | masculine nominative dual | the two counterforces to those dispositions |
+| *tridhātvāptāmalau* | compact expression ending in the masculine nominative dual | pertaining to the three Realms and also stainless |
+| *ca* | postpositive conjunction | adds the stainless case |
+| *tau* | masculine nominative dual of *tad* | those same two counterforces |
+| *alobhaḥ* | masculine nominative singular | non-greed, the answer to *kaḥ svabhāvaḥ* |
+| *ārya-vaṃśāḥ* | masculine nominative plural | the noble lineages |
+| *ca* | postpositive conjunction | extends the preceding answer to the lineages |
+| *teṣām* | masculine genitive plural of *tad*, partitive | of those lineages |
+| *tuṣṭi-ātmakāḥ* | masculine nominative plural adjective | having contentment as their nature |
+| *trayaḥ* | masculine nominative plural of *tri* | three members of that group |
 
-
-
-`Tad` refers back to discontent and great desire. The Bhāṣya explicitly names
-their counterforces as `saṃtuṣṭi` and `alpecchatā`. The dual forms
-`vipakṣau`, `āptau`, `amalau`, and `tau` continue to govern these two.
+```text
+# tokens: viparyāsāt tad-vipakṣau tridhātvāptāmalau ca tau alobhaḥ ārya-vaṃśāḥ ca teṣām tuṣṭi-ātmakāḥ trayaḥ
+```
 
 ## 4. Grammar
 
-The opening derives the counterforces relationally:
+**Twice the commentator tells us what to carry forward.** The
+expression *iti vartate* marks a word whose force continues after
+its first occurrence. Follow the two instructions in sequence.
 
-```text
-viparyāsāt
-    by reversal
+| Passage | What continues | What changes |
+|---|---|---|
+| *tad-vipakṣāv iti vartate* [336\|02] | The subject, “the two counterforces” | From identifying the pair to determining its range |
+| *alobha iti vartate* [336\|08] | The answer, “non-greed” | From the pair to the noble lineages |
 
-tad-vipakṣau
-    the two counterforces to those [two defects]
+In the first instruction *-au* becomes *-āv* before *iti*. The
+citation restores the subject of *tau*. In the second, *alobhaḥ*
+appears as *alobha* before *iti*, just as it does before *ārya-*
+in the verse. Here it is the predicate that travels.
+
+**Why the changes of gender and number?** *Tad-vipakṣau* and
+*tau* are masculine dual. The prose names the two by feminine
+abstract nouns, *saṃtuṣṭiḥ* and *alpecchatā*. Thus *alobha-svabhāve
+hy ete* has feminine dual agreement, “for these two have non-greed
+as their nature.” The singular *alobhaḥ* answers the singular
+question *kaḥ … svabhāvaḥ*, “what is the nature of these two?”
+
+The prose then introduces *āryavaṃśāś catvāraḥ*, “four noble
+lineages.” The genitive plural *teṣām* looks back to *āryavaṃśāḥ*.
+A reference back to the two counterforces would require *tayoḥ*.
+The numeral *trayaḥ* selects three from the larger group. *Tuṣṭi*
+before *ātmaka* gives *tuṣṭyātmaka*, and *-āḥ* becomes *-ās*
+before the *t* of *trayaḥ*.
+
+**What the grammar supplies.** In *tri-dhātu-āpta*, *u* before *ā*
+gives *v*. The grammar keeps the compact metrical form intact and
+unpacks its two predicates by the prose. *InThree* and *CanBeStainless*
+describe possible occurrences. The two occurrences of *ca* have
+different jobs. The first completes the range, the second extends
+the answer about nature. The final rule counts members satisfying
+both “lineage” and “of the nature of contentment.”
+
+```nltk-fcfg
+% start S
+# tokens: viparyāsāt tad-vipakṣau tridhātvāptāmalau ca tau alobhaḥ ārya-vaṃśāḥ ca teṣām tuṣṭi-ātmakāḥ trayaḥ
+S[SEM=<(?p & ?root(?a) & ?root(?b) & (all x.(?group(x) -> ?root(x))) & ?count)>] -> PAIR[LEFT=?a,RIGHT=?b,SEM=?p] NATURE[CASE=nom,NUM=sg,GEN=m,SEM=?root] GROUP[NUM=?n,GEN=?g,SEM=?group] PART[NUM=?n,GEN=?g,SET=?group,SEM=?count]
+PAIR[LEFT=?a,RIGHT=?b,SEM=<(?reverse(?a,?b) & ?range(?a) & ?range(?b))>] -> BY[CASE=abl,NUM=sg,SEM=?reverse] OPPOSITES[CASE=nom,NUM=?n,GEN=?g,LEFT=?a,RIGHT=?b] RANGE[CASE=nom,NUM=?n,GEN=?g,SEM=?range] ALSO[ROLE=range] BOTH[CASE=nom,NUM=?n,GEN=?g]
+GROUP[NUM=?n,GEN=?g,SEM=?group] -> LINEAGES[CASE=nom,NUM=?n,GEN=?g,SEM=?group] ALSO[ROLE=nature]
+PART[NUM=?n,GEN=?g,SET=?group,SEM=<?three(\x.(?group(x) & ?form(x)))>] -> OF[CASE=gen,NUM=?n,GEN=?g] FORM[CASE=nom,NUM=?m,GEN=?h,SEM=?form] THREE[CASE=nom,NUM=?m,GEN=?h,SEM=?three]
+BY[CASE=abl,NUM=sg,SEM=<\x y.(Counters(x,discontent) & Counters(y,greatdesire))>] -> 'viparyāsāt'
+OPPOSITES[CASE=nom,NUM=du,GEN=m,LEFT=<contentment>,RIGHT=<fewdesires>] -> 'tad-vipakṣau'
+RANGE[CASE=nom,NUM=du,GEN=m,SEM=<\x.(InThree(x) & CanBeStainless(x))>] -> 'tridhātvāptāmalau'
+ALSO[ROLE=range] -> 'ca'
+ALSO[ROLE=nature] -> 'ca'
+BOTH[CASE=nom,NUM=du,GEN=m] -> 'tau'
+NATURE[CASE=nom,NUM=sg,GEN=m,SEM=<\x.Nature(x,nongreed)>] -> 'alobhaḥ'
+LINEAGES[CASE=nom,NUM=pl,GEN=m,SEM=<\x.Lineage(x)>] -> 'ārya-vaṃśāḥ'
+OF[CASE=gen,NUM=pl,GEN=m] -> 'teṣām'
+FORM[CASE=nom,NUM=pl,GEN=m,SEM=<\x.ContentmentForm(x)>] -> 'tuṣṭi-ātmakāḥ'
+THREE[CASE=nom,NUM=pl,GEN=m,SEM=<\P.exists x.(P(x) & exists y.(P(y) & -(x=y) & exists z.(P(z) & -(z=x) & -(z=y) & all u.(P(u) -> ((u=x) | (u=y) | (u=z))))))>] -> 'trayaḥ'
 ```
 
-The Bhāṣya resolves the pair:
-
-```text
-asaṃtuṣṭi
-    ↔ saṃtuṣṭi
-
-mahecchatā
-    ↔ alpecchatā
+```nltk-dep
+'tad-vipakṣau' -> 'viparyāsāt'
+'tridhātvāptāmalau' -> 'tad-vipakṣau' | 'ca' | 'tau'
+'alobhaḥ' -> 'tridhātvāptāmalau' | 'ārya-vaṃśāḥ'
+'ārya-vaṃśāḥ' -> 'ca' | 'trayaḥ'
+'trayaḥ' -> 'teṣām' | 'tuṣṭi-ātmakāḥ'
 ```
-
-The next predicates state their range and status:
-
-```text
-tri-dhātv-āptau
-    occurring in all three realms
-
-amalau ca
-    and also uncontaminated
-```
-
-The prose clarifies the complete contrast: the two counterforces may be
-contaminated or uncontaminated, whereas the two defects belong only to the
-Desire Realm.
-
-The nominal predication `alobhaḥ [anayoḥ svabhāvaḥ]` is completed by the
-Bhāṣya's explicit question about intrinsic nature. The final clause begins a
-new classification:
-
-```text
-āryavaṃśāḥ [catvāraḥ]
-    the noble lineages [are four]
-
-teṣāṃ trayaḥ
-    three among them
-
-tuṣṭyātmakāḥ
-    have contentment as their nature
-```
-
-The number four and the particular objects of the three forms of contentment
-are Bhāṣya expansions.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-COUNTERFORCE[NUM=dual, ANTECEDENT=asaṃtuṣṭi+mahecchatā]
-  ← tad-vipakṣau
-COUNTERFORCE[NUM=dual, REALM=three, INFLUX=optional]
-  ← tri-dhātv-āptau + amalau + tau
-LINEAGE[NUM=plural, COUNT=four, NATURE=alobha]
-  ← āryavaṃśāḥ + [alobhaḥ understood]
-LINEAGE[NUM=plural, COUNT=three, NATURE=saṃtuṣṭi]
-  ← teṣāṃ + tuṣṭy-ātmakāḥ + trayaḥ
-```
-
-The shared dual agreement and the shift to the plural lineage subject are
-source grammar; these feature labels are a later Organon representation.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> By reversal, the two counterforces to those [two defects] belong to the three
-> realms and are also uncontaminated. Those two are non-greed. There are also
-> the noble lineages; among them, three have contentment as their nature.
+> By reversal [one knows] their two counterforces.
+> Those two pertain to the three Realms and can also be stainless.
+> [Their nature is] non-greed. [So too that of] the noble lineages.
+> Of these, three have contentment as their nature.
 
 ### Bhāṣya-informed study translation
 
-> By reversal, the two counterforces extend across the three realms and are
-> also without influx. Their nature is non-greed, as is that of the noble
-> lineages; three of these have contentment as their nature.
+> Reverse discontent and great desire and you find their counterforces,
+> contentment and fewness of desires. Both can occur in any of the
+> three Realms and can also occur without influx. Non-greed is the
+> nature of both and of the four noble lineages as well. Three of
+> these lineages consist in contentment.
 
 ## 6. Philosophical Translation
 
-> The Path does not answer appropriation with mere deprivation. It generates
-> determinate counterforces. Contentment interrupts greed after possession;
-> fewness of desires interrupts it before acquisition. These are two practical
-> functions of one root, non-greed, whose range can extend beyond the realm in
-> which the opposed defects arise and enter the uncontaminated Path itself.
-> Organized as noble lineage, this counterforce becomes a reproducible form of
-> life from which noble realization can arise.
+> What would it mean to reverse my relation to the robe? To be
+> content with the one I have is one determination. To want little
+> in the way of another is a second. Both express non-greed. But I
+> can also take delight in the work of abandonment and cultivation.
+> How does that delight express the very same non-greed?
 
-The progression is:
-
-```text
-defect
-    → determinate counterforce
-    → common intrinsic nature
-    → organized Path-practice
-```
+This Organon reading takes the robe from 6.06 into the question
+that ends the present Bhāṣya. The first three lineages invite us
+to ask what one is content with. The fourth asks us to examine
+the direction of an activity one positively enjoys.
 
 ## 7. Technical Vocabulary
 
-**`Viparyāsa` — reversal**
+**Viparyāsa and vipakṣa — reversal and counterforce.** The
+instrumental *viparyayeṇa* explains the ablative *viparyāsāt*.
+The prose supplies *veditavyau*, “the two are to be understood,”
+and calls them *pratipakṣau*. Reverse each of the dispositions
+last distinguished in 6.06 to identify its particular contrary.
 
-Here the term gives the operation by which the two counterforces are derived
-from the preceding defects. It should not be automatically read as the
-standard doctrinal set of cognitive inversions.
+**Saṃtuṣṭi and alpecchatā — contentment and fewness of desires.**
+The prose names them in the order of the defects they oppose. It
+reverses their order when asking about their common nature. Either
+order yields one answer, *alobhaḥ*.
 
-**`Vipakṣa` / `pratipakṣa` — counterforce**
+**Tridhātvāpta and amala — belonging to the three Realms and
+stainless.** The Bhāṣya restricts the two defects to the Desire
+Realm. Each contrary has a wider range. With influx it may belong
+to the Desire, Form or Formless Realm. The stainless case is
+without influx. See the [textual difficulty at 336|02](VAK_6.07_bhasya.md#5-translation-and-interpretation).
 
-The kārikā uses `vipakṣa`; the Bhāṣya describes the same positive opposition
-with `pratipakṣa`. The Path does not merely register that a defect is absent;
-it develops the contrary determination capable of opposing it.
+**Alobha and tuṣṭi — non-greed and contentment.** The first
+answers the question of *svabhāva* for both counterforces and
+all four lineages. The second specifies three lineages more
+closely. The prose glosses *tuṣṭyātmakāḥ* with *saṃtuṣṭisvabhāvāḥ*.
 
-**`Saṃtuṣṭi` — contentment**
+**Āryavaṃśa — noble lineage.** The explanation works from the
+ablative *ebhyaḥ*, “from these.” Noble persons arise from these
+lineages. The first three are distinguished by robes (*cīvara*),
+alms-food (*piṇḍapāta*) and lodging (*śayanāsana*).
 
-The counterforce to discontent. In the light of 6.06, it concerns the relation
-to what is already possessed: what is present is not converted into a basis
-for vexation and indefinite demand.
-
-**`Alpecchatā` — fewness of desires**
-
-The counterforce to great desire. It concerns the unpossessed field and limits
-projection toward superior and abundant acquisitions. It is a transformation
-of desire's range, not merely the accidental fact of owning little.
-
-**`Tri-dhātv-āpta` — occurring in the three realms**
-
-Contentment and fewness of desires may occur in the desire, form, and formless
-realms. Their scope is wider than that of the defects, which the Bhāṣya
-confines to the Desire Realm.
-
-**`Amala` — stainless or uncontaminated**
-
-The two counterforces may enter the uncontaminated Path. The Bhāṣya's complete
-formulation permits both contaminated and uncontaminated instances; the virtue
-name alone therefore does not determine Path-status without further context.
-
-**`Alobha` — non-greed**
-
-The one wholesome root that constitutes the intrinsic nature of both
-contentment and fewness of desires. Their difference lies in practical
-relation, not in two independent root natures:
-
-```text
-alobha in relation to what is possessed
-    → saṃtuṣṭi
-
-alobha in relation to what is unpossessed
-    → alpecchatā
-```
-
-**`Āryavaṃśa` — noble lineage**
-
-The Bhāṣya explains the name through noble persons arising from these
-lineages, without specifying hereditary descent. It counts four and gives
-`alobha` as their common nature; their organization as a repeatable form of
-life is an Organon interpretation developed below.
-
-**`Cīvara-saṃtuṣṭi` — contentment with robes**
-
-The first noble lineage: non-greed articulated in relation to clothing.
-
-**`Piṇḍapāta-saṃtuṣṭi` — contentment with alms-food**
-
-The second noble lineage: non-greed articulated in relation to food.
-
-**`Śayanāsana-saṃtuṣṭi` — contentment with lodging**
-
-The third noble lineage: non-greed articulated in relation to a resting place
-or lodging.
-
-**`Prahāṇa-bhāvanā-rāmatā` — delight in cultivating abandonment**
-
-The fourth noble lineage, named by the Bhāṣya here and developed in the next
-verse. Its non-greed consists in turning away from craving for existence and
-sensual desire. This study records only the determination supplied in the
-present commentary and does not anticipate 6.08's fuller articulation.
+**Prahāṇa-bhāvanārāmatā — delight in abandonment and cultivation.**
+The fourth lineage poses the hardest question. Its positive
+description is a delight. The explanation of its nature turns on
+*vaimukhya*, turning away from attachment to existence and to
+sensual pleasures.
 
 ## 8. Logical Determination
 
-The counterforce relations are:
+**How much does a reversal preserve?** Discontent and great desire
+are confined to the Desire Realm. If I infer the range of a
+counterforce from the range of what it opposes, I lose the Form and
+Formless Realms in the very next pāda. Even knowing the three Realms
+leaves the stainless case to be accounted for.
 
-```text
-Contentment
-    counteracts Discontent
+**What exactly does *trayaḥ* count?** Let the verse tell us how many
+and let the prose tell us which ones. The grammar requires three
+distinct witnesses. Each must be a noble lineage and a form of
+contentment. Its final universal clause requires every member
+satisfying both conditions to be one of those three. No name of a
+particular lineage enters that count.
 
-FewnessOfDesires
-    counteracts GreatDesire
+The prose supplies a stronger test. Exchange lodging and the fourth
+lineage in the group of three. The number is still right. The
+commentary on *śayanāsana* is now false. Conversely, if we withdraw
+non-greed from the fourth, we can still name the three correctly
+but we have lost the second *iti vartate*.
+
+**How the examples are read.** *Affiliated* lists possible Realm
+connections of a disposition. *Admits* lists possible influx statuses.
+The model makes no claim that one occurrence has both statuses.
+*Nature* records the common answer *alobha*. *ContentmentForm*
+records the narrower specification *tuṣṭyātmaka*. The last test
+records the two directions of turning away given as the reason
+for including the fourth.
+
+```nltk-sem
+pair : (Counters(contentment,discontent) & Counters(fewdesires,greatdesire) & InThree(contentment) & CanBeStainless(contentment) & InThree(fewdesires) & CanBeStainless(fewdesires))
+nature : (Nature(contentment,nongreed) & Nature(fewdesires,nongreed) & (all x.(Lineage(x) -> Nature(x,nongreed))))
+three : exists x.(Lineage(x) & ContentmentForm(x) & exists y.(Lineage(y) & ContentmentForm(y) & -(x = y) & exists z.(Lineage(z) & ContentmentForm(z) & -(z = x) & -(z = y) & all u.((Lineage(u) & ContentmentForm(u)) -> ((u = x) | (u = y) | (u = z))))))
 ```
 
-Their scopes are asymmetric:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Counters(contentment,discontent) & Counters(fewdesires,greatdesire) & InThree(contentment) & CanBeStainless(contentment) & InThree(fewdesires) & CanBeStainless(fewdesires) & Nature(contentment,nongreed) & Nature(fewdesires,nongreed) & (all x.(Lineage(x) -> Nature(x,nongreed))) & exists x.(Lineage(x) & ContentmentForm(x) & exists y.(Lineage(y) & ContentmentForm(y) & -(x = y) & exists z.(Lineage(z) & ContentmentForm(z) & -(z = x) & -(z = y) & all u.((Lineage(u) & ContentmentForm(u)) -> ((u = x) | (u = y) | (u = z)))))))
 
-```text
-DomainRange(Discontent) = DesireDomain
-DomainRange(GreatDesire) = DesireDomain
+# THEORY range
+# EXPECT range T
+all x.(InThree(x) <-> (Affiliated(x,desirerealm) & Affiliated(x,formrealm) & Affiliated(x,formlessrealm)))
+all y.(Affiliated(discontent,y) <-> (y=desirerealm))
+all y.(Affiliated(greatdesire,y) <-> (y=desirerealm))
 
-DomainRange(Contentment) ⊆ ThreeDomains
-DomainRange(FewnessOfDesires) ⊆ ThreeDomains
+# THEORY same_range
+# EXPECT same_range F
+all x y.(Counters(x,y) -> (InThree(x) <-> InThree(y)))
+
+# THEORY influx
+# EXPECT influx T
+all x.(CanBeStainless(x) <-> Admits(x,withoutinflux))
+Admits(contentment,withinflux) & Admits(fewdesires,withinflux)
+
+# THEORY always_stainless
+# EXPECT always_stainless F
+all x.(CanBeStainless(x) -> -Admits(x,withinflux))
+
+# THEORY four_lineages
+# EXPECT four_lineages T
+all x.(Lineage(x) <-> ((x=robes) | (x=food) | (x=lodging) | (x=delight)))
+-(robes=food) & -(robes=lodging) & -(robes=delight) & -(food=lodging) & -(food=delight) & -(lodging=delight)
+
+# THEORY named_three
+# EXPECT named_three T
+all x.(Lineage(x) -> (ContentmentForm(x) <-> ((x=robes) | (x=food) | (x=lodging))))
+
+# THEORY common_nature_suffices
+# EXPECT common_nature_suffices F
+all x.((Lineage(x) & Nature(x,nongreed)) -> ContentmentForm(x))
+
+# THEORY fourth
+# EXPECT fourth T
+Lineage(delight) & TurnsFrom(delight,existenceattachment) & TurnsFrom(delight,sensualattachment)
 ```
 
-Their contamination status is not fixed by their practical name:
-
-```text
-Contentment
-    mayBe Sasrava
-    mayBe Anasrava
-
-FewnessOfDesires
-    mayBe Sasrava
-    mayBe Anasrava
-```
-
-Their common nature and functional differentiation are:
-
-```text
-IntrinsicNature(Contentment) = NonGreed
-IntrinsicNature(FewnessOfDesires) = NonGreed
-
-RelatesTo(Contentment, PossessedField)
-RelatesTo(FewnessOfDesires, UnpossessedField)
-```
-
-The noble lineage structure is:
-
-```text
-NobleLineage
-├── RobeContentment
-├── AlmsFoodContentment
-├── LodgingContentment
-└── DelightInCultivationOfAbandonment
-
-IntrinsicNature(each NobleLineage) = NonGreed
+```nltk-valuation
+contentment => contentment
+fewdesires => fewdesires
+discontent => discontent
+greatdesire => greatdesire
+nongreed => nongreed
+desirerealm => desirerealm
+formrealm => formrealm
+formlessrealm => formlessrealm
+withinflux => withinflux
+withoutinflux => withoutinflux
+robes => robes
+food => food
+lodging => lodging
+delight => delight
+existenceattachment => existenceattachment
+sensualattachment => sensualattachment
+Counters => {(contentment,discontent), (fewdesires,greatdesire)}
+InThree => {contentment, fewdesires}
+Affiliated => {(contentment,desirerealm), (contentment,formrealm), (contentment,formlessrealm), (fewdesires,desirerealm), (fewdesires,formrealm), (fewdesires,formlessrealm), (discontent,desirerealm), (greatdesire,desirerealm)}
+CanBeStainless => {contentment, fewdesires}
+Admits => {(contentment,withinflux), (contentment,withoutinflux), (fewdesires,withinflux), (fewdesires,withoutinflux)}
+Nature => {(contentment,nongreed), (fewdesires,nongreed), (robes,nongreed), (food,nongreed), (lodging,nongreed), (delight,nongreed)}
+Lineage => {robes, food, lodging, delight}
+ContentmentForm => {robes, food, lodging}
+TurnsFrom => {(delight,existenceattachment), (delight,sensualattachment)}
 ```
 
 ## 9. Interpretive Note
 
+**Why the fourth invites a question.** With the robe, the food and
+the lodging, contentment makes non-greed easy to recognize. In the
+fourth case the practitioner positively delights in something.
+The Bhāṣya asks how this can have the same nature. Its answer
+names the attachments from which that very activity turns away.
 
-**Translation note.** The Bhāṣya specifies four noble lineages: contentment with robes, alms-food, and lodging, and delight in cultivating abandonment.
-
-**Counterforce is positive determination.** The Path does not simply subtract
-discontent and great desire. It generates contentment and fewness of desires as
-operative contraries.
-
-**One nature supports two functions.** `Alobha` becomes contentment or fewness
-of desires according to whether it determines the possessed or unpossessed
-field. Identity of intrinsic nature does not erase difference of relation.
-
-**The counterforce exceeds the defect's range.** The defects are Desire Realm
-states, while their counterforces can belong throughout the three realms and
-can become uncontaminated. Path-capacity is not a mirror image restricted to
-the exact extension of what it opposes.
-
-**Practical virtues do not automatically establish supramundane status.** Since
-the same counterforces may be contaminated or uncontaminated, provenance and
-Path-context remain necessary. This continues 6.01's demand to classify Path
-by actual status and efficacy.
-
-**Lineage is generated practice.** Noble persons arise from the
-`āryavaṃśas`; lineage names an organized condition of noble genesis rather
-than a hereditary essence.
-
-**Organon interpretation.** VAK 6.07 gives Path Meaning the form of a positive
-counter-determination. This is project synthesis:
-
-```text
-afflictive relation
-    not merely deleted
-
-counterforce
-    generated with a determinate practical range
-
-common root
-    differentiated into practical functions
-
-lineage
-    stabilizes those functions as a form of life
-```
-
-The Ideal Copula here is not neutral linkage. It joins defect and Path through
-the production of an adequate contrary: `lobha` is answered by `alobha`, and
-`alobha` becomes concrete through contentment, fewness of desires, and noble
-lineage. The Kośa thereby advances from the bhūmi of cultivation to its
-positive practical organization.
+**Organon reading.** For the study of Agency, this gives a precise
+reason to inquire into the direction of a delight. Knowing that
+someone takes pleasure in an activity leaves the question of greed
+open. Here we have to know both what the practitioner delights in
+doing and what that doing turns the practitioner away from. This is
+where the account of the counterforces opens onto the question of
+work in [6.08](VAK_6.08.md).
 
 ## 10. OWL++ Seed
 
@@ -353,7 +328,7 @@ Class: AlmsFoodContentmentLineage
     SubClassOf: NobleLineage
 Class: LodgingContentmentLineage
     SubClassOf: NobleLineage
-Class: DelightInCultivationOfAbandonment
+Class: DelightInAbandonmentAndCultivation
     SubClassOf: NobleLineage
 Class: Domain
 Class: DesireDomain
@@ -398,7 +373,7 @@ Assertion: FewnessOfDesires hasPracticalRange UnpossessedField
 Assertion: RobeContentmentLineage hasIntrinsicNature NonGreed
 Assertion: AlmsFoodContentmentLineage hasIntrinsicNature NonGreed
 Assertion: LodgingContentmentLineage hasIntrinsicNature NonGreed
-Assertion: DelightInCultivationOfAbandonment hasIntrinsicNature NonGreed
+Assertion: DelightInAbandonmentAndCultivation hasIntrinsicNature NonGreed
 
 Constraint: Contentment
     permitsStatus Sasrava

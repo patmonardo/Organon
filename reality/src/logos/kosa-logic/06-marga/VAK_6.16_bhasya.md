@@ -1,16 +1,18 @@
-# VAK_6.16 Bhāṣya — Combined Support and Four Aspects
+# VAK_6.16 Bhāṣya — Seeing the Four Together
 
 ## 1. Kārikā Anchor
 
 > sa dharmasmṛtyupasthāne samastālambane sthitaḥ |
-> ānityaduḥkhataḥ śūnyānātmatas tān vipaśyati || 6.16 ||
+> anityaduḥkhataḥ śūnyānātmatas tān vipaśyati || 6.16 ||
 
-> Established in the establishment of recollection for dharmas with a
-> combined Support, the practitioner sees those [four fields] as impermanent,
-> suffering, empty, and not-self.
+> Abiding in the establishment of recollection concerning
+> dharmas, the practitioner takes body, feeling, Consciousness
+> and dharmas together as Support and discerns them under four
+> aspects, as impermanent, as suffering, as empty and as devoid
+> of self.
 
-The Bhāṣya resolves the combined Support as all four examined fields and
-names each aspect in parallel form.
+The commentary identifies the objects gathered together and
+spells out the four ways in which the practitioner sees them.
 
 ## 2. Continuous Sanskrit
 
@@ -25,71 +27,100 @@ saṃbhinnalambane dharmasmṛtyupasthāne sthitastān kāyādīn sarvānabhisam
 anityato duḥkhataḥ śūnyato 'nātmataśca /
 ```
 
-This is the complete running unit at [343|04–343|09] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. The running verse has `ānatyaduḥkhataḥ`, where the separate
-kārikā reads `ānityaduḥkhataḥ`; the prose has `anityataḥ`. The first statement
-about Heat at [343|10] opens 6.17.
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[343|04–343|09]. The label [343|04–343|05] marks the opening
+absolutive clause. The first words concerning Heat at [343|10]
+belong to 6.17.
 
 ## 3. Continuous Translation
 
-Having thus cultivated the establishments of recollection with body and the
-other fields as their Supports, the practitioner is established in the dharma
-establishment with a combined Support. They see those fields as impermanent,
-suffering, empty, and not-self.
+Having thus practised the establishments of recollection that
+take the body and the rest as their Supports,
 
-The commentary explains: established in the dharma establishment with a
-combined Support, the practitioner gathers all the fields beginning with
-body and sees them in four aspects: as impermanent, as suffering, as empty,
-and as not-self.
+> that practitioner, abiding in the establishment of recollection
+> concerning dharmas with the whole as Support, sees them distinctly
+> as impermanent, as suffering, as empty and as devoid of self.
+
+Abiding in the establishment of recollection concerning dharmas
+with a mixed Support, the practitioner gathers together all
+those beginning with the body and sees them under four aspects.
+
+As impermanent, as suffering, as empty and as devoid of self.
 
 ## 4. Movement of the Commentary
 
-The text moves from cultivation of the separately examined fields to an
-established contemplation whose Support combines them. The Bhāṣya
-identifies the pronoun `tān` as all the fields beginning with body and
-expands the verse's compact four-aspect expression into four parallel forms.
-The unit ends there; the next sentence begins the account of Heat.
+**Before the verse.** The words *evaṃ ... abhyasya* depend on
+the subject and verb of the stanza. The practitioner who has
+cultivated the establishments is the one who now sees.
+
+**After the verse.** The gloss takes up the locatives in reverse
+order and expands *tān* before reaching *paśyati*. Two words do
+the work of specifying the whole. *Sarvān* tells us how many of
+the objects enter the examination. *Abhisamasya* tells us what
+the practitioner does with them.
+
+**The final line.** The instrumental *caturbhir ākāraiḥ* announces
+a count. The four adverbs that follow supply its content. Each
+answers the question “How does the practitioner see them?”
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Samasta-ālambana` is a combined Support,
-matching the `saṃbhinna-ālambana` described at the end of 6.15.
-The whole comprises body, feeling, Consciousness, and dharmas; `tān` retains
-their plurality. The separate verse's `ānityaduḥkhataḥ` and running
-`ānatyaduḥkhataḥ` are read through the prose's unambiguous `anityataḥ`. The
-four adverbial aspects belong to the
-act of distinct seeing (`vipaśyati`). Their scopes were specified in 6.14 and
-are not overwritten by the combined Support.
+**What was practised?** In *kāyādyālambanāni*, resolve *kāya
++ ādi + ālambana*. The resulting compound agrees with
+*smṛtyupasthānāni*, accusative neuter plural. In
+*smṛtyupasthānāny abhyasya* the final *i* becomes *y*.
+The absolutive *abhyasya* takes the establishments as its object.
+The later *abhisamasya* takes *tān kāyādīn sarvān*. The prose
+thus distinguishes the practices cultivated from the objects
+gathered together.
 
-**Organon determination.** The practitioner sees an articulated whole: four
-fields retained in one Support. Each applicable aspect can be predicated
-over that whole with its correct range. A future Feature Grammar
-can preserve field membership, combination, aspect, and applicability as
-separate features; a LogicFrame can test the resulting predications. The
-source provides the combined contemplation, while the formal model belongs
-to the project layer.
+**Which Support?** The running *saṃbhinnalambane* is read as
+*saṃbhinnālambane* following [Pradhan, p. 343](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=181)
+and the immediately preceding *saṃbhinnālambanam*.
+[6.15](VAK_6.15_bhasya.md#3-continuous-translation) distinguished
+the fourth establishment's two possibilities. Here the gloss
+chooses the mixed case and specifies *sarvān*.
+[Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23)
+also explicitly counts four objects considered together and
+four aspects of contemplation.
 
-## 6. Combined Field and Scoped Aspects
+**The initial vowel.** The separate Sanskrit text
+(`vakobhau.txt`, lines 1036–1037) agrees with Pradhan's
+*ānityaduḥkhataḥ*. The running transcription has *ānatyaduḥkhataḥ*.
+The study follows [Gokhale, VI.17](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+in reading *anityaduḥkhataḥ*. His *śūnyā'nātmatas* also makes
+the division within the second pair visible. In the gloss
+*anityato duḥkhataḥ* the first word resolves to *anityataḥ*.
+This gives a direct basis for translating “as impermanent”
+independently of the editorial choice in the verse.
 
-| Field membership | Relation in this unit |
-|---|---|
-| Body, feeling, Consciousness, dharmas | Combined as the Support of the dharma establishment |
+**Aspect and range.** The present gloss puts all four adverbs
+under *paśyati*. In [6.14](VAK_6.14_bhasya.md#3-continuous-translation)
+the genitives specified what is conditioned, what has influx
+and what extends to all dharmas. This unit gives no further
+account of how those ranges apply within the combined Support.
+The study preserves both formulations and leaves that question
+open.
 
-| Aspect | Applicability established in 6.14 |
-|---|---|
-| Impermanent | Conditioned dharmas |
-| Suffering | Dharmas with influx |
-| Empty | All dharmas |
-| Not-self | All dharmas |
+## 6. From the Aim of Insight to the Act of Seeing
 
-The four aspects are seen together without converting their different
-applicability ranges into one indiscriminate predicate.
+| Passage | Sanskrit | What it contributes |
+|---|---|---|
+| 6.14 | *vipaśyanāyāḥ saṃpādanārtham* | The purpose of cultivation is to bring insight to completion. |
+| 6.15 | *kā punar anupaśyanā? prajñā* | The power at work in contemplation is identified as Prajñā. |
+| 6.16 | *tān vipaśyati* | The practitioner now discerns those objects together. |
+
+One can follow the practitioner who began with the breath.
+In [6.12](VAK_6.12_bhasya.md#3-continuous-translation) examination
+of the winds opened onto the five Bases, including Consciousness
+and its factors. Here Consciousness is again among the objects
+gathered for discernment. This comparison traces one route into
+the practice. The opening *evaṃ* refers immediately to the
+cultivation of the establishments described in 6.15.
 
 ## 7. Review Status
 
-Reviewed against the complete unit [343|04–343|09]. The preceding 6.15
-unit ends at [343|03–343|04]; the first statement about Heat at [343|10]
-opens 6.17. The running verse's `ānatyaduḥkhataḥ`, against the separate
-kārikā's `ānityaduḥkhataḥ` and the prose's `anityataḥ`, remains visible
-and unresolved. The kārikā anchor exactly matches the paired study translation.
+Reviewed through [343|09], including the prose leading into
+the stanza. The local forms remain in §2. The study reading of
+the first aspect is documented in §5. The transition to Heat
+begins at [343|10].

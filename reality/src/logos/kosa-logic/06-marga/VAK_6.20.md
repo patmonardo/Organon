@@ -14,147 +14,294 @@ iti nirvedhabhāgīyaṃ caturdhā bhāvanāmayam |
 anāgamyāntaradhyānabhūmikaṃ dve tv adho 'pi vā || 6.20 ||
 ```
 
+*Iti* gathers the sequence begun in [6.17](VAK_6.17.md).
+What kind of preparation do Heat, the Summits, Acceptance
+and the Highest Mundane Dharmas have in common? The singular
+*nirvedhabhāgīyam* gives one name to the four. The final
+dual *dve* limits a difference of opinion to two of them.
+
+The study joins the broken *anāgamyā ntara-* of `vakobhau.txt`,
+lines 1044–1045. Compare [Pradhan, pp. 345–346, VI.20](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=182)
+and [Gokhale, p. 93, VI.21](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+The latter marks the division *anāgamyā’ntara-*.
+
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **iti** | concluding particle | thus; gathers and closes the sequence from Heat through the Highest Mundane Dharmas |
-| **nirvedha-bhāgīyam** | neuter nominative singular derivative compound | conducive to or bringing on determinate penetration |
-| **caturdhā** | indeclinable adverb | fourfold |
-| **bhāvanā-mayam** | neuter nominative singular compound | produced through cultivation; consisting in cultivation-born discriminative comprehension |
-| **anāgamya-antara-dhyāna-bhūmikam** | neuter nominative singular compound | grounded in the preliminary concentration, intermediate concentration, and four dhyānas |
-| **dve** | neuter nominative dual | the two; Heat and the Summits |
-| **tu** | contrastive particle | but; introduces a qualification to the principal account |
-| **adhaḥ api** | adverb plus particle | also below; also on the Desire Realm level |
-| **vā** | alternative particle | or; marks another doctrinal opinion |
+| *iti* | concluding particle | thus, gathering the preceding determinations |
+| *nirvedha-bhāgīyam* | neuter nominative singular, used substantivally | what conduces to determinate penetration |
+| *caturdhā* | adverb of division in *-dhā* | in four kinds |
+| *bhāvanā-mayam* | neuter nominative singular adjective in *-maya* | formed through cultivation |
+| *anāgamya-antara-dhyāna-bhūmikam* | neuter nominative singular, compound in *-bhūmika* | having the first access, intermediate Dhyāna and the Dhyānas as grounds |
+| *dve* | neuter nominative dual of *dvi* | two [wholesome roots] |
+| *tu* | particle marking a qualification | introduces a narrower subject |
+| *adhaḥ* | adverb of place | below [the grounds just named] |
+| *api* | additive particle | also |
+| *vā* | alternative particle | or, according to another opinion |
 
-The compact compound **anāgamyāntaradhyānabhūmikam** enumerates six grounds: the *anāgamya*, the intermediate concentration, and the four principal dhyānas. The Bhāṣya attributes the alternative seventh ground for the first two stages to Bhadanta Ghoṣaka.
-
-
+```text
+# tokens: iti nirvedha-bhāgīyam caturdhā bhāvanā-mayam anāgamya-antara-dhyāna-bhūmikam dve tu adhaḥ api vā
+```
 
 ## 4. Grammar
 
-The opening nominal sentence has **nirvedhabhāgīyam** as its central predicate: “thus, [this] is what is conducive to penetration.” The singular gathers the four stages as one functional class. **caturdhā** differentiates that class into Heat, Summits, Acceptance, and the Highest Mundane Dharmas.
+**One class, four members.** The opening gloss expands the
+singular into *etāni catvāri nirvedhabhāgīyāni kuśalamūlāni*.
+It then gathers the four back into the singular *tac caitac
+caturvidham api nirvedhabhāgīyam* before quoting *bhāvanāmayam*.
+Both *-mayam* and *-bhūmikam* agree with the singular. The
+first tells how the roots are formed, the second where they
+can occur.
 
-**bhāvanāmayam** is a coordinate neuter predicate. It determines the mode of production of the entire fourfold class: all four are cultivation-born. The Bhāṣya makes the exclusion explicit—neither hearing-born nor reflection-born.
+**How many grounds are in the compound?** In *anāgamya +
+antara* the vowels give long *ā*. The prose restores the
+full middle term and supplies the number belonging to the last.
 
-**anāgamyāntaradhyānabhūmikam** supplies another predicate: the class belongs to the grounds of the preliminary concentration, intermediate concentration, and dhyānas. The singular **bhūmikam** applies distributively to the fourfold complex.
+| Verse member | Expansion in the Bhāṣya | Count |
+|---|---|---|
+| *anāgamya* | *anāgamyam*, the first access | 1 |
+| *antara* | *dhyānāntaram*, intermediate Dhyāna | 1 |
+| *dhyāna* | *catvāri ca dhyānāni*, the four Dhyānas | 4 |
 
-In **dve tv adho 'pi vā**, the dual **dve** selects the first two members of the preceding fourfold class. **vā** marks an alternative opinion in the Bhāṣya. On that view, Heat and Summits may also occur below, in the Desire Realm.
+The gloss continues *asya bhūmiḥ*, “its ground.” This resolves
+the ending of the compound. Compare the treatment of access
+and intermediate Dhyāna in [Volume IV](../essays/technical-expressions-vol-iv.md).
 
-**Future Feature Grammar sketch (not executable):**
+**What does *vā* qualify?** Resolve *tv adho 'pi* as *tu
+adhaḥ api*. Before *a*, *tu* gives *tv* and *adhaḥ* gives
+*adho* with elision of the following initial *a*. In the
+prose *dve prathame nirvedhabhāgīye saptabhūmike* is a chain
+of neuter duals. *Prathame* identifies the pair. *Api* adds
+a ground to the existing six. *Vā* marks the attribution of
+that additional possibility to another account.
 
-```text
-CLASS[NAME=nirvedhabhāgīya, MEMBERS=Heat+Summits+Acceptance+Highest-Mundane-Dharmas,
-      MODE=cultivation-born, FUNCTION=brings-on-penetration]
-  ← iti nirvedhabhāgīyaṃ caturdhā bhāvanāmayam
-CLASS[GROUND=preliminary-concentration+intermediate-concentration+four-dhyānas]
-  ← anāgamyāntaradhyānabhūmikaṃ
-VIEW[Ghoṣaka, MEMBERS=Heat+Summits, ADDITIONAL-GROUND=Desire Realm]
-  ← dve tv adho 'pi vā
+The grammar leaves the pair and the lower ground unnamed
+until the commentary identifies them. A separate predicate
+records the alternative so that it cannot silently change
+the principal account.
+
+```nltk-fcfg
+% start S
+# tokens: iti nirvedha-bhāgīyam caturdhā bhāvanā-mayam anāgamya-antara-dhyāna-bhūmikam dve tu adhaḥ api vā
+S[SEM=<(?general & ?alternative)>] -> GENERAL[SEM=?general] ALTERNATIVE[SEM=?alternative]
+GENERAL[SEM=<(?class(?r) & ?division(?r) & ?source(?r) & ?grounds(?r))>] -> CLOSE CLASS[CASE=nom,NUM=?n,GEN=?g,REF=?r,SEM=?class] FOUR[SEM=?division] SOURCE[CASE=nom,NUM=?n,GEN=?g,SEM=?source] GROUNDS[CASE=nom,NUM=?n,GEN=?g,SEM=?grounds]
+ALTERNATIVE[SEM=<?view(?pair,?where)>] -> PAIR[CASE=nom,NUM=du,GEN=n,SEM=?pair] TURN BELOW[SEM=?where] ALSO OR[SEM=?view]
+CLOSE -> 'iti'
+CLASS[CASE=nom,NUM=sg,GEN=n,REF=<roots>,SEM=<\x.ConducesTo(x,penetration)>] -> 'nirvedha-bhāgīyam'
+FOUR[SEM=<\x.Kinds(x,four)>] -> 'caturdhā'
+SOURCE[CASE=nom,NUM=sg,GEN=n,SEM=<\x.FormedFrom(x,cultivation)>] -> 'bhāvanā-mayam'
+GROUNDS[CASE=nom,NUM=sg,GEN=n,SEM=<\x.(Ground(x,access) & Ground(x,intermediate) & Ground(x,dhyanas))>] -> 'anāgamya-antara-dhyāna-bhūmikam'
+PAIR[CASE=nom,NUM=du,GEN=n,SEM=<pair>] -> 'dve'
+TURN -> 'tu'
+BELOW[SEM=<below>] -> 'adhaḥ'
+ALSO -> 'api'
+OR[SEM=<\x y.AlternativeAdds(x,y)>] -> 'vā'
 ```
 
-The ground extension is a named Bhāṣya alternative, not a seventh ground asserted for all four stages.
+```nltk-dep
+'nirvedha-bhāgīyam' -> 'iti' | 'caturdhā' | 'bhāvanā-mayam' | 'anāgamya-antara-dhyāna-bhūmikam' | 'dve'
+'dve' -> 'tu' | 'adhaḥ' | 'vā'
+'adhaḥ' -> 'api'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Thus the class conducive to penetration is fourfold and cultivation-born. It
-> belongs to the preliminary concentration, the intermediate concentration,
-> and the dhyānas as grounds; on another view, the first two may also occur
-> below.
+> Thus what conduces to penetration is fourfold, formed through
+> cultivation, with the first access, intermediate Dhyāna and
+> the Dhyānas as its grounds. Or two [occur] also below.
 
 ### Bhāṣya-informed study translation
 
-> Thus the four wholesome roots conducive to determinate penetration are born
-> of cultivation and grounded in preliminary concentration, intermediate
-> concentration, and the four dhyānas. On Ghoṣaka's alternative, Heat and
-> Summits may also occur on the Desire Realm level.
+> Heat, the Summits, Acceptance and the Highest Mundane Dharmas
+> are the four wholesome roots conducive to determinate penetration.
+> All four are formed through cultivation. Their six grounds are
+> the first access, intermediate Dhyāna and the four Dhyānas.
+> In Ghoṣaka's account Heat and the Summits can also occur on
+> the ground of the Desire Realm.
 
 ## 6. Philosophical Translation
 
-The preparatory sequence is now comprehended as one function differentiated into four degrees. Its unity lies in bringing on penetration; its internal differences mark increasing stability and force. These roots are no longer merely heard or reflectively entertained determinations. They are discriminative comprehension made operative through cultivation.
+> I have heard the distinctions among the Truths and reflected
+> on their Meaning. What have I cultivated if I can now
+> distinguish “This is suffering” and “This is the Path”?
+> What power does that cultivation have to bring about Seeing?
 
-Their meditative grounds specify where this practical cognition can arise. The principal account assigns all four to six concentration levels, while Ghoṣaka's alternative adds the Desire Realm as a ground for the first two stages.
-
-The preparations do not yet perform the Noble Path's penetration. Cultivated truth-cognition is progressively organized until these roots can bring on the Path that abandons doubt and discriminates the Truths decisively.
+This Organon question returns to [6.05](VAK_6.05.md), where
+Prajñā formed through cultivation takes Meaning as its Condition.
+The Bhāṣya here attributes the abandonment of doubt and the
+decisive discrimination of the Truths to the Noble Path.
+The four roots prepare that act.
 
 ## 7. Technical Vocabulary
 
-**`Nirvedha` — penetration**
+**Nirvedha — determinate penetration.** The gloss brings
+together *niścita*, determinate, and the sense of division in
+*vidha vibhāge*. The Noble Path settles doubt and distinguishes
+the Truths. Their difference matters to the meaning of
+penetration itself.
 
-Determinate penetration by the Noble Path: abandonment of doubt and decisive discrimination of the Four Truths. Not generic “insight.”
+**Bhāga and āvāhaka — portion and that which brings it about.**
+The gloss singles out Seeing within the Noble Path. The roots
+receive their name from what they help bring about. See the
+[compound in the commentary](VAK_6.20_bhasya.md#5-translation-and-interpretation).
 
-**`Nirvedhabhāgīya` — conducive to penetration**
+**Bhāvanāmaya — formed through cultivation.** The threefold
+account of Prajñā in [6.15](VAK_6.15.md) includes hearing,
+reflection and cultivation. Here only the third applies to
+the formation of these four wholesome roots. The earlier
+preparation through hearing and reflection retains its place.
 
-The four wholesome roots (Heat, Summits, Acceptance, Highest Mundane Dharmas) bring on penetration without yet being identical with it. Heat and Summits are weak and unstable, Acceptance medium, the Highest Mundane Dharmas strongest.
-
-**`Bhāvanāmayī discriminative comprehension` — cultivation-born discriminative comprehension**
-
-All four are produced through cultivation, not through hearing (*śrutamayī*) or reflection (*cintāmayī*).
-
-**`Anāgamya` / `dhyānāntara` — access and intermediate concentration**
-
-Two of the six principal grounds, together with the four dhyānas. The roots belong to the entourage of the Path of Seeing, which here takes the Desire Realm as Support.
-
-**`Bhadanta Ghoṣaka` — the named alternative**
-
-For Ghoṣaka, Heat and Summits have seven grounds, since they can also occur in the Desire Realm.
-
-**`Pūripūraka` / `ākṣepaka` — completing and projecting causes**
-
-In the Form Realm these roots complete a five-Base maturation but do not project a new existence. A Bhāṣya determination, not kārikā wording.
+**Bhūmi — ground.** The question is on which levels these
+roots occur. The Desire Realm also enters the argument as
+Support of the Path of Seeing. The following verse asks a
+further question about [Basis](VAK_6.21.md).
 
 ## 8. Logical Determination
 
-VAK 6.20 completes the preparatory sequence across four independent axes:
+**Two distributions of the same four roots.** The strength
+assigned here compares the four roots with one another.
+In [6.18](VAK_6.18.md) weak, medium and strong were grades
+within Acceptance. Even strong Acceptance belongs to the root
+ranked medium in this comparison.
 
-```text
-extension:      four stages
-intrinsic mode: cultivation-born discriminative comprehension
-function:       bringing on penetration
-ground:         six concentration-levels
+| Root | Comparative strength | Principal grounds | Grounds in Ghoṣaka's account |
+|---|---|---|---|
+| Heat | Weak | Six | Six plus Desire Realm |
+| Summits | Weak | Six | Six plus Desire Realm |
+| Acceptance | Medium | Six | Six |
+| Highest Mundane Dharmas | Strong | Six | Six |
+
+**Ground and Support.** The verse names the Dhyānas collectively.
+The prose expands them into four. *CommonGround* gives the six
+grounds shared by all four roots. *Principal* and *Ghosaka*
+are two relations from a root to a permitted ground. The tests
+compare their full extensions, including what each excludes.
+The constant *below* resolves to the Desire Realm in the model.
+The Path of Seeing takes that realm as Support in the argument
+against higher grounds. This fact is common to the discussion
+even where no lower ground is admitted.
+
+```nltk-sem
+classification : (ConducesTo(roots,penetration) & Kinds(roots,four) & FormedFrom(roots,cultivation))
+grounds : (Ground(roots,access) & Ground(roots,intermediate) & Ground(roots,dhyanas))
+alternative : AlternativeAdds(pair,below)
 ```
 
-With the attributed alternative:
-
-```text
-Heat and Summits
-    principal account: six grounds
-    Ghoṣaka's account:  six grounds + Desire Realm
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ConducesTo(roots,penetration) & Kinds(roots,four) & FormedFrom(roots,cultivation) & Ground(roots,access) & Ground(roots,intermediate) & Ground(roots,dhyanas) & AlternativeAdds(pair,below))
+# THEORY four_roots
+# EXPECT four_roots T
+all x.(Root(x) <-> ((x = heat) | (x = summits) | (x = acceptance) | (x = highest)))
+# THEORY first_pair
+# EXPECT first_pair T
+all x.(Member(x,pair) <-> ((x = heat) | (x = summits)))
+# THEORY strength
+# EXPECT strength T
+all x y.(Rank(x,y) <-> ((Member(x,pair) & (y = weak)) | ((x = acceptance) & (y = medium)) | ((x = highest) & (y = strong))))
+# THEORY formation
+# EXPECT formation T
+all x y.(Root(x) -> (FormedFrom(x,y) <-> (y = cultivation)))
+# THEORY penetration
+# EXPECT penetration T
+(Identifies(penetration,noblepath) & Removes(noblepath,doubt) & Distinguishes(noblepath,truths) & PartOf(seeing,noblepath) & HelpsBringAbout(roots,seeing))
+# THEORY preparation_is_seeing
+# EXPECT preparation_is_seeing F
+exists x.(Root(x) & (x = seeing))
+# THEORY six
+# EXPECT six T
+all x.(CommonGround(x) <-> ((x = access) | (x = intermediate) | (x = first) | (x = second) | (x = third) | (x = fourth)))
+# THEORY principal
+# EXPECT principal T
+all x y.(Principal(x,y) <-> (Root(x) & CommonGround(y)))
+# THEORY alternative
+# EXPECT alternative T
+all x y.(Ghosaka(x,y) <-> ((Root(x) & CommonGround(y)) | (Member(x,pair) & (y = below))))
+# THEORY support
+# EXPECT support T
+((below = desire) & TakesSupport(seeing,desire) & FirstToKnow(desire) & FirstToAbandon(desire))
+# THEORY maturation
+# EXPECT maturation T
+(MaturesAs(roots,formrealm,fivebases) & Completes(roots,birth) & -Projects(roots,birth) & Opposes(roots,becoming))
 ```
 
-The four stages can now be represented as a single graded function:
-
-```text
-cultivated discrimination of the Truths
-    → increasingly stable wholesome roots
-    → maximal mundane concentration
-    → bringing on determinate penetration
+```nltk-valuation
+roots => roots
+penetration => penetration
+four => four
+cultivation => cultivation
+access => access
+intermediate => intermediate
+dhyanas => dhyanas
+pair => pair
+below => desire
+heat => heat
+summits => summits
+acceptance => acceptance
+highest => highest
+weak => weak
+medium => medium
+strong => strong
+noblepath => noblepath
+doubt => doubt
+truths => truths
+seeing => seeing
+first => first
+second => second
+third => third
+fourth => fourth
+desire => desire
+formrealm => formrealm
+fivebases => fivebases
+birth => birth
+becoming => becoming
+ConducesTo => {(roots,penetration)}
+Kinds => {(roots,four)}
+FormedFrom => {(roots,cultivation),(heat,cultivation),(summits,cultivation),(acceptance,cultivation),(highest,cultivation)}
+Ground => {(roots,access),(roots,intermediate),(roots,dhyanas)}
+AlternativeAdds => {(pair,desire)}
+Root => {heat,summits,acceptance,highest}
+Member => {(heat,pair),(summits,pair)}
+Rank => {(heat,weak),(summits,weak),(acceptance,medium),(highest,strong)}
+Identifies => {(penetration,noblepath)}
+Removes => {(noblepath,doubt)}
+Distinguishes => {(noblepath,truths)}
+PartOf => {(seeing,noblepath)}
+HelpsBringAbout => {(roots,seeing)}
+CommonGround => {access,intermediate,first,second,third,fourth}
+Principal => {(heat,access),(heat,intermediate),(heat,first),(heat,second),(heat,third),(heat,fourth),(summits,access),(summits,intermediate),(summits,first),(summits,second),(summits,third),(summits,fourth),(acceptance,access),(acceptance,intermediate),(acceptance,first),(acceptance,second),(acceptance,third),(acceptance,fourth),(highest,access),(highest,intermediate),(highest,first),(highest,second),(highest,third),(highest,fourth)}
+Ghosaka => {(heat,access),(heat,intermediate),(heat,first),(heat,second),(heat,third),(heat,fourth),(summits,access),(summits,intermediate),(summits,first),(summits,second),(summits,third),(summits,fourth),(acceptance,access),(acceptance,intermediate),(acceptance,first),(acceptance,second),(acceptance,third),(acceptance,fourth),(highest,access),(highest,intermediate),(highest,first),(highest,second),(highest,third),(highest,fourth),(heat,desire),(summits,desire)}
+TakesSupport => {(seeing,desire)}
+FirstToKnow => {desire}
+FirstToAbandon => {desire}
+MaturesAs => {(roots,formrealm,fivebases)}
+Completes => {(roots,birth)}
+Projects => {}
+Opposes => {(roots,becoming)}
 ```
 
-The Bhāṣya's Form Realm maturation claim adds a causal distinction:
-
-```text
-these roots in the Form Realm → five-Base maturation
-                            → completion without projection of renewed existence
-```
-
-In Organon terms, explicitly as project synthesis, Practical Meaning has become a **threshold-form**: one articulated truth-content is cultivated through graded powers until it functions as the condition for a qualitatively distinct operation. The Path is the movement of that determination, not a repository added beside it.
+The maturation test concerns the effect these roots can have
+in the Form Realm. The five Bases here describe maturation.
+In [6.19](VAK_6.19.md) the same count described the roots
+taken together with their accompanying factors.
 
 ## 9. Interpretive Note
 
+The distinction between projection and completion in
+[4.95](../04-karma/VAK_4.95.md) returns within the account of
+the Path. These roots can complete the determinations of a
+birth while opposing the continuation of becoming. What they
+help bring about in the order of Knowledge is Seeing.
 
-**Translation note.** The Bhāṣya names the four roots, explains their role in bringing on determinate penetration, enumerates six grounds, and attributes the lower-ground alternative for the first two to Bhadanta Ghoṣaka.
-
-The concluding **iti** matters. VAK 6.17–6.19 did not merely accumulate stage names; 6.20 gathers them under their common telos. Heat, Summit, Acceptance, and the Highest Mundane Dharmas mean what they do through their ordered contribution to penetration.
-
-This gives **nirvedhabhāgīya** an especially strong role in a Pipeline of Practical Meaning. Each stage is determined by what precedes it, the transformation it performs, and the breakthrough it is capable of bringing on. Its meaning is inseparable from its position and efficacy within the system.
-
-The distinction among hearing-born, reflection-born, and cultivation-born discriminative comprehension is also decisive. Correctly received or reasoned truth does not yet constitute this preparatory Path. The same determinations must become operative as cultivated cognition. Paramārtha is approached here through this transformation of the mode of cognition.
-
-The kārikā states the fourfold class, its cultivation-born character, its six grounds, and an alternative lower location for the first two. The definition of penetration, the graded strength of the four roots, their completing rather than projecting efficacy, the reason for excluding higher grounds, and the attribution to Ghoṣaka are Bhāṣya determinations. “Threshold-form” and the Pipeline formulation are Organon reconstructions.
+For the Organon reading of the Wheel, this places a limit on
+what we can infer from “future cultivation” in 6.19. We must
+ask what is cultivated for the future, what can become present
+and what can project a new birth. An answer to one of these
+questions still leaves the other two to be determined.
 
 ## 10. OWL++ Seed
 
@@ -172,6 +319,7 @@ Class: HighestMundaneDharma
 
 Class: CultivationBornPrajñā
 Class: DeterminatePenetration
+Class: PathOfSeeing
 Class: PreliminaryConcentration
 Class: IntermediateConcentration
 Class: FirstDhyāna
@@ -181,14 +329,14 @@ Class: FourthDhyāna
 Class: DesireRealm
 
 ObjectProperty: producedThrough
-ObjectProperty: bringsOn
+ObjectProperty: helpsBringAbout
 ObjectProperty: occursOnGround
 ObjectProperty: mayOccurOnGround
 ObjectProperty: strongerThan
 
 FactorConduciveToPenetration Facts:
   producedThrough CultivationBornPrajñā
-  bringsOn DeterminatePenetration
+  helpsBringAbout PathOfSeeing
   occursOnGround PreliminaryConcentration
   occursOnGround IntermediateConcentration
   occursOnGround FirstDhyāna
@@ -205,6 +353,5 @@ AlternativeView_Ghoṣaka:
 
 Constraint: The four preparatory stages are cultivation-born, not hearing-born or reflection-born.
 Constraint: Being conducive to penetration does not entail already being DeterminatePenetration.
-BhāṣyaRule: FactorConduciveToPenetration occurring in FormRealm completes five-Base maturation without projecting renewed existence.
-ProjectRule: ThresholdForm = articulated truth + cultivated stability + causal orientation toward breakthrough.
+BhāṣyaRule: The four roots have five-Base maturation in the Form Realm. They complete a birth without projecting it.
 ```

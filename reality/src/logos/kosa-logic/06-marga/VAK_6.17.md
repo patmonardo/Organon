@@ -1,4 +1,4 @@
-# VAK_6.17 — Heat, Sixteen Aspects, and the Summits
+# VAK_6.17 — Heat, the Sixteen Aspects and the Summits
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -14,175 +14,267 @@ tata ūṣmagatotpattis tac catuḥsatyagocaram |
 ṣoḍaśākāram ūṣmabhyo mūrdhānas te ’pi tādṛśāḥ || 6.17 ||
 ```
 
-Heat arises from the repeatedly cultivated dharma establishment of 6.16.
-It and the Summits share the Four Truths and sixteen aspects; the Bhāṣya
-specifies how the latter surpass Heat while remaining vulnerable to falling.
+*From that* refers back to the practice of [6.16](VAK_6.16.md).
+*Those too are such* looks back only as far as the two
+determinations just made of Heat. Reading the two references
+correctly gives both the origin of the practice called Heat
+and the precise respect in which the Summits resemble it.
+
+The study follows the long *ū* of the separate verse
+(`vakobhau.txt`, lines 1038–1039) and [Pradhan, pp. 343–344](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=181).
+[Gokhale, p. 93, VI.18](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+has *uṣmagata-* in the first line. The [paired commentary](VAK_6.17_bhasya.md#2-continuous-sanskrit)
+records a sentence supplied from Pradhan between the last two lemmas.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `tataḥ` | ablative used adverbially | from that cultivated dharma establishment |
-| `uṣmagatotpattiḥ` | nominative singular feminine compound | arising of the wholesome root called Heat |
-| `tat` | nominative singular neuter pronoun | that Heat |
-| `catuḥsatyagocaram` | nominative singular neuter compound | ranging over the Four Truths |
-| `ṣoḍaśākāram` | nominative singular neuter compound | possessing sixteen aspects |
-| `uṣmabhyaḥ` | ablative plural | from the Heats |
-| `mūrdhānaḥ` | nominative plural masculine | the Summits |
-| `te api` | pronoun and particle | they too |
-| `tādṛśāḥ` | nominative plural masculine | having the same truth field and aspects |
+| *tataḥ* | pronominal adverb in *-tas* | from that, from the preceding cultivation |
+| *ūṣmagata-utpattiḥ* | feminine nominative singular, head *utpatti* | the arising of Heat |
+| *tat* | neuter nominative singular | that Heat |
+| *catuḥ-satya-gocaram* | neuter nominative singular, possessive compound | having the Four Truths as its range |
+| *ṣoḍaśa-ākāram* | neuter nominative singular, possessive compound | having sixteen aspects |
+| *ūṣmabhyaḥ* | ablative plural of *ūṣman* | from the Heats |
+| *mūrdhānaḥ* | masculine nominative plural of *mūrdhan* | the Summits |
+| *te* | masculine nominative plural of *tad* | those Summits |
+| *api* | additive particle | too |
+| *tādṛśāḥ* | masculine nominative plural of *tādṛśa* | of that same description |
 
-
-
-The Bhāṣya resolves `tataḥ` as the repeatedly cultivated dharma
-establishment. It specifies the resemblance in `tādṛśāḥ` as Four-Truth
-Support and sixteen-aspect structure.
+```text
+# tokens: tataḥ ūṣmagata-utpattiḥ tat catuḥ-satya-gocaram ṣoḍaśa-ākāram ūṣmabhyaḥ mūrdhānaḥ te api tādṛśāḥ
+```
 
 ## 4. Grammar
 
-`Tataḥ uṣmagatotpattiḥ` is a nominal statement of arising. The two neuter
-predicates `catuḥsatyagocaram` and `ṣoḍaśākāram` qualify the Heat named by
-`tat`. The second ablative, `uṣmabhyaḥ`, gives the source from which the
-plural `mūrdhānaḥ` arises. `Te ’pi tādṛśāḥ` predicates likeness of the
-Summits to Heat, with its range fixed by the commentary.
+**Two different references in *tataḥ* and *tat*.** In
+*tata ūṣmagatotpattiḥ* the final visarga of *tataḥ* disappears
+before *ū*. Within the compound *ūṣmagata + utpatti* gives
+*ūṣmagatotpatti*. The feminine head names an arising.
+The next pronoun is neuter. The gloss makes the shift explicit
+with *tad ūṣmagatam*. The two neuter predicates describe what
+has arisen. The second crosses the half-verse boundary.
 
-**Future Feature Grammar sketch (not executable):**
+**Read the consonants across the word divisions.** Before
+*tat*, *utpattiḥ* gives *utpattis*. Before *c*, *tat* gives
+*tac*. Hence the continuous *-otpattis tac catuḥ-*. In
+*ṣoḍaśa + ākāram* the two vowels coalesce into long *ā*.
 
-```text
-STAGE[NAME=Heat, GENESIS=cultivated-dharma-establishment,
-      FIELD=Four-Truths, ASPECTS=sixteen]
-  ← tataḥ + uṣmagatotpattiḥ + tat catuḥsatyagocaram
-    + ṣoḍaśākāram
-STAGE[NAME=Summits, GENESIS=Heat,
-      FIELD=Four-Truths, ASPECTS=sixteen,
-      DEVELOPMENT=greater, STABILITY=reversible]
-  ← uṣmabhyaḥ mūrdhānaḥ + te api tādṛśāḥ
+**The plural transition.** *Ūṣmabhyaḥ* becomes *ūṣmabhyo*
+before *m*. Its ablative sense is confirmed by the printed
+prose *ūṣmabhyo mūrdhāna utpadyante*. The plural “Heats”
+is intelligible in light of the successive degrees of Heat.
+The verse leaves “arise” to be supplied from *utpattiḥ*.
+In *mūrdhānas te ’pi*, resolve *mūrdhānaḥ te api*.
+
+**What does *tādṛśāḥ* carry forward?** *Te* resumes
+*mūrdhānaḥ*. The prose answers *tādṛśāḥ* with *yādṛśāḥ*
+and repeats two predicates in the masculine plural. The grammar
+below applies the same description to Heat and to the Summits.
+The ablative still gives a directed relation between them.
+
+```nltk-fcfg
+% start S
+# tokens: tataḥ ūṣmagata-utpattiḥ tat catuḥ-satya-gocaram ṣoḍaśa-ākāram ūṣmabhyaḥ mūrdhānaḥ te api tādṛśāḥ
+S[SEM=<(?origin & ?profile(?heat) & ?next & ?same(?profile,?peaks))>] -> ARISING[REF=?heat,SEM=?origin] DESCRIPTION[REF=?heat,SEM=?profile] TRANSITION[SOURCE=?heat,REF=?peaks,NUM=?n,GEN=?g,SEM=?next] RESUMPTION[REF=?peaks,NUM=?n,GEN=?g,SEM=?same]
+ARISING[REF=?h,SEM=<?rise(?h,?from)>] -> FROM[SEM=?from] ORIGIN[CASE=nom,NUM=sg,GEN=f,REF=?h,SEM=?rise]
+DESCRIPTION[REF=?h,SEM=<\x.(?range(x) & ?aspects(x))>] -> THAT[CASE=nom,NUM=?n,GEN=?g,REF=?h] RANGE[CASE=nom,NUM=?n,GEN=?g,SEM=?range] ASPECTS[CASE=nom,NUM=?n,GEN=?g,SEM=?aspects]
+TRANSITION[SOURCE=?h,REF=?p,NUM=?n,GEN=?g,SEM=<ArisesFrom(?p,?h)>] -> HEATS[CASE=abl,NUM=pl,REF=?h] PEAKS[CASE=nom,NUM=?n,GEN=?g,REF=?p]
+RESUMPTION[REF=?p,NUM=?n,GEN=?g,SEM=?same] -> THEY[CASE=nom,NUM=?n,GEN=?g,REF=?p] ALSO SUCH[CASE=nom,NUM=?n,GEN=?g,SEM=?same]
+FROM[SEM=<cultivated>] -> 'tataḥ'
+ORIGIN[CASE=nom,NUM=sg,GEN=f,REF=<heat>,SEM=<\x y.ArisesFrom(x,y)>] -> 'ūṣmagata-utpattiḥ'
+THAT[CASE=nom,NUM=sg,GEN=n,REF=<heat>] -> 'tat'
+RANGE[CASE=nom,NUM=sg,GEN=n,SEM=<\x.Range(x,truths)>] -> 'catuḥ-satya-gocaram'
+ASPECTS[CASE=nom,NUM=sg,GEN=n,SEM=<\x.AspectCount(x,sixteen)>] -> 'ṣoḍaśa-ākāram'
+HEATS[CASE=abl,NUM=pl,REF=<heat>] -> 'ūṣmabhyaḥ'
+PEAKS[CASE=nom,NUM=pl,GEN=m,REF=<summits>] -> 'mūrdhānaḥ'
+THEY[CASE=nom,NUM=pl,GEN=m,REF=<summits>] -> 'te'
+ALSO -> 'api'
+SUCH[CASE=nom,NUM=pl,GEN=m,SEM=<\P x.P(x)>] -> 'tādṛśāḥ'
 ```
 
-The verse gives genesis, truth field, aspect count, and likeness. Greater
-development and possible fall are prose determinations represented here as
-additional features for later reflection.
+```nltk-dep
+'ūṣmagata-utpattiḥ' -> 'tataḥ' | 'tat' | 'mūrdhānaḥ'
+'tat' -> 'catuḥ-satya-gocaram' | 'ṣoḍaśa-ākāram'
+'mūrdhānaḥ' -> 'ūṣmabhyaḥ' | 'te'
+'te' -> 'api' | 'tādṛśāḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> From that arises Heat. It ranges over the Four Truths and has sixteen
-> aspects. From the Heats arise the Summits; they too are of that kind.
+> From that, the arising of Heat. It has the Four Truths as
+> its range and has sixteen aspects. From the Heats [arise]
+> the Summits. They too are of that description.
 
 ### Bhāṣya-informed study translation
 
-> From that arises Heat. The Four Truths are its cognitive range and Support,
-> and it has sixteen aspects. From Heat arise the Summits; they share that
-> Support and those aspects.
+> From the establishment of recollection concerning dharmas,
+> cultivated in this way, there gradually arises a wholesome
+> root called Heat. It takes the Four Truths as Support and
+> has sixteen aspects. From Heat arise the Summits. They too
+> take the Four Truths as Support and have sixteen aspects.
 
 ## 6. Philosophical Translation
 
-> Continued examination of the combined field produces Heat, a new wholesome
-> capacity directed to the Four Truths. The sixteen aspects give that
-> capacity a determinate form. The Summits preserve the truth field and the
-> aspects while developing greater force. Their possible fall shows that
-> this development has not yet become irreversible.
+> I have learned to see what is impermanent, what is suffering,
+> what is empty and what is devoid of self. Now I must also
+> discern how suffering arises, what its cessation means and
+> what leads to that cessation. Even when the same Truths
+> remain before me, my capacity to stand there can change.
 
-```text
-cultivated dharma establishment
-    → Heat: Four Truths × four aspects
-    → Summits: same structure, greater development, possible fall
-```
+This Organon reading takes its cue from the final alternatives
+of falling away and passing beyond. The commentary gives no
+guarantee that reaching the Summits secures the next step.
 
 ## 7. Technical Vocabulary
 
-**`Uṣmagata` — Heat**
+**Ūṣmagata — Heat.** The analogy has three terms. Heat
+announces a fire. The fire is the Noble Path. Its fuel is
+the afflictions. *Pūrvarūpa* locates Heat as a foretoken
+of the work of the Path.
 
-The wholesome root that gradually arises from cultivation of the combined
-dharma establishment. It is the preliminary sign (`pūrvarūpa`) of the fire
-of the Noble Path, which burns afflictions as fuel. The image marks its
-prospective relation to the Path, not identity with that fire.
+**Gocara and ālambana — range and Support.** The verse
+names the range of Heat. The gloss makes the relation to
+the Four Truths explicit with *catuḥsatyālambanam*. These
+are two formulations concerning the same four Truths.
 
-**`Kuśalamūla` — wholesome root**
+**Ākāra — aspect.** In [6.16](VAK_6.16.md) four adverbs
+specified how one sees the combined Support. Here those very
+adverbs form the first group of four. The commentary supplies
+three more groups and reserves their detailed differentiation
+for later. Compare [7.13](../07-jnana/VAK_7.13_bhasya.md).
 
-The Bhāṣya calls Heat a root: an arising capacity in the practitioner that
-supports further Path development. The name does not by itself state
-irreversibility or definitive abandonment.
-
-**`Catuḥsatya-gocara` — Four Truths as cognitive field**
-
-Heat ranges over suffering, origin, cessation, and Path. The prose also calls
-these truths its Support (`catuḥsatya-ālambana`), citing Heat's extended
-course (`prākarṣikatvāt`). The precise force of that reason here remains
-open. The truth range is newly specified after 6.16's combined contemplation.
-
-**`Ṣoḍaśākāra` — having sixteen aspects**
-
-The Bhāṣya assigns four modes to each truth:
-
-| Truth | Four aspects |
-|---|---|
-| Suffering | Impermanent (`anitya`), suffering (`duḥkha`), empty (`śūnya`), not-self (`anātman`) |
-| Origin | Cause (`hetu`), arising (`samudaya`), production (`prabhava`), conditioning factor (`pratyaya`) |
-| Cessation | Cessation (`nirodha`), peace (`śānta`), excellent (`praṇīta`), escape (`niḥsaraṇa`) |
-| Path | Path (`mārga`), right method (`nyāya`), practice (`pratipatti`), leading out (`nairyāṇika`) |
-
-The kārikā gives the number sixteen; the prose gives the list and postpones
-its fuller explanation.
-
-**`Mūrdhan` — Summit**
-
-The stage arising from Heat. The commentary explains its distinct name by
-greater development (`utkṛṣṭatara`) and its position at the summit of the
-unstable wholesome roots (`cala-kuśalamūla`). Falling away or passing beyond
-remains possible from it.
-
-**`Tādṛśa` — of the same kind**
-
-The Summits share Heat's Four-Truth Support and sixteen aspects.
-The likeness does not erase their difference in development or guarantee
-irreversibility.
+**Mūrdhānaḥ — Summits.** The superlative image has a stated
+limit, *cala-kuśalamūla*, the wholesome roots still liable to
+change. The name indicates the highest point within that class.
 
 ## 8. Logical Determination
 
-The source gives two arising relations and an invariant structure:
+**What is counted?** The first accusative, *duḥkham*, names
+what is seen. The adverb *duḥkhataḥ* names one way it is seen.
+Each of the four lines has this distinction between object and
+aspect. The prose supplies *paśyati* in the first line and
+repeats *caturbhiḥ* in all four.
 
-```text
-ArisesFrom(Heat, CultivatedDharmaEstablishment)
-ArisesFrom(Summits, Heat)
+| Truth examined | Four aspects in prose order, with sandhi resolved |
+|---|---|
+| *duḥkham* — suffering | *anityataḥ* as impermanent, *duḥkhataḥ* as suffering, *śūnyataḥ* as empty, *anātmataḥ* as devoid of self |
+| *samudayam* — origin | *hetutaḥ* as cause, *samudayataḥ* as arising, *prabhavataḥ* as production, *pratyayataḥ* as Condition |
+| *nirodham* — cessation | *nirodhataḥ* as cessation, *śāntataḥ* as peaceful, *praṇītataḥ* as excellent, *niḥsaraṇataḥ* as escape |
+| *mārgam* — Path | *mārgataḥ* as Path, *nyāyataḥ* as right method, *pratipattitaḥ* as practice, *nairyāṇikataḥ* as leading out |
 
-CognitiveField(Heat) = FourTruths
-CognitiveField(Summits) = FourTruths
-Aspects(Heat) = Sixteen
-Aspects(Summits) = Sixteen
-Development(Summits) > Development(Heat)
-MayFallAway(Summits)
+The model uses *AspectOf* with the Truth first. The four
+row tests specify exactly which aspects belong to each Truth.
+The grammar derives the count and range for both stages.
+The prose identifies the shared Support, then differentiates
+the two stages by degree of development. The three degrees
+of Heat come from the printed supplement in the paired study.
+
+```nltk-sem
+origin : ArisesFrom(heat,cultivated)
+heat_description : (Range(heat,truths) & AspectCount(heat,sixteen))
+transition : ArisesFrom(summits,heat)
+summit_description : (Range(summits,truths) & AspectCount(summits,sixteen))
 ```
 
-The aspect count is a typed four-by-four relation:
-
-```text
-FourTruths × FourAspectsPerTruth = SixteenAspects
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(ArisesFrom(heat,cultivated) & Range(heat,truths) & AspectCount(heat,sixteen) & ArisesFrom(summits,heat) & Range(summits,truths) & AspectCount(summits,sixteen))
+# THEORY fire
+# EXPECT fire T
+(Foretells(heat,pathfire) & Burns(pathfire,afflictions))
+# THEORY support
+# EXPECT support T
+(TakesSupport(heat,truths) & TakesSupport(summits,truths))
+# THEORY suffering
+# EXPECT suffering T
+all x.(AspectOf(duhkha,x) <-> ((x = impermanence) | (x = suffering) | (x = emptiness) | (x = nonself)))
+# THEORY origin
+# EXPECT origin T
+all x.(AspectOf(samudaya,x) <-> ((x = cause) | (x = arising) | (x = production) | (x = condition)))
+# THEORY cessation
+# EXPECT cessation T
+all x.(AspectOf(nirodha,x) <-> ((x = cessation) | (x = peace) | (x = excellence) | (x = escape)))
+# THEORY path
+# EXPECT path T
+all x.(AspectOf(marga,x) <-> ((x = path) | (x = rightmethod) | (x = practice) | (x = leadingout)))
+# THEORY degrees
+# EXPECT degrees T
+(Develops(heat,weak,medium) & Develops(heat,medium,strong))
+# THEORY development
+# EXPECT development T
+(MoreDeveloped(summits,heat) & -(summits = heat))
+# THEORY alternatives
+# EXPECT alternatives T
+(PossibleFrom(summits,falling) & PossibleFrom(summits,passing))
+# THEORY irreversible
+# EXPECT irreversible F
+-PossibleFrom(summits,falling)
 ```
 
-A later LogicFrame can preserve the common structure while expressing the
-difference in development and reversibility.
+```nltk-valuation
+heat => heat
+cultivated => cultivated
+truths => truths
+sixteen => sixteen
+summits => summits
+pathfire => pathfire
+afflictions => afflictions
+duhkha => duhkha
+samudaya => samudaya
+nirodha => nirodha
+marga => marga
+impermanence => impermanence
+suffering => suffering
+emptiness => emptiness
+nonself => nonself
+cause => cause
+arising => arising
+production => production
+condition => condition
+cessation => cessation
+peace => peace
+excellence => excellence
+escape => escape
+path => path
+rightmethod => rightmethod
+practice => practice
+leadingout => leadingout
+weak => weak
+medium => medium
+strong => strong
+falling => falling
+passing => passing
+ArisesFrom => {(heat,cultivated),(summits,heat)}
+Range => {(heat,truths),(summits,truths)}
+AspectCount => {(heat,sixteen),(summits,sixteen)}
+Foretells => {(heat,pathfire)}
+Burns => {(pathfire,afflictions)}
+TakesSupport => {(heat,truths),(summits,truths)}
+AspectOf => {(duhkha,impermanence),(duhkha,suffering),(duhkha,emptiness),(duhkha,nonself),(samudaya,cause),(samudaya,arising),(samudaya,production),(samudaya,condition),(nirodha,cessation),(nirodha,peace),(nirodha,excellence),(nirodha,escape),(marga,path),(marga,rightmethod),(marga,practice),(marga,leadingout)}
+Develops => {(heat,weak,medium),(heat,medium,strong)}
+MoreDeveloped => {(summits,heat)}
+PossibleFrom => {(summits,falling),(summits,passing)}
+```
+
+The sixteen entries represent the enumeration given here.
+The question of how the aspects differ in substance belongs
+to the later discussion in Jñāna. The two alternatives at
+the Summits are possibilities. Neither is asserted to have
+occurred to this practitioner.
 
 ## 9. Interpretive Note
 
-
-**Translation note.** The Bhāṣya identifies Heat as a preliminary sign of the Noble Path and specifies four aspects for each Truth; the Summits are more developed than Heat and may be lost or surpassed.
-
-**Heat signals an approaching capacity.** The fire image explains why this
-wholesome root is named Heat: the Noble Path is the fire that burns the
-fuel of the afflictions, and Heat is its preliminary sign.
-
-**Development need not change the cognitive field.** Heat and Summits take
-the same Four Truths through the same sixteen aspects. The commentary
-assigns the Summits greater excellence while also recording the possibility
-of fall or passage beyond.
-
-**Organon interpretation.** Practical Meaning has a determinate truth field
-and aspect structure, while its Path-power can develop within the
-practitioner. A future reflective Model can register that structural
-continuity and the difference in operative capacity. This is a project
-formalization of the source's stage relations.
+In 6.16 the practitioner gathered body, feeling, Consciousness
+and dharmas and discerned them under four aspects. Here the
+first object is suffering itself. The other three Truths open
+three further inquiries. What gives rise to suffering? What is
+its cessation? What leads out? The sixteen arise by following
+each inquiry in its own terms. The first four remain recognizable
+inside the larger examination.
 
 ## 10. OWL++ Seed
 
@@ -223,6 +315,8 @@ ObjectProperty: moreDevelopedThan
     Domain: PreparatoryWholesomeRoot
     Range: PreparatoryWholesomeRoot
 
+Assertion: Heat foretells NoblePathFire
+Assertion: NoblePathFire burns AfflictiveFuel
 Assertion: Heat arisesFrom CultivatedDharmaEstablishment
 Assertion: Heat hasCognitiveField FourTruthField
 Assertion: Heat takesSupport FourTruthSupport
@@ -242,4 +336,4 @@ View: HeatAndSummit
                SourceProvenance
 ```
 
-The seed models shared truth and aspect structure with distinct stage power.
+Heat and the Summits share their Support and aspects. The Summits mark a further degree of development.

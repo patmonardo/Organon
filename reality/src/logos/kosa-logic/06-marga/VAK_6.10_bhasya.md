@@ -1,16 +1,19 @@
-# VAK_6.10 Bhāṣya — Expansion, Contraction, and Mastery
+# VAK_6.10 Bhāṣya — Expansion, Return and Attention to the Remainder
 
 ## 1. Kārikā Anchor
 
 > āsamudrāsthi-vistāra-saṃkṣepād ādikarmikaḥ |
-> pādāsthna ā kapālārdha-tyāgāt kṛtajayaḥ smṛtaḥ || 6.10 ||
+> pādāsthna ākapālārdha-tyāgāt kṛtajayaḥ smṛtaḥ || 6.10 ||
 
-> Through expansion and contraction of the bones as far as the ocean, one is a
-> beginner. Through successively setting aside [the bones], from the feet
-> through one half of the skull, one is considered to have gained mastery.
+> The beginner extends the presentation of skeletons as far as
+> the ocean and draws it back to the single skeleton of their
+> own body. One is reckoned to have gained mastery when, setting
+> aside the bones in order from the feet through half the skull,
+> one attends to the remaining half.
 
-The Bhāṣya describes three stages of unattractive contemplation and gives the
-operations defining the first two here.
+The Bhāṣya names three kinds of practitioner. It quotes and
+explains the two halves of 6.10 separately. The third designation
+is taken up in the next verse.
 
 ## 2. Continuous Sanskrit
 
@@ -43,85 +46,131 @@ sa punaḥ cittasaṃkṣepaviśeṣārtha tasyāmasthiśaṅkalāyāṃ pādās
 evaṃ krameṇa yāvat kapālasyārdhaṃ hitvā 'rdhaṃ manasi karoti kṣayakṛtaparijayaḥ /
 ```
 
-This is the complete running unit at [338|02–338|15] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. Forms including `māṃsakledapītā dhimokṣakrameṇa`,
-`opariniṣpannā`, `pādāsthna`, `kapālārtha`, and `kṣayakṛtaparijayaḥ` remain as
-transmitted. The separate kārikā reads `kapālārdha`, where the running verse
-has `kapālārtha`; the prose twice specifies half the skull. The half-verse at
-[338|16] opens 6.11.
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[338|02–03] through [338|14–15], with editorial line breaks.
+The translation uses the printed readings discussed in §5.
+Brackets mark an uncertain reconstruction of the sense or a
+supplied transition.
 
 ## 3. Continuous Translation
 
-The practitioner cultivating the unattractive is said to be of three kinds: a
-beginner, one who has gained familiarity, and one whose attention has passed
-beyond. The verse first designates a beginner through expansion and
-contraction of the skeletal representation as far as the ocean.
+Practitioners who contemplate the impure are said to be of three
+kinds. There is the beginner, one who has become practiced, and
+one whose attention has passed beyond. Of these,
 
-One wishing to cultivate the unattractive initially binds Consciousness
-(`citta`) to a part of their own body: the big toe, forehead, or wherever they
-find it agreeable. At that place, the practitioner progressively resolves on
-the bones as cleared of flesh and other coverings and sees a complete skeleton.
-The wording for this clearing is damaged in the running witness. They then
-resolve on a second skeleton and progressively extend the representation
-through monastery, park, and field until the earth as far as the ocean is
-filled with skeletons. The stated purpose is to increase determinate
-resolution (`adhimokṣa`). Next they contract the field until only their own
-skeleton remains, for the purpose of gathering Consciousness. After some time,
-it is said, cultivation of the unattractive is brought to completion in this
-way.
-This is the beginner practitioner.
+> By extending the bones as far as the ocean and drawing them back,
+> one is a beginner.
 
-The verse then designates the practitioner who has gained mastery through
-progressive relinquishment from the bones of the feet through half the skull.
-For a finer gathering of Consciousness, they leave the foot bones out of the
-skeletal representation and attend to what remains. They continue in order
-until, having set aside half the skull, they attend to the other half. The
-transmitted final designation `kṣayakṛtaparijayaḥ` is textually uneven, but the
-described operation is clear.
+At the outset a practitioner wishing to undertake contemplation
+of the impure fixes Consciousness on a part of their own body,
+the big toe, the forehead or wherever they find it agreeable.
+
+There, [by progressively imagining the flesh decaying], the
+practitioner brings the bone clearly into view and sees the
+complete chain of bones.
+
+In just the same way the practitioner then brings a second
+skeleton to mind. Proceeding by stages through monastery, park
+and field, the practitioner comes to envisage the whole earth
+filled with skeletons as far as the ocean. This is to strengthen
+the power of resolve.
+
+Then, drawing the presentation in again, the practitioner comes
+to envisage just one skeleton, their own. This is to gather
+Consciousness. In this much time, it is said, contemplation of
+the impure is brought to completion. This practitioner is the
+beginner.
+
+> By setting aside [the bones] from the foot bone through half the
+> skull, one is reckoned to have gained mastery.
+
+For a finer gathering of Consciousness the practitioner now
+leaves the foot bones out of that chain of bones and attends to
+the remainder. Proceeding in this order, the practitioner finally
+sets aside half the skull and attends to the other half.
+[This is the one] who has become practiced.
 
 ## 4. Movement of the Commentary
 
-The commentary first names three practitioner stages, then explains the first
-two. The beginner establishes a complete skeleton locally, extends it as far
-as the ocean to increase resolution, and contracts it to their own body to
-gather Consciousness. The practitioner who has gained mastery further
-contracts the representation by removing its parts in order, while keeping
-attention on the remainder. The third stage is named here but its defining
-operation begins in 6.11.
+| Passage | Movement | What the practitioner attends to |
+|---|---|---|
+| [338\|02–04] | Three practitioners are named. The first half of the verse is quoted. | The common Support of 6.09 is presupposed. |
+| [338\|05–07] | Fix Consciousness locally and bring the skeleton into view. | A chosen part of one's own body, then the whole chain of bones |
+| [338\|07–09] | Extend the presentation. | A second skeleton, then skeletons filling the earth as far as the ocean |
+| [338\|09–11] | Draw it in again. The beginner is identified here. | Just one's own whole skeleton |
+| [338\|12–14] | The second half of the verse is quoted. Begin setting aside parts. | What remains after the foot bones have been left out |
+| [338\|14–15] | Continue the same operation in order. | The half of the skull still retained |
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** The first ablative compound gives the beginner's
-expansion and contraction; the second gives the mastered practitioner's ordered
-relinquishment. The source's `pādāsthna` is difficult, but the prose explicitly
-begins with foot bones. The separate kārikā's `kapālārdha` agrees with the
-prose's half-skull remainder; the running `kapālārtha` is left untouched in the
-witness. The anchor follows these locally explicit operations without
-importing the third stage.
+**Which practitioner?** The opening *sa punar ayam* resumes the
+person cultivating *aśubhā* in [6.09](VAK_6.09_bhasya.md). The
+electronic enumeration at [338|03] has *ādikārmikaḥ*. The verse
+and the concluding *ayam ādikarmiko yogācāraḥ* use *ādikarmika-*.
+The translation takes both as the designation of the beginner.
+The difference between *kṛtajayaḥ* in the verse and *kṛtaparijayaḥ*
+in the list is preserved by “has gained mastery” and “has become
+practiced.”
 
-**Organon determination.** The same constructed cognitive field is extended,
-gathered, and partly released. These are distinct operations with distinct
-functions: increasing resolution, gathering Consciousness, and demonstrating
-command of the counter-representation. A future Feature Grammar can carry
-stage, scope, operation, and remainder as features; a LogicFrame could express
-their ordered dependencies. This formalization belongs to the project layer.
+**The difficult phrase at [338|06–07].** The transcription has
+*māṃsakledapītā dhimokṣakrameṇa*. [Pradhan, p. 338 n. 3](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179)
+flags the uncertainty. *Māṃsa*, flesh, *kleda*, moisture or
+decomposition, and *adhimokṣa-krameṇa*, “by degrees of resolve,”
+give some purchase on the passage. I leave the intervening
+*pītā* unexplained. [Xuanzang, fascicle 22](https://deerpark.app/cbeta/T1558/22)
+describes the practitioner imagining the skin and flesh decaying
+and falling away. This supports the bracketed sense in §3 without
+settling the Sanskrit. The main verb *paśyati* has a clear object,
+*sakalām asthi-saṃkalām*, “the complete chain of bones.”
+
+**From seeing one to envisaging many.** The feminine accusative
+*dvitīyām*, “a second,” resumes *asthi-saṃkalām*. The verb now
+changes to *adhimucyate*. I use “brings to mind” and “envisages”
+to bring out what the practitioner actively sustains. The
+accusatives *samudra-paryantām*, *pṛthivīm* and *pūrṇām* agree.
+The ocean is the boundary of the earth envisaged as full. The
+skeletons are multiplied across that expanse.
+
+**Which one remains?** At [338|09–10] the print gives
+*ekām eva svām asthi-saṃkalām* for the electronic *ekāmeva
+svamasthisaṃkalām*. Both *ekām* and *svām* agree with the feminine
+noun. *Eva* restricts the number to one. *Svām* specifies whose
+skeleton it is. [Pradhan, p. 338](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179)
+also gives *aśubhā pariniṣpannā bhavati* for *aśubhā opariniṣpannā
+bhavati*. The qualification *kila*, “it is said,” belongs to the
+claim of completion. The next sentence calls this very practitioner
+a beginner.
+
+**From foot bone to half the skull.** The [kārikā analysis](VAK_6.10.md#4-grammar)
+explains *pādāsthna ā* by sandhi. The prose gives *pādāsthīni hitvā
+śeṣaṃ manasi karoti*, “having set aside the foot bones, one attends
+to the remainder.” At the endpoint *kapālasyārdhaṃ hitvā ’rdhaṃ
+manasi karoti* repeats that syntax. These two clauses support the
+separate kārikā's *kapālārdha* against the running *kapālārtha*.
+The close *kṣayakṛtaparijayaḥ* is difficult. The translation
+recovers the designation from the opening list and leaves the
+preceding syllables unresolved.
 
 ## 6. Operations and Functions
 
-| Stage | Operation | Stated function |
-|---|---|---|
-| Beginner | Extend the skeleton to the ocean | Increase `adhimokṣa` |
-| Beginner | Contract to one's own skeleton | Gather Consciousness (`citta`) |
-| Gained mastery | Set aside bones from the feet through half the skull, attending to the other half | Finer gathering of Consciousness (`citta`) |
+Three expressions ending in *-artham* state purposes. The third
+is read with the final nasal of the print at [338|13].
 
-The earlier limit remains: mastery over this contemplative representation does
-not by itself establish definitive abandonment of an affliction.
+| Operation | Sanskrit | Purpose |
+|---|---|---|
+| Extend | *adhimokṣābhivardhanārtham* | To strengthen resolve |
+| Draw back to one's own skeleton | *citta-saṃkṣepārtham* | To gather Consciousness |
+| Set aside parts and attend to the remainder | *citta-saṃkṣepa-viśeṣārtham* | To refine that gathering of Consciousness |
+
+The transition between the two designations falls within the
+work of gathering Consciousness. First the practitioner returns
+from many skeletons to one. Then, within that one, the practitioner
+changes which parts receive attention.
 
 ## 7. Review Status
 
-Reviewed against the complete running unit at [338|02–338|15]. The preceding
-6.09 closes at [338|01–02], and the half-verse at [338|16] opens 6.11. The
-damaged clearing phrase, `opariniṣpannā`, `pādāsthna`, `kapālārtha`, and
-`kṣayakṛtaparijayaḥ` remain visible and unresolved. The kārikā anchor exactly
-matches the study translation.
+The complete unit begins with *sa punar ayam* at [338|02–03]
+and ends at [338|14–15]. The next half-verse at [338|16] takes
+up the third practitioner in [6.11](VAK_6.11_bhasya.md). The
+reading of the flesh-clearing phrase and the opening syllables
+of the final designation remain provisional.

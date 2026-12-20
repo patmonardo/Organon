@@ -1,16 +1,19 @@
-# VAK_6.22 Bhāṣya — Regression, Reacquisition, and Non-Possession
+# VAK_6.22 Bhāṣya — Regression, Reacquisition and Non-Possession
 
 ## 1. Kārikā Anchor
 
-> ādye dve parihāṇyā ca maules tatraiva satyadṛk |
+> ādye dve parihāṇyā ca maulais tatraiva satyadṛk |
 > apūrvāptir vihīneṣu hānī dve asamanvitiḥ || 6.22 ||
 
-> The first two [roots] may also be lost through regression. On a principal
-> dhyāna ground, one sees the Truths in that very life. When lost roots are
-> reacquired, the acquisition is new; both losses are non-possession.
+> An ordinary practitioner can also lose Heat and the Summits
+> through regression. Whoever produces the roots on a principal
+> Dhyāna ground necessarily sees the Truths in that very birth.
+> If relinquished roots are acquired again, one acquires new
+> ones. Relinquishment and regression share the nature of
+> non-possession.
 
-The commentary distinguishes regressibility, numerical newness after loss,
-and the different causes of a shared state of non-possession.
+The commentary distinguishes what has been lost, what can be
+acquired again and what remains true of the practitioner.
 
 ## 2. Continuous Sanskrit
 
@@ -51,78 +54,179 @@ mokṣabhāgīyātko viśeṣaḥ /
 satyadarśanāsannataratvamasatyantarāye /
 ```
 
-This is the complete running unit at [347|08–347|24] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
-breaks are editorial. Compressed forms including `dveparihāṇyā`,
-`satatraiva janmāti`, `pratisīmādaiśike`, and `satyantarāye` are preserved
-as transmitted. Their exact segmentation remains open to collation. The
-next unit starts at [348|01].
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[347|08–347|24] with editorial line breaks. The local labels
+skip [347|21]. The printed text on p. 347 moves directly from
+the common nature of the losses to their different causes.
+The discussion of the benefit remaining after Heat completes
+this unit. The next lemma concerns the Summits at [348|01].
 
 ## 3. Continuous Translation
 
-An ordinary practitioner loses the first two roots, Heat and Summits, by
-regression as well as by death. A Noble practitioner does not regress from
-those two. Even an ordinary practitioner does not regress from Acceptance
-or the Highest Mundane Dharmas.
+> The first two also through regression.
 
-Whoever produces roots conducive to penetration on the ground of a
-principal dhyāna necessarily sees the Truths in that very birth, because
-of intense impetus. If roots are obtained again after being relinquished,
-new ones are obtained, not the very ones relinquished before. As with
-prātimokṣa restraint, they are not established by habituation and are
-accomplished through effort. If there is someone who indicates the prior
-limit, one produces them from the later point; if there is no such
-indicator, one starts again from the root. The compressed
-`pratisīmādaiśike pareṇa` leaves the identity of that indicator and the
-precise force of “later” open to collation.
+Only an ordinary practitioner relinquishes them through
+regression and through death. A Noble practitioner does
+not regress from these two.
 
-What are the two losses, relinquishment and regression, by nature? Both
-are non-possession. Regression is caused by a fault; relinquishment need
-not be. Relinquishment may be caused by a difference in quality. Even one who
-has regressed after obtaining Heat is determined toward final nirvāṇa.
-How does that differ from having a root conducive to liberation? One is
-closer to seeing the Truths, provided no obstacle intervenes.
+Even an ordinary practitioner does not regress from Acceptance
+or from the Highest Mundane Dharmas.
+
+> Through [roots] of the principal [Dhyānas], one sees the
+> Truths in that very [birth].
+
+Whoever produces the roots conducive to penetration on the
+ground of a principal Dhyāna necessarily sees the Truths
+in that very birth, because of the intensity of the
+practitioner's sense of urgency.
+
+> When [the roots] have been relinquished, acquisition is
+> of new ones.
+
+When there is renewed acquisition after the roots have been
+relinquished, one acquires new ones alone. The ones relinquished
+before are not acquired again.
+
+It is as with the restraint of individual liberation. These
+roots have yet to become familiar through practice and are
+accomplished by effort.
+
+When a guide is present who can indicate the stage reached,
+the practitioner produces [the roots] from a point further
+on. In the absence of such a guide, one begins from the
+root itself.
+
+Now what is the intrinsic nature of these two, relinquishment
+and regression?
+
+> The two losses are non-possession.
+
+Both have non-possession as their intrinsic nature.
+
+Regression is brought about by a fault. Relinquishment need
+not be. It can also be brought about by an advance in excellence.
+
+Even someone who has fallen away after attaining Heat is
+assured of eventual final nirvāṇa.
+
+What difference is there, then, from [having a root] conducive
+to liberation?
+
+Greater proximity to seeing the Truths, provided no obstacle
+intervenes.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya limits regression to Heat and Summits and excludes it for Noble
-practitioners. It then links principal-dhyāna preparation to same-life
-Truth-seeing and distinguishes renewed acquisition from return of the
-same dharmas. Finally it defines two losses by their shared outcome,
-non-possession, while separating their causes and the causal consequence
-remaining after regression from Heat.
+**An addition to the previous verse.** *Ca* sends us back to
+the ordinary practitioner of [6.21](VAK_6.21_bhasya.md).
+The commentary first restricts who can regress and then
+which roots can be lost in this way.
+
+**A guarantee with a specified ground.** The next statement
+concerns roots produced on a principal Dhyāna ground. The
+relative clause supplies that condition. The main clause
+contains both *tatraiva janmani*, “in that very birth,” and
+*avaśyam*, “necessarily.”
+
+**Two questions after relinquishment.** What is acquired if
+the practitioner succeeds again? At what point can the work
+resume? The contrast between *apūrvāṇi* and *pūrvaṃ tyaktāni*
+answers the first. The presence or absence of a guide enters
+only with the second.
+
+**One nature, different causes.** The question *kiṃsvabhāve*
+takes the two losses together. The answer first establishes
+what they share, then gives a reason why one cannot infer a
+fault from non-possession alone.
+
+**What remains true of the person who attained Heat?** The
+commentary closes by distinguishing assurance of final nirvāṇa
+from proximity to Seeing. The latter is the answer to a
+comparison with a root conducive to liberation. The next
+verse continues the inquiry into the benefits of the roots.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Parihāṇi` is regression, a loss caused by a
-fault; `vihāni` is relinquishment and need not arise from a fault.
-`Asamanviti` in the verse and `asamanvāgama` in the prose name the shared
-state of non-possession. `Apūrvāpti` names acquisition of numerically new
-dharmas after prior loss. `Tatraiva` is fixed by the prose to the same
-birth. The uncertain renewal sentence remains visible in the witness; its
-conditional structure is translated, while the exact force of `pareṇa`
-remains provisional.
+Compare [Pradhan, p. 347](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=183)
+and [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
 
-**Organon determination.** A reflective Model may record acquisition,
-regressibility, loss cause, non-possession, and retained causal orientation
-as separate features. Numerical discontinuity at reacquisition does not
-cancel the causal history of the continuum. This is project synthesis.
+**The two pairs.** Separate *dve parihāṇyā*. The prose begins
+*tyajati*, making *ādye dve* the accusative object. The
+ablative dual *tābhyām* takes up Heat and the Summits as the
+two from which a Noble practitioner does not regress. The
+next dual *kṣāntyagradharmābhyām* names the two protected
+even for the ordinary practitioner.
 
-## 6. Regressibility and Loss
+**The principal ground.** The local *maules tatraiva* agrees
+with Pradhan. The study follows *maulais tatra eva* in
+[Gokhale, VI.23](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+The instrumental plural is construed with the roots described
+in the gloss as *mauladhyānabhūmikāni*. The local
+*satatraiva janmāti* is read with the print as *sa tatraiva
+janmani*. This resolves *tatra* temporally. The ground of
+production and the birth in which Seeing occurs have separate
+expressions.
 
-| Stage or event | Bhāṣya determination |
-|---|---|
-| Heat and Summits | Ordinary practitioners can regress; Noble practitioners do not |
-| Acceptance and Highest Mundane Dharmas | Even ordinary practitioners do not regress |
-| Principal-dhyāna preparation | Truths necessarily seen in the same life |
-| Reacquisition after loss | New dharmas; with an indicator of the prior limit, from a later point; otherwise from the root |
-| Regression | Non-possession caused by a fault |
-| Relinquishment | Non-possession that may follow a difference in quality |
-| Regression from Heat | Nearness to Truth-seeing can remain, absent an obstacle |
+**Acquiring new roots.** For local *vihineṣu punarlābhobhavati*
+read *vihīneṣu punarlābho bhavati*. The plural *labhyante*
+takes *apūrvāṇi* as its subject. *Na pūrvaṃ tyaktāni*
+excludes the very dharmas previously relinquished. Compare
+[4.26](../04-karma/VAK_4.26.md) for the technical sense of
+*prātimokṣasaṃvara*, the restraint used in the analogy.
+The local text has *pratimokṣa-*. I take *anucita* here
+in the sense “not yet familiar through practice” and
+*yatnasādhya* as “accomplished by effort.” The parallel
+also distinguishes insufficient habituation and the effort
+required.
+
+**Where practice resumes.** Read *sati pratisīmādaiśike*
+and *asati* as opposed locative absolutes. Resolve *pareṇa
+utpādayati* and *mūlāt eva*. The second starting point is
+explicit. I take the first to mean “further on.” Xuanzang
+describes a practitioner who has lost earlier roots across
+a birth and meets a teacher able to distinguish the stages
+and explain the teaching. The practitioner can then produce
+the Summits and subsequent roots. This supports the reading
+of *pratisīmādaiśika* as a guide to the stage reached.
+The exact force of *pareṇa* remains provisional.
+
+**The two losses.** The question has *vihīniparihāṇī* in
+the local transcription. The later contrast explicitly names
+*vihāniḥ* and *parihāṇiḥ*. I use these later forms to identify
+the pair. In *ubhe apy ete asamanvāgamasvabhāve* the dual
+answers the question in the dual. *Nāvaśyam* limits the
+attribution of fault to relinquishment. In *guṇaviśeṣakṛtā
+ca sā*, the feminine pronoun resumes relinquishment, which
+can arise through a superior quality.
+
+**The closing comparison.** *Parihīṇo ’pi* qualifies the
+person still called *ūṣmagatalābhī*. The assurance expressed
+by *niyatam* belongs to the statement about final nirvāṇa.
+At [347|24] divide *satyadarśanāsannataratvam asaty antarāye*
+and resolve the last two words to *asati antarāye*, “when
+there is no obstacle.” This locative absolute qualifies the
+comparative *āsannatara*, “nearer.” Its placement matters
+for the scope of the assurance.
+
+## 6. What Can Return After Loss?
+
+| Question | Sanskrit indication | Answer in this passage |
+|---|---|---|
+| Is the earlier attainment still possessed? | *asamanvitiḥ* | Both kinds of loss are non-possession. |
+| What is obtained on renewed acquisition? | *apūrvāṇy eva* | New roots are obtained. |
+| Must the practitioner start at the beginning? | *sati … asati* | The answer depends on guidance. |
+| Does having attained Heat still matter after regression? | *parihīṇo ’py ūṣmagatalābhī* | The practitioner remains assured of final nirvāṇa. |
+
+In the Organon reading, [6.21](VAK_6.21.md) and this verse
+pose different problems for a future turn of the Wheel.
+Earlier production can make later manifestation possible.
+Once relinquishment has intervened, renewed acquisition
+brings forth new dharmas. To understand the next beginning
+one must know which history one is considering.
 
 ## 7. Review Status
 
-Reviewed against the complete source unit [347|08–347|24]. The preceding
-unit ends at [347|07], and 6.23 starts at [348|01]. The compressed renewal
-sentence remains partly provisional pending collation. The kārikā anchor
-exactly matches the study's Bhāṣya-informed translation.
+Reviewed [347|08–347|24], including the final question about
+proximity to Seeing. The transcription preserves the local
+forms. The choice of *maulais* and the provisional rendering
+of the guidance clause are documented in §5.

@@ -5,9 +5,9 @@
 > duḥkhās tri-duḥkhatā-yogād yathāyogam aśeṣataḥ |
 > manāpā amanāpāś ca tadanye caiva sāsravāḥ || 6.3 ||
 
-> All formations with influx are suffering, without remainder, through
-> connection with threefold suffering as applicable: the agreeable, the
-> disagreeable, and the others.
+> All formations with influx, whether agreeable, disagreeable or
+> neither, are suffering without exception. Each bears one or more
+> of the three modes of suffering, as applicable.
 
 The Bhāṣya supplies the three specific assignments. Its subsequent argument
 explains why formation-suffering reaches the whole contaminated field and why
@@ -310,208 +310,292 @@ This is the complete running unit at [328|23–333|02] in `Vasubandhu/Sources/ko
 
 ## 3. Continuous Translation
 
-> Only one portion of feeling has pain as its own nature. How, then, are *all*
-> contaminated formations called suffering?
+> Only one kind of Feeling is painful by nature. How, then, can all
+> formations with influx be called suffering?
 >
-> There are three modes of suffering: suffering as pain; suffering of conditioned
-> formation; suffering through transformation. By these, as each applies and
-> without remainder, all contaminated formations are suffering. The agreeable,
-> by transformation; the disagreeable, by pain-as-pain; those other than these,
-> by formation-suffering.
+> All formations with influx, whether agreeable, disagreeable or
+> neither, are suffering without exception. Each bears one or more
+> of the three modes of suffering, as applicable.
 >
-> Who are the agreeable, disagreeable, and neither? The three feelings, in that
-> order. Formations that give rise to those feelings take the same names.
-> Pleasant feeling is suffering by transformation — the sūtra: pleasant in
-> arising and in remaining, suffering in transformation. Painful feeling is
-> suffering by its own painful nature — the sūtra calls it painful on arising
-> and while remaining. Neither-painful-nor-pleasant feeling is suffering through
-> its conditioned formation: what is fabricated by conditions is impermanent,
-> and what is impermanent is suffering. As with the feelings, so with formations
-> that occasion those feelings. Some explain the terms by saying that suffering
-> itself is pain-suffering, and likewise that formations themselves are
-> formation-suffering.
+> There are three modes of suffering. They are pain-suffering,
+> formation-suffering and transformation-suffering. By these, as each
+> applies, all formations with influx are suffering without exception.
+> The agreeable are so through transformation-suffering, the disagreeable
+> through pain-suffering and the others through formation-suffering.
 >
-> Transformation-suffering and pain-suffering are named for the agreeable and
-> disagreeable because those modes are *distinctive* to them. But all formations
-> are suffering by formation-suffering. Only the noble ones see that.
+> What, then, is agreeable, what disagreeable, and what neither? The
+> three Feelings, in that order. Through them the formations that occasion
+> pleasant Feeling and the rest also receive the corresponding names.
+> Pleasant Feeling is suffering through transformation. The sūtra describes
+> it as pleasant when it arises and while it lasts, painful when it changes.
+> Painful Feeling is suffering by its very nature. The sūtra calls it
+> painful when it arises and while it lasts. Feeling that is neither
+> painful nor pleasant is suffering through its very formation. It is
+> fashioned by conditions, and “what is impermanent is suffering.”
+> What is said of the Feelings is also said of the formations that
+> occasion them. Others explain the compounds by taking pain itself as
+> the painfulness in pain-suffering, and so on down to formations
+> themselves as the suffering in formation-suffering.
 >
-> A hair on the palm is not felt; the same hair in the eye breeds unrest and
-> hurt. The fool is the palm and does not know the hair of formation-suffering.
-> The knower is the eye and is sharply shaken by that same hair. Ordinary people
-> do not form a suffering-cognition toward even the Bases of Avīci as the
-> noble ones do toward the Bases at the summit of existence.
+> Why single out transformation-suffering for the agreeable and
+> pain-suffering for the disagreeable? Because each is distinctive.
+> Yet all the formations under discussion are suffering through
+> formation-suffering. Only the noble see them in this way.
 >
-> Then the path too should be formation-suffering, because it is conditioned?
-> No. Suffering is what is *adverse*. The arising of the path is not adverse to
-> the noble ones: it brings about the exhaustion of all suffering.
-> When they see nirvāṇa as peace, they see the cessation of what they had seen
-> as suffering, rather than the cessation of the Path. Why, if there is also
-> pleasure here, is only suffering named a Noble Truth? Some say its quantity
-> is small: a heap is called a heap of black gram although a few mung beans
-> are mixed in. But what wise person would judge a painful swelling pleasant
-> for the tiny pleasure of washing it? A cited verse offers other explanations:
+> A fine hair lying on the palm goes unfelt. That very hair in the
+> eye causes distress and pain. The fool is like the palm, unaware
+> of the hair of formation-suffering. The discerning person is like
+> the eye, deeply disturbed by that same hair. Even in the Bases of
+> Avīci ordinary people do not discern suffering as keenly as the
+> noble discern it even in the Bases at the summit of existence.
+>
+> Would formation-suffering then follow even for the Path, since it
+> is conditioned? The definition says that suffering is what is
+> adverse. Thus the Path is excluded. Its arising brings about the
+> exhaustion of all suffering and so is in no way adverse to the
+> noble. Even when they see Nirvāṇa as peace, what they see as
+> peaceful is the cessation of precisely what they saw as suffering.
+> They do not see the cessation of the Path as peace.
+>
+> Why, when pleasure too is present, is suffering alone called a Noble
+> Truth? Some say that pleasure is scarce. A heap of black gram takes
+> its name even if some mung beans are mixed in. What discerning person
+> would judge a boil pleasant on account of the tiny pleasure of bathing
+> it? A verse is also cited. It says that
 > pleasure is called suffering because it causes suffering, is joined to much
 > suffering, or is desired amid suffering. The noble ones, however, see all
 > existence together with its pleasures as suffering because it has the one
 > flavor of formation-suffering. Thus suffering, rather than pleasure, is
 > established as the Noble Truth.
 >
-> How, then, do they see feeling that is pleasant by its own nature as
-> suffering? It is adverse because impermanent. They similarly see Form,
-> Reflection, and the other Bases as suffering, though these are not
-> painful in the way painful feeling is. If one says they are suffering only
-> because they cause pain, that would be an aspect of origin, not of suffering.
-> And how would noble ones then apprehend suffering in Form and Formless
-> rebirth? Those Bases do not cause painful feeling for them. Why would
-> the sūtra separately state formation-suffering? Impermanence and suffering
-> have distinct aspects: arising and passing makes a thing impermanent;
-> adversity makes it suffering. Seeing impermanence makes it adverse, so the
-> aspect of impermanence draws forth the aspect of suffering.
+> How, then, do they see a Feeling pleasant by nature as suffering?
+> It is adverse on account of its impermanence. They see Form,
+> Reflection and the other Bases as suffering in the same way.
+> These are quite distinct from a Feeling that hurts.
 >
-> Some say: there is no pleasant feeling at all; all feeling is only pain.
-> How is that known? From scripture and reasoning. They cite the Blessed One:
-> “Whatever is felt here is of suffering”; “painful feeling is to be seen as
-> painful”; and “to conceive pleasure in suffering is a distortion of
-> perception.” As reasoning they say that no stable cause of pleasure can be
-> established. Drink, food, heat, and cold are thought pleasurable, yet excess
-> or use at the wrong time makes them painful. If increasing a cause of pleasure
-> could produce pain, or if the same cause produced pain on another occasion,
-> it was a cause of pain from the start; only at the end does accumulated pain
-> become manifest. The same holds for a change of posture. What seems pleasure
-> is merely relief from another pain, or a choice between pains. Nothing is
-> felt as pleasant until one is troubled by hunger, thirst, heat, cold, fatigue,
-> or desire. The unknowing mistake counteraction of pain for pleasure, as a
-> fool mistakes shifting a burden from shoulder to shoulder for relief.
-> Therefore, they say, pleasure does not exist.
+> Suppose someone says, “Because it causes suffering.” That would
+> give the aspect of origin. What would become of the aspect of
+> suffering? How could the noble discern suffering in a birth in
+> the Form or Formless Realm? For them those Bases no longer cause
+> painful Feeling. And why would the sūtra have taught
+> formation-suffering separately?
 >
-> The Abhidharmikas say: pleasure does exist, and this is the sounder account.
-> Ask the denier what pain *is*. If pain is what afflicts, what does that mean?
-> If it harms, what benefits is established as pleasure. If it is unwanted,
-> what is wanted is established as pleasure. One might object that the very
-> thing wanted becomes unwanted for noble persons, and not merely for a short
-> time. But it becomes unwanted under another aspect. A feeling wanted by its
-> own characteristic never becomes unwanted by that same characteristic.
-> Noble ones find fault with it as a place of heedlessness, hard to secure,
-> changeable, and impermanent; they do not fault its own pleasant character.
-> Were it intrinsically unwanted, no one would be attached to it, and there
-> would be no need to view it as faulty under another aspect to induce
-> dispassion. Pleasant feeling therefore exists by its own characteristic.
+> If they see something as suffering on account of its impermanence,
+> what distinguishes the two aspects? They see it as impermanent
+> because it is subject to arising and passing away. They see it as
+> suffering because it is adverse. As its impermanence comes into
+> view it becomes adverse. Thus the aspect of impermanence draws
+> forth the aspect of suffering.
 >
-> The Blessed One himself explains “whatever is felt here is of suffering”:
-> he spoke with the impermanence and transformation of formations in view,
-> addressing Ānanda. He did not mean pain-suffering alone. If all feeling
-> were painful by its own nature, why would Ānanda have asked how to reconcile
-> the three feelings taught by the Blessed One — pleasant, painful, and
-> neither-painful-nor-pleasant — with his statement that all feeling is of
-> suffering? He would instead have asked what was intended by teaching three
-> feelings. Nor did the Blessed One answer by retracting that threefold
-> teaching. Thus there really are three feelings by their own natures; the
-> all-suffering statement has an intended sense.
+> Some maintain that pleasant Feeling does not exist at all. Every
+> Feeling, they say, is painful.
+> How is this known? From the sūtras and from reasoning. How from
+> the sūtras? The Blessed One said, “Whatever is felt here belongs
+> to suffering,” “Painful Feeling is to be seen as painful,” and
+> “To take suffering for pleasure is an inversion of Reflection.”
 >
-> Likewise, in the instruction to see pleasant feeling as suffering, both
-> determinations obtain. It is pleasant by its own nature because agreeable;
-> it is suffering under another mode because subject to transformation and
-> impermanence. Seen as pleasant and savored, it leads to bondage. Seen as
-> suffering, it leads to liberation through dispassion. The Buddhas instruct
-> people to see it in the way that leads to liberation. A cited verse says
-> that, knowing formations to be impermanent and subject to transformation,
-> the Fully Awakened One called feeling suffering. This citation too has
-> uncertain wording in the running witness.
+> How from reasoning? The cause of pleasure cannot be established
+> as constant. The very things regarded as causes of pleasure, such
+> as drink, food, cold and heat, become causes of pain when used
+> excessively or at the wrong time. How could increasing a cause of
+> pleasure produce pain? How could the same amount produce pain at
+> another time? They must have been causes of pain from the beginning.
+> Only when the pain mounts does it become apparent. The same holds
+> for a change of posture.
 >
-> The saying that conceiving pleasure in suffering is a distortion also has
-> an intended sense. Ordinary people conceive pleasure in feeling, sensual
-> qualities, and rebirth. The distortion is to regard pleasant feeling, which
-> is suffering under another mode, as exclusively pleasant; likewise for
-> rebirth. This does not establish the nonexistence of pleasant feeling.
-> If every feeling were painful by nature, what purpose would the threefold
-> teaching serve? One might say it accommodates ordinary speech. But the
-> all-suffering saying itself concerns impermanence and transformation, and
-> the Blessed One also speaks according to reality: after naming the pleasure
-> and joy faculties as pleasant feeling, he says that one who sees the five
-> faculties rightly with wisdom abandons three fetters. The cited wording is
-> abbreviated here; its point is not mere accommodation.
+> Again, people take relief from pain or a change of pain for
+> pleasure. Nothing is felt as pleasant until one has been troubled
+> by a pain arising from hunger, thirst, cold, heat, fatigue or
+> sensual desire. The undiscerning take the remedy itself for
+> pleasure. They even take a change of pain for pleasure, as when
+> shifting a load from shoulder to shoulder. Thus, they conclude,
+> there is no pleasure at all.
 >
-> How could ordinary people classify one painful feeling into three kinds?
+> “It certainly exists,” reply the Abhidharmikas. And this is the
+> sound reasoning. How so?
+>
+> First ask the denier of pleasure what pain is. If it consists in
+> affliction, what does that mean? If pain is what harms, then what
+> benefits is established as pleasure. If pain is what one does not
+> want, what one wants is established as pleasure.
+>
+> The objection returns. The very thing one wanted becomes unwanted
+> by the noble, and for more than a little while. How, then, can
+> being wanted be a settled characteristic?
+>
+> It becomes unwanted in another respect. A Feeling wanted by virtue
+> of its own characteristic never becomes unwanted by virtue of that
+> same characteristic. The noble find fault with it under another
+> aspect. They see that it offers occasion for heedlessness, takes
+> great effort to procure, changes and is impermanent. That is why
+> it becomes unwanted. Its own characteristic remains. If the Feeling
+> were unwanted in itself, no one would be attached to it. Why then
+> would anyone need to discern its faults under another aspect in
+> order to become dispassionate? Thus pleasant Feeling exists by
+> its own characteristic.
+>
+> The Blessed One himself explained what he meant. “Ānanda, when I
+> said that whatever is felt here belongs to suffering, I had in
+> view the impermanence and transformation of formations.” That
+> rules out pain-suffering as the intended sense.
+>
+> If everything felt were painful by nature, why would Ānanda have
+> asked as he did? “The Blessed One has taught three Feelings,
+> pleasant, painful and neither painful nor pleasant. He has also
+> said that whatever is felt here belongs to suffering. What did
+> the Blessed One have in view when he said this?”
+>
+> Ānanda would have asked instead, “What did you have in view
+> when you taught three Feelings?” And the Blessed One would have
+> explained his intention in teaching three. His actual answer was
+> different. Thus there really are three Feelings by nature. By
+> explaining what he had in view in saying that whatever is felt
+> belongs to suffering, he shows that this saying has a particular
+> intention.
+>
+> Consider also the instruction “Pleasant Feeling is to be seen as
+> suffering.” Both are present in that Feeling. It is pleasant by
+> nature because it is agreeable. In another respect it is suffering
+> because it is subject to transformation and impermanence. Seen as
+> pleasant, it conduces to bondage through savoring it. Seen as
+> suffering, it conduces to release through dispassion toward it.
+> The Buddhas enjoin us to see it in the way in which seeing it
+> conduces to release.
+>
+> How do we know it is pleasant by nature? A verse says,
+> “Knowing the impermanence of formations and also their
+> transformation, the Fully Awakened One, in full knowledge,
+> spoke of Feeling as suffering.”
+>
+> The saying about the inversion of Reflection in taking suffering
+> for pleasure also has a particular intention. People find pleasure
+> in Feeling, in the objects of sensual enjoyment and in rebirth.
+> Where is the inversion? One takes a pleasant Feeling, which in
+> another respect is suffering, to be exclusively pleasant. The
+> same applies to rebirth. This leaves the existence of pleasant
+> Feeling intact.
+>
+> If all that is felt were painful by nature, what purpose would
+> the teaching of three Feelings serve? Would it simply conform
+> to ordinary usage? The reply has two grounds. The declaration
+> about all Feeling was made with the transformation and impermanence
+> of formations in view. And the Blessed One speaks of seeing
+> according to reality. Having said, “The Pleasure-Faculty and the
+> Gladness-Faculty are to be seen as pleasant Feeling,” he continues,
+> “For one who has thus seen the five Faculties as they are, rightly,
+> through discriminative comprehension (*prajñā*), three fetters
+> have been abandoned …”
+>
+> How could ordinary people divide painful Feeling into three kinds?
 > Perhaps weak, intense, and middling pain are respectively taken as pleasant,
-> painful, and neutral. No: pleasure itself varies in degree, so that account
+> painful and neutral. Pleasure itself varies in degree, so that account
 > would make intense pleasure arise from weak pain and similar inversions.
 > When one feels a distinctive pleasure from smell, taste, or touch, which
 > weak pain is supposedly present? If that pain has not arisen or has ceased,
 > the removal of all pain should make pleasure greater still. The same applies
 > to sensual pleasure. How could a clearly felt intense experience in a mild
 > state become indistinct in a middle state? Pleasure is also spoken of in
-> three meditations and neutral feeling above them: the proposed pain scale
-> would wrongly assign mild pain to the former and middling pain to the latter.
-> The three feelings therefore cannot be arranged as mere grades of pain.
-> The Blessed One also tells Mahānāma that if Form were exclusively suffering,
-> with no pleasure or accompaniment of pleasure, the stated consequences would
-> follow. That cited sūtra gives another reason some pleasure exists.
+> three dhyānas and neutral Feeling above them. The proposed scale
+> would assign mild pain to the former and middling pain to the latter.
+> The three Feelings therefore cannot be arranged as mere grades of pain.
+> The Blessed One also said, “Mahānāma, if Form were exclusively
+> suffering, without pleasure or anything attended by pleasure …”
+> This too shows that some pleasure exists.
 >
-> Scripture, then, does not establish the absence of pleasant feeling. As for
-> the alleged instability of pleasure's causes: that claim fails to understand
-> the cause. A Condition (*viṣaya*) becomes a cause of pleasure or pain in
-> dependence on the particular Basis (*āśraya*); the Condition alone does not
-> decide it. When it meets the bodily state in which it causes pleasure, it
-> does not fail to do so on another occasion with that same state. A single
-> fire can cook one kind of material to a pleasant taste and another to an
-> unpleasant taste, depending on what is cooked; it does not reverse its
-> effect while all the relevant conditions are the same. How, moreover, could
-> a cause of pleasure in the meditations be dismissed as unstable?
+> Scripture, then, fails to establish the absence of pleasant Feeling.
+> What of the claim that the cause of pleasure is unsettled? That is
+> said through failure to discern the cause. A Condition (*viṣaya*)
+> becomes a cause of pleasure or of pain in dependence on the particular
+> Basis (*āśraya*). The Condition alone is insufficient. When it meets
+> the same state in dependence on which it produced pleasure, it does
+> so again. In this sense the cause of pleasure is determinate.
 >
-> The claim that pleasure is only relief from pain has already been answered:
-> when one feels pleasure from a distinctive smell or other Condition, which
-> pain is being counteracted? If that pain had not arisen or had ceased, the
-> supposed pleasure should be even stronger. In pleasure born of meditation,
-> what counteracts what? When bodily states shift, pleasure arises from the
-> new state and lasts while that bodily state lasts; otherwise the feeling of
-> pleasure would grow still stronger afterward. The same applies when a tired
-> person changes posture. One might ask why pain appears at the end if it was
-> absent at the beginning. Because the body has changed: as wine and similar
-> things may end in a sour taste after beginning sweet. Pleasant feeling
-> therefore does exist.
+> The very same fire can cook something to a good taste or to a bad
+> taste, depending on what is being cooked. When the material is again
+> in the state in which the fire gave it a good taste, the fire does
+> not fail to do so. And how could the cause of pleasure in the
+> dhyānas be unsettled?
+>
+> What of the claim that we take the relief of pain for pleasure?
+> We have already supplied the remedy for that argument. When one
+> feels pleasure from a particular fragrance, what pain is being
+> relieved? If that pain had never arisen or had already ceased, the
+> sense of pleasure ought to be stronger still. In pleasure born of
+> dhyāna, what is the remedy for what?
+>
+> Even in shifting the load, a real pleasure arises from the change
+> of state. It lasts until that bodily state passes away. Otherwise
+> the sense of pleasure should be greater later on. Understand the
+> changes of posture of a tired person in the same way.
+>
+> “If pain had no beginning at the outset, how could it be felt at
+> the end?” Through a particular transformation of the body, just
+> as wine and the like can turn from sweet to sour. Thus it is
+> established that pleasant Feeling does exist.
 >
 > Alternatively, all that has influx is suffering through connection with the
 > three modes of suffering.
 
 ## 4. Movement of the Commentary
 
-```text
-question → verse → three-feeling map → distinctive modes / universal depth
-who sees (hair; Avīci / bhavāgra) → path-bar → anitya draws duḥkha
-denial of pleasure → Abhidharmika defense → bondage / release → double close
-```
+The order of the replies matters. The denial of pleasure appeals first
+to the sūtras and then to reasoning. The answer asks the objector to
+define pain before taking up both lines of evidence in turn.
+
+| Running text | Question or turn | Ground to follow |
+|---|---|---|
+| 328.23–329.12 | How can all be suffering? | The three instrumentals distribute the modes. *Sarve tu* resumes the whole class. |
+| 329.12–21 | Who sees this, and does it include the Path? | The palm and eye distinguish discernment. The Path brings suffering to an end. |
+| 329.21–330.10 | Why call this the truth of suffering? | Compare the explanations from scarcity, causation and adversity. Watch *ākarṣati*, “draws forth.” |
+| 330.10–22 | Some deny pleasure altogether. | Three citations, unstable causes, relief and the shifting of a load. |
+| 330.22–331.04 | The Abhidharmikas answer. | *Kim idaṃ duḥkhaṃ nāma?* What exactly is pain? Under which aspect does a Feeling become unwanted? |
+| 331.05–25 | What did the three citations intend? | Ānanda's question, the injunction concerning how to see, and the force of *ekānta*, “exclusively.” |
+| 331.25–332.15 | Could three Feelings be conventional degrees of pain? | The five Faculties, differences in intensity, fragrance and the dhyānas test this proposal. |
+| 332.15–333.01 | What makes a cause determinate? | Condition and Basis, fire and what it cooks, pleasure born of dhyāna, the body after a change of posture. |
+| 333.01–02 | What has been established? | *Asti eva* affirms pleasant Feeling. The closing line returns to the three modes. |
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** The kārikā's `aśeṣataḥ` makes the contaminated
-field exhaustive, while `yathāyogam` distributes the named modes. The
-Bhāṣya's `asādhāraṇatvāt` explains why pain and transformation are assigned
-distinctively to the disagreeable and agreeable; its `sarve tu saṃskārāḥ`
-prevents treating formation-suffering as confined to the neutral remainder.
-This explanation remains in the continuous Bhāṣya translation rather than
-expanding the kārikā anchor into a prose summary.
+**The two citations of Feeling.** The running objection [330|12–13]
+has *duḥkhā vedanā duḥkhato draṣṭavyā*, “painful Feeling is to be
+seen as painful.” The reply [331|15] has *sukhā vedanā duḥkheti
+draṣṭavyā*, “pleasant Feeling is to be seen as suffering.” The
+translation preserves both readings. The latter gives the problem
+answered by *ubhayam tasyām asti*. Whether the first quotation should
+be emended remains open.
 
-**Organon determination.** The conditioned Path is a Concept whose power
-includes seeing the same pleasant feeling under distinct relations without
-canceling its own pleasant characteristic. A later Feature Grammar can encode
-the nominative agreement and distributive scope of this verse. A higher-order
-logic of Relative and Absolute Essence Reflection can then ask how the
-resulting practical determinations are unified for the Yoga of the Agent.
-Neither formalism is attributed to the source passage.
+**Other readings requiring judgment.** At [329|06–07] the citation has
+*utpādamukhā* and breaks off at *vipariṇāmaduḥkh*. “Pleasant when it
+arises” follows the parallel with the next citation provisionally.
+The question about pleasure at [329|21–22] is reconstructed from the
+answer *sukhasyālpatvāt*. The witness itself repeats *duḥkham*.
+At [330|22] *ābhivārmikāḥ* is read provisionally as the Abhidharmikas.
+The damaged *pouonastenaiva* [330|27] is interpreted through the
+contrast between *svena lakṣaṇena* and *ākārāntareṇa*.
+
+The verse at [331|20–21] is translated for its contextual sense.
+The ending *prajānaneti* is uncertain. The citation of the five
+Faculties [332|02–04] is abbreviated in the Sanskrit itself.
+
+At [332|17–18] the wording *yāṃ kāmavasthāṃ* is uncertain. The
+translation takes “the same state” from the repeated *tāṃ punaḥ
+prāpya* and the example of cooking. “Shifting the load” at [332|24]
+recalls the explicit *bhāraṃ saṃcārayantaḥ* of the objection. The reply
+itself has *bhāvasaṃcāre*. The Sanskrit above retains both forms.
 
 ## 6. The Scope and Distribution Controls
 
-| control | work |
+| Expression | Function |
 |---|---|
 | yathāyogam | distributes the three modes |
 | aśeṣataḥ | lets none of the contaminated field out |
-| asādhāraṇatva | why the first two modes are *named* on pleasure and pain |
-| sarve tu saṃskārāḥ | why the third mode is the depth of the whole field |
-| pratikūlaṃ hi duḥkham | why the path is not this truth |
-| svalakṣaṇataḥ | why pleasure is not a misnomer |
+| asādhāraṇatva | why transformation and pain are singled out |
+| sarve tu saṃskārāḥ | why formation-suffering includes all three classes |
+| pratikūlaṃ hi duḥkham | why the Path is excluded |
+| svalakṣaṇataḥ | why pleasant Feeling is genuinely pleasant |
 | paryāyataḥ | why the same pleasure is still of this truth |
 
-| item | distinctive mode | depth |
+| Case | Initial assignment | Further determination |
 |---|---|---|
 | amanāpa / duḥkhā vedanā | duḥkha-duḥkhatā | saṃskāra-duḥkhatā |
 | manāpa / sukhā vedanā | vipariṇāma-duḥkhatā | saṃskāra-duḥkhatā |
@@ -520,77 +604,61 @@ Neither formalism is attributed to the source passage.
 
 ## 7. The Bhāṣya's Decisions for the Kārikā
 
-- Subject of `duḥkhāḥ` = `sāsravāḥ saṃskārāḥ`, not “all conditioned things.”
-- `Tri-duḥkhatā` is unpacked as the three named modes, then the third is made
-  universal.
-- Feelings give the names; formations that ripen those feelings take the names.
-- `Āryā eva paśyanti` is a discrimination-claim, not extra pain-quota.
-- Close of the talk is a double siddhānta: pleasure stands; the verse stands.
+The opening *vedanaikadeśaḥ* narrows the question to one part of
+Feeling. The verse answers about *saṃskārāḥ*. The intervening step is
+*tadvaśena*, “in dependence on them” [329|04–05]. Formations that
+occasion those Feelings receive the corresponding names. This is how
+the argument reaches beyond a classification of the Feelings themselves.
+
+The [kārikā grammar](VAK_6.03.md#4-grammar) restores the masculine
+plural agreement. Its [logical tests](VAK_6.03.md#8-logical-determination)
+distinguish the three initial grounds, the shared ground and the limit
+imposed by *sāsravāḥ*.
 
 ## 8. Logical Determination
 
-These relations summarize the commentary's distinctions. They are a
-formal reconstruction, not predicates written in the source.
+**Which statement requires explanation?** Ānanda's actual question
+takes the three Feelings as given and asks what was intended by the
+universal saying about suffering. The counterfactual question reverses
+the burden of explanation. If pain were the nature of all Feeling, it
+would be the teaching of three Feelings that needed a special
+interpretation. The reply singles out the universal saying as
+*ābhiprāyika*, uttered with a particular intention [331|08–15].
 
-```text
-sāsrava-saṃskāra(x)  →  duḥkha-satya(x)
-     by yathāyogam + aśeṣataḥ
-```
+**What would the proposed explanations predict?**
 
-```text
-amanāpa(x)   → distinctive duḥkha-duḥkhatā
-manāpa(x)    → distinctive vipariṇāma-duḥkhatā
-tadanya(x)   → distinctive saṃskāra-duḥkhatā
-saṃskāra(x)  → depth saṃskāra-duḥkhatā     (the “tu” sentence)
-```
+| Proposal | Test supplied by the reply |
+|---|---|
+| Mild pain is what we call pleasure. | Pleasure itself has degrees. How could a mild pain give an intensely vivid pleasure while middling pain yields an indistinct Feeling? |
+| Pleasure consists in removing pain. | In the pleasure born of dhyāna, *kaḥ kasya pratīkāraḥ*, what remedies what? |
+| The cause varies because the same Condition gives opposite results. | Hold the fire fixed and vary what is cooked. Now restore the same state of the material. Which comparison tests the cause? |
+| Pain at the end reveals a pain present from the start. | *Kāya-pariṇāma-viśeṣāt* supplies the missing change in the body. The taste that turns sour really was sweet. |
 
-```text
-saṃskṛta(x)  ⇏  duḥkha-satya(x)
-mārga(x) ∧ ¬pratikūla-to-ārya(x)  →  ¬duḥkha-satya(x)
-```
+**What belongs to the cause?** Restore *āśraya-viśeṣāpekṣaḥ hi
+viṣayaḥ* [332|16]. The adjective agrees with *viṣayaḥ*. The Condition
+depends on the particular Basis. Carry *viṣayaḥ* through both
+predicates, *sukha-hetuḥ vā … duḥkha-hetuḥ vā*, “a cause of pleasure
+or a cause of pain.” The closing *na kevalo viṣayaḥ* isolates what
+the objection left out. The identity of the Condition alone cannot
+establish that the causal circumstances were the same. Compare the
+role of the Basis in [1.45](../01-dhatu/VAK_1.45.md).
 
-```text
-sukhā vedanā
-    svalakṣaṇataḥ     = sukha
-    paryāyataḥ         = duḥkha   (vipariṇāma + anitya)
-```
-
-No contradiction: the predicates answer different questions.
-
-```text
-anitya-dṛṣṭa  →  pratikūla  →  duḥkha-ākāra
-     (anityākāra ākarṣati duḥkhākāram)
-```
-
-Impermanence is not already the first truth. Seen, it draws the adverse aspect.
-
-```text
-sukhato dṛṣṭā + āsvāda     → bandha
-duḥkhato dṛṣṭā + vairāgya  → mokṣa
-```
-
-Same feeling. Two seeings. Two destinies. That is the Path-power opened in 6.01,
-now as a determination, not as a mood.
-
-`Ābhiprāyika` blocks the collapse: “whatever is felt is of suffering” does not
-cancel the three feelings the same teacher named.
+**Where the argument closes.** The first conclusion is *tasmād asty
+eva sukhā vedaneti siddham*, “Thus it is established that pleasant
+Feeling does exist.” The final *vā* introduces a return to the kārikā's
+claim about everything with influx. Keeping both lines in view explains
+why the long defense of pleasure belongs inside the exposition of the
+truth of suffering.
 
 ## 9. Interpretive Note
 
-**Conventional layer stays with the talk.** Pleasure exists. The contaminated
-field is this first truth. The path is conditioned and not this truth. Those are
-Vasubandhu's closes, not ours.
-
-**Organon reconstruction.** Path as conditioned Concept differentiates
-pleasure's own characteristic from its place in the truth of suffering. The
-logic must preserve both determinations of one content and the different
-practical consequences of how it is seen.
-
-The hair is content, not empty light. Same saṃskāra-hair; palm does not know it;
-eye cannot not know it. That is seeing's śakti from 6.01 in a body-image.
-
-The Buddhas command the seeing that releases. They do not command a lie that the
-feeling was never pleasant.
+**Organon reading.** The opening of [6.01](VAK_6.01.md#8-logical-determination)
+asked what power belongs to a Path. Here the decisive practical sentence
+is *yathā dṛśyamānā mokṣāya kalpate tathaināṃ draṣṭum ājñāpayanti
+buddhāḥ* [331|18–19]. Read *enām*, “it,” back to the very same pleasant
+Feeling. The injunction concerns the act of seeing. Its criterion is
+what that seeing conduces to. The defense of pleasure establishes why
+the practitioner can follow the injunction truthfully.
 
 ## 10. OWL++ Seed
 

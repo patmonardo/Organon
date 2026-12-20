@@ -1,4 +1,4 @@
-# VAK_6.14 — Śamatha and Two-Characteristic Examination
+# VAK_6.14 — From Accomplished Calm to Examination
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -10,340 +10,262 @@
 ## 2. Sanskrit (IAST)
 
 ```text
-niṣpanna-śamathaḥ kuryāt smṛtyupasthāna-bhāvanām |
-kāya-vic-citta-dharmāṇāṃ dvi-lakṣaṇa-parīkṣaṇāt || 6.14 ||
+niṣpannaśamathaḥ kuryāt smṛtyupasthānabhāvanām |
+kāyaviccittadharmāṇāṃ dvilakṣaṇaparīkṣaṇāt || 6.14 ||
 ```
 
-VAK 6.14 marks the transition from the two preparatory entrance-practices to
-systematic examination. Having obtained samādhi and accomplished śamatha, the
-practitioner cultivates the four establishments of recollection in order to
-complete vipaśyanā, examining body, feeling, Consciousness (`citta`), and dharmas according to
-their intrinsic and universal determinations.
+The Bhāṣya interrupts the stanza after *bhāvanām* to ask
+*kathaṃ ca punaḥ kuryāt*, “And how should one do this?”
+The whole second line answers that question.
+
+[Pradhan, p. 341, VI.13–15](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180)
+and [Gokhale, p. 93, VI.15](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+support *niṣpanna-* against *niṣpranna-* in the separate local
+verse (`vakobhau.txt`, lines 1032–1033). The numbering here
+follows the running Bhāṣya.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `niṣpanna-śamathaḥ` | nominative singular masculine compound | one whose śamatha has been accomplished |
-| `kuryāt` | third-person singular optative active of `√kṛ` | should perform or cultivate |
-| `smṛti-upasthāna-bhāvanām` | accusative singular feminine compound | cultivation of the establishments of recollection |
-| `kāya-vit-citta-dharmāṇām` | genitive plural compound | of body, feeling, Consciousness, and dharmas |
-| `dvi-lakṣaṇa-parīkṣaṇāt` | ablative singular compound | through examination according to two determinations |
+| *niṣpanna-śamathaḥ* | masculine nominative singular, possessive compound with past participle of *nis* + √*pad* | one whose calm has been accomplished |
+| *kuryāt* | third singular active optative of √*kṛ* | should undertake |
+| *smṛtyupasthāna-bhāvanām* | feminine accusative singular, head *bhāvanā* | cultivation of the establishments of recollection |
+| *kāya-vid-citta-dharmāṇām* | genitive plural of a coordinative compound | of body, feeling, Consciousness and dharmas |
+| *dvi-lakṣaṇa-parīkṣaṇāt* | neuter ablative singular, head *parīkṣaṇa* | by examination with respect to two kinds of characteristic |
 
-
-
-The compressed `vit` member is resolved by the Bhāṣya as `vedanā`, feeling.
-The prose explicitly enumerates the four fields and identifies the two
-`lakṣaṇas` as `svalakṣaṇa` and `sāmānyalakṣaṇa`.
+```text
+# tokens: niṣpanna-śamathaḥ kuryāt smṛtyupasthāna-bhāvanām kāya-vid-citta-dharmāṇām dvi-lakṣaṇa-parīkṣaṇāt
+```
 
 ## 4. Grammar
 
-The agent is qualified before the prescribed operation:
+**Who should act?** Expand *niṣpannaśamathaḥ* as *niṣpannaḥ
+śamatho yasya*, “one whose calm is accomplished.” The prose
+has already named this person *samādhilabdhā*, one who has
+gained concentration. The optative *kuryāt* governs a further
+activity. Its object is the entire accusative *smṛtyupasthāna-
+bhāvanām*. In *smṛti + upasthāna*, *i* becomes *y* before *u*.
 
-```text
-niṣpannaśamathaḥ
-    one whose śamatha has been accomplished
+**What is examined?** The one genitive ending *-āṇām* serves
+all four members. The obscurity lies in *-vic-citta-*. Before
+*c* the final dental of *vid* assimilates, giving *-vic-citta-*.
+The prose supplies *vedanām*, fixing the sense as feeling.
+When the nominal *parīkṣaṇa* becomes the finite *parīkṣate*,
+the object relation expressed by the genitive reappears in
+*kāyaṃ ... parīkṣate*, “one examines the body.”
 
-kuryāt
-    should cultivate
+**How many characteristics?** The verse has a singular
+ablative *parīkṣaṇāt*. The Bhāṣya opens up its first members
+with the instrumental **dual** *sva-sāmānya-lakṣaṇābhyām*.
+Each object is examined under its own characteristic and under
+what it shares with others. Several common characteristics can
+therefore appear in the exposition without altering *dvi*.
 
-smṛtyupasthānabhāvanām
-    the cultivation of the establishments of recollection
+The grammar keeps the five inflected units intact. The optative
+introduces a prescription for a qualified practitioner. The
+genitive attaches to the examination, and the ablative supplies
+the means of carrying out the prescription. The names of the
+two characteristics enter with the prose.
+
+```nltk-fcfg
+% start S
+# tokens: niṣpanna-śamathaḥ kuryāt smṛtyupasthāna-bhāvanām kāya-vid-citta-dharmāṇām dvi-lakṣaṇa-parīkṣaṇāt
+S[SEM=<(?agent(?who) & ?ought(?who,?act) & ?how(?act))>] -> PERSON[CASE=nom,NUM=?n,REF=?who,SEM=?agent] DO[NUM=?n,MOOD=opt,SEM=?ought] CULTIVATION[CASE=acc,NUM=sg,SEM=?act] MEANS[SEM=?how]
+MEANS[SEM=<\x.(?means(x,?exam) & ?objects(?exam))>] -> OBJECTS[CASE=gen,NUM=pl,SEM=?objects] EXAM[CASE=abl,NUM=sg,REF=?exam,SEM=?means]
+PERSON[CASE=nom,NUM=sg,REF=<student>,SEM=<\x.Accomplished(x,calm)>] -> 'niṣpanna-śamathaḥ'
+DO[NUM=sg,MOOD=opt,SEM=<\x y.ShouldUndertake(x,y)>] -> 'kuryāt'
+CULTIVATION[CASE=acc,NUM=sg,SEM=<cultivation>] -> 'smṛtyupasthāna-bhāvanām'
+OBJECTS[CASE=gen,NUM=pl,SEM=<\x.(Examines(x,body) & Examines(x,feeling) & Examines(x,citta) & Examines(x,remaining))>] -> 'kāya-vid-citta-dharmāṇām'
+EXAM[CASE=abl,NUM=sg,REF=<examination>,SEM=<\x y.(ByMeans(x,y) & KindCount(y,two))>] -> 'dvi-lakṣaṇa-parīkṣaṇāt'
 ```
 
-The optative gives a Path instruction, not a report that accomplished śamatha
-is already vipaśyanā. The Bhāṣya supplies the telos:
-
-```text
-vipaśyanāyāḥ saṃpādanārtham
-    for bringing vipaśyanā to completion
+```nltk-dep
+'kuryāt' -> 'niṣpanna-śamathaḥ' | 'smṛtyupasthāna-bhāvanām' | 'dvi-lakṣaṇa-parīkṣaṇāt'
+'dvi-lakṣaṇa-parīkṣaṇāt' -> 'kāya-vid-citta-dharmāṇām'
 ```
-
-The ablative compound states the method:
-
-```text
-kāyasya
-vedanāyāḥ
-cittasya
-dharmāṇām
-    dvilakṣaṇaparīkṣaṇāt
-
-through examining body, feeling, Consciousness, and dharmas
-according to two determinations
-```
-
-The prose resolves the two determinations:
-
-```text
-svalakṣaṇa
-    the field's own nature
-
-sāmānyalakṣaṇa
-    the universal determination under which it falls
-```
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PRACTITIONER[PREREQUISITE=accomplished-śamatha,
-             OPERATION=smṛtyupasthāna-bhāvanā,
-             PURPOSE=complete-vipaśyanā]
-  ← niṣpanna-śamathaḥ + kuryāt + smṛtyupasthāna-bhāvanām
-EXAMINATION[FIELD=body|feeling|Consciousness|dharmas,
-            MARK=own+common]
-  ← kāya-vic-citta-dharmāṇām + dvi-lakṣaṇa-parīkṣaṇāt
-COMMON-MARK[impermanence→conditioned,
-            suffering→with-influx,
-            emptiness+not-self→all-dharmas]
-  ← [Bhāṣya's scoped distribution]
-```
-
-The verse supplies the optative instruction and two-mark examination. The
-Bhāṣya specifies the purpose and each common mark's range; the feature labels
-model that structure for later reflection.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One whose śamatha has been accomplished should cultivate the establishments
-> of recollection through examination of body, feeling, Consciousness, and dharmas
-> according to two determinations.
+> One whose calm is accomplished should undertake cultivation
+> of the establishments of recollection by examining body, feeling,
+> Consciousness and dharmas with respect to two kinds of characteristic.
 
 ### Bhāṣya-informed study translation
 
-> With śamatha accomplished, one should cultivate the establishments of
-> recollection by examining body, feeling, Consciousness, and dharmas through
-> their two characteristics.
+> Having gained concentration through the means of entry and
+> accomplished calm, one should cultivate the establishments of
+> recollection to bring insight to completion. One examines body,
+> feeling, Consciousness and the remaining dharmas, each according
+> to its own characteristic and the characteristics it shares.
 
 ## 6. Philosophical Translation
 
-> Stabilization establishes a field in which disciplined examination can
-> occur; it does not complete that examination. Recollection now preserves
-> body, feeling, Consciousness, and dharmas as distinct fields while discriminative comprehension determines
-> each both in its own specificity and under the universal law appropriate to
-> its range. The Path therefore neither dissolves particulars into abstract
-> universality nor isolates them as unrelated data. This examination aims to
-> complete vipaśyanā through their articulated unity.
+> My attention has become steady. What am I now able to see?
+> I take the body itself for examination. What constitutes it?
+> What does it share with everything conditioned? I can ask
+> these questions of feeling and of the very Consciousness
+> with which I examine the body.
 
-The transition is:
-
-```text
-stable cognitive field
-    → differentiated cognitive fields
-    → intrinsic determination
-    → scoped universal determination
-    → cultivation directed toward completed vipaśyanā
-```
+In this Organon reading, the turn to Consciousness continues
+the inquiry of [6.13](VAK_6.13.md#9-interpretive-note). The
+verse gives Consciousness its own place among the four objects.
 
 ## 7. Technical Vocabulary
 
-**`Avatāramukha` — entrance-method or entrance-gate**
+**Śamatha and vipaśyanā — calm and insight.** The opening
+compound presents calm as accomplished. The prose places
+insight in a purpose clause. The examination occupies the
+interval between these two determinations.
 
-The Bhāṣya's name for the two practices developed in 6.09–6.13:
-`aśubha` and `ānāpānasmṛti`. They are entrances that prepare samādhi and
-śamatha, not final Path states.
+**Smṛtyupasthāna — establishment of recollection.** The
+singular *bhāvanām* names the work of cultivation. The four
+members of the genitive name what is to be examined. The
+question of the intrinsic nature of the establishments
+themselves opens [6.15](VAK_6.15_bhasya.md#2-continuous-sanskrit).
 
-**`Niṣpanna-śamatha` — accomplished śamatha**
-
-The stabilization achieved through the two entrance-methods. `Niṣpanna` marks
-completion of śamatha's function, not completed liberation or completed
-vipaśyanā.
-
-**`Śamatha` — stabilization or calming**
-
-The condition that renders the cognitive field stable enough for systematic
-examination. Its relation to vipaśyanā is preparatory and enabling rather than
-identical.
-
-**`Smṛtyupasthāna` — establishment of recollection**
-
-The disciplined establishment of recollection in relation to four fields:
-body, feeling, Consciousness, and dharmas. The intrinsic nature of these establishments
-is taken up in 6.15; this verse determines their cultivation-method.
-
-**`Smṛtyupasthāna-bhāvanā` — cultivation of the establishments of recollection**
-
-The mediation from accomplished śamatha toward completed vipaśyanā. It
-subjects the stabilized field to two-level examination.
-
-**`Vipaśyanā-saṃpādana` — completion of vipaśyanā**
-
-The purpose explicitly supplied by the Bhāṣya. Vipaśyanā is not introduced as
-an undefined heightened awareness but as the result of disciplined
-`parīkṣaṇa` across the four fields.
-
-**`Parīkṣaṇa` — examination**
-
-Structured investigation rather than passive noticing. The stronger rendering
-“examination” preserves the methodological force of the term better than a
-generic “observation.”
-
-**`Svalakṣaṇa` — intrinsic or own determination**
-
-The nature specific to the field examined. The Bhāṣya gives body's own nature
-as `bhūta-bhautikatva`, being constituted by the Great Elements and
-derived Form.
-
-**`Sāmānyalakṣaṇa` — universal determination**
-
-The general law under which the field falls. Its application is explicitly
-scoped rather than indiscriminate.
-
-**The scoped universal determinations**
-
-```text
-saṃskṛta-dharmas
-    → anityatā
-
-sāsrava-dharmas
-    → duḥkhatā
-
-all dharmas
-    → śūnyatā
-    → anātmatā
-```
-
-Impermanence applies to the conditioned, suffering to those with influx, and
-emptiness and not-self to all dharmas. The differing ranges must be preserved.
-
-**`Kāya` — body**
-
-The first field. Its intrinsic determination is material constitution through
-the Great Elements and derived Form. A reported formulation
-holds its establishment of recollection complete when body is seen atom by
-atom and moment by moment.
-
-**`Vedanā` — feeling**
-
-The second field, compressed in the kārikā compound as `vit` and explicitly
-named in the Bhāṣya. It must be examined both as feeling in its specificity and
-under the universal determinations appropriate to its status.
-
-**`Citta` — Consciousness**
-
-The third field. Consciousness is made a field of disciplined examination rather
-than assumed as an unexamined observer standing outside the field.
-
-**`Dharma` — dharmas or determinations**
-
-The fourth field. The Bhāṣya defines it here as those dharmas other than the
-preceding three fields. This is a residual technical scope, not a generic
-synonym for every possible doctrine.
-
-**`Bhūta-bhautikatva` — constitution by Great Elements and derived Form**
-
-The own nature of body. It reconnects this examination to the earlier Dhātu
-analysis without reducing body to a conventional unanalyzed whole.
-
-**`Paramāṇuśaḥ` and `kṣaṇikataḥ` — atom by atom and moment by moment**
-
-The material and temporal modes through which the stabilized practitioner
-analyzes body in a reported formulation marked by `kila`.
+**Svalakṣaṇa and sāmānyalakṣaṇa — own and common characteristic.**
+The prose identifies the first with *svabhāva*, intrinsic nature.
+For the second, always retain the genitive that states the range.
+Impermanence belongs to the conditioned. Emptiness and absence
+of self extend to all dharmas.
 
 ## 8. Logical Determination
 
-The Path transition is:
+**What is complete?** The opening *niṣpanna-* qualifies calm.
+The closing *niṣpannaṃ bhavati* in the Bhāṣya concerns the
+establishment of recollection of the body. Between these two
+expressions stands an optative. The model represents what the
+practitioner should undertake, with insight as the aim. A case
+in which calm is accomplished while insight is still to be
+accomplished tests the difference between purpose and result.
 
-```text
-SamadhiGainedThrough(person, AsubhaOrBreathRecollection)
-AND Accomplished(person, Shamatha)
-    → OughtToCultivate(person, FourSmrtyupasthanas)
-    → AimsAt(person, CompletionOfVipasyana)
+**What is common to what?** Take three examples from the
+classification in [1.04](../01-dhatu/VAK_1.04.md) and
+[1.05](../01-dhatu/VAK_1.05.md). An ordinary bodily instance
+is conditioned and has influx. The Path is conditioned and
+free of influx. Space is unconditioned. Thus the Path tests
+whether we have given suffering too wide a range. Space tests
+whether we have given emptiness and absence of self too narrow
+a range.
+
+| Example | Impermanence | Suffering | Emptiness | Absence of self |
+|---|---|---|---|---|
+| Ordinary bodily Form | yes | yes | yes | yes |
+| Path | yes | — | yes | yes |
+| Space | — | — | yes | yes |
+
+A dash places the example outside the corresponding genitive
+in this passage. The model uses *remaining* for the fourth
+heading and *Dharma* for the full domain of examples. The
+headings and the instances classified under them are distinct.
+
+```nltk-sem
+prescription : (Accomplished(student,calm) & ShouldUndertake(student,cultivation))
+method : (ByMeans(cultivation,examination) & KindCount(examination,two))
+objects : (Examines(examination,body) & Examines(examination,feeling) & Examines(examination,citta) & Examines(examination,remaining))
 ```
 
-The four fields are:
-
-```text
-SmrtyupasthanaField = {
-    Body,
-    Feeling,
-    Citta,
-    DharmasOtherThanFirstThree
-}
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Accomplished(student,calm) & ShouldUndertake(student,cultivation) & ByMeans(cultivation,examination) & KindCount(examination,two) & Examines(examination,body) & Examines(examination,feeling) & Examines(examination,citta) & Examines(examination,remaining))
+# THEORY purpose
+# EXPECT purpose T
+(Gained(student,samadhi) & Aim(cultivation,insight))
+# THEORY calm_suffices
+# EXPECT calm_suffices F
+all x.(Accomplished(x,calm) -> Accomplished(x,insight))
+# THEORY two_kinds
+# EXPECT two_kinds T
+all x.(Examines(examination,x) -> (ExaminedUnder(x,own) & ExaminedUnder(x,common)))
+# THEORY body_nature
+# EXPECT body_nature T
+(Includes(body,greatelements) & Includes(body,derivedform))
+# THEORY impermanence
+# EXPECT impermanence T
+all x.(Dharma(x) -> (Conditioned(x) <-> Impermanent(x)))
+# THEORY suffering
+# EXPECT suffering T
+all x.(Dharma(x) -> (WithInflux(x) <-> Suffering(x)))
+# THEORY path
+# EXPECT path T
+(Dharma(path) & Conditioned(path) & -WithInflux(path))
+# THEORY conditioned_suffices
+# EXPECT conditioned_suffices F
+all x.(Conditioned(x) -> Suffering(x))
+# THEORY all_dharmas
+# EXPECT all_dharmas T
+all x.(Dharma(x) -> (Empty(x) & WithoutSelf(x)))
+# THEORY fourth_only
+# EXPECT fourth_only F
+all x.(Dharma(x) -> Under(x,remaining))
+# THEORY unconditioned
+# EXPECT unconditioned T
+(Dharma(space) & -Conditioned(space) & Under(space,remaining))
+# THEORY reported_completion
+# EXPECT reported_completion T
+(ReportedFor(body,concentrated) & ReportedFor(body,atomwise) & ReportedFor(body,momentary))
 ```
 
-Each field requires two modes of determination:
-
-```text
-Examines(person, field, IntrinsicDetermination)
-AND Examines(person, field, ApplicableUniversalDetermination)
-    → TwoDeterminationExamination(person, field)
+```nltk-valuation
+student => student
+calm => calm
+cultivation => cultivation
+examination => examination
+two => two
+body => body
+feeling => feeling
+citta => citta
+remaining => remaining
+samadhi => samadhi
+insight => insight
+own => own
+common => common
+greatelements => greatelements
+derivedform => derivedform
+path => path
+space => space
+concentrated => concentrated
+atomwise => atomwise
+momentary => momentary
+Accomplished => {(student,calm)}
+ShouldUndertake => {(student,cultivation)}
+ByMeans => {(cultivation,examination)}
+KindCount => {(examination,two)}
+Examines => {(examination,body),(examination,feeling),(examination,citta),(examination,remaining)}
+Gained => {(student,samadhi)}
+Aim => {(cultivation,insight)}
+ExaminedUnder => {(body,own),(body,common),(feeling,own),(feeling,common),(citta,own),(citta,common),(remaining,own),(remaining,common)}
+Includes => {(body,greatelements),(body,derivedform)}
+Dharma => {bodilyform,path,space}
+Under => {(bodilyform,body),(space,remaining)}
+Conditioned => {bodilyform,path}
+WithInflux => {bodilyform}
+Impermanent => {bodilyform,path}
+Suffering => {bodilyform}
+Empty => {bodilyform,path,space}
+WithoutSelf => {bodilyform,path,space}
+ReportedFor => {(body,concentrated),(body,atomwise),(body,momentary)}
 ```
 
-Universal scope is typed:
-
-```text
-Conditioned(x)
-    → Impermanent(x)
-
-WithInflux(x)
-    → Suffering(x)
-
-Dharma(x)
-    → Empty(x)
-    AND NotSelf(x)
-```
-
-The body-field receives additional analysis:
-
-```text
-IntrinsicNature(Body)
-    = GreatMaterialBasesAndDerivativeForm
-
-Sees(person, Body, AtomByAtom)
-AND Sees(person, Body, MomentByMoment)
-    → CompletesReportedly(person, BodySmrtyupasthana)
-```
+The biconditionals check the exact columns of this finite table.
+*Under* records only the placements needed to distinguish the
+two uses of *dharma*. *ReportedFor* keeps the force of *kila*
+visible. It records the features of the reported account of
+completion without extending it to the other three objects.
 
 ## 9. Interpretive Note
 
-
-**Translation note.** The Bhāṣya links the two entry methods and attained concentration to the instruction to cultivate for the completion of vipaśyanā. It specifies impermanence of conditioned dharmas, suffering of those with influx, and emptiness and not-self of all dharmas; “dharmas” as the fourth field excludes body, feeling, and Consciousness.
-
-**Śamatha is accomplished yet not terminal.** Completion is function-relative.
-Śamatha can be fully accomplished as stabilization while vipaśyanā remains to
-be completed through another operation.
-
-**The Path returns to the empirical field.** Having stabilized cognition, the
-practitioner does not abandon body, feeling, Consciousness, and dharmas. These become
-the differentiated content of liberating examination.
-
-**Intrinsic and universal determination are reciprocal requirements.** Without
-`svalakṣaṇa`, universality lacks determinate content; without
-`sāmānyalakṣaṇa`, particular data remain disconnected from the law governing
-their Path-significance.
-
-**Universal predicates have different ranges.** “All dharmas are suffering”
-would erase the 6.03 distinction concerning the Path. The Bhāṣya instead says:
-conditioned dharmas are impermanent, dharmas with influx are suffering, and
-all dharmas are empty and not-self.
-
-**Consciousness belongs within the examined field.** The structure does not posit an
-unexamined knower outside every determination. Consciousness (`citta`) itself is one of the four
-fields whose intrinsic and universal characteristics must be discriminated.
-
-**Organon interpretation.** VAK 6.14 gives the first explicit two-level
-semantic examination of the stabilized Path-field. This is project synthesis:
-
-```text
-Feature
-    the field's own determination
-    svalakṣaṇa
-
-Law
-    the universal determination with the correct scope
-    sāmānyalakṣaṇa
-
-Meaning
-    their articulated relation within Path-examination
-```
-
-Practical Meaning is not generated by attaching a universal slogan to an
-isolated datum. The particular field must be preserved, the universal must be
-correctly scoped, and their relation must be examined within accomplished
-śamatha. This is the movement from field stability to vipaśyanā—not yet the
-claim that examination alone has completed the supramundane Path.
+Consider the body with which the practitioner breathes.
+In [6.13](VAK_6.13.md) the body gave the breaths their ground.
+Now the body itself is in question. The answer to “What is
+it?” names the Great Elements and derivative Form. The answer
+to “In what respect is it like the Path?” can be given in
+one word, *anityatā*. This is what the distinction between
+own and common characteristic enables us to see.
 
 ## 10. OWL++ Seed
 
@@ -369,16 +291,16 @@ Class: DharmaField
 Class: Determination
 Class: IntrinsicDetermination
     SubClassOf: Determination
-Class: UniversalDetermination
+Class: CommonCharacteristic
     SubClassOf: Determination
 Class: Impermanence
-    SubClassOf: UniversalDetermination
+    SubClassOf: CommonCharacteristic
 Class: Suffering
-    SubClassOf: UniversalDetermination
+    SubClassOf: CommonCharacteristic
 Class: Emptiness
-    SubClassOf: UniversalDetermination
+    SubClassOf: CommonCharacteristic
 Class: NotSelf
-    SubClassOf: UniversalDetermination
+    SubClassOf: CommonCharacteristic
 Class: DharmaStatus
 Class: ConditionedStatus
     SubClassOf: DharmaStatus
@@ -403,11 +325,11 @@ ObjectProperty: hasIntrinsicNature
     Domain: ExaminationField
     Range: IntrinsicDetermination
 
-ObjectProperty: hasUniversalDetermination
+ObjectProperty: hasCommonCharacteristic
     Domain: DharmaStatus
-    Range: UniversalDetermination
+    Range: CommonCharacteristic
 
-Assertion: Samadhi preparesFor Shamatha
+Assertion: Samadhi preparesFor SmrtyupasthanaCultivation
 Assertion: Shamatha preparesFor SmrtyupasthanaCultivation
 Assertion: SmrtyupasthanaCultivation preparesFor Vipasyana
 
@@ -416,14 +338,14 @@ Assertion: SmrtyupasthanaCultivation examinesField FeelingField
 Assertion: SmrtyupasthanaCultivation examinesField CittaField
 Assertion: SmrtyupasthanaCultivation examinesField DharmaField
 
-Assertion: ConditionedStatus hasUniversalDetermination Impermanence
-Assertion: WithInfluxStatus hasUniversalDetermination Suffering
-Assertion: AllDharmaStatus hasUniversalDetermination Emptiness
-Assertion: AllDharmaStatus hasUniversalDetermination NotSelf
+Assertion: ConditionedStatus hasCommonCharacteristic Impermanence
+Assertion: WithInfluxStatus hasCommonCharacteristic Suffering
+Assertion: AllDharmaStatus hasCommonCharacteristic Emptiness
+Assertion: AllDharmaStatus hasCommonCharacteristic NotSelf
 
 Assertion: BodyField hasIntrinsicNature GreatElementsAndDerivativeForm
 
-Constraint: UniversalDetermination
+Constraint: CommonCharacteristic
     requires ExplicitApplicabilityRange
 
 Constraint: AccomplishedShamatha
@@ -431,11 +353,11 @@ Constraint: AccomplishedShamatha
 
 View: TwoDeterminationPathExamination
     Preserves: FieldIdentity, IntrinsicDetermination,
-               UniversalDetermination, ApplicabilityRange,
+               CommonCharacteristic, ApplicabilityRange,
                ExaminationOperation, PreparatoryStage,
                CompletionTarget, DoctrinalAttribution,
                SourceProvenance
 ```
 
-The seed preserves intrinsic and universal determination together while
-requiring explicit scope for every universal predicate.
+The seed preserves own and common characteristics together while
+requiring explicit scope for every common characteristic.

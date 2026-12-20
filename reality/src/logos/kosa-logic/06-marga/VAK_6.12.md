@@ -1,390 +1,337 @@
-# VAK_6.12 — Breath-Recollection Is Prajñā; Six Operations
+# VAK_6.12 — Recollection of Breathing Is Prajñā
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
-आनापानस्मृतिः प्रज्ञा पञ्चभूर्वायुर्गोचरा ।
+आनापानस्मृतिः प्रज्ञा पञ्चभूर्वायुगोचरा ।
 कामाश्रया न बाह्यानां षड्विधा गणनादिभिः ॥ ६.१२ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
-ānāpānasmṛtiḥ prajñā pañcabhūr vāyur-gocarā |
+ānāpānasmṛtiḥ prajñā pañcabhūr vāyugocarā |
 kāmāśrayā na bāhyānāṃ ṣaḍvidhā gaṇanādibhiḥ || 6.12 ||
 ```
 
-VAK 6.12 classifies recollection of inhalation and exhalation and introduces
-its sixfold completion. Although the practice is named `smṛti`, its intrinsic
-nature is discriminative comprehension. It occurs on five grounds, takes breath
-as wind for its cognitive field, depends upon a Desire Realm Basis, does not belong to
-outsiders, and develops through six operations beginning with counting.
+[6.09](VAK_6.09.md#4-grammar) named two ways into cultivation.
+With the account of *aśubhā* complete, the second now receives
+its own definition. The first two words pose a question. Why
+does a practice whose nature is Prajñā bear the name of smṛti?
+
+**Textual note.** The study adopts *vāyugocarā* from
+[Gokhale, p. 93, VI.12](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+Both local electronic texts read *vāyurgīcarā*, also visible in
+[Pradhan, p. 339](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179).
+The prose *vāyvālambanā* confirms the reference to wind. Gokhale
+numbers the [closing mnemonic](VAK_6.12_bhasya.md#5-translation-and-interpretation)
+as VI.13. The local sequence keeps it with the Bhāṣya of 6.12.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `ānāpāna-smṛtiḥ` | nominative singular feminine compound | recollection of inhalation and exhalation |
-| `prajñā` | nominative singular feminine | discriminative comprehension; intrinsic nature of the practice |
-| `pañca-bhūḥ` | nominative singular compound | belonging to five grounds |
-| `vāyuḥ-gocarā` | nominative singular feminine compound | having wind as its cognitive range |
-| `kāma-āśrayā` | nominative singular feminine compound | having a Desire Realm Basis |
-| `na` | negative particle | not |
-| `bāhyānām` | genitive plural masculine | belonging to outsiders |
-| `ṣaṭ-vidhā` | nominative singular feminine compound | sixfold |
-| `gaṇana-ādibhiḥ` | instrumental plural compound | through counting and the other operations |
+| *ānāpāna-smṛtiḥ* | feminine nominative singular | recollection of inhalation and exhalation |
+| *prajñā* | feminine nominative singular predicate noun | discriminative comprehension, the practice's intrinsic nature |
+| *pañca-bhūḥ* | feminine nominative singular compound | having five grounds |
+| *vāyu-gocarā* | feminine nominative singular compound | having wind as its range |
+| *kāma-āśrayā* | feminine nominative singular compound | having a Basis in the Desire Realm |
+| *na* | negative particle | negates the following attribution |
+| *bāhyānām* | masculine genitive plural | of those outside this teaching |
+| *ṣaṭ-vidhā* | feminine nominative singular | sixfold |
+| *gaṇanā-ādibhiḥ* | instrumental plural | by counting and the factors beginning with it |
 
-
-
-The predicates classify a single practice along independent dimensions. The
-Bhāṣya distinguishes name from intrinsic nature: `smṛti` names the force by
-which the practice functions, while `discriminative comprehension` states what it is by nature.
+```text
+# tokens: ānāpāna-smṛtiḥ prajñā pañca-bhūḥ vāyu-gocarā kāma-āśrayā na bāhyānām ṣaṭ-vidhā gaṇanā-ādibhiḥ
+```
 
 ## 4. Grammar
 
-The opening nominal identity is exact:
+**What does *sā eva* pick up?** The prose first distinguishes
+*āna* and *apāna*, the wind entering and the wind going out.
+It gathers the two in a genitive dual and then returns to a
+feminine singular.
 
-```text
-ānāpānasmṛtiḥ
-    discriminative comprehension [svabhāvataḥ]
+| Prose | Reference |
+|---|---|
+| *tayoḥ smṛtiḥ* | Recollection of **those two** movements |
+| *sā eva prajñā-svabhāvā* | **That very recollection** has Prajñā as its nature |
+| *smṛti-vacanaṃ tu* | But why the designation “recollection”? |
 
-recollection of breathing
-    is discriminative comprehension [by intrinsic nature]
+*Āna + apāna* gives *ānāpāna*. In *saiva*, *sā + eva* gives
+*ai*. The feminine pronoun resumes the practice just named.
+The explanation of the name comes **after** the predication of
+nature. The power of recollection sustains the activity.
+
+**Three predicates, three questions.** The ending of *pañcabhūḥ*
+becomes *-ūr* before *v*. The *r* in *pañcabhūr vāyugocarā*
+belongs to the sandhi at this boundary. Within *vāyu-gocarā*,
+*vāyu* is a stem. In the gloss *vāyu + ālambanā* the final *u*
+becomes *v*. In *kāma + āśrayā* the vowels give *ā*.
+
+| Verse | Prose | Question |
+|---|---|---|
+| *pañcabhūḥ* | *pañcasu bhūmiṣu* | On how many grounds does the practice occur? |
+| *vāyugocarā* | *vāyvālambanā* | What does it take as Support? |
+| *kāmāśrayā* | *kāmadhātvāśrayā* | Where does it have its Basis? |
+
+**How far does *na* reach?** The Bhāṣya quotes *na bāhyānām*
+separately and gives two reasons concerning instruction and the
+discernment of subtle dharmas. It resumes the feminine subject
+with *sā ca iyam* before quoting *ṣaḍvidhā gaṇanādibhiḥ*.
+The restriction concerns possession of this taught practice.
+The genitive plural ends in *-ām*, written *-āṃ* before *ṣ*.
+
+**What are the six?** *Ṣaṭ* becomes *ṣaḍ-* before *v*. In
+*gaṇanā + ādibhiḥ* the two long vowels coalesce. The instrumental
+answers how the practice is sixfold. The commentary unfolds it
+into six instrumentals, beginning with *gaṇanayā*. The grammar
+derives the count and the first member. The remaining names
+belong to the prose.
+
+```nltk-fcfg
+% start S
+# tokens: ānāpāna-smṛtiḥ prajñā pañca-bhūḥ vāyu-gocarā kāma-āśrayā na bāhyānām ṣaṭ-vidhā gaṇanā-ādibhiḥ
+S[SEM=<(?subject(?p) & Nature(?p,?nature) & ?ground(?p) & ?range(?p) & ?basis(?p) & ?restriction(?p) & ?six(?p,?first))>] -> NAME[CASE=nom,NUM=?n,GEN=?g,REF=?p,SEM=?subject] NATURE[CASE=nom,NUM=?n,GEN=?g,SEM=?nature] GROUNDS[CASE=nom,NUM=?n,GEN=?g,SEM=?ground] RANGE[CASE=nom,NUM=?n,GEN=?g,SEM=?range] BASIS[CASE=nom,NUM=?n,GEN=?g,SEM=?basis] EXCLUSION[SEM=?restriction] MODES[CASE=nom,NUM=?n,GEN=?g,SEM=?six] FIRST[CASE=ins,NUM=pl,SEM=?first]
+EXCLUSION[SEM=<\x.?neg(BelongsTo(x,?who))>] -> NEG[SEM=?neg] OUTSIDE[CASE=gen,NUM=pl,SEM=?who]
+NAME[CASE=nom,NUM=sg,GEN=f,REF=<practice>,SEM=<\x.NamedFor(x,recollection)>] -> 'ānāpāna-smṛtiḥ'
+NATURE[CASE=nom,NUM=sg,GEN=f,SEM=<prajna>] -> 'prajñā'
+GROUNDS[CASE=nom,NUM=sg,GEN=f,SEM=<\x.GroundCount(x,five)>] -> 'pañca-bhūḥ'
+RANGE[CASE=nom,NUM=sg,GEN=f,SEM=<\x.Range(x,wind)>] -> 'vāyu-gocarā'
+BASIS[CASE=nom,NUM=sg,GEN=f,SEM=<\x.Basis(x,desirerealm)>] -> 'kāma-āśrayā'
+NEG[SEM=<\P.-P>] -> 'na'
+OUTSIDE[CASE=gen,NUM=pl,SEM=<outsiders>] -> 'bāhyānām'
+MODES[CASE=nom,NUM=sg,GEN=f,SEM=<\x y.(ModeCount(x,six) & BeginsWith(x,y))>] -> 'ṣaṭ-vidhā'
+FIRST[CASE=ins,NUM=pl,SEM=<counting>] -> 'gaṇanā-ādibhiḥ'
 ```
 
-The Bhāṣya supplies `svabhāva` and explains the apparent difference of names:
-the practice is designated `smṛti` because it functions through the power of
-recollection.
-
-The remaining predicates answer distinct classificatory questions:
-
-```text
-pañcabhūḥ
-    on how many grounds? five
-
-vāyurgocarā
-    what is its cognitive field? wind
-
-kāmāśrayā
-    what is its Basis? the Desire Realm
-
-na bāhyānām
-    to whom does it not belong? outsiders
-
-ṣaḍvidhā gaṇanādibhiḥ
-    how is it completed? through six operations beginning with counting
+```nltk-dep
+'ānāpāna-smṛtiḥ' -> 'prajñā' | 'pañca-bhūḥ' | 'vāyu-gocarā' | 'kāma-āśrayā' | 'bāhyānām' | 'ṣaṭ-vidhā'
+'bāhyānām' -> 'na'
+'ṣaṭ-vidhā' -> 'gaṇanā-ādibhiḥ'
 ```
-
-The standard five-ground count is fixed by the Bhāṣya as the Desire Realm,
-three preliminary concentrations, and the intermediate concentration. It also
-reports an alternative eight-ground count if equanimity is admitted in the
-principal dhyānas.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PRACTICE[NAME=ānāpānasmṛti, NATURE=discriminative comprehension,
-         GROUNDS=five, FIELD=wind, BASIS=Desire Realm,
-         ACCESS=not-outsiders, MODES=six]
-  ← ānāpānasmṛtiḥ + discriminative comprehension + pañcabhūḥ + vāyurgocarā
-    + kāmāśrayā + na bāhyānām + ṣaḍvidhā gaṇanādibhiḥ
-MODE[ORDER=count→follow→establish→discern→turn→purify]
-  ← gaṇanādibhiḥ + [the Bhāṣya's sixfold expansion]
-```
-
-The feature slots keep the verse's predicates distinct. The Bhāṣya supplies
-the full sequence and its functions; these labels are a future reflective
-model, not executable source grammar.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Recollection of inhalation and exhalation is discriminative comprehension; it belongs to five
-> grounds and has wind as its cognitive field. It has a Desire Realm Basis,
-> does not belong to outsiders, and is sixfold through counting and the other
-> operations.
+> Recollection of inhalation and exhalation is Prajñā. It has
+> five grounds, wind as its range and a Desire Realm Basis.
+> It does not belong to outsiders. It is sixfold through
+> counting and the rest.
 
 ### Bhāṣya-informed study translation
 
-> Recollection of inhalation and exhalation is discriminative comprehension by
-> nature. It occurs on five grounds, has wind as its cognitive field, and
-> rests on a Desire Realm Basis. It does not belong to outsiders; it is
-> sixfold, beginning with counting.
+> Recollection of breathing has Prajñā as its intrinsic nature.
+> It occurs on five grounds, takes wind as its Support and has
+> its Basis in the Desire Realm. Those outside this teaching
+> lack this practice. Counting is the first of the six factors
+> that bring it to completion.
 
 ## 6. Philosophical Translation
 
-> A minimal embodied process becomes Path not through passive observation but
-> through an ordered transformation of cognition. Recollection supplies
-> continuity; discriminative comprehension discriminates what that continuity contains. Counting
-> establishes reliable sequence, following tracks process, establishing
-> stabilizes the cognitive Support, discerning opens breath into its dharma-complex,
-> turning redirects the practice toward higher wholesome roots,
-> and purification enters Seeing and the subsequent Paths. The breath is not
-> itself liberating; its disciplined determination becomes continuous with
-> liberating cognition.
+> I give my attention to the breath. At first I count what comes
+> in and goes out. When I examine what is there, I find the body,
+> Consciousness and its factors. The Consciousness I brought to
+> the breath has itself come within the scope of discernment.
 
-The movement is:
-
-```text
-embodied wind-process
-    → recollected sequence
-    → stable cognitive Support
-    → discriminated Base-field
-    → higher wholesome roots
-    → Path of Seeing and beyond
-```
+This Organon reading brings together two passages of the Bhāṣya.
+The first places Consciousness on the breaths. In the fourth the
+practitioner discerns the five Bases, including Consciousness
+and the factors of Consciousness. The text identifies the nature
+of the **practice** as Prajñā. Wind remains its initial Support.
 
 ## 7. Technical Vocabulary
 
-**`Ānāpāna` — inhalation and exhalation**
+**Smṛti and Prajñā.** Recollection gives the activity its name
+and supplies the power by which it proceeds. Prajñā, discriminative
+comprehension, answers the question of intrinsic nature. Compare
+[6.09](VAK_6.09.md#4-grammar), where the immediate question was
+why *smṛtam* could stand for *smṛti*.
 
-The Bhāṣya defines these as winds entering and leaving the body. The practice
-therefore takes an Elemental process rather than an enduring breather-self as
-its immediate cognitive field.
+**Gocara, ālambana and āśraya.** Wind names the range of the
+practice. The commentary specifies it as Support. The Basis
+belongs to the Desire Realm. The five grounds count something
+else again, the levels on which this practice occurs.
 
-**`Ānāpānasmṛti` — recollection of inhalation and exhalation**
+**Tattva-manaskāra — attention according to actuality.** The
+prose uses this characterization to adjudicate a disagreement
+about how far one may follow the outgoing breath. Compare the
+resolutive attention of [6.11](VAK_6.11.md#7-technical-vocabulary).
 
-The practice assigned in 6.09 to one dominated by discursive thought. Its name
-emphasizes recollective continuity, while its intrinsic nature is discriminative comprehension.
+**Upalakṣaṇā — discerning.** The expression *naite kevalā
+vāyava eva* interrupts a description confined to wind. The
+account now includes the four Great Elements, derivative Form
+and *citta-caittāḥ*, Consciousness and its factors. The verb
+*upalakṣayati* takes *pañca skandhān*, the five Bases, as its
+object. Here “five” counts what is discerned.
 
-**`Smṛti` — recollection**
-
-The stabilizing power through which the practice functions. The
-Bhāṣya explains the name through `tad-balādhāna-vṛtti`: the practice proceeds
-through reliance upon the power of recollection.
-
-**Discriminative comprehension**
-
-The intrinsic nature of breath-recollection. This prevents the practice from
-being reduced to bare attention to sensation. Its development discriminates
-Great Elements, derivative Form, Consciousness (`citta`) and mental factors (`caitta`), and ultimately the five
-Bases.
-
-**`Pañcabhū` — belonging to five grounds**
-
-The standard Bhāṣya enumeration comprises the Desire Realm, three preliminary
-concentrations, and the intermediate concentration because the practice is
-associated with equanimity. An attributed alternative expands the range to
-eight grounds if equanimity is allowed in the principal dhyānas.
-
-**`Vāyur-gocarā` — having wind as cognitive field**
-
-The cognitive field is breath as a moving wind-process. `Gocara` marks what the
-cognition ranges over and must remain distinct from `āśraya`, the Basis upon
-which the practice arises.
-
-**`Vāyv-ālambana` — wind as cognitive Support**
-
-The Bhāṣya adds this Support relation to the kārikā's field relation. Both
-refer to wind here, but they state distinct relations of the practice to it.
-
-**`Kāmāśraya` — having a Desire Realm Basis**
-
-The embodied Basis of the practice belongs to the Desire Realm even when the
-cognition itself occurs on a more refined meditative ground. Cognitive field, Basis,
-and level are independent coordinates.
-
-**`Na bāhyānām` — not belonging to outsiders**
-
-The Bhāṣya gives two reasons: outsiders lack the instruction and cannot awaken
-on their own to the subtle dharmas involved. The claim concerns dependence on
-a determinate teaching and method, not ownership of breathing as a natural
-process.
-
-**`Tattva-manaskāra` — attention according to actuality**
-
-The Bhāṣya classifies breath-recollection under this mode. It thereby rejects
-overextended imaginative accounts of where the breath travels when those
-accounts conflict with the actual process.
-
-**`Gaṇanā` — counting**
-
-Counting inhalations and exhalations from one to ten through recollection,
-without forcing body or Consciousness. Distraction requires restarting until samādhi is
-obtained.
-
-**The three counting faults**
-
-```text
-ūnagaṇanā
-    under-counting
-
-adhikagaṇanā
-    over-counting
-
-saṃkara
-    confusing inhalation and exhalation
-```
-
-These faults show that sequence fidelity is itself part of the practice.
-
-**`Anugama` — following**
-
-Following the course of inhalation and exhalation without artificial
-construction, discerning how far each proceeds. The Bhāṣya reports expansive
-descriptions but rejects their overly literal extension where it violates
-`tattva-manaskāra`.
-
-**`Sthāpanā` — establishing**
-
-Stabilizing the breath at a selected bodily point from the nose-tip to the
-toes, compared to a thread of jewels. This supplies a governed cognitive
-location.
-
-**`Upalakṣaṇā` — discerning**
-
-Analytical expansion of the breath beyond “mere wind”:
-
-```text
-four Great Elements
-    → derivative material form
-    → dependent Consciousness (`citta`) and mental factors (`caitta`)
-    → five Bases
-```
-
-The minimal process becomes an entry into discrimination of the Base
-complex.
-
-**`Vivarta` — turning**
-
-Turning away from mere increase of cognition centered on wind as Support and
-connecting the practice with higher wholesome roots through the Highest
-Mundane Dharmas. It redirects stabilization into explicit Path-preparation.
-
-**`Pariśuddhi` — purification**
-
-Defined by the Bhāṣya as entry into the Path of Seeing and the subsequent
-Paths. This is the culmination of the sixfold sequence, not simply cleaner or
-more tranquil breath attention.
+**Vivarta and pariśuddhi — turning and purification.** The
+last two factors concern the direction of development and
+entry into the Path. The Bhāṣya reports two accounts of where
+the transition falls. See the [paired translation](VAK_6.12_bhasya.md#3-continuous-translation).
 
 ## 8. Logical Determination
 
-The practice type is:
+**Where does Consciousness enter the account?** Follow the
+accusative objects of two expressions in the commentary.
 
-```text
-Anapanasmrti {
-    intrinsicNature: Prajna
-    functionalPower: Recollection
-    standardLevelRange: FiveGrounds
-    cognitiveField: BreathAsWind
-    basis: DesireDomainEmbodiment
-    productionLocus: GodsAndHumans
-    attentionMode: TattvaManaskara
-}
+| Passage | Expression | What is being done? |
+|---|---|---|
+| Counting [339\|20–22] | *āśvāsapraśvāseṣu cittaṃ dattvā* | Having directed Consciousness to the inhalations and exhalations |
+| Discerning [340\|08–10] | *pañca skandhān upalakṣayati* | One discerns the five Bases |
+
+The second sentence explicitly includes *tadāśritāś citta-caittāḥ*,
+Consciousness and mental factors dependent on that material Basis.
+In the model *Directs* and *Discerns* can therefore both take
+*consciousness* as an argument. The term names the same concept
+across the two passages. Nothing here requires a single moment
+of Consciousness to take itself as its own simultaneous Support.
+
+**How can a correct total conceal a fault?** Suppose two breaths
+are counted as one, and then one as two. The total is three in
+either reckoning. Both local judgments are wrong. A third error
+preserves number entirely while mistaking the direction. The
+model tests number and direction independently. Its examples
+are constructed from the three faults at [339|23–24].
+
+**Which count belongs where?** The kārikā gives five grounds
+and six modes. The commentary adds a reported count of eight
+grounds, gives ten as the upper bound of counting and identifies
+the five Bases in discernment. The two accounts of the last
+modes also need distinct attributions. The model checks their
+endpoints separately from the shared order of the six.
+
+```nltk-sem
+definition : (NamedFor(practice,recollection) & Nature(practice,prajna))
+conditions : (GroundCount(practice,five) & Range(practice,wind) & Basis(practice,desirerealm) & -BelongsTo(practice,outsiders))
+completion : (ModeCount(practice,six) & BeginsWith(practice,counting))
 ```
 
-The name/nature distinction is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(NamedFor(practice,recollection) & Nature(practice,prajna) & GroundCount(practice,five) & Range(practice,wind) & Basis(practice,desirerealm) & -BelongsTo(practice,outsiders) & ModeCount(practice,six) & BeginsWith(practice,counting))
 
-```text
-FunctionsThrough(x, Recollection)
-    → Named(x, BreathRecollection)
+# THEORY sustaining_power
+# EXPECT sustaining_power T
+SustainedBy(practice,recollection) & Support(practice,wind) & Actuality(practice)
 
-DiscriminativeIntrinsicNature(x, Prajna)
-    → IntrinsicNature(x, Prajna)
+# THEORY name_fixes_nature
+# EXPECT name_fixes_nature F
+all x.(NamedFor(practice,x) -> Nature(practice,x))
+
+# THEORY grounds
+# EXPECT grounds T
+GroundsFor(standard,five) & GroundsFor(alternative,eight) & AdmitsPrincipalEquanimity(alternative)
+
+# THEORY six_factors
+# EXPECT six_factors T
+Next(counting,following) & Next(following,establishing) & Next(establishing,discerning) & Next(discerning,turning) & Next(turning,purification)
+
+# THEORY counting
+# EXPECT counting T
+Limit(counting,ten) & RestartAfter(counting,distraction)
+all x.(Correct(x) <-> (RightNumber(x) & RightDirection(x)))
+
+# THEORY number_suffices
+# EXPECT number_suffices F
+all x.(RightNumber(x) -> Correct(x))
+
+# THEORY following
+# EXPECT following T
+Rejects(following,cosmicextension) & Actuality(practice)
+
+# THEORY consciousness
+# EXPECT consciousness T
+Directs(counting,consciousness,breaths) & Discerns(discerning,consciousness) & Discerns(discerning,mentalfactors)
+
+# THEORY five_bases
+# EXPECT five_bases T
+Discerns(discerning,greatelements) & Discerns(discerning,derivedform) & Discerns(discerning,fivebases)
+
+# THEORY wind_only
+# EXPECT wind_only F
+all x.(Discerns(discerning,x) -> (x=wind))
+
+# THEORY turning_points
+# EXPECT turning_points T
+Through(standard,turning,highestmundane) & BeginsAt(standard,purification,seeing)
+Through(others,turning,diamond) & BeginsAt(others,purification,exhaustionknowledge)
 ```
 
-The six operations form an ordered process:
-
-```text
-Counting
-    → Following
-    → Establishing
-    → Discerning
-    → Turning
-    → Purification
-```
-
-Their outputs differ:
-
-```text
-Counting
-    establishes SequenceFidelity
-
-Following
-    establishes ProcessContinuity
-
-Establishing
-    establishes StableCognitiveLocation
-
-Discerning
-    establishes DharmaAndBaseAnalysis
-
-Turning
-    connects HigherWholesomeRoots
-
-Purification
-    enters PathOfSeeingAndSubsequentPaths
-```
-
-The instruction-dependence rule is:
-
-```text
-Lacks(person, RequisiteInstruction)
-AND CannotSelfAwakenTo(person, SubtleDharmas)
-    → NotPossesses(person, AnapanasmrtiAsSpecifiedPath)
+```nltk-valuation
+practice => practice
+recollection => recollection
+prajna => prajna
+wind => wind
+desirerealm => desirerealm
+outsiders => outsiders
+five => five
+six => six
+eight => eight
+ten => ten
+standard => standard
+alternative => alternative
+others => others
+counting => counting
+following => following
+establishing => establishing
+discerning => discerning
+turning => turning
+purification => purification
+distraction => distraction
+cosmicextension => cosmicextension
+consciousness => consciousness
+breaths => breaths
+mentalfactors => mentalfactors
+greatelements => greatelements
+derivedform => derivedform
+fivebases => fivebases
+highestmundane => highestmundane
+seeing => seeing
+diamond => diamond
+exhaustionknowledge => exhaustionknowledge
+NamedFor => {(practice,recollection)}
+Nature => {(practice,prajna)}
+GroundCount => {(practice,five)}
+Range => {(practice,wind)}
+Basis => {(practice,desirerealm)}
+BelongsTo => {(practice,disciples)}
+ModeCount => {(practice,six)}
+BeginsWith => {(practice,counting)}
+SustainedBy => {(practice,recollection)}
+Support => {(practice,wind)}
+Actuality => {practice}
+GroundsFor => {(standard,five), (alternative,eight)}
+AdmitsPrincipalEquanimity => {alternative}
+Next => {(counting,following), (following,establishing), (establishing,discerning), (discerning,turning), (turning,purification)}
+Limit => {(counting,ten)}
+RestartAfter => {(counting,distraction)}
+RightNumber => {accurate, reversed}
+RightDirection => {accurate, undercount, overcount}
+Correct => {accurate}
+Rejects => {(following,cosmicextension)}
+Directs => {(counting,consciousness,breaths)}
+Discerns => {(discerning,wind), (discerning,greatelements), (discerning,derivedform), (discerning,consciousness), (discerning,mentalfactors), (discerning,fivebases)}
+Through => {(standard,turning,highestmundane), (others,turning,diamond)}
+BeginsAt => {(standard,purification,seeing), (others,purification,exhaustionknowledge)}
 ```
 
 ## 9. Interpretive Note
 
+**Organon reading.** The living individual who counts the breaths
+can come to discriminate the conditions of that very activity.
+The movement from counting to discernment makes this reflexive
+reading possible. By the fourth operation, the account of what
+is present includes the Consciousness with which the first
+operation began.
 
-**Translation note.** The Bhāṣya distinguishes the practice's name (recollection) from its nature (discriminative comprehension), specifies its grounds and six operations, and explains its exclusion of outsiders without instruction; one grounding statement is textually uneven.
-
-**The name is not the intrinsic nature.** `Smṛti` describes the stabilizing
-force; discriminative comprehension defines the practice. A Dataset that classifies only by the
-surface name would miss its operative cognitive type.
-
-**Field, Basis, and ground remain distinct.** The breath-wind is the cognitive
-field; Desire Realm embodiment is the Basis; five meditative grounds give the
-standard operating range. None should be inferred from either of the others.
-
-**The ground-count has an attributed alternative.** The five-ground account is
-the standard explanation here; eight depends upon another position concerning
-equanimity in the principal dhyānas. Both provenance and doctrinal condition
-must be retained.
-
-**Counting is not mechanical insignificance.** Its faults identify precise
-failures of sequence, cardinality, and event-type discrimination. Restarting
-after distraction trains faithful continuity rather than forced respiration.
-
-**Discerning changes the scale of the cognitive field.** Breath begins as vāyu but opens
-into Great Elements, derived Form, mental dependence, and the five Bases. The
-practice does not remain enclosed within one isolated sensation.
-
-**Purification enters Mārga.** The final operations transform a stabilizing
-exercise into continuity with the Highest Mundane Dharmas, the Path of Seeing,
-and subsequent Paths. This is stronger than a generic claim that breath calms
-Consciousness.
-
-**Organon interpretation.** VAK 6.12 offers an extraordinary native pipeline of
-Practical Meaning. This is project synthesis, while the six operations and
-their doctrinal functions are Bhāṣya-grounded:
-
-```text
-raw embodied event
-    vāyu
-
-ordered observation
-    gaṇanā + anugama
-
-stable cognitive field
-    sthāpanā
-
-semantic discrimination
-    upalakṣaṇā
-
-Path redirection
-    vivarta
-
-liberating transition
-    pariśuddhi
-```
-
-Meaning emerges here neither from the word “breath” nor from sensation in
-isolation. It emerges through the ordered relations that connect Elemental
-process, recollection, discriminative comprehension, Base analysis, wholesome roots, and Path.
-This is a native Kośa model of how an empirical process becomes a vehicle of
-Mārga without being mistaken for an independently liberating process.
+The fifth operation poses a further question of Agency. Once the
+practitioner can attend steadily to the breath, what is that power
+to be directed toward? The two accounts of turning and purification
+agree that the activity opens onto the Path. They differ over
+how far along the Path the name “turning” still applies.
 
 ## 10. OWL++ Seed
 
@@ -492,6 +439,9 @@ Assertion: Establishing produces StableCognitiveLocation
 Assertion: Discerning produces BaseAnalysis
 Assertion: Turning produces ConnectionToHigherWholesomeRoots
 Assertion: Purification produces EntryIntoPathOfSeeingAndSubsequentPaths
+    attributedTo FirstAccount
+AlternativeAssertion: Purification beginsWith KnowledgeOfExhaustion
+    attributedTo OtherTeachers
 
 AlternativeAssertion: BreathRecollection validOnGround EightGroundAlternative
     attributedTo ReportedAlternativePosition

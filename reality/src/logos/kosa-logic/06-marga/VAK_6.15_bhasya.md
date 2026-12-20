@@ -1,17 +1,19 @@
-# VAK_6.15 Bhāṣya — Prajñā and the Four Counterforces
+# VAK_6.15 Bhāṣya — Prajñā and the Establishment of Recollection
 
 ## 1. Kārikā Anchor
 
 > prajñā śrutādimayī anye saṃsargālambanāḥ kramaḥ |
 > yathotpatti catuṣkaṃ tu viparyāsavipakṣataḥ || 6.15 ||
 
-> The establishment of recollection by nature is discriminative comprehension
-> formed from learning and the rest; the others are by association and by
-> Support. Their order follows arising; the fourfold arrangement
-> counters the inversions.
+> In its intrinsic nature the establishment of recollection is
+> Prajñā formed through hearing, reflection or cultivation.
+> The name extends to the dharmas that arise together with
+> Prajñā and to those it takes as Support. The establishments
+> are taught in the order in which they arise. There are four
+> because each counters a corresponding inversion.
 
-The Bhāṣya distinguishes three uses of “establishment of recollection,”
-explains the name, and separates the reasons for the order and number four.
+The same expression can name what discerns, what accompanies
+discernment and what is discerned.
 
 ## 2. Continuous Sanskrit
 
@@ -93,107 +95,223 @@ yadidharmāneva paśyatyasaṃbhinnālambanam /
 atha kāyādīnāṃ dve trīṇi catvāri vā samastāni paśyati saṃbhinnālambanam /
 ```
 
-This is the complete running unit at [341|16–343|04] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. The witness's irregular sūtra quotations and forms including
-`saṃsrgālambana`, `kāyālalmbanānusmṛtis`, `adhaṣṭhānaṃ`, and
-`smṛtyupasthā nānyuktāni` remain visible. The next unit begins within the
-following labeled line [343|04–343|05].
+The continuous text follows `Vasubandhu/Sources/kosabhasya.txt`
+[341|16–343|04] with editorial line breaks. The next unit begins
+with *evaṃ kāyādyālambanāni ... abhyasya* under [343|04–343|05].
 
 ## 3. Continuous Translation
 
-What is the intrinsic nature of the establishments of recollection? The name
-has several applications: an establishment by intrinsic nature, by
-association, and by Support. In intrinsic nature it is Prajñā. What kind of
-Prajñā? That formed through learning, reflection, or cultivation. Thus the
-establishments too are threefold by learning, reflection, and cultivation.
-The other dharmas arising together with Prajñā receive the name through
-association; what Prajñā takes as its Support receives it through Support.
+**What is an establishment of recollection?**
 
-Why identify the intrinsic establishment as Prajñā? A cited statement says,
-“In desire (*kāme*), contemplation of body is an establishment of
-recollection.” What is contemplation? Prajñā: through it one becomes a
-contemplator. Another statement says, “One dwells contemplating body
-inwardly.” The prose explains that one who has contemplation is a
-contemplator, and that a contemplator with respect to body is a contemplator
-of body. Why, then, did the Blessed One call Prajñā an establishment of
-*recollection*? The Vaibhāṣikas say that recollection predominates: the
-operation depends on its strength, as a wedge holds split wood. The
-commentary prefers another explanation: Prajñā establishes recollection by
-articulating what has been seen.
+Now what is the intrinsic nature of the establishments of
+recollection?
 
-Thus Aniruddha says that, for one dwelling in contemplation of body in body,
-recollection with body as Support stands and remains established, and so
-forth. The Blessed One also says that, for one dwelling in contemplation of
-body in body, recollection is established in the undeluded one. Yet another
-teaching asks, “Monks, how do the four establishments of recollection arise
-and pass away? From the arising of food comes the arising of body; from the
-cessation of food comes the passing away of body.” Here the Support itself
-is called an establishment of recollection, since recollection is established
-there. The establishments are named according to Support; each is threefold
-according to whether its Support belongs to one's own continuum, another's,
-or both.
+The establishment of recollection is of three kinds. There is
+the establishment by intrinsic nature, by association and by
+Support. Of these, the establishment by intrinsic nature is
 
-What determines their sequence? Their order of arising: the coarser is seen
-first. The Vaibhāṣikas also give a causal sequence: body is the ground of
-sensual desire; that desire comes from longing for feeling; that longing
-comes from undisciplined Consciousness (*citta*); and that from afflictions
-not yet abandoned. Why exactly four establishments? They counter the four
-inversions of purity, pleasure, permanence, and self, respectively; there
-are neither more nor fewer. The first three each take an unmixed Support.
-The fourth may take dharmas alone as an unmixed Support, or a mixed Support
-comprising two, three, or all four fields beginning with body.
+> Prajñā.
+
+What kind of Prajñā?
+
+> Formed through hearing and the rest.
+
+Formed through hearing, through reflection and through cultivation.
+The establishments of recollection are thus of three kinds,
+formed through hearing, reflection and cultivation.
+
+> The others [bear the name] by association and as Support.
+
+The other dharmas arising together with it constitute the
+establishment of recollection by association. Those that serve
+as its Support constitute the establishment by Support.
+
+**What warrants the identification with Prajñā?**
+
+“The establishment of recollection by intrinsic nature is
+Prajñā.” How do we know this?
+
+Because it is said, “In the body [reading *kāye*], contemplation
+of the body is an establishment of recollection.”
+
+And what is contemplation? Prajñā. For through it the person
+endowed with it is made one who contemplates.
+
+Hence too the statement, “Inwardly, one dwells contemplating
+the body in the body.” One who possesses this contemplation,
+this seeing, is called one who contemplates. One who contemplates
+with respect to the body is one who contemplates the body.
+
+**Why does the name mention recollection?**
+
+Why did the Blessed One call Prajñā an establishment of recollection?
+
+“Because recollection predominates,” say the Vaibhāṣikas.
+The meaning is that Prajñā operates sustained by the strength
+of recollection, as a wedge holds open the split when wood
+is being cleft.
+
+But the following explanation fits. Prajñā is an establishment
+of recollection because **through it recollection becomes
+established**. For recollection calls to mind what was seen
+just as it was seen.
+
+Thus the venerable Aniruddha said, “For one dwelling in
+contemplation of the body in the body, recollection taking
+the body as Support stands firm and remains established,”
+and so forth.
+
+The Blessed One too said, “For one dwelling in contemplation
+of the body in the body, recollection becomes established,
+free from confusion.”
+
+**When does the name designate the Support itself?**
+
+Elsewhere it is said, “Monks, how do the four establishments
+of recollection arise and pass away? With the arising of food
+the body arises. With the cessation of food the body passes
+away.”
+
+Here it is the Support itself that is called an establishment
+of recollection, on the understanding that **here recollection
+becomes established**.
+
+Their names follow their Supports. Each is threefold according
+as it takes as Support one's own continuum, another's, or both.
+
+> Their order
+>
+> accords with arising.
+
+Why do they arise in this order? Because what is coarser is
+seen first.
+
+Or, according to the Vaibhāṣikas, because the body is the
+seat of sensual desire. That desire comes from longing for
+feeling. That longing comes from Consciousness being untamed.
+That in turn comes from the afflictions remaining unabandoned.
+
+> The set of four, however, is due to opposition to the inversions.
+
+Four establishments of recollection are taught as counterforces
+to the four inversions of purity, pleasure, permanence and self,
+respectively. Hence there are neither more nor fewer.
+
+Of these, three have an unmixed Support. The fourth admits
+both possibilities. If one sees dharmas alone, the Support
+is unmixed. If one sees together two, three or all four of
+the headings beginning with body, the Support is mixed.
 
 ## 4. Movement of the Commentary
 
-The commentary first determines Prajñā as intrinsic nature and gives its
-three modes of formation. It extends the name to associated dharmas and the
-Support. It then asks why a Prajñā practice bears a recollection
-name, reporting the Vaibhāṣika answer before preferring its own. Finally it
-distinguishes the arising-order from the fourfold number and explains the
-latter through four paired counterforces.
+1. **From the object to the act.** The preceding question
+   *kāyasya ... kaḥ svabhāvaḥ* concerned the body. Now the
+   genitive is *smṛtyupasthānānām*. What is the very practice
+   through which the body came under examination?
+2. **From the act to the practitioner.** The first quotation
+   gives *anupaśyanā*, contemplation. The second gives
+   *anupaśyī*, one who contemplates. The instrumental *tayā*
+   attributes the capacity for this seeing to Prajñā.
+3. **From the practitioner to recollection.** The wedge
+   explains what sustains the work of discerning. The reply
+   asks how recollection comes to preserve what was discerned.
+   Aniruddha and the Blessed One are cited in support of the reply.
+4. **From recollection to its Support.** What arises with food
+   in the cited passage? The body. This identifies the referent
+   of “establishment” in that particular teaching. The commentary
+   can now explain how the four receive their individual names.
+5. **From names to order and number.** The order follows arising.
+   The number follows the work of counteracting inversions. The
+   closing distinction concerning combined Supports prepares the
+   transition to [6.16](VAK_6.16.md).
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Anye` refers to other dharmas arising with
-Prajñā. `Saṃsarga` is association; `ālambana` is Support, distinct from the
-Organon's technical Condition and Object. `Śrutādi` is unfolded by the prose as
-learning, reflection, and cultivation. `Yathotpatti` explains sequence,
-whereas `viparyāsavipakṣataḥ` explains number and function. The anchor names
-the four fields and inversions in their Bhāṣya-given order. The preference
-introduced by `evaṃ tu yujyate` belongs to the commentary's explanation of
-the name and is retained in the continuous translation.
+The comparisons below use [Pradhan, pp. 341–343](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180)
+and [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
+The Chinese parallel helps construe the argument. Reconstructions
+of the Sanskrit remain editorial judgments.
 
-**Organon determination.** The same practice can be typed by intrinsic nature,
-associated complex, and Support without making those three one
-thing. The four practices are then ordered by arising and individuated by
-the inversions each counters. A future reflective Feature Grammar can carry
-these relations as separate features; a LogicFrame can test the four
-counterforce assignments. These are project representations of source
-relations.
+**Three applications.** Both the transcription and print have
+*vividhasmṛtyupasthānam*, “establishment of recollection of
+various kinds.” The translation makes the count explicit from
+the enumeration and the parallel.
+Read *saṃsarga* in *svabhāvasaṃsrgālambana-*. The next
+*trividhāni* changes the basis of division to the formation
+of Prajñā. At [342|04–05] take *tadālambanāḥ* in the sense
+“those which are its Supports.” The example of food below
+fixes the direction of the relation.
 
-## 6. Three Uses and Four Counterforces
+**The first quotation.** Both the local file and Pradhan
+p. 342 read *kāme*, literally “in desire” or “in the Desire
+Realm.” The translation provisionally reads *kāye* on the
+strength of the parallel's reference to the body, the following
+quotation and the gloss *kāye 'nupaśyī*. The identification
+of *anupaśyanā* with Prajñā holds on either reading.
 
-| Use of *smṛtyupasthāna* | Referent |
-|---|---|
-| Intrinsic nature | Prajñā formed from learning, reflection, or cultivation |
-| Association | Dharmas arising with Prajñā |
-| Support | What Prajñā takes up |
+**The person who sees.** Divide *tadvānanupaśyaḥ* as
+*tadvān anupaśyaḥ*. The wording is difficult. The translation
+takes *tadvān* as the person endowed with that power and
+follows the explicit derivation of *anupaśyī* that follows.
+The apparent initial *m* of *madhyātmam* belongs to *uktam*.
+Read *uktam adhyātmaṃ kāye ...*. In *anupaśyam asya asti*
+the possessive construction explains the force of *-in*.
 
-| Establishment | Inversion countered |
-|---|---|
-| Body | Purity attributed to the impure |
-| Feeling | Pleasure attributed to suffering |
-| Consciousness (`citta`) | Permanence attributed to the impermanent |
-| Dharmas | Self attributed to what is not-self |
+**The wedge and the reply.** For *smṛtivalādhāna-* read
+printed *smṛtibalādhāna-*. Join *dārūpāṭana* to the comparison
+with the wedge, *kīlasaṃdhāraṇavat*. The change of voice
+comes with *evaṃ tu yujyate*, “but this fits.” Resolve
+*smṛtir anayopatiṣṭhata iti* as *smṛtiḥ anayā upatiṣṭhate
+iti*. The feminine instrumental *anayā* refers back to Prajñā.
+Recollection is the subject of *upatiṣṭhate*. In rendering
+*yathādṛṣṭasyābhilapanāt* I take recollection to be what
+calls the object to mind according to the prior seeing.
+The Sanskrit leaves the agent of the action noun implicit.
 
-The first three have unmixed Supports. The fourth may examine dharmas alone
-or a mixture of the examined fields.
+**Two testimonies.** The printed text supports *kāyānupaśyino*
+for *kāyānupaśiyano*, *kāyālambanānusmṛtiḥ* for the damaged
+*kāyālalmbanānusmṛtis* before *tiṣṭhati*, and *bhagavatā*
+for *bhagāvatā*. In *bhavaty asaṃmūḍheti* resolve the ending
+as *asaṃmūḍhā iti*. The feminine adjective qualifies *smṛtiḥ*
+alongside *upasthitā*. The parallel likewise describes the
+recollection as free of error.
+
+**Where recollection stands.** Read printed *āhārasamudayāt*
+for *āharasamudayāt*. In *smṛtir atropatiṣṭhata iti* the
+decisive word is *atra*, “here.” The Support is what the
+utterance designates. The Sanskrit excerpt supplies food
+and body alone. The parallel extends the list to all four.
+
+**Sequence and counteraction.** The printed *adhiṣṭhānam*
+clarifies *adhaṣṭhānaṃ*. The repeated *sa ca* successively
+resumes desire and longing. In *tat kleśāprahāṇāt* the
+neuter *tat* resumes the untamed condition of Consciousness.
+Read *viparyāsānām* for *viparyāsanāṃ* and rejoin
+*smṛtyupasthānāny uktāni*. The prose explicitly says
+*yathākramam*, securing the respective pairing in the
+[verse study](VAK_6.15.md#8-logical-determination).
+
+## 6. Through What and Upon What?
+
+| Construction | Question answered | Referent |
+|---|---|---|
+| *smṛtir anayā upatiṣṭhate* | Through what does recollection become established? | Prajñā |
+| *smṛtir atra upatiṣṭhate* | Where does recollection become established? | The Support |
+
+Return to the body in [6.14](VAK_6.14_bhasya.md#3-continuous-translation).
+The concentrated practitioner sees the body as momentary.
+To recollect the body **as seen** would include that determination.
+The body supplies the Support. What allows recollection to
+retain the determination “momentary” is the question answered
+by the appeal to Prajñā.
+
+This is an Organon application of the two passages together.
+The Bhāṣya's own example here concerns the arising and passing
+of the body in dependence on food.
 
 ## 7. Review Status
 
-Reviewed against the complete running unit [341|16–343|04]. The preceding
-6.14 unit ends at [341|14–341|15]; 6.16 begins within [343|04–343|05].
-The witness's irregular first quotation (`kāme`), Aniruddha quotation, and
-other difficult forms remain unresolved and visible in the Sanskrit. The
-kārikā anchor exactly matches the paired study translation.
+Reviewed the complete unit [341|16–343|04]. The opening
+classification, first quotation and derivation of the person
+who contemplates require the reading decisions recorded in §5.
+The continuous transcription preserves the local forms.

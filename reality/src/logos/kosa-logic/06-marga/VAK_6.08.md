@@ -1,333 +1,322 @@
-# VAK_6.08 — Livelihood and Work; Present and Final Pacification
+# VAK_6.08 — Livelihood and Work, “Mine” and “I”
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
 कर्मान्तेन त्रिभिर्वृत्तिस्तृष्णोत्पादविपक्षतः ।
-ममाहंकारवस्त्विच्छा तत्कालात्यन्तशान्तये ॥ ६.८ ॥
+ममाहंकारवस्त्विच्छातत्कालात्यन्तशान्तये ॥ ६.८ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 karmāntena tribhir vṛttis tṛṣṇotpāda-vipakṣataḥ |
-mamāhaṃkāra-vastv-icchā tat-kālātyanta-śāntaye || 6.8 ||
+mamāhaṃkāra-vastv-icchā-tatkālātyanta-śāntaye || 6.8 ||
 ```
 
-VAK 6.08 completes the four noble lineages introduced in 6.07. The first three
-provide a bounded livelihood; the fourth supplies the work of abandonment and
-cultivation. Together they counter four productions of thirst and distinguish
-present pacification of desire for what is made “mine” from final pacification
-of desire centered on both “mine” and “I.”
+[6.07](VAK_6.07.md#8-logical-determination) ended with a question
+about the fourth noble lineage. How can delight in abandonment and
+cultivation have non-greed as its nature? Here the [Bhāṣya](VAK_6.08_bhasya.md#3-continuous-translation)
+asks what the Blessed One showed through **all four** lineages.
+The first word of the reply puts the fourth first.
+
+**Textual note.** Both electronic texts and
+[Pradhan, p. 336 n. 2](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=178)
+give *karmāntena*. [Gokhale, p. 93, VI.8](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+prints *karmāntyena*. Read *karma antena* here, *karma antyena*
+in Gokhale. Both readings give “work by the last.”
+
+In the second line the local texts have *mamāha kāra-*.
+[Pradhan, p. 337](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=178)
+also lacks a visible nasal in the verse at the manuscript division.
+The study retains the nasal on the evidence of Gokhale's *mamā’haṅkāra-*
+and the prose *ahaṃkāra-vastu*. The line runs through *icchā* to
+the one dative ending *-śāntaye*.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada or member | Morphology | Force in this passage |
 |---|---|---|
-| `karmāntena` | instrumental singular masculine/neuter | by the work; through the fourth lineage as work |
-| `tribhiḥ` | instrumental plural | by the three [noble lineages] |
-| `vṛttiḥ` | nominative singular feminine | livelihood, maintenance |
-| `tṛṣṇā-utpāda-vipakṣataḥ` | ablative in adverbial causal use | because of being counterforces to productions of thirst |
-| `mama-ahaṃkāra-vastu-icchā` | compound with nominative singular feminine head | desire concerning the bases of mine-making and I-making |
-| `tat-kāla-atyanta-śāntaye` | dative singular compound | for pacification at the present time and final pacification |
-
-
-
-The opening is compressed and is resolved by the Bhāṣya as a distributive
-three-plus-one construction:
+| *karma* | neuter nominative singular of *karman* | the work shown to the disciples |
+| *antena* | instrumental singular of *anta* | by the last of the four lineages |
+| *tribhiḥ* | instrumental plural of *tri*, here with masculine *āryavaṃśaiḥ* | by the three just identified as forms of contentment |
+| *vṛttiḥ* | feminine nominative singular | livelihood, how one sustains oneself |
+| *tṛṣṇā-utpāda-vipakṣataḥ* | adverbial formation in *-tas* with causal force | because the lineages counter the arising of thirst |
+| *mama-ahaṃkāra* | compressed coordination, expanded as *mamakāra* and *ahaṃkāra* | making “mine” and making “I” |
+| *vastu* | neuter stem within the compound | that with respect to which either determination is made |
+| *icchā* | feminine stem within the compound | desire, glossed here as *tṛṣṇā* |
+| *tat-kāla* | compound member | for the time being |
+| *atyanta* | compound member | definitively, to completion |
+| *śāntaye* | feminine dative singular of *śānti* | for the pacification of that desire |
 
 ```text
-tribhiḥ vṛttiḥ
-    livelihood by the first three
-
-[caturthena] karmāntaḥ
-    work by the fourth
+# tokens: karma antena tribhiḥ vṛttiḥ tṛṣṇā-utpāda-vipakṣataḥ mama-ahaṃkāra vastu icchā tat-kāla atyanta śāntaye
 ```
-
-The second half likewise receives a distributive explanation: the first three
-produce present pacification of desire toward bases of mine-making; the fourth
-aims at final pacification of both mine-making and I-making desire.
 
 ## 4. Grammar
 
-The surface syntax condenses two prescribed dimensions of the renunciant life:
+**What does the first long *ā* join?** In *karma + antena* the
+two short vowels coalesce. The result looks exactly like the
+instrumental of *karmānta*, “occupation.” The noun *karmānta*
+occurs in the very next sentence, when the commentary speaks of
+the livelihood and occupation the disciples have given up. Read
+on to the distribution at [336|16] before dividing the verse.
 
-```text
-vṛttiḥ
-    tribhiḥ [āryavaṃśaiḥ]
+| Order | First assignment | Second assignment |
+|---|---|---|
+| Verse | *karma antena* | *tribhiḥ vṛttiḥ* |
+| Prose | *tribhir āryavaṃśair vṛttiḥ* | *caturthena karma* |
 
-livelihood
-    by the three [noble lineages]
+The first pāda places the two nominatives at its outer ends
+and the two instrumentals together in the middle. The prose
+reverses the order of the assignments. It gives *caturthena*
+for *antena* and leaves *karma* as a nominative. The predicate comes
+from *kiṃ darśitaṃ bhagavatā*, “what was shown by the Blessed One?” In continuous recitation *tribhiḥ* gives
+*tribhir* before *v*, and *vṛttiḥ* gives *vṛttis* before *t*.
+
+**Why prescribe these two?** *Kasmāt* [336|17–18] asks for the
+reason. The answer ends in *-taḥ*. Resolve *tṛṣṇotpāda* as
+*tṛṣṇā + utpāda*. The prose recasts *vipakṣataḥ* as *eṣāṃ
+pratipakṣeṇa*, “as a counterforce to these,” after enumerating
+the four occasions on which thirst arises.
+
+**What governs the entire second line?** Work back from *śāntaye*,
+“for the pacification.” The intervening members answer three
+questions. What is to be pacified? Desire. Desire concerning
+what? What is taken as “mine” and what is taken as “I.” To what
+extent? For the time being or definitively.
+
+In *mamāhaṃkāra* the junction is *mama + ahaṃkāra*. The prose
+repeats *-kāra-vastu* for each member. In *vastv-icchā* the
+*u* of *vastu* becomes *v* before *i*. The long *ā* of *icchā*
+is part of its stem. The prose makes the relation explicit with
+the genitive *mamakāra-vastv-icchāyāḥ*, “of desire concerning
+what is made mine.” The members *tatkāla* and *atyanta* join
+to form *tatkālātyanta*.
+
+The last word needed to distribute the purposes occurs in the
+prose, *ubhaya*, “both,” in *ubhayecchātyantaśāntaye*. The
+grammar uses this gloss in applying the final purpose to **both**
+desires. The tokens separate compound members for analysis. Only
+the head *śāntaye* bears the dative.
+
+```nltk-fcfg
+% start S
+# tokens: karma antena tribhiḥ vṛttiḥ tṛṣṇā-utpāda-vipakṣataḥ mama-ahaṃkāra vastu icchā tat-kāla atyanta śāntaye
+S[SEM=<(?roles & ?reason & ?purpose(?three,?last))>] -> ROLES[THREE=?three,LAST=?last,SEM=?roles] REASON[FORM=tas,SEM=?reason] PURPOSE[CASE=dat,NUM=sg,GEN=f,SEM=?purpose]
+ROLES[THREE=?three,LAST=?last,SEM=<(Shows(?last,?work) & Shows(?three,?life))>] -> WORK[CASE=nom,NUM=sg,GEN=n,SEM=?work] LAST[CASE=ins,NUM=sg,SEM=?last] THREE[CASE=ins,NUM=pl,SEM=?three] LIFE[CASE=nom,NUM=sg,GEN=f,SEM=?life]
+PURPOSE[CASE=?case,NUM=?n,GEN=?g,SEM=<\x y.(?aim(x,?mine,?now) & ?aim(y,?mine,?end) & ?aim(y,?self,?end))>] -> DESIRES[MINE=?mine,SELF=?self] TIME[FORM=stem,SEM=?now] EXTENT[FORM=stem,SEM=?end] PEACE[CASE=?case,NUM=?n,GEN=?g,SEM=?aim]
+DESIRES[MINE=<?desire(?base(?m))>,SELF=<?desire(?base(?i))>] -> MAKING[FORM=stem,MINE=?m,SELF=?i] BASE[FORM=stem,SEM=?base] DESIRE[FORM=stem,SEM=?desire]
+WORK[CASE=nom,NUM=sg,GEN=n,SEM=<work>] -> 'karma'
+LAST[CASE=ins,NUM=sg,SEM=<fourth>] -> 'antena'
+THREE[CASE=ins,NUM=pl,SEM=<firstthree>] -> 'tribhiḥ'
+LIFE[CASE=nom,NUM=sg,GEN=f,SEM=<livelihood>] -> 'vṛttiḥ'
+REASON[FORM=tas,SEM=<Counters(four,thirstarising)>] -> 'tṛṣṇā-utpāda-vipakṣataḥ'
+MAKING[FORM=stem,MINE=<mine>,SELF=<self>] -> 'mama-ahaṃkāra'
+BASE[FORM=stem,SEM=<\x y.BasisOf(y,x)>] -> 'vastu'
+DESIRE[FORM=stem,SEM=<\P x.exists y.(P(y) & DesireFor(x,y))>] -> 'icchā'
+TIME[FORM=stem,SEM=<temporary>] -> 'tat-kāla'
+EXTENT[FORM=stem,SEM=<final>] -> 'atyanta'
+PEACE[CASE=dat,NUM=sg,GEN=f,SEM=<\x P y.((exists u.P(u)) & (all z.(P(z) -> AimsToQuiet(x,z,y))))>] -> 'śāntaye'
 ```
 
-```text
-karmāntaḥ
-    [caturthena āryavaṃśena]
-
-work
-    by the [fourth noble lineage]
+```nltk-dep
+'karma' -> 'antena' | 'vṛttiḥ' | 'tṛṣṇā-utpāda-vipakṣataḥ' | 'śāntaye'
+'vṛttiḥ' -> 'tribhiḥ'
+'śāntaye' -> 'icchā' | 'tat-kāla' | 'atyanta'
+'icchā' -> 'vastu'
+'vastu' -> 'mama-ahaṃkāra'
 ```
-
-The Bhāṣya makes this ellipsis explicit by distinguishing `vṛtti` from
-`karma`. `Karmānta` should therefore not be joined with `vṛtti` as though the
-verse named four equivalent means of subsistence.
-
-The causal expression is:
-
-```text
-tṛṣṇotpāda-vipakṣataḥ
-    because the four lineages are counterforces
-    to four productions of thirst
-```
-
-The Sūtra material cited in the prose gives their respective fields: robes,
-alms-food, lodging, and existence/non-existence.
-
-The dative compound states purpose:
-
-```text
-tat-kāla-śāntaye
-    for present pacification
-
-atyanta-śāntaye
-    for final pacification
-```
-
-The Bhāṣya controls the distribution. The first three presently pacify desire
-for bases of mine-making; the fourth finally pacifies desire directed toward
-both mine-making and I-making.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-LINEAGE[COUNT=three, FUNCTION=livelihood]
-  ← tribhiḥ + vṛttiḥ
-LINEAGE[COUNT=one, ORDINAL=fourth, FUNCTION=work]
-  ← karmāntena + [caturthena supplied by Bhāṣya]
-COUNTERFORCE[COUNT=four, TARGET=thirst-production]
-  ← tṛṣṇotpāda-vipakṣataḥ
-PACIFICATION[TIME=present, BASIS=mine-making]
-  ← tat-kāla-śāntaye + [trayaḥ supplied by Bhāṣya]
-PACIFICATION[EXTENT=final, BASIS=mine-making+I-making]
-  ← atyanta-śāntaye + [caturthaḥ supplied by Bhāṣya]
-```
-
-The feature assignments express the prose's resolution of ellipsis and scope;
-they are not an executable grammar or source terminology.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Livelihood is by the three, and work by [the fourth], because they are
-> counterforces to productions of thirst. [They are prescribed] for the
-> present and final pacification of desire concerning bases of mine-making
-> and I-making.
+> Work by the last, livelihood by the three,
+> because they counter the arising of thirst,
+> for the temporary and final pacification of desire
+> concerning the bases of mine-making and I-making.
 
 ### Bhāṣya-informed study translation
 
-> Through the three there is livelihood, and through the fourth, work, as
-> counterforces to the arising of thirst. They are for the present and
-> complete pacification of desire concerning the bases of “mine” and “I.”
+> The last lineage shows the work to be done, the first three
+> how to sustain oneself. All four counter the arising of thirst.
+> The three aim to quiet for a time the desire for what one takes
+> as “mine.” The fourth aims to quiet once and for all both that
+> desire and the desire for what one takes as “I.”
 
 ## 6. Philosophical Translation
 
-> The Path reorganizes life into maintenance and task. Material supports are
-> accepted within contentment so that embodied practice can continue; they are
-> not permitted to become an autonomous project of acquisition. The life thus
-> maintained is subordinated to its proper work, abandonment and cultivation.
-> This work reaches beyond the present restraint of possessive desire toward
-> the final pacification of the appropriation of one's own continuing existence.
+> I have given up my former livelihood and occupation. How shall
+> I live, and what shall I do? Contentment with robes, food and
+> lodging answers the first question. The fourth lineage gives me
+> work to do. In doing it I return to the very desire that was
+> quiet for a time. I must also attend to the one I take myself to be.
 
-The governing structure is:
-
-```text
-bounded maintenance
-    sustains the bearer of the Path
-
-liberating work
-    determines why that life is sustained
-```
+This Organon reading follows the change from *anayā vṛttyā*,
+“by this livelihood,” to *idaṃ karma*, “this work.” What sustains
+an activity and what the activity is for come into view together.
 
 ## 7. Technical Vocabulary
 
-**`Vṛtti` — livelihood or maintenance**
+**Vṛtti and karma — livelihood and work.** The prose calls the
+two together *dvayam*. In *anayā vṛttyedaṃ karma kurvāṇāḥ*,
+*vṛttyā* is instrumental and *idaṃ karma* is the accusative
+object of “doing.” The neuter *karma* looks the same as the
+nominative in the verse. The construction tells us its role.
 
-The bounded mode by which the practitioner's life is sustained through
-contentment with robes, alms-food, and lodging. It answers the material
-conditions of practice without converting them into independent acquisitive
-ends.
+**Tṛṣṇotpāda — arising of thirst.** The quoted sūtra names
+robes, alms-food, lodging and the pair *bhava-vibhava*,
+existence and non-existence. This last pair occupies one place
+in the enumeration. The first example follows thirst as it
+arises, becomes established and takes hold.
 
-**`Karmānta` / `karma` — work to be done**
+**Mamakāra-vastu and ahaṃkāra-vastu.** Robes and the like furnish
+what one takes as “mine.” *Ātmabhāva*, one's own embodied existence,
+furnishes what one takes as “I.” Here *vastu* names what is taken
+up in each determination. The question concerns desire directed
+toward it. The prose expressly identifies that desire with thirst,
+*tatra icchā tṛṣṇā*, “here desire is thirst.”
 
-The fourth noble lineage as the practitioner's proper work: delight in
-abandonment and cultivation (`prahāṇa-bhāvanā-rāmatā`). The Bhāṣya explicitly
-contrasts this work with livelihood.
-
-**`Prahāṇa-bhāvanā-rāmatā` — delight in abandonment and cultivation**
-
-The fourth `āryavaṃśa`. It has `alobha` as its nature because it turns away
-from craving for existence and sensual desire. It does not merely regulate
-possessions but directs the maintained life toward liberation.
-
-**`Tṛṣṇotpāda` — production of thirst**
-
-The Bhāṣya cites four productions: thirst concerning robes, food, lodging, and
-`bhava/vibhava`, existence or non-existence. Each noble lineage is specified as
-a counterforce to a determinate production rather than to craving in an
-undifferentiated sense.
-
-**`Vipakṣa` / `pratipakṣa` — counterforce**
-
-The operative relation between each noble lineage and its corresponding
-production of thirst. This continues the positive counter-determination
-established in 6.07.
-
-**`Mamakāra` — mine-making**
-
-Appropriation of robes, food, lodging, and similar supports as “mine.” The
-first three lineages regulate desire in this material field.
-
-**`Mamakāra-vastu` — basis of mine-making**
-
-The support appropriated into the possessive relation. The Bhāṣya identifies
-the three immediate classes as robes, food, and lodging.
-
-**`Ahaṃkāra` — I-making**
-
-The appropriative determination centered on one's own existence or personal
-continuum. It should not be reduced here to a mere linguistic use of the
-pronoun “I.”
-
-**`Ahaṃkāra-vastu` — basis of I-making**
-
-Identified by the Bhāṣya as `ātmabhāva`, one's own existence or embodied
-personal continuum. The fourth lineage addresses craving at this deeper level.
-
-**`Vastu` — basis**
-
-The term marks what is taken up by the appropriative act. Here robes and the
-other supports are bases of mine-making, while one's own existence is the
-basis of I-making. It does not name Object in the Organon's technical sense.
-
-**`Tat-kāla-śānti` — pacification for the present**
-
-The limited effect of the first three noble lineages upon desire for bases
-of mine-making. It stabilizes livelihood but does not by itself complete the
-destruction of appropriation.
-
-**`Atyanta-śānti` — final pacification**
-
-The aim of the fourth lineage: final pacification of both mine-making and
-I-making desire through the work of abandonment and cultivation.
-
-**`Bhava/vibhava-tṛṣṇā` — thirst for existence/non-existence**
-
-The fourth production of thirst in the cited Sūtra enumeration. Its precise
-relation to the fourth lineage must preserve both poles rather than translating
-the compound as ordinary material desire.
+**Tatkāla and atyanta.** The three lineages address possessive
+desire for the time being. The fourth takes up the same desire
+again along with the desire concerning one's own existence.
+*Atyanta* specifies the completeness of the intended pacification.
 
 ## 8. Logical Determination
 
-The four noble lineages form a three-plus-one structure:
+**Does “the last” mean “the last item only”?** The quoted sūtra
+lists four occasions for the arising of thirst. Read in that order,
+the fourth lineage answers to the fourth occasion. But when the
+commentary explains the purpose of that lineage it says *ubhaya*,
+“both.” We need two questions to understand the same teaching.
 
-```text
-RobeContentment
-AND AlmsFoodContentment
-AND LodgingContentment
-    → Provides(BoundedLivelihood)
+| Question | First three lineages | Fourth lineage |
+|---|---|---|
+| With what occasion for thirst is each paired? | Respectively robes, alms-food and lodging | Existence and non-existence |
+| Which desires is the practice intended to quiet? | Those concerning what is taken as “mine” | Those concerning **both** “mine” and “I” |
+| To what extent? | For the time being | Definitively |
 
-DelightInAbandonmentAndCultivation
-    → Provides(LiberatingWork)
+Consider the desire for a robe. It has one place in the sūtra's
+enumeration and two places in the explanation of purpose. To
+delete its second occurrence would leave the four counterforces
+perfectly paired and lose the force of *ubhaya*.
+
+**How the test works.** *Counters* records the common reason for
+teaching all four. *PairedWith* represents the ordered reading of
+the four occasions. *BasisOf* and *DesireFor* keep the robe, the
+act of making it mine and the desire concerning it distinct.
+*mine* and *self* in the model name the two determinations. The
+example takes three desires of the first kind and one of the second.
+
+Each purpose requires an example of the relevant kind and covers
+every such desire in the model. The positive verse formula leaves
+open whether there are additional purposes. *stated_scope* tests
+the narrower question of which purposes are expressly assigned in
+this passage. *AimsToQuiet* records the dative of purpose. We can
+know what was prescribed without knowing whether a particular
+disciple has accomplished it.
+
+```nltk-sem
+assignments_and_reason : (Shows(fourth,work) & Shows(firstthree,livelihood) & Counters(four,thirstarising))
+temporary_mine : ((exists u y.(BasisOf(y,mine) & DesireFor(u,y))) & (all z.((exists y.(BasisOf(y,mine) & DesireFor(z,y))) -> AimsToQuiet(firstthree,z,temporary))))
+final_mine : ((exists u y.(BasisOf(y,mine) & DesireFor(u,y))) & (all z.((exists y.(BasisOf(y,mine) & DesireFor(z,y))) -> AimsToQuiet(fourth,z,final))))
+final_self : ((exists u y.(BasisOf(y,self) & DesireFor(u,y))) & (all z.((exists y.(BasisOf(y,self) & DesireFor(z,y))) -> AimsToQuiet(fourth,z,final))))
 ```
 
-Their counterforce mapping is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Shows(fourth,work) & Shows(firstthree,livelihood) & Counters(four,thirstarising) & ((exists u y.(BasisOf(y,mine) & DesireFor(u,y))) & (all z.((exists y.(BasisOf(y,mine) & DesireFor(z,y))) -> AimsToQuiet(firstthree,z,temporary)))) & ((exists u y.(BasisOf(y,mine) & DesireFor(u,y))) & (all z.((exists y.(BasisOf(y,mine) & DesireFor(z,y))) -> AimsToQuiet(fourth,z,final)))) & ((exists u y.(BasisOf(y,self) & DesireFor(u,y))) & (all z.((exists y.(BasisOf(y,self) & DesireFor(z,y))) -> AimsToQuiet(fourth,z,final)))))
 
-```text
-RobeContentment
-    counteracts ThirstForRobes
+# THEORY livelihood_and_work
+# EXPECT livelihood_and_work T
+Sustains(livelihood,work) & DirectedTo(work,liberation) & -(livelihood=work)
 
-AlmsFoodContentment
-    counteracts ThirstForFood
+# THEORY four_occasions
+# EXPECT four_occasions T
+PairedWith(robecontentment,robe) & PairedWith(foodcontentment,food) & PairedWith(lodgingcontentment,lodging) & PairedWith(fourth,existencepair)
+Includes(existencepair,existence) & Includes(existencepair,nonexistence)
 
-LodgingContentment
-    counteracts ThirstForLodging
+# THEORY bases
+# EXPECT bases T
+all y.(BasisOf(y,mine) <-> ((y=robe) | (y=food) | (y=lodging)))
+all y.(BasisOf(y,self) <-> (y=embodiedexistence))
 
-DelightInAbandonmentAndCultivation
-    counteracts ThirstForExistenceOrNonexistence
+# THEORY desire_here
+# EXPECT desire_here T
+all x.((exists y.(DesireFor(x,y) & (BasisOf(y,mine) | BasisOf(y,self)))) -> Thirst(x))
+
+# THEORY stated_scope
+# EXPECT stated_scope T
+all z.(AimsToQuiet(firstthree,z,temporary) <-> exists y.(BasisOf(y,mine) & DesireFor(z,y)))
+all z.(AimsToQuiet(fourth,z,final) <-> exists y.((BasisOf(y,mine) | BasisOf(y,self)) & DesireFor(z,y)))
+all z.(-AimsToQuiet(firstthree,z,final) & -AimsToQuiet(fourth,z,temporary))
+
+# THEORY disjoint_targets
+# EXPECT disjoint_targets F
+all z.(AimsToQuiet(firstthree,z,temporary) -> -AimsToQuiet(fourth,z,final))
+
+# THEORY fourth_only_self
+# EXPECT fourth_only_self F
+all z.(AimsToQuiet(fourth,z,final) -> DesireFor(z,embodiedexistence))
+
+# THEORY purpose_guarantees_result
+# EXPECT purpose_guarantees_result F
+all z.(AimsToQuiet(fourth,z,final) -> AlreadyQuiet(z))
 ```
 
-The pacification ranges are asymmetric:
-
-```text
-FirstThreeNobleLineages
-    presentlyPacify DesireForMineMakingBases
-
-FourthNobleLineage
-    finallyPacifies DesireForMineMakingBases
-    AND finallyPacifies DesireForIMakingBasis
-```
-
-Maintenance is functionally subordinated to work:
-
-```text
-Maintains(person, BoundedLivelihood)
-AND Performs(person, LiberatingWork)
-    → Orients(person, Liberation)
-
-BoundedLivelihood
-    enables LiberatingWork
-    but isNotIdenticalTo LiberatingWork
+```nltk-valuation
+fourth => fourth
+firstthree => firstthree
+four => four
+work => work
+livelihood => livelihood
+liberation => liberation
+thirstarising => thirstarising
+mine => mine
+self => self
+temporary => temporary
+final => final
+robecontentment => robecontentment
+foodcontentment => foodcontentment
+lodgingcontentment => lodgingcontentment
+robe => robe
+food => food
+lodging => lodging
+existencepair => existencepair
+existence => existence
+nonexistence => nonexistence
+embodiedexistence => embodiedexistence
+Shows => {(fourth,work), (firstthree,livelihood)}
+Counters => {(four,thirstarising)}
+Sustains => {(livelihood,work)}
+DirectedTo => {(work,liberation)}
+PairedWith => {(robecontentment,robe), (foodcontentment,food), (lodgingcontentment,lodging), (fourth,existencepair)}
+Includes => {(existencepair,existence), (existencepair,nonexistence)}
+BasisOf => {(robe,mine), (food,mine), (lodging,mine), (embodiedexistence,self)}
+DesireFor => {(wantrobe,robe), (wantfood,food), (wantlodging,lodging), (wantself,embodiedexistence)}
+Thirst => {wantrobe, wantfood, wantlodging, wantself}
+AimsToQuiet => {(firstthree,wantrobe,temporary), (firstthree,wantfood,temporary), (firstthree,wantlodging,temporary), (fourth,wantrobe,final), (fourth,wantfood,final), (fourth,wantlodging,final), (fourth,wantself,final)}
+AlreadyQuiet => {}
 ```
 
 ## 9. Interpretive Note
 
+**The closing words reach back to [6.06](VAK_6.06_bhasya.md#3-continuous-translation).**
+The question there was *kathaṃ bhāvanā saṃpadyate*, “how does
+cultivation succeed?” Here *bhāvanā saṃpadyate* recurs at the end
+of the reply. We have followed the practitioner through withdrawal,
+contentment and fewness of desires to a form of life in which there
+is work to do.
 
-**Translation note.** The Bhāṣya resolves the compressed three-plus-one livelihood/work relation and names four occasions for thirst: robes, alms-food, lodging, and existence or non-existence. The first three pacify desire for “mine” presently; the fourth addresses both “mine” and “I” finally.
-
-**Renunciation is not inactivity.** The reduction of material demand defines
-`vṛtti`, not the whole Path. The fourth lineage assigns a positive `karma`:
-abandonment and cultivation.
-
-**Maintenance receives its Meaning from the task.** Robes, food, and lodging
-are preserved as necessary supports, but the fourth lineage determines their
-telos. Life is maintained for a work rather than maintenance becoming the
-final aim.
-
-**The two forms of appropriation must remain distinct.** `Mamakāra` concerns
-bases established as mine; `ahaṃkāra` concerns one's own existence as the
-basis of I-making. Restricting possessions does not by itself eliminate the
-deeper appropriation of the personal continuum.
-
-**Present pacification is not final pacification.** The first three lineages
-bound material desire here and now. The fourth performs the work oriented
-toward final cessation. This prevents practical simplicity from being mistaken
-for completed liberation.
-
-**The fourth integrates rather than merely follows the first three.** Its task
-determines why the bounded livelihood exists. The structure is not an
-accidental list of four parallel habits but a practical whole of support and
-purpose.
-
-**Organon interpretation.** VAK 6.08 gives Path Meaning an explicit practical
-teleology. This is project synthesis rather than source terminology:
-
-```text
-vṛtti
-    conditions that keep the Path-bearer viable
-
-karma
-    the operation for which viability is maintained
-
-telos
-    final pacification of appropriative desire
-```
-
-The Ideal Copula here joins means and end by subordinating maintenance to the
-work that gives it Meaning. A genuine `saṃyama-bhūmi` cannot be defined merely
-as withdrawal or simplicity; it must sustain the positive operations of
-`prahāṇa` and `bhāvanā`. The Kośa's own articulation remains exact:
-`vṛtti + karma`, present pacification + final pacification.
+**Organon reading.** The Agent takes up the conditions of its own
+activity in the activity itself. The robe makes it possible to
+continue the work. My relation to that same robe becomes a concern
+of the work. The fourth lineage goes further still by bringing
+within its scope the desire concerning the very one who says
+“mine.” The word *ubhaya* is what calls for this return to the
+first three.
 
 ## 10. OWL++ Seed
 
@@ -347,8 +336,8 @@ Class: Livelihood
 Class: BoundedLivelihood
     SubClassOf: Livelihood
 Class: LiberatingWork
-Class: Abandonment
-Class: Cultivation
+Class: AbandonmentAndCultivation
+    SubClassOf: LiberatingWork
 Class: ThirstProduction
 Class: ThirstForRobes
     SubClassOf: ThirstProduction
@@ -363,6 +352,11 @@ Class: MineMaking
     SubClassOf: Appropriation
 Class: IMaking
     SubClassOf: Appropriation
+Class: DesireConcerningAppropriation
+Class: DesireConcerningMineMaking
+    SubClassOf: DesireConcerningAppropriation
+Class: DesireConcerningIMaking
+    SubClassOf: DesireConcerningAppropriation
 Class: Pacification
 Class: PresentPacification
     SubClassOf: Pacification
@@ -381,9 +375,9 @@ ObjectProperty: counteracts
     Domain: NobleLineage
     Range: ThirstProduction
 
-ObjectProperty: pacifies
+ObjectProperty: aimsToPacify
     Domain: NobleLineage
-    Range: Appropriation
+    Range: DesireConcerningAppropriation
 
 ObjectProperty: hasPacificationScope
     Domain: NobleLineage
@@ -402,10 +396,10 @@ Assertion: MaterialSupportLineage providesLivelihood BoundedLivelihood
 Assertion: LiberatingWorkLineage prescribesWork AbandonmentAndCultivation
 Assertion: BoundedLivelihood enables AbandonmentAndCultivation
 
-Assertion: MaterialSupportLineage pacifies MineMaking
+Assertion: MaterialSupportLineage aimsToPacify DesireConcerningMineMaking
 Assertion: MaterialSupportLineage hasPacificationScope PresentPacification
-Assertion: LiberatingWorkLineage pacifies MineMaking
-Assertion: LiberatingWorkLineage pacifies IMaking
+Assertion: LiberatingWorkLineage aimsToPacify DesireConcerningMineMaking
+Assertion: LiberatingWorkLineage aimsToPacify DesireConcerningIMaking
 Assertion: LiberatingWorkLineage hasPacificationScope FinalPacification
 
 Constraint: BoundedLivelihood

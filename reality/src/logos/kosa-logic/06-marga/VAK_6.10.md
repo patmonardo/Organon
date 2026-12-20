@@ -1,296 +1,354 @@
-# VAK_6.10 — Expansion, Contraction, and Mastery
+# VAK_6.10 — Expansion, Return and Attention to the Remainder
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
 आसमुद्रास्थिविस्तारसंक्षेपादादिकर्मिकः ।
-पादास्थ्न आ कपालार्धत्यागात् कृतजयः स्मृतः ॥ ६.१० ॥
+पादास्थ्न आकपालार्धत्यागात् कृतजयः स्मृतः ॥ ६.१० ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 āsamudrāsthi-vistāra-saṃkṣepād ādikarmikaḥ |
-pādāsthna ā kapālārdha-tyāgāt kṛtajayaḥ smṛtaḥ || 6.10 ||
+pādāsthna ākapālārdha-tyāgāt kṛtajayaḥ smṛtaḥ || 6.10 ||
 ```
 
-VAK 6.10 describes two stages in the cultivation of the unattractive. The
-beginner learns to establish, expand, and contract the skeletal representation.
-The practitioner who has gained mastery progressively relinquishes that
-representation from the bones of the feet through one half of the skull,
-attending to the other half.
+[6.09](VAK_6.09_bhasya.md#6-the-common-support-and-the-particular-ones)
+ended with a common Support, the chain of bones. What does the
+practitioner do with it? The [Bhāṣya](VAK_6.10_bhasya.md#3-continuous-translation)
+distinguishes three degrees of practice. The first two are here.
+The striking point is how much the **beginner** already does.
 
-The transmitted `pādāsthna` is morphologically difficult. Its practical sense
-is secured by the Bhāṣya: progressive removal begins with the bones of the feet.
+**Textual note.** The separate kārikā and
+[Gokhale, p. 93, VI.10](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+give *kapālārdha*, “half the skull,” where the running transcription
+[338|12] has *kapālārtha*. The prose settles the issue by repeating
+*ardham* twice. The two occurrences refer to different halves.
+For *pādāsthna* the study retains the transmitted vowels. The
+analysis below restores the case ending before sandhi.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada or member | Morphology | Force in this passage |
 |---|---|---|
-| `ā-samudra` | prepositional compound | as far as the ocean |
-| `asthi-vistāra-saṃkṣepāt` | ablative singular compound | through expansion and contraction of the skeletal representation |
-| `ādikarmikaḥ` | nominative singular masculine | beginner in the practice |
-| `pādāsthna` | transmitted difficult form | beginning from the bones of the feet |
-| `ā-kapāla-ardha-tyāgāt` | ablative singular compound | through progressive relinquishment through half the skull |
-| `kṛta-jayaḥ` | nominative singular masculine compound | one who has achieved mastery |
-| `smṛtaḥ` | nominative singular masculine past passive participle of `√smṛ` | is considered or designated |
+| *ā-samudra* | limit expressed with *ā* in composition | as far as the ocean |
+| *asthi* | neuter stem within the compound | bone, here the represented chain of bones |
+| *vistāra* | nominal stem in composition | extension of the presentation |
+| *saṃkṣepāt* | ablative singular ending the first compound | by drawing it back, paired with extension |
+| *ādikarmikaḥ* | masculine nominative singular | one beginning the practice |
+| *pāda-asthnaḥ* | ablative singular of neuter *pādāsthi*, in the reading adopted here | from the foot bone |
+| *ā* | limit marker | as far as, up to and including |
+| *kapāla-ardha* | compound member | one half of the skull |
+| *tyāgāt* | masculine ablative singular at the end of the compound | by setting aside |
+| *kṛta-jayaḥ* | masculine nominative singular possessive compound | one who has gained mastery |
+| *smṛtaḥ* | masculine nominative singular past passive participle of √*smṛ* | is reckoned, is held to be |
 
-
-
-The paired ablatives specify the operations by which the two practitioner
-stages are known. The Bhāṣya uses the fuller expression `kṛtaparijaya` for the
-mastered practitioner and introduces a third stage, `atikrāntamanaskāra`, whose
-operation is completed in 6.11.
+```text
+# tokens: ā-samudra asthi vistāra saṃkṣepāt ādikarmikaḥ pāda-asthnaḥ ā kapāla-ardha tyāgāt kṛta-jayaḥ smṛtaḥ
+```
 
 ## 4. Grammar
 
-The first half predicates the beginner-stage:
+**What is being classified?** *Sa punar ayam aśubhāṃ bhāvayan
+yogācāras trividha ucyate*, “this practitioner cultivating the
+impure is said to be of three kinds.” It is the practitioner,
+*yogācāraḥ*, whom the verse calls *ādikarmikaḥ* and *kṛtajayaḥ*.
+The masculine singular *smṛtaḥ* agrees with the person so described.
+The grammar carries its force back into the first half.
 
-```text
-ā samudram
-    as far as the ocean
+| Ground of the designation | Designation | Predicate |
+|---|---|---|
+| *… vistāra-saṃkṣepāt* | *ādikarmikaḥ* | [*smṛtaḥ*] |
+| *… tyāgāt* | *kṛtajayaḥ* | *smṛtaḥ* |
 
-asthi-vistāra-saṃkṣepāt
-    through expansion and contraction of the skeleton
+**The first ablative covers two movements.** Resolve
+*āsamudrāsthi-* as *ā-samudra + asthi*. The *a* at the end of
+*samudra* joins the initial *a* of *asthi*. The ending of
+*saṃkṣepāt* belongs to the compound as a whole. Before the vowel
+of *ādikarmikaḥ* the final *t* is voiced to *d*. The prose tells
+us which way each movement runs. *Samudra-paryantām* qualifies
+*pṛthivīm*, the earth bounded by the ocean. Then *punaś ca
+saṃkṣipan*, “and drawing in again,” introduces the return.
 
-ādikarmikaḥ [smṛtaḥ]
-    one is considered a beginner
+**Why does *pādāsthna* end in a short vowel?** Read *pāda +
+asthnaḥ* from the weak stem *asthn-* of *asthi*. Before the
+following long *ā*, *-aḥ* loses the visarga and the vowels stay
+separate. Thus *pādāsthnaḥ + ā* gives *pādāsthna ā*. The
+[visarga rule](https://ayi.info/philosophie/sanskrit-und-devanagari/sandhi/visarga-im-auslaut)
+accounts for the surface form. The ending alone permits genitive
+or ablative singular. The paired limits and the prose favor the
+ablative of departure here.
+
+| Form | Question answered |
+|---|---|
+| *pādāsthnaḥ* | Where does the setting aside begin? |
+| *ā kapālārdha-* | How far does it proceed? |
+| *-tyāgāt* | By what operation is the practitioner reckoned to have mastery? |
+
+The prose recasts the starting point as an accusative plural,
+*pādāsthīni hitvā*, “having set aside the foot bones.” At the
+other end *kapāla + ardha* gives *kapālārdha*. The prose expands
+the endpoint into a complete act.
+
+> *kapālasyārdhaṃ hitvā ’rdhaṃ manasi karoti*
+>
+> Having set aside half of the skull, one attends to the other half.
+
+In *kapālasya + ardham* the first *a* of *ardham* joins the final
+*a* of the genitive. In *hitvā + ardham* it joins the long *ā*.
+The first *ardham* goes with the absolutive *hitvā*. The second
+goes with the finite *manasi karoti*. The same practitioner carries
+out both acts. The two accusatives have the same form and refer
+to complementary parts.
+
+The chart distinguishes the two ablatives giving grounds from the
+ablative giving the starting point. It shares the predicate across
+the two designations. The commentary's account of what remains
+under attention is tested separately in §8.
+
+```nltk-fcfg
+% start S
+# tokens: ā-samudra asthi vistāra saṃkṣepāt ādikarmikaḥ pāda-asthnaḥ ā kapāla-ardha tyāgāt kṛta-jayaḥ smṛtaḥ
+S[SEM=<(?first(?name,?a) & ?second(?name,?b))>] -> CYCLE[CASE=abl,NUM=sg,SEM=?first] BEGINNER[CASE=nom,NUM=?n,GEN=?g,SEM=?a] REMOVAL[CASE=abl,NUM=sg,SEM=?second] MASTER[CASE=nom,NUM=?n,GEN=?g,SEM=?b] RECKONED[CASE=nom,NUM=?n,GEN=?g,SEM=?name]
+CYCLE[CASE=?c,NUM=?n,SEM=<\P x.(P(x,?out) & P(x,?back) & ExtendsTo(?out,?what,?limit))>] -> LIMIT[FORM=member,SEM=?limit] BONE[FORM=stem,SEM=?what] EXTEND[FORM=stem,SEM=?out] CONTRACT[CASE=?c,NUM=?n,SEM=?back]
+REMOVAL[CASE=?c,NUM=?n,SEM=<\P x.(P(x,?act) & StartsFrom(?act,?start) & ?to(?act,?end))>] -> START[CASE=abl,NUM=sg,GEN=n,SEM=?start] TO[FORM=particle,SEM=?to] HALF[FORM=member,SEM=?end] LEAVE[CASE=?c,NUM=?n,SEM=?act]
+LIMIT[FORM=member,SEM=<ocean>] -> 'ā-samudra'
+BONE[FORM=stem,SEM=<skeleton>] -> 'asthi'
+EXTEND[FORM=stem,SEM=<expansion>] -> 'vistāra'
+CONTRACT[CASE=abl,NUM=sg,SEM=<contraction>] -> 'saṃkṣepāt'
+BEGINNER[CASE=nom,NUM=sg,GEN=m,SEM=<beginner>] -> 'ādikarmikaḥ'
+START[CASE=abl,NUM=sg,GEN=n,SEM=<footbones>] -> 'pāda-asthnaḥ'
+TO[FORM=particle,SEM=<\x y.Reaches(x,y)>] -> 'ā'
+HALF[FORM=member,SEM=<halfskull>] -> 'kapāla-ardha'
+LEAVE[CASE=abl,NUM=sg,SEM=<relinquishment>] -> 'tyāgāt'
+MASTER[CASE=nom,NUM=sg,GEN=m,SEM=<mastery>] -> 'kṛta-jayaḥ'
+RECKONED[CASE=nom,NUM=sg,GEN=m,SEM=<\x y.MarkedBy(x,y)>] -> 'smṛtaḥ'
 ```
 
-The Bhāṣya expands the compressed operation into a sequence. The practitioner
-fixes Consciousness on a body part they find agreeable, resolves on the bones
-as cleared of flesh and other coverings, establishes the complete skeleton,
-extends that determination through progressively wider surroundings to the
-ocean, and then contracts it back to the practitioner's own skeleton.
-
-The second half predicates mastery:
-
-```text
-pādāsthna [ārabhya]
-    beginning with the bones of the feet
-
-ā kapālārdha-tyāgāt
-    through relinquishment through one half of the skull
-
-kṛtajayaḥ smṛtaḥ
-    one is considered to have achieved mastery
+```nltk-dep
+'smṛtaḥ' -> 'ādikarmikaḥ' | 'kṛta-jayaḥ'
+'ādikarmikaḥ' -> 'saṃkṣepāt'
+'saṃkṣepāt' -> 'vistāra'
+'vistāra' -> 'ā-samudra' | 'asthi'
+'kṛta-jayaḥ' -> 'tyāgāt'
+'tyāgāt' -> 'pāda-asthnaḥ' | 'kapāla-ardha'
+'kapāla-ardha' -> 'ā'
 ```
-
-The prose makes clear that after setting aside one half of the skull, the
-practitioner attends to the other half; the counter-representation has been
-brought under controlled removal.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PRACTITIONER[STAGE=beginner, OPERATION=expand+contract,
-             SCOPE=own-body→ocean→own-body]
-  ← āsamudrāsthi-vistāra-saṃkṣepāt + ādikarmikaḥ
-PRACTITIONER[STAGE=mastered, OPERATION=progressive-relinquishment,
-             START=foot-bones, REMAINDER=half-skull]
-  ← pādāsthna + ā-kapālārdha-tyāgāt + kṛtajayaḥ
-```
-
-The ablatives mark the operations by which each stage is designated. The
-prose supplies the order of expansion and the half-skull remainder; the
-features sketch a future reflective model of those relations.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Through expansion and contraction of the skeletal representation as far as
-> the ocean, one is [known as] a beginner. Through relinquishing [the
-> represented bones] beginning with those of the feet through one half of the
-> skull, one is considered to have achieved mastery.
+> By extending the bones as far as the ocean and drawing them
+> back, one is [reckoned] a beginner. By setting aside [the bones]
+> from the foot bone through half the skull, one is reckoned
+> to have gained mastery.
 
 ### Bhāṣya-informed study translation
 
-> Through expansion and contraction of the bones as far as the ocean, one is a
-> beginner. Through successively setting aside [the bones], from the feet
-> through one half of the skull, one is considered to have gained mastery.
+> The beginner extends the presentation of skeletons as far as
+> the ocean and draws it back to the single skeleton of their
+> own body. One is reckoned to have gained mastery when, setting
+> aside the bones in order from the feet through half the skull,
+> one attends to the remaining half.
 
 ## 6. Philosophical Translation
 
-> Preparatory Path-capacity is trained as command over a constructed cognitive
-> field. The practitioner must be able to generate a determinate representation,
-> extend it without dispersion, contract it without losing stability, and then
-> relinquish it without returning to the afflictive presentation it opposed.
-> Mastery lies not in clinging more intensely to the antidote but in becoming
-> free with respect to its production, scope, concentration, and removal.
+> I begin with my own body. I can extend what I see there to the
+> limits of the earth and gather it back to this one body. Now I
+> leave out the bones of the feet. What remains is what I attend
+> to. How much of the change lies in what I see, and how much in
+> what I have learned to do?
 
-The complete movement is:
-
-```text
-local fixation
-    → construction
-    → universal extension
-    → concentration
-    → progressive relinquishment
-```
+This Organon reading takes the two appearances of one's own
+skeleton seriously. The Support at the return is already familiar.
+What has changed is the practitioner's capacity to extend the
+presentation and gather it again.
 
 ## 7. Technical Vocabulary
 
-**`Ādikarmika` — beginner**
+**Yogācāra and ādikarmika — the practitioner and the beginner.**
+The present participle *bhāvayan* identifies what this person is
+doing, cultivating *aśubhā*. The beginner's designation covers
+both the outward movement and the return.
 
-The practitioner at the initial stage of the actual exercise. The beginner
-must establish the skeletal Support and acquire control over its extension and
-contraction before proceeding to its systematic removal.
+**Adhimucyate and adhimokṣa — resolving upon a presentation and
+the power of resolve.** The prose first says *paśyati*, “sees,”
+of the complete skeleton. It then repeats *adhimucyate* as the
+practitioner brings a second skeleton to mind, extends the
+presentation and gathers it again. Expansion is expressly for
+increasing *adhimokṣa*.
 
-**`Asthi` — bone or skeletal framework**
+**Saṃkṣepa and citta-saṃkṣepa.** The practitioner contracts what
+is presented for the purpose of gathering Consciousness. In the
+next phase *viśeṣa* marks a further refinement of that gathering.
+The change of scope and its purpose have different grammatical
+expressions.
 
-The counter-representational material selected in 6.09 for all forms of bodily
-desire. Here it is not a static image but a field subjected to controlled
-cognitive operations.
+**Tyāga, hitvā and śeṣa.** The verse names the operation of
+setting aside. The prose expresses it by *hitvā*, “having left
+aside,” and makes *śeṣam*, “the remainder,” the object of attention.
 
-**`Asthi-vistāra` — expansion of the skeletal representation**
-
-The practitioner extends the determination from one's own body to another
-body, then monastery, park, field, and finally the earth as far as the ocean.
-The Bhāṣya assigns this operation the purpose of increasing `adhimokṣa`.
-
-**`Saṃkṣepa` — contraction or gathering**
-
-The return from the ocean-wide skeletal field to the singular representation
-of one's own skeleton. Its stated purpose is `citta-saṃkṣepa`, gathering or
-contracting Consciousness.
-
-**`Adhimokṣa` — determinate imaginative resolution**
-
-The capacity strengthened by expansion. It enables one mode of apprehension to
-be held across an increasingly broad field. The operation is deliberate
-resolution, not a claim that the earth is literally perceived as filled with
-skeletons.
-
-**`Citta-saṃkṣepa` — gathering of Consciousness**
-
-The function of contraction. The representation is drawn back from its
-extension as far as the ocean into a stable concentrated field.
-
-**`Kṛtajaya` / `kṛtaparijaya` — accomplished mastery**
-
-The kārikā uses `kṛtajaya`; the Bhāṣya gives the fuller stage-name
-`kṛtaparijaya`. Mastery is demonstrated by controlled progressive subtraction,
-not merely by maintaining the complete skeleton more forcefully.
-
-**`Tyāga` — relinquishment**
-
-Removal of the represented bones in an ordered sequence. Because the
-counter-representation itself is relinquished, `aśubha` is shown to be instrumental
-rather than an ultimate picture to which cognition must remain attached.
-
-**`Kapālārdha` — half the skull**
-
-The minimal remainder at the mastery-stage described in this verse. Its final
-removal belongs to the third practitioner-stage completed in 6.11.
-
-**`Atikrāntamanaskāra` — one whose attention has passed beyond**
-
-The third stage named in the Bhāṣya's classification but not yet described by
-this kārikā. It is recorded here only to preserve the commentary's staged
-context; its defining operation belongs to the next verse.
+**Kṛtajaya and kṛtaparijaya.** The verse says “one who has gained
+mastery.” The opening prose gives the fuller designation for one
+who has become practiced in the exercise. The third designation,
+*atikrāntamanaskāra*, is named here and explained in [6.11](VAK_6.11.md).
 
 ## 8. Logical Determination
 
-The practice operations are ordered:
+**Can one recognize the beginner from a single presentation?**
+Consider two moments. At the first the practitioner sees the whole
+skeleton of their own body. At the second the practitioner has
+drawn the presentation back from the ocean to just that skeleton.
+A description of the Support alone gives the same answer twice.
+The second moment completes an exercise that has yet to occur at
+the first.
 
-```text
-FixAttention(person, BodilyPart)
-    → RemoveCoveringFeatures(person)
-    → Establish(person, CompleteSkeletonRepresentation)
+The distinction becomes clearer if we follow the purposes given
+in the [Bhāṣya](VAK_6.10_bhasya.md#6-operations-and-functions).
 
-Establish(person, CompleteSkeletonRepresentation)
-    → Expand(person, LocalBody, OceanBoundedField)
-    → Increase(person, DeterminateResolution)
+| Operation | What changes in the presentation | What is being exercised |
+|---|---|---|
+| Expansion | One skeleton, a second, then the earth as far as the ocean filled with them | Increasing the power of resolve |
+| Contraction | The many are gathered back to the practitioner's own complete skeleton | Gathering Consciousness |
+| Successive setting aside | Within that single skeleton, parts are left out in order | A finer gathering of Consciousness |
 
-Expand(person, OceanBoundedField)
-    → Contract(person, OwnSkeleton)
-    → Gather(person, Citta)
+**Which half?** At the last step of 6.10 the practitioner leaves
+half the skull out of consideration and attends to half the skull.
+A record containing only the words “half the skull” could reverse
+the two acts without anyone noticing. The model uses *halfa* and
+*halfb* for two complementary portions. Either can be set aside.
+The text gives no preference for a particular side.
+
+The first theory reuses the two designations derived in §4.
+The next theories test the prose. *Next* connects selected
+moments in the account, with intermediate extensions omitted.
+*Returned* records whether the outward and return movements have
+been completed. The names *initial* and *back* refer to moments
+in one person's practice.
+
+For the two examples of setting aside, *Given* lists the parts
+under consideration at the start of that step. *Leaves* records
+the part set aside. *Attends* must then contain exactly the parts
+that remain. The examples record the first and last steps. The
+prose supplies *krameṇa*, “in order,” without listing every
+intermediate part.
+
+```nltk-sem
+first : (MarkedBy(beginner,expansion) & MarkedBy(beginner,contraction) & ExtendsTo(expansion,skeleton,ocean))
+second : (MarkedBy(mastery,relinquishment) & StartsFrom(relinquishment,footbones) & Reaches(relinquishment,halfskull))
 ```
 
-The beginner-stage requires bidirectional control of scope:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(MarkedBy(beginner,expansion) & MarkedBy(beginner,contraction) & ExtendsTo(expansion,skeleton,ocean) & MarkedBy(mastery,relinquishment) & StartsFrom(relinquishment,footbones) & Reaches(relinquishment,halfskull))
 
-```text
-CanExpand(person, SkeletonRepresentation)
-AND CanContract(person, SkeletonRepresentation)
-    → Stage(person, BeginnerPracticeEstablished)
+# THEORY sequence
+# EXPECT sequence T
+Next(initial,second) & Next(second,extent) & Next(extent,back)
+Shows(initial,own) & Shows(second,another) & Shows(extent,many) & Shows(back,own)
+-Returned(initial) & Returned(back)
+all x.(Returned(x) <-> (Shows(x,own) & exists y.(Next(y,x) & Shows(y,many))))
+
+# THEORY support_suffices
+# EXPECT support_suffices F
+all x.(Shows(x,own) -> Returned(x))
+
+# THEORY purposes
+# EXPECT purposes T
+Aim(expansion,strengthenresolve) & Aim(contraction,gather) & Aim(relinquishment,refine)
+
+# THEORY begin_setting_aside
+# EXPECT begin_setting_aside T
+Given(startcut,footbones) & Given(startcut,rest) & Leaves(startcut,footbones) & -Leaves(startcut,rest)
+
+# THEORY last_step
+# EXPECT last_step T
+Given(lastcut,halfa) & Given(lastcut,halfb) & -(halfa=halfb)
+(Leaves(lastcut,halfa) <-> -Leaves(lastcut,halfb))
+
+# THEORY remainder
+# EXPECT remainder T
+all x y.(Attends(x,y) <-> (Given(x,y) & -Leaves(x,y)))
+all x y.(Leaves(x,y) -> Given(x,y))
+
+# THEORY attends_to_removed_part
+# EXPECT attends_to_removed_part F
+exists x y.(Leaves(x,y) & Attends(x,y))
+
+# THEORY nothing_left
+# EXPECT nothing_left F
+-exists y.Attends(lastcut,y)
+
+# THEORY enumeration
+# EXPECT enumeration T
+Mentioned(beginner) & Mentioned(mastery) & Mentioned(third)
+
+# THEORY third_already_defined
+# EXPECT third_already_defined F
+Mentioned(third) & (exists x.MarkedBy(third,x))
 ```
 
-The mastery-stage requires controlled internal subtraction:
-
-```text
-ProgressivelyRelinquishes(
-    person,
-    SkeletonRepresentation,
-    FromFeet,
-    UntilHalfSkullRemains
-)
-    → Stage(person, MasteredPractitioner)
-```
-
-The functional dimensions remain distinct:
-
-```text
-Expansion
-    trains ExtensionOfDeterminateResolution
-
-Contraction
-    trains GatheringOfCitta
-
-Relinquishment
-    trains FreedomFromTherapeuticSupport
+```nltk-valuation
+beginner => beginner
+mastery => mastery
+third => third
+expansion => expansion
+contraction => contraction
+relinquishment => relinquishment
+skeleton => skeleton
+ocean => ocean
+footbones => footbones
+halfskull => halfskull
+initial => initial
+second => second
+extent => extent
+back => back
+own => own
+another => another
+many => many
+strengthenresolve => strengthenresolve
+gather => gather
+refine => refine
+startcut => startcut
+lastcut => lastcut
+rest => rest
+halfa => halfa
+halfb => halfb
+Mentioned => {beginner, mastery, third}
+MarkedBy => {(beginner,expansion), (beginner,contraction), (mastery,relinquishment)}
+ExtendsTo => {(expansion,skeleton,ocean)}
+StartsFrom => {(relinquishment,footbones)}
+Reaches => {(relinquishment,halfskull)}
+Next => {(initial,second), (second,extent), (extent,back)}
+Shows => {(initial,own), (second,another), (extent,many), (back,own)}
+Returned => {back}
+Aim => {(expansion,strengthenresolve), (contraction,gather), (relinquishment,refine)}
+Given => {(startcut,footbones), (startcut,rest), (lastcut,halfa), (lastcut,halfb)}
+Leaves => {(startcut,footbones), (lastcut,halfa)}
+Attends => {(startcut,rest), (lastcut,halfb)}
 ```
 
 ## 9. Interpretive Note
 
+**The same person, the same Support, a new capacity.** In
+[6.09](VAK_6.09.md#9-interpretive-note) the question was which
+practice suits this individual. The first movement of 6.10
+returns the individual to a Support already seen. Now the
+practitioner can arrive there by gathering into one what they
+have themselves extended to many.
 
-**Translation note.** The Bhāṣya supplies the local starting point, expansion through the world, contraction to one's own skeleton, clearing of flesh, purposes, and detailed subtraction. The clearing phrase `māṃsakledapītā dhimokṣakrameṇa` and `pādāsthna` remain difficult; their practical sense depends on the surrounding prose.
+**Organon reading.** There is a practical difference between
+finding one's attention confined to a single thing and being
+able to gather it there. The outward movement gives the return
+its significance. Even in the second exercise, setting aside
+something is only half the description. The other half says
+what the practitioner can still attend to.
 
-**Aśubha is an operation, not a static image.** The exercise consists in fixing,
-constructing, extending, contracting, and subtracting. Reducing it to “visualize
-a skeleton” loses the Bhāṣya's exact training sequence.
-
-**Expansion is not cosmological assertion.** Its purpose is
-`adhimokṣābhivardhana`, increase of determinate resolution. The earth filled
-with skeletons is the governed scope of the counter-representation, not a claim
-about the world's literal appearance.
-
-**Contraction is not reversal through failure.** It performs another task:
-gathering Consciousness (`citta`). The practitioner must command both extension
-and concentration.
-
-**Mastery includes relinquishing the antidote.** The skeleton is a functional
-`pratipakṣa`, not a replacement dogma about what the body ultimately is. A
-therapeutic representation that cannot be released would remain another
-dependency.
-
-**The practice remains preparatory.** This mastery concerns the construction
-and governance of a constructed skeletal Support. It does not erase 6.09's
-distinction between suppression and definitive abandonment.
-
-**Organon interpretation.** VAK 6.10 exhibits bhāvanāmayī discriminative comprehension as governed
-transformation of the cognitive field. This is project synthesis:
-
-```text
-construct
-    produce the counter-determination
-
-extend
-    apply it across the relevant cognitive field
-
-contract
-    gather it into concentrated cognition
-
-relinquish
-    remove dependence upon the counter-support itself
-```
-
-This reveals an essential requirement of Path Meaning: the operation must
-preserve provenance and intended scope, achieve its counteractive result, and
-then release its own provisional representation. In terms of 6.04, the
-skeletal field is a cultivated configuration within `saṃvṛti`; it must not be
-mistaken for the direct disclosure of `paramārtha`. Its truth is practical—its
-capacity to suppress desire and train cognition for the subsequent Path.
+The scope of *jaya* here is mastery of the exercise. The limit
+on the abandonment of affliction at the end of 6.09 still applies.
 
 ## 10. OWL++ Seed
 
@@ -302,7 +360,7 @@ Class: BeginnerAsubhaPractitioner
     SubClassOf: AsubhaPractitioner
 Class: MasteredAsubhaPractitioner
     SubClassOf: AsubhaPractitioner
-Class: BeyondSupportPractitioner
+Class: AtikrantamanaskaraPractitioner
     SubClassOf: AsubhaPractitioner
 Class: CognitiveRepresentation
 Class: SkeletonRepresentation
@@ -329,6 +387,8 @@ Class: DeterminateResolution
     SubClassOf: CognitiveCapacity
 Class: CittaGathering
     SubClassOf: CognitiveCapacity
+Class: FinerCittaGathering
+    SubClassOf: CittaGathering
 Class: RepresentationMastery
     SubClassOf: CognitiveCapacity
 
@@ -356,15 +416,17 @@ Assertion: Expansion trainsCapacity DeterminateResolution
 Assertion: Expansion resultsIn ExpandedSkeletonField
 Assertion: Contraction trainsCapacity CittaGathering
 Assertion: Contraction resultsIn CompleteSkeletonRepresentation
-Assertion: ProgressiveRelinquishment trainsCapacity RepresentationMastery
+Assertion: ProgressiveRelinquishment trainsCapacity FinerCittaGathering
 Assertion: ProgressiveRelinquishment resultsIn HalfSkullRepresentation
 
 Rule: performsOperation(?person, Expansion)
       AND performsOperation(?person, Contraction)
+      AND returnsToOwnSkeleton(?person, Contraction)
     -> BeginnerAsubhaPractitioner(?person)
 
 Rule: performsOperation(?person, ProgressiveRelinquishment)
       AND leavesRemainder(?person, HalfSkullRepresentation)
+      AND attendsToRemainder(?person, HalfSkullRepresentation)
     -> MasteredAsubhaPractitioner(?person)
 
 Constraint: SkeletonRepresentation

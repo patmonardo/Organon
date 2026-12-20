@@ -14,353 +14,307 @@ vṛttasthaḥ śrutacintāvān bhāvanāyāṃ prayujyate |
 nāmobhayārthaviṣayāḥ śrutamayyādikā dhiyaḥ || 6.5 ||
 ```
 
-VAK 6.05 begins the practitioner's preparation for seeing the truths. One who
-is established in conduct and possesses learning and reflection applies
-oneself to cultivation. The three cognitions formed from learning, reflection,
-and cultivation are then distinguished by their Conditions: name, both name
-and Meaning, and Meaning.
+[6.04](VAK_6.04.md#4-grammar) used *dhiyā*, “by thought,” to say how
+one excludes other dharmas. Here the same noun returns as *dhiyaḥ*,
+the subject of the second half. How are these understandings formed?
+The [Bhāṣya](VAK_6.05_bhasya.md#3-continuous-translation) begins one
+step earlier. What does the person who wants to see the truths do first?
+
+**Textual note.** Both local Sanskrit files and the main text of
+[Pradhan, p. 334](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=177)
+read *-viṣayā* before *śruta-*. The study retains *-viṣayāḥ* as printed
+by [Gokhale, p. 93, VI.5](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+The three words of the second half agree in the feminine plural.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `vṛtta-sthaḥ` | nominative singular masculine compound | established in disciplined conduct |
-| `śruta-cintā-vān` | nominative singular masculine possessive compound | possessing learning and reflection |
-| `bhāvanāyām` | locative singular feminine | in cultivation |
-| `prayujyate` | third-person singular present middle/passive of `pra-√yuj` | applies or engages oneself |
-| `nāma-ubhaya-artha-viṣayāḥ` | nominative plural feminine distributive compound | having name, both name and Meaning, and Meaning as their respective Conditions |
-| `śruta-mayī-ādikāḥ` | nominative plural feminine | beginning with that formed from learning |
-| `dhiyaḥ` | nominative plural feminine of `dhī` | cognitions or understandings |
-
-
-
-`Ubhaya` abbreviates `nāma-artha`, name and Meaning together. The compact
-compound distributes three Conditions across the three cognitions in sequence:
+| *vṛtta-sthaḥ* | masculine nominative singular compound | established in conduct |
+| *śruta-cintā-vān* | masculine nominative singular possessive in *-vant* | possessed of learning from hearing and of reflection |
+| *bhāvanāyām* | feminine locative singular of *bhāvanā* | in cultivation |
+| *prayujyate* | third person singular present in *-ya-te*, *pra-√yuj* | applies oneself, engages |
+| *nāma-ubhaya-artha-viṣayāḥ* | feminine nominative plural possessive compound | having name, both and Meaning as respective Conditions |
+| *śruta-mayī-ādikāḥ* | feminine nominative plural adjective | beginning with the one formed through hearing |
+| *dhiyaḥ* | feminine nominative plural of *dhī* | understandings, glossed here as forms of Prajñā |
 
 ```text
-nāma
-ubhaya = nāma + artha
-artha
+# tokens: vṛtta-sthaḥ śruta-cintā-vān bhāvanāyām prayujyate nāma-ubhaya-artha-viṣayāḥ śruta-mayī-ādikāḥ dhiyaḥ
 ```
-
-The Bhāṣya consistently names these cognitions as three forms of `discriminative comprehension` and
-then supplements the Condition-series with a causal account of how
-each is generated.
 
 ## 4. Grammar
 
-The first half gives the practitioner's qualification and action:
+**Who undertakes cultivation?** The two masculine singulars describe one
+practitioner. The ending *-vān* takes *śruta* and *cintā* together.
+The locative answers “in what?” Restore *bhāvanāyāṃ prayujyate* to
+*bhāvanāyām prayujyate*. The action expressed by the one finite verb
+is undertaking cultivation. The Bhāṣya calls this person *draṣṭukāmaḥ*,
+“desirous of seeing.” The wish to see the truths gives the action its
+direction.
 
-```text
-vṛttasthaḥ
-    established in conduct
+**Where does the subject change?** The Bhāṣya interrupts the verse
+with *kiṃ punar āsāṃ prajñānāṃ lakṣaṇam*, “What distinguishes these
+forms of Prajñā?” [334|20]. Now read the last word first. *Dhiyaḥ*
+is feminine nominative plural. Both long compounds qualify it.
+Supply *santi* if a copula is wanted. Carrying the singular
+*prayujyate* into this sentence would obscure the change.
 
-śrutacintāvān
-    possessing learning and reflection
+| In the verse | Resolve | What the form tells us |
+|---|---|---|
+| *nāmobhaya-* | *nāma + ubhaya* | *a + u* gives *o*. |
+| *-obhayārtha-* | *ubhaya + artha* | *a + a* gives *ā*. The middle member takes in both of its neighbors. |
+| *śrutamayyādikā* | *śruta-mayī + ādikāḥ* | Final *ī* becomes *y* before *ā*. The visarga of *-āḥ* drops before *dh*. |
 
-bhāvanāyāṃ prayujyate
-    applies oneself to cultivation
+**How do seven words give us two series?** *Ādikāḥ* names a series
+by its first member. Before quoting the second half, the prose has
+already given its members in order [334|18–19]. Set them opposite the
+three members governed by *-viṣaya*. The middle *ubhaya*, “both,”
+gives two relations for one understanding.
+
+| Understanding | Expand its predicate | Condition |
+|---|---|---|
+| *śrutamayī dhīḥ* | *nāma-viṣayā* | name |
+| *cintāmayī dhīḥ* | *nāma-artha-viṣayā* | name and Meaning |
+| *bhāvanāmayī dhīḥ* | *artha-viṣayā* | Meaning |
+
+The chart keeps each compound as one token. The ordered values of
+*śrutamayyādikāḥ* come from this prose expansion. The predicate
+distributes four Condition relations across them. The first clause
+describes one representative practitioner. It makes no prediction
+about everyone who has heard and reflected.
+
+```nltk-fcfg
+% start S
+# tokens: vṛtta-sthaḥ śruta-cintā-vān bhāvanāyām prayujyate nāma-ubhaya-artha-viṣayāḥ śruta-mayī-ādikāḥ dhiyaḥ
+S[SEM=<(?practice & ?series)>] -> PRACTICE[SEM=?practice] SERIES[SEM=?series]
+PRACTICE[SEM=<(?stands(?who) & ?has(?who) & ?act(?who,?where))>] -> STANDING[CASE=nom,NUM=?n,GEN=?g,REF=?who,SEM=?stands] POSSESSOR[CASE=nom,NUM=?n,GEN=?g,SEM=?has] CULTIVATION[CASE=loc,NUM=sg,SEM=?where] ENGAGES[NUM=?n,PERSON=third,SEM=?act]
+SERIES[SEM=<(?kind(?a) & ?kind(?b) & ?kind(?c) & ?assign(?a,?b,?c))>] -> CONDITIONS[CASE=nom,NUM=?n,GEN=?g,SEM=?assign] BEGINNING[CASE=nom,NUM=?n,GEN=?g,FIRST=?a,MIDDLE=?b,LAST=?c] UNDERSTANDINGS[CASE=nom,NUM=?n,GEN=?g,SEM=?kind]
+STANDING[CASE=nom,NUM=sg,GEN=m,REF=<student>,SEM=<\x.Established(x,conduct)>] -> 'vṛtta-sthaḥ'
+POSSESSOR[CASE=nom,NUM=sg,GEN=m,SEM=<\x.(Possesses(x,learning) & Possesses(x,reflection))>] -> 'śruta-cintā-vān'
+CULTIVATION[CASE=loc,NUM=sg,GEN=f,SEM=<cultivation>] -> 'bhāvanāyām'
+ENGAGES[NUM=sg,PERSON=third,SEM=<\x y.Engages(x,y)>] -> 'prayujyate'
+CONDITIONS[CASE=nom,NUM=pl,GEN=f,SEM=<\x y z.(Condition(x,name) & Condition(y,name) & Condition(y,meaning) & Condition(z,meaning))>] -> 'nāma-ubhaya-artha-viṣayāḥ'
+BEGINNING[CASE=nom,NUM=pl,GEN=f,FIRST=<heard>,MIDDLE=<reflected>,LAST=<cultivated>] -> 'śruta-mayī-ādikāḥ'
+UNDERSTANDINGS[CASE=nom,NUM=pl,GEN=f,SEM=<\x.Understanding(x)>] -> 'dhiyaḥ'
 ```
 
-The Bhāṣya expands the sequence genetically: one who wishes to see the truths
-first guards ethical conduct, receives teaching conformable to seeing, hears
-the Meaning, reflects without inversion, and then engages in cultivation.
-
-The second half has the plural subject `dhiyaḥ`, qualified by
-`śrutamayyādikāḥ`. The compound `nāmobhayārthaviṣayāḥ` supplies three
-successive Condition-relations:
-
-```text
-śrutamayī dhī
-    nāma-viṣayā
-
-cintāmayī dhī
-    nāma-artha-viṣayā
-
-bhāvanāmayī dhī
-    artha-viṣayā
+```nltk-dep
+'prayujyate' -> 'vṛtta-sthaḥ' | 'śruta-cintā-vān' | 'bhāvanāyām' | 'dhiyaḥ'
+'dhiyaḥ' -> 'nāma-ubhaya-artha-viṣayāḥ' | 'śruta-mayī-ādikāḥ'
 ```
 
-The Bhāṣya describes what each takes as Support (`ālambana`). It then reports an
-objection: alternating between name and Meaning does not securely establish
-the intrinsic distinction of reflective discriminative comprehension. Vasubandhu therefore offers a
-causal definition based on authoritative teaching, reasoning, and samādhi.
-
-**Feature Grammar direction.** The singular practitioner of the first half
-governs `prayujyate`; the feminine plural `dhiyaḥ` governs the second half.
-The three members of `nāma-ubhaya-artha-viṣayāḥ` distribute in order over the
-three discriminative comprehensions:
-
-```text
-PRACTITIONER[NUM=sg, HAS=śruta+cintā] → ENGAGES[bhāvanā]
-DHĪ[NUM=pl, SERIES=śrutamayī+cintāmayī+bhāvanāmayī]
-    → CONDITION-SERIES[nāma+(nāma+artha)+artha]
-```
-
-This specifies agreement and ordered distribution for a later NLTK Feature
-Grammar. The Bhāṣya's causal alternative is a separate semantic relation,
-not another parse of the compound.
+The dependency tree joins the clause heads for the verse as a whole.
+The feature grammar checks the two sets of agreement separately.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Established in conduct and possessing learning and reflection, one applies
-> oneself to cultivation. The cognitions beginning with that formed from
-> learning have name, both [name and Meaning], and Meaning as their respective
-> Conditions.
+> Established in conduct and possessed of learning and reflection,
+> one applies oneself to cultivation. The understandings beginning
+> with that formed through hearing have name, both and Meaning as
+> their respective Conditions.
 
 ### Bhāṣya-informed study translation
 
-> One established in conduct, possessing learning and reflection, applies
-> oneself to cultivation. The cognitions formed from learning and the rest
-> have name, both [name and Meaning], and Meaning as their respective Conditions.
+> Established in conduct and equipped with learning and reflection,
+> the practitioner undertakes cultivation. Prajñā formed through
+> hearing has name as its Condition, Prajñā formed through reflection
+> has both name and Meaning, and Prajñā formed through cultivation
+> has Meaning.
 
 ## 6. Philosophical Translation
 
-> The Path does not leap directly from verbal teaching into realization.
-> Disciplined conduct sustains reception; reception generates a determination
-> that reflection must test; reflection mediates expression and Meaning; and
-> samādhi generates a cultivated discriminative comprehension capable of proceeding toward Meaning
-> without dependence upon words. Directness is therefore not the absence of
-> mediation but the fruit of a completed genetic movement.
+> I hear words and ask what they mean. I can also begin from the
+> Meaning and ask what words will express it. Both movements belong
+> to reflection. What has cultivation accomplished when I can proceed
+> in the Meaning itself without having to call the words to mind?
 
-Two structures must be held together:
-
-```text
-Condition-series
-    name → name-and-Meaning → Meaning
-
-genetic structure
-    reliable teaching → reasoning → samādhi
-```
-
-The Bhāṣya preserves the middle term by insisting that cognition is determined
-by its Condition, its Support, and the ground from which it arises.
+In this Organon reading the same person who guards conduct undertakes
+the work of understanding. The Path includes the preparation through
+which that person becomes capable of Seeing. The verse leaves the
+actual attainment of Seeing open.
 
 ## 7. Technical Vocabulary
 
-**`Vṛtta` — conduct**
+**Vṛtta and śīla.** The verse says *vṛtta-sthaḥ*, “established in
+conduct.” The prose gives an action, *śīlaṃ pālayati*, “guards ethical
+conduct.” *Ādita eva* places it at the very beginning.
 
-Disciplined ethical comportment, glossed in the Bhāṣya through guarding
-`śīla`. It is the first practical condition for one who wishes to see the
-truths, not an ornamental moral preface detached from cognition.
+**Śruta and cintā.** *Śruta* is what has been heard and retained.
+*Cintā* is reflection upon it. The prose adds *aviparītam*, “without
+inversion,” to *cintayitvā*, “having reflected.”
 
-**`Śruta` — learning or received teaching**
+**Dhī and Prajñā.** The verse has *dhiyaḥ*, “understandings.” The
+prose identifies the three here as forms of *prajñā*, discriminative
+comprehension. The change in vocabulary is local to this question.
 
-Teaching received in a form conformable (`anuloma`) to seeing the truths. The
-Bhāṣya also speaks of hearing the Meaning. `Śruta` supplies the authoritative
-starting determination upon which later discriminative comprehension relies.
+**Nāma, vyañjana and artha.** *Nāma* is name. *Vyañjana* is the
+wording through which something is expressed. *Artha* is Meaning.
+The prose moves from the pair name and Meaning to the practical
+question of finding the Meaning of an expression or finding an
+expression for a Meaning.
 
-**`Cintā` — reflection**
+**Viṣaya and ālambana.** The verse distributes Conditions (*viṣaya*).
+The Vaibhāṣika explanation describes what each understanding takes as
+Support (*ālambana*). The objection tests how much one can infer
+from a particular Support.
 
-Reasoned examination that must be non-inverted before cultivation begins. In
-the first account, it mediates name and Meaning in both directions. In the
-causal model, it is discriminative comprehension born from `yukti-nidhyāna`, sustained examination
-through reasoning.
+**Niśritya and nirapekṣā.** *Niśritya* means “having relied upon.”
+The later Prajñā arises in reliance on the preceding one.
+*Vyañjana-nirapekṣā* says that cultivated Prajñā can operate
+independently of wording. What one relies on in coming to understand
+and what one still needs in order to proceed are distinct questions.
 
-**`Bhāvanā` — cultivation**
-
-The stage into which the qualified practitioner enters. The Bhāṣya's strongest
-definition is not mere repetition and not Meaning as Condition alone:
-`bhāvanāmayī discriminative comprehension` is born from samādhi.
-
-**`Śrutamayī discriminative comprehension` — discriminative comprehension formed from learning**
-
-According to the kārikā, its Condition is name; the Bhāṣya calls name its
-Support. Vasubandhu's causal
-definition identifies it as certainty (`niścaya`) born from the authority or
-validity of reliable teaching (`āptavacana-prāmāṇya`).
-
-**`Cintāmayī discriminative comprehension` — discriminative comprehension formed from reflection**
-
-According to the first account, it moves from expression to Meaning and from
-Meaning back to expression. Other teachers object that this alternating
-Support-relation fails to define it securely. Vasubandhu's causal account
-distinguishes it as born from reasoning and examination.
-
-**`Bhāvanāmayī discriminative comprehension` — discriminative comprehension formed from cultivation**
-
-It proceeds toward Meaning independently of verbal formulation
-(`vyañjana-nirapekṣā arthe pravartate`). Its decisive genetic determination is
-`samādhija`, born from samādhi.
-
-**`Nāma` — name**
-
-The verbal designation that first presents the teaching.
-It is not discarded as false; its support-function becomes progressively less
-necessary as discriminative comprehension is transformed.
-
-**`Artha` — Meaning**
-
-What the teaching is about and what cultivational discriminative comprehension takes independently
-of verbal formulation. Capitalized **Meaning** marks our controlled project
-usage; it does not add a separate Sanskrit technical term beyond `artha`.
-
-**`Viṣaya / ālambana` — Condition / Support**
-
-The kārikā says `viṣaya`, Condition; the Bhāṣya specifies `ālambana`, Support.
-Their ordered targets are genuine but insufficient by themselves to define
-all three forms of discriminative comprehension without ambiguity. Both
-relations are distinct from Object, the comprehended truth of a Thing.
-
-**`Niśritya` — relying upon**
-
-The Bhāṣya's genetic connective:
-
-```text
-śrutamayī discriminative comprehension
-    relied upon by cintāmayī discriminative comprehension
-
-cintāmayī discriminative comprehension
-    relied upon by bhāvanāmayī discriminative comprehension
-```
-
-Later discriminative comprehension does not arise independently of the earlier form, even when it no
-longer depends upon the same verbal support.
-
-**`Āptavacana-prāmāṇya` — authority of reliable teaching**
-
-The source from which the certainty of learning-born discriminative comprehension arises. This is a
-Bhāṣya determination, not wording present in the kārikā.
-
-**`Yukti-nidhyāna` — reasoned examination**
-
-The generating ground of reflective discriminative comprehension. It prevents the middle form from
-being reduced to an unstable alternation between two Supports.
-
-**`Samādhija` — born from samādhi**
-
-The generating ground of cultivational discriminative comprehension. This is the verse-unit's
-strongest determination of how discriminative comprehension proceeds toward Meaning without
-verbal dependence.
-
-**`Vyañjana-nirapekṣa` — independent of verbal formulation**
-
-Cultivational discriminative comprehension operates toward Meaning without relying on words. This is
-achieved independence from linguistic support, not a rejection of the
-learning and reflection through which it was generated.
+**Niścaya and the suffix -ja.** *Niścayaḥ* is ascertainment. Carry this
+masculine noun forward through *yukti-nidhyāna-jaḥ*, “born of reasoned
+examination,” and *samādhi-jaḥ*, “born of samādhi.” The three feminine
+forms in *-mayī* still refer to *prajñā*. The shift in gender makes
+the repeated sense of ascertainment audible.
 
 ## 8. Logical Determination
 
-The Path preparation is:
+**Can the middle be distinguished?** Suppose I encounter someone
+working with a name. Are they receiving the teaching, or are they
+using its wording to draw out its Meaning? Suppose I encounter them
+attending to the Meaning. Are they seeking the right formulation, or
+can they proceed without one? A single observation of the Support
+admits two answers in each case.
 
-```text
-EstablishedIn(person, DisciplinedConduct)
-AND Possesses(person, Learning)
-AND Possesses(person, NonInvertedReflection)
-    → EngagesIn(person, Cultivation)
+Read the repeated *kadācit* in the [Bhāṣya](VAK_6.05_bhasya.md#3-continuous-translation)
+[334|22–23]. The instrument of one act becomes what the other seeks.
+Supply *ākarṣati*, “draws out,” a second time.
+
+| Instrumental | Accusative | Direction of reflection |
+|---|---|---|
+| *vyañjanena* | *artham* | Through wording one draws out Meaning. |
+| *arthena* | *vyañjanam* | Through Meaning one draws out wording. |
+
+The verse's *ubhaya* gives reflection its full range. The prose's
+“sometimes … sometimes” distinguishes two acts within that range.
+The objection *cintāmayī prajñā na sidhyati* concerns the proposed
+way of identifying the middle. The objection leaves the activity of
+reflection in plain view.
+
+**What changes with the causal reading?** Ask how the ascertainment
+arose. The closing explanation reads *-maya* in the sense of cause
+(*hetau*). Reasoned examination can generate ascertainment while one
+works in either direction. That gives reflection a determination of
+its own even when it shares a Support with its neighbor.
+
+| Prajñā | What the verse assigns | What gives rise to ascertainment in the closing account |
+|---|---|---|
+| *śrutamayī* | name | *āpta-vacana-prāmāṇya*, the authority of a trustworthy speaker's words |
+| *cintāmayī* | name and Meaning | *yukti-nidhyāna*, examination through reasoning |
+| *bhāvanāmayī* | Meaning | *samādhi* |
+
+**What has the swimmer let go of?** The trained swimmer can cross
+without holding a float. The explanation of *niśritya* still stands.
+Cultivated Prajñā arises relying on reflective Prajñā. What the
+swimmer can dispense with illustrates a present independence from
+wording. It gives no reason to erase the history of learning.
+
+**Reading the model.** The first theory is derived from the verse.
+*Condition* and *Support* record separate readings of the same range.
+A pair in *Support* means that the form can take that Support. It says
+nothing about simultaneity. *Draws* distinguishes the two directions
+of reflection. *Ground* gives the three causes named in the closing
+account. The uniqueness checks compare one Support or one ground
+across these three forms only. They make no claim about all possible
+acts of Knowing.
+
+```nltk-sem
+practice : (Established(student,conduct) & (Possesses(student,learning) & Possesses(student,reflection)) & Engages(student,cultivation))
+series : (Understanding(heard) & Understanding(reflected) & Understanding(cultivated) & (Condition(heard,name) & Condition(reflected,name) & Condition(reflected,meaning) & Condition(cultivated,meaning)))
 ```
 
-The kārikā's Condition-series is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Established(student,conduct) & (Possesses(student,learning) & Possesses(student,reflection)) & Engages(student,cultivation)) & (Understanding(heard) & Understanding(reflected) & Understanding(cultivated) & (Condition(heard,name) & Condition(reflected,name) & Condition(reflected,meaning) & Condition(cultivated,meaning))))
 
-```text
-SrutamayiPrajna
-    hasCondition Name
+# THEORY reliance
+# EXPECT reliance T
+ReliesOn(reflected,heard) & ReliesOn(cultivated,reflected)
 
-CintamayiPrajna
-    hasCondition NameAndMeaning
+# THEORY supports
+# EXPECT supports T
+Support(heard,name) & -Support(heard,meaning)
+Support(reflected,name) & Support(reflected,meaning)
+Support(cultivated,meaning) & -Support(cultivated,name)
 
-BhavanamayiPrajna
-    hasCondition Meaning
-    AND independentOf VerbalFormulation
+# THEORY reciprocal
+# EXPECT reciprocal T
+Draws(reflected,wording,meaning) & Draws(reflected,meaning,wording)
+
+# THEORY name_identifies_hearing
+# EXPECT name_identifies_hearing F
+all x.(Support(x,name) -> (x = heard))
+
+# THEORY meaning_identifies_cultivation
+# EXPECT meaning_identifies_cultivation F
+all x.(Support(x,meaning) -> (x = cultivated))
+
+# THEORY one_support_suffices
+# EXPECT one_support_suffices F
+all x y z.((Support(x,z) & Support(y,z)) -> (x = y))
+
+# THEORY causes
+# EXPECT causes T
+Ground(heard,authority) & Ground(reflected,reasoning) & Ground(cultivated,samadhi)
+
+# THEORY distinct_grounds
+# EXPECT distinct_grounds T
+all x y z.((Ground(x,z) & Ground(y,z)) -> (x = y))
+
+# THEORY achieved_independence
+# EXPECT achieved_independence T
+ReliesOn(cultivated,reflected) & IndependentOf(cultivated,wording) & Support(cultivated,meaning)
 ```
 
-The genetic dependence is:
-
-```text
-SrutamayiPrajna
-    → reliedUponBy CintamayiPrajna
-
-CintamayiPrajna
-    → reliedUponBy BhavanamayiPrajna
-```
-
-The objection exposes underdetermination by Support alone:
-
-```text
-TakesSupport(cognition, Name)
-    → candidate SrutamayiPrajna
-
-TakesSupport(cognition, Meaning)
-    → candidate BhavanamayiPrajna
-
-AlternatesBetween(Name, Meaning)
-    ↛ SufficientDefinitionOf(CintamayiPrajna)
-```
-
-The stronger causal model is:
-
-```text
-BornFromCertaintyOfReliableTeaching(x)
-    → SrutamayiPrajna(x)
-
-BornFromReasonedExamination(x)
-    → CintamayiPrajna(x)
-
-BornFromSamadhi(x)
-    → BhavanamayiPrajna(x)
-```
-
-Thus:
-
-```text
-CognitionIdentity
-    requires
-ConditionSeries + SupportSeries + GeneticGround
+```nltk-valuation
+student => student
+conduct => conduct
+learning => learning
+reflection => reflection
+cultivation => cultivation
+heard => heard
+reflected => reflected
+cultivated => cultivated
+name => name
+wording => wording
+meaning => meaning
+authority => authority
+reasoning => reasoning
+samadhi => samadhi
+Established => {(student,conduct)}
+Possesses => {(student,learning), (student,reflection)}
+Engages => {(student,cultivation)}
+Understanding => {heard, reflected, cultivated}
+Condition => {(heard,name), (reflected,name), (reflected,meaning), (cultivated,meaning)}
+ReliesOn => {(reflected,heard), (cultivated,reflected)}
+Support => {(heard,name), (reflected,name), (reflected,meaning), (cultivated,meaning)}
+Draws => {(reflected,wording,meaning), (reflected,meaning,wording)}
+Ground => {(heard,authority), (reflected,reasoning), (cultivated,samadhi)}
+IndependentOf => {(cultivated,wording)}
 ```
 
 ## 9. Interpretive Note
 
+**From the two truths to the work of seeing.** In [6.04](VAK_6.04.md#8-logical-determination)
+the question was whether a determinate Cognition still arises under
+analysis. Here the inquiry turns toward the formation of the power
+that performs such an analysis. The closing account makes the genesis
+of an understanding part of its determination.
 
-**Translation note.** The verse gives three Conditions; the Bhāṣya specifies the corresponding Supports for learning, reflection, and cultivation—name, name with Meaning, and Meaning without reliance on words—and then supplies a causal account.
-
-**Conduct belongs to the genesis of seeing.** The Bhāṣya answers “How are the
-truths seen?” by beginning with guarding conduct. Ethical formation is internal
-to the preparation of adequate cognition.
-
-**The three discriminative comprehensions form a dependent movement.** `Niśritya` prevents their
-treatment as three independent learning styles. Each later form arises relying
-upon the earlier determination.
-
-**The swimmer analogy expresses achieved independence.** Learning-born discriminative comprehension
-holds linguistic support like an untrained swimmer; reflection sometimes
-releases and regains it; cultivation crosses without needing that support. The
-analogy concerns support, not the erasure of the preceding formation.
-
-**The Bhāṣya criticizes the elegant surface triad.** Name, both, and Meaning
-give a useful ordered progression, but the middle cognition threatens to
-collapse. The causal definition restores it through its distinctive genesis in
-reasoning.
-
-**Bhāvanā requires samādhi.** Meaning as direct Condition does not by itself
-constitute cultivation-born discriminative comprehension. Its determining ground is samādhi. This is
-the textual basis for speaking of a required cultivation-ground without yet
-importing the later Organon term `saṃyama-bhūmi` into Vasubandhu's wording.
-
-**Organon interpretation.** VAK 6.05 gives the first explicit architecture of
-Meaning's passage from verbal presentation into Path-capacity. The following
-is project synthesis:
-
-```text
-nāma
-    Meaning presented in linguistic support
-
-nāma + artha
-    Meaning reflectively mediated and tested
-
-artha
-    Meaning directly cultivated without verbal dependence
-
-samādhi
-    the generating ground of bhāvanāmayī discriminative comprehension
-```
-
-This sharpens the Ideal Copula. Meaning does not merely sit statically between
-Truth and Knowledge. It moves through distinct supports and modes of genesis
-until discriminative comprehension becomes capable of bearing Meaning directly. Our prospective
-`saṃyama-bhūmi` names a larger Yoga–Organon synthesis; the Kośa's exact term
-here is `samādhi`, and that source boundary must remain visible.
+**Organon reading.** In our study of Buddhi as the Hub, the same
+Meaning can be available to reflection and to cultivation at distinct
+levels of Cognition. If we record only what is before the practitioner,
+we lose the distinction between finding the words for a Meaning and
+proceeding in that Meaning independently of words. That is a practical
+reason to ask what activity the practitioner is exercising and how
+that power arose. The verse and prose establish the three forms of
+Prajñā. The Hub is our interpretation of their relevance to the Agent.
 
 ## 10. OWL++ Seed
 
@@ -439,6 +393,6 @@ View: ThreePrajnaPathGenesis
                SourceProvenance
 ```
 
-The seed keeps Condition, Support, and genetic ground as distinct relations. It
-represents the essential Bhāṣya result: cultivational discriminative comprehension is not merely
-about Meaning but is generated from samādhi.
+This provisional sketch groups the two terms of *ubhaya* under one
+label. The executable reading in §8 keeps the two relations separate
+so that the objection about a single Support can be tested.

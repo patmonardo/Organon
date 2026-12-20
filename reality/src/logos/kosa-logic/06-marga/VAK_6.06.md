@@ -1,4 +1,4 @@
-# VAK_6.06 — Two Withdrawals; Discontent and Great Desire
+# VAK_6.06 — The Two Withdrawals, Discontent and Great Desire
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -11,323 +11,322 @@
 
 ```text
 vyapakarṣa-dvayavato nāsantuṣṭa-mahecchayoḥ |
-labdhe bhūyaḥ-spṛhātuṣṭir alabdhēcchā mahecchatā || 6.6 ||
+labdhe bhūyaḥ spṛhātuṣṭir alabdhecchā mahecchatā || 6.6 ||
 ```
 
-VAK 6.06 states the practical conditions under which the cultivation introduced
-in 6.05 can be accomplished. The practitioner requires twofold withdrawal,
-which is easy for one of few desires and contentment but not for one governed
-by discontent or great desire.
+[6.05](VAK_6.05.md#4-grammar) ended with a practitioner undertaking
+cultivation. The [Bhāṣya](VAK_6.06_bhasya.md#3-continuous-translation)
+now asks how cultivation succeeds for that very person. Listen for a
+change of question between the two genitives of the first line.
+
+**Textual note.** The running verse [335|14] ends in *mahecchātā*.
+The separate kārikā, the closing definition [335|18] and the printed
+texts of [Pradhan, p. 335](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=177)
+and [Gokhale, p. 93, VI.6](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+support *mahecchatā*. The IAST spaces *bhūyaḥ spṛhā* with Gokhale
+and uses the simple *e* of *alabdhecchā*. Where the separate
+text reads *-vataḥ nāsaṃtuṣṭa-*, the study gives continuous
+sandhi *-vato nāsantuṣṭa-* and writes the nasal before *t* as *n*.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `vyapakarṣa-dvaya-vataḥ` | genitive singular masculine possessive compound | of one possessing the two withdrawals |
-| `na` | negative particle | not |
-| `asantuṣṭa-mahecchayoḥ` | genitive dual masculine compound | of the discontented person and the person of great desire |
-| `labdhe` | locative singular neuter past participle of `√labh` | with respect to what has been obtained |
-| `bhūyaḥ-spṛhā` | nominative singular feminine compound | longing for more |
-| `atuṣṭiḥ` | nominative singular feminine | discontent or dissatisfaction |
-| `alabdha-icchā` | nominative singular feminine compound | desire for what has not been obtained |
-| `mahecchatā` | nominative singular feminine abstract noun | great desire |
+| *vyapakarṣa-dvaya-vataḥ* | masculine genitive singular of a possessive in *-vant* | for one who has the pair of withdrawals |
+| *na* | negative particle | denies ease of withdrawal to each of the following two |
+| *asantuṣṭa-mahecchayoḥ* | masculine genitive dual, coordinative compound | for the discontented person and the person of great desire |
+| *labdhe* | neuter locative singular of *labdha*, past participle of √*labh* | with regard to what has been obtained |
+| *bhūyaḥ* | comparative adverb | more |
+| *spṛhā* | feminine nominative singular | longing |
+| *atuṣṭiḥ* | feminine nominative singular | discontent |
+| *alabdha-icchā* | feminine nominative singular compound | desire for what has yet to be obtained |
+| *mahecchatā* | feminine nominative singular abstract noun in *-tā* | great desire |
 
-
-
-The first half is elliptical. The Bhāṣya supplies the governing question: for
-whom is the twofold withdrawal needed for cultivation readily accomplished?
-It answers by naming the positive conditions `alpeccha` and `saṃtuṣṭa`, then
-excludes their opposites.
-
-The second half states inherited definitions that the Bhāṣya subsequently
-subjects to criticism and revises. The kārikā wording must therefore remain
-distinct from Vasubandhu's stronger prose determination.
+```text
+# tokens: vyapakarṣa-dvaya-vataḥ na asantuṣṭa-mahecchayoḥ labdhe bhūyaḥ spṛhā atuṣṭiḥ alabdha-icchā mahecchatā
+```
 
 ## 4. Grammar
 
-The first half contrasts possessors of practical qualifications:
+**What happened to the verb of 6.05?** *Bhāvanāyāṃ prayujyate*,
+“one undertakes cultivation,” returns as *bhāvanāyāṃ prayuktasya*,
+“for one engaged in cultivation.” The practitioner now stands in the
+genitive. *Bhāvanā* itself moves from the locative to the nominative
+and becomes the subject of *saṃpadyate*, “succeeds.”
 
-```text
-vyapakarṣa-dvayavataḥ [sukaraṃ / bhāvanā sidhyati]
-    for one possessing twofold withdrawal
+**Which predicate goes with which genitive?** The verse contains no
+finite verb. Restore the two questions precisely where the Bhāṣya
+asks them.
 
-na asantuṣṭa-mahecchayoḥ
-    not for the discontented or greatly desirous
+| Question in the prose | Answer in the verse | What is supplied |
+|---|---|---|
+| *Kathaṃ bhāvanā saṃpadyate?* [335\|08] | *vyapakarṣa-dvaya-vataḥ* | Cultivation succeeds for one who possesses the two withdrawals. |
+| *Vyapakarṣa-dvayaṃ kasya sukaraṃ bhavati?* [335\|11] | *na asantuṣṭa-mahecchayoḥ* | Twofold withdrawal is easy for neither of these two. |
+
+*Dvaya* counts withdrawals belonging to **one** practitioner.
+The ending *-yoḥ* in the second answer counts **two** kinds of
+practitioner. The singular *kasya*, “for whom?”, fixes the genitive
+reading of the dual. The positive answer in the prose puts both
+favorable traits together in a single *yaḥ*, “one who.”
+
+Restore *-vato nāsantuṣṭa-* to *-vataḥ na asantuṣṭa-*. The first
+*-aḥ* becomes *-o* before *n*. The *a* of *na* then joins the privative
+*a-* of *asantuṣṭa*. The independent *na* governs the answer about
+ease. The prefix belongs to the description of the first person.
+
+**Where is the discontent in the word division?** Resolve
+*spṛhātuṣṭir* as *spṛhā + atuṣṭiḥ*. The initial *a-* of discontent
+is absorbed into the long *ā*. Reading *tuṣṭiḥ* here would make longing
+for more the definition of contentment. The preceding question
+*kā punar iyam asaṃtuṣṭiḥ* [335|13] and the following explanation settle the division. Before
+the next vowel *atuṣṭiḥ* becomes *atuṣṭir*.
+
+The two definitions have different syntax. *Labdhe* is a free locative
+qualifying the longing for more. In *alabdha + icchā* the vowels *a + i*
+give *e* inside the compound. The prose subsequently gives us the parallel
+locatives *labdheṣu* and *alabdheṣu*.
+
+The chart supplies the two predicates from the prose. It applies the
+negation to each member of the dual. *Gloss* records the two definitions
+as stated, before the Bhāṣya puts them to the test.
+
+```nltk-fcfg
+% start S
+# tokens: vyapakarṣa-dvaya-vataḥ na asantuṣṭa-mahecchayoḥ labdhe bhūyaḥ spṛhā atuṣṭiḥ alabdha-icchā mahecchatā
+S[SEM=<(?practice & ?first & ?second)>] -> PRACTICE[SEM=?practice] FIRST[SEM=?first] SECOND[SEM=?second]
+PRACTICE[SEM=<(CultivationSucceedsFor(?who) & ?neg(WithdrawalEasyFor(?a)) & ?neg(WithdrawalEasyFor(?b)))>] -> POSSESSOR[CASE=gen,NUM=sg,GEN=m,SEM=?who] NEG[SEM=?neg] PAIR[CASE=gen,NUM=du,GEN=m,LEFT=?a,RIGHT=?b]
+FIRST[SEM=<?wish(?label,?degree,?base)>] -> OBTAINED[CASE=loc,NUM=sg,GEN=n,SEM=?base] MORE[FORM=adv,SEM=?degree] LONGING[CASE=nom,NUM=?n,GEN=?g,SEM=?wish] DISCONTENT[CASE=nom,NUM=?n,GEN=?g,SEM=?label]
+SECOND[SEM=<?wish(?label)>] -> DESIRE[CASE=nom,NUM=?n,GEN=?g,SEM=?wish] GREAT[CASE=nom,NUM=?n,GEN=?g,SEM=?label]
+POSSESSOR[CASE=gen,NUM=sg,GEN=m,SEM=<withdrawn>] -> 'vyapakarṣa-dvaya-vataḥ'
+NEG[SEM=<\P.-P>] -> 'na'
+PAIR[CASE=gen,NUM=du,GEN=m,LEFT=<discontented>,RIGHT=<desirous>] -> 'asantuṣṭa-mahecchayoḥ'
+OBTAINED[CASE=loc,NUM=sg,GEN=n,SEM=<obtained>] -> 'labdhe'
+MORE[FORM=adv,SEM=<more>] -> 'bhūyaḥ'
+LONGING[CASE=nom,NUM=sg,GEN=f,SEM=<\x y z.(Gloss(x,longing,z) & Seeks(x,y))>] -> 'spṛhā'
+DISCONTENT[CASE=nom,NUM=sg,GEN=f,SEM=<discontent>] -> 'atuṣṭiḥ'
+DESIRE[CASE=nom,NUM=sg,GEN=f,SEM=<\x.Gloss(x,desire,unobtained)>] -> 'alabdha-icchā'
+GREAT[CASE=nom,NUM=sg,GEN=f,SEM=<greatdesire>] -> 'mahecchatā'
 ```
 
-The exact supplied predicate comes from the Bhāṣya's framing rather than the
-kārikā's expressed syntax. The genitive singular and dual mark the persons in
-relation to whom accomplishment is affirmed or denied.
-
-The second half consists of two nominal definitions:
-
-```text
-labdhe bhūyaḥ-spṛhā
-    atuṣṭiḥ
-
-desire for more with respect to what is obtained
-    is discontent
+```nltk-dep
+'vyapakarṣa-dvaya-vataḥ' -> 'asantuṣṭa-mahecchayoḥ' | 'atuṣṭiḥ' | 'mahecchatā'
+'asantuṣṭa-mahecchayoḥ' -> 'na'
+'atuṣṭiḥ' -> 'spṛhā'
+'spṛhā' -> 'labdhe' | 'bhūyaḥ'
+'mahecchatā' -> 'alabdha-icchā'
 ```
-
-```text
-alabdhe icchā
-    mahecchatā
-
-desire with respect to what is unobtained
-    is great desire
-```
-
-The Bhāṣya identifies a logical instability: the additional amount desired in
-the first definition is itself not yet obtained. Vasubandhu therefore replaces
-mere possession-status with two distinct intentional relations.
-
-**Feature Grammar direction.** The genitive singular possessor of the two
-withdrawals contrasts with the genitive dual of the excluded dispositions.
-The second half gives two nominal definitions, each with its own locative
-qualification:
-
-```text
-PERSON[CASE=gen, NUM=sg, HAS=two-withdrawals]
-    → CULTIVATION[FEASIBILITY=easy]
-PERSON[CASE=gen, NUM=du, TYPE=discontented+greatly-desirous]
-    → CULTIVATION[FEASIBILITY=not-easy]
-
-DISCONTENT[LOC=obtained, DESIRE=more]
-GREAT-DESIRE[LOC=unobtained, DESIRE=present]
-```
-
-The Bhāṣya then tests and revises the two definitions. That semantic revision
-cannot be supplied by agreement features alone.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> [Cultivation is accomplished] for one possessing the two withdrawals, not
-> for the discontented or greatly desirous. Longing for more with respect to
-> what has been obtained is discontent; desire for what has not been obtained
-> is great desire.
+> [Cultivation succeeds] for one who has the two withdrawals.
+> [The pair is] not [easy] for the discontented or the greatly
+> desirous. Longing for more with regard to what is obtained is
+> discontent. Desire for what is unobtained is great desire.
 
 ### Bhāṣya-informed study translation
 
-> Cultivation is accomplished for one possessed of the two withdrawals, not
-> for the discontented or greatly desirous. Discontent is longing for more
-> with regard to what is obtained; great desire is desire for what is not
-> obtained.
+> Cultivation succeeds for one who withdraws in body and Consciousness.
+> This twofold withdrawal comes easily neither to a discontented person
+> nor to one of great desire. Discontent is longing for more of what
+> one has. Great desire is wanting what one has yet to obtain.
 
 ## 6. Philosophical Translation
 
-> The cultivation of Meaning requires a corresponding organization of life.
-> Bodily withdrawal loosens practical entanglement; withdrawal of
-> Consciousness loosens the unskillful thought that reproduces it. Yet
-> withdrawal remains difficult
-> while desire moves in two directions: negatively, as vexation at the
-> deficiency of what is present, and positively, as projection toward a
-> superior future possession. Contentment and fewness of desires interrupt
-> this circuit and establish the practical ground in which cultivation can be
-> sustained.
+> I may have withdrawn from company and still be preoccupied with
+> what I lack. My attention can return to the robe I have, vexed at
+> how little it affords me. Or I can be occupied with the fine robes
+> I want to acquire. What would leave me free to cultivate?
 
-The circuit is:
-
-```text
-present possession
-    judged deficient
-        → vexation
-        → projection of superior possession
-        → renewed acquisition
-        → newly deficient possession
-```
+This Organon reading brings the distinction back to practice. A change
+of surroundings can leave a train of thought undisturbed. The question
+of withdrawal must therefore be asked of both body and Consciousness.
 
 ## 7. Technical Vocabulary
 
-**`Vyapakarṣa-dvaya` — twofold withdrawal**
+**Vyapakarṣa-dvaya — the two withdrawals.** The instrumental dual
+*kāya-cittābhyām* identifies body and Consciousness. The ablative
+*saṃsarga-akuśala-vitarka-dūrīkaraṇāt* explains how withdrawal
+is effected. Read the two pairs in order. Bodily withdrawal puts
+association at a distance. Withdrawal in Consciousness puts unskillful
+thought at a distance.
 
-The Bhāṣya resolves the compound as bodily withdrawal
-(`kāya-vyapakarṣa`) and withdrawal of Consciousness
-(`citta-vyapakarṣa`). Together they make sustained cultivation practicable.
+**Alpeccha and saṃtuṣṭa — of few desires and content.** The prose
+places these qualifications together in the answer to *kasya
+sukaram*, “easy for whom?” The first concerns the reach of desire,
+the second one's relation to what one already has.
 
-**`Kāya-vyapakarṣa` — bodily withdrawal**
+**Atuṣṭi and asaṃtuṣṭi — discontent.** The shorter form occurs in
+the verse. The prose uses the longer form in both its question and
+its revised answer. The corresponding adjective *asantuṣṭa* describes
+the practitioner.
 
-Distancing the practitioner from `saṃsarga`, association or social
-entanglement. It reorganizes the external situations that continually solicit
-acquisitive and unskillful activity.
+**Maheccha and mahecchatā — greatly desirous and great desire.**
+The abstract suffix *-tā* lets the verse move from a description
+of a person in the first half to a disposition in the second.
 
-**`Citta-vyapakarṣa` — withdrawal of Consciousness**
+**Spṛhā, paritāpa and icchā — longing, vexation and desire.**
+The verse sets *spṛhā* beside *icchā*. The reply replaces the
+first with *paritāpa*. That change of noun allows the distinction
+to survive the objection.
 
-Distancing the practitioner from `akuśala-vitarka`, unskillful thought. It is
-not reducible to physical solitude, since the relevant entanglement may
-continue as mental activity after the external occasion is removed.
-The *citta* is the site of a disciplined withdrawal from a specific class of
-thought, not something extinguished by the operation.
-
-**`Saṃsarga` — association or entanglement**
-
-The external nexus from which bodily withdrawal distances the practitioner.
-The Bhāṣya does not condemn every relation indiscriminately; the term functions
-here within the practical conditions for cultivation.
-
-**`Akuśala-vitarka` — unskillful thought**
-
-The thought from which withdrawal of Consciousness distances the
-practitioner. This is the internal counterpart to external association.
-
-**`Alpeccha` / `alpecchatā` — of few desires / fewness of desires**
-
-The disposition opposed to great desire. It contracts the projected field of
-acquisition and thereby makes twofold withdrawal easier.
-
-**`Saṃtuṣṭa` / `saṃtuṣṭi` — content / contentment**
-
-The disposition opposed to discontent. It establishes a non-vexed relation to
-present sufficiency rather than measuring possession against imagined
-superiority and abundance.
-
-**`Atuṣṭi` / `asantuṣṭi` — discontent**
-
-The kārikā's inherited account defines it as longing for more of what has been
-obtained. Vasubandhu's revised prose definition is more exact: vexation
-(`paritāpa`) because what is possessed is not excellent or abundant.
-
-**`Mahecchatā` — great desire**
-
-The desire for excellent and abundant things not possessed. It is not merely
-any orientation toward an absent object, but the expansive acquisition-drive
-organized around superiority and abundance.
-
-**`Paritāpa` — vexation or distress**
-
-The affective relation that distinguishes discontent in Vasubandhu's revision.
-Its object is present possession as judged inferior or insufficient.
-
-**`Praṇīta` and `prabhūta` — excellent and abundant**
-
-The qualitative and quantitative poles organizing the revised definitions.
-Discontent judges present possession as lacking them; great desire projects
-them into the unpossessed object.
+**Praṇīta and prabhūta — excellent and abundant.** The first
+names a quality of the goods, the second their quantity.
+The reply uses the privatives *apraṇīta* and *aprabhūta* of what
+has been received.
 
 ## 8. Logical Determination
 
-The conditions favorable to cultivation are:
+**Why does the first distinction fail?** Take the fine robes of
+the [Bhāṣya](VAK_6.06_bhasya.md#3-continuous-translation). I have
+received one fine robe and want another just like it. Which robe
+does *labdhe*, “with regard to what is obtained,” pick out? The
+one I have. Which robe would satisfy the longing for more? The
+other one. That is the force of *alabdha eva*, “precisely what
+has yet to be obtained” [335|16–17].
 
-```text
-Possesses(person, BodilyWithdrawal)
-AND Possesses(person, ConsciousnessWithdrawal)
-AND HasFewDesires(person)
-AND Content(person)
-    → FavorableConditionFor(person, Cultivation)
+One and the same request now answers to both descriptions. The
+robe already received supplies the comparison. The further robe
+is the object of desire. If we enter just “obtained” or “unobtained”
+against the request, which relation have we recorded?
+
+**What changes at *evaṃ tu yujyate*?** The reply changes both
+the word for the disposition and the case of *labdha*.
+
+| Passage | Construction | Question |
+|---|---|---|
+| Verse | *labdhe … spṛhā* | With reference to what do I long for more? |
+| Reply | *labdhena … paritāpaḥ* | What have I received that causes me distress? |
+| Reply | *alabdha-praṇīta-prabhūta-icchā* | What excellent and abundant provision do I want to obtain? |
+
+The instrumental *labdhena* gives the occasion of the vexation.
+The two adjectives in the same case specify what troubles me about
+what I have. In the other definition *icchā* remains the final
+member. The preceding members now tell us what is wanted and in
+what quality and quantity.
+
+**How to test the distinction.** The chart derives the verse with
+the two predicates restored from the prose. *Gloss* and *Seeks*
+record the inherited wording. The following five cases are study
+examples. The two cases with the same modest allotment isolate
+the contribution of *paritāpa*.
+
+| Case | What is present | What the example adds |
+|---|---|---|
+| *request* | One fine robe | A second fine robe is wanted. It illustrates the overlap. |
+| *troubled* | A plain, scant allotment | The recipient is vexed by it. |
+| *settled* | The same plain, scant allotment | The recipient is content and has few desires. |
+| *ambition* | The desired supply has yet to be obtained | The recipient wants a fine and abundant supply. |
+| *repair* | A robe needs mending | The wearer wants a small piece of plain cloth. |
+
+The first case tests the inherited distinction. The remaining four
+cases (*RevisedCase*) test the reply. The patch supplies a simple
+counterexample to classifying every desire for something unobtained
+as great desire. The examples leave mixed cases of quality and
+quantity open. The tests allow a person to exhibit both dispositions.
+
+```nltk-sem
+practice : (CultivationSucceedsFor(withdrawn) & -WithdrawalEasyFor(discontented) & -WithdrawalEasyFor(desirous))
+first : (Gloss(discontent,longing,obtained) & Seeks(discontent,more))
+second : Gloss(greatdesire,desire,unobtained)
 ```
 
-The two withdrawals have distinct ranges:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((CultivationSucceedsFor(withdrawn) & -WithdrawalEasyFor(discontented) & -WithdrawalEasyFor(desirous)) & (Gloss(discontent,longing,obtained) & Seeks(discontent,more)) & Gloss(greatdesire,desire,unobtained))
 
-```text
-BodilyWithdrawal
-    counters SocialEntanglement
+# THEORY withdrawals
+# EXPECT withdrawals T
+WithdrawsFrom(body,association) & WithdrawsFrom(consciousness,unskillfulthought)
+HasWithdrawal(withdrawn,body) & HasWithdrawal(withdrawn,consciousness)
 
-ConsciousnessWithdrawal
-    counters UnskillfulThought
+# THEORY ease
+# EXPECT ease T
+FewDesires(settled) & Content(settled) & WithdrawalEasyFor(settled)
+
+# THEORY more_of_the_same
+# EXPECT more_of_the_same T
+Has(request,robe) & Fine(robe) & Additional(secondrobe,robe) & Wants(request,secondrobe) & Fine(secondrobe) & Unobtained(request,secondrobe)
+
+# THEORY exclusive_by_possession
+# EXPECT exclusive_by_possession F
+all x y.((Has(request,x) & Fine(x) & Additional(y,x) & Wants(request,y)) -> -(Unobtained(request,y) & Fine(y)))
+
+# THEORY revised_discontent
+# EXPECT revised_discontent T
+all x.(RevisedCase(x) -> (Discontent(x) <-> exists y.(Has(x,y) & Plain(y) & Scant(y) & VexedBy(x,y))))
+
+# THEORY possession_suffices
+# EXPECT possession_suffices F
+all x y.((RevisedCase(x) & Has(x,y) & Plain(y) & Scant(y)) -> Discontent(x))
+
+# THEORY revised_desire
+# EXPECT revised_desire T
+all x.(RevisedCase(x) -> (GreatDesire(x) <-> exists y.(Unobtained(x,y) & Fine(y) & Abundant(y) & Wants(x,y))))
+
+# THEORY any_unobtained_good
+# EXPECT any_unobtained_good F
+all x y.((RevisedCase(x) & Unobtained(x,y) & Wants(x,y)) -> GreatDesire(x))
 ```
 
-The inherited definitions are:
-
-```text
-DesiresMoreOf(person, ObtainedObject)
-    → Discontent(person)
-
-Desires(person, UnobtainedObject)
-    → GreatDesire(person)
-```
-
-Vasubandhu's objection is:
-
-```text
-AdditionalQuantityDesired(x)
-    → NotYetObtained(x)
-
-therefore
-ObtainedVersusUnobtained
-    ↛ SufficientlyDistinguishes(Discontent, GreatDesire)
-```
-
-The revised definitions are:
-
-```text
-Possesses(person, object)
-AND Judges(object, InferiorOrInsufficient)
-AND VexedBy(person, object)
-    → Discontent(person)
-
-NotPossesses(person, object)
-AND Projects(object, ExcellentAndAbundant)
-AND Desires(person, object)
-    → GreatDesire(person)
-```
-
-Thus the distinction is relational:
-
-```text
-Discontent
-    negative relation to present possession
-
-GreatDesire
-    positive projection toward superior future possession
+```nltk-valuation
+withdrawn => withdrawn
+discontented => discontented
+desirous => desirous
+discontent => discontent
+greatdesire => greatdesire
+longing => longing
+more => more
+obtained => obtained
+desire => desire
+unobtained => unobtained
+body => body
+consciousness => consciousness
+association => association
+unskillfulthought => unskillfulthought
+settled => settled
+request => request
+robe => robe
+secondrobe => secondrobe
+CultivationSucceedsFor => {withdrawn}
+WithdrawalEasyFor => {settled}
+HasWithdrawal => {(withdrawn,body), (withdrawn,consciousness)}
+WithdrawsFrom => {(body,association), (consciousness,unskillfulthought)}
+FewDesires => {settled}
+Content => {settled}
+Gloss => {(discontent,longing,obtained), (greatdesire,desire,unobtained)}
+Seeks => {(discontent,more)}
+RevisedCase => {troubled, settled, ambition, repair}
+Has => {(request,robe), (troubled,allotment), (settled,allotment)}
+Additional => {(secondrobe,robe)}
+Wants => {(request,secondrobe), (ambition,supply), (repair,patch)}
+Unobtained => {(request,secondrobe), (ambition,supply), (repair,patch)}
+VexedBy => {(troubled,allotment)}
+Fine => {robe, secondrobe, supply}
+Abundant => {supply}
+Plain => {allotment, patch}
+Scant => {allotment, patch}
+Discontent => {troubled}
+GreatDesire => {ambition}
 ```
 
 ## 9. Interpretive Note
 
+**What the practitioner is doing.** In [6.05](VAK_6.05.md#8-logical-determination)
+the same Support could enter different activities of understanding.
+Here the same provision can occasion vexation in one recipient and
+contentment in another. In both passages the activity has to be
+determined in its own right.
 
-**Translation note.** The supplied predicate follows the Bhāṣya's question
-and answer. Its `citta-vyapakarṣa` means distance from unskillful thought,
-not destruction of Consciousness; the Bhāṣya refines the inherited
-definitions of discontent and great desire.
-
-**Cultivation has practical conditions.** VAK 6.05 defines cultivational
-discriminative comprehension as born from samādhi; 6.06 asks what makes such cultivation sustainable.
-The answer reorganizes body, Consciousness, social association, thought, and desire.
-
-**External and internal withdrawal are irreducible.** Physical solitude does
-not by itself remove unskillful thought, while an inward claim of detachment
-without practical reorganization leaves the external reproduction of that
-thought untouched.
-
-**The inherited taxonomy is tested rather than merely repeated.** Vasubandhu
-recognizes that desire for “more” concerns an increment not yet obtained. He
-therefore replaces a weak extensional division with a stronger relational
-one.
-
-**Contentment is not liberating cognition itself.** Fewness of desires,
-contentment, and twofold withdrawal are conditions favorable to cultivation.
-They must not be identified with the Path of Seeing or its distinctive
-abandonment-operation.
-
-**The Path interrupts a practical recursion.** What is present is judged
-insufficient; imagined superiority organizes acquisition; the newly acquired
-again appears deficient. The two opposing virtues disable both the vexed and
-projective moments of this loop.
-
-**Organon interpretation.** VAK 6.06 begins to specify the bhūmi required for
-Path Meaning. This is project synthesis, not Vasubandhu's own architectural
-terminology:
-
-```text
-samādhi-born cultivation
-    requires a viable practical ground
-
-practical ground
-    bodily withdrawal
-    withdrawal of Consciousness
-    contentment
-    fewness of desires
-
-effect
-    attention is no longer continually captured
-    by deficiency and projected acquisition
-```
-
-Meaning cannot become Path merely by achieving a word-independent object in
-cognition. Its bearer must also cease reproducing the practical relations that
-continually disperse cultivation. The later `saṃyama-bhūmi` synthesis may
-integrate this ground, but the Kośa terms here remain `vyapakarṣa`,
-`alpecchatā`, and `saṃtuṣṭi`.
+**Organon reading.** The practical question for an Agent is what
+occupies Consciousness after bodily withdrawal. I can be alone and
+still be comparing what I received with what I might acquire. The
+two withdrawals let us ask what has changed in my situation and
+what has changed in my thinking. The text speaks here about the
+conditions for cultivation. It makes no judgment that a practitioner
+has already attained Seeing.
 
 ## 10. OWL++ Seed
 
@@ -385,7 +384,7 @@ Assertion: FewDesires counters GreatDesire
 Assertion: Contentment counters Discontent
 
 Rule: vexedBy(?person, ?presentPossession)
-      AND judgedInferiorOrInsufficient(?presentPossession)
+      AND judgedInferiorAndInsufficient(?presentPossession)
     -> hasDisposition(?person, Discontent)
 
 Rule: desiresAcquisitionOf(?person, ?unpossessedObject)
@@ -403,7 +402,6 @@ View: CultivationPracticalGround
                SourceProvenance
 ```
 
-The seed records bodily withdrawal and withdrawal of Consciousness as
-distinct conditions and
-preserves Vasubandhu's revised relational distinction between discontent and
-great desire.
+This provisional sketch leaves the combination of quality and
+quantity open for review. The finite examples in §8 use the paired
+descriptions in the Sanskrit.

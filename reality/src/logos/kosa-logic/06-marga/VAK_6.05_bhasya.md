@@ -5,14 +5,15 @@
 > vṛttasthaḥ śrutacintāvān bhāvanāyāṃ prayujyate |
 > nāmobhayārthaviṣayāḥ śrutamayyādikā dhiyaḥ || 6.5 ||
 
-> One established in conduct, possessing learning and reflection, applies
-> oneself to cultivation. The cognitions formed from learning and the rest
-> have name, both [name and Meaning], and Meaning as their respective Conditions.
+> Established in conduct and equipped with learning and reflection,
+> the practitioner undertakes cultivation. Prajñā formed through
+> hearing has name as its Condition, Prajñā formed through reflection
+> has both name and Meaning, and Prajñā formed through cultivation
+> has Meaning.
 
-The Bhāṣya supplies the non-inverted reflection, identifies the three
-`dhiyaḥ` as forms of Prajñā, and explains the final form's independence from
-verbal expression. Its later causal account remains distinct from this
-ordered range of the kārikā.
+The verse is quoted in two parts. Between them the prose introduces
+the three forms of Prajñā. After the second half it asks whether
+the Support of a particular act is enough to identify its kind.
 
 ## 2. Continuous Sanskrit
 
@@ -77,77 +78,136 @@ are editorial. Forms such as `udgṛhlātyarthaṃ`, `śruṇeni`, `siddhacyatī
 
 ## 3. Continuous Translation
 
-The truths have been stated. How does seeing of them occur? That must be said,
-beginning from the first preparation.
+The truths have been stated. How, then, does Seeing of them arise?
+This remains to be explained. We begin with the first undertaking.
 
-One established in conduct, possessing learning and reflection, applies
-oneself to cultivation. One who wishes to see the truths first guards ethical
-conduct. Then one takes up learning conducive to seeing the truths or hears
-the Meaning. Having heard, one reflects; having reflected without inversion,
-one applies oneself to cultivation. In samādhi, relying on Prajñā formed from
-hearing, Prajñā formed from reflection arises; relying on that, Prajñā formed
-from cultivation arises.
+> Established in conduct and equipped with learning and reflection,
+> the practitioner undertakes cultivation.
 
-What marks these Prajñās? The cognitions beginning with that formed from
-learning have name, both, and Meaning as their respective Conditions. Prajñā
-from hearing, they say, takes name as its Support. Prajñā from reflection
-takes name and Meaning as Supports: sometimes it draws Meaning from wording,
-sometimes wording from Meaning. Prajñā from cultivation takes Meaning alone
-as Support: it proceeds toward Meaning without depending on wording.
+One who wishes to see the truths guards ethical conduct from the
+very beginning. Then one takes up instruction conducive to Seeing
+the truths or hears the Meaning. Having heard, one reflects.
+Having reflected without inversion, one undertakes cultivation.
 
-The Vaibhāṣikas give a swimming analogy. One untrained in water does not let
-go of a support; one somewhat trained sometimes releases it and sometimes
-grasps it; one well trained crosses without depending on it. Others object:
-on this account, Prajñā from reflection is not established. What takes name
-as Support can fall under hearing-born Prajñā, and what takes Meaning can
-fall under cultivation-born Prajñā. That proposed mark is not
-free from fault.
+In samādhi, for this practitioner, Prajñā formed through reflection
+arises in reliance on Prajñā formed through hearing. In reliance
+on Prajñā formed through reflection, Prajñā formed through
+cultivation arises.
 
-Rather, hearing-born Prajñā is certainty born from the authority of reliable
-teaching; reflective Prajñā is born from reasoned examination; and
-cultivation-born Prajñā is born from samādhi. The suffix *-maya* names a
-cause, as in life formed from food and cows formed from grass.
+What distinguishes these forms of Prajñā?
+
+> Prajñā formed through hearing has name as its Condition, Prajñā
+> formed through reflection has both name and Meaning, and Prajñā
+> formed through cultivation has Meaning.
+
+Prajñā formed through hearing, they say, takes name as its Support.
+Prajñā formed through reflection takes name and Meaning as Supports.
+Sometimes it draws out Meaning by means of the wording. Sometimes
+it draws out the wording by means of the Meaning. Prajñā formed
+through cultivation takes Meaning alone as Support. It proceeds in
+the Meaning independently of the wording.
+
+Consider someone in the water. A person who has never learned to swim
+keeps hold of a float. Someone with a little training sometimes lets
+go and sometimes takes hold again. A well-trained swimmer crosses
+without depending on it. Such is the comparison given by the
+Vaibhāṣikas.
+
+Others object that on this account Prajñā formed through reflection
+has yet to be established. When it takes name as Support, it would
+count as Prajñā formed through hearing. When it takes Meaning as
+Support, it would count as Prajñā formed through cultivation.
+
+The following distinction, however, appears free of that fault.
+Prajñā formed through hearing is ascertainment born of the authority
+of a trustworthy speaker's words. Prajñā formed through reflection
+is ascertainment born of reasoned examination. Prajñā formed through
+cultivation is ascertainment born of samādhi.
+
+For the suffix *-maya* can express a cause. Compare the expressions
+“life sustained by food” and “cows sustained by grass.”
 
 ## 4. Movement of the Commentary
 
-```text
-how is seeing? → śīla, śruta, cintā, bhāvanā
-niśritya: each prajñā relies on the one before
-Condition-series, then the swimmer, then the middle fails
-cause-marks: āpta-vacana / yukti-nidhyāna / samādhi
-```
+| Running text | Question or turn | Words to follow |
+|---|---|---|
+| 334.13–16 | How does Seeing arise? | *Uktāni satyāni* closes the exposition. *Draṣṭukāmaḥ* introduces the person who wishes to see. |
+| 334.16–19 | What does this person do, and what arises? | *Śrutvā* and *cintayitvā* order the actions. Twice *niśritya* introduces the reliance through which a later Prajñā arises. |
+| 334.20–21 | What distinguishes the three? | *Āsāṃ prajñānām* supplies the referent of *dhiyaḥ*. The verse gives three Conditions. |
+| 334.22–335.02 | What does each take as Support? | *Kila* introduces a reported account. *Iti vaibhāṣikāḥ* closes it after the swimmer comparison. |
+| 335.02–04 | Can one identify the middle in either of its acts? | *Ity apare*, “so say others,” marks the objection. |
+| 335.04–07 | What gave rise to the ascertainment? | The repeated *-ja* and the explanation *hetau* give the causal reading. |
+
+**The two verbs.** The practitioner is the subject of *prayujyate*,
+“undertakes.” In *cintāmayī jāyate* and *bhāvanāmayī jāyate*, it
+is a Prajñā that arises. The first is something the practitioner does.
+The second is what comes to be through that practice. At [335|08]
+[6.06](VAK_6.06_bhasya.md#2-continuous-sanskrit) takes up the
+practitioner who has already engaged in cultivation and asks how
+cultivation succeeds.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Viṣaya` names Condition in the verse; the Bhāṣya
-specifies what each Prajñā takes as Support (`ālambana`). The two relations
-are kept distinct, and neither is Object, the comprehended truth of a Thing.
-`Ubhaya` is name together with Meaning. The verse gives an ordered threefold
-range; after reporting the Vaibhāṣika explanation and its objection, the Bhāṣya defines the forms
-more securely by their causes. The causal definition is therefore explained
-here, rather than inserted into the kārikā's anchor.
+**The first undertaking.** Compare [Pradhan, pp. 334–335](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=177)
+with the running text above. The translation reads *ādi-prasthānam*
+for *ādiprāthānam* and resolves the difficult line at [334|16–17]
+as *śrutam udgṛhṇāti, arthaṃ vā śṛṇoti*. The *vā* preserves two
+ways of receiving the teaching. I follow the sentence break after
+*prayujyate* and take *samādhau* with the following account of arising.
+The closing *samādhi-jaḥ* is more specific. It assigns samādhi as
+the source of the third ascertainment.
 
-**Organon determination.** A future Feature Grammar can model the ordered
-distribution of name, both, and Meaning over the three Prajñās. The MetaPlan
-can then keep Condition, Support, and genetic ground as distinct features when
-mediating toward a LogicFrame. These are prospective Report functions, not
-the Bhāṣya's own technical vocabulary.
+**From name to wording.** At [334|22–24] read *vyañjanena* for
+*vacyañjanena* and *arthālambanaiva* for *arthalamvanaiva*.
+The latter resolves to *artha-ālambanā eva*. The restriction concerns
+the Support needed when cultivated Prajñā proceeds in Meaning.
+*Vyañjana-nirapekṣā* explains what it can dispense with.
 
-## 6. Condition, Support, and Genetic Ground
+**The swimmer.** The e-text's *plavanneva muñcati* is difficult.
+I read the beginner as retaining the float, taking the negative
+with *muñcati*. The middle swimmer alternately releases and regains
+a hold. The last crosses independently. Compare the sequence in
+[Xuanzang, T1558, fascicle 22](https://deerpark.app/cbeta/T1558/22),
+where the beginner explicitly keeps hold. The precise segmentation
+of the first phrase remains uncertain.
 
-| Prajñā | Condition in the verse; Support in the first prose account | Born from in the later account |
-|---|---|---|
-| śrutamayī | nāma | certainty from reliable speech |
-| cintāmayī | nāma and artha | examination by reasoning |
-| bhāvanāmayī | artha, without wording | samādhi |
+**Who objects, and to what?** At [335|02–03] read *na sidhyati*
+for *na siddhacyati*. The objection introduced by *apare* concerns
+the place of the middle Prajñā. At [335|04–05] the text has
+*nāniravadyam*. I take this as *na aniravadyam*, a double negative.
+The translation takes *idaṃ tu lakṣaṇam* to introduce the account
+that follows. Xuanzang's *今詳三相無過別者* supports this forward
+reference. The printed Sanskrit has a textual note here. For the
+passage and its attribution compare [Kritzer, chapter 6, §6.1](https://icabs.repo.nii.ac.jp/record/363/files/sbp-ms-18.pdf#page=385).
+The placement of the transition is an editorial judgment.
 
-The three-part series remains useful, but the middle form is not secured by
-alternating between name and Meaning: each side could be assigned to one of
-the neighboring forms. The suffix `-maya` can instead mark causal origin.
+**What is born?** The feminine terms *śrutamayī*, *cintāmayī* and
+*bhāvanāmayī* describe Prajñā. The masculine *niścayaḥ* supplies
+the noun for *yukti-nidhyāna-jaḥ* and *samādhi-jaḥ* in the next
+two definitions. Read *samādhijo* for *samādhijjo* and *gāvaḥ*
+for *gāyaḥ* with Pradhan. In *annamayāḥ prāṇāḥ* and *tṛṇamayyo
+gāvaḥ* the food and grass sustain the life and the cattle.
+These examples explain the force of *mayaṭ* in the sense of a cause.
+
+## 6. Condition, Support, and Causal Origin
+
+| Prajñā | Condition in the verse | Support in the Vaibhāṣika account | Source of ascertainment in the reply |
+|---|---|---|---|
+| *śrutamayī* | name | name | authority of trustworthy speech |
+| *cintāmayī* | both | name and Meaning, with movement in either direction | reasoned examination |
+| *bhāvanāmayī* | Meaning | Meaning alone, independent of wording | samādhi |
+
+A learner hearing an expression and a person reflecting on that
+expression can both have the name before them. What does the second
+person do with it? Now reverse the question. Someone may be fully
+intent on the Meaning because they are trying to find the words for
+it. The [logical tests](VAK_6.05.md#8-logical-determination) use both
+cases to ask how much one can tell from a single Support.
 
 ## 7. Review Status
 
-Reviewed against the complete running witness at [334|13–335|07]. The 6.04
-truth discussion ends at [334|12–13]; the question at [335|08] opens 6.06.
-The damaged witness forms remain visible above. The Vaibhāṣika account,
-its criticism, and the causal definition remain distinct.
+The complete running Sanskrit spans [334|13–335|07], from *uktāni
+satyāni* through the examples of food and grass. The question at
+[335|08] opens 6.06. The source forms remain visible in §2. The
+swimmer's first action and the scope of *idaṃ tu lakṣaṇam* are
+discussed in §5.

@@ -5,13 +5,14 @@
 > ānāpānau yataḥ kāyaḥ sattvākhyāv anupāttakau |
 > naiḥṣyandikau nādhareṇa lakṣyete manasā ca tau || 6.13 ||
 
-> Inhalation and exhalation share the body's ground, are counted within a
-> sentient being, are unappropriated, and are products of homogeneous flow. A
-> lower-ground Mind does not discern them; Consciousness at their own or a
-> higher ground can.
+> Inhalation and exhalation belong to the body's own ground because
+> they are part of the body. They count as belonging to a sentient
+> being yet remain unappropriated. They are born of homogeneous outflow.
+> Consciousness on their own ground or a higher ground can discern
+> them. Mind on a lower ground cannot.
 
-The Bhāṣya gives the conditions under which breathing occurs and explains
-how it can belong to a sentient continuum while remaining unappropriated.
+The commentary asks what conditions the occurrence of breathing
+and what enables discernment of the breaths.
 
 ## 2. Continuous Sanskrit
 
@@ -54,83 +55,140 @@ svabhūmyuparibhūmikena ca tayościttenopalakṣaṇam /
 nāvareṇeryāpathika nairmāṇikena /
 ```
 
-This is the complete running unit at [340|15–341|06] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. The forms `bhiyamāṇasya`, `chhinnānāṃ`, `lakṣayete`, and the
-compressed final `nāvareṇeryāpathika nairmāṇikena` remain as transmitted.
-The latter clause is not silently resolved; the next unit starts at [341|07].
+The continuous text reproduces `Vasubandhu/Sources/kosabhasya.txt`
+[340|15–341|06] with editorial spacing and line breaks. The next
+unit opens at [341|07] with *ukte dve avatāramukhe*, “The two
+entrances have been stated.”
 
 ## 3. Continuous Translation
 
-The two breaths must be understood further. Inhalation and exhalation belong
-to the same ground as the body, because they are parts of it. They occur in
-dependence on a specific configuration of body and Consciousness (`citta`).
-They are absent in the formless realm, the early embryonic state and similar
-conditions, and in states without Consciousness or in fourth dhyāna. Breathing
-occurs when the body has the requisite openness and Consciousness belonging to
-a ground where breathing occurs is present. The breaths enter at birth and on
-emerging from fourth dhyāna; they leave at death and on entering fourth
-dhyāna. The transmitted word for the dying person is uneven, but the sequence
-fixes the local sense.
+Concerning this, the following two are further to be understood.
 
-The two are counted within a sentient being, rather than among what is not so
-counted. They remain unappropriated because they can be separated from the
-faculties. They are products of homogeneous flow, not products of bodily
-accumulation or karmic maturation: bodily increase does not entail a matching
-increase in breathing, and breathing can resume after interruption. The prose
-says that this resumption does not belong to maturation-born form.
+> Inhalation and exhalation are from the same [ground] as the body.
 
-The breaths are not discerned by a lower-ground Mind (`manas`). The commentary
-states the positive range: Consciousness (`citta`) of their own or a higher
-ground can discern them. The final transmitted clause also mentions
-`īryāpathika` and `nairmāṇika` after the lower-ground exclusion; its syntax remains unsettled
-in this witness.
+Whatever the ground of the body, these two belong to that ground,
+because they are part of the body.
+
+Breathing in and breathing out proceed in dependence on particular
+conditions of body and Consciousness. For they are absent in those
+who have entered the Formless Realm, in those at the *kalala* stage
+and the like, and in those who have entered an attainment without
+Consciousness or the fourth Dhyāna.
+
+For when the body has passages and Consciousness belonging to a
+ground of inhalation and exhalation is present, then the breaths
+proceed. In one being born and in one emerging from the fourth
+Dhyāna they enter. In one dying and in one entering the fourth
+Dhyāna they go out.
+
+And these two, inhalation and exhalation, are
+
+> reckoned with a sentient being.
+
+They are excluded from the class of things reckoned as nonsentient.
+
+> Unappropriated.
+
+Because they are separable from the faculties.
+
+> Born of homogeneous outflow.
+
+They are neither reinforced through increase nor born of maturation.
+For when the body increases, there is no corresponding increase in
+them, and once interrupted they resume their continuity. This last
+does not occur in Form born of maturation.
+
+> And those two are not discerned by a Mind of lower ground.
+
+Discernment of the two occurs through Consciousness of their own
+ground or a higher ground. It does not occur through lower
+[Consciousness concerned with] bodily deportment or magical creation.
 
 ## 4. Movement of the Commentary
 
-The commentary first specifies the breath's ground from its bodily relation,
-then gives the bodily and conscious conditions required for its occurrence. It
-places breathing within a sentient continuum while denying faculty
-appropriation. Two causal exclusions clarify its homogeneous-flow status. The
-closing comparison determines which ground of Consciousness can discern the
-breaths, with one compressed final clause left for textual review.
+1. **Whose ground?** *Kāyaikadeśatvāt* gives the reason for
+   carrying the body's ground over to the pair. The breaths
+   constitute a part of the body.
+2. **When do they proceed?** *Vartante* introduces the dependence
+   on body and Consciousness. The commentary first gives cases of
+   absence, then states the conjunction positively. Entry into the
+   fourth Dhyāna and emergence from it make the contrast observable
+   within the account of a single life.
+3. **How do they belong?** *Etau cānāpānau* picks up the dual
+   after the plural *āśvāsapraśvāsāḥ*. Two successive glosses
+   distinguish being counted in a continuum from appropriation.
+4. **How do they arise?** Two exclusions receive two grounds,
+   in order. Bodily increase tests the first. Resumption after
+   interruption tests the second. The final sentence singles
+   out this second argument.
+5. **By what are they discerned?** The verb changes from
+   *vartante* to *lakṣyete*. The commentary now compares the
+   ground of the discerning Consciousness with that of its object.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Yataḥ kāyaḥ` is expanded by the prose to a
-same-ground relation between body and breath. `Sattvākhyau` says how the
-breaths are counted; `anupāttakau` says that they are separable from the
-faculties, so the predicates are compatible. `Naiḥṣyandikau` gives their
-causal type. `Nādhareṇa` negates apprehension by a lower ground; the prose
-adds apprehension by Consciousness of their own or a higher ground. The
-ambiguous `īryāpathika` and `nairmāṇika` phrase remains unresolved rather
-than being made a stronger doctrinal claim.
+The running transcription above and the study readings below
+can be compared with [Pradhan, pp. 340–341](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180)
+and the separate verse in `vakobhau.txt`, lines 1030–1031.
 
-**Organon determination.** Adequate knowing of this bodily process requires
-separate determinations of ground, occurrence conditions, continuum status,
-appropriation, causal type, and cognitive access. A future Feature Grammar
-can expose these as independent features on the Model Reflective Surface,
-while a LogicFrame can ask which combinations permit breathing or its
-discernment. This is a project formalization of the source's relations.
+**The dual.** At [340|16] the transcription has *ānāpātau*.
+The printed lemma, the separate verse and the prose *etau
+cānāpānau* support *ānāpānau*. At [340|17] *tadbhūmikāvetai*
+has a difficult ending, also visible in print. The translation
+construes *tadbhūmikāv etau* by agreement with the later *etau*.
+This is a grammatical restoration.
 
-## 6. Classification of the Breaths
+**The conditions.** Resolve *śuṣiro bhavati* as *śuṣiraḥ bhavati*,
+“has openings.” *Saṃmukhībhūtam* agrees with *cittam*. In
+*saṃmukhībhūtam evam*, *evam* resumes the conditions introduced
+by *yadi*. The description requires the actual presence of the
+relevant Consciousness. The compound *acitta-caturthadhyāna-*
+is read distributively, with *samāpanna* applying to both cases.
 
-| Axis | Determination |
-|---|---|
-| Ground | Same as the body |
-| Occurrence | Appropriate body and Consciousness configuration |
-| Continuum | Counted within a sentient being |
-| Appropriation | Unappropriated; separable from faculties |
-| Causal type | Homogeneous flow |
-| Cognitive access | Discernible by Consciousness on their own or a higher ground |
+**The transitions.** The genitive participles identify the person
+in each case. The ablative *caturthadhyānāt* marks emergence,
+the accusative *caturthaṃ dhyānam* entry. The printed *mriyamāṇasya*
+at [340|20–21] gives “of one dying” for the transcription's
+*bhiyamāṇasya*. Thus emerging from absorption pairs with birth
+under *praviśanti*. Entering it pairs with death under *niṣkrāmanti*.
 
-The breath's membership in embodied life does not make it an appropriated
-faculty. Its presence is conditional, rather than automatic in every bodily
-state.
+**The causal tests.** Read *na aupacayika-vipākajau* and
+*kāyopacayena anupacayāt* following the printed instrumental
+*kāyopacayena* where the transcription gives *kāyopacayanānupacayāt*.
+The second reason has printed *chinnānāṃ* for *chhinnānāṃ*.
+*Punaḥ pratisaṃdhānāt* means that continuity is joined again.
+The antecedent of *etat* in *na hy etad vipākarūpasyāsti* is
+this resumption.
+
+**The closing restriction.** The separate verse and the printed
+lemma read *lakṣyete* for *lakṣayete*. The prose has
+*tayoś cittenopalakṣaṇam*, literally “discernment of the two by
+Consciousness.” For *nāvareṇeryāpathika nairmāṇikena* compare
+printed *nādhareṇairyāpathikanairmāṇikena*. Both readings give
+a lower term of comparison. I take the last two expressions as
+specifying lower Consciousness associated with deportment and
+magical creation. [Xuanzang, fascicle 22](https://deerpark.app/cbeta/T1558/22)
+likewise places both under the lower-ground restriction. The
+exact division of the local Sanskrit remains open. The executable
+verse tests the comparison of grounds alone.
+
+## 6. Consciousness in Two Constructions
+
+In *cittaṃ saṃmukhībhūtam*, Consciousness is the subject of
+“has become present.” In *cittena upalakṣaṇam*, the instrumental
+says by what discernment occurs. Between them stands a detailed
+account of the breaths themselves.
+
+Read this alongside [the fourth factor in 6.12](VAK_6.12_bhasya.md#3-continuous-translation).
+There the practitioner begins with wind and comes to discern
+Consciousness and its factors. Here one can ask what that
+Consciousness contributes even before making the breaths an
+object of study. This is the point of departure for the Organon
+reading. The text leaves open whether the two roles belong to
+the same moment of Consciousness.
 
 ## 7. Review Status
 
-Reviewed against the complete running unit at [340|15–341|06]. The preceding
-6.12 closes at [340|13–14], and 6.14 begins at [341|07]. The transmitted
-`bhiyamāṇasya`, `chhinnānāṃ`, `lakṣayete`, and final compressed clause remain
-visible and unresolved. The kārikā anchor exactly matches the study translation.
+Reviewed through [341|06]. The transcription retains the local
+readings. The study translation uses the restorations and the
+provisional closing construction recorded in §5.

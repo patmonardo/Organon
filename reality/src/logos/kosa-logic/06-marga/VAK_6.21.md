@@ -1,175 +1,303 @@
-# VAK_6.21 — Basis, Acquisition, and Loss of the Preparatory Roots
+# VAK_6.21 — Basis, Acquisition and Relinquishment
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
-कामाश्रयाण्यग्रधर्मान् द्वयाश्रयान् लभतेऽङ्गना ।
+कामाश्रयाण्यग्रधर्मान् द्व्याश्रयान् लभतेऽङ्गना ।
 भूमित्यागात्त्यजत्यार्यस्तान्यनार्यस्तु मृत्युना ॥ ६.२१ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
-kāmāśrayāṇy agradharmān dvayāśrayān labhate 'ṅganā |
+kāmāśrayāṇy agradharmān dvyāśrayān labhate 'ṅganā |
 bhūmityāgāt tyajaty āryas tāny anāryas tu mṛtyunā || 6.21 ||
 ```
+
+The [preceding verse](VAK_6.20.md) asked on which grounds
+the four roots occur. Here the commentary carries all four
+across the boundary of the stanza and asks what living Basis
+sustains them. The distinction returns when the practitioner
+relinquishes a root.
+
+The study reads *dvyāśrayān* with [Gokhale, p. 93, VI.22](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+Compare [Pradhan, pp. 346–347, VI.21](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=183).
+The separate local verse (`vakobhau.txt`, lines 1046–1047)
+has *dvayāśrayān*. The [running text](VAK_6.21_bhasya.md#2-continuous-sanskrit)
+has *dvacyāśrayān* twice. The short reading gives eight
+syllables in the second quarter, *dvyā-śra-yān la-bha-te
+’ṅga-nā*. The separate local reading gives nine.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **kāma-āśrayāṇi** | neuter nominative plural compound | having a Desire Realm living Basis; qualifying the four preparatory roots |
-| **agra-dharmān** | masculine accusative plural | the Highest Mundane Dharmas |
-| **dvaya-āśrayān** | masculine accusative plural compound | associated with both bodily Bases, female and male |
-| **labhate** | third-person singular middle present from √labh | obtains, acquires |
-| **aṅganā** | feminine nominative singular | a woman |
-| **bhūmi-tyāgāt** | ablative singular compound | because of abandoning or moving from the meditative level |
-| **tyajati** | third-person singular present from √tyaj | relinquishes, loses |
-| **āryaḥ** | masculine nominative singular | a Noble practitioner |
-| **tāni** | neuter accusative plural pronoun | those four factors conducive to penetration |
-| **anāryaḥ** | masculine nominative singular | a non-Noble practitioner; the Bhāṣya uses *pṛthagjana* |
-| **tu** | contrastive particle | but; contrasts the ordinary mode of loss with the Noble mode |
-| **mṛtyunā** | instrumental singular | through death |
+| *kāma-āśrayāṇi* | neuter nominative plural, possessive compound | having a Basis in the Desire Realm |
+| *agra-dharmān* | masculine accusative plural | the Highest Mundane Dharmas |
+| *dvi-āśrayān* | masculine accusative plural, possessive compound | having the two bodily Bases |
+| *labhate* | third singular present middle of √*labh* | acquires |
+| *aṅganā* | feminine nominative singular | a woman |
+| *bhūmi-tyāgāt* | masculine ablative singular | through relinquishing the ground |
+| *tyajati* | third singular present active of √*tyaj* | relinquishes |
+| *āryaḥ* | masculine nominative singular | a Noble practitioner |
+| *tāni* | neuter accusative plural of *tad* | those [four wholesome roots] |
+| *anāryaḥ* | masculine nominative singular | a non-Noble practitioner, glossed as *pṛthagjana* |
+| *tu* | contrastive particle | introduces the second rule |
+| *mṛtyunā* | masculine instrumental singular of *mṛtyu* | through death |
 
 ```text
-kāma-āśrayāṇi | agra-dharmān | dvaya-āśrayān | labhate | aṅganā |
-bhūmi-tyāgāt | tyajati | āryaḥ | tāni | anāryaḥ | tu | mṛtyunā
+# tokens: kāma-āśrayāṇi agra-dharmān dvi-āśrayān labhate aṅganā bhūmi-tyāgāt tyajati āryaḥ tāni anāryaḥ tu mṛtyunā
 ```
-
-The Devanāgarī ending is corrected to **मृत्युना**, matching the running witness's instrumental **mṛtyunā**, “through death.” The running Bhāṣya witness has `dvacyāśrayān` in the verse and again in its explanation; `dvayāśrayān` in this study is an editorial construal, not a silent repair of the source.
 
 ## 4. Grammar
 
-**kāmāśrayāṇi** is a complete initial predication whose understood subject is the four *nirvedhabhāgīyāni* of 6.20: “[All four] have a Desire Realm Basis.” The neuter plural agrees with that inherited subject.
+**Four, then one, then four again.** The opening phrase in
+the prose is *sarvāṇy api tv etāni catvāri*, “all these four.”
+Its neuter plural completes *kāmāśrayāṇi*. Before the following
+vowel the final *i* becomes *y*. That sandhi brings two clauses
+together on the page. The masculine accusative *agradharmān*
+already belongs to the next clause. In the second line the
+neuter *tāni* resumes all four roots.
 
-The next clause has **aṅganā** as subject and **agradharmān dvayāśrayān** as its accusative object: “a woman obtains Highest Mundane Dharmas [connected with] both bodily Bases.” The Bhāṣya supplies the contrasting rule that a man obtains them only with a male Basis.
+**Who acquires what?** In *dvi + āśrayān*, *i* becomes *y*
+before *ā*. The accusative *dvyāśrayān* agrees with
+*agradharmān*. It describes the forms of the Highest Dharmas
+acquired. The nominative *aṅganā*, with initial *a* elided
+after *labhate*, names the person acquiring them. The
+commentary makes the scope of “two” explicit by contrasting
+*ubhayāśrayāṇi* with *puruṣāśrayān eva*.
 
-The second line contains two contrasted clauses. In **āryaḥ tāni tyajati**, the Noble practitioner is subject and the four preparatory roots are the object; **bhūmityāgāt** states the condition of their relinquishment. In **anāryas tu mṛtyunā**, the verb and object are carried over: “but the non-Noble [relinquishes them] through death.”
+**What is relinquished?** In *bhūmityāgāt tyajati* the
+action noun *tyāga* and the finite verb share √*tyaj*.
+Their objects differ. The ablative explains what happens to
+the ground. The accusative *tāni* identifies the roots that
+the practitioner thereby relinquishes. The prose identifies
+the relevant ground as the one on which the roots were acquired.
 
-The parallel construction makes the difference exact:
+**One verb, two constructions.** Resolve *tyajaty āryas tāny
+anāryas tu* as *tyajati āryaḥ tāni anāryaḥ tu*. The second
+subject inherits both *tyajati* and *tāni*. The instrumental
+*mṛtyunā* supplies a new circumstance of relinquishment.
 
-```text
-Noble practitioner     → loss by abandonment of the ground
-non-Noble practitioner → loss by death
+The grammar unifies the referent of *tāni* with the roots
+of the opening clause. The two applications of the same
+verb below model the ellipsis. The ablative and instrumental
+remain distinct in the syntax.
+
+```nltk-fcfg
+% start S
+# tokens: kāma-āśrayāṇi agra-dharmān dvi-āśrayān labhate aṅganā bhūmi-tyāgāt tyajati āryaḥ tāni anāryaḥ tu mṛtyunā
+S[SEM=<(?basis(?r) & ?gain & ?loss)>] -> BASIS[CASE=nom,NUM=?n,GEN=?g,REF=?r,SEM=?basis] GAIN[SEM=?gain] LOSS[NUM=?n,GEN=?g,REF=?r,SEM=?loss]
+GAIN[SEM=<?get(?who,?what,?kind)>] -> HIGHEST[CASE=acc,NUM=?n,GEN=?g,SEM=?what] BOTH[CASE=acc,NUM=?n,GEN=?g,SEM=?kind] GET[NUM=?v,VOICE=middle,SEM=?get] WOMAN[CASE=nom,NUM=?v,SEM=?who]
+LOSS[NUM=?n,GEN=?g,REF=?r,SEM=<(?lose(?a,?r,?cause) & ?lose(?b,?r,?death))>] -> LEAVING[CASE=abl,SEM=?cause] LOSE[NUM=?v,VOICE=active,SEM=?lose] NOBLE[CASE=nom,NUM=?v,SEM=?a] THOSE[CASE=acc,NUM=?n,GEN=?g,REF=?r] ORDINARY[CASE=nom,NUM=?v,SEM=?b] TURN DEATH[CASE=ins,SEM=?death]
+BASIS[CASE=nom,NUM=pl,GEN=n,REF=<roots>,SEM=<\x.LivingBasis(x,desire)>] -> 'kāma-āśrayāṇi'
+HIGHEST[CASE=acc,NUM=pl,GEN=m,SEM=<highest>] -> 'agra-dharmān'
+BOTH[CASE=acc,NUM=pl,GEN=m,SEM=<both>] -> 'dvi-āśrayān'
+GET[NUM=sg,VOICE=middle,SEM=<\x y z.Acquires(x,y,z)>] -> 'labhate'
+WOMAN[CASE=nom,NUM=sg,GEN=f,SEM=<woman>] -> 'aṅganā'
+LEAVING[CASE=abl,SEM=<groundloss>] -> 'bhūmi-tyāgāt'
+LOSE[NUM=sg,VOICE=active,SEM=<\x y z.Relinquishes(x,y,z)>] -> 'tyajati'
+NOBLE[CASE=nom,NUM=sg,SEM=<noble>] -> 'āryaḥ'
+THOSE[CASE=acc,NUM=pl,GEN=n,REF=<roots>] -> 'tāni'
+ORDINARY[CASE=nom,NUM=sg,SEM=<ordinary>] -> 'anāryaḥ'
+TURN -> 'tu'
+DEATH[CASE=ins,SEM=<death>] -> 'mṛtyunā'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-ROOT[SET=all-four, LIVING-BASIS=Desire Realm]
-  ← kāmāśrayāṇi
-ACQUISITION[ROOT=Highest-Mundane-Dharmas, AGENT=woman,
-            BODILY-BASIS=female|male]
-  ← agradharmān dvayāśrayān labhate 'ṅganā
-LOSS[ROOT=preparatory-roots, AGENT=Noble, CONDITION=ground-departure]
-  ← bhūmityāgāt tyajaty āryas tāni
-LOSS[ROOT=preparatory-roots, AGENT=ordinary, CONDITION=death]
-  ← anāryas tu mṛtyunā
+```nltk-dep
+'tyajati' -> 'kāma-āśrayāṇi' | 'labhate' | 'bhūmi-tyāgāt' | 'āryaḥ' | 'tāni' | 'anāryaḥ'
+'labhate' -> 'agra-dharmān' | 'aṅganā'
+'agra-dharmān' -> 'dvi-āśrayān'
+'anāryaḥ' -> 'tu' | 'mṛtyunā'
 ```
-
-The prose supplies the first-production and later-manifestation distinction,
-the rule for men, and the precise sense of each loss condition.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> The four have a Desire Realm Basis. A woman obtains the Highest Dharmas
-> with both bodily Bases. A Noble practitioner relinquishes them through leaving
-> the ground; an ordinary practitioner does so through death.
+> [All four] have their Basis in the Desire Realm. A woman
+> acquires the Highest Dharmas of both Bases. A Noble practitioner
+> relinquishes those [roots] through relinquishing the ground,
+> an ordinary practitioner through death.
 
 ### Bhāṣya-informed study translation
 
-> The four roots conducive to penetration have a Desire Realm living Basis.
-> A woman obtains the Highest Mundane Dharmas with both bodily Bases. A
-> Noble practitioner relinquishes them by leaving their ground; an ordinary
-> practitioner relinquishes them at death.
+> All four wholesome roots have a living Basis in the Desire
+> Realm. A woman acquires the Highest Mundane Dharmas associated
+> with both the female and the male Basis. A Noble practitioner
+> relinquishes the roots on leaving the ground on which they
+> were acquired. An ordinary practitioner relinquishes them at
+> death, whether or not the ground changes.
 
 ## 6. Philosophical Translation
 
-The cultivation ground of a Path state and the living continuum that sustains it are distinct. The preparatory roots may occur on concentration grounds while having a Desire Realm living Basis. The Path is therefore situated through several specified relations.
+> I can ask where a capacity was first cultivated, where it
+> becomes manifest and what sustains its possession. The place
+> of its first arising does not by itself tell me where it can
+> appear again. To understand its loss I must also know what
+> has changed for the person who acquired it.
 
-Acquisition also has a history. According to the Bhāṣya, capacities first generated under one set of conditions may later become manifest under another. Most decisively, the manner in which a preparation is lost depends upon the practitioner's status: for the ordinary person it remains contingent upon the present life-continuum, whereas for the Noble practitioner its loss is tied specifically to departure from its attained meditative ground.
+This Organon reading takes up the question of the future
+raised in [6.19](VAK_6.19.md). The commentary supplies a
+specific test for the first three roots. A later manifestation
+can depend on an earlier production under different conditions.
 
 ## 7. Technical Vocabulary
 
-**`Āśraya` — living Basis**
+**Āśraya, bhūmi and ālambana.** The living Basis belongs to
+the Desire Realm. The ground is the level on which the root
+is acquired, as in [6.20](VAK_6.20.md). The Support is what
+the practice takes up, such as the suffering of the Desire
+Realm in 6.19. Each construction gives the Desire Realm a
+different possible role.
 
-The living Basis of the roots. All four have a Desire Realm Basis (*kāmāśraya*), though they occur on concentration grounds.
+**Utpatti and saṃmukhībhāva — arising and becoming manifest.**
+The compound *utpāditapūrvāṇām* adds a history to the second
+term. The first three can become manifest among gods when
+previously produced. The fourth can first arise there.
 
-**`Bhūmi` — ground**
+**Lābha and tyāga — acquisition and relinquishment.** The
+verse uses *labhate* and *tyajati*. The Bhāṣya relates each
+root to the ground on which it was acquired. Compare the
+distinction between obtaining and possession in
+[2.36](../02-indriya/VAK_2.36.md).
 
-The meditative level on which a root was obtained. A Desire Realm Basis can sustain a cognition on a Form Realm concentration ground.
-
-**`Utpāda` / `saṃmukhībhāva` — first production and later manifestation**
-
-Heat, Summits and Acceptance are first produced only among humans on the three continents, but may later become manifest among gods. The Highest Mundane Dharmas may first arise among gods.
-
-**`Dvayāśraya` — twofold bodily Basis classification**
-
-A received classification. The first three roots may be obtained with a female or male Basis. The Highest Mundane Dharmas may be obtained by a woman with either bodily Basis, but by a man only with a male Basis. Local to this passage.
-
-**`Bhūmi-saṃcāra` — moving between grounds**
-
-A Noble practitioner loses a root only by moving to another meditative level.
-
-**`Nikāya-sabhāga-tyāga` — relinquishing class-membership**
-
-An ordinary practitioner loses the roots at death, with or without a change of level.
+**Nikāyasabhāga — common class-character.** The commentary
+explains death by the relinquishment of the common
+class-character of this life. Compare the treatment of
+the life-Faculty in [2.45](../02-indriya/VAK_2.45_bhasya.md)
+and the projection of a birth in [4.95](../04-karma/VAK_4.95.md).
 
 ## 8. Logical Determination
 
-VAK 6.21 distinguishes four dimensions of a Path-capacity:
+**First arising and later manifestation.** In the model
+*First* and *CanManifest* record possibilities. For the first
+three roots the human case is restricted to the three continents
+of the commentary. The comparison among gods varies the history
+while holding the setting fixed.
 
-```text
-Basis         = the living continuum in which it occurs
-ground        = the meditative level on which it was acquired
-genesis       = the conditions of its first production
-manifestation = its becoming present after acquisition
+| Roots | First arising among humans | First arising among gods | Among gods after prior production |
+|---|---|---|---|
+| Heat, Summits, Acceptance | On three continents | Excluded | Can become manifest |
+| Highest Mundane Dharmas | Admitted | Admitted | No separate later case asserted here |
+
+**Acquisition according to the Bhāṣya.** The first column of
+*Obtains* identifies the practitioner. The last identifies the
+bodily Basis of the dharmas acquired. Each cell lists the Bases
+admitted in the text's account.
+
+| Practitioner | Heat, Summits, Acceptance | Highest Mundane Dharmas |
+|---|---|---|
+| Woman | Female and male | Female and male |
+| Man | Female and male | Male only |
+
+**Relinquishment.** The commentary gives a relative rule for
+the Noble practitioner. For a particular root, the ground left
+must be the ground of its acquisition. The model takes two
+acquisitions on distinct grounds and tests what follows when
+one ground is left. The examples are schematic. For the ordinary
+practitioner the cases compare death with and without a change
+of ground. The model restricts this test to the death clause.
+[6.22](VAK_6.22.md) adds regression for the first two roots.
+
+```nltk-sem
+basis : LivingBasis(roots,desire)
+acquisition : Acquires(woman,highest,both)
+noble : Relinquishes(noble,roots,groundloss)
+ordinary : Relinquishes(ordinary,roots,death)
 ```
 
-The loss relation then varies by practitioner-status:
-
-```text
-if practitioner is Noble:
-    relinquishment requires abandonment of the attained ground
-
-if practitioner is non-Noble:
-    relinquishment occurs with death of the present continuum
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(LivingBasis(roots,desire) & Acquires(woman,highest,both) & Relinquishes(noble,roots,groundloss) & Relinquishes(ordinary,roots,death))
+# THEORY living_basis
+# EXPECT living_basis T
+all x.(Root(x) -> LivingBasis(x,desire))
+# THEORY arising
+# EXPECT arising T
+(Continents(human,three) & all x.(Root(x) -> (First(x,human) & (First(x,gods) <-> (x = highest)))))
+# THEORY manifestation
+# EXPECT manifestation T
+all x.((Root(x) & -(x = highest)) -> (CanManifest(x,gods,prior) & -CanManifest(x,gods,fresh)))
+# THEORY manifestation_implies_first
+# EXPECT manifestation_implies_first F
+all x.(CanManifest(x,gods,prior) -> First(x,gods))
+# THEORY bodily_bases
+# EXPECT bodily_bases T
+all x.(Root(x) -> (Obtains(woman,x,female) & Obtains(woman,x,male) & Obtains(man,x,male) & (Obtains(man,x,female) <-> -(x = highest))))
+# THEORY cessation
+# EXPECT cessation T
+(AcquiredCessation(man,femalestatus) & NonDiscriminativeCessation(femalestatus))
+# THEORY acquired_ground
+# EXPECT acquired_ground T
+all x.(Held(x) -> (NobleLoss(x) <-> exists y.(AcquiredOn(x,y) & Leaves(y))))
+# THEORY leaving_one_loses_all
+# EXPECT leaving_one_loses_all F
+all x.(Held(x) -> NobleLoss(x))
+# THEORY death
+# EXPECT death T
+(ChangesGround(changed) & -ChangesGround(unchanged) & EndsClass(changed) & EndsClass(unchanged) & OrdinaryLoss(changed) & OrdinaryLoss(unchanged))
+# THEORY change_required
+# EXPECT change_required F
+all x.(OrdinaryLoss(x) -> ChangesGround(x))
 ```
 
-This passage does not yet enumerate the moments of the Path of Seeing. It specifies the living Basis and acquisition and loss conditions of the preparations that bring that Path on.
-
-In Organon terms, explicitly as project synthesis, operative Meaning now has a **Basis profile**:
-
-```text
-PathMeaning = content
-            + cultivated power
-            + living Basis
-            + cognitive ground
-            + acquisition history
-            + manifestation conditions
-            + loss conditions
+```nltk-valuation
+roots => roots
+desire => desire
+woman => woman
+man => man
+highest => highest
+both => both
+noble => noble
+ordinary => ordinary
+groundloss => groundloss
+death => death
+human => human
+gods => gods
+three => three
+prior => prior
+fresh => fresh
+female => female
+male => male
+femalestatus => femalestatus
+changed => changed
+unchanged => unchanged
+Root => {heat,summits,acceptance,highest}
+LivingBasis => {(roots,desire),(heat,desire),(summits,desire),(acceptance,desire),(highest,desire)}
+Acquires => {(woman,highest,both)}
+Relinquishes => {(noble,roots,groundloss),(ordinary,roots,death)}
+Continents => {(human,three)}
+First => {(heat,human),(summits,human),(acceptance,human),(highest,human),(highest,gods)}
+CanManifest => {(heat,gods,prior),(summits,gods,prior),(acceptance,gods,prior)}
+Obtains => {(woman,heat,female),(woman,heat,male),(woman,summits,female),(woman,summits,male),(woman,acceptance,female),(woman,acceptance,male),(woman,highest,female),(woman,highest,male),(man,heat,female),(man,heat,male),(man,summits,female),(man,summits,male),(man,acceptance,female),(man,acceptance,male),(man,highest,male)}
+AcquiredCessation => {(man,femalestatus)}
+NonDiscriminativeCessation => {femalestatus}
+Held => {acquisitiona,acquisitionb}
+AcquiredOn => {(acquisitiona,grounda),(acquisitionb,groundb)}
+Leaves => {grounda}
+NobleLoss => {acquisitiona}
+ChangesGround => {changed}
+EndsClass => {changed,unchanged}
+OrdinaryLoss => {changed,unchanged}
 ```
 
-Meaning is therefore not adequately represented as a proposition detached from the continuum in which it is formed, sustained, manifested, and relinquished.
+The acquisition and cessation entries represent the particular
+explanation offered in this passage. *Man* in the cessation
+example denotes the practitioner at the threshold of the
+Highest Mundane Dharmas. The example supplies no general rule
+about all men or all stages.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies the distinction between living
-Basis and meditative ground, the conditions of first production and later
-manifestation, the rule for men, and the explanations of ground departure and
-death. Its bodily Basis classification is reported as the passage's own,
-without extending it into a general claim about spiritual ability.
-
-
-VAK 6.20 classified the preparatory roots by function, mode of production, and meditative ground. VAK 6.21 adds living Basis and mode of loss. A cognition can have a Desire Realm living Basis, a Form Realm concentration ground, a prior history of acquisition, and a status dependent mode of continuity.
-
-This is particularly important for the Path as Practical Meaning. The Truths do not become efficacious in an abstract knower outside conditions. Their determinations exist as capacities of a concrete continuum. Yet those capacities are not reducible to the present bodily occasion, since prior production can support later manifestation.
-
-The difference between Noble and ordinary loss reveals a transformed mode of possession. What is contingent upon death for the ordinary practitioner becomes tied to the specific architecture of attained grounds for the Noble practitioner. The Path changes not only what is cognized, but the conditions under which the acquired cognition persists or is lost.
-
-The kārikā states Desire Realm Basis, the bodily Basis rule for the Highest Dharmas, and the two modes of relinquishment. The geographical conditions of first production, later divine manifestation, the rule for male practitioners, nonanalytic cessation, movement between levels, and *nikāyasabhāga* are Bhāṣya determinations. “Basis profile” is the Organon's reconstruction.
+Consider someone among the gods for whom Heat becomes manifest.
+The present setting alone would give the wrong answer to the
+question “Where did this first arise?” The commentary requires
+an earlier production. In the case of the fourth root the same
+setting admits an initial arising. This gives our study of the
+Wheel a precise distinction between the return of an acquired
+capacity and a beginning.
 
 ## 10. OWL++ Seed
 
@@ -217,5 +345,4 @@ Constraint: Living Basis and meditative ground are distinct dimensions.
 Constraint: Later manifestation does not entail repetition of the conditions of first production.
 BhāṣyaRule: A Noble practitioner relinquishes a preparatory root only by leaving its acquired ground.
 BhāṣyaRule: A non-Noble practitioner relinquishes preparatory roots with the ending of the present life-continuum.
-ProjectRule: BasisProfile = living Basis + meditative ground + acquisition history + manifestation conditions + loss conditions.
 ```

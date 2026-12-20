@@ -14,153 +14,211 @@ mūrdhalābhī na mūlacchit kṣāntilābhy anapāyagaḥ |
 śiṣyagotrān nivartya dve buddhaḥ syāt trīṇy apītaraḥ || 6.23 ||
 ```
 
+[6.22](VAK_6.22.md) asked what remains true after a loss.
+Here the first line distinguishes the futures excluded by two
+attainments. The second asks which changes of lineage remain possible.
+
+The study resolves *śiṣyagotrā nnivartya* in `vakobhau.txt`,
+lines 1050–1051, as *śiṣyagotrān nivartya*. Compare
+[Pradhan, p. 348, VI.23 and nn. 6–7](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=184)
+with [Gokhale, p. 93, VI.24](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12),
+who reads *śiṣyagotrād vivartya*.
+
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **mūrdha-lābhī** | masculine nominative singular possessive formation | one who has attained the Summits |
-| **na mūla-cchit** | negative plus masculine nominative agent noun | not one who severs the roots; does not cut off the wholesome roots |
-| **kṣānti-lābhī** | masculine nominative singular possessive formation | one who has attained Acceptance |
-| **anapāya-gaḥ** | masculine nominative singular compound | one who does not go to a painful destiny |
-| **śiṣya-gotrāt** | neuter ablative singular compound | from the lineage of a disciple, the Śrāvaka lineage |
-| **nivartya** | absolutive from *ni-√vṛt* | having turned away or redirected oneself |
-| **dve** | neuter accusative dual | the first two preparations: Heat and Summits |
-| **buddhaḥ syāt** | nominative plus third-person optative of √as | one may become a Buddha |
-| **trīṇi api** | neuter accusative plural | even the first three preparations: Heat, Summits, and Acceptance |
-| **itaraḥ** | masculine nominative singular | the other [Buddha], interpreted as a Pratyekabuddha |
+| *mūrdha-lābhī* | masculine nominative singular in *-in* | one who has attained the Summits |
+| *na* | negative particle | negates severance |
+| *mūla-cchit* | masculine nominative singular, root noun from √*chid* | one who severs roots |
+| *kṣānti-lābhī* | masculine nominative singular in *-in* | one who has attained Acceptance |
+| *an-apāya-gaḥ* | masculine nominative singular, negative compound | one who does not go to a painful destiny |
+| *śiṣya-gotrāt* | neuter ablative singular | from the disciple lineage |
+| *nivartya* | causative absolutive of *ni* + √*vṛt* | having redirected |
+| *dve* | neuter accusative dual | two preparatory roots |
+| *buddhaḥ* | masculine nominative singular | a Buddha |
+| *syāt* | third singular active optative of √*as* | one could become |
+| *trīṇi* | neuter accusative plural | three preparatory roots |
+| *api* | additive particle | even |
+| *itaraḥ* | masculine nominative singular | the other, a Pratyekabuddha |
 
 ```text
-mūrdha-lābhī | na | mūla-cchit | kṣānti-lābhī | anapāya-gaḥ |
-śiṣya-gotrāt | nivartya | dve | buddhaḥ | syāt | trīṇi | api | itaraḥ
+# tokens: mūrdha-lābhī na mūla-cchit kṣānti-lābhī an-apāya-gaḥ śiṣya-gotrāt nivartya dve buddhaḥ syāt trīṇi api itaraḥ
 ```
-
-The transmitted sandhi **śiṣyagotrān nivartya** is resolved as **śiṣyagotrāt nivartya**: “having turned away from the disciple-lineage.” The Bhāṣya determines **buddhaḥ** as complete Buddhahood and **itaraḥ** as Pratyekabuddhahood.
 
 ## 4. Grammar
 
-The first pāda contains two parallel nominal statements. **mūrdhalābhī** is the subject of **na mūlacchit**: “one who has attained Summit does not sever the roots.” **kṣāntilābhī** is the subject of **anapāyagaḥ**: “one who has attained Acceptance does not go to a painful destiny.” No future verb is expressed, but the compounds state enduring consequences of attainment.
+**The two attainments.** Resolve *kṣāntilābhy anapāyagaḥ*
+as *kṣāntilābhī anapāyagaḥ*. The final *ī* becomes *y*
+before a vowel. In the first judgment the negative is a
+separate *na*. In the second it belongs to *an-apāya-gaḥ*.
+The commentary expands each predicate into a finite verb
+and supplies a different concession for each.
 
-The second line is highly compressed. **śiṣyagotrāt nivartya** provides the shared condition of redirection from the Śrāvaka lineage. **dve** and **trīṇi** count how many preparatory stages have already arisen. The optative **syāt** expresses the remaining possibility of becoming.
+**An ablative followed by two objects.** Final *t* in
+*śiṣyagotrāt* assimilates to the following *n*. The gloss
+*śrāvakagotrāt* confirms the singular ablative. The neuter
+dual *dve* and plural *trīṇi* count what is redirected.
+The ablative gives the lineage from which the roots arose.
 
-The two constructions are distributed through the Bhāṣya:
+**Recover the second optative.** *Trīṇi + api + itaraḥ*
+gives *trīṇy apītaraḥ*. The commentary explicitly carries
+the absolutive and *syāt* forward. The grammar applies one
+possibility relation twice, changing the count and the goal.
+*Syāt* leaves the outcome open.
 
-```text
-after two, one may redirect toward complete Buddhahood;
-after even three, the other may redirect toward Pratyekabuddhahood.
+```nltk-fcfg
+% start S
+# tokens: mūrdha-lābhī na mūla-cchit kṣānti-lābhī an-apāya-gaḥ śiṣya-gotrāt nivartya dve buddhaḥ syāt trīṇi api itaraḥ
+S[SEM=<(?neg(?cut(?s)) & ?safe(?k) & ?may(?turn(?from,?two,?b)) & ?may(?turn(?from,?three,?p)))>] -> SUMMIT[CASE=nom,NUM=?n,SEM=?s] NEG[SEM=?neg] CUT[CASE=nom,NUM=?n,SEM=?cut] ACCEPT[CASE=nom,NUM=?m,SEM=?k] SAFE[CASE=nom,NUM=?m,SEM=?safe] FROM[CASE=abl,NUM=sg,SEM=?from] TURN[FORM=abs,SEM=?turn] TWO[CASE=acc,GEN=n,NUM=du,SEM=?two] BUDDHA[CASE=nom,NUM=?v,SEM=?b] MAY[MOOD=opt,NUM=?v,SEM=?may] THREE[CASE=acc,GEN=n,NUM=pl,SEM=?three] EVEN OTHER[CASE=nom,NUM=?v,SEM=?p]
+SUMMIT[CASE=nom,NUM=sg,SEM=<summitattainer>] -> 'mūrdha-lābhī'
+NEG[SEM=<\P.-P>] -> 'na'
+CUT[CASE=nom,NUM=sg,SEM=<\x.CanSever(x,wholesome)>] -> 'mūla-cchit'
+ACCEPT[CASE=nom,NUM=sg,SEM=<acceptanceattainer>] -> 'kṣānti-lābhī'
+SAFE[CASE=nom,NUM=sg,SEM=<\x.-CanEnter(x,painful)>] -> 'an-apāya-gaḥ'
+FROM[CASE=abl,NUM=sg,SEM=<disciple>] -> 'śiṣya-gotrāt'
+TURN[FORM=abs,SEM=<\x y z P.P(x,y,z)>] -> 'nivartya'
+TWO[CASE=acc,GEN=n,NUM=du,SEM=<two>] -> 'dve'
+BUDDHA[CASE=nom,NUM=sg,SEM=<buddha>] -> 'buddhaḥ'
+MAY[MOOD=opt,NUM=sg,SEM=<\P.P(\x y z.Route(x,y,z))>] -> 'syāt'
+THREE[CASE=acc,GEN=n,NUM=pl,SEM=<three>] -> 'trīṇi'
+EVEN -> 'api'
+OTHER[CASE=nom,NUM=sg,SEM=<pratyeka>] -> 'itaraḥ'
 ```
 
-“Two” means Heat and Summits. “Three” adds Acceptance. The verse therefore states different limits for two possible redirections rather than one undifferentiated freedom of lineage-choice.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-ATTAINMENT[NAME=Summits, EXCLUDES=severance-of-wholesome-roots]
-  ← mūrdhalābhī na mūlacchit
-ATTAINMENT[NAME=Acceptance, EXCLUDES=painful-destiny]
-  ← kṣāntilābhy anapāyagaḥ
-REDIRECTION[FROM=disciple-lineage, AFTER=Heat+Summits, TO=full-Buddhahood]
-  ← śiṣyagotrān nivartya dve buddhaḥ syāt
-REDIRECTION[FROM=disciple-lineage, AFTER=Heat+Summits+Acceptance,
-            TO=Pratyekabuddhahood]
-  ← trīṇy apītaraḥ
+```nltk-dep
+'syāt' -> 'mūrdha-lābhī' | 'kṣānti-lābhī' | 'nivartya' | 'buddhaḥ' | 'itaraḥ'
+'mūrdha-lābhī' -> 'mūla-cchit'
+'mūla-cchit' -> 'na'
+'kṣānti-lābhī' -> 'an-apāya-gaḥ'
+'nivartya' -> 'śiṣya-gotrāt' | 'dve'
+'itaraḥ' -> 'trīṇi'
+'trīṇi' -> 'api'
 ```
-
-The prose supplies persistence after regression, the graded non-arising
-account, and the lineage constraints behind the two redirection limits.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One who has attained Summits does not sever the roots; one who has attained
-> Acceptance does not go to a painful destiny. After turning from disciple
-> lineage with two preparations, one may become a Buddha; with even three,
-> one may become the other [Buddha].
+> One who has attained the Summits does not sever the roots.
+> One who has attained Acceptance does not go to a painful destiny.
+> Having redirected two from the disciple lineage, one could become
+> a Buddha. [Having redirected] even three, the other.
 
 ### Bhāṣya-informed study translation
 
-> One who has attained Summits does not sever wholesome roots; one who has
-> attained Acceptance does not go to a painful destiny. Having turned from the
-> disciple lineage, with the first two [roots] one may become a Buddha; with
-> even the first three, another may become a Pratyekabuddha.
+> Even after regression from the Summits one cannot sever the
+> wholesome roots. Even after relinquishing Acceptance one cannot
+> return to a painful destiny. Redirecting Heat and the Summits
+> from the disciple lineage, one may become a Buddha. Redirecting
+> even the first three, one may become a Pratyekabuddha.
 
 ## 6. Philosophical Translation
 
-Each higher preparation changes the practitioner's field of possible futures. Summit does not yet prevent grave wrongdoing or painful rebirth, but it permanently excludes the complete severance of wholesome roots. Acceptance goes further: it renders painful destinies incapable of becoming the practitioner's future course.
+> What I have attained changes which futures remain possible.
+> To know what I can still become, one must ask both how far
+> I have come and in which direction I can still turn.
 
-The same logic enters spiritual lineage. The preparatory forms may initially be shared across different trajectories of awakening, yet their cultivation progressively fixes the direction in which the continuum can develop. Path advancement is therefore a contraction of incompatible possibilities together with a determination of the form of awakening still attainable.
+This Organon reading follows two different questions in the
+text. What can no longer arise? What can still be redirected?
 
 ## 7. Technical Vocabulary
 
-**`Mūlaccheda` — severance of the roots**
+**Anutpattidharmatā — the condition of no longer being liable
+to arise.** The gloss uses *pratilabhate*, “one acquires.”
+The acquisition here concerns the impossibility of specific
+future occurrences. The [list in the commentary](VAK_6.23_bhasya.md#3-continuous-translation)
+specifies the extent of this claim.
 
-Severance of the wholesome roots (non-greed, non-hatred, non-delusion). One who has attained Summit, even if he regresses, can no longer suffer it. Grave unwholesome action and painful rebirth remain possible.
-
-**`Anapāyaga` — not going to a painful destiny**
-
-One who has attained Acceptance no longer goes to a painful destiny (*apāya*), even if Acceptance is later lost.
-
-**`Anutpatti-dharmatā` — incapacity to arise**
-
-The condition in which specified futures, beginning with painful destinies, can no longer arise. Cultivated cognition changes causal possibility itself.
-
-**`Gotra` — lineage**
-
-Spiritual lineage or trajectory: Śrāvaka, Pratyekabuddha, or Buddha/Bodhisattva. The same preparation functions within different awakening-courses.
-
-**`Avivartya` — non-reversibility**
-
-A Śrāvaka may redirect toward Buddhahood after Heat and Summits but not after Acceptance, when the lineage becomes non-reversible. An established Pratyekabuddha lineage is not redirectable.
+**Gotra — lineage.** Here the governing distinction concerns
+the paths of the disciple, the Pratyekabuddha and the Buddha.
+The commentary uses *śrāvaka* for the verse's *śiṣya*.
+The qualification about types of Pratyekabuddha follows in
+[6.24](VAK_6.24_bhasya.md).
 
 ## 8. Logical Determination
 
-VAK 6.23 determines advancement by excluded futures:
+**Two different limits.** The practitioner who has attained
+the Summits can still commit an act with immediate retribution.
+The protection concerns severing wholesome roots. At weak
+Acceptance painful destinies are excluded. Strong Acceptance
+adds the other five classes of exclusion.
 
-| Threshold | Possibility excluded |
-|---|---|
-| attainment of Summit | severance of wholesome roots |
-| attainment of Acceptance | entry into painful destinies |
-| stabilization of gotra | incompatible awakening-trajectories |
+*Route* means a possible transition from a specified lineage
+after the specified number of preparations. The model tests
+the two destinations separately at the third root. The
+reported explanation about service to others and the reply
+about lineage are kept under separate attributions.
 
-The first two exclusions survive loss of present attainment:
-
-```text
-Summit attained → Summit later lost → no severance of wholesome roots
-Acceptance attained → Acceptance later lost → no painful destiny
+```nltk-sem
+summits : -CanSever(summitattainer,wholesome)
+acceptance : -CanEnter(acceptanceattainer,painful)
+routes : (Route(disciple,two,buddha) & Route(disciple,three,pratyeka))
 ```
 
-This extends 6.22. Present non-possession does not restore every future that existed before acquisition.
-
-The lineage rules add direction to the same modal structure:
-
-```text
-Śrāvaka lineage + first two preparations
-    → complete-Buddha redirection still open
-
-Śrāvaka lineage + first three preparations
-    → Pratyekabuddha redirection still open
-
-fixed gotra
-    → incompatible redirection closed
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(-CanSever(summitattainer,wholesome) & -CanEnter(acceptanceattainer,painful) & Route(disciple,two,buddha) & Route(disciple,three,pratyeka))
+# THEORY after_regression
+# EXPECT after_regression T
+(Regressed(summitattainer) & CanEnter(summitattainer,painful) & CanCommit(summitattainer,immediate))
+# THEORY after_relinquishment
+# EXPECT after_relinquishment T
+(Relinquished(acceptanceattainer) & -CanEnter(acceptanceattainer,painful))
+# THEORY weak
+# EXPECT weak T
+(FirstExcluded(weak,destinies) & all x.(FirstExcluded(weak,x) -> (x = destinies)))
+# THEORY strong
+# EXPECT strong T
+all x.(FirstExcluded(strong,x) <-> ((x = births) | (x = rebirths) | (x = bases) | (x = laterlives) | (x = afflictions)))
+# THEORY third_root
+# EXPECT third_root F
+(Route(disciple,three,buddha) & Route(disciple,three,pratyeka))
+# THEORY reasons
+# EXPECT reasons T
+(ReportedReason(buddha,closed) & ReplyReason(buddha,irreversible))
 ```
 
-In Organon terms, explicitly as project synthesis, Path Meaning becomes **counterfactual efficacy**: its actuality is displayed in what the continuum can no longer do or become. Meaning is operative when it restructures the range of possible consequences.
+```nltk-valuation
+summitattainer => summitattainer
+wholesome => wholesome
+acceptanceattainer => acceptanceattainer
+painful => painful
+disciple => disciple
+two => two
+three => three
+buddha => buddha
+pratyeka => pratyeka
+immediate => immediate
+weak => weak
+strong => strong
+destinies => destinies
+births => births
+rebirths => rebirths
+bases => bases
+laterlives => laterlives
+afflictions => afflictions
+closed => closed
+irreversible => irreversible
+CanSever => {}
+CanEnter => {(summitattainer,painful)}
+CanCommit => {(summitattainer,immediate)}
+Regressed => {summitattainer}
+Relinquished => {acceptanceattainer}
+FirstExcluded => {(weak,destinies),(strong,births),(strong,rebirths),(strong,bases),(strong,laterlives),(strong,afflictions)}
+Route => {(disciple,two,buddha),(disciple,three,pratyeka)}
+ReportedReason => {(buddha,closed)}
+ReplyReason => {(buddha,irreversible)}
+```
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies the protections' persistence after
-loss, the limits of Summit's protection, the graded account of non-arising,
-and the lineage interpretation of the verse's compressed second half. The
-preferred reason for the Buddhahood limit is lineage non-reversibility.
-
-
-VAK 6.22 showed that loss of a presently possessed preparatory dharma need not erase the causal transformation produced by its attainment. VAK 6.23 identifies those residual transformations exactly. Summit and Acceptance establish distinct irreversibilities that survive subsequent loss.
-
-This offers a strong criterion for the difference between Knowledge and Path. A proposition may be held and forgotten without reorganizing the agent's future. Here the cultivation of the Truths becomes Path because it removes causal possibilities: first a radical ethical collapse, then painful rebirth, and finally alternative trajectories as lineage becomes fixed.
-
-The movement is not simple deprivation. Closing incompatible possibilities positively determines a course. Gotra supplies the telos under which the same preparatory architecture acquires a distinct direction toward Śrāvaka awakening, Pratyekabuddhahood, or complete Buddhahood.
-
-The kārikā states the protections following Summit and Acceptance and the two lineage-redirection limits. Their persistence after loss, the limited nature of Summit's protection, *anutpattidharmatā*, the detailed excluded futures, the three lineages, and the preferred explanation by lineage non-reversibility are Bhāṣya determinations. “Counterfactual efficacy” is the Organon's reconstruction.
+In [6.22](VAK_6.22.md) non-possession could follow either
+regression or relinquishment. The commentary now uses the
+appropriate term for each root. Acceptance can be relinquished
+even though regression from it was excluded. The distinction
+lets us read *vihīnāyām api* without contradicting 6.22.
 
 ## 10. OWL++ Seed
 
@@ -201,5 +259,4 @@ Constraint: Summit attainment does not exclude every grave action or painful des
 Constraint: Weak Acceptance excludes painful destinies; strong Acceptance excludes the further specified states.
 Constraint: Lineage redirection is stage-dependent and becomes progressively restricted.
 BhāṣyaRule: The impossibility of later Buddha-lineage redirection is grounded in lineage non-reversibility.
-ProjectRule: CounterfactualEfficacy = determinate exclusion of futures incompatible with the cultivated Path.
 ```

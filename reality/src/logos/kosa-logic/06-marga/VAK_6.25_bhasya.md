@@ -5,12 +5,10 @@
 > śrutacintāmayaṃ trīṇi karmāṇy ākṣipyate nṛṣu |
 > laukikebhyo 'gradharmebhyo dharmakṣāntir anāsravā || 6.25 ||
 
-> The root conducive to liberation is hearing-born or reflection-born, involves
-> the three actions, and is projected among humans. After the Highest Mundane
-> Dharmas, uncontaminated Dharma-Knowing-Acceptance arises.
-
-The Bhāṣya completes the account of the earlier root and then identifies
-the first uncontaminated moment after the final mundane preparation.
+> The root conducive to liberation is formed through hearing or reflection.
+> It admits three kinds of action and is projected among humans.
+> Immediately after the Highest Mundane Dharmas arises uncontaminated
+> Acceptance of Dharma-Knowing.
 
 ## 2. Continuous Sanskrit
 
@@ -86,92 +84,153 @@ ubhayairityapare /
 ānantaryavimuktimārgasādhrmyāditi /
 ```
 
-This running span covers both halves of the kārikā at [349|10–350|11] in
-`Vasubandhu/Sources/kosabhasya.txt`. The first half also appears in the
-6.24 study because it completes that unit's account of the prior root.
-Source labels are removed and line breaks are editorial. Forms including
-`mokṣabhāgoyaṃ`, `eka śikṣām`, `valādhāna`, `anāsrava` before a feminine
-noun, and `karmajñānārthaṃ` remain as transmitted. Their precise readings
-await collation. The next unit begins at [350|12].
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[349|10–350|11]. The opening passage also concludes [6.24](VAK_6.24_bhasya.md).
+The question about Support draws in the opening word of 6.26.
+The next unit begins at [350|12].
 
 ## 3. Continuous Translation
 
-The liberation-conducive root is described as hearing-born or
-reflection-born, not cultivation-born. How many actions are involved?
-Three; mental action is primary. Bodily and verbal action also become
-conducive to liberation when embraced by that resolve. Someone may give
-even a single portion of alms or undertake one rule of training and
-thereby project liberation-conducive roots through the power of aspiration
-for liberation. Such roots are first projected only among humans of the
-three continents, not elsewhere, owing to the absence of Prajñā or
-disenchantment elsewhere, as appropriate.
+### The root conducive to liberation
 
-The digression on what is conducive to liberation ends. The sequence of
-direct realization resumes where the Highest Mundane Dharmas were reached.
-Immediately after them, uncontaminated Dharma-Knowing-Acceptance arises.
-What is its Support? Desire Realm suffering. Accordingly it is called
-Dharma-Knowing-Acceptance regarding suffering. To indicate the
-uncontaminated Knowing, Acceptance is qualified by its outflowing result;
-it is named for the Dharma-Knowing it is directed toward, as a tree may be
-named for the flowers or fruit it bears. The transmitted `karmajñānārthaṃ`
-remains uncertain in this explanation.
+They describe that root conducive to liberation as
 
-This same moment is called entry into determinate rightness
-(`niyāmāvakrānti`). Rightness is identified with Nirvāṇa in a sūtra;
-`niyāma` is definitiveness, and `avakramaṇa` is entry into it. With the
-arising of this Acceptance, the practitioner is called a Noble Person.
-On one account, Acceptance while still future displaces ordinary-person
-status; that displacement is held to be its only work in that state,
-illustrated by the coming into being of a lamp. Others attribute the
-displacement to the Highest Mundane Dharmas: their mundane status raises
-no objection because they oppose ordinary-person status, like someone
-climbing an enemy's shoulder to strike. Others attribute it to both,
-by analogy with the uninterrupted and liberation paths.
+> formed through hearing or reflection,
+
+and not formed through cultivation.
+
+How many kinds of action?
+
+> Three kinds of action.
+
+Mental action is primary. Yet when that resolve embraces them,
+bodily and verbal action too become conducive to liberation.
+By giving even a single offering of food or undertaking even
+one rule of training, a person can project roots conducive to
+liberation through the force imparted by the aspiration for
+liberation.
+
+This, however,
+
+> is projected among humans.
+
+Among humans alone, on three continents. Nowhere else, owing
+to the absence, as the case may be, of Prajñā or disenchantment.
+
+What conduces to liberation has been discussed in passing.
+We had begun to explain the sequence of direct realization.
+In that account we have reached the Highest Dharmas. The
+remainder must be stated. Hence the following.
+
+### The first Acceptance
+
+> After the Highest Mundane Dharmas, uncontaminated Dharma-Acceptance.
+
+Immediately after the Highest Mundane Dharmas, uncontaminated
+Acceptance of Dharma-Knowing arises. With what as Support?
+
+> With respect to the suffering of the Desire Realm.
+
+The suffering belonging to the Desire Realm is its Support.
+This is called Acceptance of Dharma-Knowing with respect to
+suffering.
+
+To make its freedom from influx known, it is qualified by
+its homogeneous outflow. It is Acceptance directed toward
+Dharma-Knowing [reading provisionally], as with a tree named
+for its flowers or fruit.
+
+### Entry into certainty
+
+This very Acceptance is called entry into certainty because
+one enters into certainty concerning rightness. In the Sūtra
+rightness is said to be Nirvāṇa. With respect to that,
+determination, certainty, means becoming wholly fixed in
+one direction. Approaching that certainty is entry.
+
+Once this Acceptance has arisen, the person is called noble.
+While still future, it displaces the condition of being an
+ordinary person. This alone is admitted as its activity while
+future, no other. As with a lamp coming into being.
+
+Others say that the Highest Mundane Dharmas displace that condition.
+
+“Surely they cannot, since they share its nature?”
+
+“There is no fault, since they oppose it. It is like climbing
+onto an enemy’s shoulders and killing him.”
+
+Others say that both do so, owing to the resemblance to the
+uninterrupted Path and the Path of Release.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya closes the prior-root discussion, returns to direct
-realization, and identifies the first uncontaminated Path moment, its
-Support, and its entry function. It then reports three
-accounts of the transition from ordinary to Noble status without
-collapsing their disagreement.
+1. *Kati karmāṇi* opens a short inquiry into action. The
+   example of a single gift shows how resolve reaches into it.
+2. *Uktaṃ prasaṅgena* closes the digression. *Abhisamayakrama*
+   announces the return to the sequence of direct realization.
+3. *Kasminn ālambane* asks for the Support. The subsequent
+   Knowing explains the name bestowed on Acceptance.
+4. *Saiva* identifies this very Acceptance as entry. The
+   discussion then separates the time of the new designation
+   from the disputed cause of the loss of ordinary status.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Śrutacintāmaya` qualifies the earlier
-`mokṣabhāgīya` root, while `dharmakṣānti` begins the direct-realization
-sequence. `Ālambana` is Support. The preceding `prajñānirveda` names Prajñā
-and disenchantment, not penetration.
-`Anāsrava` distinguishes the new moment categorically from its immediate
-mundane predecessor. `Dharmajñānakṣānti` is rendered
-Dharma-Knowing-Acceptance, keeping Acceptance distinct from the Knowing
-to which it is related. Its name derives from its outflowing result, as
-in the flower or fruit tree analogy. A [published Sanskrit study](https://icabs.repo.nii.ac.jp/record/363/files/sbp-ms-18.pdf)
-reads `dharmajñānārthaṃ` where the working witness has `karmajñānārthaṃ`;
-the Sanskrit block retains the working witness. The three views concerning
-`pṛthagjanatva` are kept attributed.
+Compare [Pradhan, p. 349](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=184)
+and [p. 350](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=185)
+with [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
 
-**Organon determination.** A reflective Model may track immediate
-succession, Support, purity status, and practitioner status
-in separate features. Preparation brings on the first Noble Path moment,
-but the mundane preparation is not itself uncontaminated. This is project
-synthesis.
+**Aspiration.** Read *tatpraṇidhāna-* and *mokṣabhāgīyaṃ*
+for *tatpraṇidhana-* and *mokṣabhāgoyaṃ*. Construe *dattvaika
+śikṣām* provisionally as *dattvā ekāṃ śikṣām*, with *ekām*
+agreeing with the object of *ādāya*. Compare printed
+*mokṣābhilāṣabalādhānān* for the local *-valādhānān*.
+The underlying ablative in *-āt* gives the ground for
+projection. *Yathāyogam* distributes the two deficiencies
+according to the case.
 
-## 6. Threshold and Status
+**Naming by the result.** Supply *anāsravā* in agreement
+with *dharmajñānakṣāntiḥ*. In *anāsravajñānārtham* the
+question is how to recognize Acceptance as free of influx.
+The instrumental *niḥṣyandena* gives the means, its
+homogeneous outflow. The following *karmajñānārthaṃ* is
+difficult even in print. The translation conjectures
+*dharmajñānārthaṃ* from the repeated technical name, the
+tree analogy and Xuanzang’s explanation through the ensuing
+Dharma-Knowing. The transcription preserves *karma-*.
 
-| Determination | Before the threshold | At Dharma-Knowing-Acceptance |
-|---|---|---|
-| Stage | Highest Mundane Dharmas | First uncontaminated Path moment |
-| Purity | Mundane | Uncontaminated |
-| Support | Desire Realm suffering at the final preparatory moment | Desire Realm suffering |
-| Practitioner status | Ordinary | Called a Noble Person at arising |
+**The temporal distinction.** *Tasyām utpannāyām* is a
+locative absolute. *Anāgatayā* is instrumental feminine
+singular, with Acceptance as the agent of *vyāvartyate*.
+The lamp analogy takes *pradīpajāti* here as the coming
+into being of a lamp. Xuanzang distinguishes the illustrations
+of lamp and birth. The compound permits further review.
 
-The source reports three explanations of what displaces ordinary-person
-status: the future Acceptance, the Highest Mundane Dharmas, or both.
+**The dispute.** The division into objection and reply in
+*na taddharmatvāt ... tadvirodhitvād adoṣaḥ* is editorial.
+The enemy example explains how reliance on a position can
+permit its overthrow. Read *sādharmyād* for *sādhrmyād*
+in the final analogy. Each *ity apare* introduces another
+account.
+
+## 6. What Can the Future Acceptance Do?
+
+[6.19](VAK_6.19.md) counted what is cultivated for the future.
+Here *kāritra* asks what activity belongs to Acceptance as it
+is about to arise. The first answer grants exactly one such
+activity. The designation “noble” applies once it has arisen.
+The other answers assign displacement to the immediately
+preceding mundane dharmas or to both moments together.
+
+The disagreement concerns the passage across the boundary.
+All three explanations have to account for the same sequence
+of the Highest Mundane Dharmas and uncontaminated Acceptance.
 
 ## 7. Review Status
 
-Reviewed against the complete running span [349|10–350|11]. Its first half
-overlaps the 6.24 unit [348|20–349|22]; 6.26 begins at [350|12]. Compressed
-readings and the three attributed accounts remain visible. The kārikā
-anchor exactly matches the study's Bhāṣya-informed translation.
+The Sanskrit is retained for comparison. The restoration
+of *ekāṃ*, the reading behind *karmajñānārtham* and the
+division of the lamp illustration remain provisional.
+The [verse study](VAK_6.25.md) models the three attributions
+separately.

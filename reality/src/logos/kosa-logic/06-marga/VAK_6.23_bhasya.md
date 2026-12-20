@@ -5,13 +5,11 @@
 > mūrdhalābhī na mūlacchit kṣāntilābhy anapāyagaḥ |
 > śiṣyagotrān nivartya dve buddhaḥ syāt trīṇy apītaraḥ || 6.23 ||
 
-> One who has attained Summits does not sever wholesome roots; one who has
-> attained Acceptance does not go to a painful destiny. Having turned from the
-> disciple lineage, with the first two [roots] one may become a Buddha; with
-> even the first three, another may become a Pratyekabuddha.
-
-The commentary determines distinct protections and stage-dependent limits
-on lineage redirection.
+> Even after regression from the Summits one cannot sever the
+> wholesome roots. Even after relinquishing Acceptance one cannot
+> return to a painful destiny. Redirecting Heat and the Summits
+> from the disciple lineage, one may become a Buddha. Redirecting
+> even the first three, one may become a Pratyekabuddha.
 
 ## 2. Continuous Sanskrit
 
@@ -59,83 +57,128 @@ trīṇyapi nirvedhabhāgīyāni śrāvakagotrādvacyāvartya buddhādibhavaḥ 
 pratyekabuddhagotrāṇi tu vyāvartayitumaśakyāni /
 ```
 
-This is the complete running unit at [348|01–348|19] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
-breaks are editorial. The transmitted `mṛdvacyā`, `vacyāvartya`, and
-`buddhādibhavaḥ` remain unregularized; their precise construal awaits
-collation. The next unit begins at [348|20].
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[348|01–348|19]. The next lemma begins at [348|20].
 
 ## 3. Continuous Translation
 
-Even after regression, one who attained the Summits does not cut off the
-wholesome roots. Such a practitioner may nevertheless enter painful
-destinies and commit evil deeds, including those of immediate consequence.
-One who attained Acceptance does not return to painful destinies even
-when Acceptance has been lost, because the karma and afflictions connected
-with those levels have been driven far away.
+> One who has attained the Summits does not sever the roots.
 
-From obtaining Acceptance one acquires a condition in which certain
-destinies, modes of birth, rebirths, bodily Bases, later existences, and
-afflictions cannot arise. The commentary specifies painful destinies;
-egg-born and moisture-born birth; rebirth among non-percipient beings, in
-Uttarakuru, or among Great Brahmās; bodily Bases called *śaṇḍha* and
-*paṇḍaka* and a Basis with both sex characteristics; an eighth and later
-existence; and afflictions abandoned through Seeing. These exclusions are
-distributed by grade: weak Acceptance excludes painful destinies, while
-strong Acceptance excludes the other listed possibilities. The precise
-construal of the compressed grade clause remains open to collation.
+Even after regression, one who attained the Summits does not
+cut off the wholesome roots. Yet one might [go to] painful
+destinies through wrongdoing and might even commit acts
+with immediate retribution.
 
-The roots conducive to penetration occur in three lineages, differentiated
-beginning with the disciple lineage. One may turn away after Heat and
-Summits have arisen in the disciple lineage and subsequently become a
-Buddha. Once Acceptance has been obtained, that redirection is no longer
-possible. Why? A reported explanation says painful destinies have been
-excluded, whereas Bodhisattvas may enter them for others' benefit. The
-commentary then gives the lineage's own non-reversibility as the reason.
+> One who has attained Acceptance does not go to a painful destiny.
 
-“The other” means a Pratyekabuddha: even after three roots have arisen in
-the disciple lineage, this redirection remains possible. A
-Pratyekabuddha lineage itself cannot be redirected.
+Even when Acceptance has been relinquished, one no longer
+goes to painful destinies, because one has put far away the
+karma and afflictions belonging to those grounds.
+
+For through attaining Acceptance one acquires the condition
+of non-arising for certain destinies, modes of birth, rebirths,
+Bases, eighth and subsequent existences, and afflictions.
+
+These are the painful destinies, birth from an egg or from
+moisture, rebirth among beings without conception, in Uttarakuru
+or as a Great Brahmā, the bodily Bases called *śaṇḍha* and
+*paṇḍaka* and those bearing both sex characteristics, an eighth
+existence and those thereafter, and the afflictions to be
+abandoned through Seeing.
+
+One acquires that condition, as appropriate, at weak and strong
+Acceptance. At weak Acceptance it concerns the painful destinies.
+At strong Acceptance it concerns the rest.
+
+The roots conducive to penetration belong to three lineages,
+according to the distinction of lineages beginning with that
+of the disciple. Of these,
+
+> having redirected two from the disciple lineage, one might
+> become a Buddha.
+
+It is possible that, having redirected Heat and the Summits
+produced in the disciple lineage, one should subsequently
+become a Buddha.
+
+Once Acceptance has been obtained, this is no longer possible.
+Why?
+
+Because, it is said, the painful destinies have been closed
+off, whereas Bodhisattvas, bound by their work for the benefit
+of others, enter even painful destinies.
+
+The impossibility, however, is due to the irreversibility
+of that very lineage [in this respect].
+
+> Even three, the other.
+
+“Having redirected” and “might become” still apply. The
+meaning is that one might redirect even three roots conducive
+to penetration from the disciple lineage and become the other
+Buddha, a Pratyekabuddha.
+
+Roots of the Pratyekabuddha lineage, however, cannot be
+redirected.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya first states what remains impossible after attaining Summits
-and Acceptance, even if the attainments are later lost. It then details
-Acceptance's graded exclusions. Finally it locates the preparations in
-three lineages and gives different limits for turning from the disciple
-lineage toward complete Buddhahood or Pratyekabuddhahood.
+The two opening concessions carry forward the distinction
+between losses in 6.22. The next question concerns the future
+force of Acceptance. The commentary lists six classes and
+then assigns the onset of their exclusion to two grades.
+
+The second half asks about a different future, the possibility
+of changing the direction of preparation. The explanation
+introduced by *kila* appeals to the work of a Bodhisattva.
+The reply marked by *tu* appeals to lineage. The final
+sentence receives a qualification in the next unit.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Mūlacchit` concerns severance of wholesome
-roots, not all grave action. `Anapāyaga` excludes painful destiny after
-Acceptance, including after its loss. `Anutpattidharmatā` expresses the
-non-arising of specified futures, with a grade-dependent scope. The three
-bodily Basis categories remain named in the source's own terms; only
-`ubhayavyañjana` is glossed as bearing both sex characteristics. `Itaraḥ`
-is explicitly resolved as Pratyekabuddha. The `kila` explanation about
-Bodhisattvas and painful destinies is reported as such; the commentary's
-following `tu` favors non-reversibility of the lineage itself.
+Compare [Pradhan, p. 348](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=184)
+and [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
 
-**Organon determination.** A reflective Model may register attained stage,
-excluded futures, current possession, lineage, and still-open redirection
-separately. The two protections survive loss of present possession, but
-they exclude different futures. This is project synthesis.
+**The difficult opening.** In *apāyāṃs tu pāpād ānantaryāṇy
+api kuryāt* the verb *kuryāt* directly governs the acts.
+“Go to” is supplied for *apāyān* from the following discussion.
+The compressed wording leaves this construction provisional.
 
-## 6. Protections and Lineage Limits
+**Two grades.** *Tām* resumes feminine *anutpattidharmatā*.
+The print supports *mṛdvyām* for *mṛdvacyām*. The following
+*adhimātrāyām itareṣām* assigns the remaining exclusions
+to the strong grade. The list names particular members of
+each class. It does not exclude every mode of birth or every
+bodily Basis. The historical bodily classifications are left
+in Sanskrit where modern equivalents would be uncertain.
 
-| Prior attainment or trajectory | Excluded future | Remaining possibility |
-|---|---|---|
-| Summits | Severance of wholesome roots | Grave action and painful destiny remain possible |
-| Weak Acceptance | Painful destiny | Its past attainment still matters after loss |
-| Strong Acceptance | Other listed rebirths, bodily Bases, later existences, and afflictions | The grade clause remains compressed |
-| Disciple lineage after first two | Complete Buddhahood still reachable by redirection | Acceptance will close this turn |
-| Disciple lineage after first three | Pratyekabuddhahood still reachable by redirection | Different limit from complete Buddhahood |
-| Pratyekabuddha lineage | Redirection from that lineage is unavailable | Lineage is fixed in this account |
+**Redirection.** The separate verse and Pradhan give
+*nivartya*. The running gloss supplies *vivartya*, also the
+reading of [Gokhale, VI.24](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
+Read *śrāvakagotrād vyāvartya* in the final explanation for
+the damaged *-gotrādvacyāvartya*. The exact division of
+*buddhādibhavaḥ* remains uncertain. The words *pratyekabuddha
+ity arthaḥ* settle the intended referent of “the other.”
+
+**The limit of irreversibility.** Read *parahitakriyā-* with
+the print for local *parahitkriyā-*. The reported reason
+concerns entering painful destinies to benefit others. The
+reply *tasyaiva tu gotrasyāvivartyatvāt* is read in the
+context of the question about becoming a Buddha. Extending
+it to every change of lineage would conflict with the
+permission expressed by *trīṇy api*.
+
+## 6. The Future After Relinquishment
+
+The most exact contrast is between *vihīnāyām api kṣāntau*,
+“even when Acceptance has been relinquished,” and *kṣāntau
+tu labdhāyām*, “once Acceptance has been obtained.” The
+same history can satisfy both descriptions. The event of
+attainment matters even after possession has ceased.
 
 ## 7. Review Status
 
-Reviewed against the complete source unit [348|01–348|19]. The preceding
-unit ends at [347|24], and 6.24 begins at [348|20]. The compressed forms
-and grade clause remain marked for collation. The kārikā anchor exactly
-matches the study's Bhāṣya-informed translation.
+Reviewed [348|01–348|19]. The supplied verb in the opening
+concession and the construction of *buddhādibhavaḥ* remain
+provisional. The account of the solitary practitioner continues
+in [6.24](VAK_6.24_bhasya.md).

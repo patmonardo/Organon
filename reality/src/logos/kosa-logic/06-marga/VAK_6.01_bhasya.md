@@ -58,7 +58,7 @@ The opening recalls 5.68–5.70's account of when abandonment is designated
 afflictions. These established classes become the premise for a new question:
 what status must the Paths that remove them have? The verse answers with
 `anāsrava` for Seeing; the prose then specifies `lokottara` and argues for
-that status from counteractive range and once-for-all abandonment.
+that status from counteractive range and abandonment at once.
 
 ## 5. Translation and Interpretation
 
@@ -91,5 +91,6 @@ Path. The nine kinds are invoked here, not re-enumerated.
 Reviewed against the complete running witness at [327|03–10]. The previous
 Chapter 5 colophon ends at [326|17], and the next natural unit opens with the
 four truths at [327|11]. The witness forms `darśanakhya`, `bhavanāmārgo`, and
-`laukikok` remain uncertain; the separate kārikā supplies the normalized
-reading used in the anchor.
+`laukikok` remain visible above. For the verse, the anchor follows the
+running text in *kleśaprahāṇam* and the separate kārikā in *darśanākhya-*.
+The latter witness reads *kleśaprahāṇāmākhyātaṃ* in the first half.

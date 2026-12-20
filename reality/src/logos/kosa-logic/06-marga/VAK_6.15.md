@@ -1,4 +1,4 @@
-# VAK_6.15 — Prajñā and the Four Counterforces
+# VAK_6.15 — Prajñā and the Establishment of Recollection
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -14,213 +14,308 @@ prajñā śrutādimayī anye saṃsargālambanāḥ kramaḥ |
 yathotpatti catuṣkaṃ tu viparyāsavipakṣataḥ || 6.15 ||
 ```
 
-This verse determines the establishments of recollection by intrinsic nature,
-associated factors, and Support. Their sequence follows arising;
-their fourfold division counters four inversions.
+[6.14](VAK_6.14.md) asked what constitutes the body under
+examination. The Bhāṣya now asks the same question of the
+establishments of recollection themselves. The first answer
+is a single word, *prajñā*. What, then, accounts for the
+presence of *smṛti* in the name?
+
+The separate verse (`vakobhau.txt`, lines 1034–1035) keeps
+*śrutādimayī anye* apart. The running exposition in
+[Pradhan, pp. 341–343](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180)
+also treats the two separately. For the continuous reading
+*śrutādimayy anye* and a different ending in the next compound
+see [Gokhale, p. 93, VI.16](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `prajñā` | nominative singular feminine | discriminative comprehension as intrinsic nature |
-| `śrutādimayī` | nominative singular feminine compound | formed through learning and the succeeding modes |
-| `anye` | nominative plural masculine | the other, associated dharmas |
-| `saṃsargālambanāḥ` | nominative plural masculine compound | the designations by association and Support |
-| `kramaḥ` | nominative singular masculine | sequence of the four establishments |
-| `yathotpatti` | adverbial compound | according to their arising |
-| `catuṣkam` | nominative singular neuter | the fourfold set |
-| `tu` | contrastive particle | marks a different ground for the number four |
-| `viparyāsavipakṣataḥ` | ablative adverbial compound | because of counteraction against the inversions |
+| *prajñā* | feminine nominative singular | Prajñā, the discriminative comprehension that examines |
+| *śruta-ādi-mayī* | feminine nominative singular adjective in *-mayī* | formed through hearing and the rest |
+| *anye* | nominative plural masculine in the prose expansion | the other [dharmas] |
+| *saṃsarga-ālambanāḥ* | nominative plural in the local reading | association and Support, the two further applications |
+| *kramaḥ* | masculine nominative singular | sequence |
+| *yathā-utpatti* | indeclinable compound | according to arising |
+| *catuṣkam* | neuter nominative singular collective | the set of four |
+| *tu* | connective particle | marks a change of question |
+| *viparyāsa-vipakṣataḥ* | adverbial ablative in *-tas* | because of opposition to the inversions |
 
-
-
-`Saṃsargālambanāḥ` is resolved by the Bhāṣya into two applications of the
-name: to dharmas associated with discriminative comprehension and to what discriminative comprehension takes as its
-Support (`ālambana`). The same prose expands `śrutādi` into
-learning, reflection, and cultivation.
+```text
+# tokens: prajñā śruta-ādi-mayī anye saṃsarga-ālambanāḥ kramaḥ yathā-utpatti catuṣkam tu viparyāsa-vipakṣataḥ
+```
 
 ## 4. Grammar
 
-The opening nominative **discriminative comprehension** answers the question concerning the intrinsic nature of the establishments of recollection: “[Their intrinsic nature is] discriminative comprehension.” The finite copula is omitted, as is common in kārikā style.
+**Four elliptical judgments.** Supply the first subject from
+*tatra svabhāvasmṛtyupasthānam*, “of these, the establishment
+of recollection by intrinsic nature.” The answer *prajñā* is
+a predicate noun. The commentator then asks *kīdṛśī prajñā*,
+“Prajñā of what kind?” The feminine *śrutādimayī* agrees with
+*prajñā*. Later the same formation appears in the neuter plural
+*śrutacintābhāvanāmayāni* agreeing with *smṛtyupasthānāni*.
 
-**śrutādimayī** is a feminine nominative singular predicate agreeing with **discriminative comprehension**. The compound member **ādi** expands the compressed expression: discriminative comprehension may be *śrutamayī*, *cintāmayī*, or *bhāvanāmayī*—produced through hearing, reflection, or cultivation.
+**Whom does *anye* pick out?** The form could stand for two
+other neuter establishments or for other masculine plural
+dharmas. The local lemma ends in *-āḥ* and its first gloss
+reads *anye tat-sahabhuvo dharmāḥ*, “the other dharmas arising
+together with it.” The next gloss turns to what Prajñā takes
+as Support. The grammar follows this plural construction.
+Gokhale reads *saṃsargālambanāt*, an ablative giving the
+grounds for extending the name. Pradhan p. 342 n. 1 records
+that alternative. The two constructions should be distinguished
+even where the exposition yields the same two applications.
 
-In **anye saṃsargālambanāḥ**, the understood noun after **anye** is supplied by the Bhāṣya as the other dharmas involved in the practice. The compound **saṃsarga-ālambana** distributes two determinations across two extensions of the designation: the associated dharmas receive the name through association, while the cognized field receives it as Support.
+**Sequence and number.** At the verse boundary *kramaḥ* awaits
+*yathotpatti* (*yathā + utpatti*). The commentary takes them
+together and asks why arising follows this order. With
+*catuṣkaṃ tu* the question becomes “Why exactly four?”
+The final *-taḥ* supplies the reason. The prose resolves it
+with *pratipakṣeṇa*, “by way of counteraction.”
 
-**kramaḥ yathotpatti** forms an elliptical nominal clause: “the sequence is according to arising.” The verse thus distinguishes the reason for the order of the four establishments from the reason for their number.
+The grammar represents the four predications without supplying
+a spoken copula. It reserves the full lists of sources and
+inversions for the Bhāṣya. The dependency tree uses *prajñā*
+as the head of the coordinated judgments.
 
-**catuṣkaṃ tu viparyāsavipakṣataḥ** is a second nominal clause: “but the fourfold division is because of opposition to the inversions.” The ablative ending in **-taḥ** states the ground of the fourfold determination.
-
-The argument therefore has four grammatical moments:
-
-1. intrinsic nature — **discriminative comprehension**;
-2. genesis — **śrutādimayī**;
-3. extended designation — **saṃsarga** and **ālambana**;
-4. systematic articulation — an arising-order and a fourfold counteractive function.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-ESTABLISHMENT[SENSE=intrinsic, NATURE=discriminative comprehension,
-              GENESIS=learning|reflection|cultivation]
-  ← discriminative comprehension + śrutādimayī
-ESTABLISHMENT[SENSE=association, REFERENT=co-arising-dharmas]
-  ← anye + saṃsarga
-ESTABLISHMENT[SENSE=Support, REFERENT=ālambana]
-  ← ālambana
-FOURFOLD[ORDER=arising,
-         COUNTERS=purity|pleasure|permanence|self]
-  ← kramaḥ yathotpatti + catuṣkaṃ viparyāsavipakṣataḥ
+```nltk-fcfg
+% start S
+# tokens: prajñā śruta-ādi-mayī anye saṃsarga-ālambanāḥ kramaḥ yathā-utpatti catuṣkam tu viparyāsa-vipakṣataḥ
+S[SEM=<(?nature & ?other & ?order & ?count)>] -> NATURE[SEM=?nature] OTHERS[SEM=?other] ORDER[SEM=?order] NUMBER[SEM=?count]
+NATURE[SEM=<(Nature(establishment,?p) & ?kind(?p))>] -> WISDOM[CASE=nom,NUM=?n,GEN=?g,SEM=?p] FORMED[CASE=nom,NUM=?n,GEN=?g,SEM=?kind]
+OTHERS[SEM=<?uses(?d)>] -> OTHER[CASE=nom,NUM=?n,GEN=?g,SEM=?d] APPLICATIONS[CASE=nom,NUM=?n,GEN=?g,SEM=?uses]
+ORDER[SEM=<?rule(?o)>] -> SEQUENCE[CASE=nom,NUM=sg,SEM=?o] ACCORDING[SEM=?rule]
+NUMBER[SEM=<?why(?set)>] -> FOUR[CASE=nom,NUM=sg,GEN=n,SEM=?set] TURN REASON[FORM=tas,SEM=?why]
+WISDOM[CASE=nom,NUM=sg,GEN=f,SEM=<prajna>] -> 'prajñā'
+FORMED[CASE=nom,NUM=sg,GEN=f,SEM=<\x.FirstSource(x,hearing)>] -> 'śruta-ādi-mayī'
+OTHER[CASE=nom,NUM=pl,GEN=m,SEM=<others>] -> 'anye'
+APPLICATIONS[CASE=nom,NUM=pl,GEN=m,SEM=<\x.(NamedBy(x,association) & NamedBy(x,support))>] -> 'saṃsarga-ālambanāḥ'
+SEQUENCE[CASE=nom,NUM=sg,SEM=<sequence>] -> 'kramaḥ'
+ACCORDING[SEM=<\x.Follows(x,arising)>] -> 'yathā-utpatti'
+FOUR[CASE=nom,NUM=sg,GEN=n,SEM=<fourfold>] -> 'catuṣkam'
+TURN -> 'tu'
+REASON[FORM=tas,SEM=<\x.ExplainedBy(x,counteraction)>] -> 'viparyāsa-vipakṣataḥ'
 ```
 
-The two grounds, arising-order and counteractive number, occupy separate
-features. The prose supplies the three senses and each field-to-inversion
-assignment; these labels are a future reflective model of that syntax.
+```nltk-dep
+'prajñā' -> 'śruta-ādi-mayī' | 'anye' | 'kramaḥ' | 'catuṣkam'
+'anye' -> 'saṃsarga-ālambanāḥ'
+'kramaḥ' -> 'yathā-utpatti'
+'catuṣkam' -> 'tu' | 'viparyāsa-vipakṣataḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> discriminative comprehension formed through learning and the succeeding modes [is the establishment
-> by intrinsic nature]; others [receive the name] by association and cognitive
-> Support. The sequence accords with arising; the fourfold division is due
-> to counteraction against the inversions.
+> [By intrinsic nature it is] Prajñā formed through hearing and
+> the rest. The others [bear the name] by association and as
+> Support. The order accords with arising. The set of four,
+> however, is due to opposition to the inversions.
 
 ### Bhāṣya-informed study translation
 
-> The establishment of recollection by nature is discriminative comprehension
-> formed from learning and the rest; the others are by association and by
-> Support. Their order follows arising; the fourfold arrangement
-> counters the inversions.
+> In its intrinsic nature the establishment of recollection is
+> Prajñā formed through hearing, reflection or cultivation.
+> The name extends to the dharmas that arise together with
+> Prajñā and to those it takes as Support. The establishments
+> are taught in the order in which they arise. There are four
+> because each counters a corresponding inversion.
 
 ## 6. Philosophical Translation
 
-An establishment of recollection is intrinsically the discriminative comprehension that sees its field in accordance with how it is. Yet the practice is not exhausted by naming this cognitive factor in isolation. Its associated dharmas and the Support it takes up also receive the name because they belong to the same operative complex.
+> I examine the body. What enables me to retain it as I have
+> seen it? The very discernment through which I see it gives
+> recollection its footing. The body in turn is that upon
+> which recollection comes to stand.
 
-The four establishments form a path-order rather than a static classification. Contemplation proceeds through body, feeling, Consciousness, and dharmas according to the order of its arising. Their number is governed by a corrective necessity: body counters the inversion of purity, feeling the inversion of pleasure, Consciousness (`citta`) the inversion of permanence, and dharmas the inversion of self.
-
-Thus recollection becomes an establishment through discriminative comprehension's determinate operation upon a field of error. The Path does not merely collect fields without their counteractive roles. It organizes seeing so that each entrenched inversion meets its corresponding counterforce.
+This Organon reading follows the change from *anayā*, “through
+this,” to *atra*, “here.” The first points to Prajñā. The
+second points to the Support. The distinction matters whenever
+the same name is given to an activity and its object.
 
 ## 7. Technical Vocabulary
 
-**Discriminative comprehension**
+**Anupaśyanā — contemplation.** The commentary moves from
+contemplation to *anupaśyī*, the one who contemplates. It
+asks what enables that person to see. Its answer identifies
+the operation of Prajñā within the examination of [6.14](VAK_6.14.md).
 
-Here **discriminative comprehension** is the intrinsic nature (*svabhāva*) of an establishment of recollection. The Bhāṣya identifies the contemplative “seeing” (*anupaśyanā*) with discriminative comprehension: it discriminates its Support in the mode required by the practice.
+**Saṃsarga — association.** *Tat-sahabhuvaḥ* specifies the
+other dharmas that arise together with Prajñā. This is a
+relation of co-arising. Hearing, reflection and cultivation
+answer a different question about how Prajñā is formed.
+Compare [6.05](VAK_6.05.md).
 
-This discriminative comprehension is differentiated by its mode of formation:
+**Ālambana — Support.** In the example of food and body,
+food conditions the arising of the body. The body is the
+Support of recollection. The two relations have different
+terms and different directions.
 
-- **śrutamayī discriminative comprehension** — discriminative comprehension produced through hearing or learning;
-- **cintāmayī discriminative comprehension** — discriminative comprehension produced through reflection;
-- **bhāvanāmayī discriminative comprehension** — discriminative comprehension produced through cultivation.
-
-The formulation continues the developmental sequence stated in VAK 6.05 rather than introducing three unrelated faculties.
-
-**`Smṛtyupasthāna` — establishment of recollection**
-
-The Bhāṣya distinguishes three senses of “establishment of recollection”:
-
-1. **svabhāva-smṛtyupasthāna** — the establishment in its intrinsic nature: discriminative comprehension itself;
-2. **saṃsarga-smṛtyupasthāna** — the establishment by association: the dharmas arising together with discriminative comprehension;
-3. **ālambana-smṛtyupasthāna** — the establishment by Support: the field discriminative comprehension takes up.
-
-The term names one practice through three distinct relations: its intrinsic
-nature, associated dharmas, and Support.
-
-**Why the name “recollection” when the nature is discriminative comprehension?**
-
-The Vaibhāṣika explanation gives recollection a predominant role: discriminative comprehension's operation depends upon the strength of recollection, just as split wood is held by a wedge.
-
-Vasubandhu presents another explanation as preferable: recollection is established through discriminative comprehension, which articulates what has been seen. The name marks this establishment of recollection through discriminative seeing, not the replacement of discriminative comprehension by a separate substance.
-
-**`Yathotpatti-krama` — order according to arising**
-
-**Yathotpatti** means that the four establishments are stated in their order of arising. The Bhāṣya records an explanation by relative coarseness: the coarser field is taken first. It also gives the Vaibhāṣika causal sequence:
-
-- the body is the ground of sensual desire;
-- sensual desire comes from longing for feeling;
-- that longing comes from undisciplined Consciousness (`citta`);
-- Consciousness remains undisciplined because afflictions have not been abandoned.
-
-The ordered practice examines these fields in the sequence reported by the commentary.
-
-**`Viparyāsa` and `vipakṣa` — inversion and counterforce**
-
-**Viparyāsa** is an inversion: a systematic taking of what is otherwise than it is. **Vipakṣa** is the opposing or counteractive factor. The fourfold correspondence is:
-
-| Establishment | Inversion opposed |
-|---|---|
-| contemplation of body | taking the impure to be pure |
-| contemplation of feeling | taking suffering to be pleasure |
-| contemplation of Consciousness (`citta`) | taking the impermanent to be permanent |
-| contemplation of dharmas | taking what is not-self to be self |
-
-The four are therefore functionally determined by the four errors they counter.
-
-**`Ālambana` — Support**
-
-**Ālambana** marks what contemplation takes as its Support. It remains tied to the cognitive operation. The first three establishments have unmixed Supports: body, feeling, and Consciousness (`citta`). The establishment concerned with dharmas may take dharmas alone or a mixed field including body, feeling, Consciousness, and dharmas.
-
-**`Sva-para-ubhaya-saṃtati` — one's own, another's, or both continua**
-
-The Bhāṣya further triples each establishment according to whose continuum
-it takes as its Support. This is an additional scope distinction
-within each of the four, separate from the fourfold counterforce relation.
+**Viparyāsa and vipakṣa — inversion and counterforce.**
+The four are named for their Supports. Their number is
+explained by the work each does against an inversion. Read
+the mapping with [the discussion of inversions in 5.09](../05-anusaya/VAK_5.09.md).
 
 ## 8. Logical Determination
 
-VAK 6.15 determines the establishments of recollection through two intersecting structures.
+**Which question does each threefold division answer?**
 
-First, one practice is extended through three senses:
+| Question | Alternatives |
+|---|---|
+| What bears the name? | Prajñā itself, co-arising dharmas, the Support |
+| How is Prajñā formed? | Hearing, reflection, cultivation |
+| Whose continuum supplies the Support? | One's own, another's, both |
 
-```text
-Intrinsic nature:  discriminative comprehension
-Association:       dharmas conjoined with discriminative comprehension
-Support: the field discriminative comprehension takes up
+In the derived formula *others* denotes the remaining applications
+collectively. The model assigns association to a co-arising factor
+and Support to the body in a particular contemplation. Calling
+the body an establishment of recollection does not entail that
+the body is Prajñā.
+
+**Which way does the explanation run?** In the Vaibhāṣika
+account recollection sustains the operation of Prajñā. In the
+preferred account Prajñā enables recollection to become established.
+The predicates below record the two accounts separately. The
+third relation, *TakesSupport*, answers where recollection stands.
+
+**Why four?** Read *yathākramam* across the two series.
+
+| Establishment | Inversion countered |
+|---|---|
+| Body | Taking the impure as pure |
+| Feeling | Taking suffering as pleasure |
+| Consciousness | Taking the impermanent as permanent |
+| Dharmas | Taking what lacks self as self |
+
+The last establishment can take dharmas separately or examine
+several headings together. A Support drawn from both continua
+can still concern body alone. The number of continua and the
+number of headings are independent.
+
+```nltk-sem
+nature : (Nature(establishment,prajna) & FirstSource(prajna,hearing))
+applications : (NamedBy(others,association) & NamedBy(others,support))
+order : Follows(sequence,arising)
+number : ExplainedBy(fourfold,counteraction)
 ```
 
-Second, that practice is differentiated into four counteractive operations:
-
-```text
-body     → counters purity-inversion
-feeling  → counters pleasure-inversion
-Consciousness    → counters permanence-inversion
-dharmas  → counters self-inversion
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Nature(establishment,prajna) & FirstSource(prajna,hearing) & NamedBy(others,association) & NamedBy(others,support) & Follows(sequence,arising) & ExplainedBy(fourfold,counteraction))
+# THEORY formation
+# EXPECT formation T
+(FormedFrom(prajna,hearing) & FormedFrom(prajna,reflection) & FormedFrom(prajna,cultivation))
+# THEORY contemplation
+# EXPECT contemplation T
+(Nature(contemplation,prajna) & Enables(prajna,seeing))
+# THEORY association
+# EXPECT association T
+(Coarises(factor,prajna) & NamedBy(factor,association))
+# THEORY vaibhasika
+# EXPECT vaibhasika T
+(VaibhasikaSustains(recollection,prajna) & Predominates(recollection,vaibhasika))
+# THEORY preferred
+# EXPECT preferred T
+(CommentaryEstablishes(prajna,recollection) & Recalls(recollection,asseen))
+# THEORY food
+# EXPECT food T
+(Conditions(food,body) & TakesSupport(recollection,body) & NamedBy(body,support))
+# THEORY name_implies_nature
+# EXPECT name_implies_nature F
+all x.((Heading(x) & NamedBy(x,support)) -> Nature(x,prajna))
+# THEORY continua
+# EXPECT continua T
+all x.(Heading(x) -> (Range(x,own) & Range(x,another) & Range(x,both)))
+# THEORY sequence
+# EXPECT sequence T
+(Next(body,feeling) & Next(feeling,citta) & Next(citta,dharmas))
+# THEORY inversions
+# EXPECT inversions T
+(Counters(body,purity) & Counters(feeling,pleasure) & Counters(citta,permanence) & Counters(dharmas,selfhood))
+# THEORY unmixed
+# EXPECT unmixed T
+all x.(Heading(x) -> Permits(x,one))
+# THEORY mixed
+# EXPECT mixed T
+(Permits(dharmas,two) & Permits(dharmas,three) & Permits(dharmas,four) & all x y.((Permits(x,y) & -(y = one)) -> (x = dharmas)))
+# THEORY both_implies_mixed
+# EXPECT both_implies_mixed F
+all x.(Range(x,both) -> Permits(x,two))
 ```
 
-The verse thereby prevents two reductions. The three names pick out Prajñā, its associated dharmas, and what it takes as Support. The path character of the practice lies in discriminative comprehension applied to the examined field.
-
-The sequence and the number also answer different questions:
-
-```text
-Why this order?   According to their arising.
-Why exactly four? According to the inversions they oppose.
+```nltk-valuation
+establishment => establishment
+prajna => prajna
+hearing => hearing
+others => others
+association => association
+support => support
+sequence => sequence
+arising => arising
+fourfold => fourfold
+counteraction => counteraction
+reflection => reflection
+cultivation => cultivation
+contemplation => contemplation
+seeing => seeing
+factor => factor
+recollection => recollection
+vaibhasika => vaibhasika
+asseen => asseen
+Predominates => {(recollection,vaibhasika)}
+Recalls => {(recollection,asseen)}
+body => body
+food => food
+own => own
+another => another
+both => both
+feeling => feeling
+citta => citta
+dharmas => dharmas
+purity => purity
+pleasure => pleasure
+permanence => permanence
+selfhood => selfhood
+one => one
+two => two
+three => three
+four => four
+Nature => {(establishment,prajna),(contemplation,prajna)}
+FirstSource => {(prajna,hearing)}
+NamedBy => {(others,association),(others,support),(factor,association),(body,support)}
+Follows => {(sequence,arising)}
+ExplainedBy => {(fourfold,counteraction)}
+FormedFrom => {(prajna,hearing),(prajna,reflection),(prajna,cultivation)}
+Enables => {(prajna,seeing)}
+Coarises => {(factor,prajna)}
+VaibhasikaSustains => {(recollection,prajna)}
+CommentaryEstablishes => {(prajna,recollection)}
+Conditions => {(food,body)}
+TakesSupport => {(recollection,body)}
+Heading => {body,feeling,citta,dharmas}
+Range => {(body,own),(body,another),(body,both),(feeling,own),(feeling,another),(feeling,both),(citta,own),(citta,another),(citta,both),(dharmas,own),(dharmas,another),(dharmas,both)}
+Next => {(body,feeling),(feeling,citta),(citta,dharmas)}
+Counters => {(body,purity),(feeling,pleasure),(citta,permanence),(dharmas,selfhood)}
+Permits => {(body,one),(feeling,one),(citta,one),(dharmas,one),(dharmas,two),(dharmas,three),(dharmas,four)}
 ```
 
-In Organon terms, explicitly as project synthesis rather than source doctrine, the complete practical determination may be represented as:
-
-```text
-genesis      = hearing → reflection → cultivation
-operation    = discriminative comprehension
-associates   = conjoined dharmas
-Support = ālambana
-defect       = viparyāsa
-counterforce = the corresponding smṛtyupasthāna
-```
-
-Meaning here is systematic because the Path determines a cognition by its genesis, operation, associates, Support, opposed error, and corrective consequence. None of these moments alone constitutes the whole practice.
+*Permits* counts headings considered together. The final
+counterexample uses body. It admits both continua and still
+takes only one heading. The model tests permission to combine
+headings, leaving the selection of particular combinations open.
 
 ## 9. Interpretive Note
 
-
-**Translation note.** The Bhāṣya explains the three designations—by intrinsic nature, association, and Support—the sources of discriminative comprehension, and the pairing of the four establishments with the inversions.
-
-VAK 6.14 established the functional transition from tranquility to the establishments of recollection and from those establishments to insight. VAK 6.15 now determines what the establishments are. Their intrinsic nature is not bare recollection but discriminative comprehension; nevertheless, they bear the name of recollection because the discriminative operation and the establishment of recollection are internally connected.
-
-For the Path as Practical Meaning, the fourfold field is not a catalogue placed beside the practitioner. Body, feeling, Consciousness, and dharmas become path-determinations only within a corrective act of seeing. Conversely, discriminative comprehension is not an indeterminate power that could operate without a field. It is specified by what it takes as Support and by the inversion it overcomes.
-
-The source doctrine establishes the three uses of *smṛtyupasthāna*, the arising-order of the four, and their opposition to four inversions. The further formulation—practice as the unity of genesis, cognitive operation, association, Support, defect, and counterforce—is an Organon reconstruction of that doctrinal structure. It should not be attributed verbatim to Vasubandhu.
-
-The result is a precise sense in which the Path itself bears Meaning: a field becomes practically meaningful through the form of error under which it is grasped and the determinate insight by which that error is undone. Paramārtha is not supplied here as a detached item of Knowledge. It is approached through the ordered transformation of apprehension.
+Return to [6.12](VAK_6.12.md#8-logical-determination).
+Recollection of breathing was identified as Prajñā, and the
+power of recollection explained its name. Here the commentary
+takes up the further question of how recollection itself can
+be faithful to what was seen. The hinge is *yathādṛṣṭasya*,
+“of what was seen, just as it was seen.” In this reading the
+quality of the original discernment matters to what one can
+subsequently recall.
 
 ## 10. OWL++ Seed
 
@@ -234,11 +329,11 @@ Class: IntrinsicEstablishment
 
 Class: AssociatedEstablishment
   SubClassOf: EstablishmentOfRecollection
-  EquivalentTo: hasAssociatedFactor some ConjoinedDharma
+  EquivalentTo: coArisesWith some DiscriminativeComprehension
 
 Class: SupportEstablishment
   SubClassOf: EstablishmentOfRecollection
-  EquivalentTo: takesSupport some CognitiveSupport
+  EquivalentTo: isSupportFor some DiscriminativeComprehension
 
 Class: DiscriminativeComprehension
 Class: CognitiveSupport
@@ -270,11 +365,15 @@ Class: CittaEstablishment
 Class: DharmaEstablishment
   SubClassOf: EstablishmentOfRecollection
   Facts:
-    takesSupport DharmaField
+    permitsSupport DharmaField
+    permitsSupport CombinedFields
     countersInversion SelfInversion
 
 ObjectProperty: hasIntrinsicNature
-ObjectProperty: hasAssociatedFactor
+ObjectProperty: coArisesWith
+ObjectProperty: isSupportFor
+  InverseOf: takesSupport
+ObjectProperty: permitsSupport
 ObjectProperty: takesSupport
 ObjectProperty: countersInversion
 ObjectProperty: arisesAfter

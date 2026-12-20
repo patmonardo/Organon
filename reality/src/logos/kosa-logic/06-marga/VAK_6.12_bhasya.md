@@ -1,17 +1,19 @@
-# VAK_6.12 Bhāṣya — Breath-Recollection Is Prajñā; Six Operations
+# VAK_6.12 Bhāṣya — Recollection of Breathing Is Prajñā
 
 ## 1. Kārikā Anchor
 
-> ānāpānasmṛtiḥ prajñā pañcabhūr vāyur-gocarā |
+> ānāpānasmṛtiḥ prajñā pañcabhūr vāyugocarā |
 > kāmāśrayā na bāhyānāṃ ṣaḍvidhā gaṇanādibhiḥ || 6.12 ||
 
-> Recollection of inhalation and exhalation is discriminative comprehension by
-> nature. It occurs on five grounds, has wind as its cognitive field, and
-> rests on a Desire Realm Basis. It does not belong to outsiders; it is
-> sixfold, beginning with counting.
+> Recollection of breathing has Prajñā as its intrinsic nature.
+> It occurs on five grounds, takes wind as its Support and has
+> its Basis in the Desire Realm. Those outside this teaching
+> lack this practice. Counting is the first of the six factors
+> that bring it to completion.
 
-The Bhāṣya distinguishes nature, name, ground, cognitive field, and Basis,
-then develops the six modes through which this practice becomes complete.
+The opening distinguishes the name of the practice from its
+nature. The six factors show what the practitioner comes to
+discern by beginning with the breath.
 
 ## 2. Continuous Sanskrit
 
@@ -106,117 +108,194 @@ kṣayajñānādiśuddhiriti /
      pariśuddhiśca ṣoḍheyamānāpānasmṛtirmatā" iti saṃgrahaślokāḥ /
 ```
 
-This is the complete running unit at [339|05–340|14] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. Its forms `gīcarā`, `lsukhaduḥkhayoḥ`, `pariśūddhacyā`,
-`praveśakram4ṇa`, and other uneven readings remain as transmitted. The
-attributed alternative (`apare`) and the closing summary verse are included.
-The next unit begins at [340|15].
+The running text preserves `Vasubandhu/Sources/kosabhasya.txt`
+[339|05–340|14], including the closing mnemonic. Line breaks are
+editorial. The headings below distinguish the six factors named
+by the commentary.
 
 ## 3. Continuous Translation
 
-The verse calls recollection of inhalation and exhalation Prajñā, occurring on
-five grounds, with wind as its cognitive field and a Desire Realm Basis.
-Inhalation is wind entering; exhalation is wind leaving. The transmitted name
-glosses `ānanamāna` and `apānanamapānaḥ` are uneven. Recollection of the two is
-called recollection of breathing, yet its intrinsic nature is Prajñā.
-It is called recollection, as with the establishments of recollection, because
-its activity draws on recollection's power.
+> Recollection of breathing is Prajñā. It has five grounds,
+> wind as its range and a Basis in the Desire Realm.
 
-The five grounds are the three neighboring concentrations, the intermediate
-concentration, and the Desire Realm, because the practice is associated with
-equanimity. It is said to be unassociated with pleasure and pain because these
-accord with discursive thought, to which the practice is a counteragent; and
-with pleasure and joy because they impede attentive application, by which the
-practice is accomplished. The first clause has a damaged initial character and
-compressed syntax, so the exact rationale remains provisional. Those who admit
-equanimity in the principal dhyānas instead
-make it eight-grounded. Beyond that range, inhalation and exhalation are not
-grounded. Wind is its cognitive Support (`ālambana`); the Desire Realm is its
-Basis (`āśraya`). It occurs among gods and humans and may be developed through
-application or gained through detachment. It is attention according to
-actuality (`tattva-manaskāra`). The practice belongs to those of the Dharma,
-not outsiders, who lack instruction and do not themselves awaken to the subtle
-dharmas.
+Breathing in is *āna*, inhalation, the wind that enters. Breathing
+out is *apāna*, exhalation, the wind that goes out. Recollection
+of these two is recollection of breathing. That very practice
+has Prajñā as its nature. It is called recollection, as in the
+establishments of recollection, because it operates through the
+strength imparted by recollection.
 
-The verse calls it sixfold beginning with counting. The six factors that make
-it complete are counting, following, establishing, discerning, turning, and
-purification. In counting, one places Consciousness (`citta`) on inhalations and
-exhalations and, without contrivance, sets body and Consciousness aside,
-counting by recollection alone from one to ten. The count is neither shorter
-nor longer, for fear of compressing or dispersing Consciousness. Its three
-faults are counting two as one, counting one as two,
-and mistaking inhalation for exhalation or the reverse. Correct counting avoids
-these errors. If attention wanders, one starts again until concentration is
-attained.
+It occurs on five grounds, the three adjacent grounds, the
+intermediate dhyāna and the Desire Realm, because it is associated
+with equanimity. Pleasure and pain, it is said, favor discursive
+thought. What counters that thought is therefore unassociated
+with those two. Pleasure and joy also obstruct attentiveness,
+and this practice is accomplished through attentiveness.
 
-Following tracks the breath's course without contrivance, asking how far it
-enters or leaves and whether it moves through the whole body or a part. The
-incoming breath is followed through the throat, heart, navel, waist, thighs,
-and shins as far as the feet. Others extend the outgoing breath for a span or
-fathom, up to the wind circle and the Vairambha winds. The commentary rejects
-this extension as incompatible with attention according to actuality.
-Establishing observes the breath as stationed from the nose-tip to the big
-toe, like jewels on a thread, while considering whether it helps or harms and
-whether it is cold or warm.
+Those who admit equanimity for one absorbed in the principal
+dhyānas as well assign the practice eight grounds. Beyond these
+there is no ground for inhalation and exhalation.
 
-Discerning recognizes that these are more than wind alone: the four Great
-Elements, derivative Form, and the Consciousness and mental factors
-that depend on them disclose the five Bases. Turning redirects the
-development that used wind as its Support toward higher wholesome roots, as
-far as the highest mundane dharmas. Purification is entry into the Path of
-Seeing and subsequent Paths. Others extend turning from the establishments
-of recollection through the diamond-like concentration, and reserve
-purification for knowledge of exhaustion and what follows. A closing summary
-verse restates counting, following, stationing, discerning, turning, and
-purification as the six modes; its compressed `lakṣaṇārthavivarttnā` remains
-textually uncertain.
+Wind is its Support. Its Basis belongs to the Desire Realm.
+Among gods and humans it can be developed through application
+or acquired through detachment. It is attention according to
+actuality. It belongs to those who follow this Dharma,
+
+> not to outsiders,
+
+because they lack instruction and do not discern the subtle
+dharmas on their own. And this practice is
+
+> sixfold through counting and the rest.
+
+Equipped with six factors it becomes complete, through counting,
+following, establishing, discerning, turning and purification.
+
+**1. Counting.** Having directed Consciousness to inhalations
+and exhalations, one leaves body and Consciousness undisturbed,
+without forcing them. By recollection alone one counts one,
+two and so on up to ten. The count is neither shorter nor
+longer, for fear of excessive contraction or dispersion of
+Consciousness.
+
+There are three faults. Taking two as one is undercounting.
+Taking one as two is overcounting. Taking an inhalation for
+an exhalation or the reverse is confusion. Counting free of
+these faults is correct. If distraction intervenes, one must
+count again from the beginning until one attains samādhi.
+
+**2. Following.** Without forcing the breaths one follows their
+course. How far do they enter or go out? Do they pervade the
+whole body or move in one part? One follows the incoming breaths
+as they pass in order through the throat, heart, navel, waist,
+thighs and shins down to the feet. One follows the outgoing
+breaths for the distance of a span or a fathom. Others say as
+far as the circle of wind and the Vairambha winds. This is
+unreasonable, since the practice is attention according to
+actuality.
+
+**3. Establishing.** One observes the breath stationed at a
+point from the tip of the nose down to the big toe, like a
+thread through a jewel. Do these breaths help or harm? Are
+they cold or warm?
+
+**4. Discerning.** These are more than winds alone. Here are
+the four Great Elements, the derivative Form produced by the
+Great Elements, and Consciousness and the mental factors that
+depend on that Form. In this way one discerns the five Bases.
+
+**5. Turning.** One redirects the development that took wind
+as its Support and engages it in successively higher wholesome
+roots, up to the highest mundane dharmas.
+
+**6. Purification.** This is entry into the Path of Seeing and
+the Paths that follow.
+
+Others say that turning begins with the establishments of
+recollection and extends through the diamond-like samādhi.
+For them purification begins with Knowledge of exhaustion.
+
+The summary verse gathers these together.
+
+> Counting, following, stationing,
+> discerning, then turning,
+> and purification. In these six ways
+> recollection of breathing is understood.
 
 ## 4. Movement of the Commentary
 
-The commentary first explains why a practice named for recollection has
-Prajñā as its nature. It distinguishes five grounds from an attributed
-eight-ground alternative, then separates wind as cognitive field and Support
-from the Desire Realm Basis. It specifies practitioners and the grounds of the
-exclusion of outsiders. The second half unfolds the six modes, their
-operational checks, and an alternative allocation of the final two stages.
+| Passage | Question or move |
+|---|---|
+| [339\|05–09] | What do the two breaths name? Why does an activity whose nature is Prajñā bear the name of recollection? |
+| [339\|09–13] | Which grounds admit the equanimity associated with it? The answer accounts for the alternative counts. |
+| [339\|13–17] | What is the Support, where is the Basis and how is the practice acquired and taught? |
+| [339\|18–340\|01] | What completes the practice? The first factor has three distinct errors and a rule for distraction. |
+| [340\|02–08] | How far can one follow the breath? What can one discern by attending at a station? |
+| [340\|08–10] | From wind the analysis opens onto Form, Consciousness and its factors. |
+| [340\|10–14] | Where does turning end and purification begin? Two accounts are followed by a common mnemonic. |
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Smṛti` names a sustaining power, while `prajñā`
-names intrinsic nature. `Gocara` gives a cognitive field; the prose's
-`ālambana` specifies the cognitive Support, and `āśraya` names the
-Basis. The anchor's five grounds follow the verse's standard count;
-the eight-ground position is attributed in the prose. `Na bāhyānām` concerns
-this taught practice, not whether outsiders breathe. `Gaṇanādibhiḥ`
-announces six modes, whose names and ordered account belong to the Bhāṣya.
+**The two breaths and their recollection.** Divide *ānanam ānaḥ*
+and *apānanam apānaḥ*. The glosses *yo vāyuḥ praviśati* and
+*yo vāyuḥ niṣkrāmati* fix the directions here. In
+*smṛtyupasthānavat tad-balādhāna-vṛttitvāt* the comparison is
+with the establishments of recollection. [Pradhan, p. 339](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179)
+supports *tad-bala-* for the electronic *tadvala-*. The
+[kārikā grammar](VAK_6.12.md#4-grammar) distinguishes the power
+that sustains an act from its intrinsic nature.
 
-**Organon determination.** The source offers a structured transition from a
-repeatable bodily event to discriminative knowing. On a future reflective
-surface, name, nature, field, Basis, ground, instruction, mode, and outcome
-should remain separate features. A later LogicFrame can express how counting
-supports following, discerning, and Path entry. This is a project
-formalization of the source's sequence.
+**Five or eight grounds.** Read *bhūmiṣu*, *sukhaduḥkhayoḥ*
+and *teṣām aṣṭabhūmikā* with the print for *bhūmisu*,
+*lsukhaduḥkhayoḥ* and *neṣāmaṣṭabhūmikā*. The correlative
+*ye tu … teṣām* attributes eight to those who admit equanimity
+in the principal absorptions. [Xuanzang, fascicle 22](https://deerpark.app/cbeta/T1558/22)
+specifies the first three adjacent grounds and the three
+corresponding principal dhyānas. Adding those three to the
+original five gives eight. The two rationales in the preceding
+sentences concern different pairs, *sukha-duḥkha* and
+*sukha-saumanasya*.
+
+**What the practitioner does with Consciousness.** In counting,
+*cittaṃ dattvā* means “having placed Consciousness.” The locative
+plural *āśvāsa-praśvāseṣu* tells us where. *Anabhisaṃskāreṇa*
+qualifies counting and recurs in following. I read *kāyaṃ cittaṃ
+cādhyupekṣya* as leaving body and Consciousness undisturbed.
+The subsequent instruction to begin again after distraction
+makes continued attention explicit. The printed *gṛhṇāti* resolves
+the transcription's *gṛhlāti* in the account of errors.
+
+**The limit on following.** Read *sarvaśarīravyāpinaḥ* and
+*praveśakrameṇa* for *sarvaśarīravyāopina* and *praveśakram4ṇa*,
+and *pādāṅguṣṭhe* for *pādanṅguṣṭhe*, with
+[Pradhan, p. 340](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180).
+The scope of *ity apare* is important. I follow
+[Xuanzang](https://deerpark.app/cbeta/T1558/22) in assigning
+the span and fathom to the first account and the extension to
+cosmic winds to the others. The author rejects the latter.
+The route through the body is translated as a description of
+the contemplation.
+
+**The fourth factor.** In *tadāśritāś citta-caittāḥ* the
+demonstrative points back to Form. The practitioner now discerns
+Consciousness and its factors in their dependence on it. The
+sentence ends with *pañca skandhān upalakṣayati*. The four Great
+Elements and derivative Form supply the material side. Counting
+the four Great Elements as four separate skandhas would miss
+the construction.
+
+**Turning and purification.** I retain *vṛddhim*, “development,”
+in *vāyvālambanāṃ vṛddhiṃ vivartya*. The gerund makes the
+redirection prior to engagement with the higher wholesome roots.
+The list of six instrumentals ends in *pariśuddhyā* in print,
+resolving *pariśūddhacyā*. The first account places entry into
+Seeing under purification. *Ity apare* introduces a second
+allocation of the final two factors.
+
+**The closing mnemonic.** The transcription's
+*lakṣaṇārthavivarttnā* is difficult. The translation follows
+[Gokhale, p. 93, VI.13](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12)
+in reading *lakṣaṇā ’tha vivartanā*, “discerning, then turning.”
+The prose list independently confirms the order. [Pradhan,
+p. 340 n. 6](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=180)
+notes that the Chinese translations do not count this as a
+separate kārikā. The local Bhāṣya calls it a summary verse.
 
 ## 6. Six Modes of Completion
 
-| Mode | Immediate work |
-|---|---|
-| Counting (`gaṇanā`) | Maintain a correct one-to-ten sequence without forcing body or Consciousness |
-| Following (`anugama`) | Track the actual course of breath |
-| Establishing (`sthāpanā`) | Steady attention at a bodily location |
-| Discerning (`upalakṣaṇā`) | Recognize Elements, derived Form, and the five Bases |
-| Turning (`vivarta`) | Connect the practice to higher wholesome roots |
-| Purification (`pariśuddhi`) | Enter the Path of Seeing and what follows |
-
-The Bhāṣya reports another allocation for turning and purification, extending
-them farther along the Path. The two accounts remain attributed separately.
+| Prose instrumental | Act | What to distinguish |
+|---|---|---|
+| *gaṇanayā* | Counting | Correct number and correct direction |
+| *anugamena* | Following | The course followed and the extension rejected |
+| *sthāpanayā* | Establishing | Location and qualities of the breath |
+| *upalakṣaṇayā* | Discerning | Wind and the five Bases discerned through the inquiry |
+| *vivartena* | Turning | Initial Support and subsequent direction |
+| *pariśuddhyā* | Purification | Entry into Seeing in the first account, Knowledge of exhaustion in the other |
 
 ## 7. Review Status
 
-Reviewed against the complete running unit at [339|05–340|14], including the
-closing summary verse and the alternative account of the final two modes. The
-preceding 6.11 ends at [339|03–04], and 6.13 opens at [340|15]. Damaged readings
-including `gīcarā`, `lsukhaduḥkhayoḥ`, `praveśakram4ṇa`, and the compressed
-summary phrase remain unresolved. The kārikā anchor exactly matches the study
-translation.
+The unit begins at [339|05] after the close of [6.11](VAK_6.11_bhasya.md).
+It ends with the summary at [340|13–14]. *Tatra punar veditavyau*
+at [340|15] opens the local [6.13](VAK_6.13_bhasya.md). The
+transcription preserves the disputed forms alongside the reading
+decisions in §5.

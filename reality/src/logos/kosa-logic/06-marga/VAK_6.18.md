@@ -1,4 +1,4 @@
-# VAK_6.18 — Formation, Strengthening, and Acceptance
+# VAK_6.18 — First Placement, Strengthening and Acceptance
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -14,193 +14,276 @@ ubhayākaraṇaṃ dharmeṇānyair api tu vardhanam |
 tebhyaḥ kṣāntir dvidhā tadvat kṣāntyā dharmeṇa vardhanam || 6.18 ||
 ```
 
-Heat and the Summits share a manner of initial formation, while their later
-strengthening can involve all four establishments. Acceptance arises from
-their development, but its strengthening follows a narrower rule.
+The same noun *vardhanam* closes both lines. In the first,
+*anyair api* admits additional means of strengthening. In
+the second, the commentary makes *dharmeṇa* exclusive.
+The intervening word *tadvat*, “like that,” requires us to
+decide precisely how far the comparison extends.
+
+The stanza joins the word divisions in `vakobhau.txt`,
+lines 1040–1041. Compare [Pradhan, p. 344, VI.18](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=182)
+and [Gokhale, p. 93, VI.19](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12).
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `ubhayākaraṇam` | nominative singular neuter compound | initial formation of both Heat and Summits |
-| `dharmeṇa` | instrumental singular | through the dharma establishment |
-| `anyaiḥ api tu` | instrumental plural with particles | also through the other establishments, for strengthening |
-| `vardhanam` | nominative singular neuter action noun | strengthening or development |
-| `tebhyaḥ` | ablative plural | from the developed Summits |
-| `kṣāntiḥ` | nominative singular feminine | Acceptance |
-| `dvidhā` | adverb | in two grades here |
-| `tadvat` | indeclinable | in the same manner as the preceding formation |
-| `kṣāntyā` | instrumental singular feminine | Acceptance is the topic of the final strengthening clause; the construction is compressed |
-| `dharmeṇa vardhanam` | instrumental and action noun | strengthening through the dharma establishment |
+| *ubhaya-ākaraṇam* | neuter nominative singular, head *ākaraṇa* | first placement for both Heat and the Summits |
+| *dharmeṇa* | instrumental singular of *dharma* | through the establishment of recollection concerning dharmas |
+| *anyaiḥ* | instrumental plural of *anya* | through the other establishments |
+| *api* | additive particle | also |
+| *tu* | contrastive particle | marks the change from first placement to strengthening |
+| *vardhanam* | neuter nominative singular action noun | strengthening of both |
+| *tebhyaḥ* | masculine ablative plural of *tad* | from those Summits |
+| *kṣāntiḥ* | feminine nominative singular | Acceptance, subject of the supplied *utpadyate* |
+| *dvidhā* | multiplicative adverb | in two ways, here in two grades |
+| *tadvat* | indeclinable of comparison | as in the preceding case |
+| *kṣāntyāḥ* | feminine genitive singular of *kṣānti* | of Acceptance |
+| *dharmeṇa* | instrumental singular | through the dharma establishment |
+| *vardhanam* | neuter nominative singular action noun | strengthening of Acceptance |
 
-
-
-The Bhāṣya resolves `ubhaya` as Heat and Summits. It specifies `dvidhā` as
-weak and medium Acceptance and makes the final instrumental exclusive:
-strengthening through the dharma establishment alone.
+```text
+# tokens: ubhaya-ākaraṇam dharmeṇa anyaiḥ api tu vardhanam₁ tebhyaḥ kṣāntiḥ dvidhā tadvat kṣāntyāḥ dharmeṇa vardhanam₂
+```
 
 ## 4. Grammar
 
-The first nominal pair divides initial formation from later strengthening:
+**What is placed, and where?** In *ubhaya + ākaraṇam* the
+vowels coalesce. The Bhāṣya asks *kim idam ākaraṇam* and
+answers *satyeṣv ākārāṇāṃ prathamato vinyasanam*. The
+genitive plural *ākārāṇām* identifies what is placed. The
+locative plural *satyeṣu* identifies where. The operation
+brings the aspects of [6.17](VAK_6.17.md#8-logical-determination)
+to bear on their respective Truths for the first time.
 
-```text
-ubhayākaraṇaṃ dharmeṇa
-    both initially form through the dharma establishment
-anyair api tu vardhanam
-    but may also be strengthened through the others
+**What changes at *tu*?** Resolve *dharmeṇānyair api* as
+*dharmeṇa anyaiḥ api*. The singular instrumental goes with
+*ākaraṇam*. The plural goes with the first *vardhanam*.
+*Api* keeps the original means available when the other three
+are added. The prose confirms this with *caturbhir api*.
+
+**What arises from what?** The prose supplies *utpadyate*
+immediately before quoting *tebhyaḥ kṣāntiḥ*. The ablative
+resumes the Summits after their successive increase. The
+nominative singular names what arises. Before *dvidhā*,
+*kṣāntiḥ* becomes *kṣāntir*.
+
+**Two, then all.** The gloss *mṛdumadhye kṣāntī* is feminine
+dual, weak and medium Acceptance. *Tathaivākaraṇāt* specifies
+the point of likeness as first placement. Then *vivardhane
+tv ayaṃ viśeṣaḥ* introduces a difference in strengthening.
+The prose supplies *sarvasyāḥ* just before the last lemma.
+
+**Why read a genitive?** The spelling *kṣāntyā* in isolation
+allows an instrumental. Before voiced *dh*, the genitive
+*kṣāntyāḥ* also gives *kṣāntyā*. Read across the boundary
+between commentary and verse, *sarvasyāḥ kṣāntyāḥ ... vardhanam*,
+“the strengthening of Acceptance in its entirety.” *Dharmeṇa*
+expresses the means. The concluding *smṛtyupasthānenaiva
+nānyena* settles the restriction.
+
+The subscripts on *vardhanam* distinguish the two occurrences
+for dependency parsing. They carry the same relation. *Api*
+retains the means used for first placement. The derived reading includes
+the gloss of *tadvat* and the resolution of *tebhyaḥ*. The
+commentary tests below supply the grades and the explicit
+restriction to one means.
+
+```nltk-fcfg
+% start S
+# tokens: ubhaya-ākaraṇam dharmeṇa anyaiḥ api tu vardhanam₁ tebhyaḥ kṣāntiḥ dvidhā tadvat kṣāntyāḥ dharmeṇa vardhanam₂
+S[SEM=<(?place & ?grow(?both) & ?rise & ?like(?stage) & ?last)>] -> INITIAL[MEANS=?m,REF=?both,SEM=?place] GROWTH[BASE=?m,SEM=?grow] ARISING[REF=?stage,SEM=?rise] COMPARISON[SEM=?like] FINAL[REF=?stage,SEM=?last]
+INITIAL[MEANS=?m,REF=?b,SEM=<?start(?b,?m)>] -> PLACEMENT[CASE=nom,NUM=sg,REF=?b,SEM=?start] MEANS[CASE=ins,NUM=sg,SEM=?m]
+GROWTH[BASE=?base,SEM=<\x.?add(?grow(x,?base),?grow(x,?m))>] -> OTHER[CASE=ins,NUM=pl,SEM=?m] ALSO[SEM=?add] TURN INCREASE[OCC=first,CASE=nom,NUM=sg,SEM=?grow]
+ARISING[REF=?a,SEM=<ArisesFrom(?a,?s)>] -> SOURCE[CASE=abl,NUM=pl,SEM=?s] ACCEPT[CASE=nom,NUM=sg,GEN=f,REF=?a]
+COMPARISON[SEM=<\x.?like(x,?count)>] -> TWOFOLD[SEM=?count] LIKE[SEM=?like]
+FINAL[REF=?a,SEM=<?grow(?a,?m)>] -> OF[CASE=gen,NUM=sg,GEN=f,REF=?a] MEANS[CASE=ins,NUM=sg,SEM=?m] INCREASE[OCC=last,CASE=nom,NUM=sg,SEM=?grow]
+PLACEMENT[CASE=nom,NUM=sg,REF=<both>,SEM=<\x y.FirstPlacement(x,y)>] -> 'ubhaya-ākaraṇam'
+MEANS[CASE=ins,NUM=sg,SEM=<dharma>] -> 'dharmeṇa'
+OTHER[CASE=ins,NUM=pl,SEM=<others>] -> 'anyaiḥ'
+ALSO[SEM=<\P Q.(P & Q)>] -> 'api'
+TURN -> 'tu'
+INCREASE[OCC=first,CASE=nom,NUM=sg,SEM=<\x y.Strengthening(x,y)>] -> 'vardhanam₁'
+INCREASE[OCC=last,CASE=nom,NUM=sg,SEM=<\x y.Strengthening(x,y)>] -> 'vardhanam₂'
+SOURCE[CASE=abl,NUM=pl,SEM=<summits>] -> 'tebhyaḥ'
+ACCEPT[CASE=nom,NUM=sg,GEN=f,REF=<acceptance>] -> 'kṣāntiḥ'
+TWOFOLD[SEM=<two>] -> 'dvidhā'
+LIKE[SEM=<\x y.LikeInPlacement(x,summits,y)>] -> 'tadvat'
+OF[CASE=gen,NUM=sg,GEN=f,REF=<acceptance>] -> 'kṣāntyāḥ'
 ```
 
-`Tebhyaḥ kṣāntiḥ` adds a genetic ablative: Acceptance arises from the
-progressively strengthened Summits. `Dvidhā tadvat` relates its weak and
-medium grades to their manner of initial formation. The closing
-`kṣāntyā dharmeṇa vardhanam` concerns strengthening of Acceptance; the
-prose adds `smṛtyupasthānenaiva nānyena`, through that establishment alone.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-STAGE[NAME=Heat|Summits, FORMATION=dharma-establishment,
-      STRENGTHENING=all-four-establishments]
-  ← ubhayākaraṇaṃ dharmeṇa + anyair api tu vardhanam
-STAGE[NAME=Acceptance, GENESIS=developed-Summits,
-      FORMATION=Summit-like-for-weak+medium,
-      STRENGTHENING=dharma-establishment-only]
-  ← tebhyaḥ kṣāntiḥ + dvidhā tadvat
-    + kṣāntyā dharmeṇa vardhanam
+```nltk-dep
+'kṣāntiḥ' -> 'ubhaya-ākaraṇam' | 'tebhyaḥ' | 'tadvat' | 'vardhanam₂'
+'ubhaya-ākaraṇam' -> 'dharmeṇa' | 'vardhanam₁'
+'vardhanam₁' -> 'anyaiḥ' | 'tu'
+'vardhanam₂' -> 'kṣāntyāḥ' | 'dharmeṇa'
+'anyaiḥ' -> 'api'
+'tadvat' -> 'dvidhā'
 ```
-
-The features preserve the difference between formation and strengthening,
-as well as the distinct scope of each operation.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Both are formed through the dharma establishment, but strengthened also
-> through the others. From them arises Acceptance; in two grades it is formed
-> likewise. Acceptance is strengthened through the dharma establishment.
+> For both, first placement through [the establishment concerning]
+> dharmas, but strengthening through the others also. From those
+> [arises] Acceptance, in two ways like that. Strengthening of
+> Acceptance is through [the establishment concerning] dharmas.
 
 ### Bhāṣya-informed study translation
 
-> Heat and Summits are initially formed through the dharma establishment and
-> strengthened through all four establishments. Acceptance arises from them;
-> its weak and medium grades form in the same way, while all its grades are
-> strengthened through the dharma establishment alone.
+> For both Heat and the Summits, the aspects are first placed
+> on the Truths through the establishment of recollection
+> concerning dharmas. All four establishments can strengthen
+> both. From the developed Summits arises Acceptance. Its weak
+> and medium grades begin in the same way as the Summits.
+> Every grade of Acceptance is strengthened through the
+> establishment concerning dharmas alone.
 
 ## 6. Philosophical Translation
 
-> The Path first constitutes a determinate relation to the Truths by placing
-> their aspects. It then strengthens that relation through repeated practice.
-> Acceptance arises from the developed Summits and gives this truth relation
-> a further grade. Its strengthening is concentrated in the dharma
-> establishment, while earlier grades can recede from present attention
-> without ceasing to belong to the process that produced it.
+> I can name the sixteen aspects. Now I must bring each to bear
+> on its Truth. Once I have done so, I can return to the body,
+> to feeling and to Consciousness to strengthen what I have begun.
+> With Acceptance, the work of strengthening is gathered into
+> the establishment concerning dharmas.
 
-```text
-first placement of truth aspects
-    → Heat and Summits formed
-    → strengthening through four establishments
-    → Acceptance from developed Summits
-    → strengthening through the dharma establishment alone
-```
+This Organon reading takes the first placement as an act of
+discernment. The shift in means raises a question about the
+fourth establishment. What can it accomplish on its own once
+it has learned to take all four headings together?
 
 ## 7. Technical Vocabulary
 
-**`Ākaraṇa` — initial formation**
+**Ākaraṇa and ākāra — first placement and aspect.** The
+commentary defines the action noun by *vinyasana*, placement.
+The aspect is what one places. For example, *niḥsaraṇataḥ*,
+“as escape,” belongs with cessation. *Nairyāṇikataḥ*, “as
+leading out,” belongs with the Path.
 
-The Bhāṣya's witness reads `satyeṣv akārāṇāṃ prathamato vinyasanam`, locally
-understood as first placing the aspects on the Truths. `Akārāṇāṃ` is uneven, but
-the context of the sixteen aspects in 6.17 secures the practical sense.
-Formation makes the truth-aspect structure operative for the first time.
+**Vardhana — strengthening.** In *anyair api* the additional
+means are the body, feeling and Consciousness establishments.
+Here *dharmeṇa* abbreviates the fourth establishment. Its
+range was examined in [6.16](VAK_6.16.md). The number of
+establishments employed and the extent of the Support answer
+different questions.
 
-**`Vardhana` — strengthening**
-
-Development of a formed stage through practice. Heat and Summits can be
-strengthened through all four establishments; Acceptance, at every grade,
-through the dharma establishment alone. The means of initial formation and
-later strengthening are distinct.
-
-**`Dharma-smṛtyupasthāna` — dharma establishment**
-
-The sole means of initially forming Heat and Summits, and the sole means of
-strengthening Acceptance. The immediately preceding instance in 6.16 has a
-combined Support; 6.18 assigns the establishment these further roles.
-
-**`Anye smṛtyupasthānāni` — the other establishments**
-
-Body, feeling, and Consciousness (`citta`) join the dharma establishment as
-means of strengthening Heat and Summits. `Anyaiḥ api` allows these additional
-means after initial formation.
-
-**`Kṣānti` — Acceptance**
-
-A preparatory stage arising from developed Summits. The commentary connects
-its name with acceptance of the strong [degree] and non-decline, then
-distinguishes weak, medium, and strong grades. The referent of the witness's
-`adhimātrasya` is unstated; the name explanation does not identify it as a
-particular Summit or Acceptance grade.
-
-**`Mṛdu / madhya / adhimātra` — weak / medium / strong**
-
-The three grades of Acceptance. The verse's `dvidhā tadvat` concerns the
-weak and medium grades, formed as the Summits were. Strong Acceptance's
-further specification begins in 6.19.
-
-**`Asaṃmukhībhāva` — non-presence**
-
-The Bhāṣya says earlier attained grades cease to be present as development
-continues, through diminished regard (`avahumānatva`). Its transmitted form
-is uneven; the note preserves the distinction between genetic succession
-and what is currently manifest.
-
-**`Aparihāṇi` — non-decline**
-
-The commentary uses it in explaining the name Acceptance, alongside
-acceptance of the strong [degree]. It does not make every earlier
-preparatory grade irreversible.
+**Kṣānti — Acceptance.** Here this is the preparatory wholesome
+root arising from the Summits. *Aparihāṇi* gives the decisive
+contrast with the possibility of falling at the end of 6.17.
+The strong grade receives its own determination in [6.19](VAK_6.19.md).
+The Acceptance opening the Path of Seeing comes later.
 
 ## 8. Logical Determination
 
-The formation and strengthening relations are:
+**Two operations, two scopes.** The verse groups Heat and
+the Summits as *ubhaya*. The prose names them both and
+expands “the others also” to all four establishments.
+For Acceptance it gives a dual for first placement and
+*sarvasyāḥ* for strengthening.
 
-| Stage | Formation | Strengthening |
+| Stage or grade | First placement | Means of strengthening |
 |---|---|---|
 | Heat | Dharma establishment | All four establishments |
 | Summits | Dharma establishment | All four establishments |
-| Weak and medium Acceptance | As with Summits | Dharma establishment alone |
-| Strong Acceptance | Further specified in 6.19 | Dharma establishment alone |
+| Weak Acceptance | As for the Summits | Dharma establishment alone |
+| Medium Acceptance | As for the Summits | Dharma establishment alone |
+| Strong Acceptance | Outside the stated two-grade comparison | Dharma establishment alone |
 
-The genetic relation is:
+In the derived formula *both* abbreviates Heat and the Summits.
+*Others* collects the body, feeling and Consciousness establishments.
+The model expands those terms in *BeginsBy* and *GrowsBy*.
+The first-placement test ranges over the four rows for which
+the gloss gives the comparison or its precedent. Leaving the
+fifth row outside that test makes no judgment against it.
 
-```text
-PlacesAspectsOnTruths(DharmaEstablishment)
-    → InitiallyForms(Heat, Summits)
+**What changes in development?** Failure of an earlier attainment
+to come before the practitioner again is a question of presence.
+The closing alternative in [6.17](VAK_6.17.md) concerned falling
+away. The model keeps the earlier attainment and the question
+of decline at Acceptance in different predicates.
 
-DevelopedSummits
-    → Arises(Acceptance)
+```nltk-sem
+placement : FirstPlacement(both,dharma)
+addition : (Strengthening(both,dharma) & Strengthening(both,others))
+arising : ArisesFrom(acceptance,summits)
+comparison : LikeInPlacement(acceptance,summits,two)
+strengthening : Strengthening(acceptance,dharma)
 ```
 
-A later LogicFrame can distinguish a stage's provenance from whether an
-earlier grade remains presently operative.
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(FirstPlacement(both,dharma) & Strengthening(both,dharma) & Strengthening(both,others) & ArisesFrom(acceptance,summits) & LikeInPlacement(acceptance,summits,two) & Strengthening(acceptance,dharma))
+# THEORY placement
+# EXPECT placement T
+all x y.((Earlier(x) | Compared(x)) -> (BeginsBy(x,y) <-> (y = dharma)))
+# THEORY first_two
+# EXPECT first_two T
+all x.(Earlier(x) <-> ((x = heat) | (x = summits)))
+# THEORY four_means
+# EXPECT four_means T
+all x y.(Earlier(x) -> (GrowsBy(x,y) <-> Establishment(y)))
+# THEORY three_grades
+# EXPECT three_grades T
+all x.(Grade(x) <-> ((x = weak) | (x = medium) | (x = strong)))
+# THEORY comparison
+# EXPECT comparison T
+all x.(Compared(x) <-> ((x = weak) | (x = medium)))
+# THEORY every_grade
+# EXPECT every_grade T
+all x y.(Grade(x) -> (GrowsBy(x,y) <-> (y = dharma)))
+# THEORY same_growth
+# EXPECT same_growth F
+all x y.(Compared(x) -> (GrowsBy(x,y) <-> GrowsBy(summits,y)))
+# THEORY sequence
+# EXPECT sequence T
+(Develops(summits,weak,medium) & Develops(summits,medium,strong))
+# THEORY earlier_attainment
+# EXPECT earlier_attainment T
+(Attained(earlier) & -PresentAgain(earlier))
+# THEORY nondecline
+# EXPECT nondecline T
+(CanDecline(summits) & -CanDecline(acceptance))
+```
+
+```nltk-valuation
+both => both
+dharma => dharma
+others => others
+acceptance => acceptance
+summits => summits
+two => two
+heat => heat
+weak => weak
+medium => medium
+strong => strong
+earlier => earlier
+FirstPlacement => {(both,dharma)}
+Strengthening => {(both,dharma),(both,others),(acceptance,dharma)}
+ArisesFrom => {(acceptance,summits)}
+LikeInPlacement => {(acceptance,summits,two)}
+Earlier => {heat,summits}
+Establishment => {body,feeling,citta,dharma}
+Grade => {weak,medium,strong}
+Compared => {weak,medium}
+BeginsBy => {(heat,dharma),(summits,dharma),(weak,dharma),(medium,dharma)}
+GrowsBy => {(heat,body),(heat,feeling),(heat,citta),(heat,dharma),(summits,body),(summits,feeling),(summits,citta),(summits,dharma),(weak,dharma),(medium,dharma),(strong,dharma)}
+Develops => {(summits,weak,medium),(summits,medium,strong)}
+Attained => {earlier}
+PresentAgain => {}
+CanDecline => {summits}
+```
 
 ## 9. Interpretive Note
 
-
-**Translation note.** The Bhāṣya defines initial formation as first placing aspects on the Truths, allows all four establishments to strengthen Heat and the Summits, and says Acceptance arises from developed Summits: its weak and medium grades form alike, but every grade is strengthened through the dharma establishment alone.
-
-**Formation has a specific content.** The commentary defines it through the
-first placement of the aspects on the Truths. This is more precise than a
-generic declaration that a new stage has been reached.
-
-**Strengthening has a different range.** Heat and Summits can grow through
-all four establishments. Acceptance is strengthened through the dharma
-establishment alone, even though its weak and medium grades begin like the
-Summits.
-
-**Organon interpretation.** A reflective Model can preserve the truth-aspect
-structure, the operation that first forms it, and the operations that increase
-its practical force. This keeps Meaning's determination connected to the
-Path-capacity it can develop, while the terms themselves remain source-bound.
+The first question in the commentary is unusually practical.
+What does it mean to begin? Its answer presupposes that the
+sixteen aspects have already been distinguished. Beginning
+here means placing them on the Truths. The test of progress
+then changes. What forms of recollection can strengthen that
+first discernment? The answer depends on how far the practitioner
+has come, even when the first placement is alike.
 
 ## 10. OWL++ Seed
 

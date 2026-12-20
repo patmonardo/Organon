@@ -5,13 +5,11 @@
 > ābodheḥ sarvam ekatra dhyānāntye śāstṛkhaḍgayoḥ |
 > prāk tebhyo mokṣabhāgīyaṃ kṣipraṃ mokṣas tribhir bhavaiḥ || 6.24 ||
 
-> For the Teacher and the rhinoceros-like Pratyekabuddha, the whole course up to
-> Awakening unfolds in one sitting on the final dhyāna. Before these [roots],
-> a root conducive to liberation [must arise]; in the quickest course,
-> liberation occurs in three existences.
-
-The commentary distinguishes the exceptional one-sitting course from the
-prior root and the quickest three-life sequence.
+> For the Buddha and the rhinoceros-like Pratyekabuddha, the
+> course from the roots conducive to penetration through Awakening
+> takes place in one sitting, relying on the fourth Dhyāna.
+> A root conducive to liberation must precede those roots.
+> The quickest course to liberation takes three births.
 
 ## 2. Continuous Sanskrit
 
@@ -80,87 +78,141 @@ tatra ca yāvadagradharmā uktāḥ /
 ata idamucyate /
 ```
 
-This is the complete running unit at [348|20–349|22] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
-breaks are editorial. Forms including `budhaḥ`, `niśrityaniñjyapaṭu-`,
-`mokṣabhāgoyaṃ`, `eka śikṣām`, and `valādhāna` remain as transmitted;
-precise readings await collation. The next unit begins at [350|01].
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[348|20–349|22]. The exposition of the liberation root includes
+the first half of 6.25. The text announces its return to
+direct realization before quoting the second half at [350|01].
 
 ## 3. Continuous Translation
 
-The Teacher is the Buddha, and the rhinoceros-like one is a
-Pratyekabuddha. For these two, the whole course from the roots conducive
-to penetration through Awakening arises in a single sitting, relying on
-the fourth dhyāna because its samādhi is steady and sharp. Awakening is
-the knowings of exhaustion and non-arising; the commentary says it will
-explain that later. Others say the single-sitting course begins already
-with contemplation of the impure.
+> For the Teacher and the rhinoceros-like one, the whole course
+> up to Awakening in one sitting, in the last Dhyāna.
 
-For those who admit a Pratyekabuddha other than the rhinoceros-like one,
-redirection of such a lineage is not thereby excluded. The precise scope
-of the transmitted compound at this point remains provisional.
+The Teacher is the Buddha. The one comparable to a rhinoceros
+horn is a Pratyekabuddha. For these two, in a single sitting,
+relying on the fourth Dhyāna alone because its concentration
+is unshakable and sharp, everything arises from the roots
+conducive to penetration up to Awakening.
 
-Could someone who first applies effort in this life produce the roots
-conducive to penetration immediately? No. A root conducive to liberation
-must first be produced. At the quickest, liberation takes three lives:
-in one, the liberation-conducive wholesome root is produced; in a second,
-the penetration-conducive roots; in a third, the Noble Path. This is like
-sowing seed, growing a crop, and producing fruit. The continuum enters
-this Dharma process, matures, and is liberated in order.
+We shall establish later that Awakening consists in Knowledge
+of exhaustion and Knowledge of non-arising.
 
-The liberation-conducive root is described as hearing-born or
-reflection-born, not cultivation-born. How many kinds of action can project
-it? Three; mental action is primary. Bodily and verbal action also become
-conducive to liberation
-when embraced by that resolve. Even giving a single portion of alms or
-undertaking one rule of training can project such roots through the power
-of aspiration for liberation. They are first projected only among humans
-of the three continents, and not elsewhere, because Prajñā or
-disenchantment is absent elsewhere as appropriate.
+Others say the course extends from contemplation of the impure
+up to Awakening.
 
-This has been a digression on what is conducive to liberation. The
-commentary returns to the sequence of direct realization: it has reached
-the Highest Mundane Dharmas and now proceeds to what remains.
+For those who admit a Pratyekabuddha other than the
+rhinoceros-like one, redirection of roots of that lineage
+is not ruled out.
+
+Could someone who first applies effort in this very birth
+produce the roots conducive to penetration in it?
+
+No. For necessarily,
+
+> before those, a root conducive to liberation
+
+must be produced. At the very least,
+
+> liberation at the quickest takes three existences.
+
+In one birth a person would produce the wholesome root
+conducive to liberation, in the second the roots conducive
+to penetration, in the third the Noble Path. It is like
+the succession of planting seed, growth of the crop and
+production of fruit.
+
+For in relation to this *dharmatā*, the continuum undergoes
+entry, maturation and liberation in succession.
+
+They describe that root conducive to liberation as
+
+> formed through hearing or reflection,
+
+and not formed through cultivation.
+
+How many kinds of action?
+
+> Three kinds of action.
+
+Mental action is primary. Yet when that resolve embraces them,
+bodily and verbal action too become conducive to liberation.
+By giving even a single offering of food or undertaking even
+one rule of training, a person can project roots conducive to
+liberation through the force imparted by the aspiration for
+liberation.
+
+This, however,
+
+> is projected among humans.
+
+Among humans alone, on three continents. Nowhere else, owing
+to the absence, as the case may be, of Prajñā or disenchantment.
+
+What conduces to liberation has been discussed in passing.
+We had begun to explain the sequence of direct realization.
+In that account we have reached the Highest Dharmas. The
+remainder must be stated. Hence the following.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya first explains the exceptional one-sitting course and reports
-an alternative starting point. It then establishes the earlier
-liberation-conducive root, unfolds the quickest three-life sequence,
-specifies that root's mode of Prajñā and action, and returns to the
-sequence of direct realization.
+The opening dual explains the restriction at the end of
+6.23. The account specifies the sitting, its ground and
+its endpoint, then reports a disagreement about the beginning.
+A qualification concerning other solitary practitioners follows.
+
+The question about first effort changes the unit of time.
+The commentary now counts births from the earliest preparation.
+Its final digression explains how that preparation can begin
+with an apparently small action. The explicit return to the
+Highest Dharmas closes the digression.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Śāstṛ` names the Buddha; `khaḍga` names a
-rhinoceros-like Pratyekabuddha. `Ekatra` is explained by one sitting,
-`dhyānāntya` by the fourth dhyāna, and `ābodheḥ` sets Awakening as the
-terminus. `Mokṣabhāgīya` precedes `nirvedhabhāgīya`; its Prajñā is
-hearing-born or reflection-born. `Kṣipram` bounds the quickest
-three-existence course, not every practitioner's timetable. The prose's
-`prajñānirveda` names Prajñā and disenchantment, not penetration. The reported
-`apare` view and Pratyekabuddha qualification remain attributed.
+Compare [Pradhan, pp. 348–349](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=184)
+and [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
 
-**Organon determination.** A reflective Model may keep prior liberative
-orientation, preparatory maturation, and realized Path operation as
-separate stages, while representing a compressed one-sitting course without
-erasing their dependency. Aspiration can give an outward act a liberative
-causal direction. This is project synthesis.
+**The two practitioners.** Read printed *buddhaḥ* for *budhaḥ*.
+The local *niśrityaniñjyapaṭu-* is construed as *niśritya*
+followed by a description of concentration as unshakable
+and sharp. The parallel supports both qualities. The precise
+form of the first adjective in this transcription remains
+uncertain. Read *yāvad bodhiḥ* for the local *yāvad vodhiḥ*.
 
-## 6. Two Temporal Courses
+**The exception.** For *vyāvartanāpratiṣeṣaḥ* compare
+printed *vyāvartanāpratiṣedhaḥ* and the reading in n. 1.
+Resolve the sense as *vyāvartanasya apratiṣedhaḥ*, absence
+of a prohibition on redirection. The parallel specifies the
+first two wholesome roots for the other type of Pratyekabuddha.
+The Sanskrit sentence itself leaves the number unstated.
 
-| Course | Sequence | Condition |
+**The minimum.** *Prathama eva janmani* asks about the very
+birth in which effort begins. *Utpādayitavyam* supplies the
+necessity of the prior root. The repeated locatives *ekasmin
+janmani*, *dvitīye*, *tṛtīye* distribute the three attainments.
+The phrase *asyāṃ dharmatāyām* names that in relation to
+which the continuum enters, matures and is released. The
+translation leaves that term open.
+
+**The shared passage.** The forms *mokṣabhāgoyaṃ*, *eka
+śikṣām* and *valādhāna* are retained above. The readings
+behind the translation are documented in [6.25 §5](VAK_6.25_bhasya.md#5-translation-and-interpretation).
+
+## 6. Where Does the Count Begin?
+
+| What is counted | Starting point | End |
 |---|---|---|
-| Teacher and rhinoceros-like Pratyekabuddha | Penetration-conducive roots through Awakening in one sitting | Fourth dhyāna's steady, sharp samādhi |
-| Quickest three-life course | Liberation-conducive root; penetration-conducive roots; Noble Path | Entry, maturation, liberation in order |
+| One sitting, principal account | Roots conducive to penetration | Awakening |
+| One sitting, reported alternative | Contemplation of the impure | Awakening |
+| Three births, quickest course | Root conducive to liberation | Noble Path and liberation |
 
-The prior liberation-conducive root is not the same stage as the
-cultivation-born penetration-conducive roots. The first may be produced
-through hearing, reflection, and actions taken under liberative aspiration.
+The comparison of seed, growth and fruit concerns the
+continuum. The sitting concerns the uninterrupted course
+of two specified practitioners. The text gives no license
+to apply the one-sitting claim to everyone who first forms
+an aspiration for liberation.
 
 ## 7. Review Status
 
-Reviewed against the complete source unit [348|20–349|22]. The preceding
-unit ends at [348|19], and 6.25 begins at [350|01]. Uneven witness forms
-and the Pratyekabuddha qualification remain marked for collation. The
-kārikā anchor exactly matches the study's Bhāṣya-informed translation.
+Reviewed [348|20–349|22]. The opening description of Samādhi
+and the exception about redirection are recorded in §5.
+The shared passage begins at [349|10–349|11].

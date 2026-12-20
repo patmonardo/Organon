@@ -14,9 +14,14 @@ satyāny uktāni catvāri duḥkhaṃ samudayas tathā |
 nirodho mārga ity eṣāṃ yathābhisamayaṃ kramaḥ || 6.2 ||
 ```
 
-VAK 6.02 names the four truths and states the principle governing their order.
-They are not placed in causal sequence. They are taught in the order in which
-they are directly realized.
+**Reading the two scripts.** The Devanāgarī preserves *nirodhamārga*
+as in both the separate kārikā (`vakobhau.txt`) and the [running
+Bhāṣya](VAK_6.02_bhasya.md#2-continuous-sanskrit) [327|17]. The IAST
+above gives the study's reading *nirodho mārga* (निरोधो मार्ग). This is
+an editorial restoration. The prose asks separately about cessation and
+Path [328|07–08] and later takes them together in the dual
+*nirodha-mārgayoḥ* [328|16]. That establishes the two referents while
+leaving the transmitted wording visible.
 
 ## 3. Lexical Analysis
 
@@ -27,54 +32,88 @@ they are directly realized.
 | `catvāri` | nominative plural neuter | four |
 | `duḥkham` | nominative singular neuter | suffering; the afflicted appropriated Bases as result |
 | `samudayaḥ` | nominative singular masculine | arising or origin; the afflicted complex as cause |
-| `tathā` | indeclinable connective | likewise, and |
+| `tathā` | indeclinable adverb | likewise, as previously stated |
 | `nirodhaḥ` | nominative singular masculine | cessation |
 | `mārgaḥ` | nominative singular masculine | Path |
 | `iti` | quotative particle | thus; closes the enumeration |
-| `eṣām` | genitive plural of `idam` | of these |
+| `eṣām` | genitive plural neuter of `idam` | of these truths |
 | `yathā-abhisamayam` | adverbial compound | according to direct realization |
 | `kramaḥ` | nominative singular masculine | order, sequence |
 
-
-
-`Yathābhisamayam` determines the kind of order asserted. The Bhāṣya glosses
-`abhisamaya` with `abhisaṃbodha`, direct or complete awakening-knowing, and
-further qualifies it as right knowing according to reality and oriented toward
-nirvāṇa.
+```text
+# tokens: satyāni uktāni catvāri duḥkham samudayaḥ tathā nirodhaḥ mārgaḥ iti eṣām yathā-abhisamayam kramaḥ
+```
 
 ## 4. Grammar
 
-The opening clause combines a retrospective assertion with an enumeration:
+**What is the object of Seeing?** The Bhāṣya detaches *satya-darśanāt*
+from the compound in [6.01](VAK_6.01.md#4-grammar) and asks *kāni imāni
+satyāni kati ca*, “Which are these truths, and how many?” The verse
+answers *kati* first. Restore *satyāny uktāni* to *satyāni uktāni*.
+The final *i* becomes *y* before *u*. The noun, participle and numeral
+*catvāri* agree in the neuter plural. *Uktāni*, “already stated,” sends
+us back to Dhātu.
 
-```text
-satyāni uktāni catvāri
-    four truths have been stated
+**What stays the same?** Read the citations in the order in which the
+Bhāṣya gives them [327|13–15].
 
-[tāni]
-    duḥkham
-    samudayaḥ
-    nirodhaḥ
-    mārgaḥ
+| Earlier passage | Words recalled | Truth named here |
+|---|---|---|
+| [1.05](../01-dhatu/VAK_1.05.md#2-sanskrit-iast) | *anāsravā mārgasatyam* | Path |
+| [1.06](../01-dhatu/VAK_1.06.md#2-sanskrit-iast) | *pratisaṃkhyānirodho yo visaṃyogaḥ* | Cessation |
+| [1.08](../01-dhatu/VAK_1.08.md#2-sanskrit-iast) | *duḥkhaṃ samudayo lokaḥ* | Suffering and origin |
+
+Is that their sequence here? The Bhāṣya answers *na*. Its gloss on
+*tathā* points back to *svabhāva*. Each truth retains the nature
+previously stated, even as the Path moves from first place to last.
+
+**Where does the list end?** Four singular nominatives answer *kāni*.
+In *duḥkhaṃ samudayas tathā* restore *duḥkham* and *samudayaḥ*. In
+the study reading, *nirodhaḥ* gives *nirodho* before *m*, while
+*mārgaḥ* loses its visarga before *iti*. Resolve *ity eṣāṃ* as
+*iti eṣām*. The *iti* closes the enumeration. The genitive *eṣām*
+reaches back over all four to *satyāni*.
+
+**What governs their order?** Supply *asti* with the singular *kramaḥ*.
+The vowels *ā + a* coalesce in *yathā + abhisamayam*. The resulting
+adverb gives the measure of that order, “in accordance with direct
+realization.” Its final *-m* appears as *-ṃ* before *kramaḥ*.
+Compare two uses of *yathā* in the commentary.
+At [327|18] the comparison concerns what was said earlier. At [328|10–11]
+*yathā … tathā* compares how one examines the truths with how one
+subsequently realizes them.
+
+The grammar passes the four-member enumeration from *satyāni* to *eṣām*.
+Each name stands in the nominative singular with its own gender. Case
+alone would equally permit *samudayaḥ* to come first. We can test that
+reading against the principle expressed by *yathābhisamayam*.
+
+```nltk-fcfg
+% start S
+# tokens: satyāni uktāni catvāri duḥkham samudayaḥ tathā nirodhaḥ mārgaḥ iti eṣām yathā-abhisamayam kramaḥ
+S[SEM=<(?recall & ?list(?group) & ?order(?group))>] -> RECALL[NUM=?n,GEN=?g,REF=?group,COUNT=?k,SEM=?recall] LIST[COUNT=?k,SEM=?list] ORDER[NUM=?n,GEN=?g,SEM=?order]
+RECALL[NUM=?n,GEN=?g,REF=?group,COUNT=?k,SEM=<(?said(?group) & Count(?group,?k))>] -> TRUTHS[CASE=nom,NUM=?n,GEN=?g,SEM=?group] SAID[CASE=nom,NUM=?n,GEN=?g,FORM=ppp,SEM=?said] NUMBER[CASE=nom,NUM=?n,GEN=?g,SEM=?k]
+LIST[COUNT=<four>,SEM=<\s.(Next(s,?a,?b) & Next(s,?b,?c) & Next(s,?c,?d))>] -> NAME[CASE=nom,NUM=sg,SEM=?a] NAME[CASE=nom,NUM=sg,SEM=?b] LIKEWISE NAME[CASE=nom,NUM=sg,SEM=?c] NAME[CASE=nom,NUM=sg,SEM=?d] END
+ORDER[NUM=?n,GEN=?g,SEM=<\s.all x y.(Next(s,x,y) <-> Next(?norm,x,y))>] -> THESE[CASE=gen,NUM=?n,GEN=?g] ACCORDING[FORM=adv,SEM=?norm] SEQUENCE[CASE=nom,NUM=sg,GEN=m]
+TRUTHS[CASE=nom,NUM=pl,GEN=n,SEM=<truths>] -> 'satyāni'
+SAID[CASE=nom,NUM=pl,GEN=n,FORM=ppp,SEM=<\s.Stated(s)>] -> 'uktāni'
+NUMBER[CASE=nom,NUM=pl,GEN=n,SEM=<four>] -> 'catvāri'
+NAME[CASE=nom,NUM=sg,GEN=n,SEM=<suffering>] -> 'duḥkham'
+NAME[CASE=nom,NUM=sg,GEN=m,SEM=<origin>] -> 'samudayaḥ'
+LIKEWISE -> 'tathā'
+NAME[CASE=nom,NUM=sg,GEN=m,SEM=<cessation>] -> 'nirodhaḥ'
+NAME[CASE=nom,NUM=sg,GEN=m,SEM=<path>] -> 'mārgaḥ'
+END -> 'iti'
+THESE[CASE=gen,NUM=pl,GEN=n] -> 'eṣām'
+ACCORDING[FORM=adv,SEM=<realization>] -> 'yathā-abhisamayam'
+SEQUENCE[CASE=nom,NUM=sg,GEN=m] -> 'kramaḥ'
 ```
 
-The four singular nouns stand in apposition to plural `satyāni`. `Iti` closes
-the quoted enumeration.
-
-The final construction is:
-
-```text
-eṣāṃ kramaḥ
-    the order of these
-
-yathā-abhisamayam
-    according to direct realization
+```nltk-dep
+'uktāni' -> 'satyāni' | 'catvāri' | 'duḥkham' | 'kramaḥ'
+'duḥkham' -> 'samudayaḥ' | 'tathā' | 'nirodhaḥ' | 'mārgaḥ' | 'iti'
+'kramaḥ' -> 'eṣām' | 'yathā-abhisamayam'
 ```
-
-The Bhāṣya makes the relation explicit: whichever truth is directly realized
-earlier is taught earlier. This excludes causal sequence as the intended
-construal. Were cause the governing principle, `samudaya` would precede
-`duḥkha`; the verse instead begins with the experienced result and then seeks
-its cause.
 
 ## 5. Translation
 
@@ -197,52 +236,119 @@ as well.
 
 ## 8. Logical Determination
 
-The verse distinguishes causal order from Path-order:
+**If the origin comes first, why teach suffering first?** The Bhāṣya
+lets the rival principle determine the opening pair. *Itarathā*, “otherwise,”
+introduces the consequence. One would teach the cause first (*pūrvaṃ
+hetunirdeśaḥ*) and the result afterwards (*paścāt phalanirdeśaḥ*).
+That would answer a question about how suffering arises. The question
+here is how one comes to see the truths.
 
-```text
-CausalOrder:
-    Samudaya → Duḥkha
+The clue is the single *tad eva*, “that very thing,” answering three
+relative expressions in [328|06–07]. Each approaches suffering through
+a different relation.
 
-AbhisamayaOrder:
-    Duḥkha → Samudaya → Nirodha → Mārga
+| Expression | Question answered |
+|---|---|
+| *yatra* (locative adverb) | Where is one caught? |
+| *yena* (instrumental) | By what is one afflicted? |
+| *yataḥ* (ablatival adverb) | From what does one seek release? |
+
+All three point to what is examined first, *duḥkha-satyaṃ parīkṣyate*.
+Restore the repeated *ko ’sya* to *kaḥ asya*. What is its cause? What is its cessation? What is the Path to that cessation?
+The medical comparison makes the last step particularly clear. One can
+ask what would count as recovery before one knows the remedy.
+
+**Which order determines which?** The Bhāṣya says that what is realized
+earlier is taught earlier [328|01]. It then asks why realization itself
+has this order. Its answer is *pūrvavedhāt*, “because of prior
+penetration” [328|11–12]. Examination has already traced the course
+that realization follows. The order runs from examination into realization,
+and from realization into the exposition of the truths.
+
+This explains why the same sequence can belong to two distinct acts.
+In the first one examines. In the second one knows rightly, *tattvena*,
+according to reality, and *nirvāṇābhimukhaḥ*, facing Nirvāṇa. The
+Bhāṣya calls this *abhisaṃbodha*. Its closing question about *ārya-satya*
+preserves the distinction. The truths hold for everyone (*sarveṣām*).
+Who sees them as they are is a further question.
+
+**What does “four” count?** Read *phala-bhūtāḥ* and *hetu-bhūtāḥ* with
+the same subject, *upādāna-skandhāḥ*. The appropriated Bases as result
+are suffering. As cause they are origin. In *tayoḥ … nāmato bhedo na
+dravyataḥ*, the dual refers to these two designations. The next dual,
+*nirodha-mārgayoḥ*, changes the judgment with *tu dravyato ’pi*.
+Cessation and Path differ in reality as well.
+
+In the model, *Next* records immediate succession in a specified list.
+*truths* is the list taught here. *realization* and *examination* supply
+independent sequences for comparison. *CauseOf* tests the Bhāṣya's
+counterproposal on the first pair alone. *Designates* lets two entries
+in the list refer to the same Bases under different roles. The chart
+derives the verse. The remaining tests concern the commentary.
+
+Try exchanging *duḥkham* and *samudayaḥ*. In the [permutation
+test](../tests/test_marga_nltk.py) each proposed list supplies its own
+three successive pairs. The order of realization stays fixed. All 24
+lists parse with the restored words. Only one preserves all three
+transitions of direct realization.
+
+```nltk-sem
+recall : (Stated(truths) & Count(truths,four))
+list : (Next(truths,suffering,origin) & Next(truths,origin,cessation) & Next(truths,cessation,path))
+order : all x y.(Next(truths,x,y) <-> Next(realization,x,y))
 ```
 
-The order of realization can be reconstructed as:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Stated(truths) & Count(truths,four)) & (Next(truths,suffering,origin) & Next(truths,origin,cessation) & Next(truths,cessation,path)) & all x y.(Next(truths,x,y) <-> Next(realization,x,y)))
 
-```text
-SituatedIn(person, Duḥkha)
-AND SeeksReleaseFrom(person, Duḥkha)
-    → FirstExamines(person, DuḥkhaSatya)
+# THEORY prior_examination
+# EXPECT prior_examination T
+Prepares(examination,realization) & -(examination = realization)
+all x y.(Next(examination,x,y) <-> Next(realization,x,y))
 
-Realizes(person, DuḥkhaSatya)
-    → SeeksGround(person, SamudayaSatya)
+# THEORY cause_and_result
+# EXPECT cause_and_result T
+CauseOf(origin,suffering) & Next(realization,suffering,origin)
 
-Realizes(person, SamudayaSatya)
-    → SeeksCessation(person, NirodhaSatya)
+# THEORY cause_first
+# EXPECT cause_first F
+all x y.(CauseOf(x,y) -> Next(truths,x,y))
 
-Realizes(person, NirodhaSatya)
-    → SeeksWayTo(person, MargaSatya)
+# THEORY two_roles
+# EXPECT two_roles T
+Designates(suffering,bases) & Role(suffering,result) & Designates(origin,bases) & Role(origin,cause)
+
+# THEORY cessation_and_path
+# EXPECT cessation_and_path T
+exists x y.(Designates(cessation,x) & Designates(path,y) & -(x = y))
+-exists x.(Designates(cessation,x) & Designates(path,x))
+
+# THEORY four_separate_realities
+# EXPECT four_separate_realities F
+all x y z.((Designates(x,z) & Designates(y,z)) -> (x = y))
 ```
 
-The four truths are not four homogeneous substances:
-
-```text
-Duḥkha and Samudaya
-    = one conditioned complex
-      differently determined as result and cause
-    → distinct by designation, not by real entity
-
-Nirodha and Mārga
-    = really distinct determinations
-```
-
-The adequacy condition for direct realization is:
-
-```text
-RightKnowing(x)
-AND AccordingToReality(x)
-AND OrientedToward(x, Nirvana)
-    → AnasravaAbhisamaya(x)
+```nltk-valuation
+truths => truths
+four => four
+suffering => suffering
+origin => origin
+cessation => cessation
+path => path
+realization => realization
+examination => examination
+bases => bases
+result => result
+cause => cause
+Stated => {truths}
+Count => {(truths,four)}
+Next => {(truths,suffering,origin), (truths,origin,cessation), (truths,cessation,path), (realization,suffering,origin), (realization,origin,cessation), (realization,cessation,path), (examination,suffering,origin), (examination,origin,cessation), (examination,cessation,path)}
+Prepares => {(examination,realization)}
+CauseOf => {(origin,suffering)}
+Designates => {(suffering,bases), (origin,bases), (cessation,disconnection), (path,way)}
+Role => {(suffering,result), (origin,cause)}
 ```
 
 ## 9. Interpretive Note

@@ -14,136 +14,133 @@ duḥkhās tri-duḥkhatā-yogād yathāyogam aśeṣataḥ |
 manāpā amanāpāś ca tadanye caiva sāsravāḥ || 6.3 ||
 ```
 
-VAK 6.03 determines the extension of the first truth named in 6.02. All
-contaminated formations—agreeable, disagreeable, and the remainder—belong to
-the truth of suffering, without remainder but according to the mode applicable
-to each.
+[6.02](VAK_6.02.md#8-logical-determination) put suffering first. The
+[Bhāṣya](VAK_6.03_bhasya.md#3-continuous-translation) opens with the
+difficulty. If only one kind of Feeling is painful by nature, how can
+every formation with influx be called suffering?
 
-**Textual caution.** The running Bhāṣya witness prints `manāṣā` in the verse
-where the separate kārikā has `manāpā`; the study retains the separate
-kārikā's form and the Bhāṣya study preserves its witness reading.
+**Textual note.** The running text [328|25–26] gives
+*duḥkhāstriduḥkhatāyogād…* and *manāṣā*. The separate kārikā in
+`vakobhau.txt` has *duḥkhā stridūḥkhatāyogād…* and *manāpā*.
+The study follows the running text for *tri-duḥkhatā-* and the separate
+verse for *manāpā*. The prose itself has *ke punar manāpāḥ* [329|03–04].
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `duḥkhāḥ` | nominative plural masculine | are suffering; belong to the truth of suffering |
+| `duḥkhāḥ` | predicate adjective, nominative plural masculine | are suffering |
 | `tri-duḥkhatā-yogāt` | ablative singular compound | because of connection with the three modes of suffering |
 | `yathā-yogam` | adverbial compound | according to applicability in each case |
 | `aśeṣataḥ` | indeclinable adverb | without remainder, exhaustively |
 | `manāpāḥ` | nominative plural masculine | agreeable or pleasing [formations] |
 | `amanāpāḥ` | nominative plural masculine | disagreeable or displeasing [formations] |
 | `ca` | connective particle | and |
-| `tad-anye` | nominative plural masculine | those other than these |
-| `ca eva` | connective plus emphatic particle | and precisely or indeed |
+| `tad-anye` | nominative plural masculine | those other than the preceding two |
+| `ca` | second connective | and |
+| `eva` | emphatic particle | indeed |
 | `sāsravāḥ` | nominative plural masculine | contaminated, accompanied by influx |
 
-
-
-The understood substantive is supplied by the Bhāṣya as `saṃskārāḥ`,
-formations. `Yathāyogam` distributes the relevant modes without claiming that
-every formation bears every special mode in the same respect. `Aśeṣataḥ`
-prevents any contaminated formation from falling outside duḥkha-satya.
+```text
+# tokens: duḥkhāḥ tri-duḥkhatā-yogāt yathā-yogam aśeṣataḥ manāpāḥ amanāpāḥ ca tad-anye ca eva sāsravāḥ
+```
 
 ## 4. Grammar
 
-The principal predication is:
+**Why the masculine plural?** Read the first and last words together,
+*duḥkhāḥ … sāsravāḥ*. The opening question supplies the missing noun,
+*sarve sāsravāḥ saṃskārāḥ*, “all formations with influx.” The verse
+predicates *duḥkhāḥ* of them. In the prose we also meet *duḥkhā vedanā*,
+“painful Feeling,” feminine singular. The two predicates look alike on
+the page. Their agreement tells us which question each answers.
 
-```text
-sāsravāḥ [saṃskārāḥ]
-    duḥkhāḥ
+| Surface | Restore | What to hear |
+|---|---|---|
+| *duḥkhās tri-* | *duḥkhāḥ tri-* | The final visarga becomes *s* before *t*. |
+| *-yogād yathā-* | *-yogāt yathā-* | The ablative ending voices before *y*. |
+| *manāpā amanāpāś ca* | *manāpāḥ amanāpāḥ ca* | The first visarga drops before the vowel. The second becomes *ś* before *c*. |
+| *tadanye caiva* | *tad-anye ca eva* | *Ca* and *eva* coalesce. The prose expands *tad-anye* as *tebhyo ’nye*, “others than those.” |
 
-contaminated formations
-    are suffering
+**Why does *yoga* occur twice?** *Tri-duḥkhatā-yogāt* gives the ground,
+“because of connection with the three modes of suffering.” The prose
+resumes the feminine plural *duḥkhatāḥ* with instrumental *tābhiḥ*,
+“by those [three].” *Yathā-yogam* asks which connection holds in each
+case. *Aśeṣataḥ* says how far the judgment extends. No formation with
+influx is left over. Read the two adverbs together before assigning the
+modes.
+
+**Where does “respectively” belong?** At [329|01] the modes are listed
+as pain, formation, transformation. Pairing that list by position with
+the three adjectives in the verse would assign pain to the agreeable.
+Vasubandhu instead gives three explicit instrumentals [329|02–03].
+Only then does he say *tisro vedanā yathākramam*, “the three Feelings,
+in that order.” The order there answers the question about the agreeable,
+the disagreeable and what is neither.
+
+| Formation in the verse | Feeling that gives it its name | Instrumental giving the initial ground |
+|---|---|---|
+| *manāpāḥ* | *sukhā*, pleasant | *vipariṇāma-duḥkhatayā*, through transformation-suffering |
+| *amanāpāḥ* | *duḥkhā*, painful | *duḥkha-duḥkhatayā*, through pain-suffering |
+| *tad-anye* | *aduḥkhāsukhā*, neither painful nor pleasant | *saṃskāra-duḥkhatayā*, through formation-suffering |
+
+The chart keeps *saṃskārāḥ* implicit. The five masculine plurals share
+case, number and gender. The two occurrences of *ca* coordinate the
+division. The dependency reading groups the second *ca* with *eva*
+in *caiva*. *Aśeṣataḥ* quantifies over formations with influx. Within that
+scope *yathā-yogam* asks for an applicable mode for each formation.
+
+```nltk-fcfg
+% start S
+# tokens: duḥkhāḥ tri-duḥkhatā-yogāt yathā-yogam aśeṣataḥ manāpāḥ amanāpāḥ ca tad-anye ca eva sāsravāḥ
+S[SEM=<?all(?scope,\x.(?kinds(x) & ?pred(x) & ?grounds(x)))>] -> PRED[CASE=nom,NUM=?n,GEN=?g,SEM=?pred] GROUND[SEM=?grounds] TOTAL[SEM=?all] GROUP[CASE=nom,NUM=?n,GEN=?g,SEM=?kinds] SCOPE[CASE=nom,NUM=?n,GEN=?g,SEM=?scope]
+GROUND[SEM=<?each(?link)>] -> LINK[CASE=abl,NUM=sg,SEM=?link] EACH[FORM=adv,SEM=?each]
+GROUP[CASE=?c,NUM=?n,GEN=?g,SEM=<\x.(?a(x) | ?b(x) | ?other(x))>] -> FIRST[CASE=?c,NUM=?n,GEN=?g,SEM=?a] SECOND[CASE=?c,NUM=?n,GEN=?g,SEM=?b] AND OTHER[CASE=?c,NUM=?n,GEN=?g,SEM=?other] AND EMPH
+PRED[CASE=nom,NUM=pl,GEN=m,SEM=<\x.UnderTruth(x)>] -> 'duḥkhāḥ'
+LINK[CASE=abl,NUM=sg,SEM=<\x y.(Mode(y) & Bears(x,y))>] -> 'tri-duḥkhatā-yogāt'
+EACH[FORM=adv,SEM=<\R x.exists y.(Applies(x,y) & R(x,y))>] -> 'yathā-yogam'
+TOTAL[SEM=<\P Q.all x.(P(x) -> Q(x))>] -> 'aśeṣataḥ'
+FIRST[CASE=nom,NUM=pl,GEN=m,SEM=<\x.Agreeable(x)>] -> 'manāpāḥ'
+SECOND[CASE=nom,NUM=pl,GEN=m,SEM=<\x.Disagreeable(x)>] -> 'amanāpāḥ'
+AND -> 'ca'
+OTHER[CASE=nom,NUM=pl,GEN=m,SEM=<\x.Other(x)>] -> 'tad-anye'
+EMPH -> 'eva'
+SCOPE[CASE=nom,NUM=pl,GEN=m,SEM=<\x.WithInflux(x)>] -> 'sāsravāḥ'
 ```
 
-The ablative gives the ground:
-
-```text
-tri-duḥkhatā-yogāt
-    because of connection with the three modes of suffering
+```nltk-dep
+'duḥkhāḥ' -> 'tri-duḥkhatā-yogāt' | 'aśeṣataḥ' | 'sāsravāḥ'
+'tri-duḥkhatā-yogāt' -> 'yathā-yogam'
+'sāsravāḥ' -> 'manāpāḥ' | 'amanāpāḥ' | 'tad-anye'
+'amanāpāḥ' -> 'ca'
+'tad-anye' -> 'eva'
+'eva' -> 'ca'
 ```
-
-The two adverbs jointly control scope and distribution:
-
-```text
-aśeṣataḥ
-    all contaminated formations are included
-
-yathāyogam
-    each is included according to the mode applicable to it
-```
-
-The second half supplies an exhaustive affective division:
-
-```text
-manāpāḥ
-    agreeable
-
-amanāpāḥ
-    disagreeable
-
-tadanye
-    those other than these
-```
-
-The Bhāṣya initially correlates these with transformation-suffering,
-pain-suffering, and formation-suffering. It then adds an essential refinement:
-`saṃskāra-duḥkhatā` is the universal depth-condition of contaminated
-formations, not only an exclusive property of the neutral remainder.
-
-**Feature Grammar direction.** The nominative plural masculine forms
-`manāpāḥ`, `amanāpāḥ`, `tadanye`, `sāsravāḥ`, and `duḥkhāḥ` share the
-understood head `saṃskārāḥ`. A future NLTK grammar can unify their agreement
-features while assigning `yathāyogam` a distributive scope and `aśeṣataḥ`
-an exhaustive scope:
-
-```text
-saṃskārāḥ [CASE=nom, NUM=pl, GEND=masc, INFLOW=with]
-    → duḥkhāḥ [CASE=nom, NUM=pl, GEND=masc]
-       [SCOPE=all, DISTRIBUTION=as-applicable]
-```
-
-This is a feature specification for later implementation, not an executable
-NLTK grammar or an extra claim made by the Sanskrit.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Agreeable, disagreeable, and other contaminated formations are, without
-> remainder and according to applicability, suffering because of their
-> connection with the three modes of suffering.
+> The agreeable, the disagreeable and those other than these, all with
+> influx, are suffering without exception, through connection with the
+> three modes of suffering as each applies.
 
 ### Bhāṣya-informed study translation
 
-> All formations with influx are suffering, without remainder, through
-> connection with threefold suffering as applicable: the agreeable, the
-> disagreeable, and the others.
+> All formations with influx, whether agreeable, disagreeable or
+> neither, are suffering without exception. Each bears one or more
+> of the three modes of suffering, as applicable.
 
 ## 6. Philosophical Translation
 
-> The truth of suffering does not falsify the immediate differences among
-> pleasure, pain, and neutrality. It comprehends each within the larger
-> contaminated relation that determines its practical destiny. Pain is adverse
-> in its felt character; pleasure becomes adverse through its instability and
-> transformation; even what appears neutral remains structurally dependent.
-> Thus reflection preserves the local character of experience while changing
-> its systematic determination—and, with that determination, its consequence
-> for bondage or release.
+> What must I see in pleasure if I am to become free of attachment
+> to it? I must recognize both its genuine agreeableness and the
+> conditions under which it arises, lasts and changes. The pleasure
+> that invites savoring is the very pleasure in which I can discern
+> adversity. Dispassion becomes intelligible once I can see both.
 
-The same content can therefore sustain distinct predicates under distinct
-relations:
-
-```text
-pleasant feeling
-    according to its own characteristic
-        is pleasant
-
-pleasant feeling
-    as impermanent, transformable, contaminated formation
-        belongs to duḥkha-satya
-```
+In this Organon reading the practical force of the first Truth appears
+in the instruction to see. The distinction between a Feeling and the
+aspect under which it is seen makes that instruction possible.
 
 ## 7. Technical Vocabulary
 
@@ -236,73 +233,159 @@ enjoyment and attachment.
 
 ## 8. Logical Determination
 
-The exhaustive inclusion rule is:
+**What would falsify “without remainder”?** Take a pleasant Feeling
+while it is still pleasant. If suffering meant only pain by nature,
+that one case would defeat the verse. The [Dharma
+Talk](VAK_6.03_bhasya.md#4-movement-of-the-commentary) spends most of
+its length establishing that this is a genuine case of pleasure.
 
-```text
-SasravaFormation(x)
-    → ObjectOf(x, DuhkhaSatya)
+**What work does *tu* do?** At [329|11] *asādhāraṇatvāt* explains
+why transformation and pain were singled out. Each distinguishes its
+class. Now separate *sarve tu saṃskārāḥ …*. The very formations already
+accounted for through transformation or pain also bear formation-suffering.
+Read back from this sentence to *yathā-yogam*. An applicable ground
+suffices for each case. Several grounds can hold of the same case.
+The hair on the palm and in the eye makes a further distinction. Who
+discerns the adversity of conditioned formation is a different question
+from which formations bear it.
+
+**Does this include the Path?** The objection *saṃskṛtatvāt*, “because
+it is conditioned,” changes the subject of the universal claim. It
+drops *sāsravāḥ*. The reply gives the criterion *pratikūlaṃ hi duḥkham*,
+“suffering is what is adverse.” The arising of the Path brings about the
+exhaustion of suffering [329|18–21]. When the noble see cessation as
+peace, what ceases is precisely what they saw as suffering. The Path
+itself would be the wrong object of that cessation.
+
+**Does pleasure count as suffering because it causes pain?** That
+answer would put the judgment under *samudayākāra*, the aspect of
+origin [330|04–07]. Recall [6.02](VAK_6.02.md#8-logical-determination).
+The question here concerns the first Truth. Arising and passing away
+are discerned under the aspect of impermanence. Adversity is discerned
+under the aspect of suffering. The verb *ākarṣati* says that seeing
+the former draws forth the latter [330|09–10].
+
+**What survives the objection that pleasure is unreal?** At [331|15]
+*ubhayam tasyām asti* means “both are present in it.” Feminine singular
+*tasyām* holds one Feeling fixed. The paired expressions *svabhāvataḥ*
+and *paryāyataḥ* change the respect in which we judge it. Pleasure is
+agreeable by nature and vulnerable to transformation. The error is to
+take it as *ekānta-sukhā*, pleasant without qualification [331|23–24].
+
+Now keep that same subject through *sā … dṛśyamānā … kalpate*.
+The feminine participle agrees with *sā*. The adverbs *sukhataḥ*
+and *duḥkhataḥ* specify how the Feeling is seen, as pleasant or as
+suffering. The two datives *bandhāya* and *mokṣāya* give the practical directions. The
+ablatives *tad-āsvādanāt* and *tad-vairāgyāt* tell us why. Savoring it
+conduces to bondage. Dispassion toward it conduces to release. The
+injunction concerns how to see an actual pleasure [331|16–19].
+
+**How to read the tests.** The six examples with influx are three
+Feelings and three formations named after the Feelings they occasion.
+*Applies* records the initial assignments. *Bears* records all the
+grounds affirmed here. The verse requires an applicable ground for
+every case. The prose supplies the assignments and the shared ground.
+The Path tests the limit of the quantifier.
+
+The last two tests use a schematic example from [332|15–20]. Hold the
+Condition (*viṣaya*) fixed and vary the state of the Basis (*āśraya*).
+A change of effect then gives no reason to deny the pleasure experienced
+in the first state. These are finite checks on the reading. The chart
+derives only the first theory.
+
+```nltk-sem
+division : \x.(Agreeable(x) | Disagreeable(x) | Other(x))
+applicability : \x.exists y.(Applies(x,y) & (Mode(y) & Bears(x,y)))
+scope : \P Q.all x.(P(x) -> Q(x))
 ```
 
-The special distribution is:
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+all x.(WithInflux(x) -> ((Agreeable(x) | Disagreeable(x) | Other(x)) & UnderTruth(x) & exists y.(Applies(x,y) & (Mode(y) & Bears(x,y)))))
 
-```text
-Disagreeable(x)
-    → Bears(x, DuhkhaDuhkhata)
+# THEORY assignments
+# EXPECT assignments T
+all x.(Agreeable(x) <-> Applies(x,change))
+all x.(Disagreeable(x) <-> Applies(x,painfulness))
+all x.(Other(x) <-> Applies(x,formation))
 
-Agreeable(x)
-    → Bears(x, ViparinamaDuhkhata)
+# THEORY shared_ground
+# EXPECT shared_ground T
+all x.(WithInflux(x) -> Bears(x,formation))
 
-NeitherAgreeableNorDisagreeable(x)
-    → Bears(x, SamskaraDuhkhata)
+# THEORY neutral_only
+# EXPECT neutral_only F
+all x.(Bears(x,formation) -> Other(x))
+
+# THEORY all_modes
+# EXPECT all_modes F
+all x y.((WithInflux(x) & Mode(y)) -> Bears(x,y))
+
+# THEORY path
+# EXPECT path T
+Conditioned(path) & -WithInflux(path) & EndsSuffering(path) & -AdverseToNoble(path) & -UnderTruth(path)
+
+# THEORY conditioned_only
+# EXPECT conditioned_only F
+all x.(Conditioned(x) -> UnderTruth(x))
+
+# THEORY intrinsic_pain
+# EXPECT intrinsic_pain F
+all x.((Feeling(x) & UnderTruth(x)) -> Own(x,painful))
+
+# THEORY both
+# EXPECT both T
+Feeling(pleasure) & Own(pleasure,pleasant) & -Own(pleasure,painful) & Bears(pleasure,change) & UnderTruth(pleasure)
+
+# THEORY two_directions
+# EXPECT two_directions T
+Conduces(pleasure,savoring,bondage) & Conduces(pleasure,dispassion,release)
+
+# THEORY basis
+# EXPECT basis T
+Effect(condition,firstbasis,pleasure) & Effect(condition,secondbasis,pain) & -(firstbasis = secondbasis)
+all x y.(Effect(x,y,pleasure) -> -Effect(x,y,pain))
+
+# THEORY condition_alone
+# EXPECT condition_alone F
+all x.((exists y.Effect(x,y,pleasure)) -> -(exists z.Effect(x,z,pain)))
 ```
 
-But the Bhāṣya requires the deeper non-exclusive rule:
-
-```text
-SasravaFormation(x)
-    → Bears(x, SamskaraDuhkhata)
-```
-
-The Path objection blocks an overgeneralization:
-
-```text
-Conditioned(x)
-    ↛ ObjectOf(x, DuhkhaSatya)
-
-Path(x)
-AND BringsAbout(x, ExhaustionOfAllDuhkha)
-    → NotAdverseTo(x, Arya)
-    → NotObjectOf(x, DuhkhaSatya)
-```
-
-The two determinations of pleasure are compatible:
-
-```text
-PleasantByOwnCharacteristic(x)
-AND Impermanent(x)
-AND Transformable(x)
-AND SasravaFormation(x)
-    → Pleasant(x)
-    AND ObjectOf(x, DuhkhaSatya)
-```
-
-Their practical consequences differ by apprehended relation:
-
-```text
-ApprehendsMerelyAsPleasant(person, x)
-AND Relishes(person, x)
-    → Supports(x, Attachment)
-    → ConducesTo(person, Bondage)
-
-ApprehendsUnderDuhkha(person, x)
-    → Produces(person, Dispassion)
-    → ConducesTo(person, Liberation)
+```nltk-valuation
+pleasure => pleasure
+pain => pain
+pleasant => pleasant
+painful => painful
+change => change
+painfulness => painfulness
+formation => formation
+path => path
+savoring => savoring
+dispassion => dispassion
+bondage => bondage
+release => release
+condition => condition
+firstbasis => firstbasis
+secondbasis => secondbasis
+Feeling => {pleasure, pain, neutral}
+Own => {(pleasure,pleasant), (pain,painful), (neutral,neither)}
+Agreeable => {pleasure, pleasantcause}
+Disagreeable => {pain, painfulcause}
+Other => {neutral, neutralcause}
+WithInflux => {pleasure, pain, neutral, pleasantcause, painfulcause, neutralcause}
+Conditioned => {pleasure, pain, neutral, pleasantcause, painfulcause, neutralcause, path}
+UnderTruth => {pleasure, pain, neutral, pleasantcause, painfulcause, neutralcause}
+Mode => {change, painfulness, formation}
+Applies => {(pleasure,change), (pleasantcause,change), (pain,painfulness), (painfulcause,painfulness), (neutral,formation), (neutralcause,formation)}
+Bears => {(pleasure,change), (pleasantcause,change), (pain,painfulness), (painfulcause,painfulness), (neutral,formation), (neutralcause,formation), (pleasure,formation), (pleasantcause,formation), (pain,formation), (painfulcause,formation)}
+EndsSuffering => {path}
+AdverseToNoble => {pleasure, pain, neutral, pleasantcause, painfulcause, neutralcause}
+Conduces => {(pleasure,savoring,bondage), (pleasure,dispassion,release)}
+Effect => {(condition,firstbasis,pleasure), (condition,secondbasis,pain)}
 ```
 
 ## 9. Interpretive Note
-
-
-**Translation note.** The Bhāṣya assigns transformation-suffering to the agreeable and pain-suffering to the disagreeable, while formation-suffering applies to all formations; the separate kārikā reads `manāpā`, against the Bhāṣya witness `manāṣā`.
 
 **The threefold map is not an exclusive partition.** Pain and pleasure have
 distinctive suffering-modes, while formation-suffering supplies the universal

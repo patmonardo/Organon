@@ -1,18 +1,18 @@
-# VAK_6.06 Bhāṣya — Two Withdrawals; Discontent and Great Desire
+# VAK_6.06 Bhāṣya — The Two Withdrawals, Discontent and Great Desire
 
 ## 1. Kārikā Anchor
 
 > vyapakarṣa-dvayavato nāsantuṣṭa-mahecchayoḥ |
-> labdhe bhūyaḥ-spṛhātuṣṭir alabdhēcchā mahecchatā || 6.6 ||
+> labdhe bhūyaḥ spṛhātuṣṭir alabdhecchā mahecchatā || 6.6 ||
 
-> Cultivation is accomplished for one possessed of the two withdrawals, not
-> for the discontented or greatly desirous. Discontent is longing for more
-> with regard to what is obtained; great desire is desire for what is not
-> obtained.
+> Cultivation succeeds for one who withdraws in body and Consciousness.
+> This twofold withdrawal comes easily neither to a discontented person
+> nor to one of great desire. Discontent is longing for more of what
+> one has. Great desire is wanting what one has yet to obtain.
 
-The Bhāṣya identifies the two withdrawals and the two favorable dispositions.
-It also tests the verse's inherited distinction and gives the sharper
-definitions used in this anchor.
+The Bhāṣya quotes the first line in two parts, each answering a
+different question. It then quotes the second line in full and asks
+whether the distinction can survive the example of a robe.
 
 ## 2. Continuous Sanskrit
 
@@ -47,66 +47,102 @@ labdhenāpraṇītenāprabhūtena paritāpo 'saṃtuṣṭiḥ /
 alabdhapraṇītaprabhūtecchā mahecchatā /
 ```
 
-This is the complete running unit at [335|08–335|18] in `Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks are editorial. The running verse has `mahecchātā` where the separate kārikā has `mahecchatā`; the witness form remains visible above. The next half-verse at [335|19] opens 6.07.
+The running text follows [335|08–335|18] of
+`Vasubandhu/Sources/kosabhasya.txt` with editorial line breaks.
+The transcription retains *mahecchātā* at [335|14]. See the
+[kārikā textual note](VAK_6.06.md#2-sanskrit-iast) for *mahecchatā*.
 
 ## 3. Continuous Translation
 
-For someone thus engaged in cultivation, how is cultivation accomplished?
-The verse says: for one possessing the two withdrawals. That means withdrawal
-in body and Consciousness, by distancing oneself from association and from
-unskillful thought. For whom are these two withdrawals easy? For one of few
-desires who is content, not for the discontented or greatly desirous. What are
-discontent and great desire?
+How, then, does cultivation succeed for someone who has undertaken
+it in this way? The verse answers,
 
-The verse says that discontent is longing for more with respect to what has
-been obtained, while great desire is desire for what has not been obtained.
-The Abhidharmikas explain this as wanting more of fine robes and similar goods
-already possessed, versus wanting such goods when unpossessed. But the
-additional amount desired is itself not obtained, even in the first case;
-what, then, distinguishes the two? This formulation fits better: discontent
-is vexation because what one has is neither excellent nor abundant; great
-desire is desire for excellent and abundant things not yet obtained.
+> For one who has the two withdrawals.
+
+For this happens if one withdraws in body and Consciousness by
+putting association and unskillful thought at a distance.
+
+For whom, then, is this twofold withdrawal easy? For one who has
+few desires and is content.
+
+> For neither the discontented person nor the person of great desire.
+
+What, in turn, is discontent? And what is great desire?
+
+> Longing for more of what one has obtained is discontent.
+> Desire for what one has yet to obtain is great desire.
+
+According to the Ābhidhārmikas, when one has received fine robes
+and the like, wanting more is discontent. When one has yet to
+receive them, wanting them is great desire.
+
+But surely that very wish for still more concerns precisely what
+one has yet to obtain, not what one has obtained. We must then
+explain what distinguishes the two.
+
+The following distinction fits. **Discontent** is vexation at
+having received something neither fine nor plentiful. **Great
+desire** is the desire for a fine and plentiful provision one
+has yet to obtain.
 
 ## 4. Movement of the Commentary
 
-The commentary first supplies the omitted cultivation predicate, then
-specifies bodily withdrawal and withdrawal of Consciousness by the activities from which they
-withdraw. It asks which dispositions make that practice easy. After stating
-the inherited obtained/unobtained division, it finds that division
-insufficient and replaces it with two distinct relations: vexation at what
-one possesses and desire projected toward excellent, abundant goods.
+| Passage | Question or move | Answer |
+|---|---|---|
+| [335\|08–10] | How does cultivation succeed? | Withdraw in body from association and in Consciousness from unskillful thought. |
+| [335\|11–12] | For whom is this easy? | One person combines few desires with contentment. The verse names the two adverse cases. |
+| [335\|13–16] | What distinguishes those dispositions? | The Ābhidhārmikas explain *labdha* and *alabdha* with fine robes. |
+| [335\|16–17] | What would satisfy a wish for more? | The additional robe itself remains unobtained. |
+| [335\|17–18] | *Evaṃ tu yujyate* | The reply distinguishes vexation at what was received from desire for a prospective acquisition. |
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Vyapakarṣa-dvaya` is bodily withdrawal and
-withdrawal of Consciousness, not a single withdrawal repeated twice. The
-Bhāṣya specifies
-`citta-vyapakarṣa` as distance from unskillful thought; it does not describe
-the destruction of Consciousness. The positive pair, fewness of desires and
-contentment, comes from the prose. The anchor preserves the inherited verse
-definitions of discontent and great desire; the continuous translation then
-reports the attributed Abhidharmika account and Vasubandhu's revision.
+**The scope of *na*.** The genitive singular in *vyapakarṣa-dvayavataḥ*
+answers the opening question about success. By the time the verse
+resumes with *na*, the predicate has changed to *sukaraṃ bhavati*,
+“is easy.” The negative answer concerns the difficulty of withdrawal.
+It leaves open whether the practitioner eventually succeeds.
 
-**Organon determination.** Cultivation needs a practical ground in which
-Consciousness can sustain its work. A later MetaPlan can distinguish the
-withdrawal's bodily and Consciousness-directed ranges and represent the shift from the
-inherited possession test to Vasubandhu's intentional relations. This is a
-project formalization, not source terminology.
+**The two withdrawals.** The instrumental dual *kāya-cittābhyām*
+gives the two respects in which one withdraws. The ablative in
+*-dūrīkaraṇāt* tells how. *Saṃsarga* is association with others.
+*Akuśala-vitarka* is unskillful thought. [Xuanzang's parallel,
+fascicle 22](https://deerpark.app/cbeta/T1558/22) spells out which
+goes with body and which with Consciousness. It also makes the
+objection explicit by asking whether seeking more, too, has what
+is still unobtained as its object.
+
+**Who proposes the first distinction?** *Kila* signals a reported
+explanation. The closing *iti* in *mahecchatety ābhidhārmikāḥ*
+attributes both definitions to the Ābhidhārmikas. In the first,
+read *bhūyas-kāmatā asaṃtuṣṭiḥ*, “wanting more is discontent.”
+The plural locatives *labdheṣu* and *alabdheṣu* refer to the same
+kind of goods, *praṇīteṣu cīvarādiṣu*, “fine robes and the like.”
+The second picks up the goods through *tat-* in *tat-kāmatā*.
+
+**What changes in the reply?** In *labdhena apraṇītena aprabhūtena*
+all three instrumentals belong together. What has been received
+is poor in quality and scant in quantity. The governing noun is
+now *paritāpaḥ*, vexation. In the second definition *icchā* remains,
+and the compound specifies both the quality and the quantity desired.
 
 ## 6. The Revised Distinction
 
-| Disposition | Inherited account | Bhāṣya's revised account |
-|---|---|---|
-| asaṃtuṣṭi | more of what is already got | vexation that what is got is poor or scant |
-| mahecchatā | wanting what is not got | wanting the excellent and abundant not got |
+Suppose I receive a fine robe and want another just like it. The
+first robe tells you what I mean by “more of the same.” The second
+tells you what I want. The distinction breaks down if those two
+roles are treated as one.
 
-The first distinction fails because “more” of what one possesses is itself
-unpossessed. The revised distinction uses the practitioner's relation to
-present and projected goods rather than possession-status alone.
+Now suppose two people receive the same modest allotment. One is
+vexed by it, the other content. An inventory would give the same
+answer for both. To recognize *asaṃtuṣṭi* we must know how the
+recipient takes what was given. To recognize *mahecchatā* we must
+also know what the recipient seeks. These are the questions tested
+in the [finite examples](VAK_6.06.md#8-logical-determination).
 
 ## 7. Review Status
 
-Reviewed against the complete running witness at [335|08–335|18]. The 6.05
-unit ends at [335|07], and the next half-verse begins 6.07 at [335|19]. The
-running verse's `mahecchātā` remains uncertain beside the separate kārikā's
-`mahecchatā`; the Abhidharmika explanation stays attributed.
+The unit begins with *tasya* at [335|08], resuming the practitioner
+of [6.05](VAK_6.05_bhasya.md). It ends with the revised definition
+of great desire at [335|18]. *Viparyāsāt tad-vipakṣau* at [335|19]
+opens [6.07](VAK_6.07.md).

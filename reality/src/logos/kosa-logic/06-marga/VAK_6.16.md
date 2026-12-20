@@ -1,201 +1,251 @@
-# VAK_6.16 — Combined Support and Four Aspects
+# VAK_6.16 — Seeing the Four Together
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
 स धर्मस्मृत्युपस्थाने समस्तालम्बने स्थितः ।
-आनित्यदुःखतः शून्यानात्मतस्तान् विपश्यति ॥ ६.१६ ॥
+अनित्यदुःखतः शून्यानात्मतस्तान् विपश्यति ॥ ६.१६ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 sa dharmasmṛtyupasthāne samastālambane sthitaḥ |
-ānityaduḥkhataḥ śūnyānātmatas tān vipaśyati || 6.16 ||
+anityaduḥkhataḥ śūnyānātmatas tān vipaśyati || 6.16 ||
 ```
 
-The preceding establishments preserve body, feeling, Consciousness, and
-dharmas as distinct fields. This verse joins them in the combined Support
-of the dharma establishment and specifies four aspects of seeing.
+The study adopts *anityaduḥkhataḥ* from
+[Gokhale, p. 93, VI.17](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=12),
+in agreement with the prose *anityato duḥkhataḥ*.
+[Pradhan, p. 343, VI.16](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=181)
+and the separate local verse have *ānityaduḥkhataḥ*. The
+[running transcription](VAK_6.16_bhasya.md#2-continuous-sanskrit)
+has *ānatyaduḥkhataḥ*. The prose settles the sense. The initial
+vowel of the verse remains a textual question.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| `saḥ` | nominative singular masculine pronoun | the practitioner formed by the preceding cultivation |
-| `dharmasmṛtyupasthāne` | locative singular neuter compound | in the establishment of recollection concerning dharmas |
-| `samastālambane` | locative singular neuter compound | with a combined Support |
-| `sthitaḥ` | nominative singular masculine participle of `√sthā` | established in that practice |
-| `ānitya-` | first member of a compressed series | as impermanent; explained by prose `anityataḥ` |
-| `duḥkhataḥ` | adverbial ablative | as suffering |
-| `śūnyataḥ` | adverbial ablative | as empty |
-| `anātmataḥ` | adverbial ablative | as not-self |
-| `tān` | accusative plural masculine pronoun | those fields beginning with body |
-| `vipaśyati` | third-person singular present of `vi-√paś` | sees distinctly |
+| *saḥ* | masculine nominative singular of *tad* | that practitioner |
+| *dharma-smṛtyupasthāne* | neuter locative singular | in the establishment of recollection concerning dharmas |
+| *samasta-ālambane* | neuter locative singular, possessive compound | having the whole as Support |
+| *sthitaḥ* | masculine nominative singular, past participle of √*sthā* | established, abiding |
+| *anitya-duḥkhataḥ* | paired terms with adverbial *-tas* | as impermanent and as suffering |
+| *śūnya-anātmataḥ* | paired terms with adverbial *-tas* | as empty and as devoid of self |
+| *tān* | masculine accusative plural of *tad* | those [beginning with body] |
+| *vipaśyati* | third singular present active of *vi* + √*paś* | sees distinctly, discerns |
 
-
-
-The separate kārikā has `ānitya-`; the running verse has `ānatyaduḥkhataḥ`, while the
-prose gives `anityataḥ`. The latter fixes the local sense without silently
-altering either Sanskrit witness.
+```text
+# tokens: saḥ dharma-smṛtyupasthāne samasta-ālambane sthitaḥ anitya-duḥkhataḥ śūnya-anātmataḥ tān vipaśyati
+```
 
 ## 4. Grammar
 
-The main construction is `saḥ ... sthitaḥ ... tān vipaśyati`: the practitioner,
-established in the dharma establishment, sees those previously distinguished
-fields. The locatives `dharmasmṛtyupasthāne` and `samastālambane` agree; the
-second specifies its combined Support. The Bhāṣya calls this a
-`saṃbhinna-ālambana`.
+**Who stands where?** The opening *sa* is *saḥ* before the
+consonant of *dharma*. The participle *sthitaḥ* agrees with
+that pronoun. Between them stand two locative singulars.
+Expand *samastālambane* as “in that whose Support is the
+whole.” The second locative qualifies the first. The prose
+reverses their order, *saṃbhinnālambane dharmasmṛtyupasthāne*,
+and leaves the relation intact.
 
-`Tān` refers to body, feeling, Consciousness (`citta`), and dharmas together.
-The prose resolves the four seeing-aspects as parallel expressions:
+**What does this person see?** The finite verb is singular.
+Its object *tān* is plural. The prose supplies the missing
+noun phrase, *tān kāyādīn sarvān*, “all those beginning with
+the body.” The masculine plural agrees with *kāyādīn*.
+The preceding *smṛtyupasthānāni* is neuter plural. The
+distinction matters because the practitioner has cultivated
+the establishments and now discerns their objects.
 
-```text
-anityataḥ   as impermanent
-duḥkhataḥ   as suffering
-śūnyataḥ    as empty
-anātmataḥ   as not-self
+**How are they seen?** In each pair the verse expresses
+*-tas* once. The prose distributes it over both members.
+In *śūnya + anātmataḥ* the two short vowels give *ā*.
+Before *tān* the final visarga of *-taḥ* appears as *s*.
+
+| Verse | Prose in context | Resolved forms |
+|---|---|---|
+| *anityaduḥkhataḥ* | *anityato duḥkhataḥ* | *anityataḥ*, *duḥkhataḥ* |
+| *śūnyānātmatas* | *śūnyato 'nātmataś ca* | *śūnyataḥ*, *anātmataḥ* |
+
+The feature grammar links the two locatives, checks agreement
+between the practitioner and *sthitaḥ*, and gives both pairs
+of adverbs the same act of seeing. The pronoun *tān* supplies
+a plural object whose members are identified in the commentary.
+
+```nltk-fcfg
+% start S
+# tokens: saḥ dharma-smṛtyupasthāne samasta-ālambane sthitaḥ anitya-duḥkhataḥ śūnya-anātmataḥ tān vipaśyati
+S[SEM=<(?where(?who) & ?see(?act,?who,?them) & ?first(?act) & ?second(?act))>] -> SUBJECT[CASE=nom,NUM=?n,GEN=?g,SEM=?who] POSITION[NUM=?n,GEN=?g,SEM=?where] FIRST[FORM=tas,SEM=?first] SECOND[FORM=tas,SEM=?second] OBJECT[CASE=acc,NUM=pl,GEN=m,SEM=?them] VERB[NUM=?n,PERSON=third,REF=?act,SEM=?see]
+POSITION[NUM=?n,GEN=?g,SEM=<\x.(?stand(x,?place) & ?scope(?place))>] -> PRACTICE[CASE=loc,NUM=?i,GEN=?a,SEM=?place] SUPPORT[CASE=loc,NUM=?i,GEN=?a,SEM=?scope] ABIDING[CASE=nom,NUM=?n,GEN=?g,SEM=?stand]
+SUBJECT[CASE=nom,NUM=sg,GEN=m,SEM=<student>] -> 'saḥ'
+PRACTICE[CASE=loc,NUM=sg,GEN=n,SEM=<dharmaestablishment>] -> 'dharma-smṛtyupasthāne'
+SUPPORT[CASE=loc,NUM=sg,GEN=n,SEM=<\x.TakesSupport(x,whole)>] -> 'samasta-ālambane'
+ABIDING[CASE=nom,NUM=sg,GEN=m,SEM=<\x y.EstablishedIn(x,y)>] -> 'sthitaḥ'
+FIRST[FORM=tas,SEM=<\x.(Aspect(x,impermanence) & Aspect(x,suffering))>] -> 'anitya-duḥkhataḥ'
+SECOND[FORM=tas,SEM=<\x.(Aspect(x,emptiness) & Aspect(x,nonself))>] -> 'śūnya-anātmataḥ'
+OBJECT[CASE=acc,NUM=pl,GEN=m,SEM=<those>] -> 'tān'
+VERB[NUM=sg,PERSON=third,REF=<seeing>,SEM=<\x y z.Discerns(x,y,z)>] -> 'vipaśyati'
 ```
 
-The scope rule from 6.14 still governs: impermanence applies to the
-conditioned, suffering to what is with influx, and emptiness and not-self to
-all dharmas. Combination of the fields does not erase those differences.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PRACTITIONER[STATE=established, PRACTICE=dharma-establishment]
-  ← saḥ + dharmasmṛtyupasthāne + sthitaḥ
-SUPPORT[COMPOSITION=combined,
-          FIELDS=body+feeling+Consciousness+dharmas]
-  ← samastālambane + tān
-SEEING[ASPECTS=impermanent+suffering+empty+not-self,
-       SCOPE=conditioned|with-influx|all-dharmas]
-  ← vipaśyati + [four adverbial aspects, Bhāṣya resolution]
+```nltk-dep
+'vipaśyati' -> 'saḥ' | 'sthitaḥ' | 'anitya-duḥkhataḥ' | 'śūnya-anātmataḥ' | 'tān'
+'sthitaḥ' -> 'dharma-smṛtyupasthāne'
+'dharma-smṛtyupasthāne' -> 'samasta-ālambane'
 ```
-
-The source supplies the locative construction and the four aspects. The
-feature slots preserve combined scope and the distinct applicability rules
-for later reflective modeling.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Established in the dharma establishment with a combined Support,
-> the practitioner sees those [fields] as impermanent, suffering, empty, and
-> not-self.
+> Established in the establishment of recollection concerning
+> dharmas, with the whole as Support, that practitioner sees
+> them distinctly as impermanent, as suffering, as empty and
+> as devoid of self.
 
 ### Bhāṣya-informed study translation
 
-> Established in the establishment of recollection for dharmas with a
-> combined Support, the practitioner sees those [four fields] as impermanent,
-> suffering, empty, and not-self.
+> Abiding in the establishment of recollection concerning
+> dharmas, the practitioner takes body, feeling, Consciousness
+> and dharmas together as Support and discerns them under four
+> aspects, as impermanent, as suffering, as empty and as devoid
+> of self.
 
 ## 6. Philosophical Translation
 
-> The practitioner has examined four fields and can now hold them together as
-> one articulated Support. Distinct seeing works across that
-> whole through impermanence, suffering, emptiness, and not-self, while each
-> aspect keeps the range proper to it. The synthesis belongs to the operation
-> of discriminative comprehension rather than to a loss of the fields' differences.
+> I have examined the body. I have examined feeling and the
+> Consciousness with which I examine. When I take these together
+> with the remaining dharmas, I can still distinguish what I
+> have gathered. What I now discern is how they appear together
+> under each aspect.
 
-The movement in this unit is:
-
-```text
-separately examined fields
-    → combined Support
-    → four scoped aspects of distinct seeing
-```
+This Organon reading follows the movement from *samasta*,
+“taken together,” back to *tān*, “them.” The grammatical
+plural survives the act of gathering.
 
 ## 7. Technical Vocabulary
 
-**`Dharma-smṛtyupasthāna` — establishment of recollection concerning dharmas**
+**Samasta and saṃbhinna — taken together and mixed.**
+[6.15](VAK_6.15_bhasya.md#3-continuous-translation) allows
+the fourth establishment to take two, three or four headings
+together. *Sarvān* in the present gloss selects all four.
+The word “mixed” by itself leaves the number open.
 
-The fourth establishment can take dharmas alone or, as here, a combined
-Support comprising body, feeling, Consciousness, and dharmas. Discriminative
-comprehension remains its intrinsic nature under the distinction established
-in 6.15.
+**Abhisamasya — having gathered together.** The absolutive
+of *abhi-sam* + √*as* describes what the practitioner does
+with *tān kāyādīn sarvān*. It gives an active expression to
+the relation already contained in *samastālambane*.
 
-**`Samasta-ālambana` — combined Support**
+**Ākāra — aspect.** The instrumental plural *caturbhir
+ākāraiḥ* answers how the practitioner sees. The same four
+terms appeared as common characteristics in [6.14](VAK_6.14.md).
+Here their adverbial forms determine *paśyati*.
 
-The kārikā names the whole taken up in this contemplation. Its components
-remain differentiated; the combined Support is their articulated combination.
-
-**`Saṃbhinna-ālambana` / `asaṃbhinna-ālambana` — mixed / unmixed Support**
-
-The Bhāṣya calls the Support in 6.16 `saṃbhinna`. The end of 6.15 contrasts
-it with an unmixed Support that takes one field alone. The distinction
-concerns composition of the Support, not clarity or confusion.
-
-**`Sthita` — established**
-
-The practitioner has a stable standpoint in the dharma establishment. The
-participle qualifies the agent of `vipaśyati`; it does not itself name a new
-Path stage.
-
-**`Tān` — those fields**
-
-The plural retains body, feeling, Consciousness, and dharmas within the
-combined Support. The Bhāṣya explicitly resolves the reference as all the
-fields beginning with body.
-
-**`Vipaśyati` — sees distinctly**
-
-The verb names the discriminative act developed from the examination
-prescribed in 6.14. Its four adverbial expressions specify aspects under
-which the combined field is seen.
-
-**`Anityataḥ / duḥkhataḥ / śūnyataḥ / anātmataḥ` — as impermanent / suffering / empty / not-self**
-
-These are the prose's parallel forms. The separate kārikā starts with
-`ānitya-`, while the running verse transmits `ānatyaduḥkhataḥ`. The preceding Bhāṣya
-assigns impermanence to conditioned dharmas, suffering to those with influx,
-and emptiness and not-self to all dharmas. The combined Support does not
-broaden the first two beyond those ranges.
+**Vipaśyati — sees distinctly.** In 6.14 *vipaśyanā* named
+the aim of cultivation. Here the corresponding finite verb
+has a subject, a plural object and four determinations of
+how that subject sees.
 
 ## 8. Logical Determination
 
-The source's structure can be represented as:
+**Four objects and four aspects.** In 6.15 the word
+*yathākramam* paired each establishment with a particular
+inversion. Here *sarvān* qualifies the objects and *caturbhiḥ*
+qualifies the aspects. The practitioner gathers all the
+objects and sees them under the four aspects. Pairing body
+exclusively with impermanence, feeling with suffering and so
+on would import the earlier rule of correspondence into a
+different construction.
 
-```text
-Members(CombinedSupport) = {Body, Feeling, Consciousness, Dharmas}
-EstablishedIn(practitioner, DharmaEstablishment)
-TakesSupport(DharmaEstablishment, CombinedSupport)
-SeesThrough(practitioner, CombinedSupport,
-            {Impermanence, Suffering, Emptiness, NotSelf})
+The grammar leaves *those* unresolved. In the commentary model
+*those* and *whole* refer to the same collection. The members
+are the four headings. *Dharmas* as the fourth member means
+the remaining dharmas, as in 6.14. The establishment concerning
+dharmas is where the practitioner abides.
+
+**Test the extent of the Support.** A pair and a triple from
+the possibilities in 6.15 serve as comparison cases. All three
+collections count as mixed. Only one contains every heading.
+The aspect test independently checks which determinations
+qualify the seeing.
+
+```nltk-sem
+position : (EstablishedIn(student,dharmaestablishment) & TakesSupport(dharmaestablishment,whole))
+act : Discerns(seeing,student,those)
+first_pair : (Aspect(seeing,impermanence) & Aspect(seeing,suffering))
+second_pair : (Aspect(seeing,emptiness) & Aspect(seeing,nonself))
 ```
 
-The inherited applicability constraints remain:
-
-```text
-Conditioned(x) → Applicable(Impermanence, x)
-WithInflux(x)  → Applicable(Suffering, x)
-Dharma(x)     → Applicable(Emptiness, x)
-Dharma(x)     → Applicable(NotSelf, x)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(EstablishedIn(student,dharmaestablishment) & TakesSupport(dharmaestablishment,whole) & Discerns(seeing,student,those) & Aspect(seeing,impermanence) & Aspect(seeing,suffering) & Aspect(seeing,emptiness) & Aspect(seeing,nonself))
+# THEORY preparation
+# EXPECT preparation T
+(Practised(student,establishments) & Gathers(student,those))
+# THEORY reference
+# EXPECT reference T
+((those = whole) & -(those = establishments) & -(those = dharmas))
+# THEORY all_four
+# EXPECT all_four T
+(Member(whole,body) & Member(whole,feeling) & Member(whole,citta) & Member(whole,dharmas) & all x.(Member(whole,x) <-> Heading(x)))
+# THEORY mixed_suffices
+# EXPECT mixed_suffices F
+all x.(Mixed(x) -> all y.(Heading(y) -> Member(x,y)))
+# THEORY selection
+# EXPECT selection T
+(Mixed(whole) & Mixed(pair) & Mixed(triple) & all x.((Mixed(x) & all y.(Heading(y) -> Member(x,y))) -> (x = whole)))
+# THEORY four_aspects
+# EXPECT four_aspects T
+all x.(Aspect(seeing,x) <-> ((x = impermanence) | (x = suffering) | (x = emptiness) | (x = nonself)))
+# THEORY heading_is_aspect
+# EXPECT heading_is_aspect F
+exists x.(Heading(x) & Aspect(seeing,x))
 ```
 
-A later LogicFrame can evaluate these predications for each member without
-turning a combined Support into an undifferentiated class.
+```nltk-valuation
+student => student
+dharmaestablishment => dharmaestablishment
+whole => whole
+those => whole
+seeing => seeing
+impermanence => impermanence
+suffering => suffering
+emptiness => emptiness
+nonself => nonself
+establishments => establishments
+body => body
+feeling => feeling
+citta => citta
+dharmas => dharmas
+pair => pair
+triple => triple
+EstablishedIn => {(student,dharmaestablishment)}
+TakesSupport => {(dharmaestablishment,whole)}
+Discerns => {(seeing,student,whole)}
+Aspect => {(seeing,impermanence),(seeing,suffering),(seeing,emptiness),(seeing,nonself)}
+Practised => {(student,establishments)}
+Gathers => {(student,whole)}
+Heading => {body,feeling,citta,dharmas}
+Mixed => {pair,triple,whole}
+Member => {(pair,body),(pair,feeling),(triple,body),(triple,feeling),(triple,citta),(whole,body),(whole,feeling),(whole,citta),(whole,dharmas)}
+```
+
+The one constant *seeing* represents the act described by the
+sentence. The model leaves open how many moments the practice
+takes. To ask of which dharmas a mark holds, use the separate
+[range tests in 6.14](VAK_6.14.md#8-logical-determination).
+Here *Aspect* relates a way of seeing to the act.
 
 ## 9. Interpretive Note
 
-
-**Translation note.** The Bhāṣya identifies “those” as all the fields beginning with body and explains their combined Support.
-
-**The whole retains its fields.** The practitioner sees the four examined
-fields together; `tān` and the Bhāṣya's `kāyādīn sarvān` preserve their
-plurality.
-
-**Four aspects are acts of seeing.** `Vipaśyati` governs the aspect terms.
-Their role is to determine how the field is comprehended in practice, with
-the applicability rules established in 6.14.
-
-**Organon interpretation.** The combined Support offers a reflective
-surface on which a field's identity, membership, and applicable aspects can
-be held together. A future Model can carry those features into LogicFrame
-without suppressing the differences required for correct predication. This
-is project formalization of the source's contemplative relation.
+Follow the word *dharma* through the three verses. In 6.14
+it names the remainder once body, feeling and Consciousness
+have been distinguished. In 6.15 the establishment named for
+that fourth heading can also take a mixed Support. In 6.16
+one stands in that establishment and sees all four together.
+The fourth heading has remained one of the four. The practice
+named for it has acquired a reach that includes the other three.
 
 ## 10. OWL++ Seed
 
@@ -215,6 +265,7 @@ Class: ConsciousnessField
     SubClassOf: ExaminationField
 Class: DharmaField
     SubClassOf: ExaminationField
+Class: ActOfSeeing
 Class: SeeingAspect
 Class: ImpermanenceAspect
     SubClassOf: SeeingAspect
@@ -234,10 +285,15 @@ ObjectProperty: combinesField
     Range: ExaminationField
 
 ObjectProperty: seesThroughAspect
-    Domain: DharmaEstablishment
+    Domain: ActOfSeeing
     Range: SeeingAspect
 
+Case: SeeingAllFour
 Assertion: DharmaEstablishment takesSupport CombinedSupport
+Assertion: ActOfSeeing seesThroughAspect ImpermanenceAspect
+Assertion: ActOfSeeing seesThroughAspect SufferingAspect
+Assertion: ActOfSeeing seesThroughAspect EmptinessAspect
+Assertion: ActOfSeeing seesThroughAspect NotSelfAspect
 Assertion: CombinedSupport combinesField BodyField
 Assertion: CombinedSupport combinesField FeelingField
 Assertion: CombinedSupport combinesField ConsciousnessField

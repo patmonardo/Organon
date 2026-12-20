@@ -1,16 +1,19 @@
-# VAK_6.08 Bhāṣya — Livelihood and Work; Present and Final Pacification
+# VAK_6.08 Bhāṣya — Livelihood and Work, “Mine” and “I”
 
 ## 1. Kārikā Anchor
 
 > karmāntena tribhir vṛttis tṛṣṇotpāda-vipakṣataḥ |
-> mamāhaṃkāra-vastv-icchā tat-kālātyanta-śāntaye || 6.8 ||
+> mamāhaṃkāra-vastv-icchā-tatkālātyanta-śāntaye || 6.8 ||
 
-> Through the three there is livelihood, and through the fourth, work, as
-> counterforces to the arising of thirst. They are for the present and
-> complete pacification of desire concerning the bases of “mine” and “I.”
+> The last lineage shows the work to be done, the first three
+> how to sustain oneself. All four counter the arising of thirst.
+> The three aim to quiet for a time the desire for what one takes
+> as “mine.” The fourth aims to quiet once and for all both that
+> desire and the desire for what one takes as “I.”
 
-The Bhāṣya assigns the four lineages to livelihood and work, then divides
-their counteractive effects between present and final pacification.
+The Bhāṣya takes up the verse in three parts. The first answers
+what was taught, the second why it was taught. The remaining half
+restates that reason in terms of purpose.
 
 ## 2. Continuous Sanskrit
 
@@ -54,79 +57,133 @@ ubhayecchātyantaśāntaye caturtha iti /
 uktāmidaṃ yathā bhūtasya bhāvanā saṃpadyate /
 ```
 
-This is the complete running unit at [336|13–337|06] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. The running reading `caturyena` in the three-plus-one
-explanation, the uneven sūtra quotation, the spaced `mamāha kāra`, and
-`uktāmidaṃ` remain as transmitted. The local argument supplies their sense.
-The question at [337|07] opens 6.09.
+The Sanskrit follows `Vasubandhu/Sources/kosabhasya.txt`
+[336|13–337|06] with editorial line breaks. The transcription
+retains the electronic readings. The translation follows the
+printed readings discussed in §5.
 
 ## 3. Continuous Translation
 
-What did the Blessed One show through the four noble lineages? Livelihood by
-the three and work by the fourth. The Blessed One, master of Dharma, prescribed
-these two to disciples who had left their former livelihoods and occupations
-and undertaken the aim of liberation. By the three lineages they have a
-livelihood; by the fourth they have work. Sustaining themselves in this way and
-doing this work, they will reach liberation before long.
+What, then, did the Blessed One show through the four noble lineages?
 
-Why prescribe this livelihood and this work? Because they oppose the production
-of thirst. A sūtra names four occasions of its arising. Because of robes,
-thirst in a monk, when arising, arises; when persisting, persists; when taking
-hold, takes hold. The same applies because of alms-food and lodging, and
-because of existence or non-existence. The four noble lineages were taught as
-counterforces to these productions. The cited sūtra's repetitions are uneven
-in this witness, but its sequence and four occasions are visible.
+> Work by the last, livelihood by the three.
 
-The remaining verse clause states the same meaning again: the lineages serve
-the present and final pacification of desire concerning the bases of
-mine-making and I-making.
-Robes and the like are bases of mine-making; one's own existence (`ātmabhāva`)
-is the basis of I-making. Desire here is thirst. The three lineages presently
-pacify desire for the bases of mine-making. The fourth finally pacifies both
-desires. This completes the account of how cultivation succeeds for such a
-practitioner.
+The disciples had given up their own livelihood and occupation
+and come to him seeking liberation. For them the Blessed One,
+master of Dharma, prescribed both a livelihood and work to do.
+Through three noble lineages he showed the livelihood, through the
+fourth the work.
+
+“Doing this work with this livelihood, you will attain liberation
+before long.”
+
+Why, then, did he prescribe just such a livelihood and this work?
+
+> Because they counter the arising of thirst.
+
+A sūtra names four occasions on which thirst arises.
+
+> On account of robes a monk's thirst, when arising, arises,
+> when becoming established, becomes established,
+> when taking hold, takes hold.
+>
+> On account of alms-food … on account of lodging …
+>
+> On account of existence and non-existence a monk's thirst,
+> when arising, arises …
+
+And so on at length. The four noble lineages were taught as
+counterforces to these.
+
+> For the temporary and final pacification of desire concerning
+> the bases of mine-making and I-making.
+
+The remainder of the verse states the same meaning again. Robes
+and the like are what one makes “mine.” One's own embodied
+existence is what one takes as “I.” Here desire is thirst.
+
+The three noble lineages are for quieting, for the time being,
+desire concerning what one makes “mine.” The fourth is for the
+definitive pacification of both desires.
+
+We have now explained what a person must be like for cultivation
+to succeed.
 
 ## 4. Movement of the Commentary
 
-The opening question asks what the four lineages show. The answer divides
-livelihood among the first three and work to the fourth. A second question
-asks why this pair was prescribed. The answer maps the lineages to four
-productions of thirst. The closing prose resolves the verse's compact dative
-purpose: present pacification of desire for what is made “mine” belongs to the
-first three; final pacification of both “mine” and “I” belongs to the fourth.
+| Passage | Question or move | Determination |
+|---|---|---|
+| [336\|13–17] | What do the four lineages show? | The disciples have given up a livelihood and an occupation. They receive a new answer to each question. |
+| [336\|17–19] | Why prescribe this particular pair? | The lineages counter the arising of thirst. |
+| [336\|20–337\|01] | The sūtra supplies the enumeration. | Robes, alms-food, lodging, existence and non-existence taken together as the fourth occasion. |
+| [337\|02–04] | The remainder restates the same meaning. | Two kinds of *vastu* are distinguished. Desire concerning them is identified here as thirst. |
+| [337\|04–05] | How are the purposes distributed? | The three concern one kind of desire temporarily. The fourth concerns both definitively. |
+| [337\|05–06] | The question of 6.06 is closed. | We now know the disposition of the practitioner for whom cultivation succeeds. |
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Tribhiḥ` receives the first three lineages from
-6.07. `Karmāntena` identifies the work assigned to the fourth, which the prose
-names simply `karma`. `Tṛṣṇotpāda-vipakṣataḥ` gives the reason for prescribing
-this combination. The compound around `mama`, `ahaṃkāra`, `vastu`, and `icchā`
-is resolved by the prose as two kinds of appropriative basis and their desires.
-The anchor uses “basis” for `vastu`; it reserves technical “Object” for the
-Organon's own usage.
+**Two different uses of the same letters.** In
+*parityakta-sva-vṛtti-karmāntebhyaḥ*, the disciples have
+relinquished their former *vṛtti* and *karmānta*. The whole
+compound is dative plural, qualifying *śiṣyebhyaḥ*, “for the
+disciples.” The teacher prescribes *dvayam*, a pair, which
+the prose names as *vṛttiś ca karma ca*. It then says *tribhir
+āryavaṃśair vṛttiś caturthena karma*. [Pradhan, p. 336](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=178)
+reads *caturthena* where the electronic text has *caturyena*.
+That parallel gives the division *karma antena* in the verse.
+See the [opening variant](VAK_6.08.md#2-sanskrit-iast).
 
-**Organon determination.** The three contentment lineages sustain the
-practitioner; the fourth determines the work for which that livelihood is
-sustained. Present restraint of possessive thirst and final pacification of
-both possessive and self-directed thirst have different scopes. A future
-LogicFrame may represent this three-plus-one allocation and its two
-pacification ranges, while the source supplies the distinctions themselves.
+**Whom does the teacher address?** At [336|17] read *anayā
+vṛttyā idaṃ karma kurvāṇāḥ bhavantaḥ na cirāt mokṣaṃ
+prāpsyanti*, ending with the quotation marker *iti*. The print
+has *kurvāṇā bhavanto na*, where the transcription has *kurvāṇā
+bhavantī na*. The honorific plural *bhavantaḥ* addresses the
+disciples directly and takes the third-person plural future.
+The demonstratives pair this livelihood with this work.
+
+**The texture of the sūtra quotation.** At [336|20–21] read
+*pratitiṣṭhantī* with the print in place of *pratitiṣṭhanti*.
+The feminine participles *utpadyamānā*, *pratitiṣṭhantī* and
+*abhiniviśamānā* agree with *tṛṣṇā*. Each anticipates the
+corresponding finite verb. The repetitions belong to the
+quotation. For alms-food and lodging only the occasions are
+given. The fourth begins the refrain again and breaks off with
+*iti vistaraḥ*. The ellipses in §3 mark that abbreviation.
+[Pradhan, pp. 336–337](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=178)
+prints *śayyāsana* here for lodging, where 6.07 used *śayanāsana*.
+
+**The two desires.** At [337|03–04] read *mamakāra-vastu
+cīvarādayaḥ* and *ahaṃkāra-vastu ātmabhāvaḥ*. These parallel
+clauses supply the nasal and the repeated *-kāra* in our
+analysis of the second line. *Tatrecchā tṛṣṇā* restricts the
+identification to the desire under discussion. *Ubhayecchā*
+then gathers both desires under *atyanta-śānti*.
+[Xuanzang, fascicle 22](https://deerpark.app/cbeta/T1558/22)
+expresses the same extension by counting the first three
+attachments in the temporary case and all four in the final case.
+
+**The closing formula.** [Pradhan, p. 337](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=178)
+has *uktam idaṃ* for the transcription's *uktāmidaṃ*. Read
+*yathā bhūtasya* with the practitioner of [6.06](VAK_6.06_bhasya.md#3-continuous-translation)
+in mind, “for one who has become such.” The predicate
+*bhāvanā saṃpadyate* completes the return to that question.
 
 ## 6. The Three and the Fourth
 
-| Lineages | Function | Counteracted thirst | Pacification |
+| Lineages | What is shown | Occasion of thirst | Intended pacification |
 |---|---|---|---|
-| Robes, alms-food, lodging | Livelihood | Thirst for those supports | Desire for bases of mine-making, for the present |
-| Delight in abandonment and cultivation | Work | Thirst tied to existence or non-existence | Both mine-making and I-making desire, finally |
+| Contentment with robes, alms-food and lodging | Livelihood | Each of those provisions in turn | Desire concerning what is made “mine,” for the time being |
+| Delight in abandonment and cultivation | Work | Existence and non-existence | Desire concerning **both** what is made “mine” and what is taken as “I,” definitively |
 
-The fourth's work gives a practical end to the first three's bounded
-maintenance; the text does not equate having few possessions with the
-completion of that work.
+The change of enumeration matters. *Bhava-vibhava* is the fourth
+occasion named by the sūtra. *Ātmabhāva* is the commentary's
+answer to a different question, what one takes as “I.” Neither
+expression by itself gives the full range of the fourth lineage's
+purpose. That range is stated in *ubhaya*.
 
 ## 7. Review Status
 
-Reviewed against the complete running witness at [336|13–337|06]. The 6.07
-unit ends at [336|12]; the question at [337|07] opens 6.09. The uneven
-`caturyena`, `mamāha kāra`, `uktāmidaṃ`, and sūtra repetitions remain
-visible and uncertain. The kārikā anchor matches the study translation.
+The question at [336|13] follows the explanation of the fourth
+lineage in [6.07](VAK_6.07_bhasya.md). The reply closes at
+[337|06]. The next question at [337|07] opens [6.09](VAK_6.09_bhasya.md)
+and asks how such a practitioner enters cultivation.

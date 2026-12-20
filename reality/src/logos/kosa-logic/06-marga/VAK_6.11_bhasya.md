@@ -1,18 +1,19 @@
-# VAK_6.11 Bhāṣya — Attention Past the Support; Aśubha Classified
+# VAK_6.11 Bhāṣya — Mastery of Attention and the Extent of the Support
 
 ## 1. Kārikā Anchor
 
 > atikrānta-manaskāro bhrūmadhye citta-dhāraṇāt |
 > alobho daśabhūḥ kāma-dṛśyālambā nṛjāśubhā || 6.11 ||
 
-> Through holding Consciousness between the eyebrows, one is called one whose
-> attention has passed beyond. The unattractive is non-greed, has ten grounds,
-> takes visible Form of the Desire Realm as its cognitive Support, and
-> arises among humans.
+> Having released even the remaining half of the skull, the
+> practitioner holds Consciousness between the brows. In this
+> practice such a person's attention is said to have passed beyond.
+> Contemplation of the impure has non-greed as its nature, occurs
+> on ten grounds, takes visible Form of the Desire Realm as its
+> Support and arises among humans.
 
-The Bhāṣya completes the third practitioner stage, then answers successive
-questions about the unattractive practice's nature, grounds, Support, and
-place of arising.
+Between the two halves of the verse the prose introduces the
+four cases of limitation and asks four questions about the practice.
 
 ## 2. Continuous Sanskrit
 
@@ -55,91 +56,144 @@ ucitānucitatvāt /
 uktamaśubhāyāḥ saprabhedaṃ lakṣaṇam /
 ```
 
-This is the complete running unit at [338|16–339|04] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line breaks
-are editorial. The running forms `brūmadhye`, `ālalmbanaparīttatayā`,
-`dhyāneṣui`, `poounrdṛśyavastusaṃsthāne`, and `arthālamvana` remain as
-transmitted. The source questions at [338|24–338|26] are especially uneven;
-the translation below marks their determination as provisional. The next
-verse starts at [339|05].
+The running text preserves `Vasubandhu/Sources/kosabhasya.txt`
+[338|16–339|04] with editorial line breaks. The reading of the
+visible Form question is discussed in §5. Brackets mark the
+answer supplied from the parallel.
 
 ## 3. Continuous Translation
 
-Through holding Consciousness (`citta`) between the eyebrows, a practitioner
-is called one whose attention has passed beyond. Having released even the
-remaining half of the skull, they hold Consciousness between the brows. This,
-it is said, is a practitioner whose attention has passed beyond *with respect
-to the unattractive practice*.
+> By holding Consciousness between the brows, [one is called]
+> one whose attention has passed beyond.
 
-The commentary then distinguishes limited and extensive Supports from lacking
-and having mastery, yielding four possible combinations. An unmastered or
-mastered mode of attention can take one's own body or the field as far as the
-ocean as its Support. What is the intrinsic nature of the unattractive practice?
-On how many grounds does it occur? What does it take as Support? Where does it
-arise? The verse answers in order: non-greed is its nature; it occurs on ten
-grounds; it takes visible Form in the Desire Realm as Support; and it arises
-among humans.
+Having let go of even the remaining half of the skull, the
+practitioner holds Consciousness between the brows. This, it
+is said, is the practitioner whose attention has passed beyond
+in contemplation of the impure.
 
-The prose specifies the four dhyānas together with their four neighboring
-levels, the intermediate dhyāna, and the Desire Realm in its ground count. A
-further question concerns which visible forms the practice takes up; its
-transmitted wording is damaged, so the precise qualification remains open. The
-practice arises only among humans, in no other destiny, much less in another
-Realm;
-even among humans, it does not arise in Uttarakuru. Its name indicates its
-unattractive aspect. Its temporal range follows the time of the practice: a
-practice of a given time takes that time as Support. A practice that cannot
-arise may take Supports across different times. It remains with influx because
-it operates through resolutive attention. It may be obtained through detachment
-or developed through application, according to prior habituation. Thus the
-characteristics and divisions of the unattractive practice have been stated.
+Is there a contemplation of the impure that is limited through
+the limited extent of its Support, yet free of limitation with
+respect to mastery? There are four cases. Attention can be
+mastered or unmastered, unmastered or mastered, with one's own
+body and the expanse as far as the ocean as the respective Supports.
+
+Now what is the intrinsic nature of this contemplation of the
+impure? On how many grounds does it occur? What does it take as
+Support? Where does it arise? In that order,
+
+> Non-greed, having ten grounds, having the visible of the Desire
+> Realm as Support, arising among humans — contemplation of the impure.
+
+Its nature is non-greed. It occurs on ten grounds, the four
+dhyānas with their adjacent grounds, the intermediate dhyāna
+and the Desire Realm. It takes what is visible in the Desire
+Realm as Support. What, then, is visible? [Color and configuration.]
+This very fact establishes that it has Meaning as Support.
+
+It arises only among humans, in no other destiny, much less in
+another Realm. Even among humans it does not arise in Uttarakuru.
+
+Its name alone establishes that its aspect is the impure.
+It takes as Support what belongs to its own time. When it is
+of a nature never to arise, however, its Supports range over
+all three times. It is with influx because its attention proceeds
+by resolve.
+
+It can be acquired through detachment or through application,
+according as the practice is familiar or unfamiliar.
+
+Thus the characteristic of contemplation of the impure has been
+stated together with its divisions.
 
 ## 4. Movement of the Commentary
 
-The first prose sentence removes the final half-skull and locates attention
-between the brows. The stage-name is expressly scoped to *aśubha*. The
-commentary then crosses two independent axes, Support extent and mastery,
-before posing four classificatory questions. After the verse answers them,
-the prose specifies grounds, visible Form as Support, human production,
-influx status, temporal range, and two modes of acquisition.
+| Passage | What is determined |
+|---|---|
+| [338\|16–18] | The third practitioner releases the last remainder and holds Consciousness between the brows. |
+| [338\|18–20] | The four cases distinguish limitation of Support from limitation of mastery. |
+| [338\|21–23] | Four questions are followed by four answers in the same order. |
+| [338\|24–26] | The prose enumerates the grounds and draws a conclusion about Meaning from the specification of visible Form. |
+| [338\|26–339\|01] | The place of arising is restricted and the aspect is explained by the name. |
+| [339\|01–04] | The temporal range, influx status and acquisition of the practice complete the account. |
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Atikrānta-manaskāra` is a stage within the
-unattractive practice; it does not name a general passage beyond attention or
-Consciousness. `Alobha` answers the question of intrinsic nature, while the
-feminine compounds predicate grounds, Support, and human origin of `aśubhā`.
-The source says the practice is with influx because of resolutive attention;
-that status belongs in the Bhāṣya analysis rather than being silently added
-to the kārikā anchor. The damaged visible-form question remains visible in
-the witness and is not used to invent a more precise classification.
+**The third practitioner.** Read *bhrūmadhye* and *bhruvor
+madhye* for the electronic *brūmadhye* and *brūvor madhye*.
+The remaining half of the skull is the object of *muktvā*,
+“having let go.” The object of *dhārayati*, “holds,” is
+*cittam*. The locative *aśubhāyām* limits the designation
+*atikrāntamanaskāraḥ* to the exercise under discussion.
 
-**Organon determination.** A practice can be mastered and wholesome while
-remaining with influx. Its name alone does not determine its ground,
-Support, origin, or effect. A future reflective Feature Grammar can carry
-these independent predicates as typed features; a LogicFrame can then ask
-which inferences they license. This is a project model of the source's
-relations, not its own terminology.
+**The four cases.** [Pradhan, p. 338](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179)
+supports *ālambana-* for *ālalmbana-*. Resolve *asty aśubhā*
+as *asti aśubhā*, “there is such a contemplation.” The translation
+casts the opening case as a question to bring out the force of
+the reply *catuṣkoṭikam*. The prose reverses the order of *jita*
+and *ajita* in its second dual. Keep the two Supports in their
+original order for each pair. [Xuanzang, fascicle 22](https://deerpark.app/cbeta/T1558/22)
+also gives the two orders of proficiency and the contrast between
+one's own body and the expanse to the ocean.
+
+**Grounds and place of arising.** Read *caturṣu dhyāneṣu* for
+*dhyāneṣui*. The four dhyānas each have a neighboring ground.
+The intermediate dhyāna and the Desire Realm bring the count to
+ten. *Manuṣyeṣv eva* restricts the beings among whom the practice
+arises. A meditative ground and the destiny of the practitioner
+answer different questions.
+
+**What is visible?** The transcription at [338|24–26] has
+*kiṃ poounrdṛśyavastusaṃsthāne*. The print permits *kiṃ punar*
+and a final *saṃsthāne* to be recovered, but the intervening
+letters remain difficult. [Xuanzang's parallel](https://deerpark.app/cbeta/T1558/22)
+asks what is seen and gives *顯形色*, color and configuration.
+That is the basis for the bracketed answer in §3. I leave the
+exact Sanskrit wording open.
+
+The following clause is much clearer. Read *ata evārthālambaneti
+siddham* with [Pradhan, p. 338](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179)
+for *atha evārthālamvaneti siddham*. Resolve *ata eva*,
+“from this very fact,” and *artha-ālambanā iti*, “having Meaning
+as Support.” The inference connects two descriptions of the
+same Support. The immediately following appeal to the name,
+*nāmnaiva*, concerns the aspect under which it is contemplated.
+The distinction recalls [6.05](VAK_6.05_bhasya.md).
+
+**The three times.** *Yad-adhvikā tad-adhvālambanā* correlates
+the time of the practice with the time of its Support. The
+contrast introduced by *tu* concerns *anutpattidharmiṇī*,
+that which will never arise. Read *tryadhvālambanā*,
+“having the three times as its range of Supports,” for the
+electronic *vyadhvālambanā*. Compare [Pradhan, p. 339](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=179)
+and [Xuanzang's explicit three times](https://deerpark.app/cbeta/T1558/22).
+The exception does not describe an occurrence at a fourth time.
+
+**The two final reasons.** *Adhimukti-manaskāratvāt* explains
+why the practice is with influx. *Ucitānucitatvāt* explains
+the two modes of acquisition. In the order given, previous
+familiarity goes with acquisition through detachment and lack
+of familiarity with acquisition through application.
 
 ## 6. Classification of the Practice
 
-| Axis | Determination |
+| Question | Answer |
 |---|---|
-| Practitioner stage | Attention has passed beyond the skeletal Support |
-| Intrinsic nature | Non-greed (`alobha`) |
-| Ground range | Ten grounds |
-| Cognitive Support | Visible Form of the Desire Realm |
-| Production | Human, excluding Uttarakuru |
-| Influx status | With influx (`sāsrava`) |
-| Provenance | Gained through detachment or developed through application |
+| Nature | Non-greed |
+| Grounds | Four dhyānas, four adjacent grounds, intermediate dhyāna, Desire Realm |
+| Support | Visible Form of the Desire Realm, hence Meaning as Support |
+| Arising | Among humans, excluding Uttarakuru |
+| Aspect | The impure |
+| Time | Its own time, with the three-time exception for what will never arise |
+| Influx | With influx, owing to resolutive attention |
+| Acquisition | Through detachment or application |
 
-Extent of the cognitive Support and degree of mastery remain independent.
-The earlier distinction between suppression and definitive abandonment still
-applies.
+The [four cases in §8](VAK_6.11.md#8-logical-determination) vary
+the extent of the Support and mastery within this one practice.
 
 ## 7. Review Status
 
-Reviewed against the complete running unit at [338|16–339|04]. The preceding
-6.10 closes at [338|14–15], and 6.12 opens at [339|05]. The visible Form
-question and the transmitted forms listed above remain unresolved. The kārikā
-anchor exactly matches the study translation.
+The unit begins at [338|16] after the second practitioner in
+[6.10](VAK_6.10_bhasya.md). It ends with the explicit closing
+formula at [339|03–04]. The first half of [6.12](VAK_6.12_bhasya.md)
+opens the treatment of recollection of breathing at [339|05].
+The exact wording of the visible Form question remains unsettled.
