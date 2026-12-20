@@ -41,7 +41,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         FormRequest::new(program.clone(), "astra"),
         Arc::clone(&catalog),
     )?;
-    assert!(plain.task_frame().is_none());
+    assert!(plain.app_frame().task_frame().is_none());
     println!(
         "Contact selected {} and requested no graph work.",
         plain.logic_binding().unwrap().name
@@ -60,25 +60,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .insert(0, "algo.pagerank".into());
     let mut request = FormRequest::new(program, "astra");
     request.default_input = json!({"graphName": "contacts"});
-    let frame = server.prepare(request, catalog)?;
-    let run_id = frame.evaluation().vm_lifecycle.run_id.clone();
-    let graph = frame.graph_intent().ok_or("expected graph work")?;
+    let prepared = server.prepare(request, catalog)?;
+    let run_id = prepared.evaluation().vm_lifecycle.run_id.clone();
+    let frame = prepared.app_frame();
+    let intent = frame.graph_intent().ok_or("expected graph work")?;
     let task = frame.task_frame().ok_or("expected a TaskFrame")?;
+    assert!(std::ptr::eq(intent, task.program()));
     println!(
-        "AppFrame prepared {run_id} under {}.",
-        frame.logic_binding().unwrap().name
+        "FormServer prepared the Form for {run_id} under {}.",
+        prepared.logic_binding().unwrap().name
     );
     println!(
-        "  GraphFrame selected {}.",
-        graph.program().calls()[0].component().name()
+        "  GraphFrame determined the intent for {}.",
+        intent.program().calls()[0].component().name()
     );
     println!(
-        "  TaskFrame has {} stages. TaskDaemon has no jobs yet.",
+        "  TaskFrame uses that intent across {} stages. TaskDaemon has no jobs yet.",
         task.workflow().frames().len()
     );
     assert!(server.task_daemon().jobs().is_empty());
 
-    let print = frame.run()?;
+    let print = prepared.run()?;
     assert_eq!(print.run_report.run_id.as_str(), run_id);
     let receipt = print.task_job_receipt.ok_or("expected a job receipt")?;
     println!("  TaskDaemon job {} {}.", receipt.job_id, receipt.state);

@@ -10,7 +10,10 @@ catalog selection, dispatch and the [response envelope](../src/applications/resp
 | `graph_store` | `put` | Construct a GraphStore in the caller's graph catalog |
 | `graph_store_catalog` | `graphExists` | Inspect and maintain cataloged graphs |
 | `collections` | `datasetListCatalog` | Use the caller's Dataset catalog |
-| `form_eval` | `preview`, `evaluate` | FormServer prepares an AppFrame and can submit work to TaskDaemon |
+| `form_eval` | `preview`, `evaluate` | FormServer prepares the Form. AppFrame controls execution. |
+
+Follow the [FormServer control flow](FORM-SERVER-CONTROL-FLOW.md) from the
+PageRank request below through Form preparation, execution and return judgment.
 
 Direct Compute and Form execution are independent entry points. The direct
 [algorithms service](../src/applications/algorithms/service.rs) resolves catalog entries.
@@ -61,8 +64,9 @@ curl -sS -H "Authorization: Bearer $ORGANON_APP_TOKEN" "$api/task.snapshot"
 ```
 
 Direct Compute and preview create no TaskDaemon jobs. The final snapshot should
-show one PageRank job from the Form evaluation. A preview releases its AppFrame.
-Evaluation prepares a new one against the current catalog.
+show one PageRank job from the Form evaluation. A preview releases its
+PreparedForm and the enclosed AppFrame. Evaluation prepares a new invocation
+against the current catalog.
 
 ### Run the TypeScript Contact experiment
 

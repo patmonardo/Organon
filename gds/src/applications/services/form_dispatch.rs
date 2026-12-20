@@ -9,7 +9,7 @@ use crate::applications::form::program_gateway;
 use crate::applications::form::service_registry;
 use crate::applications::response::{err, ok};
 use crate::core::User;
-use crate::form::{FormRequest, FormServer};
+use crate::form::{FormRequest, FormServer, PreparedForm};
 use crate::projection::eval::algorithm::ExecutionMode;
 use crate::task::TaskDaemon;
 use crate::types::graph_store::GraphStore;
@@ -45,9 +45,11 @@ fn parse_execution_mode(request: &Value) -> ExecutionMode {
 }
 
 /// Describe the prepared work without exporting component inputs, native
-/// bindings, or a run handle. The frame is dropped after this response.
-fn preview_form(frame: &crate::form::AppFrame<'_>, graph_name: &str) -> Value {
-    let eval = frame.evaluation();
+/// bindings, or a run handle. The prepared Form is dropped after this response.
+fn preview_form(prepared: &PreparedForm<'_>) -> Value {
+    let eval = prepared.evaluation();
+    let frame = prepared.app_frame();
+    let graph_name = frame.graph_name();
     let graph = frame.graph_intent().map(|intent| {
         serde_json::json!({
             "name": graph_name,
@@ -83,7 +85,7 @@ fn preview_form(frame: &crate::form::AppFrame<'_>, graph_name: &str) -> Value {
         "linkedFormId": eval.linked_form_id,
         "state": eval.vm_lifecycle.state,
         "selectedForms": eval.plan.selected_forms,
-        "logicBinding": frame.logic_binding(),
+        "logicBinding": prepared.logic_binding(),
         "graph": graph,
         "task": task,
     })
@@ -165,8 +167,8 @@ pub(super) fn handle_form_eval(request: &Value, ctx: &FacadeContext, daemon: &Ta
 
     let catalog = ctx.graph_catalog();
     let server = FormServer::new().with_task_daemon(daemon.clone());
-    let frame = match server.prepare(form_request, catalog.clone()) {
-        Ok(frame) => frame,
+    let prepared = match server.prepare(form_request, catalog.clone()) {
+        Ok(prepared) => prepared,
         Err(error) => {
             return err(
                 &ctx.op,
@@ -176,9 +178,9 @@ pub(super) fn handle_form_eval(request: &Value, ctx: &FacadeContext, daemon: &Ta
         }
     };
     if ctx.op == "preview" {
-        return ok(&ctx.op, preview_form(&frame, &graph_name));
+        return ok(&ctx.op, preview_form(&prepared));
     }
-    let print = match frame.run() {
+    let print = match prepared.run() {
         Ok(result) => result,
         Err(error) => {
             return err(

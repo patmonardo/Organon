@@ -6,6 +6,10 @@
 - Target: rationale coherence first; empirical adequacy through examples
 - Invariants: empirical adequacy, reflexive consistency, dialectical mediation
 
+For the current implementation, see [FormServer control flow](FORM-SERVER-CONTROL-FLOW.md).
+The diagrams trace how FormServer prepares the Form, AppFrame coordinates
+graph work and FormServer judges the return. The dated slices below record the design's evolution.
+
 ## Statement
 
 The Platform is a Form Server. Its root division is a triad:
@@ -16,9 +20,10 @@ The Platform is a Form Server. Its root division is a triad:
 | GraphFrame | Master graph service and GDSL compiler. Maestro of BaseFrame and LogicFrame. The Graph as a Form in execution | `collections/graphframe/` (home undecided) |
 | TaskFrame | The agential workflow: objective, stages, resources, return contract, job, receipt | `task/` |
 
-Form's logic lives at the root, in `form/`, and not in Eval. GraphFrame dispatches to
-TaskFrame. The **Shell operates within a TaskFrame**: a TaskFrame's program is a Shell
-Component plan.
+Form's logic lives at the root, in `form/`. FormServer prepares the Form.
+Within AppFrame, GraphFrame determines the Execution Intent that becomes
+TaskFrame's program. The **Shell operates within a TaskFrame** and runs
+the Component plan carried by that intent.
 
 LogicFrame is the Form in execution, and GraphFrame is more than LogicFrame. As the GDSL
 compiler it spans the three semantic regions of the 2026-11-24 ADR (GQL, ML, OL) and so
@@ -537,38 +542,64 @@ remain under its own control.
 
 ### Slice 10 (2026-12-15) · AppFrame coordinates one Form
 
-The Kernel now has an [AppFrame](../src/form/app_frame.rs) for each
+The Kernel now has an [AppFrame](../src/form/frame.rs) for each
 prepared Form. The FormServer can host many such executions. It retains
 the registry, TaskDaemon and evidence provider across runs.
 
 | Call | Result |
 | --- | --- |
 | `server.evaluate(program)` | FormVM links a GivenForm and resolves its optional [LogicBinding](GDSL-PROGRAM-FEATURES-SPEC.md#which-logic-governs-a-form). |
-| `server.prepare(request, catalog)` | The server evaluates the request once. AppFrame prepares any graph work and exposes it for inspection. |
-| `frame.run()` | Consumes that AppFrame. The server judges the return, records the original run ID and returns a FormPrint. |
+| `server.prepare(request, catalog)` | The server evaluates the request once and returns a PreparedForm with an inspectable AppFrame. |
+| `prepared.run()` | Consumes that PreparedForm. The server judges the return, records the original run ID and returns a FormPrint. |
 
 `server.run(request, catalog)` combines preparation and execution.
 `prepare_with_oculus` binds the host workflows for this run. Use
-`frame.run_with_dataset()` to receive the native Dataset with the print.
+`prepared.run_with_dataset()` to receive the native Dataset with the print.
 The existing `run_with_oculus` combines those steps.
 
 At `graphframe.determine`, AppFrame exposes the GraphFrame plan through
 `graph_intent()` and `task_frame()` returns `None` for a graph-only Form.
 At `taskframe.constitute`, GraphFrame turns that same intent into the program
 of a TaskFrame. The graph snapshot stays bound even if its catalog name
-changes while the caller inspects the plan. Dropping the frame before
+changes while the caller inspects the plan. Dropping the PreparedForm before
 execution releases the plan without submitting a job or registering a run.
 For a Form without graph work, both accessors return `None`. The server
 still judges and records the Form.
 
-When a TaskFrame is submitted, AppFrame constructs the job before registering
+When a TaskFrame is submitted, FormServer constructs the job before registering
 the active run and its cancellation flag. Both this path and direct
 `FormServer::run_graph` calls use the same job execution and graph publication
-code. The daemon's receipt comes back to AppFrame as evidence for the Form.
+code. The daemon's receipt comes back to FormServer as evidence for the Form.
 
 Run `cargo run -p gds --example form_app_frame` to inspect Contact under MVC,
 then add a PageRank request to the same Form. The selected Logic is visible
 on both paths. MVC interpretation and a standing AppDaemon remain open.
+
+### Slice 11 (2026-12-20) · Form preparation and application execution
+
+FormServer owns Form preparation and return judgment. It translates the
+request into a linked evaluation and typed instructions. AppFrame takes
+control of execution from there. Its mediating moment is **Execution Intent**.
+GraphFrame determines the intent and AppFrame moves it into TaskFrame as
+the program of the workflow. A graph-only Form retains the intent directly.
+
+The [control flow](FORM-SERVER-CONTROL-FLOW.md) distinguishes this hierarchy
+from call order. Graph determination and task constitution remain inspectable
+before `run()` submits a job. The same boundary applies to native Oculus runs.
+
+### Slice 12 (2026-12-20) · Keep the Form outside AppFrame
+
+[`FormServer::prepare`](../src/form/preparation.rs) now returns
+`PreparedForm<'_>`. This single-use invocation borrows the server and holds
+the evaluation, runtime, catalog and owner. The caller inspects the Form
+through `prepared.evaluation()` and its execution through
+`prepared.app_frame()`. AppFrame takes only typed graph instructions and a
+catalog reference. It holds the graph name and the intent or workflow.
+
+`prepared.run()` hands the invocation back to its server for execution and
+judgment. Ordinary Rust drop releases it without a registry entry. Callers
+with explicit `AppFrame<'_>` return annotations should use `PreparedForm<'_>`.
+The Rust type change leaves the REST and TSJSON response shapes intact.
 
 ## Related
 

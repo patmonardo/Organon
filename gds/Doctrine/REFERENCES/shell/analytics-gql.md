@@ -97,9 +97,10 @@ the requirement. The Plan can still refuse either endpoint.
 
 ## From Form to evidence
 
-1. AppFrame prepares the selected graph. GraphFrame parses the pattern and
-   declares one analytic Shell call. Preview neither collects matches nor
-   submits a TaskDaemon job.
+1. FormServer prepares the Form. Within [AppFrame](../../../doc/FORM-SERVER-CONTROL-FLOW.md),
+   GraphFrame parses the pattern and declares one analytic Shell call.
+   AppFrame passes the resulting Execution Intent to TaskFrame. Preview
+   neither collects matches nor submits a TaskDaemon job.
 2. During the job the Shell binds the checked query to the current graph.
    The GQL plugin projects topology into Node and Link tables.
    BaseFrame evaluates the pattern with Polars.

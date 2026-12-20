@@ -7,30 +7,31 @@ same evidence and tell exactly what the Kernel has established.
 ## Review decision
 
 Give the Agent **one application conversation**. The Kernel now creates
-one [AppFrame](../../gds/src/form/app_frame.rs) for each prepared Form.
+one [AppFrame](../../gds/src/form/frame.rs) for each prepared Form.
 A standing **AppDaemon (AppD)** remains a proposal.
 
 ## What the Kernel already does
 
-The root triad `GraphFrame : TaskFrame :: AppFrame` has a concrete test.
-[FormServer](../../gds/src/form/service.rs) prepares the Form once.
-AppFrame lets a Rust caller inspect the selected Logic, the graph snapshot,
-and any task that would run on it. GraphFrame can determine a graph alone.
-When the Form calls for a task, GraphFrame moves that same intent into the
-TaskFrame as its program. The [Contact example](../../gds/examples/form_app_frame.rs)
+The [FormServer](../../gds/src/form/service.rs) issues a single-use
+[PreparedForm](../../gds/src/form/preparation.rs). A Rust caller can
+inspect the selected Logic through `prepared.logic_binding()` and the
+graph snapshot and workflow through `prepared.app_frame()`.
+GraphFrame can determine a graph alone. When the Form calls for a task,
+AppFrame moves the Execution Intent into TaskFrame as its program.
+The [Contact example](../../gds/examples/form_app_frame.rs)
 shows both a Form with no graph work and one with a PageRank request.
 
 | Responsibility | Owner |
 | --- | --- |
 | Link the GivenForm and reach `ReadyForEvaluation` | [FormVM](../../gds/src/form/vm.rs) |
-| Determine the graph and compile the workflow | [GraphFrame and TaskFrame](../../gds/src/form/runtime.rs) |
-| Coordinate preparation, submission and the return under one run ID | [AppFrame](../../gds/src/form/app_frame.rs) |
+| Determine graph work and constitute the workflow | [AppFrame](../../gds/src/form/frame.rs) |
+| Coordinate preparation, submission and the return under one run ID | [FormServer](../../gds/src/form/service.rs) |
 | Supervise the job and record the execution ledger | [TaskDaemon](../../gds/src/task/daemon.rs) |
 | Publish a named graph on job success | [FormServer graph execution](../../gds/src/form/graph.rs) |
 | Judge the evidence and retain the run report | [FormServer](../../gds/src/form/service.rs) |
 
 Preparation creates no managed run or daemon job. When the caller consumes
-the frame, the server registers a controllable run if there is a task.
+the PreparedForm, the server registers a controllable run if there is a task.
 A successful job can still leave the Form's evidence requirement unsatisfied.
 The [Form tests](../../gds/src/form/tests.rs) exercise these distinctions.
 
@@ -67,7 +68,7 @@ is declared first, yet the preview schedules training first and records
 the dependency by declaration index. The example then checks the same
 session's TaskDaemon and finds zero jobs.
 
-TSJSON releases the prepared AppFrame after the preview. A later
+TSJSON releases the PreparedForm and its AppFrame after the preview. A later
 `evaluate` prepares again against the current catalog. The linked Form ID
 identifies the program and cannot pin a graph, authorize execution or
 guarantee that a model or algorithm setting will be accepted at runtime.

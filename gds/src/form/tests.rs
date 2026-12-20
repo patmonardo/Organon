@@ -224,11 +224,13 @@ fn app_frame_binds_one_graph_snapshot_and_runs_the_inspected_task() {
     let mut request = FormRequest::new(program, "astra");
     request.default_input = json!({"graphName": "world", "outputGraphName": "result"});
 
-    let frame = server.prepare(request, Arc::clone(&catalog)).unwrap();
-    let lifecycle = &frame.evaluation().vm_lifecycle;
+    let prepared: PreparedForm<'_> = server.prepare(request, Arc::clone(&catalog)).unwrap();
+    let frame: &AppFrame = prepared.app_frame();
+    assert_eq!(frame.graph_name(), Some("world"));
+    let lifecycle = &prepared.evaluation().vm_lifecycle;
     assert_eq!(lifecycle.state, FormVmLifecycleState::ReadyForEvaluation);
     let run_id = FormRunId::new(&lifecycle.run_id);
-    let binding = frame.logic_binding().unwrap().clone();
+    let binding = prepared.logic_binding().unwrap().clone();
     assert_eq!(binding.name, "MVC");
     let intent = frame.graph_intent().unwrap();
     assert!(std::ptr::eq(intent, frame.task_frame().unwrap().program()));
@@ -241,7 +243,7 @@ fn app_frame_binds_one_graph_snapshot_and_runs_the_inspected_task() {
     // The name can disappear between inspection and execution. No second
     // catalog lookup or fresh evaluation should be needed.
     GraphCatalog::drop(catalog.as_ref(), &["world"], true).unwrap();
-    let print = frame.run().unwrap();
+    let print = prepared.run().unwrap();
     assert!(print.ok);
     assert_eq!(print.run_report.run_id, run_id);
     assert_eq!(print.linked_form.link_report.logic_binding, Some(binding));
@@ -252,6 +254,166 @@ fn app_frame_binds_one_graph_snapshot_and_runs_the_inspected_task() {
     assert_eq!(server.task_daemon().jobs().len(), 1);
     assert_eq!(job.persisted_graph.as_deref(), Some("result"));
     assert!(catalog.get("result").is_some());
+}
+
+#[test]
+fn dropping_one_prepared_form_releases_only_its_own_work() {
+    let server = FormServer::new();
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    let store = Arc::new(DefaultGraphStore::random(&RandomGraphConfig::seeded(84)).unwrap());
+    catalog.set("world", Arc::clone(&store));
+    let mut request = FormRequest::new(sample_program(), "astra");
+    request.default_input = json!({"graphName": "world"});
+    let first = server.prepare(request.clone(), catalog.clone()).unwrap();
+    let first_id = FormRunId::new(&first.evaluation().vm_lifecycle.run_id);
+    let refs = Arc::strong_count(&store);
+    let second = server.prepare(request, catalog.clone()).unwrap();
+    let second_id = FormRunId::new(&second.evaluation().vm_lifecycle.run_id);
+    assert_ne!(first_id, second_id);
+    assert_eq!(
+        first.evaluation().linked_form_id,
+        second.evaluation().linked_form_id
+    );
+    assert!(Arc::strong_count(&store) > refs);
+    drop(second);
+    assert_eq!(Arc::strong_count(&store), refs);
+    assert!(server.inspect_run(&second_id).is_none());
+    assert!(server.inspect_run(&first_id).is_none());
+    assert!(server.task_daemon().jobs().is_empty());
+
+    let print = first.run().unwrap();
+    assert!(print.ok);
+    assert_eq!(print.run_report.run_id, first_id);
+    assert!(server.inspect_run(&second_id).is_none());
+    assert_eq!(server.task_daemon().jobs().len(), 1);
+}
+
+#[test]
+fn identical_graph_work_can_answer_to_different_form_contracts() {
+    let server = FormServer::new();
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    let store = DefaultGraphStore::random(&RandomGraphConfig::seeded(84)).unwrap();
+    catalog.set("world", Arc::new(store));
+    let mut request = FormRequest::new(sample_program(), "astra");
+    request.default_input = json!({"graphName": "world", "outputGraphName": "ranked"});
+    let plain = server.prepare(request.clone(), catalog.clone()).unwrap();
+    request
+        .program
+        .form
+        .morph
+        .patterns
+        .push("form.return".into());
+    let contracted = server.prepare(request, catalog).unwrap();
+
+    // Only the Form changed. Both workflows still have the same task contract.
+    assert_ne!(
+        plain.evaluation().linked_form_id,
+        contracted.evaluation().linked_form_id
+    );
+    let a = plain.app_frame().task_frame().unwrap();
+    let b = contracted.app_frame().task_frame().unwrap();
+    assert!(Arc::ptr_eq(a.program().store(), b.program().store()));
+    assert_eq!(a.task_name(), b.task_name());
+    assert_eq!(a.return_contract(), b.return_contract());
+
+    // Run them in reverse order. The default provider supplies no Dataset artifact.
+    let checked = contracted.run().unwrap();
+    let unchecked = plain.run().unwrap();
+    assert!(checked.task_job_receipt.unwrap().succeeded);
+    assert!(unchecked.task_job_receipt.unwrap().succeeded);
+    assert!(!checked.ok);
+    assert_eq!(
+        checked
+            .run_report
+            .return_judgment
+            .unwrap()
+            .missing_evidence_kinds,
+        ["dataset_artifact"]
+    );
+    assert!(unchecked.ok);
+    assert!(unchecked.run_report.return_judgment.is_none());
+}
+
+#[test]
+fn an_app_frame_can_hold_execution_intent_without_constituting_a_task() {
+    let server = FormServer::new();
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    let store = Arc::new(DefaultGraphStore::random(&RandomGraphConfig::seeded(84)).unwrap());
+    catalog.set("world", Arc::clone(&store));
+    let mut program = sample_program();
+    program.form.morph.patterns = vec!["graphframe.determine".into(), "form.return".into()];
+    program.application_forms.clear();
+    program.selected_forms.clear();
+    let mut request = FormRequest::new(program, "astra");
+    request.default_input = json!({"graphName": "world"});
+
+    let frame = server.prepare(request, catalog).unwrap();
+    let intent = frame
+        .graph_intent()
+        .expect("GraphFrame determined the graph");
+    assert!(Arc::ptr_eq(intent.store(), &store));
+    assert!(frame.task_frame().is_none());
+    let print = frame.run().unwrap();
+    assert!(print.ok);
+    assert_eq!(print.run_report.graph_plans.len(), 1);
+    assert!(print.run_report.task_frames.is_empty());
+    assert!(print.task_job_receipt.is_none());
+    assert!(server.task_daemon().jobs().is_empty());
+}
+
+#[test]
+fn repeated_task_declarations_share_one_intent_and_one_submission() {
+    let server = FormServer::new();
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    let store = DefaultGraphStore::random(&RandomGraphConfig::seeded(84)).unwrap();
+    catalog.set("world", Arc::new(store));
+    let mut program = sample_program();
+    program.form.morph.patterns =
+        vec!["graphframe.determine".into(), "taskframe.constitute".into()];
+    program.application_forms.push(ApplicationForm::organon());
+    program.selected_forms.push("organon".into());
+    let mut request = FormRequest::new(program, "astra");
+    request.default_input = json!({"graphName": "world"});
+
+    let frame = server.prepare(request, catalog).unwrap();
+    let task = frame.task_frame().unwrap();
+    assert!(std::ptr::eq(frame.graph_intent().unwrap(), task.program()));
+    let print = frame.run().unwrap();
+    assert!(print.ok);
+    let job = print.task_job_receipt.unwrap();
+    assert_eq!(server.task_daemon().jobs().len(), 1);
+    assert_eq!(print.run_report.task_jobs, vec![job.job_id]);
+    let submissions: Vec<_> = print
+        .operation_receipts
+        .iter()
+        .filter(|op| op.operation == "execute_task")
+        .collect();
+    assert_eq!(submissions.len(), 2);
+    assert_ne!(
+        submissions[0].operation_sequence,
+        submissions[1].operation_sequence
+    );
+    let expected = format!("task-daemon:{}:submitted=true", job.task_name);
+    assert!(submissions.iter().all(
+        |op| op.status == FormVmOperationStatus::Executed && op.evidence_reference == expected
+    ));
+}
+
+#[test]
+fn form_server_rejects_invalid_operator_inputs_before_graph_determination() {
+    let server = FormServer::new();
+    let mut request = FormRequest::new(sample_program(), "astra");
+    request.default_input = json!({"graphName": "absent"});
+    request
+        .op_inputs
+        .insert("pagerank".into(), json!({"mode": 42}));
+
+    // The catalog has no such graph. The request must fail in Form translation
+    // before AppFrame tries to resolve it.
+    let result = server.prepare(request, Arc::new(InMemoryGraphCatalog::new()));
+    assert!(matches!(result, Err(FormServerError::Runtime(message))
+        if message.contains("operator `pagerank` mode must be a name")));
+    assert!(server.task_daemon().jobs().is_empty());
 }
 
 #[test]

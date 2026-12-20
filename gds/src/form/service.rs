@@ -1,4 +1,4 @@
-//! The Form Server hosts evaluation, graph execution and managed runs.
+//! FormServer prepares the Form, hosts execution and judges the return.
 //!
 //! Each AppFrame coordinates a single execution. The server owns the shared
 //! daemon and registry, judges the evidence and records the terminal report.
@@ -21,9 +21,9 @@ use super::evidence::{
 use super::judgment::{
     form_return_contract, judge_operators, FormApplyPrint, FormEvalPrint, OrganicUnityReport,
 };
-use super::runtime::{FormTaskJobReceipt, FormVmOperationReceipt, FormVmRuntimePreparation};
+use super::runtime::{FormRuntime, FormTaskJobReceipt, FormVmOperationReceipt};
 use super::{
-    AppFrame, FormControlCommand, FormControlReceipt, FormLinkReport, FormRunId, FormRunRegistry,
+    FormControlCommand, FormControlReceipt, FormLinkReport, FormRunId, FormRunRegistry,
     FormRunRegistryError, FormRunReport, FormTerminalDisposition, FormVmEvidenceRef,
     FormVmLifecycle, FormVmOperation, InMemoryFormRunRegistry, ManagedFormRun, ProgramSpec,
 };
@@ -108,25 +108,6 @@ impl FormServer {
             .map_err(FormServerError::Evaluate)
     }
 
-    /// Link and plan one Form without registering a run or submitting a job.
-    pub fn prepare(
-        &self,
-        request: FormRequest,
-        catalog: Arc<dyn GraphCatalog>,
-    ) -> Result<AppFrame<'_>, FormServerError> {
-        AppFrame::prepare(self, request, catalog, None)
-    }
-
-    /// Bind native Oculus workflows to this AppFrame's graph plan only.
-    pub fn prepare_with_oculus(
-        &self,
-        request: FormRequest,
-        catalog: Arc<dyn GraphCatalog>,
-        pipeline: OculusPipeline,
-    ) -> Result<AppFrame<'_>, FormServerError> {
-        AppFrame::prepare(self, request, catalog, Some(pipeline))
-    }
-
     /// Run a Form once: evaluate, execute through the triad, judge, record.
     pub fn run(
         &self,
@@ -149,10 +130,64 @@ impl FormServer {
             .run_with_dataset()
     }
 
-    pub(super) fn activate(
+    /// Consume the prepared invocation. Lifecycle transitions and the link
+    /// between a job's evidence and the Form belong to the server.
+    pub(super) fn run_prepared(
         &self,
-        eval: &FormEvalResult,
-    ) -> Result<TerminationFlag, FormServerError> {
+        mut evaluation: FormEvalResult,
+        mut execution: FormRuntime,
+        catalog: Arc<dyn GraphCatalog>,
+        owner: String,
+    ) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
+        evaluation
+            .vm_lifecycle
+            .begin_evaluation()
+            .map_err(|error| FormServerError::Evaluate(FormEvalError::Lifecycle(error)))?;
+
+        let mut dataset = None;
+        if let Some(task) = execution.submit() {
+            // Validate the job before registering a controllable run. A rejected
+            // TaskFrame must never leave a permanently active registry entry.
+            let job = task.into_job(owner).map_err(|error| {
+                FormServerError::Runtime(format!("the TaskDaemon rejected the TaskFrame: {error}"))
+            })?;
+            let termination = self.activate(&evaluation)?;
+            let returned = self.run_graph_job(job, catalog, termination);
+            execution.record_return(&returned);
+            dataset = returned
+                .receipt
+                .output()
+                .and_then(|run| run.dataset.clone());
+        }
+
+        let lifecycle = &mut evaluation.vm_lifecycle;
+        for receipt in &execution.receipts {
+            lifecycle.record_operation_mediation(
+                receipt.operation_sequence,
+                FormVmEvidenceRef::new(
+                    receipt.evidence_kind.clone(),
+                    receipt.evidence_reference.clone(),
+                ),
+            );
+        }
+        if let Some(receipt) = execution.task_job_receipt() {
+            if let Some(name) = &receipt.persisted_graph {
+                lifecycle.add_evidence(FormVmEvidenceRef::new("graph_catalog_entry", name.clone()));
+            }
+            lifecycle
+                .record_task_observation(
+                    receipt.job_id.clone(),
+                    receipt.state.clone(),
+                    receipt.calls.len(),
+                )
+                .map_err(|error| FormServerError::Evaluate(FormEvalError::Lifecycle(error)))?;
+        }
+
+        let print = self.finish(evaluation, execution)?;
+        Ok((print, dataset))
+    }
+
+    fn activate(&self, eval: &FormEvalResult) -> Result<TerminationFlag, FormServerError> {
         let termination = TerminationFlag::running_true();
         self.run_registry
             .register_active(
@@ -165,10 +200,10 @@ impl FormServer {
         Ok(termination)
     }
 
-    pub(super) fn finish(
+    fn finish(
         &self,
         eval: FormEvalResult,
-        mut runtime_preparation: FormVmRuntimePreparation,
+        mut execution: FormRuntime,
     ) -> Result<FormPrint, FormServerError> {
         let mut vm_lifecycle = eval.vm_lifecycle;
         let linked_form = LinkedFormPrint {
@@ -176,7 +211,7 @@ impl FormServer {
             operations: eval.vm_operations,
             link_report: eval.link_report,
         };
-        let task_job_receipt = runtime_preparation.take_job_receipt();
+        let task_job_receipt = execution.take_job_receipt();
         let task_managed = task_job_receipt.is_some();
         let apply = judge_operators(&eval.executable.operations, task_job_receipt.as_ref());
 
@@ -190,7 +225,7 @@ impl FormServer {
         let return_contract = form_return_contract(
             &eval.executable.operations,
             task_managed,
-            runtime_preparation.evidence_expectation(),
+            execution.evidence_expectation(),
         );
         // A provider error must reach the caller after the registry has
         // recorded the terminal Form and its already completed job.
@@ -269,7 +304,7 @@ impl FormServer {
         );
 
         let receipts_of = |kind: &str| -> Vec<String> {
-            runtime_preparation
+            execution
                 .receipts
                 .iter()
                 .filter(|receipt| receipt.evidence_kind == kind)
@@ -315,7 +350,7 @@ impl FormServer {
             organic_unity,
             vm_lifecycle,
             linked_form,
-            operation_receipts: runtime_preparation.receipts,
+            operation_receipts: execution.receipts,
             task_job_receipt,
             run_report,
         };

@@ -1,6 +1,6 @@
-//! Prepare a linked Form for AppFrame. GraphFrame determines the plan on
-//! the selected graph. Only ConstituteTask requests a TaskFrame. Submission and the
-//! return are recorded against the same FormVM operations.
+//! FormServer translates linked operations and request inputs into typed
+//! graph instructions. FormRuntime relates AppFrame's work and its return
+//! to those same operations.
 
 use std::collections::HashMap;
 
@@ -8,11 +8,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::graph::GraphReturn;
-use super::judgment::{is_runnable_operator, operator_component};
-use super::{FormVmOperationKind, LinkedExecutableForm};
-use crate::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
+use super::preparation::compile_graph;
+use super::{AppFrame, FormVmOperationKind, LinkedExecutableForm};
+use crate::collections::graphframe::GraphExecutionIntent;
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::shell::{OculusPipeline, ShellComponent, ShellComponentKind};
+use crate::shell::{ShellComponent, ShellComponentKind};
 use crate::task::frame::TaskFrame;
 use crate::task::job::TaskJobState;
 use crate::task::ledger::TaskCallRecord;
@@ -37,26 +37,29 @@ pub struct FormVmOperationReceipt {
     pub evidence_reference: String,
 }
 
-pub struct FormVmRuntimePreparation {
-    // Moved into the TaskFrame on constitution. A graph-only Form keeps it here.
-    graph_intent: Option<GraphExecutionIntent>,
-    task_frame: Option<TaskFrame<GraphExecutionIntent>>,
+/// Execution state for a linked Form, including the receipts used in judgment.
+pub struct FormRuntime {
+    app_frame: AppFrame,
     evidence_expectation: Option<FormRuntimeEvidenceExpectation>,
     task_submission: Option<FormTaskSubmissionPlan>,
     task_job_receipt: Option<FormTaskJobReceipt>,
     pub receipts: Vec<FormVmOperationReceipt>,
 }
 
-impl FormVmRuntimePreparation {
-    pub fn graph_intent(&self) -> Option<&GraphExecutionIntent> {
-        self.graph_intent
-            .as_ref()
-            .or_else(|| self.task_frame().map(TaskFrame::program))
+/// Retain the public name used by callers of `prepare_linked_form`.
+pub type FormVmRuntimePreparation = FormRuntime;
+
+impl FormRuntime {
+    pub fn app_frame(&self) -> &AppFrame {
+        &self.app_frame
     }
 
-    /// The TaskFrame the Form's plan compiled to, until it is submitted.
+    pub fn graph_intent(&self) -> Option<&GraphExecutionIntent> {
+        self.app_frame.graph_intent()
+    }
+
     pub fn task_frame(&self) -> Option<&TaskFrame<GraphExecutionIntent>> {
-        self.task_frame.as_ref()
+        self.app_frame.task_frame()
     }
 
     pub fn task_submission(&self) -> Option<&FormTaskSubmissionPlan> {
@@ -78,7 +81,7 @@ impl FormVmRuntimePreparation {
     /// Hand the planned TaskFrame over for submission, once.
     pub fn submit(&mut self) -> Option<TaskFrame<GraphExecutionIntent>> {
         let submission = self.task_submission.as_mut()?;
-        let task_frame = self.task_frame.take()?;
+        let task_frame = self.app_frame.take_task()?;
         submission.submitted = true;
         Some(task_frame)
     }
@@ -107,17 +110,20 @@ impl FormVmRuntimePreparation {
                     .collect()
             })
             .unwrap_or_default();
-        if let (Some(submission), Some(operation_receipt)) = (
-            self.task_submission.as_ref(),
-            self.receipts
+        // Several declarations can name the same task. Its one submission
+        // discharges every ExecuteTask instruction in the linked Form.
+        if let Some(submission) = &self.task_submission {
+            for operation_receipt in self
+                .receipts
                 .iter_mut()
-                .find(|receipt| receipt.operation == "execute_task"),
-        ) {
-            operation_receipt.status = FormVmOperationStatus::Executed;
-            operation_receipt.evidence_reference = format!(
-                "{}:{}:submitted=true",
-                submission.runtime, submission.task_name
-            );
+                .filter(|receipt| receipt.operation == "execute_task")
+            {
+                operation_receipt.status = FormVmOperationStatus::Executed;
+                operation_receipt.evidence_reference = format!(
+                    "{}:{}:submitted=true",
+                    submission.runtime, submission.task_name
+                );
+            }
         }
         self.task_job_receipt.insert(FormTaskJobReceipt {
             job_id: receipt.job_id().to_string(),
@@ -182,77 +188,7 @@ pub struct FormTaskSubmissionPlan {
     pub submitted: bool,
 }
 
-/// Determine the graph and compile its operators without constituting a task.
-fn plan_form(
-    executable: &LinkedExecutableForm,
-    graph_name: &str,
-    default_input: &Value,
-    op_inputs: &HashMap<String, Value>,
-    execution_mode: ExecutionMode,
-    catalog: &dyn GraphCatalog,
-    oculus: Option<OculusPipeline>,
-) -> Result<GraphExecutionIntent, String> {
-    let store = catalog
-        .get(graph_name)
-        .ok_or_else(|| format!("graph `{graph_name}` was not found for FormVM"))?;
-    let mut plan = GraphFrame::from_store(store)
-        .map_err(|error| format!("GraphFrame determination failed: {error}"))?
-        .plan();
-    if let Some(pipeline) = oculus {
-        plan = plan.with_oculus(pipeline);
-    }
-    for candidate in &executable.operations {
-        let FormVmOperationKind::InvokeOperator { service, operator } = &candidate.kind else {
-            continue;
-        };
-        if !is_runnable_operator(service, operator) {
-            continue;
-        }
-        let (name, default_mode) = if service == "form.algorithms" {
-            (operator_component(operator), execution_mode)
-        } else if let Some(component) = form_pipeline_component(operator) {
-            let mode = if component.supports(execution_mode) {
-                execution_mode
-            } else {
-                component.modes()[0]
-            };
-            (component.name().to_owned(), mode)
-        } else {
-            continue;
-        };
-        // An operator's inputs may name its own mode; the rest is its
-        // Component's configuration.
-        let inputs = op_inputs.get(&name).and_then(Value::as_object);
-        let mode = match inputs.and_then(|inputs| inputs.get("mode")) {
-            Some(Value::String(mode)) => ExecutionMode::from_name(mode)
-                .ok_or_else(|| format!("operator `{name}` names unknown mode `{mode}`"))?,
-            Some(other) => {
-                return Err(format!(
-                    "operator `{name}` mode must be a name, not {other}"
-                ))
-            }
-            None => default_mode,
-        };
-        let mut procedure = GraphProcedureExpr::new(name.clone(), mode);
-        for (key, value) in inputs.into_iter().flatten() {
-            if key != "mode" {
-                procedure = procedure.with_input(key, value.clone());
-            }
-        }
-        plan = plan.procedure(procedure);
-    }
-    if let Some(name) = default_input
-        .get("outputGraphName")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|name| !name.is_empty())
-    {
-        plan = plan.persist_as(name);
-    }
-    plan.compile_execution_intent()
-        .map_err(|error| format!("GraphFrame plan compilation failed: {error}"))
-}
-
+/// Low-level entry for clients that already hold a linked executable.
 pub fn prepare_linked_form(
     executable: &LinkedExecutableForm,
     default_input: &Value,
@@ -260,188 +196,149 @@ pub fn prepare_linked_form(
     execution_mode: ExecutionMode,
     owner: &str,
     catalog: &dyn GraphCatalog,
-) -> Result<FormVmRuntimePreparation, String> {
-    prepare_bound_form(
-        executable,
-        default_input,
-        op_inputs,
-        execution_mode,
-        owner,
-        catalog,
-        None,
-    )
+) -> Result<FormRuntime, String> {
+    let graph = compile_graph(executable, default_input, op_inputs, execution_mode, None)?;
+    let app_frame = AppFrame::from_program(graph, catalog)?;
+    FormRuntime::new(executable, owner, app_frame)
 }
 
-pub(super) fn prepare_bound_form(
-    executable: &LinkedExecutableForm,
-    default_input: &Value,
-    op_inputs: &HashMap<String, Value>,
-    execution_mode: ExecutionMode,
-    owner: &str,
-    catalog: &dyn GraphCatalog,
-    mut oculus: Option<OculusPipeline>,
-) -> Result<FormVmRuntimePreparation, String> {
-    let mut graph_intent = None;
-    let mut task_frame: Option<TaskFrame<GraphExecutionIntent>> = None;
-    let mut evidence_expectation = None;
-    let mut task_submission = None;
-    let mut receipts = Vec::new();
+impl FormRuntime {
+    /// Attach each declaration's evidence to the one graph or task it addresses.
+    pub(super) fn new(
+        executable: &LinkedExecutableForm,
+        owner: &str,
+        app_frame: AppFrame,
+    ) -> Result<Self, String> {
+        let task_frame = app_frame.task_frame();
+        let mut evidence_expectation = None;
+        let mut task_submission = None;
+        let mut receipts = Vec::new();
 
-    for operation in &executable.operations {
-        match &operation.kind {
-            FormVmOperationKind::EstablishPrinciple => receipts.push(receipt(
-                operation.sequence,
-                "establish_principle",
-                FormVmOperationStatus::Prepared,
-                "pure_form_principle",
-                &executable.form_id,
-            )),
-            FormVmOperationKind::ProjectApplication { application_form } => {
-                receipts.push(receipt(
+        for operation in &executable.operations {
+            match &operation.kind {
+                FormVmOperationKind::EstablishPrinciple => receipts.push(receipt(
                     operation.sequence,
-                    "project_application",
+                    "establish_principle",
                     FormVmOperationStatus::Prepared,
-                    "application_form",
-                    application_form,
-                ));
-            }
-            FormVmOperationKind::DetermineGraph { binding } => {
-                let graph_name = graph_name(default_input)?;
-                // Multiple ApplicationForms can name the same determination.
-                // Resolve the catalog and bind any Oculus pipeline just once.
-                let planned = match &mut graph_intent {
-                    Some(intent) => intent,
-                    None => graph_intent.insert(plan_form(
-                        executable,
-                        graph_name,
-                        default_input,
-                        op_inputs,
-                        execution_mode,
-                        catalog,
-                        oculus.take(),
-                    )?),
-                };
-                receipts.push(receipt(
-                    operation.sequence,
-                    "determine_graph",
-                    FormVmOperationStatus::Prepared,
-                    "graph_plan",
-                    &format!("{binding}:{graph_name}:{}", planned.objective().identity()),
-                ));
-                let return_contract = planned.return_contract();
-                evidence_expectation = Some(FormRuntimeEvidenceExpectation {
-                    return_policy: if return_contract.requires_persistence() {
-                        "persisted"
-                    } else {
-                        "ephemeral"
-                    }
-                    .to_string(),
-                    expected_outputs: return_contract.outputs().to_vec(),
-                });
-            }
-            FormVmOperationKind::ConstituteTask { binding } => {
-                if let Some(intent) = graph_intent.take() {
-                    let concurrency = default_input
-                        .get("concurrency")
-                        .and_then(Value::as_u64)
-                        .and_then(|value| usize::try_from(value).ok())
-                        .unwrap_or(1)
-                        .max(1);
-                    task_frame = Some(intent.into_task_frame(concurrency).map_err(|error| {
-                        format!("GraphFrame task constitution failed: {error}")
-                    })?);
+                    "pure_form_principle",
+                    &executable.form_id,
+                )),
+                FormVmOperationKind::ProjectApplication { application_form } => {
+                    receipts.push(receipt(
+                        operation.sequence,
+                        "project_application",
+                        FormVmOperationStatus::Prepared,
+                        "application_form",
+                        application_form,
+                    ));
                 }
-                let planned = task_frame.as_ref().ok_or_else(|| {
-                    "TaskFrame constitution requires a prior GraphFrame plan".to_string()
-                })?;
-                let task_reference = planned
-                    .task_name()
-                    .map(ToOwned::to_owned)
-                    .unwrap_or_else(|| format!("{binding}:anonymous"));
-                receipts.push(receipt(
-                    operation.sequence,
-                    "constitute_task",
-                    FormVmOperationStatus::Prepared,
-                    "task_frame",
-                    &task_reference,
-                ));
-            }
-            FormVmOperationKind::ExecuteTask { runtime } => {
-                let planned = task_frame
-                    .as_ref()
-                    .ok_or_else(|| "Task execution requires a prior GraphFrame plan".to_string())?;
-                let submission = FormTaskSubmissionPlan {
-                    runtime: runtime.clone(),
-                    task_name: planned
-                        .task_name()
-                        .unwrap_or("graphframe::formvm::anonymous")
+                FormVmOperationKind::DetermineGraph { binding } => {
+                    let graph_name = app_frame
+                        .graph_name()
+                        .ok_or("DetermineGraph requires a graph name")?;
+                    let planned = app_frame
+                        .graph_intent()
+                        .ok_or("DetermineGraph requires graph work")?;
+                    receipts.push(receipt(
+                        operation.sequence,
+                        "determine_graph",
+                        FormVmOperationStatus::Prepared,
+                        "graph_plan",
+                        &format!("{binding}:{graph_name}:{}", planned.objective().identity()),
+                    ));
+                    let return_contract = planned.return_contract();
+                    evidence_expectation = Some(FormRuntimeEvidenceExpectation {
+                        return_policy: if return_contract.requires_persistence() {
+                            "persisted"
+                        } else {
+                            "ephemeral"
+                        }
                         .to_string(),
-                    owner: owner.to_string(),
-                    submitted: false,
-                };
-                receipts.push(receipt(
-                    operation.sequence,
-                    "execute_task",
-                    FormVmOperationStatus::Deferred,
-                    "task_daemon_submission",
-                    &format!(
-                        "{}:{}:submitted={}",
-                        submission.runtime, submission.task_name, submission.submitted
-                    ),
-                ));
-                task_submission = Some(submission);
-            }
-            FormVmOperationKind::InvokeOperator { service, operator } => {
-                // An unknown pattern may have no graph stage at all. Refuse a
-                // misspelled Analytics call before it can look like a successful no-op.
-                if (operator.starts_with("shell.analytics.")
-                    || operator.starts_with("procedure.analytics.")
-                    || operator.starts_with("shell.oculus.")
-                    || operator.starts_with("procedure.oculus."))
-                    && form_pipeline_component(operator).is_none()
-                {
-                    return Err(format!("Unsupported Analytics operator `{operator}`. Use a registered shell.analytics Component."));
+                        expected_outputs: return_contract.outputs().to_vec(),
+                    });
                 }
-                receipts.push(receipt(
+                FormVmOperationKind::ConstituteTask { binding } => {
+                    let planned = task_frame.ok_or_else(|| {
+                        "TaskFrame constitution requires a prior GraphFrame plan".to_string()
+                    })?;
+                    let task_reference = planned
+                        .task_name()
+                        .map(ToOwned::to_owned)
+                        .unwrap_or_else(|| format!("{binding}:anonymous"));
+                    receipts.push(receipt(
+                        operation.sequence,
+                        "constitute_task",
+                        FormVmOperationStatus::Prepared,
+                        "task_frame",
+                        &task_reference,
+                    ));
+                }
+                FormVmOperationKind::ExecuteTask { runtime } => {
+                    let planned = task_frame.ok_or_else(|| {
+                        "Task execution requires a prior GraphFrame plan".to_string()
+                    })?;
+                    let submission = FormTaskSubmissionPlan {
+                        runtime: runtime.clone(),
+                        task_name: planned
+                            .task_name()
+                            .unwrap_or("graphframe::formvm::anonymous")
+                            .to_string(),
+                        owner: owner.to_string(),
+                        submitted: false,
+                    };
+                    receipts.push(receipt(
+                        operation.sequence,
+                        "execute_task",
+                        FormVmOperationStatus::Deferred,
+                        "task_daemon_submission",
+                        &format!(
+                            "{}:{}:submitted={}",
+                            submission.runtime, submission.task_name, submission.submitted
+                        ),
+                    ));
+                    task_submission = Some(submission);
+                }
+                FormVmOperationKind::InvokeOperator { service, operator } => {
+                    receipts.push(receipt(
+                        operation.sequence,
+                        "invoke_operator",
+                        FormVmOperationStatus::Delegated,
+                        service,
+                        operator,
+                    ));
+                }
+                FormVmOperationKind::CollectEvidence { binding } => receipts.push(receipt(
                     operation.sequence,
-                    "invoke_operator",
-                    FormVmOperationStatus::Delegated,
-                    service,
-                    operator,
-                ));
+                    "collect_evidence",
+                    FormVmOperationStatus::Prepared,
+                    "evidence_contract",
+                    binding,
+                )),
+                FormVmOperationKind::ReturnForm { binding } => receipts.push(receipt(
+                    operation.sequence,
+                    "return_form",
+                    FormVmOperationStatus::Prepared,
+                    "return_contract",
+                    binding,
+                )),
+                FormVmOperationKind::DeferredCompatibility { pattern } => receipts.push(receipt(
+                    operation.sequence,
+                    "deferred_compatibility",
+                    FormVmOperationStatus::Deferred,
+                    "compatibility_pattern",
+                    pattern,
+                )),
             }
-            FormVmOperationKind::CollectEvidence { binding } => receipts.push(receipt(
-                operation.sequence,
-                "collect_evidence",
-                FormVmOperationStatus::Prepared,
-                "evidence_contract",
-                binding,
-            )),
-            FormVmOperationKind::ReturnForm { binding } => receipts.push(receipt(
-                operation.sequence,
-                "return_form",
-                FormVmOperationStatus::Prepared,
-                "return_contract",
-                binding,
-            )),
-            FormVmOperationKind::DeferredCompatibility { pattern } => receipts.push(receipt(
-                operation.sequence,
-                "deferred_compatibility",
-                FormVmOperationStatus::Deferred,
-                "compatibility_pattern",
-                pattern,
-            )),
         }
-    }
 
-    Ok(FormVmRuntimePreparation {
-        graph_intent,
-        task_frame,
-        evidence_expectation,
-        task_submission,
-        task_job_receipt: None,
-        receipts,
-    })
+        Ok(Self {
+            app_frame,
+            evidence_expectation,
+            task_submission,
+            task_job_receipt: None,
+            receipts,
+        })
+    }
 }
 
 fn receipt(
@@ -458,16 +355,6 @@ fn receipt(
         evidence_kind: evidence_kind.to_string(),
         evidence_reference: evidence_reference.to_string(),
     }
-}
-
-fn graph_name(default_input: &Value) -> Result<&str, String> {
-    default_input
-        .get("graphName")
-        .or_else(|| default_input.get("graph_name"))
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|name| !name.is_empty())
-        .ok_or_else(|| "DetermineGraph requires default_input.graphName".to_string())
 }
 
 /// Shell Components use `shell.<name>`. Preserve the earlier Procedure spelling
