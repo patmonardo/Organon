@@ -5,12 +5,11 @@
 > kāmaduḥkhe tato 'traiva dharmajñānaṃ tathā punaḥ |
 > śeṣe duḥkhe 'nvayakṣāntijñāne satyatraye tathā || 6.26 ||
 
-> Then, concerning that same Desire Realm suffering, Dharma-Knowing arises;
-> for the remaining suffering, Anvaya-Knowing-Acceptance and Anvaya-Knowing
-> arise in turn. The same sequence holds for the other three Truths.
-
-The commentary expands the verse's ellipses into an ordered series of
-Acceptance and Knowing for each Truth and domain range.
+> The first Acceptance concerns suffering in the Desire Realm.
+> Immediately afterward Dharma-Knowing arises concerning that very suffering.
+> Then, with the suffering of the Form and Formless Realms taken together
+> as Support, Acceptance of Anvaya-Knowing arises, followed by Anvaya-Knowing.
+> The same four moments arise in turn for Origin, Cessation and Path.
 
 ## 2. Continuous Sanskrit
 
@@ -52,81 +51,117 @@ tataḥ samudaye dharmajñānam /
 evaṃ samanantarotpattikrameṇa śeṣe samudaye 'nvayajñānakṣāntiḥ samudaye 'nvayajñānam kāmāvacaraduḥkhanirodhe dharmajñānakṣāntirnirodhe dharmajñānaṃ śeṣe nirodhe 'nvayajñānakṣāntirnirodhe 'nvayajñānaṃ kāmavacaraduḥkhapratipakṣamārge dharmajñānakṣāntirmārge dharmajñānaṃ śeṣe mārge 'nvayajñānakṣāntirmārge 'nvayajñānam /
 ```
 
-This is the complete running unit at [350|12–351|06] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
-breaks are editorial. The transmitted `atraia`, `anvaya jñānam`, and
-`kāmavacara` remain unregularized; their readings await collation. The
-next unit begins at [351|07].
+The Sanskrit follows `Vasubandhu/Sources/kosabhasya.txt`
+[350|12–351|06]. The opening *kāmaduḥkhe* is quoted and
+explained in [6.25](VAK_6.25_bhasya.md). The present unit
+begins with the next words and ends immediately before
+*iti ṣoḍaśacitto ’yam* at [351|07].
 
 ## 3. Continuous Translation
 
-Immediately after Dharma-Knowing-Acceptance concerning suffering in the
-Desire Realm, Dharma-Knowing arises concerning that same suffering. It is
-called Dharma-Knowing regarding suffering. Uncontaminated status is to be
-understood throughout this sequence.
+> Then, with respect to this very same [suffering], Dharma-Knowing.
 
-As that Acceptance and Knowing arise concerning Desire Realm suffering,
-so, concerning the remaining suffering, arise Anvaya-Knowing-Acceptance
-and Anvaya-Knowing. Immediately after Dharma-Knowing concerning suffering,
-Anvaya-Knowing-Acceptance arises with suffering in the form and formless
-realms taken together as its Support. It is called
-Anvaya-Knowing-Acceptance regarding suffering; then Anvaya-Knowing arises
-regarding that suffering. Dharma-Knowing is named from the first knowing
-of the truth of the dharma. Anvaya-Knowing concerning higher suffering
-follows in accordance with that earlier knowing.
+Immediately after Acceptance of Dharma-Knowing with respect to
+suffering, Dharma-Knowing arises with respect to this very same
+suffering belonging to the Desire Realm. This is called
+Dharma-Knowing with respect to suffering. The qualification
+“uncontaminated” is to be understood throughout.
 
-As these four Acceptance and Knowing moments arise concerning the Truth
-of suffering, so they arise concerning the remaining three Truths.
-Immediately after Anvaya-Knowing of suffering arises
-Dharma-Knowing-Acceptance concerning Desire Realm origin, followed by
-Dharma-Knowing concerning origin. The same immediate succession then
-gives Anvaya-Knowing-Acceptance and Anvaya-Knowing concerning remaining
-origin; Dharma-Knowing-Acceptance and Dharma-Knowing concerning cessation
-of Desire Realm suffering; the Anvaya pair concerning remaining
-cessation; the Dharma pair concerning the Path that counters Desire Realm
-suffering; and the Anvaya pair concerning the remaining Path.
+Just as Acceptance of Dharma-Knowing and Dharma-Knowing arise
+with respect to suffering belonging to the Desire Realm,
+
+> likewise in turn, with respect to the remaining suffering,
+> Anvaya-Acceptance and Knowing.
+
+Immediately after Dharma-Knowing with respect to suffering,
+Acceptance of Anvaya-Knowing arises, taking the suffering of
+the Form and Formless Realms together as its Support. This is
+called Acceptance of Anvaya-Knowing with respect to suffering.
+Then Anvaya-Knowing arises. This is called Anvaya-Knowing
+with respect to suffering.
+
+It is Dharma-Knowing because one first knows the reality of
+Dharma. The Knowing whose Support is the suffering above is
+Anvaya-Knowing because it accords with that first Knowing.
+For it follows in just the same manner.
+
+Just as these four moments of Acceptance and Knowing arise
+with respect to the Truth of suffering,
+
+> likewise with respect to the three Truths.
+
+Immediately after Anvaya-Knowing of suffering, Acceptance of
+Dharma-Knowing arises with respect to Origin belonging to
+the Desire Realm. Then comes Dharma-Knowing of Origin.
+
+In this way, each arising immediately after the preceding one,
+the sequence continues.
+
+- With respect to the remaining Origin, Acceptance of Anvaya-Knowing,
+  then Anvaya-Knowing of Origin.
+- With respect to the Cessation of Desire Realm suffering,
+  Acceptance of Dharma-Knowing, then Dharma-Knowing of Cessation.
+  With respect to the remaining Cessation, Acceptance of
+  Anvaya-Knowing, then Anvaya-Knowing of Cessation.
+- With respect to the Path that counteracts Desire Realm suffering,
+  Acceptance of Dharma-Knowing, then Dharma-Knowing of the Path.
+  With respect to the remaining Path, Acceptance of Anvaya-Knowing,
+  then Anvaya-Knowing of the Path.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya carries the first uncontaminated Acceptance of 6.25 into its
-succeeding Knowing, then moves to the corresponding higher-domain pair.
-It explains the `anvaya` designation by accordance with the prior
-realization and repeats the same immediately successive order for the
-other three Truths.
+The commentary first expands *atraiva*. It then supplies the
+correlative *yathā* twice. Each “just as” tells us how much
+of the preceding account to carry forward when the verse says
+*tathā*. The first comparison names two acts. The second
+explicitly counts four, *catvāri*. The transition from suffering
+to Origin establishes that the order continues across Truths.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Atraiva` holds the Desire Realm suffering
-Support constant for the first Dharma pair. `Śeṣe duḥkhe` gathers the
-form and formless realms as one `samastālambana`, a combined cognitive
-Support. `Anvaya` marks following in accordance with prior Knowing;
-this passage does not require an inference from one realm to another.
-`Satyatraye tathā` extends the four-moment pattern to origin, cessation,
-and Path. The Bhāṣya explicitly says uncontaminated status holds
-throughout.
+Compare [Pradhan, pp. 350–351](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=185).
+The transcription retains *atraia*, *anvaya jñānam* and
+*kāmavacara-* in the final Path clause. Following the print,
+read *atraiva*, *anvayajñānam* and *kāmāvacara-* respectively.
 
-**Organon determination.** A reflective Model can register Truth, domain,
-Support, moment function, purity, and immediate predecessor
-for each arising. The ordered correspondence across domain ranges is a
-feature of direct realization. This is project synthesis.
+**Scope.** *Anāsravādhikāraḥ sarvatra* extends the qualification
+from 6.25 throughout the discussion. Purity belongs to the
+moments of realization. The statement leaves suffering itself
+as their possible Support.
+
+**The two names.** Resolve *prathamato dharmatattvajñānād*
+as *prathamataḥ* with a causal ablative. *Tadanvayāt* gives
+the corresponding reason for the second name. The following
+*tathaivānugamanāt* glosses the sense of following. The gloss
+establishes accordance without specifying an inferential proof.
+
+**What is above?** Read *ūrdhvaṃ duḥkhālambanam* in light
+of the preceding *rūpārupyāvacare duḥkhe* (read *rūpārūpyāvacare*). The translation
+takes *ūrdhvam* spatially, referring to the higher Realms.
+Immediate temporal succession has already been expressed by
+*anantaram*. The feminine compound *samastālambanā* qualifies
+Acceptance and specifies how the two are taken together.
 
 ## 6. Four Moments for Each Truth
 
-| Order | Moment | Support |
-|---|---|---|
-| 1 | Dharma-Knowing-Acceptance | Desire Realm form of the Truth |
-| 2 | Dharma-Knowing | The same Desire Realm Truth |
-| 3 | Anvaya-Knowing-Acceptance | Higher-domain form of the Truth, taken together |
-| 4 | Anvaya-Knowing | The same combined higher-domain Truth |
+Each cell gives the positions of Acceptance and Knowing in that
+order. Read across each row before moving to the next Truth.
 
-The Bhāṣya applies this sequence in immediate succession to suffering,
-origin, cessation, and Path. Its Path clause specifies the counteraction
-of Desire Realm suffering for the Dharma pair.
+| Truth | Dharma pair | Anvaya pair |
+|---|---|---|
+| Suffering | 1–2 · Desire Realm suffering | 3–4 · remaining suffering together |
+| Origin | 5–6 · its Origin | 7–8 · remaining Origin |
+| Cessation | 9–10 · its Cessation | 11–12 · remaining Cessation |
+| Path | 13–14 · Path counteracting that suffering | 15–16 · remaining Path |
+
+The same Support can be known through distinguishable acts.
+Conversely, a change of Support can occur within the realization
+of a single Truth. These are two separate determinations for
+the Organon study.
 
 ## 7. Review Status
 
-Reviewed against the complete source unit [350|12–351|06], including the
-explicit enumeration for the remaining three Truths. The preceding 6.25
-unit ends at [350|11], and 6.27 starts at [351|07]. Uneven transmitted
-forms are marked for collation. The kārikā anchor exactly matches the
-study's Bhāṣya-informed translation.
+The local Sanskrit is preserved through the last Anvaya-Knowing
+of the Path. The numbering in the table makes the enumeration
+explicit. The classification of these moments within the Paths
+is left to the ensuing discussion.

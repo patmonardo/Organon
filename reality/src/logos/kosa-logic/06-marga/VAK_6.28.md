@@ -1,4 +1,4 @@
-# VAK_6.28 — Uninterrupted and Liberation Paths; Fifteen Moments
+# VAK_6.28 — Acceptance, Knowing and the Fifteen Moments of Seeing
 
 ## 1. Sanskrit (Devanāgarī)
 
@@ -10,224 +10,223 @@
 ## 2. Sanskrit (IAST)
 
 ```text
-kṣāntijñānāny ānantaryamuktimārgā yathākramam |
+kṣāntijñānāny anantaryamuktimārgā yathākramam |
 adṛṣṭadṛṣṭer dṛṅmārgas tatra pañcadaśa kṣaṇāḥ || 6.28 ||
 ```
 
-Acceptance and Knowing have distinct Path functions. The Bhāṣya then
-locates the boundary of the Path of Seeing at its fifteenth moment.
+[6.27](VAK_6.27.md) counted sixteen moments of direct realization.
+Here Vasubandhu asks two questions. Why must each Acceptance
+be followed by a Knowing? Where in that succession does the
+Path of Seeing end?
+
+The IAST follows [Gokhale, p. 94, VI.29](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+in reading *anantarya-* and *dṛṅmārga-*. Compare
+[Pradhan, p. 352, VI.28 and notes 3–4](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=186).
+The local `vakobhau.txt`, lines 1060–1061, has *-nyanantarya*
+and *dṛṅgmārga-*. The short *a* matches the Devanāgarī above.
+The familiar long-vowel term *ānantaryamārga* remains in the
+technical vocabulary. See the [Bhāṣya notes](VAK_6.28_bhasya.md#5-translation-and-interpretation).
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| `kṣānti-jñānāni` | neuter nominative plural coordinate compound | the eight Acceptances and eight Knowings |
-| `ānantarya-mukti-mārgāḥ` | masculine nominative plural coordinate predicate | uninterrupted paths and liberation paths |
-| `yathā-kramam` | indeclinable adverb | respectively, according to the stated order |
-| `adṛṣṭa-dṛṣṭeḥ` | genitive singular compound expressing reason or definition | because of seeing what had not been seen; seeing the previously unseen Truth |
-| `dṛk-mārgaḥ` | masculine nominative singular compound | Path of Seeing, equivalent to *darśanamārga* |
-| `tatra` | indeclinable | therein; within the sixteen-moment realization |
-| `pañcadaśa kṣaṇāḥ` | masculine nominative plural | fifteen moments |
+| *kṣānti-jñānāni* | coordinate compound, neuter nominative plural | Acceptances and Knowings |
+| *anantarya-mukti-mārgāḥ* | masculine nominative plural, shared final member | uninterrupted Paths and Paths of Release |
+| *yathā-kramam* | indeclinable | respectively, according to the stated order |
+| *adṛṣṭa-dṛṣṭeḥ* | feminine ablative singular of *dṛṣṭi* | because of seeing what was unseen |
+| *dṛṅ-mārgaḥ* | masculine nominative singular | Path of Seeing |
+| *tatra* | locative adverb | among those sixteen moments |
+| *pañcadaśa* | cardinal qualifying *kṣaṇāḥ* | fifteen |
+| *kṣaṇāḥ* | masculine nominative plural | moments |
 
 ```text
-kṣānti-jñānāni | ānantarya-mukti-mārgāḥ | yathā-kramam |
-adṛṣṭa-dṛṣṭeḥ | dṛk-mārgaḥ | tatra | pañcadaśa | kṣaṇāḥ
+# tokens: kṣānti jñānāni anantarya mukti mārgāḥ yathā-kramam adṛṣṭa-dṛṣṭeḥ dṛṅ-mārgaḥ tatra pañcadaśa kṣaṇāḥ
 ```
-
-The distribution controlled by **yathākramam** is exact: the Acceptances are uninterrupted paths, and the Knowings are liberation paths. The two members must not be assigned indiscriminately to both functions.
 
 ## 4. Grammar
 
-The first line is a nominal equation with coordinated subjects and predicates. **kṣāntijñānāni** names the two alternating kinds of moment; **ānantaryamuktimārgāḥ** supplies their respective path-functions; **yathākramam** explicitly enforces the one-to-one distribution.
+**Which goes with which?** The first line places two ordered
+expressions beside one another. In *kṣāntijñānāny anantarya-*
+the final *i* of *jñānāni* becomes *y* before the vowel.
+The first compound takes its neuter plural ending from *jñāna*.
+The predicate ends in masculine plural *mārgāḥ*, with loss of
+visarga before *y*. These are two nouns with their own genders.
+The shared word *mārga* belongs with both *anantarya* and
+*mukti*. The commentary spells the latter out as *vimuktimārga*.
 
-The second line defines **dṛṅmārgaḥ** by the genitive compound **adṛṣṭadṛṣṭeḥ**: it is the Path of Seeing because it sees what was previously unseen. This is not a definition by the mere occurrence of a novel temporal moment. The Bhāṣya clarifies that the relevant novelty belongs to the Truth as Support.
+The chart opens both compounds at their internal boundaries.
+*kṣānti*, *anantarya* and *mukti* are stems here. The plural
+endings occur on the final members. The two constituents carry
+ordered features FIRST and SECOND. The semantics of *yathākramam*
+pairs their respective values. This lets us check exactly which
+Path function the sentence attributes to each kind of moment.
 
-**tatra pañcadaśa kṣaṇāḥ** restricts the strict Path of Seeing to fifteen moments within the sixteen-moment direct realization. The verse therefore distinguishes the extension of *satyābhisamaya* from the extension of *darśanamārga*.
+**What has never been seen?** The ending *-eḥ* could by itself
+be genitive or ablative. The question *kiṃ kāraṇam?* and answer
+*adṛṣṭasatyadarśanāt* establish an ablative of reason and supply
+*satya*, Truth. Before *d* the ending appears as *-er*. The
+compound *dṛṅmārga* gives the nasal form of *dṛk* before *m*.
+Before *tatra*, *mārgaḥ* appears as *mārgas*.
 
-**Future Feature Grammar sketch (not executable):**
+**How can a singular Path be fifteen moments?** The plural
+*kṣaṇāḥ* names the members and the singular *dṛṅmārgaḥ* the
+whole they constitute. *Tatra* restricts the count to the
+sixteen just discussed. The Bhāṣya gives the endpoints and
+explains why seven intervening Knowings belong to this whole.
 
-```text
-PATH-MOMENT[NAME=Acceptance, FUNCTION=uninterrupted-path,
-            OPERATION=sever-afflictive-acquisition]
-  ← kṣānti + ānantaryamārga
-PATH-MOMENT[NAME=Knowing, FUNCTION=liberation-path,
-            RESULT=acquisition-of-disconnection]
-  ← jñāna + muktimārga + yathākramam
-PATH[NAME=Seeing, CRITERION=first-seeing-of-Truth, MOMENTS=1..15]
-  ← adṛṣṭadṛṣṭer dṛṅmārgas tatra pañcadaśa kṣaṇāḥ
+```nltk-fcfg
+% start S
+# tokens: kṣānti jñānāni anantarya mukti mārgāḥ yathā-kramam adṛṣṭa-dṛṣṭeḥ dṛṅ-mārgaḥ tatra pañcadaśa kṣaṇāḥ
+S[SEM=<(?pair & ?limit)>] -> PAIR[SEM=?pair] LIMIT[SEM=?limit]
+PAIR[SEM=<?zip(?a,?b,?c,?d)>] -> SUBJECT[NUM=?n,FIRST=?a,SECOND=?b] PATHS[NUM=?n,FIRST=?c,SECOND=?d] ORDER[SEM=?zip]
+SUBJECT[NUM=?n,FIRST=?a,SECOND=?b] -> ACCEPT[FORM=stem,SEM=?a] KNOW[CASE=nom,GEN=n,NUM=?n,SEM=?b]
+PATHS[NUM=?n,FIRST=?a,SECOND=?b] -> IMMEDIATE[FORM=stem,SEM=?a] RELEASE[FORM=stem,SEM=?b] HEAD[CASE=nom,GEN=m,NUM=?n]
+LIMIT[SEM=<(?why(?p) & ?among(?p) & ?count(?p,?n))>] -> REASON[CASE=abl,NUM=sg,SEM=?why] SEE[CASE=nom,NUM=sg,SEM=?p] THERE[SEM=?among] NUMBER[NUM=?pl,SEM=?n] MOMENTS[CASE=nom,NUM=?pl,SEM=?count]
+ACCEPT[FORM=stem,SEM=<acceptance>] -> 'kṣānti'
+KNOW[CASE=nom,GEN=n,NUM=pl,SEM=<knowing>] -> 'jñānāni'
+IMMEDIATE[FORM=stem,SEM=<immediacy>] -> 'anantarya'
+RELEASE[FORM=stem,SEM=<release>] -> 'mukti'
+HEAD[CASE=nom,GEN=m,NUM=pl] -> 'mārgāḥ'
+ORDER[SEM=<\x y z w.(Function(x,z) & Function(y,w))>] -> 'yathā-kramam'
+REASON[CASE=abl,NUM=sg,SEM=<\x.Criterion(x,unseentruth)>] -> 'adṛṣṭa-dṛṣṭeḥ'
+SEE[CASE=nom,NUM=sg,SEM=<seeing>] -> 'dṛṅ-mārgaḥ'
+THERE[SEM=<\x.Within(x,realization)>] -> 'tatra'
+NUMBER[NUM=pl,SEM=<fifteen>] -> 'pañcadaśa'
+MOMENTS[CASE=nom,NUM=pl,SEM=<\x y.MomentCount(x,y)>] -> 'kṣaṇāḥ'
 ```
 
-The prose specifies the operations and assigns the sixteenth moment to
-the Path of Cultivation.
+```nltk-dep
+'mārgāḥ' -> 'jñānāni' | 'anantarya' | 'mukti' | 'yathā-kramam' | 'dṛṅ-mārgaḥ'
+'jñānāni' -> 'kṣānti'
+'dṛṅ-mārgaḥ' -> 'adṛṣṭa-dṛṣṭeḥ' | 'tatra' | 'kṣaṇāḥ'
+'kṣaṇāḥ' -> 'pañcadaśa'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Acceptances and Knowings are, respectively, uninterrupted paths and
-> liberation paths. Seeing what had not been seen defines the Path of
-> Seeing; fifteen moments belong to it.
+> Acceptances and Knowings are, respectively, uninterrupted Paths and Paths of Release.
+> Because of seeing what was unseen, the Path of Seeing comprises fifteen moments among them.
 
 ### Bhāṣya-informed study translation
 
-> Acceptances and Knowings are, respectively, uninterrupted paths and
-> liberation paths. Because it sees what was not seen, the Path of Seeing
-> has fifteen moments.
+> Each Acceptance is a Path of Immediacy and each Knowing a Path of Release.
+> Of the sixteen moments, the first fifteen constitute the Path of Seeing,
+> for it is here that the Truths previously unseen come to be seen.
 
 ## 6. Philosophical Translation
 
-Every realization-pair performs one complete operation. Acceptance interrupts the affliction's hold without interval; Knowing establishes the achieved disconnection on that same Support. The first moment removes the obstruction, and the second possesses the resulting freedom.
+What can the sixteenth moment see for the first time? The
+fifteenth moment itself. Vasubandhu allows the objection its
+full force. A new event can become an object of Knowledge even
+after the Truth to which it belongs has been seen.
 
-This operation is finite by its own End. The Path of Seeing exists only while some Truth remains not yet directly seen. By accomplishing its purpose at the fifteenth moment, it removes the condition under which it could continue as Seeing. The sixteenth moment must therefore become Cultivation: the development of the field already disclosed.
+The converse matters equally. The first seven Knowings each
+return to the Support of the preceding Acceptance. They belong
+to Seeing because the first Seeing of the Truths is still under
+way. To place a Knowing on the Path we must ask what has been
+completed in the course of which it is a moment.
 
 ## 7. Technical Vocabulary
 
-**`Ānantaryamārga` — uninterrupted path**
-
-An **uninterrupted path** is a path-moment whose operation of severing the relevant afflictive acquisition cannot be interrupted. The Bhāṣya assigns this function to each **kṣānti**.
-
-The immediate target is **kleśaprāpti**, the possession or acquisition through which an affliction belongs to and remains effective in the continuum:
-
-```text
-kleśaprāpti
-    → kṣānti / uninterrupted path
-    → kleśaprāptiviccheda
-```
-
-Kṣānti is therefore not ordinary patience or merely assent to a proposition. It is an uncontaminated counteractive operation.
-
-**`Muktimārga` — liberation path**
-
-A **liberation path** is the Knowing-moment arising immediately after the corresponding Acceptance. The Bhāṣya states that **visaṃyogaprāpti**, acquisition of disconnection, arises together with it:
-
-```text
-afflictive possession severed
-    → jñāna / liberation path
-    → acquisition of disconnection
-```
-
-The Support is not simply abandoned behind the process. Knowing arises with that same Support after doubt concerning it has been removed.
-
-**`Kṣānti` and `jñāna` — why both are necessary**
-
-The Bhāṣya compares the pair to expelling a thief and shutting the door:
-
-```text
-kṣānti → expel the thief
-jñāna  → shut the door
-```
-
-Removal and established exclusion are inseparable but not identical. This explains why the sixteen-moment sequence alternates two functions instead of repeating synonymous cognitions.
-
-**`Jñānaparivāra` — why Knowing receives broader attribution**
-
-An objection notes that canonical language calls groups of fetters “destroyed by Knowing.” Vasubandhu answers that the Acceptances belong to the retinue or complex of Knowing (*jñānaparivāra*). An act performed by the king's retinue may conventionally be attributed to the king.
-
-The broader attribution does not erase the strict functional distinction:
-
-```text
-Acceptance performs the immediate severance.
-Knowing is the governing realization-complex to which it belongs.
-```
-
-**`Adṛṣṭadṛṣṭi` — seeing what was previously unseen**
-
-The Path of Seeing is defined by seeing a Truth not previously directly seen. The Truths were heard, reflected upon, and cultivated in preparation; what is new is their uncontaminated direct disclosure.
-
-The Truth-specific criterion matters:
-
-```text
-a newly arisen moment ≠ a previously unseen Truth
-```
-
-Otherwise every new moment would trivially renew the Path of Seeing.
-
-**`Pañcadaśa kṣaṇāḥ` — the fifteen moments of Seeing**
-
-The strict Path of Seeing extends:
-
-```text
-moment 1:
-    Dharma-Knowing-Acceptance concerning suffering
-
-through moment 15:
-    Anvaya-Knowing-Acceptance concerning Path
-```
-
-At the fifteenth moment, the final obstruction opposed to first seeing is severed. The complete Truth-field has now been directly seen.
-
-The sixteenth moment is Anvaya-Knowing concerning Path. It remains part of the sixteen-moment direct realization but no longer performs a first seeing.
-
-**`Bhāvanāmārga` — cultivation of what has been seen**
-
-The sixteenth moment begins the Path of Cultivation because it develops what has already been seen (*yathādṛṣṭābhyasana*). The Bhāṣya also calls it a result, says it cultivates eight Knowings and sixteen aspects, relinquishes the previous Path, and belongs to a continuing series. Its nonretrogression preserves the abandonment achieved by Seeing; that preservation alone does not make it a Seeing moment.
-
-The first seven Knowing-moments still count within the Path of Seeing because the total first-seeing operation is not yet complete. The eighth and final Knowing differs because nothing remains unseen at the level of the Four-Truth sequence.
+- **Kṣānti** — Acceptance, here the act that severs afflictive acquisition.
+- **Ānantaryamārga** — Path of Immediacy or uninterrupted Path. Nothing can intervene to obstruct that severance.
+- **Vimuktimārga** — Path of Release. Knowing arises together with acquisition of disconnection.
+- **Kleśaprāpti** — afflictive acquisition, the bond to be severed.
+- **Visaṃyogaprāpti** — acquisition of disconnection, distinguished from the act of severance.
+- **Darśanamārga** — Path of Seeing, ending with Acceptance of Anvaya-Knowing concerning the Path.
+- **Bhāvanāmārga** — Path of Cultivation, beginning here with Anvaya-Knowing concerning the Path.
 
 ## 8. Logical Determination
 
-Each pair constitutes a complete counteractive operation:
+*Function* records what each kind of moment does. *Seeing* and
+*Cultivation* locate particular moments within this realization.
+The identifiers follow [6.26](VAK_6.26.md). The suffixes *a, u*
+mark Acceptances and *k, v* Knowings. *pu* and *pv* are the
+last pair. *Paired* links each Acceptance to the Knowing on
+that same Support.
 
-```text
-Acceptance {
-    pathType: UninterruptedPath
-    operation: sever AfflictivePossession
-}
+The verse gives the criterion for the Path as a whole. The
+model separately records that the last Knowing can take the
+previously unseen Acceptance as its object. *UnseenTruthAt*
+concerns a previously unseen Truth coming into view there.
 
-Knowing {
-    pathType: LiberationPath
-    operation: establish AcquisitionOfDisconnection
-}
+```nltk-sem
+distribution : (Function(acceptance,immediacy) & Function(knowing,release))
+boundary : (Criterion(seeing,unseentruth) & Within(seeing,realization) & MomentCount(seeing,fifteen))
 ```
 
-The sixteen moments divide across the Path boundary:
-
-```text
-moments 1–15:
-    previously unseen Truth remains to be disclosed
-    → Path of Seeing
-
-moment 16:
-    the complete Truth-field is already seen
-    → Path of Cultivation
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Function(acceptance,immediacy) & Function(knowing,release) & Criterion(seeing,unseentruth) & Within(seeing,realization) & MomentCount(seeing,fifteen))
+# THEORY acts
+# EXPECT acts T
+(Severs(acceptance,afflictiveacquisition) & ArisesWith(knowing,disconnectionacquisition) & -ArisesWith(acceptance,disconnectionacquisition))
+# THEORY pairs
+# EXPECT pairs T
+(all x.(Acceptance(x) <-> exists y.Paired(x,y)) & all y.(Knowing(y) <-> exists x.Paired(x,y)) & all x y.(Paired(x,y) -> (Acceptance(x) & Knowing(y))))
+# THEORY boundary
+# EXPECT boundary T
+all x.((Seeing(x) <-> (Acceptance(x) | (Knowing(x) & IncompleteAt(x)))) & (Cultivation(x) <-> (x = pv)))
+# THEORY last
+# EXPECT last T
+(Seeing(pu) & Knowing(pv) & -Seeing(pv) & SeesNewMoment(pv,pu) & -UnseenTruthAt(pv))
+# THEORY overreach
+# EXPECT overreach F
+all x.(MaintainsAbandonment(x) -> Seeing(x))
+# THEORY reasons
+# EXPECT reasons T
+(Fruit(pv) & Cultivates(pv,eightknowings) & Cultivates(pv,sixteenaspects) & Relinquishes(pv,priorpath) & Continues(pv))
 ```
 
-The transition-rule is internal to the operation:
-
-```text
-while Truth remains unseen:
-    continue Seeing
-
-when the Truth-field is completely seen:
-    terminate Seeing
-    begin Cultivation
+```nltk-valuation
+acceptance => acceptance
+knowing => knowing
+immediacy => immediacy
+release => release
+seeing => seeing
+unseentruth => unseentruth
+realization => realization
+fifteen => fifteen
+afflictiveacquisition => afflictiveacquisition
+disconnectionacquisition => disconnectionacquisition
+pu => pu
+pv => pv
+eightknowings => eightknowings
+sixteenaspects => sixteenaspects
+priorpath => priorpath
+Function => {(acceptance,immediacy),(knowing,release)}
+Criterion => {(seeing,unseentruth)}
+Within => {(seeing,realization)}
+MomentCount => {(seeing,fifteen)}
+Severs => {(acceptance,afflictiveacquisition)}
+ArisesWith => {(knowing,disconnectionacquisition)}
+Acceptance => {sa,su,oa,ou,ca,cu,pa,pu}
+Knowing => {sk,sv,ok,ov,ck,cv,pk,pv}
+Paired => {(sa,sk),(su,sv),(oa,ok),(ou,ov),(ca,ck),(cu,cv),(pa,pk),(pu,pv)}
+IncompleteAt => {sk,sv,ok,ov,ck,cv,pk}
+Seeing => {sa,sk,su,sv,oa,ok,ou,ov,ca,ck,cu,cv,pa,pk,pu}
+Cultivation => {pv}
+SeesNewMoment => {(pv,pu)}
+UnseenTruthAt => {}
+MaintainsAbandonment => {pv}
+Fruit => {pv}
+Cultivates => {(pv,eightknowings),(pv,sixteenaspects)}
+Relinquishes => {(pv,priorpath)}
+Continues => {pv}
 ```
-
-In Organon terms, explicitly as project synthesis, this realizes the root Principle of Beginning and End:
-
-```text
-Beginning = a determinate unseen Truth and its afflictive obstruction
-Course    = Acceptance → Knowing
-End       = Truth seen and disconnection established
-```
-
-The End governs the course from its beginning and, once achieved, changes the kind of movement possible. A successful course does not continue infinitely under the same rule; it produces its successor.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies severance and acquisition of
-disconnection as the paired operations. It explicitly identifies the fifteenth
-and sixteenth moments and distinguishes first seeing of a Truth from the
-novelty of a moment within the sequence.
-
-
-VAK 6.27 showed one realization through seeing, Support, and accomplished work. VAK 6.28 identifies the microstructure of that work. Acceptance severs; Knowing secures release. Every pair is a finite course of liberative action.
-
-This gives a precise Mārga form of the earlier Karma insight. Karma presented objective courses of action as proto-Dharma. Here the course becomes explicitly Truth-governed and self-terminating: it operates upon a determinate obstruction until its End has been accomplished.
-
-The Path of Seeing exemplifies why every movement requires an End. If first seeing were an infinite task, no Truth would become seen and Cultivation could never begin. Instead, Seeing contains a completion-condition. Fulfilment at the fifteenth moment is simultaneously the negation of further first-seeing and the positive genesis of Cultivation.
-
-The kārikā states the respective path-functions of Acceptance and Knowing, defines Seeing by the previously unseen, and restricts it to fifteen moments. Severance of *kleśaprāpti*, acquisition of disconnection, the thief-and-door analogy, the defense of conventional attribution to Knowing, and the classification of the sixteenth moment are Bhāṣya determinations. The Beginning–Course–End formulation is Organon synthesis.
+The grammar of *yathākramam* pairs two functions. A different
+division emerges when we ask which Path the moments belong to.
+The final pair shares a Support across the very boundary between
+Seeing and Cultivation. Thus the distinction in [6.27](VAK_6.27.md)
+between Support and Work acquires a particularly precise example
+in the [commentary](VAK_6.28_bhasya.md).
 
 ## 10. OWL++ Seed
 
@@ -276,6 +275,4 @@ Constraint: Acceptance and Knowing perform distinct but necessarily paired funct
 Constraint: The Path of Seeing contains fifteen, not sixteen, moments.
 Constraint: Novelty of a moment does not entail that its Truth as Support remains unseen.
 BhāṣyaRule: The first seven Knowing-moments remain within Seeing because the total first-seeing sequence is unfinished.
-ProjectRule: FinitePathOperation = determinate Beginning + ordered Course + completion-governed End.
-ProjectRule: Accomplishing an End terminates one movement and generates its successor.
 ```

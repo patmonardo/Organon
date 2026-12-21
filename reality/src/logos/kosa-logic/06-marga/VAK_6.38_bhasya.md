@@ -5,13 +5,10 @@
 > sa pluto 'rdha-plutaḥ sarva-cyutaś cānyo bhavāgragaḥ |
 > ārūpyagaś caturdhānya iha nirvāpako 'paraḥ || 6.38 ||
 
-> That upward-streamer is a leaper, a half-leaper, or one who passes through all
-> the stations; another goes to the summit of existence. One who goes to the
-> formless realm is fourfold; another attains final Nirvāṇa here.
-
-The verse subdivides the Akaniṣṭha-bound upward course, adds a
-summit-bound course, and distinguishes formless and present-life
-completion.
+> The Akaniṣṭha-bound upward-streamer may leap over the intervening stations,
+> skip some, or pass through them all. Another upward-streamer has the summit of
+> existence as the limit. A non-returner going directly to the Formless Realm is
+> of four kinds. A further one reaches final Nirvāṇa here in this life.
 
 ## 2. Continuous Sanskrit
 
@@ -98,7 +95,7 @@ stations are not entered.
 The half-leaper is reborn among the Pure Abodes and bypasses at least
 one intervening station before Akaniṣṭha. A Noble practitioner is not
 reborn as Mahābrahmā: that is described as a locus of view and a place
-with one leader. The all-stations traverser enters Akaniṣṭha after
+with one leader. The one called *sarvacyuta*, departing from every station, enters Akaniṣṭha after
 moving through every intervening station. A non-returner does not
 produce a second birth in the very same station, nor return below it:
 the movement is toward a higher condition. This completes the account
@@ -132,6 +129,13 @@ then qualifies both destinations as maxima. Finally it adds the
 fourfold Formless Realm type and present-life completion.
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 359–360](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=189) and [Gokhale, p. 94, VI.39](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+The local *bhavāgragaḥ* names going to the summit. Compare Gokhale’s
+*bhavāgrajaḥ*, born there. The prose says *bhavāgraṃ gatvā* and later qualifies
+both endpoints with *paramatva*. Read the damaged *ārugyagaḥ* through the
+immediately following prose on formless rebirth.
 
 **Translation decisions.** `Sarvacyuta` is read from the prose as one
 who traverses all stations. `Bhavāgraga` marks the summit as a maximal

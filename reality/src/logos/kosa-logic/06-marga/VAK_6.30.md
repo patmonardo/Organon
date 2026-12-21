@@ -14,185 +14,198 @@ yāvat pañcaprakāraghnau dvitīye 'rvāṅ navakṣayāt |
 kāmād viraktāv ūrdhvaṃ vā tṛtīyapratipannakau || 6.30 ||
 ```
 
-The same two followers traverse Seeing with different degrees of prior
-detachment. The Bhāṣya maps those degrees to the fruit each approaches.
+The first words complete the conditional statement in
+[6.29](VAK_6.29.md). The fully bound practitioner was the
+first case. How much could someone already have abandoned
+and still be approaching that same fruit?
+
+The study follows [Pradhan, pp. 353–354, VI.30](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=186)
+in *dvitīye ’rvāṅ* and *viraktāv ūrdhvaṃ*. The separate
+`Vasubandhu/Sources/vakobhau.txt`, lines 1064–1065, reads
+*dvītīye* but supports *viraktāv*. Compare [Gokhale, p. 94,
+VI.31](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13),
+who prints *’rvāg* and *viraktād*. The dual *vītarāgau*
+in the Bhāṣya supports the dual adopted here.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| `yāvat` | indeclinable | up to; sets the upper limit of five previously abandoned grades |
-| `pañca-prakāra-ghnau` | masculine nominative dual compound | the two who have destroyed as many as five grades |
-| `dvitīye` | neuter locative singular | toward the second fruit, with *phale* understood |
-| `arvāk nava-kṣayāt` | adverb with ablative singular | short of destruction of all nine grades |
-| `kāmāt` | ablative singular | from the Desire Realm |
-| `viraktau` | masculine nominative dual | the two detached or free from attachment |
-| `ūrdhvam vā` | adverb plus alternative particle | or [with detachment extending] higher |
-| `tṛtīya-pratipannakau` | masculine nominative dual compound | the two proceeding toward the third fruit |
+| *yāvat* | indeclinable of extent | up to and including |
+| *pañca-prakāra-ghnau* | masculine nominative dual in *-ghna*, from √*han* | the two who have destroyed up to five grades |
+| *dvitīye* | neuter locative singular, *phale* understood | directed toward the second fruit |
+| *arvāk* | indeclinable governing the ablative | short of, on this side of |
+| *nava-kṣayāt* | masculine ablative singular | the exhaustion of all nine grades |
+| *kāmāt* | masculine ablative singular | from the Desire Realm |
+| *viraktau* | masculine nominative dual, past participle of *vi-√rañj* | the two free of attachment |
+| *ūrdhvam* | adverb | higher, beyond that Realm |
+| *vā* | disjunctive particle | or, extending the preceding case |
+| *tṛtīya-pratipannakau* | masculine nominative dual | the two proceeding toward the third fruit |
 
 ```text
-yāvat | pañca-prakāra-ghnau | dvitīye | arvāk | nava-kṣayāt |
-kāmāt | viraktau | ūrdhvam | vā | tṛtīya-pratipannakau
+# tokens: yāvat pañca-prakāra-ghnau dvitīye arvāk nava-kṣayāt kāmāt viraktau ūrdhvam vā tṛtīya-pratipannakau
 ```
-
-The dual forms continue to refer to the Faith-Follower and Dharma-Follower. The kārikā is elliptical at the boundary between the first- and second-fruit ranges; the Bhāṣya explicitly supplies the omitted classification.
 
 ## 4. Grammar
 
-The opening **yāvat pañcaprakāraghnau** carries forward the predicate from 6.29: the two remain candidates for the first fruit when as many as five grades have previously been abandoned.
+**Where is the first fruit?** Only “second” and “third” appear
+in this verse. *Yāvat* extends the case of *phalādyapratipannakau*
+in 6.29. The Bhāṣya restores the missing predicate with *tathaiva*,
+“just as before.” The dual *-ghnau* refers to the two followers.
+The prose recasts the expression in the passive, with *prakārāḥ*
+as subject and *prahīṇāḥ* as predicate. It is the grades that
+have been abandoned before entry into Seeing.
 
-The next construction, **dvitīye ’rvāṅ navakṣayāt**, supplies a new fruit-position short of complete ninefold destruction. The Bhāṣya restricts this otherwise compressed interval to six, seven, or eight grades: “[they are candidates] for the second [fruit] before destruction of the ninth.”
+**Which endpoint is included?** In *dvitīye ’rvāṅ navakṣayāt*
+the initial *a* of *arvāk* disappears after *e*. Its final
+consonant becomes nasal before *n*. The ablative supplies the
+limit excluded by *arvāk*. The commentary's *tasmāt pareṇa*
+means “beyond that,” carrying forward five as the lower boundary.
+The explicit enumeration *ṣaṭ, sapta, aṣṭau* leaves no gap.
+The gloss *dvitīyanimittam* makes the locative prospective.
 
-In **kāmād viraktau**, the ablative marks the domain from which attachment has been removed. Complete Desire Realm detachment requires abandonment of all nine grades. **ūrdhvaṃ vā** extends the possible prior detachment into higher levels.
+**How far does “or higher” reach?** The second ablative, *kāmāt*,
+depends on *viraktau*. Before *v*, *kāmāt* becomes *kāmād*.
+Before *ū*, *viraktau* becomes *viraktāv*. The same dual is
+understood with *ūrdhvaṃ vā*. The Bhāṣya expands the second
+alternative as far as the Essence of Nothingness. Both
+alternatives share *tṛtīyapratipannakau*.
 
-**tṛtīyapratipannakau** is the final shared predicate: in either case—complete Desire Realm detachment or detachment extending higher—the two are candidates proceeding toward the third fruit.
+**How the chart interprets the limits.** The first constituent
+passes its upper limit to the second through the shared feature
+BOUND. The second passes the excluded endpoint to the third
+through LIMIT. The dual links the opening description to the
+closing predicate. The first fruit and the numerical sense of
+complete detachment enter the chart from the commentary.
 
-The Bhāṣya-controlled construe is therefore:
-
-```text
-up to five grades destroyed → still toward the first fruit;
-six through eight destroyed → toward the second fruit;
-all nine, or detachment higher → toward the third fruit.
+```nltk-fcfg
+% start S
+# tokens: yāvat pañca-prakāra-ghnau dvitīye arvāk nava-kṣayāt kāmāt viraktau ūrdhvam vā tṛtīya-pratipannakau
+S[SEM=<(?low & ?mid(?b) & ?high(?l))>] -> LOW[NUM=?n,BOUND=?b,SEM=?low] MIDDLE[BOUND=?b,LIMIT=?l,SEM=?mid] HIGH[NUM=?n,LIMIT=?l,SEM=?high]
+LOW[NUM=?n,BOUND=?b,SEM=<?upto(?b)>] -> THROUGH[SEM=?upto] GRADES[CASE=nom,NUM=?n,BOUND=?b]
+MIDDLE[BOUND=?b,LIMIT=?l,SEM=<\x.?before(x,?l,?fruit)>] -> SECOND[CASE=loc,NUM=sg,SEM=?fruit] BELOW[BOUND=?b,SEM=?before] END[CASE=abl,NUM=sg,LIMIT=?l]
+HIGH[NUM=?n,LIMIT=?l,SEM=<\x.(?free(?realm,x,?fruit) & ?higher(?fruit))>] -> REALM[CASE=abl,NUM=sg,SEM=?realm] FREE[CASE=nom,NUM=?n,LIMIT=?l,SEM=?free] ABOVE[SEM=?higher] OR THIRD[CASE=nom,NUM=?n,SEM=?fruit]
+THROUGH[SEM=<\x.Through(x,streamentry)>] -> 'yāvat'
+GRADES[CASE=nom,NUM=du,BOUND=<five>] -> 'pañca-prakāra-ghnau'
+SECOND[CASE=loc,NUM=sg,SEM=<oncereturn>] -> 'dvitīye'
+BELOW[BOUND=?b,SEM=<\x y z.Between(x,y,z)>] -> 'arvāk'
+END[CASE=abl,NUM=sg,LIMIT=<nine>] -> 'nava-kṣayāt'
+REALM[CASE=abl,NUM=sg,SEM=<desire>] -> 'kāmāt'
+FREE[CASE=nom,NUM=du,LIMIT=<nine>,SEM=<\x y z.Complete(x,y,z)>] -> 'viraktau'
+ABOVE[SEM=<\x.HigherThrough(nothingness,x)>] -> 'ūrdhvam'
+OR -> 'vā'
+THIRD[CASE=nom,NUM=du,SEM=<nonreturn>] -> 'tṛtīya-pratipannakau'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-FOLLOWERS[PRIOR-Desire Realm-GRADES-ABANDONED=0..5,
-          TARGET=stream-entry]
-  ← yāvat pañcaprakāraghnau
-FOLLOWERS[PRIOR-Desire Realm-GRADES-ABANDONED=6..8,
-          TARGET=once-return]
-  ← dvitīye 'rvāṅ navakṣayāt
-FOLLOWERS[PRIOR-Desire Realm-GRADES-ABANDONED=9|higher-detachment,
-          TARGET=non-return]
-  ← kāmād viraktāv ūrdhvaṃ vā tṛtīyapratipannakau
+```nltk-dep
+'pañca-prakāra-ghnau' -> 'yāvat' | 'dvitīye' | 'tṛtīya-pratipannakau'
+'dvitīye' -> 'arvāk'
+'arvāk' -> 'nava-kṣayāt'
+'tṛtīya-pratipannakau' -> 'viraktau'
+'viraktau' -> 'kāmāt' | 'ūrdhvam'
+'ūrdhvam' -> 'vā'
 ```
-
-The prose supplies the precise grade ranges, the three fruit names, and
-the upper extent of higher detachment.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Up to five grades destroyed, the two [still approach the first fruit];
-> short of destroying the ninth, [they approach] the second. Detached from
-> the Desire Realm or higher, they approach the third fruit.
+> The two who have destroyed up to five grades [proceed as before].
+> Beyond that, short of the exhaustion of the nine, [they proceed] toward the second.
+> Detached from the Desire Realm or higher, they proceed toward the third.
 
 ### Bhāṣya-informed study translation
 
-> With up to five grades destroyed, the two still proceed toward the first
-> fruit; with six to eight destroyed, they proceed toward the second. Once
-> detached from the Desire Realm, or further above it, they proceed toward the
-> third fruit.
+> Both followers still proceed toward Stream-Entry if they have previously
+> abandoned up to five grades of Desire Realm afflictions through a mundane Path.
+> With six, seven or eight abandoned, they proceed toward Once-Return.
+> With all nine abandoned, they proceed toward Non-Return, even if their
+> detachment extends higher, as far as the Essence of Nothingness.
 
 ## 6. Philosophical Translation
 
-The Path of Seeing remains one, but it does not erase what the practitioner has already accomplished. It takes up a continuum with a determinate history of abandonment and carries that history toward the fruit appropriate to its present condition.
-
-The same universal operation therefore yields different prospective positions without becoming arbitrary. Faculty determines how Meaning is followed; prior abandonment determines which End of the fruit-series is immediately approached. The Path preserves its own invariant form while responding exactly to its given beginning-state.
+Two practitioners stand in the same moment of Seeing. One has
+already abandoned five grades, the other six. What must change
+in our account of them? They can be of the same faculty and
+still be approaching different fruits. Conversely, a Faith-Follower
+and a Dharma-Follower who have each abandoned six approach the
+same fruit. The difference that decides the name of the follower
+and the difference that decides the fruit cut across one another.
 
 ## 7. Technical Vocabulary
 
-**`Prakāra` — grade of cultivation-abandonable affliction**
-
-Here **prakāra** is one grade within the ninefold division of cultivation-abandonable affliction. The explicit ninefold scheme is stated later, but the present verse already uses the grade-count as an operative variable.
-
-The Desire Realm classification is:
-
-```text
-0–5 grades previously abandoned → first-fruit candidate
-6–8 grades previously abandoned → second-fruit candidate
-9 grades previously abandoned   → third-fruit candidate
-```
-
-**`Pūrvaprahīṇa` — previously abandoned**
-
-The Bhāṣya specifies that these grades were **previously abandoned** through a mundane path, before entry into the fifteen moments of Noble Seeing. They are not the seeing-abandonable afflictions being removed by the present uncontaminated sequence.
-
-**`Yāvat pañca` — through five grades, still the first fruit**
-
-Partial mundane abandonment through the fifth grade does not yet alter the Noble fruit immediately approached. Both followers remain candidates toward **srotāpattiphala**, stream-entry.
-
-This is the point most easily lost in a surface reading of the compressed kārikā. The Bhāṣya's explicit prose must control the range.
-
-**`Dvitīyaphalapratipannaka` — approaching the second fruit**
-
-When six, seven, or eight Desire Realm grades were already abandoned, the practitioner is proceeding toward the second fruit, **sakṛdāgāmiphala**, once-return.
-
-The phrase **arvāk navakṣayāt** sets the upper boundary: the second-fruit classification lasts only short of destruction of the ninth grade.
-
-**`Kāmadhātu-vairāgya` — detachment from the Desire Realm**
-
-With abandonment of the ninth grade, the practitioner is detached from the Desire Realm. This complete Desire Realm dispassion changes the prospective status to candidate for the third fruit.
-
-**`Tṛtīyaphalapratipannaka` — approaching the third fruit**
-
-The third fruit is **anāgāmiphala**, non-return. A practitioner who enters Seeing with all nine Desire Realm grades already abandoned proceeds toward this fruit.
-
-**`Ūrdhvaṃ vā` — higher detachment**
-
-The Bhāṣya allows prior mundane detachment to extend still higher, as far as the Essence of Nothingness. Even then the practitioner within the fifteen moments remains a candidate for the third fruit rather than immediately becoming an arhat-candidate. The reason for that upper limit in fruit-status belongs to the following verse.
+- **Prakāra** — a grade of the afflictions to be abandoned through Cultivation, counted here within the Desire Realm.
+- **Pūrvaprahīṇa** — already abandoned before this course of Seeing.
+- **Sakṛdāgāmiphala** — the second fruit, Once-Return.
+- **Anāgāmiphala** — the third fruit, Non-Return.
+- **Ākiñcanyāyatana** — the Essence of Nothingness, the upper limit named for the extension of prior detachment.
+- **Pratipannaka** — a practitioner proceeding toward a fruit.
 
 ## 8. Logical Determination
 
-VAK 6.29 supplied faculty as one input-variable:
+*Through* includes its endpoint. *Between* excludes both.
+*Complete* fixes the ninth grade within the Desire Realm.
+*HigherThrough* records the extension beyond that Realm separately.
+The two final predicates give the same destination to alternative
+cases. They do not require every practitioner to attain both degrees
+of detachment.
 
-```text
-gentle faculty → Faith-Follower
-sharp faculty  → Dharma-Follower
+The valuation enumerates possible histories for each follower.
+*Approaches(person,history,fruit)* describes the fruit approached
+given that history. Zero is the case inherited from 6.29.
+*Higher* is represented by the limiting case, beyond the nine
+Desire Realm grades. The tests check every row for both followers.
+
+```nltk-sem
+first : Through(five,streamentry)
+second : Between(five,nine,oncereturn)
+third : (Complete(desire,nine,nonreturn) & HigherThrough(nothingness,nonreturn))
 ```
 
-VAK 6.30 supplies prior abandonment as a second:
-
-| Prior Desire Realm grades abandoned | Candidate-status |
-|---|---|
-| 0–5 | first fruit: stream-entry |
-| 6–8 | second fruit: once-return |
-| 9 | third fruit: non-return |
-| 9 plus higher detachment | still third fruit: non-return |
-
-The complete state-sensitive operation is:
-
-```text
-InvariantPathOfSeeing
-    inputs:
-        faculty morphology
-        prior abandonment-state
-    output:
-        determinate follower-type
-        determinate prospective fruit
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Through(five,streamentry) & Between(five,nine,oncereturn) & Complete(desire,nine,nonreturn) & HigherThrough(nothingness,nonreturn))
+# THEORY first
+# EXPECT first T
+all x y.((Follower(x) & Low(y)) -> Approaches(x,y,streamentry))
+# THEORY second
+# EXPECT second T
+all x y.((Follower(x) & Middle(y)) -> Approaches(x,y,oncereturn))
+# THEORY third
+# EXPECT third T
+all x y.((Follower(x) & ((y = nine) | (y = higher))) -> Approaches(x,y,nonreturn))
+# THEORY unique
+# EXPECT unique T
+all x y z.(Approaches(x,y,z) -> ((Low(y) & (z = streamentry)) | (Middle(y) & (z = oncereturn)) | (((y = nine) | (y = higher)) & (z = nonreturn))))
 ```
 
-The End is not selected arbitrarily after the course begins. It is determined by the conjunction of the Path's universal rule and the actual beginning-state of the continuum.
-
-In Organon terms, explicitly as project synthesis:
-
-```text
-Beginning = inherited degree of detachment
-Morphology = gentle or sharp Indriya
-Course = invariant fifteen-moment Seeing
-Immediate End = first, second, or third fruit
+```nltk-valuation
+five => five
+nine => nine
+higher => higher
+streamentry => streamentry
+oncereturn => oncereturn
+nonreturn => nonreturn
+desire => desire
+nothingness => nothingness
+Through => {(five,streamentry)}
+Between => {(five,nine,oncereturn)}
+Complete => {(desire,nine,nonreturn)}
+HigherThrough => {(nothingness,nonreturn)}
+Follower => {faithfollower,dharmafollower}
+Low => {zero,one,two,three,four,five}
+Middle => {six,seven,eight}
+Approaches => {(faithfollower,zero,streamentry),(faithfollower,one,streamentry),(faithfollower,two,streamentry),(faithfollower,three,streamentry),(faithfollower,four,streamentry),(faithfollower,five,streamentry),(faithfollower,six,oncereturn),(faithfollower,seven,oncereturn),(faithfollower,eight,oncereturn),(faithfollower,nine,nonreturn),(faithfollower,higher,nonreturn),(dharmafollower,zero,streamentry),(dharmafollower,one,streamentry),(dharmafollower,two,streamentry),(dharmafollower,three,streamentry),(dharmafollower,four,streamentry),(dharmafollower,five,streamentry),(dharmafollower,six,oncereturn),(dharmafollower,seven,oncereturn),(dharmafollower,eight,oncereturn),(dharmafollower,nine,nonreturn),(dharmafollower,higher,nonreturn)}
 ```
-
-The universal is operative precisely because it can preserve its rule while producing the result appropriate to a differentiated input.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya explicitly fills the verse's first-fruit
-ellipsis, assigns six through eight grades to the second fruit, and names the
-three fruits. It extends the higher-detachment case as far as the Essence of
-Nothingness; that limit is kept in the continuous translation and vocabulary.
-
-
-VAK 6.29 showed the Path embodied through two faculty-morphologies. VAK 6.30 demonstrates that morphology alone does not determine the result. The Path-person also arrives with a causal history of work already accomplished.
-
-This is not a contamination of the universal Path by accidental biography. Prior abandonment is a technically defined state that enters the rule governing fruit-candidacy. The universal course is therefore concrete: it includes a lawful mapping from inherited condition to prospective result.
-
-The verse also sharpens the Beginning–End principle. An End is not merely “held in mind” as an abstract goal. The End immediately available to a movement is constrained by where the movement actually begins. Stream-entry, once-return, and non-return are differentiated results of one Path acting upon differently prepared continua.
-
-The kārikā states the grade-boundaries and the resulting second- and third-fruit candidacies through compressed ellipsis. The explicit 0–5, 6–8, and 9-plus matrix, the prior mundane path, the fruit names, and the upper extension through the Essence of Nothingness are Bhāṣya determinations. The state-sensitive Beginning–Morphology–Course–End formulation is Organon synthesis.
+*Pūrvam*, “previously,” reaches across the boundary of the
+Noble Path. The earlier mundane work remains consequential
+during Seeing. The [Bhāṣya](VAK_6.30_bhasya.md) asks which
+fruit is approached. [6.31](VAK_6.31.md) changes the question
+to establishment in that fruit.
 
 ## 10. OWL++ Seed
 
@@ -234,5 +247,4 @@ Constraint: Zero through five previously abandoned grades still imply first-frui
 Constraint: Six through eight previously abandoned grades imply second-fruit candidacy.
 Constraint: Complete Desire Realm detachment implies third-fruit candidacy.
 BhāṣyaRule: Prior mundane abandonment is preserved as an input to Noble fruit-classification.
-ProjectRule: DeterminateEnd = InvariantPathRule appliedTo ActualBeginningState.
 ```

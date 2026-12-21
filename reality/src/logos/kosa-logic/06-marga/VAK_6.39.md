@@ -14,9 +14,11 @@ punas trīṃs trividhān kṛtvā nava rūpopagāḥ smṛtāḥ |
 tad-viśeṣaḥ punaḥ karma-kleśendriya-viśeṣataḥ || 6.39 ||
 ```
 
-Three form-going non-returner types each admit a threefold
-differentiation, making nine. The verse then names the conditions of
-that differentiation: karma, residual affliction, and faculty.
+The question changes from how far a practitioner can go to how distinctions
+within the Form-going class arise.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1082–1083.
+Compare [Pradhan, pp. 360–361](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=190) and [Gokhale, p. 94, VI.40](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
 
 ## 3. Lexical Analysis
 
@@ -36,71 +38,68 @@ that differentiation: karma, residual affliction, and faculty.
 | **viśeṣataḥ** | ablatival adverb | because of differentiation, owing to specific difference |
 
 ```text
-punaḥ | trīn | trividhān | kṛtvā | nava | rūpopagāḥ | smṛtāḥ |
-tat-viśeṣaḥ | punaḥ | karma-kleśa-indriya-viśeṣataḥ
+# tokens: punaḥ trīn trividhān kṛtvā nava rūpopagāḥ smṛtāḥ tad-viśeṣaḥ punaḥ karma-kleśa-indriya-viśeṣataḥ
 ```
-
-The source writes `rupopagāḥ` without the long `ū` shown in this
-study's restored first line. Its prose explains the three base types
-and their threefold subdivisions; the verse states the ninefold count
-and the three determining conditions.
 
 ## 4. Grammar
 
-The absolutive **kṛtvā** governs **trīṃs trividhān**: having made the
-three types threefold. **Nava rūpopagāḥ** is the resulting nominative
-plural, with **smṛtāḥ** as its predicate: nine form-going
-non-returners are reckoned. The opening **punaḥ** marks a renewed
-classification.
+Undo the sandhi of *trīṃs trividhān*. *Trīn* is the object of *kṛtvā*,
+*trividhān* its agreeing predicate. The result shifts to nominative plural with
+*smṛtāḥ*. The second *punaḥ* reopens the question at the level of explanation.
+The singular *tad-viśeṣaḥ* asks what differentiates the cases.
 
-**tat** in **tad-viśeṣaḥ** refers back to the distinction among these practitioner-types. The singular **viśeṣaḥ** treats their differentiation as one systematic fact requiring explanation.
-
-The final ablatival expression gives its causal basis: **karma-kleśa-indriya-viśeṣataḥ**, “because of differences in karma, affliction, and faculty.” The repeated semantic force of **viśeṣa** is important:
-
-```text
-difference among Path-persons
-    is grounded in
-difference among determining conditions
+```nltk-fcfg
+% start S
+# tokens: punaḥ trīn trividhān kṛtvā nava rūpopagāḥ smṛtāḥ tad-viśeṣaḥ punaḥ karma-kleśa-indriya-viśeṣataḥ
+S[SEM=<(?division & ?count & ?ground)>] -> DIVISION[SEM=?division] COUNT[SEM=?count] GROUND[SEM=?ground]
+DIVISION[SEM=<?triple(?three)>] -> AGAIN THREE[CASE=acc,NUM=?n,SEM=?three] TRIPLE[CASE=acc,NUM=?n,SEM=?triple] MAKE[FORM=abs]
+COUNT[SEM=<?nine(?form)>] -> NINE[SEM=?nine] FORM[CASE=nom,NUM=?p,SEM=?form] HELD[CASE=nom,NUM=?p]
+GROUND[SEM=<?why(?difference)>] -> DIFFERENCE[CASE=nom,NUM=sg,SEM=?difference] AGAIN WHY[FORM=tas,SEM=?why]
+AGAIN -> 'punaḥ'
+THREE[CASE=acc,NUM=pl,SEM=<groups>] -> 'trīn'
+TRIPLE[CASE=acc,NUM=pl,SEM=<\x.Tripled(x)>] -> 'trividhān'
+MAKE[FORM=abs] -> 'kṛtvā'
+NINE[SEM=<\x.Nine(x)>] -> 'nava'
+FORM[CASE=nom,NUM=pl,SEM=<formgoing>] -> 'rūpopagāḥ'
+HELD[CASE=nom,NUM=pl] -> 'smṛtāḥ'
+DIFFERENCE[CASE=nom,NUM=sg,SEM=<distinction>] -> 'tad-viśeṣaḥ'
+WHY[FORM=tas,SEM=<\x.(By(x,karma) & By(x,fault) & By(x,faculty))>] -> 'karma-kleśa-indriya-viśeṣataḥ'
 ```
 
-The syntax does not reduce the three conditions to one another or explicitly rank them. Their detailed covariance belongs to the commentary.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-FORM-GOING-NON-RETURNER[BASE-TYPE=intermediate|after-arising|upward]
-  × SUBTYPE[one-of-three] → CLASSIFICATION[COUNT=9]
-SUBTYPE[DIFFERENCE=karma|kleśa|indriya]
+```nltk-dep
+'kṛtvā' -> 'punaḥ' | 'trīn'
+'trīn' -> 'trividhān'
+'smṛtāḥ' -> 'kṛtvā' | 'rūpopagāḥ' | 'tad-viśeṣaḥ'
+'rūpopagāḥ' -> 'nava'
+'tad-viśeṣaḥ' -> 'punaḥ' | 'karma-kleśa-indriya-viśeṣataḥ'
 ```
-
-The source's first half supplies the ninefold count. The commentary
-specifies the three base types and how their subdivisions work.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> By making the three types threefold again, nine form-going
-> non-returners are reckoned. Their further differentiation is due to
-> differences in karma, affliction, and faculty.
+> Again, having made the three threefold, nine who go to Form are reckoned.
+> Their distinction in turn comes from distinctions in action, affliction and
+> faculty.
 
 ### Bhāṣya-informed study translation
 
-> By dividing the three types into three again, nine Form-going non-returners
-> are reckoned. Their further distinctions are due to differences in karma,
-> affliction, and Faculty.
+> Subdivide each of three groups into three and nine Form-going non-returners
+> are reckoned. Differences in karma, active affliction and faculty account in
+> turn for their differentiation.
 
 ## 6. Philosophical Translation
 
-One Noble fruit does not impose one identical future course. The continuum established in that fruit remains specifically configured by what its prior action is still disposed to produce, how strongly affliction still manifests, and what power of discernment and transformation its faculty possesses.
-
-The Path-person is therefore not an underlying essence bearing accidental labels. It is the determinate relation of causal history, remaining obstruction, and operative capacity. Change any one of these, and the form, timing, or route of completion may change.
+A count can be stable under a change in the way one distinguishes its members.
+Vasubandhu gives both a division by the manner of completion and an alternative
+by relative speed. The causal question still has to be asked.
 
 ## 7. Technical Vocabulary
 
 **`Trīn trividhān / nava rūpopagāḥ` — three types made nine**
 
-The Bhāṣya first reorganizes the preceding taxonomy. Three principal types are each differentiated threefold:
+The Bhāṣya first reorganizes the preceding taxonomy. Three principal types are
+each differentiated threefold:
 
 ```text
 intermediate-state completion:
@@ -119,7 +118,8 @@ upward-streamer:
     complete traverser
 ```
 
-This yields nine Form Realm non-returners. The nine are refinements of trajectories within one fruit, not nine additional fruits.
+This yields nine Form Realm non-returners. The nine are refinements of
+trajectories within one fruit, not nine additional fruits.
 
 **`Karma` — temporal disposition of results**
 
@@ -136,15 +136,21 @@ aparaparyāya-vedanīya-karman
     result experienced in a later subsequent existence
 ```
 
-These terms should remain in Sanskrit because forced modern equivalents can obscure their technical scope. Their local function is clear: accumulated karma temporally distributes the possible course of completion.
+These terms should remain in Sanskrit because forced modern equivalents can
+obscure their technical scope. Their local function is clear: accumulated karma
+temporally distributes the possible course of completion.
 
 **`Kleśa-samudācāra` — manifestation of affliction**
 
-The relevant **kleśa** is not merely an affliction possessed abstractly. The Bhāṣya grades its **samudācāra**, active manifestation or occurrence, as mild, medium, or strong. This remaining activity helps determine how quickly and by what route completion occurs.
+The relevant **kleśa** is not merely an affliction possessed abstractly. The
+Bhāṣya grades its **samudācāra**, active manifestation or occurrence, as mild,
+medium, or strong. This remaining activity helps determine how quickly and by
+what route completion occurs.
 
 **`Indriya` — operative faculty**
 
-**Indriya** is the strength of the operative faculty. The Bhāṣya orders it inversely to afflictive manifestation:
+**Indriya** is the strength of the operative faculty. The Bhāṣya orders it
+inversely to afflictive manifestation:
 
 | Afflictive manifestation | Faculty |
 |---|---|
@@ -152,7 +158,8 @@ The relevant **kleśa** is not merely an affliction possessed abstractly. The Bh
 | medium | medium |
 | strong | mild |
 
-Faculty is therefore not an inert possession. It is the capacity by which the continuum can enact and sustain its Path under the remaining conditions.
+Faculty is therefore not an inert possession. It is the capacity by which the
+continuum can enact and sustain its Path under the remaining conditions.
 
 **`Karma-kleśendriya-viśeṣa` — three determining differences**
 
@@ -173,93 +180,64 @@ The prose pairs them in the stated order across the three base types:
 | After-arising completer | At rebirth | Medium | Medium |
 | Upward-streamer | In a later existence | Strong | Mild |
 
-For the first two triads, the Bhāṣya emphasizes differentiation by affliction and faculty. For the three upward-streamers, the route-difference is tied especially to karma bearing fruit in a later subsequent existence.
+For the first two triads, the Bhāṣya emphasizes differentiation by affliction
+and faculty. For the three upward-streamers, the route-difference is tied
+especially to karma bearing fruit in a later subsequent existence.
 
 **`Nava-prakāra` — recurrence of the ninefold scale**
 
-The conclusion returns to VAK 6.33: because afflictions and faculties admit ninefold differentiation, nine non-returners can be distinguished. The same formal morphology that graded removal now grades the remaining modes of completion.
+The conclusion returns to VAK 6.33: because afflictions and faculties admit
+ninefold differentiation, nine non-returners can be distinguished. The same
+formal morphology that graded removal now grades the remaining modes of
+completion.
 
 ## 8. Logical Determination
 
-The kārikā first counts three form-going types, each differentiated
-threefold, and then names the three grounds of distinction:
+The initial triad is ordered by intermediate completion, completion after
+arising, and ascent. The valuation tests the inverse ordering of active
+affliction and faculty across these three. Karma is a further distinction.
 
-```text
-3 base types × 3 subdivisions = 9 form-going non-returners
-PathPersonType = f(Karma, Klesa, Indriya)
+```nltk-sem
+division : Tripled(groups)
+count : Nine(formgoing)
+ground : (By(distinction,karma) & By(distinction,fault) & By(distinction,faculty))
 ```
 
-The Bhāṣya gives their local dimensions:
-
-```text
-Karma:
-    temporal mode of result
-
-Klesa:
-    {mild, medium, strong} manifestation
-
-Indriya:
-    {strong, medium, mild} faculty
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Tripled(groups) & Nine(formgoing) & (By(distinction,karma) & By(distinction,fault) & By(distinction,faculty)))
+# THEORY inverse
+# EXPECT inverse T
+(Fault(intermediate,mild) & Faculty(intermediate,strong) & Fault(upward,strong) & Faculty(upward,mild))
+# THEORY parallel
+# EXPECT parallel F
+(Fault(upward,strong) & Faculty(upward,strong))
 ```
 
-Kleśa and Indriya covary inversely:
-
-```text
-KlesaStrength ↑  → FacultyStrength ↓
-FacultyStrength ↑ → KlesaStrength ↓
+```nltk-valuation
+groups => groups
+formgoing => formgoing
+distinction => distinction
+karma => karma
+fault => fault
+faculty => faculty
+intermediate => intermediate
+mild => mild
+strong => strong
+upward => upward
+Tripled => {groups}
+Nine => {formgoing}
+By => {(distinction,karma),(distinction,fault),(distinction,faculty)}
+Fault => {(intermediate,mild),(reborn,medium),(upward,strong)}
+Faculty => {(intermediate,strong),(reborn,medium),(upward,mild)}
 ```
-
-The causal output is:
-
-```text
-configuration of continuum
-    → timing of completion
-    → effort-condition
-    → route through domains
-    → practitioner designation
-```
-
-In Organon terms, explicitly as project synthesis, the three variables articulate a single course from distinct sides:
-
-```text
-Karma
-    objective temporal disposition of the course
-
-Kleśa
-    residual subjective-afflictive movement
-
-Indriya
-    formed capacity under which further Path-action is possible
-
-their determinate relation
-    → actual morphology of the Path
-```
-
-This synthesis does not claim that the kārikā itself states an Objective/Subjective Logic. It reconstructs why the textual triad is sufficient to generate differentiated courses within one fruit.
 
 ## 9. Interpretive Note
 
-**Translation note.** The first half, absent from the previous study text, is
-restored from the running source in an earlier pass. The Bhāṣya identifies the three base types
-and offers more than one way to subdivide them; it then correlates types with
-temporal karma, active affliction, and faculty strength. The study's long `ū`
-in `rūpopagāḥ` remains a normalization of source `rupopagāḥ`, not an unmarked
-witness reading.
-
-
-VAK 6.39 provides the missing principle behind the preceding profusion of names. The classifications are not an arbitrary inventory of persons. They are generated by a compact grammar of causal differences.
-
-This strongly confirms our earlier insight. **Karma** carries the objective course of action forward by disposing results across time. **Kleśa** determines the residual movement that still binds and perturbs the continuum. **Indriya** is the Path-morphology: the developed power under whose rule a particular transition can actually be performed.
-
-None is sufficient alone. Karma without faculty would specify a result-history without the capacity of transformation. Faculty without the residual afflictive field would lack a determinate task. Kleśa without karma would not explain when or where its unresolved course bears existential consequence. Their copular relation is the concrete Path-person.
-
-The three-to-nine count and three determining terms belong to the
-kārikā. Identification of the three base types, their subdivisions,
-technical karmic species, graded afflictive manifestation, inverse
-ordering of faculty, and allocation across triads belong to the
-Bhāṣya. The interpretation of Karma, Kleśa, and Indriya as objective
-disposition, residual subjective movement, and Path morphology is
-Organon synthesis.
+In 6.33 fault was set against opposing Path. Here the second scale is faculty.
+The two inverse orders are comparable, but no identification of the scales
+follows.
 
 ## 10. OWL++ Seed
 
@@ -302,5 +280,4 @@ KārikāRule: Practitioner differentiation arises from differences in karma, kle
 KārikāRule: Three form-going types each subdivided threefold yield nine.
 BhāṣyaRule: Mild affliction correlates with strong faculty, and strong affliction with mild faculty.
 BhāṣyaRule: The three principal non-returner types are each differentiated threefold.
-ProjectRule: PathMorphology is the determinate relation of temporal disposition, residual movement, and operative faculty.
 ```

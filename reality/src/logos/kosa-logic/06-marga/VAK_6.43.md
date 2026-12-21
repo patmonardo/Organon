@@ -14,15 +14,17 @@ tad-pāñcavidhyāt pañcaiva śuddhāvāsopapattayaḥ |
 nirodha-lābhy anāgāmī kāya-sākṣī punar mataḥ || 6.43 ||
 ```
 
-The five grades of intermingled cultivation correspond to five Pure
-Abodes. The non-returner who attains cessation receives the further
-designation “bodily witness.”
+The first half completes the question about intermingling. The second introduces
+a new designation and asks how the peace of cessation can be witnessed.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1090–1091.
+Compare [Pradhan, pp. 363–364](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=191) and [Gokhale, p. 94, VI.44](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **tat-pañca-vidhyāt** | neuter ablative singular compound | because of its fivefold differentiation |
+| **tat-pāñcavidhyāt** | neuter ablative singular compound | because of its fivefold differentiation |
 | **pañca eva** | numeral plus emphatic particle | exactly five |
 | **śuddhāvāsa-upapattayaḥ** | feminine nominative plural compound | rebirths in the Pure Abodes |
 | **nirodha-lābhī** | masculine nominative singular compound | one who possesses attainment of cessation |
@@ -32,57 +34,67 @@ designation “bodily witness.”
 | **mataḥ** | masculine nominative singular past participle | is regarded or held to be |
 
 ```text
-tat-pañca-vidhyāt | pañca | eva | śuddha-āvāsa-upapattayaḥ |
-nirodha-lābhī | anāgāmī | kāya-sākṣī | punaḥ | mataḥ
+# tokens: tat-pāñcavidhyāt pañca eva śuddhāvāsa-upapattayaḥ nirodha-lābhī anāgāmī kāya-sākṣī punaḥ mataḥ
 ```
-
-The first `tat` refers to intermingled cultivation in 6.42. The
-second line adds a designation to an already established non-returner.
 
 ## 4. Grammar
 
-The ablative **tat-pāñcavidhyāt** gives the causal ground for **pañca eva śuddhāvāsopapattayaḥ**: exactly five Pure-Abode rebirths correspond to the fivefold differentiation of that cultivation.
+The ablative *tat-pāñcavidhyāt* looks back to the cultivation just described.
+*Eva* restricts the number. *Punaḥ* changes the inquiry. Resolve *lābhy anāgāmī*
+to *lābhī + anāgāmī*. The prose explains possession by *nirodhalābho ’syāsti*.
+The three singular nominatives share the subject of *mataḥ*.
 
-In the second line, **nirodhalābhī** qualifies **anāgāmī**. **kāyasākṣī** is the new predicate and **mataḥ** marks the accepted designation. The grammar states possession of cessation and the resulting title; it does not state that Consciousness occurs during cessation.
-
-The five grades, their moment counts, the causal role of the contaminated component, and the explanation of bodily witnessing belong to the Bhāṣya.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-MIXED-CULTIVATION[GRADE=1|2|3|4|5]
-  → PURE-ABODE-REBIRTH[CORRESPONDING-GRADE]
-NON-RETURNER[CESSATION-ATTAINMENT=acquired]
-  → DESIGNATION[body-witness]
+```nltk-fcfg
+% start S
+# tokens: tat-pāñcavidhyāt pañca eva śuddhāvāsa-upapattayaḥ nirodha-lābhī anāgāmī kāya-sākṣī punaḥ mataḥ
+S[SEM=<(?abodes & ?name)>] -> ABODES[SEM=?abodes] NAME[SEM=?name]
+ABODES[SEM=<(?why(mixing)&?five(?births))>] -> WHY[CASE=abl,NUM=sg,SEM=?why] FIVE[SEM=?five] ONLY BIRTHS[CASE=nom,NUM=pl,SEM=?births]
+NAME[SEM=<(?possess(?person)&?witness(?person))>] -> POSSESS[CASE=nom,NUM=?n,SEM=?possess] PERSON[CASE=nom,NUM=?n,SEM=?person] WITNESS[CASE=nom,NUM=?n,SEM=?witness] AGAIN HELD[CASE=nom,NUM=?n]
+WHY[CASE=abl,NUM=sg,SEM=<\x.FiveGrades(x)>] -> 'tat-pāñcavidhyāt'
+FIVE[SEM=<\x.Five(x)>] -> 'pañca'
+ONLY -> 'eva'
+BIRTHS[CASE=nom,NUM=pl,SEM=<births>] -> 'śuddhāvāsa-upapattayaḥ'
+POSSESS[CASE=nom,NUM=sg,SEM=<\x.Has(x,cessation)>] -> 'nirodha-lābhī'
+PERSON[CASE=nom,NUM=sg,SEM=<practitioner>] -> 'anāgāmī'
+WITNESS[CASE=nom,NUM=sg,SEM=<\x.BodilyWitness(x)>] -> 'kāya-sākṣī'
+AGAIN -> 'punaḥ'
+HELD[CASE=nom,NUM=sg] -> 'mataḥ'
 ```
 
-The verse supplies the correspondence and designation. The prose
-specifies the contaminated rebirth cause and the ordered relation of
-attainment and later Knowing.
+```nltk-dep
+'śuddhāvāsa-upapattayaḥ' -> 'tat-pāñcavidhyāt' | 'pañca' | 'mataḥ'
+'pañca' -> 'eva'
+'anāgāmī' -> 'nirodha-lābhī'
+'mataḥ' -> 'anāgāmī' | 'kāya-sākṣī' | 'punaḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Because that cultivation is fivefold, there are exactly five
-> Pure-Abode rebirths. A non-returner who attains cessation is further
-> called a bodily witness.
+> From its fivefold differentiation there are precisely five rebirths in the
+> Pure Abodes. Further, the non-returner possessing cessation is regarded as a
+> bodily witness.
 
 ### Bhāṣya-informed study translation
 
-> Five grades of intermingled cultivation correspond in order to five Pure-Abode rebirths. A non-returner who has attained cessation is called a bodily witness.
+> The five grades of intermingled cultivation of the fourth dhyāna account for
+> exactly five kinds of rebirth in the Pure Abodes. A non-returner who possesses
+> the attainment of cessation is called a bodily witness.
 
 ## 6. Philosophical Translation
 
-One cultivated form can contain distinguishable causal functions. Its uncontaminated side belongs to liberation, while its contaminated component projects the corresponding Pure-Abode existence. Their intermingling does not erase their different operations.
-
-Likewise, direct realization need not be one homogeneous conscious instant. Cessation is attained without Consciousness; its transformation is borne by the bodily continuum; Cognition returns upon emergence and recognizes the unprecedented peace. Attainment and Knowing together make cessation directly present.
+“How does one realize it directly through the body?” The answer turns on
+*vyutthāya*, having emerged. The body is the Basis during cessation. On
+emergence the practitioner experiences a previously unknown bodily peace
+accompanied by Cognition and recognizes what the attainment was like.
 
 ## 7. Technical Vocabulary
 
 **`Vyavakīrṇa-bhāvanā` — five grades of intermingled cultivation**
 
-The Bhāṣya grades mixed cultivation in five progressively developed forms. It gives the following Consciousness-moment counts:
+The Bhāṣya grades mixed cultivation in five progressively developed forms. It
+gives the following Consciousness-moment counts:
 
 | Grade | Moments of Consciousness |
 |---|---:|
@@ -92,7 +104,10 @@ The Bhāṣya grades mixed cultivation in five progressively developed forms. It
 | fourth | 12 |
 | fifth | 15 |
 
-Each grade preserves the same contaminated–uncontaminated architecture while extending its cultivated scope. The numbers belong to the reported technical analysis; they should be read with VAK 6.42's caution concerning exact moment-level control.
+Each grade preserves the same contaminated–uncontaminated architecture while
+extending its cultivated scope. The numbers belong to the reported technical
+analysis; they should be read with VAK 6.42's caution concerning exact
+moment-level control.
 
 **`Śuddhāvāsa-upapatti` — five Pure-Abode rebirths**
 
@@ -103,19 +118,29 @@ MixedCultivationGrade[n]
     → PureAbodeRebirth[n]
 ```
 
-The Bhāṣya says specifically that the **sāsrava**, contaminated, component causes rebirth there. The uncontaminated component does not produce rebirth merely because it participates in the same mixed practice.
+The Bhāṣya says specifically that the **sāsrava**, contaminated, component
+causes rebirth there. The uncontaminated component does not produce rebirth
+merely because it participates in the same mixed practice.
 
-A reported alternative derives the five Pure Abodes from predominance of the five faculties beginning with faith. The Bhāṣya records but does not develop that view here.
+A reported alternative derives the five Pure Abodes from predominance of the
+five faculties beginning with faith. The Bhāṣya records but does not develop
+that view here.
 
 **`Nirodha-lābhin` — attainer of cessation**
 
-A **nirodhalābhin** possesses attainment of **nirodha-samāpatti**, the attainment of cessation. In the present classification this person is already a non-returner.
+A **nirodhalābhin** possesses attainment of **nirodha-samāpatti**, the
+attainment of cessation. In the present classification this person is already a
+non-returner.
 
 **`Kāya-sākṣin` — bodily witness**
 
-Any non-returner who has attained cessation is called a **bodily witness**. The initial explanation says that a nirvāṇa-like dharma is directly realized through the body because Consciousness is absent and the occurrence depends upon the bodily Basis.
+Any non-returner who has attained cessation is called a **bodily witness**. The
+initial explanation says that a nirvāṇa-like dharma is directly realized through
+the body because Consciousness is absent and the occurrence depends upon the
+bodily Basis.
 
-Vasubandhu then refines this explanation. The witnessing is not a concealed cognitive perception during cessation:
+Vasubandhu then refines this explanation. The witnessing is not a concealed
+cognitive perception during cessation:
 
 ```text
 entry into cessation attainment
@@ -150,71 +175,69 @@ to emergence from it.
 
 **`Śaikṣa-bheda` — no additional trainee class**
 
-The bodily witness is not separately counted among the eighteen trainees. Those basic classifications rest upon the three uncontaminated trainings and their fruits, whereas cessation attainment supplies neither such a training nor its fruit. **Kāyasākṣin** is therefore a cross-cutting qualification of a non-returner, not another Noble fruit-position.
+The bodily witness is not separately counted among the eighteen trainees. Those
+basic classifications rest upon the three uncontaminated trainings and their
+fruits, whereas cessation attainment supplies neither such a training nor its
+fruit. **Kāyasākṣin** is therefore a cross-cutting qualification of a
+non-returner, not another Noble fruit-position.
 
 **`Sthūla / sūkṣma-bheda` — coarse and fine classification**
 
-Vasubandhu closes by calling the foregoing non-returner distinctions coarse. Fine differentiation yields thousands of variants through faculty grade, ground, lineage type, station, and degree of detachment. For an intermediate-existence completer, the explicit reckoning is six lineages times nine detachment positions times sixteen stations times three faculty grades, or 2,592. Repeating it for the five form-realm non-returner types gives 12,960. The named classes are stable projections over a much richer causal field, not exhaustive personal essences.
+Vasubandhu closes by calling the foregoing non-returner distinctions coarse.
+Fine differentiation yields thousands of variants through faculty grade, ground,
+lineage type, station, and degree of detachment. For an intermediate-existence
+completer, the explicit reckoning is six lineages times nine detachment
+positions times sixteen stations times three faculty grades, or 2,592. Repeating
+it for the five form-realm non-returner types gives 12,960. The named classes
+are stable projections over a much richer causal field, not exhaustive personal
+essences.
 
 ## 8. Logical Determination
 
-The first half specifies an ordered causal mapping:
+The first judgment relates two fivefold series. The second names one qualified
+non-returner. The prose tests use two occasions so that the subsequent
+recognition cannot be read back into cessation.
 
-```text
-for n in {1, 2, 3, 4, 5}:
-    MixedCultivationGrade[n]
-        has ContaminatedComponent[n]
-        → PureAbodeRebirth[n]
+```nltk-sem
+abodes : (FiveGrades(mixing) & Five(births))
+name : (Has(practitioner,cessation) & BodilyWitness(practitioner))
 ```
 
-The second half defines a cross-cutting qualification:
-
-```text
-NonReturner
-    + AttainmentOfCessation
-    → BodilyWitness
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((FiveGrades(mixing) & Five(births)) & (Has(practitioner,cessation) & BodilyWitness(practitioner)))
+# THEORY emergence
+# EXPECT emergence T
+(-Present(citta,during) & Present(vijnana,after) & Present(peace,after))
+# THEORY simultaneous
+# EXPECT simultaneous F
+(Present(citta,during) & Present(peace,after))
 ```
 
-The Bhāṣya gives a temporally distributed realization:
-
-```text
-t1: Attainment without Consciousness
-t2: Bodily continuum transformed
-t3: Emergence with Cognition
-t4: Knowing recognizes attained tranquility
-
-Attainment(t1–t2) + Knowing(t3–t4)
-    → DirectRealization
+```nltk-valuation
+mixing => mixing
+births => births
+practitioner => practitioner
+cessation => cessation
+citta => citta
+during => during
+vijnana => vijnana
+after => after
+peace => peace
+FiveGrades => {mixing}
+Five => {births}
+Has => {(practitioner,cessation)}
+BodilyWitness => {practitioner}
+Present => {(vijnana,after),(peace,after)}
 ```
-
-This blocks two invalid inferences:
-
-```text
-DirectRealization
-    ⇏ Consciousness must occur throughout the attainment
-
-AdditionalQualification
-    ⇏ additional basic fruit-class
-```
-
-In Organon terms, explicitly as project synthesis, direct presence can be the unity of a real transformation and its subsequent recognition. Reflection does not manufacture the truth of the attainment; it recognizes a transformation already borne by the continuum.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya gives the three-to-fifteen *citta* counts, assigns rebirth to the contaminated component, and reports an alternative faculty account of the number five. It first explains bodily witnessing through the bodily Basis during cessation, then refines the explanation through peace experienced on emergence and Knowing. The fine arithmetic of non-returner types remains in the continuous translation. On emerging, the practitioner experiences unprecedented bodily peace and recognizes the cessation as peaceful and Nirvāṇa-like; Consciousness is absent during the attainment.
-
-
-VAK 6.43 supplies a rigorous model for keeping Seeing primary without denying Knowing. The bodily witness does not turn cessation into an object while cessation occurs. The event is first actually undergone; only upon emergence does Cognition articulate what the transformed body directly attests.
-
-This is more exact than opposing perception and reflection absolutely. The error is not subsequent Cognition but assigning it the constitutive work of the attainment. Here the order is irreversible:
-
-```text
-attainment transforms
-    → bodily peace is given
-    → Knowing recognizes
-```
-
-The fivefold correspondence and bodily-witness designation belong to the kārikā. The Consciousness-moment counts, contaminated rebirth-cause, alternative faculty account, cessation without Consciousness, retrospective explanation, definition of direct realization, and classificatory qualification belong to the Bhāṣya. The formulation of reflection as recognition rather than constitution of attained truth is Organon synthesis.
+The first explanation appeals to *cittābhāva*. The second begins *evaṃ tu
+bhavitavyam*, “but it should be understood this way”. The text distinguishes
+direct realization through attainment and through Knowing. It supplies no report
+of a Citta observing its own absence.
 
 ## 10. OWL++ Seed
 
@@ -256,7 +279,6 @@ Knowing jointlyConstitutes DirectRealization
 
 KārikāRule: Fivefold mixed cultivation corresponds to five Pure-Abode rebirths.
 KārikāRule: A non-returner possessing cessation attainment is a bodily witness.
-BhāṣyaRule: Cognition is absent during cessation and recognizes bodily tranquility upon emergence.
+BhāṣyaRule: Citta is absent during cessation. Bodily peace is accompanied by Vijñāna upon emergence.
 BhāṣyaRule: Direct realization is making-present through attainment and Knowing.
-ProjectRule: ReflectiveRecognition articulates but does not constitute the prior attained transformation.
 ```

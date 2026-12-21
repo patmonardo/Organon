@@ -5,12 +5,9 @@
 > ūrdhva-srotur abhedena sapta sad-gatayo matāḥ |
 > sad-asad-vṛtty-avṛttibhyāṃ gatāpratyāgateś ca tāḥ || 6.40 ||
 
-> Leaving the upward-streamer undivided, seven courses of the good person are
-> reckoned. They are marked by good conduct, non-conduct in what is bad, and
-> the non-return of those who enter them.
-
-The commentary reconciles the sevenfold sūtra count with the finer
-non-returner classification and specifies the sense of “good person.”
+> Count the upward-streamer as one and there are seven courses of the good
+> person. Those on these courses act in what is wholesome, refrain from what is
+> unwholesome and, having entered, do not return.
 
 ## 2. Continuous Sanskrit
 
@@ -51,7 +48,7 @@ This is the complete running unit from [361|04] through [361|14] in
 `Vasubandhu/Sources/kosabhasya.txt`; [361|15] opens the next inquiry.
 Source labels are removed and line breaks editorial. Uneven readings
 including `gatāopratyāgateśca`, `dṛṣṭacyā`, `poāryāyikaṃ`, and
-`adhhikāraḥ` remain uncorrected pending collation.
+`adhhikāraḥ` remain in the transcription. Compare the print below.
 
 ## 3. Continuous Translation
 
@@ -84,6 +81,13 @@ scriptural counterexample prompts a final distinction between
 qualified and strict uses of “good person.”
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 361](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=190) and [Gokhale, p. 94, VI.41](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Pradhan p. 361 reads *gatāpratyāgateś ca*. The prose expands it with *gatānāṃ na
+punaḥ pratyāgatir asti*. Read the exceptional *-srotuḥ* with the printed verse.
+The prose glosses the bearer as one whose nature is to flow upward. *Pāryāyikam*
+and *niṣparyāyeṇa* distinguish qualified and unqualified application.
 
 **Translation decisions.** `Abheda` governs the count by leaving the
 upward-streamer undivided. `Sat/asat` is read with the prose's

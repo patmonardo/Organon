@@ -14,174 +14,197 @@ kāmaduḥkhe tato 'traiva dharmajñānaṃ tathā punaḥ |
 śeṣe duḥkhe 'nvayakṣāntijñāne satyatraye tathā || 6.26 ||
 ```
 
+The verse follows `vakobhau.txt`, lines 1056–1057. Read its
+first word with the question at the end of [6.25](VAK_6.25_bhasya.md).
+The commentary asks what the first uncontaminated Acceptance takes
+as Support. The answer is already the beginning of this verse.
+
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| **kāma-duḥkhe** | neuter locative singular compound | with regard to suffering in the Desire Realm |
-| **tataḥ** | ablative used adverbially | thereafter; immediately after Dharma-Knowing-Acceptance |
-| **atra eva** | adverbial expression | here itself; with regard to this same Desire Realm suffering |
-| **dharma-jñānam** | neuter nominative singular | Dharma-Knowing |
-| **tathā punaḥ** | adverbial sequence | then likewise again; continues the ordered realization |
-| **śeṣe duḥkhe** | neuter locative singular | with regard to the remaining suffering, in the form and formless domains |
-| **anvaya-kṣānti-jñāne** | neuter nominative dual in compressed compound form | Anvaya-Knowing-Acceptance and Anvaya-Knowing |
-| **satya-traye** | neuter locative singular | with regard to the remaining three Truths: origin, cessation, and Path |
-| **tathā** | indeclinable | likewise; extends the same fourfold sequence to each remaining Truth |
+| *kāma-duḥkhe* | neuter locative singular | with respect to suffering in the Desire Realm |
+| *tataḥ* | ablatival adverb | then, immediately after that Acceptance |
+| *atra eva* | locative adverb with restrictive particle | precisely here, with respect to that very suffering |
+| *dharma-jñānam* | neuter nominative singular | Dharma-Knowing arises |
+| *tathā punaḥ* | adverbs | likewise in turn |
+| *śeṣe duḥkhe* | agreeing neuter locatives singular | with respect to the remaining suffering |
+| *anvaya-kṣānti-jñāne* | neuter nominative dual | Anvaya-Acceptance and Anvaya-Knowing |
+| *satya-traye* | neuter locative singular of a collective | with respect to the group of three Truths |
+| *tathā* | adverb of manner | in the same fourfold order |
 
 ```text
-kāma-duḥkhe | tataḥ | atra | eva | dharma-jñānam | tathā | punaḥ |
-śeṣe | duḥkhe | anvaya-kṣānti-jñāne | satya-traye | tathā
+# tokens: kāma-duḥkhe tataḥ atra eva dharma-jñānam tathā punaḥ śeṣe duḥkhe anvaya-kṣānti-jñāne satya-traye tathā
 ```
-
-The verse depends upon the first moment announced in 6.25, **duḥkhe dharmajñānakṣānti**. Its compressed **anvayakṣāntijñāne** is expanded by the Bhāṣya as **anvayajñānakṣānti** and **anvayajñāna**.
 
 ## 4. Grammar
 
-The first clause continues directly from 6.25. **tataḥ** refers to Dharma-Knowing-Acceptance concerning Desire Realm suffering; **atraiva** retains that same Support; and **dharmajñānam [utpadyate]** supplies the next arising: “immediately thereafter, Dharma-Knowing arises with regard to this same [suffering].”
+**One locative across the verse boundary.** *Kāmaduḥkhe* answers
+*kasminn ālambane?* Its reference is carried into *tato ’traiva*
+(*tataḥ + atra + eva*). The prose supplies *utpadyate*, “arises,”
+and expands the adverb into a second locative, *atraiva kāmāvacare
+duḥkhe*. The chart binds both acts to one Support. The first act
+is supplied by the preceding verse.
 
-In **śeṣe duḥkhe**, “remaining” means suffering belonging to the form and formless domains. The dual **anvayakṣāntijñāne** supplies two successive subjects of the understood verb “arise”: Anvaya-Knowing-Acceptance and Anvaya-Knowing.
+**The three endings in -e.** In *śeṣe duḥkhe ’nvayakṣāntijñāne*
+the first two words agree in the locative singular. The third
+begins with elided *a* and ends in the nominative dual. The prose
+unpacks it into two successive singular subjects with their own
+verbs. It also expands *kṣānti* to *anvayajñānakṣānti*.
 
-**satyatraye tathā** extends the full pattern established for suffering to the other three Truths. It does not merely say that those Truths are similar in content; it carries over the ordered four-moment construction.
+**Two scopes of tathā.** The first carries the pair over to the
+remaining suffering. The second carries all four moments over to
+each of the other Truths. In the dependency grammar the repeated
+word is disambiguated by position and projectivity. The feature
+grammar gives the two occurrences different complements.
 
-The ellipsis resolves as:
-
-```text
-for each Truth:
-    Dharma-Knowing-Acceptance arises;
-    then Dharma-Knowing;
-    then Anvaya-Knowing-Acceptance;
-    then Anvaya-Knowing.
+```nltk-fcfg
+% start S
+# tokens: kāma-duḥkhe tataḥ atra eva dharma-jñānam tathā punaḥ śeṣe duḥkhe anvaya-kṣānti-jñāne satya-traye tathā
+S[SEM=<(?first & ?second & ?rest)>] -> FIRST[SEM=?first] SECOND[SEM=?second] REST[SEM=?rest]
+FIRST[SEM=<(?then(sa,?k) & ?here(?s,?k))>] -> INITIAL[CASE=loc,NUM=sg,SEM=?s] THEN[SEM=?then] HERE[SEM=?here] ONLY KNOW[CASE=nom,NUM=sg,SEM=?k]
+SECOND[SEM=<?pair(?s)>] -> LIKE[SCOPE=pair] AGAIN LEFT[CASE=loc,NUM=?n,GEN=?g] PAIN[CASE=loc,NUM=?n,GEN=?g,SEM=?s] PAIR[CASE=nom,NUM=du,SEM=?pair]
+REST[SEM=<?repeat(?group)>] -> THREE[CASE=loc,NUM=sg,SEM=?group] LIKE[SCOPE=four,SEM=?repeat]
+INITIAL[CASE=loc,NUM=sg,SEM=<desirepain>] -> 'kāma-duḥkhe'
+THEN[SEM=<\x y.Next(x,y)>] -> 'tataḥ'
+HERE[SEM=<\x y.(Support(sa,x) & Support(y,x))>] -> 'atra'
+ONLY -> 'eva'
+KNOW[CASE=nom,NUM=sg,SEM=<sk>] -> 'dharma-jñānam'
+LIKE[SCOPE=pair] -> 'tathā'
+AGAIN -> 'punaḥ'
+LEFT[CASE=loc,NUM=sg,GEN=n] -> 'śeṣe'
+PAIN[CASE=loc,NUM=sg,GEN=n,SEM=<upperpain>] -> 'duḥkhe'
+PAIR[CASE=nom,NUM=du,SEM=<\x.(Next(sk,su) & Next(su,sv) & Support(su,x) & Support(sv,x))>] -> 'anvaya-kṣānti-jñāne'
+THREE[CASE=loc,NUM=sg,SEM=<others>] -> 'satya-traye'
+LIKE[SCOPE=four,SEM=<\x.RepeatsFour(x)>] -> 'tathā'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-MOMENT[NAME=Dharma-Knowing, TRUTH=suffering, DOMAIN=Desire Realm,
-       PREDECESSOR=Dharma-Knowing-Acceptance]
-  ← kāmaduḥkhe tato 'traiva dharmajñānaṃ
-PAIR[NAME=Anvaya-Acceptance+Anvaya-Knowing, TRUTH=suffering,
-     DOMAIN=form+formless, SUPPORT=combined-higher-suffering]
-  ← tathā punaḥ śeṣe duḥkhe 'nvayakṣāntijñāne
-SEQUENCE[REPEAT-FOR=origin+cessation+Path, ORDER=same-four-moments]
-  ← satyatraye tathā
+```nltk-dep
+'dharma-jñānam' -> 'kāma-duḥkhe' | 'tataḥ' | 'atra' | 'anvaya-kṣānti-jñāne' | 'satya-traye'
+'atra' -> 'eva'
+'anvaya-kṣānti-jñāne' -> 'tathā' | 'duḥkhe'
+'tathā' -> 'punaḥ'
+'duḥkhe' -> 'śeṣe'
+'satya-traye' -> 'tathā'
 ```
-
-The prose supplies immediate succession, collective higher-domain
-Support, and uncontaminated status throughout.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> After that, Dharma-Knowing arises regarding this same Desire Realm
-> suffering. Then Anvaya-Acceptance and Anvaya-Knowing arise regarding
-> the remaining suffering. So too for the other three Truths.
+> With respect to suffering in the Desire Realm.
+> Then, with respect to that very same [suffering], Dharma-Knowing.
+> Likewise in turn, with respect to the remaining suffering,
+> Anvaya-Acceptance and Knowing. Likewise for the three Truths.
 
 ### Bhāṣya-informed study translation
 
-> Then, concerning that same Desire Realm suffering, Dharma-Knowing arises;
-> for the remaining suffering, Anvaya-Knowing-Acceptance and Anvaya-Knowing
-> arise in turn. The same sequence holds for the other three Truths.
+> The first Acceptance concerns suffering in the Desire Realm.
+> Immediately afterward Dharma-Knowing arises concerning that very suffering.
+> Then, with the suffering of the Form and Formless Realms taken together
+> as Support, Acceptance of Anvaya-Knowing arises, followed by Anvaya-Knowing.
+> The same four moments arise in turn for Origin, Cessation and Path.
 
 ## 6. Philosophical Translation
 
-The first uncontaminated breakthrough unfolds into an articulated order. Acceptance of suffering in the Desire Realm is followed immediately by Knowing of that same field. The realization then follows through into the corresponding suffering of the higher domains, first as Acceptance and then as Knowing.
-
-This ordered relation is repeated for origin, cessation, and Path. Direct realization is therefore neither external inference from propositions nor an undifferentiated intuition without internal form. It is one continuous Path whose identity is sustained through determinate differences of Truth, domain, and cognitive function.
+What changes when Acceptance becomes Knowing? *Atraiva* lets us
+hold the object steady while asking that question. What changes
+when Dharma-Knowing gives way to the next Acceptance? Suffering
+remains the Truth under consideration, yet its range has changed.
+The text thus lets us distinguish the Truth, the particular Support
+and the act directed toward it.
 
 ## 7. Technical Vocabulary
 
-**`Dharma-jñāna` — Knowing in the Dharma pair**
-
-Acceptance then Knowing, with Desire Realm suffering as Support for both. Named for the first knowing of the reality of the dharma (*dharmatattva*).
-
-**`Anvaya-jñāna` — Knowing in the Anvaya pair**
-
-The same pair for a Truth in the higher domains, whose Form and Formless Realm presentations together form one Support (*samastālambana*).
-
-**`Anvaya` — ordered following**
-
-*Anugamana*: the higher-domain realization follows the Desire Realm realization of the same Truth. It carries one Truth across domains, not a new Truth.
-
-**`Kṣānti` / `jñāna` — Acceptance and Knowing**
-
-The invariant sequence in every pair. The tree analogy in 6.25 explains the naming of Acceptance by its resulting Knowing; their identification with uninterrupted and liberation paths belongs to 6.28.
-
-**`Anāsrava` — uncontaminated throughout**
-
-The whole sequence is uncontaminated; no later moment falls back into mundane cognition.
-
-**`Duḥkha` — the four moments concerning suffering**
-
-```text
-1. duḥkhe dharmajñānakṣānti
-2. duḥkhe dharmajñāna
-3. duḥkhe anvayajñānakṣānti
-4. duḥkhe anvayajñāna
-```
-
-The same four arise for origin, cessation and Path. For Path, the Desire Realm Support is the Path counteracting Desire Realm suffering.
+- **Dharmajñāna** — Dharma-Knowing, named for first knowing the reality of Dharma.
+- **Anvayajñāna** — Anvaya-Knowing, so called because it follows in accordance with the first Knowing.
+- **Samastālambana** — having a combined Support. Here the two higher Realms are taken together with respect to one Truth.
+- **Samanantarotpattikrama** — the order in which each moment arises immediately after its predecessor.
 
 ## 8. Logical Determination
 
-The basic unit has two differentiations:
+The initial letters *s, o, c, p* index suffering, Origin, Cessation
+and Path. The suffixes *a, k* designate the Dharma pair and *u, v*
+the Anvaya pair, in each case Acceptance followed by Knowing.
+The chart summarizes the final *tathā*. The finite model checks its
+expansion across the three transitions between Truths as well as
+within each Truth. *Upper* names one combined Support per Truth.
 
-```text
-domain:
-    Desire Realm → Dharma pair
-    higher domains collectively → Anvaya pair
-
-function:
-    Acceptance → Knowing
+```nltk-sem
+same : (Next(sa,sk) & Support(sa,desirepain) & Support(sk,desirepain))
+remaining : (Next(sk,su) & Next(su,sv) & Support(su,upperpain) & Support(sv,upperpain))
+extension : RepeatsFour(others)
 ```
 
-For one Truth:
-
-```text
-DharmaAcceptance
-    → DharmaKnowing
-    → AnvayaAcceptance
-    → AnvayaKnowing
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Next(sa,sk) & Support(sa,desirepain) & Support(sk,desirepain) & Next(sk,su) & Next(su,sv) & Support(su,upperpain) & Support(sv,upperpain) & RepeatsFour(others))
+# THEORY order
+# EXPECT order T
+(Next(sv,oa) & Next(oa,ok) & Next(ok,ou) & Next(ou,ov) & Next(ov,ca) & Next(ca,ck) & Next(ck,cu) & Next(cu,cv) & Next(cv,pa) & Next(pa,pk) & Next(pk,pu) & Next(pu,pv))
+# THEORY pairs
+# EXPECT pairs T
+all x y.((Acceptance(x) & Next(x,y)) -> (Knowing(y) & exists z.(Support(x,z) & Support(y,z))))
+# THEORY single
+# EXPECT single T
+all x y z.((Support(x,y) & Support(x,z)) -> (y = z))
+# THEORY combined
+# EXPECT combined T
+all x.(Upper(x) -> (Includes(x,formrealm) & Includes(x,formless)))
+# THEORY purity
+# EXPECT purity T
+all x.((Acceptance(x) | Knowing(x)) -> InfluxFree(x))
+# THEORY switch
+# EXPECT switch F
+exists x.(Support(sk,x) & Support(su,x))
 ```
 
-Applied to all Four Truths:
-
-```text
-4 Truths × 4 ordered moments = 16 uncontaminated moments
+```nltk-valuation
+sa => sa
+sk => sk
+su => su
+sv => sv
+oa => oa
+ok => ok
+ou => ou
+ov => ov
+ca => ca
+ck => ck
+cu => cu
+cv => cv
+pa => pa
+pk => pk
+pu => pu
+pv => pv
+desirepain => desirepain
+upperpain => upperpain
+desireorigin => desireorigin
+upperorigin => upperorigin
+desirecessation => desirecessation
+uppercessation => uppercessation
+counterpath => counterpath
+upperpath => upperpath
+others => others
+formrealm => formrealm
+formless => formless
+Next => {(sa,sk),(sk,su),(su,sv),(sv,oa),(oa,ok),(ok,ou),(ou,ov),(ov,ca),(ca,ck),(ck,cu),(cu,cv),(cv,pa),(pa,pk),(pk,pu),(pu,pv)}
+Support => {(sa,desirepain),(sk,desirepain),(su,upperpain),(sv,upperpain),(oa,desireorigin),(ok,desireorigin),(ou,upperorigin),(ov,upperorigin),(ca,desirecessation),(ck,desirecessation),(cu,uppercessation),(cv,uppercessation),(pa,counterpath),(pk,counterpath),(pu,upperpath),(pv,upperpath)}
+RepeatsFour => {others}
+Acceptance => {sa,su,oa,ou,ca,cu,pa,pu}
+Knowing => {sk,sv,ok,ov,ck,cv,pk,pv}
+Upper => {upperpain,upperorigin,uppercessation,upperpath}
+Includes => {(upperpain,formrealm),(upperpain,formless),(upperorigin,formrealm),(upperorigin,formless),(uppercessation,formrealm),(uppercessation,formless),(upperpath,formrealm),(upperpath,formless)}
+InfluxFree => {sa,sk,su,sv,oa,ok,ou,ov,ca,ck,cu,cv,pa,pk,pu,pv}
 ```
-
-The Bhāṣya characterizes their temporal form as **samanantarotpattikrama**, a sequence of immediately successive arising. Each cognition is generated immediately after its predecessor; the series is not a simultaneous survey.
-
-In Organon terms, explicitly as project synthesis, this is the **articulated copula of direct realization**:
-
-```text
-identity of one Path
-    through
-difference of Truth
-+ difference of domain
-+ difference of cognitive function
-+ necessary succession
-```
-
-Meaning is direct here precisely because the articulation has become the self-developing order of uncontaminated cognition, not because articulation has disappeared.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya specifies the combined higher-realm
-Support, universal uncontaminated status, and immediate succession. It also
-enumerates the remaining Truths and explains `anvaya` as following in
-accordance with the initial realization, rather than as a separate Truth.
-
-
-VAK 6.25 crossed from the final mundane preparation into the first uncontaminated Acceptance. VAK 6.26 shows that this threshold is not a solitary event. It generates the ordered content of the Path of Seeing.
-
-The distinction between Dharma and Anvaya is especially important. Realization first takes the Desire Realm form of a Truth, then follows that Truth through into its corresponding higher-domain field. Identity is maintained not by ignoring difference but by an ordered correspondence across it.
-
-Likewise, Acceptance and Knowing must remain distinct while internally connected. The first leads immediately to the second for every Truth and domain-pair. At this verse, their exact later path-functions remain deliberately open; what is secure is their generated order.
-
-This provides a fitting stopping-point for the first dive. Paramārtha Meaning has emerged neither as a detached item nor as a featureless intuition. It is Path: a rigorously ordered realization in which Truth, domain, cognitive function, purity-status, and succession determine one another.
-
-The kārikā states the Dharma-Knowing following the first Acceptance, the Anvaya pair for remaining suffering, and repetition across the other three Truths. Combined higher-domain Support, universal uncontaminated status, the explanations of Dharma and Anvaya, the full enumeration, immediate succession, and the specific counteractive Path Support are Bhāṣya determinations. “Articulated copula of direct realization” is the Organon's reconstruction.
+The Path clause makes the object relation especially precise.
+The Dharma pair takes as Support the Path that counteracts
+Desire Realm suffering. Calling this simply “a Path in the
+Desire Realm” would obscure the relation expressed by
+*pratipakṣa*. The [Bhāṣya](VAK_6.26_bhasya.md) preserves it.
 
 ## 10. OWL++ Seed
 
@@ -192,15 +215,15 @@ Class: DharmaKnowingAcceptance
 Class: DharmaKnowing
 Class: AnvayaKnowingAcceptance
 Class: AnvayaKnowing
-Class: DesireRealmTruthField
-Class: CollectiveHigherDomainTruthField
+Class: DesireRealmTruthSupport
+Class: CollectiveHigherDomainTruthSupport
 Class: SufferingTruth
 Class: OriginTruth
 Class: CessationTruth
 Class: PathTruth
 Class: SixteenMomentSequence
 
-ObjectProperty: hasCognitiveField
+ObjectProperty: hasSupport
 ObjectProperty: realizesTruth
 ObjectProperty: immediatelyPrecedes
 ObjectProperty: followsInAccordanceWith
@@ -209,23 +232,23 @@ ObjectProperty: hasPurityStatus
 ObjectProperty: includesFourMomentPatternFor
 
 DharmaKnowingAcceptance Facts:
-  hasCognitiveField DesireRealmTruthField
+  hasSupport DesireRealmTruthSupport
   immediatelyPrecedes DharmaKnowing
   hasPurityStatus UncontaminatedMoment
 
 DharmaKnowing Facts:
-  hasCognitiveField DesireRealmTruthField
+  hasSupport DesireRealmTruthSupport
   immediatelyPrecedes AnvayaKnowingAcceptance
   hasPurityStatus UncontaminatedMoment
 
 AnvayaKnowingAcceptance Facts:
-  hasCognitiveField CollectiveHigherDomainTruthField
+  hasSupport CollectiveHigherDomainTruthSupport
   followsInAccordanceWith DharmaKnowing
   immediatelyPrecedes AnvayaKnowing
   hasPurityStatus UncontaminatedMoment
 
 AnvayaKnowing Facts:
-  hasCognitiveField CollectiveHigherDomainTruthField
+  hasSupport CollectiveHigherDomainTruthSupport
   hasPurityStatus UncontaminatedMoment
 
 SixteenMomentSequence includesFourMomentPatternFor:
@@ -235,8 +258,7 @@ SixteenMomentSequence includesFourMomentPatternFor:
   PathTruth
 
 Constraint: Each Truth is realized through the ordered Dharma-Knowing-Acceptance, Dharma-Knowing, Anvaya-Knowing-Acceptance, and Anvaya-Knowing sequence.
-Constraint: The form and formless domains jointly constitute the cognitive field of each Anvaya pair.
+Constraint: The form and formless domains jointly constitute the Support of each Anvaya pair.
 Constraint: All moments in the realization sequence are uncontaminated.
 Constraint: Later functional classifications of Acceptance and Knowing are not asserted at 6.26.
-ProjectRule: ArticulatedDirectRealization = Truth order + domain order + cognitive-function order + immediate succession.
 ```

@@ -14,9 +14,12 @@ akṣīṇa-bhāvanā-heyaḥ phalasthaḥ saptakṛt-paraḥ |
 tri-catur-vidha-muktas tu dvi-tri-janmā kulaṃkulaḥ || 6.34 ||
 ```
 
-The first fruit contains distinguishable positions: a stream-enterer with
-cultivation-abandonable grades remaining has a bounded course, while one
-who has abandoned three or four grades is family-to-family.
+The bound on birth and the name of a fruit answer different questions. The
+Bhāṣya pauses over both before introducing the first subdivision.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1072–1073.
+Compare [Pradhan, pp. 355–357](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=187) and [Gokhale, p. 94, VI.35](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+The verse has *kulaṃkulaḥ*. Compare *kulaṅkulaḥ* in the running quotation.
 
 ## 3. Lexical Analysis
 
@@ -31,59 +34,68 @@ who has abandoned three or four grades is family-to-family.
 | **kulaṃkulaḥ** | masculine nominative singular technical designation | one going from family to family |
 
 ```text
-akṣīṇa-bhāvanā-heyaḥ | phala-sthaḥ | sapta-kṛt-paraḥ |
-tri-catur-vidha-muktaḥ | tu | dvi-tri-janmā | kulaṃ-kulaḥ
+# tokens: akṣīṇa-bhāvanā-heyaḥ phalasthaḥ saptakṛt-paraḥ tri-catur-vidha-muktaḥ tu dvi-tri-janmā kulaṃkulaḥ
 ```
-
-The source witness writes `kulaṅkulaḥ`; this study keeps the received
-`kulaṃkulaḥ` in its verse. Both halves classify positions in stream-entry;
-the Bhāṣya supplies the arguments for their birth bounds.
 
 ## 4. Grammar
 
-In the first half, **phalasthaḥ** is the person qualified by **akṣīṇa-bhāvanā-heyaḥ** and identified as **sapta-kṛt-paraḥ**. The compound does not say that no cultivation-abandonable grade has been removed; it says that the cultivation-abandonable factors have not been exhausted. The Bhāṣya accordingly glosses the condition as even one such grade remaining unabandoned.
+Three nominatives agree in each half. *-stha* locates the practitioner in the
+fruit, *-para* sets the outer limit. *Tu* changes the description. Resolve
+*muktas tu* to *muktaḥ + tu* and *janmā* to the nominative singular of the
+possessive compound in *-janman*. The two numeral pairs qualify distinct things.
+The verse gives no instruction to pair them in written order.
 
-In the second half, **tu** contrasts a more advanced first-fruit position. **tri-catur-vidha-muktaḥ** states the amount of release, **dvi-tri-janmā** the remaining birth-range, and **kulaṃkulaḥ** the practitioner's technical name.
-
-**para** in **sapta-kṛt-para** fixes an upper limit. It does not require exactly seven births. The compound is therefore construed as “seven at most.”
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PERSON[FRUIT=stream-entry, RESIDUE=cultivation-abandonable]
-  → TYPE[seven-at-most, MAX-BIRTHS=7]
-PERSON[FRUIT=stream-entry, GRADES-ABANDONED=3|4]
-  → TYPE[family-to-family, REMAINING-BIRTHS=2|3]
+```nltk-fcfg
+% start S
+# tokens: akṣīṇa-bhāvanā-heyaḥ phalasthaḥ saptakṛt-paraḥ tri-catur-vidha-muktaḥ tu dvi-tri-janmā kulaṃkulaḥ
+S[SEM=<(?limit & ?special)>] -> LIMIT[SEM=?limit] SPECIAL[SEM=?special]
+LIMIT[SEM=<(?left(?holder)&?bound(?holder))>] -> LEFT[CASE=nom,NUM=?n,SEM=?left] HOLDER[CASE=nom,NUM=?n,SEM=?holder] BOUND[CASE=nom,NUM=?n,SEM=?bound]
+SPECIAL[SEM=<(?free(?family)&?birth(?family))>] -> FREE[CASE=nom,NUM=?m,SEM=?free] BUT BIRTH[CASE=nom,NUM=?m,SEM=?birth] FAMILY[CASE=nom,NUM=?m,SEM=?family]
+LEFT[CASE=nom,NUM=sg,SEM=<\x.Unexhausted(x)>] -> 'akṣīṇa-bhāvanā-heyaḥ'
+HOLDER[CASE=nom,NUM=sg,SEM=<entrant>] -> 'phalasthaḥ'
+BOUND[CASE=nom,NUM=sg,SEM=<\x.Maximum(x,seven)>] -> 'saptakṛt-paraḥ'
+FREE[CASE=nom,NUM=sg,SEM=<\x.Freed(x,threefour)>] -> 'tri-catur-vidha-muktaḥ'
+BUT -> 'tu'
+BIRTH[CASE=nom,NUM=sg,SEM=<\x.Range(x,twothree)>] -> 'dvi-tri-janmā'
+FAMILY[CASE=nom,NUM=sg,SEM=<family>] -> 'kulaṃkulaḥ'
 ```
 
-The two birth constraints are given in the kārikā; the Bhāṣya explains
-their qualified scope and the unavailable five-grade resting position.
+```nltk-dep
+'phalasthaḥ' -> 'akṣīṇa-bhāvanā-heyaḥ'
+'saptakṛt-paraḥ' -> 'phalasthaḥ' | 'kulaṃkulaḥ'
+'kulaṃkulaḥ' -> 'tri-catur-vidha-muktaḥ' | 'dvi-tri-janmā'
+'tri-catur-vidha-muktaḥ' -> 'tu'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One established in the fruit whose factors abandonable by cultivation are
-> not exhausted is seven-at-most. But one freed from three or four grades,
-> having two or three births, is family-to-family.
+> One standing in the fruit whose cultivation-removable faults are unexhausted
+> has seven as the limit. But one freed from three or four kinds, with two or
+> three births, goes from family to family.
 
 ### Bhāṣya-informed study translation
 
-> One established in the fruit with cultivation-abandonable afflictions not
-> exhausted has at most seven births; one freed from three or four grades has
-> two or three births and is family-to-family.
+> For the stream-enterer established in the first fruit with the work of
+> Cultivation still before them, seven births is the utmost limit. Freed from
+> three or four grades and with two or three births in prospect, the
+> stream-enterer is called family-to-family.
 
 ## 6. Philosophical Translation
 
-The first fruit is one real attainment, but it does not erase the internal differences of the work that remains. The practitioner's position is determined not only by the fruit attained but by the residual affliction, the antidotal capacity acquired, and the resulting range of possible existence.
-
-Path-position therefore becomes existentially effective. As cultivation removes determinate grades, it contracts the range in which unresolved movement can continue. The fruit establishes the irreversible direction; cultivation determines how much of the course remains.
+How can one **make** the end of suffering if Nirvāṇa is unproduced? Dismantle a
+pavilion and one says one has made space. The act changes what obstructs access.
+The force of the verb remains real even where its apparent object never came
+into being.
 
 ## 7. Technical Vocabulary
 
 **`Phalastha / bhāvanā-heya` — fruit-established / cultivation-abandonable**
 
-The **phalastha** here is established in stream-entry, the first Noble fruit. This completion of the Path of Seeing is compatible with remaining **bhāvanā-heya**, afflictions abandonable through cultivation:
+The **phalastha** here is established in stream-entry, the first Noble fruit.
+This completion of the Path of Seeing is compatible with remaining
+**bhāvanā-heya**, afflictions abandonable through cultivation:
 
 ```text
 Seeing completed
@@ -91,23 +103,36 @@ Seeing completed
     → cultivation-residue may remain
 ```
 
-Fruit and residual task are not contradictory determinations. They identify completion at one Path-level and incompletion at another.
+Fruit and residual task are not contradictory determinations. They identify
+completion at one Path-level and incompletion at another.
 
 **`Srota-āpanna` — stream-enterer**
 
-The Bhāṣya analyzes **srota-āpanna** as one who has entered or attained the stream. The stream is the Path directed toward Nirvāṇa (*nirvāṇa-srotas*). The designation is thus Path-functional: the person's course has acquired an irreversible orientation.
+The Bhāṣya analyzes **srota-āpanna** as one who has entered or attained the
+stream. The stream is the Path directed toward Nirvāṇa (*nirvāṇa-srotas*). The
+designation is thus Path-functional: the person's course has acquired an
+irreversible orientation.
 
-Vasubandhu tests the precise boundary of this name against the initial “eighth person” and the already detached practitioner. His explanation associates full stream-entry with complete realization of the relevant stream, not merely first temporal contact with a Path moment.
+Vasubandhu tests the precise boundary of this name against the initial “eighth
+person” and the already detached practitioner. His explanation associates full
+stream-entry with complete realization of the relevant stream, not merely first
+temporal contact with a Path moment.
 
 **`Saptakṛtvaḥparama` — seven at most**
 
-The **seven-at-most** practitioner is a stream-enterer with cultivation-removable affliction still remaining. Seven is a maximum causal range rather than a mandatory itinerary; liberation may occur sooner.
+The **seven-at-most** practitioner is a stream-enterer with
+cultivation-removable affliction still remaining. Seven is a maximum causal
+range rather than a mandatory itinerary; liberation may occur sooner.
 
-The Bhāṣya discusses alternative analyses of what the scriptural number counts among gods, humans, and intermediate existences. The stable determination needed here is the upper bound, not one harmonized sectarian arithmetic.
+The Bhāṣya discusses alternative analyses of what the scriptural number counts
+among gods, humans, and intermediate existences. The stable determination needed
+here is the upper bound, not one harmonized sectarian arithmetic.
 
 **`Duḥkhasyānta / tat-prāpti-vibandha` — end of suffering / obstruction to attainment**
 
-The stream-enterer will make an end beyond which no new suffering connected with rebirth occurs. The Bhāṣya clarifies that Nirvāṇa is not thereby produced. What is removed is the obstruction to its attainment (*tat-prāpti-vibandha*):
+The stream-enterer will make an end beyond which no new suffering connected with
+rebirth occurs. The Bhāṣya clarifies that Nirvāṇa is not thereby produced. What
+is removed is the obstruction to its attainment (*tat-prāpti-vibandha*):
 
 ```text
 Nirvāṇa is not produced
@@ -117,7 +142,10 @@ obstruction to attainment is removed
 
 **`Kulaṃkula` — family-to-family**
 
-The **family-to-family** practitioner has abandoned three or four cultivation-removable grades and has two or three births remaining. The Bhāṣya distinguishes divine and human forms according to the domain in which those remaining births occur.
+The **family-to-family** practitioner has abandoned three or four
+cultivation-removable grades and has two or three births remaining. The Bhāṣya
+distinguishes divine and human forms according to the domain in which those
+remaining births occur.
 
 The designation correlates three dimensions:
 
@@ -129,62 +157,55 @@ affliction-grades abandoned
 
 **`Pañca / ṣaṣṭha-prakāra` — the fifth and sixth grades**
 
-The Bhāṣya asks why abandonment of five grades does not define another family-to-family position. Once the fifth is abandoned, the sixth must also be abandoned because that one remaining grade cannot obstruct the next fruit. Thus three or four grades constitute the family-to-family range; five cannot remain a stable classification.
+The Bhāṣya asks why abandonment of five grades does not define another
+family-to-family position. Once the fifth is abandoned, the sixth must also be
+abandoned because that one remaining grade cannot obstruct the next fruit. Thus
+three or four grades constitute the family-to-family range; five cannot remain a
+stable classification.
 
 ## 8. Logical Determination
 
-VAK 6.34 converts the ninefold scale into a classification of Path-persons:
+The examples retain the two ranges as ranges. The verse bounds the first course.
+The prose adds acquisition of the opposing uncontaminated faculty to the
+description of the second.
 
-```text
-FirstFruitEstablished
-    + CultivationAfflictionRemaining
-    → SevenAtMost
-    → remaining births ≤ 7
-
-FirstFruitEstablished
-    + GradesAbandoned ∈ {3, 4}
-    → FamilyToFamily
-    → remaining births ∈ {2, 3}
+```nltk-sem
+limit : (Unexhausted(entrant) & Maximum(entrant,seven))
+special : (Freed(family,threefour) & Range(family,twothree))
 ```
 
-The Bhāṣya adds a threshold rule:
-
-```text
-Grade5Abandoned
-    → Grade6Abandoned necessarily
-    → next fruit threshold crossed
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Unexhausted(entrant) & Maximum(entrant,seven)) & (Freed(family,threefour) & Range(family,twothree)))
+# THEORY obligatory
+# EXPECT obligatory F
+(Maximum(entrant,seven) & Required(entrant,seven))
+# THEORY faculty
+# EXPECT faculty T
+(Freed(family,threefour) & Acquired(family,antidote))
 ```
 
-The classification is therefore not a simple continuous count. Some states are stable positions; another possible count triggers a necessary qualitative transition.
-
-The full causal correlation is:
-
-```text
-fruit attained
-    + residual affliction-profile
-    + antidotal faculty acquired
-    → practitioner-type
-    → bounded existential range
+```nltk-valuation
+entrant => entrant
+seven => seven
+family => family
+threefour => threefour
+twothree => twothree
+antidote => antidote
+Unexhausted => {entrant}
+Maximum => {(entrant,seven)}
+Freed => {(family,threefour)}
+Range => {(family,twothree)}
+Required => {}
+Acquired => {(family,antidote)}
 ```
-
-In Organon terms, explicitly as project synthesis, the practitioner is not externally assigned a future. The transformed inner morphology determines which future courses remain possible. The Path's End operates as a real limit on Loka.
 
 ## 9. Interpretive Note
 
-**Translation note.** The prose makes `akṣīṇa` include even one grade
-remaining, reads `para` as an upper limit, and explains *srota-āpanna* through
-the stream of the Path. It also distinguishes ending suffering from producing
-Nirvāṇa. The count of births and the family-to-family designation are debated
-and qualified in the continuous Bhāṣya translation.
-
-
-VAK 6.33 established that each completed removal reveals a subtler determinate task. VAK 6.34 shows that these internal transformations are not confined to an inward psychological scale. They alter the practitioner's objective range of possible rebirth.
-
-This gives a precise sense to the “stream.” Stream-entry does not mean that every remaining movement has ceased. It means that all remaining movement is now bounded by an irreversible direction toward Nirvāṇa. The practitioner may occupy distinguishable positions within that one directed course.
-
-The fifth-sixth threshold is especially important. Quantitative advance accumulates until the remaining obstruction can no longer sustain the old fruit-position; a qualitative transition then follows necessarily. The next fruit is not arbitrarily awarded from outside but emerges when the residual structure can no longer block it.
-
-The two practitioner-types and their numerical correlations belong to the kārikā. The etymology of stream-entry, the maximum rather than mandatory reading of seven, the debates over counting, the non-production of Nirvāṇa, the threefold determination by abandonment, faculty, and birth, and the fifth-sixth threshold belong to the Bhāṣya. The interpretation of fruit as an existential limit and of the threshold as transition from quantity to quality is Organon synthesis.
+At Path Anvaya-Knowing the practitioner has acquired both the candidate Path and
+the fruit Path. This is why the commentary can call the stream complete while
+still discussing future births.
 
 ## 10. OWL++ Seed
 
@@ -221,9 +242,7 @@ Path removesObstructionTo Nirvana
 AbandonmentOfFifthGrade necessarilyTriggers AbandonmentOfSixthGrade
 
 KārikāRule: Remaining cultivation-affliction with first-fruit establishment implies SevenAtMost classification.
-KārikāRule: Abandonment of three or four grades implies FamilyToFamily classification.
+KārikāRule: FamilyToFamily combines three or four abandonments with the two-or-three-birth range.
 BhāṣyaRule: Seven births is a maximum and not a compulsory itinerary.
 BhāṣyaRule: Abandonment of the fifth grade necessarily carries abandonment of the sixth.
-ProjectRule: PathPosition determines a bounded range of possible future courses.
-ProjectRule: Quantitative cultivation crosses a threshold into qualitative fruit-transition.
 ```

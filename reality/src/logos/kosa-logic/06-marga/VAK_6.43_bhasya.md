@@ -5,11 +5,9 @@
 > tad-pāñcavidhyāt pañcaiva śuddhāvāsopapattayaḥ |
 > nirodha-lābhy anāgāmī kāya-sākṣī punar mataḥ || 6.43 ||
 
-> Five grades of intermingled cultivation correspond in order to five Pure-Abode rebirths. A non-returner who has attained cessation is called a bodily witness.
-
-The commentary relates five cultivation grades to five rebirths,
-explains the bodily witness, and then distinguishes the coarse
-classification from a much finer enumeration.
+> The five grades of intermingled cultivation of the fourth dhyāna account for
+> exactly five kinds of rebirth in the Pure Abodes. A non-returner who possesses
+> the attainment of cessation is called a bodily witness.
 
 ## 2. Continuous Sanskrit
 
@@ -125,9 +123,9 @@ resembling Nirvāṇa is directly realized through the body: during
 cessation there is no Consciousness, and the attainment arises with
 the body as its Basis. But the more exact explanation is this: on
 emerging, the practitioner receives a bodily tranquility never
-previously obtained, together with Cognition. The practitioner then
-recognizes how peaceful the cessation attainment is, how like
-Nirvāṇa. Thus its peace has been directly realized through the body.
+previously obtained, together with Cognition. Then it occurs to the
+practitioner, “How peaceful the attainment of
+cessation is! How like Nirvāṇa it is!” Thus its peace has been directly realized through the body.
 Making something directly present involves attainment and Knowing;
 this is the sense of direct realization here.
 
@@ -155,8 +153,7 @@ For even enumeration, one who has abandoned all nine grades on a
 lower dhyāna is counted as fully bound on the next higher one.
 The same reckoning applies from intermediate-existence completers
 through upward-streamers. Together these give 13,000 less 40, or
-12,960 non-returner positions. The intermediate numeral in the
-running Sanskrit still awaits collation.
+12,960 non-returner positions. The print supports that calculation.
 
 ## 4. Movement of the Commentary
 
@@ -171,6 +168,14 @@ detachment.
 
 ## 5. Translation and Interpretation
 
+Compare [Pradhan, pp. 363–364](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=191) and [Gokhale, p. 94, VI.44](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Pradhan p. 363 has *savijñānakāṃ kāyaśāntim*. The adjective agrees with bodily
+peace. The repeated *vata* voices the practitioner’s recognition, “How peaceful
+… how like Nirvāṇa!” On p. 364 the initial *dvā-* of the intermediate numeral is
+visible. The reckoning confirms 2,592 (16 × 6 × 9 × 3) and 12,960 for the five
+classes.
+
 **Translation decisions.** `Citta` is “Consciousness” in the moment
 counts; `vijñāna` in `savijñānakāṃ` is Cognition upon emergence.
 `Jñāna` is Knowing. The Bhāṣya's `evaṃ tu bhavitavyam` marks its
@@ -178,7 +183,7 @@ preferred clarification after the first gloss through the bodily Basis.
 `Sāsrava` conditions rebirth; it is not interchangeable with the
 uncontaminated part of the mixed practice. The fine numerical
 calculation is translated through its component counts and explicit
-total while damaged intermediate forms remain open for collation.
+total. Compare the printed numeral on p. 364.
 
 **Organon determination.** Attainment of cessation, bodily continuity,
 and subsequent Cognition and Knowing are temporally distinct. The
@@ -200,6 +205,6 @@ new fruits. These are project syntheses.
 ## 7. Review Status
 
 The complete running unit [363|06]–[364|08-364|09] is present.
-Uneven readings, especially the intermediate numeral, await
-collation. The kārikā anchor copies the study's Bhāṣya-informed
+The intermediate numeral is checked against Pradhan p. 364 in §5. The kārikā
+anchor copies the study's Bhāṣya-informed
 translation exactly. Next: 6.44.

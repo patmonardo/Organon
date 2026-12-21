@@ -5,11 +5,9 @@
 > na parāvṛtta-janmāryaḥ kāme dhātv-antaropagaḥ |
 > sa cordhva-jaś ca naivākṣa-saṃcāra-parihāṇi-bhāk || 6.41 ||
 
-> A Noble reborn in the desire realm does not proceed to another realm. Neither that one nor a Noble born higher undergoes a change of faculties or falls away.
-
-The commentary scopes the realm restriction and explains why two
-specified Noble positions no longer admit faculty transfer or falling
-away.
+> A Noble who has undergone a further birth in the Desire Realm does not pass to
+> another Realm. Neither that practitioner nor a Noble born above undergoes a
+> change of faculties or falls away.
 
 ## 2. Continuous Sanskrit
 
@@ -61,8 +59,7 @@ This is the complete running unit from [361|15] through [362|09] in
 `Vasubandhu/Sources/kosabhasya.txt`; [362|10] returns to the
 intermingled-dhyāna discussion of 6.42. Source labels are removed
 and line breaks editorial. Uneven forms and the compressed second
-response to Śakra's statement remain as transmitted and await
-collation.
+response to Śakra's statement remain as transcribed. The translation follows the print below.
 
 ## 3. Continuous Translation
 
@@ -76,8 +73,7 @@ upward-streamer whose furthest point is the summit of existence.
 
 But Śakra spoke of a future birth among the gods called Akaniṣṭha.
 The Vaibhāṣikas reply that he was unfamiliar with the Abhidharma.
-A further compressed reply in the witness appears to permit the
-statement as encouragement; its exact wording remains uncertain.
+Even the Blessed One did not check him, because Śakra was to be encouraged.
 
 Neither the Noble who has undergone another Desire Realm birth nor
 a Noble born in a higher realm transfers faculties or falls away in
@@ -105,6 +101,13 @@ desire-detachment suffices for intermediate-existence completion.
 
 ## 5. Translation and Interpretation
 
+Compare [Pradhan, pp. 361–362](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=190) and [Gokhale, p. 94, VI.42](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Pradhan p. 361 supplies *bhagavatā ’py anivāraṇaṃ saṃharṣaṇīyatvāt*. This
+explains why the Blessed One did not stop Śakra from saying it. The need to
+encourage him is distinct from the Vaibhāṣika judgment about Śakra’s command of
+Abhidharma.
+
 **Translation decisions.** The first-line `kāme` scopes the rule
 against realm transfer to another birth in the Desire Realm. The
 Form Realm case is an explicit contrast. `Akṣa` in the verse is read
@@ -131,5 +134,5 @@ project synthesis.
 ## 7. Review Status
 
 The complete running unit [361|15]–[362|09] is present. The Śakra
-exchange and uneven readings await collation. The kārikā anchor
+exchange is read with Pradhan p. 361. The kārikā anchor
 copies the study's Bhāṣya-informed translation exactly. Next: 6.42.

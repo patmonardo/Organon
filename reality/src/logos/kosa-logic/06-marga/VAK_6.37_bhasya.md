@@ -5,12 +5,10 @@
 > so 'ntarotpanna-saṃskārāsaṃskāra-parinirvṛtiḥ |
 > ūrdhvasrotāś ca sa dhyāne vyavakīrṇo 'kaniṣṭhagaḥ || 6.37 ||
 
-> The non-returner reaches final Nirvāṇa in the intermediate state, after
-> arising, with exertion, or without exertion; that one is also an upward-
-> streamer. With intermingled dhyāna, the upward-streamer goes to Akaniṣṭha.
-
-The verse expands one attained fruit into five modes of final completion
-and specifies the intermingled-dhyāna upward course.
+> The non-returner may reach final Nirvāṇa in the intermediate existence, soon
+> after rebirth, with exertion or without exertion. A fifth proceeds upward
+> beyond the first station of rebirth. For this upward-streamer, when dhyāna is
+> intermingled, the furthest destination is Akaniṣṭha.
 
 ## 2. Continuous Sanskrit
 
@@ -86,7 +84,7 @@ Nirvāṇa with a remainder; others say without a remainder. The latter
 is rejected because this person lacks mastery over relinquishing the
 lifespan.
 
-The one who completes with exertion has not relaxed Path application
+According to the account reported here, the one who completes with exertion keeps applying the Path
 after rebirth and reaches final Nirvāṇa through effort and the operation
 of the carrying Path. The one who completes without exertion does so
 without that renewed effort, lacking the same engaged carrying Path.
@@ -116,6 +114,13 @@ residual anuśaya. For the upward-streamer it defines the ascending
 course and gives cause and result as two bases of differentiation.
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 358–359](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=189) and [Gokhale, p. 94, VI.38](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Keep *vyavakīrṇo ’kaniṣṭhagaḥ* in the study after the local quotation. Gokhale’s
+*vyavakīrṇe* makes *dhyāne vyavakīrṇe* a locative absolute. The reprise in 6.42
+uses that construction. The prose here states the relation actively, *yena
+dhyānaṃ vyavakīrṇam*, “by whom dhyāna has been intermingled.”
 
 **Translation decisions.** `Antarā`, `utpanna`, `saṃskāra`, and
 `asaṃskāra` are expanded as alternative completion modes; the compound

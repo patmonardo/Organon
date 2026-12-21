@@ -5,12 +5,9 @@
 > punas trīṃs trividhān kṛtvā nava rūpopagāḥ smṛtāḥ |
 > tad-viśeṣaḥ punaḥ karma-kleśendriya-viśeṣataḥ || 6.39 ||
 
-> By dividing the three types into three again, nine Form-going non-returners
-> are reckoned. Their further distinctions are due to differences in karma,
-> affliction, and Faculty.
-
-The source supplies both halves of 6.39: a three-by-three count of
-form-going non-returners and the grounds of their differentiation.
+> Subdivide each of three groups into three and nine Form-going non-returners
+> are reckoned. Differences in karma, active affliction and faculty account in
+> turn for their differentiation.
 
 ## 2. Continuous Sanskrit
 
@@ -72,7 +69,7 @@ may be distinguished by rapid, less rapid, and delayed completion.
 Their difference depends on differences of karma, affliction, and
 faculty. For the three principal types in the order just given, the
 accumulated actions bear results at coming-to-be, at rebirth, and in a
-later existence, respectively. Their active afflictions are mild,
+later existence, respectively. The manifestations of their afflictions are mild,
 medium, and strong, respectively, while their faculties are strong,
 medium, and mild. The ordering of affliction and faculty is inverse.
 
@@ -92,6 +89,14 @@ and allocates the variables across the first two and final triads.
 An alternative speed-based subdivision is also preserved.
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 360–361](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=190) and [Gokhale, p. 94, VI.40](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+The broader use of *upapadyaparinirvāyin* includes all three who finish after
+arising, including those distinguished by exertion. *Vā* introduces the
+alternative timing analysis. *Yathākramaṃ* preserves the order of the three
+principal cases, while *yathāyogam* qualifies how the criteria apply within the
+nine.
 
 **Translation decisions.** `Karma` is differentiated by the timing of
 its result; `kleśa` here is active manifestation (`samudācāra`);

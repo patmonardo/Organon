@@ -14,9 +14,13 @@ sa pluto 'rdha-plutaḥ sarva-cyutaś cānyo bhavāgragaḥ |
 ārūpyagaś caturdhānya iha nirvāpako 'paraḥ || 6.38 ||
 ```
 
-The Akaniṣṭha-bound upward-streamer has three possible routes. The verse
-then adds an upward course to the summit of existence, a fourfold
-Formless Realm type, and completion in this life.
+Three routes to one limit, a second limit, and then two changes of subject. Each
+new *anyaḥ* needs its own antecedent.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1080–1081.
+Compare [Pradhan, pp. 359–360](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=189) and [Gokhale, p. 94, VI.39](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+The study joins *ca anyaḥ* as *cānyaḥ*. The final *anyaḥ* before *iha* gives
+*anya iha*.
 
 ## 3. Lexical Analysis
 
@@ -36,59 +40,66 @@ Formless Realm type, and completion in this life.
 | **aparaḥ** | masculine nominative singular | another, a further type |
 
 ```text
-saḥ | plutaḥ | ardha-plutaḥ | sarva-cyutaḥ | ca | anyaḥ | bhava-agra-gaḥ |
-ārūpya-gaḥ | caturdhā | anyaḥ | iha | nirvāpakaḥ | aparaḥ
+# tokens: saḥ plutaḥ ardha-plutaḥ sarva-cyutaḥ ca anyaḥ bhavāgra-gaḥ ārūpya-gaḥ caturdhā anyaḥ iha nirvāpakaḥ aparaḥ
 ```
-
-The Bhāṣya controls the technical force of `sarvacyuta`, whose bare
-etymology could mislead, and expands the compact taxonomy. Its source
-verse reads `ārugyagaḥ` where this study has `ārūpyagaḥ`.
 
 ## 4. Grammar
 
-The opening **saḥ** resumes the Akaniṣṭha-bound upward-streamer of VAK 6.37. **plutaḥ**, **ardhaplutaḥ**, and **sarvacyutaḥ** are alternative predicates subdividing that one type.
+*Saḥ* resumes the Akaniṣṭha case. Restore *ca + anyaḥ* and *caturdhā + anyaḥ*.
+The first *anyaḥ* still varies the upward-streamer. The second changes the class
+under discussion. *Caturdhā* distributes the direct formless case. *Aparaḥ*
+picks up a final alternative with deictic *iha*.
 
-**anyaḥ bhavāgragaḥ** introduces a contrasting upward-streamer whose maximal destination is the summit of existence. The following compact sequence then adds **another** non-returner who goes to the formless realm and is **fourfold**, and **a further** non-returner who attains final nirvāṇa **here**.
-
-The verse lists routes and destinations. Their relation to mixed or unmixed dhyāna, insight or calm disposition, and the exact fourfold expansion are Bhāṣya determinations.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-UPWARD-STREAMER[MAXIMUM=Akaniṣṭha, ROUTE=leap|half-leap|all-stations]
-UPWARD-STREAMER[DHYĀNA=unmixed, MAXIMUM=summit-of-existence]
-NON-RETURNER[DESTINATION=formless, COMPLETION-MODE=one-of-four]
-NON-RETURNER[COMPLETION=present-life]
+```nltk-fcfg
+% start S
+# tokens: saḥ plutaḥ ardha-plutaḥ sarva-cyutaḥ ca anyaḥ bhavāgra-gaḥ ārūpya-gaḥ caturdhā anyaḥ iha nirvāpakaḥ aparaḥ
+S[SEM=<(?routes & ?alternate & ?direct & ?present)>] -> ROUTES[SEM=?routes] ALTERNATE[SEM=?alternate] DIRECT[SEM=?direct] PRESENT[SEM=?present]
+ROUTES[SEM=<(?leap(?he)&?half(?he)&?allway(?he))>] -> HE[CASE=nom,NUM=?n,SEM=?he] LEAP[CASE=nom,NUM=?n,SEM=?leap] HALF[CASE=nom,NUM=?n,SEM=?half] ALLWAY[CASE=nom,NUM=?n,SEM=?allway] AND
+ALTERNATE[SEM=<?summit(unmixed)>] -> OTHER[CASE=nom,NUM=?n] SUMMIT[CASE=nom,NUM=?n,SEM=?summit]
+DIRECT[SEM=<?four(?formless)>] -> FORMLESS[CASE=nom,NUM=?n,SEM=?formless] FOUR[SEM=?four] OTHER[CASE=nom,NUM=?n]
+PRESENT[SEM=<?end(?here)>] -> HERE[SEM=?here] END[CASE=nom,NUM=?n,SEM=?end] LAST[CASE=nom,NUM=?n]
+HE[CASE=nom,NUM=sg,SEM=<ascent>] -> 'saḥ'
+LEAP[CASE=nom,NUM=sg,SEM=<\x.Route(x,leap)>] -> 'plutaḥ'
+HALF[CASE=nom,NUM=sg,SEM=<\x.Route(x,partial)>] -> 'ardha-plutaḥ'
+ALLWAY[CASE=nom,NUM=sg,SEM=<\x.Route(x,each)>] -> 'sarva-cyutaḥ'
+AND -> 'ca'
+OTHER[CASE=nom,NUM=sg] -> 'anyaḥ'
+SUMMIT[CASE=nom,NUM=sg,SEM=<\x.Limit(x,summit)>] -> 'bhavāgra-gaḥ'
+FORMLESS[CASE=nom,NUM=sg,SEM=<direct>] -> 'ārūpya-gaḥ'
+FOUR[SEM=<\x.Fourfold(x)>] -> 'caturdhā'
+HERE[SEM=<here>] -> 'iha'
+END[CASE=nom,NUM=sg,SEM=<\x.Completes(present,x)>] -> 'nirvāpakaḥ'
+LAST[CASE=nom,NUM=sg] -> 'aparaḥ'
 ```
 
-The kārikā names the types. The prose specifies the traversed stations,
-meditative conditions, and the fact that maximal destinations do not
-prescribe every practitioner's actual itinerary.
+```nltk-dep
+'plutaḥ' -> 'saḥ' | 'ardha-plutaḥ' | 'sarva-cyutaḥ' | 'bhavāgra-gaḥ' | 'ārūpya-gaḥ' | 'nirvāpakaḥ'
+'sarva-cyutaḥ' -> 'ca'
+'bhavāgra-gaḥ' -> 'anyaḥ'
+'ārūpya-gaḥ' -> 'caturdhā' | 'anyaḥ'
+'nirvāpakaḥ' -> 'iha' | 'aparaḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> That one is a leaper, a half-leaper, or one who passes through all
-> the stations; another goes to the summit of existence. Another who
-> goes to the formless realm is fourfold; a further one attains final
-> Nirvāṇa here.
+> That one leaps, half leaps or departs from every station. Another goes to the
+> summit of existence. Another, going to the formless, is fourfold. A further
+> one brings about extinction here.
 
 ### Bhāṣya-informed study translation
 
-> That upward-streamer is a leaper, a half-leaper, or one who passes through all
-> the stations; another goes to the summit of existence. One who goes to the
-> formless realm is fourfold; another attains final Nirvāṇa here.
+> The Akaniṣṭha-bound upward-streamer may leap over the intervening stations,
+> skip some, or pass through them all. Another upward-streamer has the summit of
+> existence as the limit. A non-returner going directly to the Formless Realm is
+> of four kinds. A further one reaches final Nirvāṇa here in this life.
 
 ## 6. Philosophical Translation
 
-The upward Path does not have one necessary itinerary. A practitioner
-may leap over the intervening stations, traverse only part of them, or
-make every station a moment of the ascent. Another course proceeds
-through Form Realm stations without entering the Pure Abodes, then
-through formless rebirths to the highest conditioned existence.
-
-But no future trajectory is absolutely required: the remaining course may also be completed here. The Path is therefore determined by its cultivated disposition and causal history, not by a universal demand to occupy every possible higher domain.
+A limit says how far the course can go. The Bhāṣya expressly allows completion
+partway through the ascent. Its comparison with seven births in 6.34 gives the
+same modal force to a place and a number.
 
 ## 7. Technical Vocabulary
 
@@ -107,19 +118,27 @@ sarvacyuta
     passes successively through all relevant stations
 ```
 
-These are route-differences within one fruit and one maximal destination. They do not name distinct Noble fruits.
+These are route-differences within one fruit and one maximal destination. They
+do not name distinct Noble fruits.
 
 **`Pluta` — leaper**
 
-The leaper is first reborn in a lower Form Realm station and then, through the force of prior cultivation, reaches Akaniṣṭha without sinking into the intermediate stations. Its ascent is discontinuous with respect to the available loci.
+The leaper is first reborn in a lower Form Realm station and then, through the
+force of prior cultivation, reaches Akaniṣṭha without sinking into the
+intermediate stations. Its ascent is discontinuous with respect to the available
+loci.
 
 **`Ardhapluta` — half-leaper**
 
-The half-leaper enters the Pure-Abode sequence but bypasses one or more stations before Akaniṣṭha. The path traverses part of the articulated field rather than either skipping or occupying all of it.
+The half-leaper enters the Pure-Abode sequence but bypasses one or more stations
+before Akaniṣṭha. The path traverses part of the articulated field rather than
+either skipping or occupying all of it.
 
 **`Sarvacyuta` — traverser of every station**
 
-Here **sarvacyuta** must not be rendered from bare etymology as simply “fallen from everything.” The Bhāṣya explicitly explains the practitioner as passing through all relevant intermediate stations before entering Akaniṣṭha.
+Here **sarvacyuta** must not be rendered from bare etymology as simply “fallen
+from everything.” The Bhāṣya explicitly explains the practitioner as passing
+through all relevant intermediate stations before entering Akaniṣṭha.
 
 The route remains strictly directional: the non-returner does not take
 a second birth in the same station and does not return to a lower one.
@@ -134,7 +153,9 @@ attainments and is reborn at intervening stations, **without entering
 the Pure Abodes**. The subsequent formless rebirths lead to the summit,
 where final nirvāṇa is attained.
 
-Akaniṣṭha and *bhavāgra* are maximal possible termini, not mandatory destinations in every case. Like “seven-at-most,” the designation fixes an upper bound; completion may occur earlier.
+Akaniṣṭha and *bhavāgra* are maximal possible termini, not mandatory
+destinations in every case. Like “seven-at-most,” the designation fixes an upper
+bound; completion may occur earlier.
 
 **`Śamatha-carita / vipaśyanā-carita` — calm and insight dispositions**
 
@@ -150,7 +171,8 @@ vipaśyanā-carita
     → bhavāgra-bound course
 ```
 
-This is a local Abhidharma causal classification. It should not be expanded here into a claim that insight and calm universally entail these destinations.
+This is a local Abhidharma causal classification. It should not be expanded here
+into a claim that insight and calm universally entail these destinations.
 
 **`Ārūpyaga` — Formless Realm goer**
 
@@ -161,71 +183,66 @@ effortful, effortless, and upward-streaming carries forward the preceding
 taxonomy; the local prose does not enumerate them or explain the absence
 of intermediate-state completion.
 
-In this verse **ārūpya** names the literal formless existential realm and its attainments. It must remain distinct from the project's broader use of “formless” for transcendental non-fixation upon achieved forms.
+In this verse **ārūpya** names the literal formless existential realm and its
+attainments. It must remain distinct from the project's broader use of
+“formless” for transcendental non-fixation upon achieved forms.
 
 **`Iha nirvāpaka` — one who completes here**
 
-The final type is the **dṛṣṭadharma-parinirvāyin**, one who attains final nirvāṇa here in the presently experienced existence. This case tests the necessity of passage through a higher Realm. Which conditions for completion can already be fulfilled here?
+The final type is the **dṛṣṭadharma-parinirvāyin**, one who attains final
+nirvāṇa here in the presently experienced existence. This case tests the
+necessity of passage through a higher Realm. Which conditions for completion can
+already be fulfilled here?
 
 ## 8. Logical Determination
 
-The Akaniṣṭha-bound route admits three traversal functions:
+`Route` lists alternative itineraries under one heading. `unmixed` still ascends
+through Form. `direct` begins with a departure from here into the Formless
+Realm.
 
-```text
-AkaniṣṭhaBound(route):
-    SkipAllIntermediateStations
-    or SkipSomeIntermediateStations
-    or TraverseAllIntermediateStations
+```nltk-sem
+routes : (Route(ascent,leap) & Route(ascent,partial) & Route(ascent,each))
+alternate : Limit(unmixed,summit)
+direct : Fourfold(direct)
+present : Completes(present,here)
 ```
 
-The alternative upward route is:
-
-```text
-UnmixedDhyāna
-    + CalmDisposition
-    → SuccessiveAttainments
-    → BypassPureAbodes
-    → FormlessStations
-    → SummitOfExistence
-    → Parinirvāṇa
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Route(ascent,leap) & Route(ascent,partial) & Route(ascent,each)) & Limit(unmixed,summit) & Fourfold(direct) & Completes(present,here))
+# THEORY maximum
+# EXPECT maximum F
+(Limit(unmixed,summit) & Required(unmixed,summit))
+# THEORY bypass
+# EXPECT bypass T
+(Fourfold(direct) & Skips(unmixed,abodes))
 ```
 
-The broader classification adds:
-
-```text
-FormlessRealmNonReturner
-    → four completion modes
-
-PresentLifeCompletion
-    → Parinirvāṇa here
+```nltk-valuation
+ascent => ascent
+leap => leap
+partial => partial
+each => each
+unmixed => unmixed
+summit => summit
+direct => direct
+present => present
+here => here
+abodes => abodes
+Route => {(ascent,leap),(ascent,partial),(ascent,each)}
+Limit => {(unmixed,summit)}
+Fourfold => {direct}
+Completes => {(present,here)}
+Required => {}
+Skips => {(unmixed,abodes)}
 ```
-
-The Bhāṣya thus establishes a causal chain:
-
-```text
-contemplative disposition
-    → meditative configuration
-    → admissible route through existential domains
-    → maximal destination
-```
-
-In Organon terms, explicitly as project synthesis, a Path is not defined by destination alone. Its route—skipping, partial traversal, complete traversal, or present completion—is the objective expression of the cultivation already formed within it.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya expands the three Akaniṣṭha routes, assigns
-unmixed dhyāna and a calm disposition to the summit-bound course, excludes
-the Pure Abodes from that route, and explains
-both endpoints as maxima. It names the fourfold Formless Realm type,
-specifies after-arising as its first member, and names the present-life
-completer `dṛṣṭadharmaparinirvāyin`.
-
-
-VAK 6.38 gives a strikingly exact meaning to “course of action.” The same End can govern several valid paths because the intermediate domains are not externally obligatory steps. Their relevance is determined by the practitioner's formed capacity and contemplative disposition.
-
-This is also why the literal *ārūpya* trajectory must not be equated with transcendence as such. Reaching a formless domain remains a determinate course within conditioned existence, culminating at *bhavāgra*. Transcendental freedom is disclosed more rigorously by the fact that final completion can occur **here**: no higher conditioned domain is itself the absolute End.
-
-The route-types, summit-goer, fourfold formless goer, and present-life completion belong to the kārikā. Their exact itineraries, restrictions, maximal-limit interpretation, mixed/unmixed dhyāna distinction, calm/insight dispositions, fourfold expansion, and identification of present-life completion belong to the Bhāṣya. The route as objective expression of formed cultivation and the contrast between literal *ārūpya* and transcendental non-fixation are Organon synthesis.
+*Śamathacarita* describes the practitioner whose upper limit is the summit.
+*Vipaśyanācarita* refers back to the Akaniṣṭha course. The five Form-going
+types, the direct formless case and completion here make seven at this level.
 
 ## 10. OWL++ Seed
 
@@ -276,5 +293,4 @@ KārikāRule: Akaniṣṭha-bound upward-streamer has three route-types.
 KārikāRule: Formless Realm non-returner is fourfold.
 KārikāRule: Another non-returner reaches final nirvāṇa here.
 BhāṣyaRule: Contemplative disposition and meditative configuration condition the upward trajectory.
-ProjectRule: Higher conditioned destination is not identical with the absolute End of the Path.
 ```

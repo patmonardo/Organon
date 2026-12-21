@@ -1,4 +1,4 @@
-"""Check the opening of Mārga through entry into certainty in 6.01–25."""
+"""Check Mārga through diamond-like concentration in 6.01–44."""
 
 from itertools import pairwise, permutations, product
 from pathlib import Path
@@ -1656,6 +1656,432 @@ class EntryTests(MargaStudy):
                 results, errors = self.change_valuation(old, new)
                 self.assertIn("verse=T", results)
                 self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class DharmaAnvayaTests(MargaStudy):
+    filename = "VAK_6.26.md"
+
+    def test_dual_and_two_scopes(self):
+        self.check_study()
+        self.check_features([("śeṣe", "NUM=sg", "NUM=du"),
+                             ("anvaya-kṣānti-jñāne", "NUM=du", "NUM=sg"),
+                             ("satya-traye", "NUM=sg", "NUM=pl")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree[-2][0].label(), "tathā")
+        self.assertEqual(tree[-1][0], "tathā")
+
+    def test_support_and_succession(self):
+        for old, new, theory in [
+            ("(sv,oa)", "(sv,ok)", "order"),
+            ("(ck,desirecessation)", "(ck,uppercessation)", "pairs"),
+            ("(upperpain,formless)", "(upperpain,formrealm)", "combined"),
+            ("InfluxFree => {sa,sk,", "InfluxFree => {sa,", "purity"),
+            ("(pu,upperpath)", "(pu,upperpath),(pu,counterpath)", "single"),
+        ]:
+            with self.subTest(theory=theory):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class ThreeSensesOfRealizationTests(MargaStudy):
+    filename = "VAK_6.27.md"
+
+    def test_singular_reference_and_three_names(self):
+        self.check_study()
+        self.check_features([("ṣoḍaśa-cittaḥ", "NUM=sg", "NUM=pl"),
+                             ("tridhā", "SIZE=three", "SIZE=two"),
+                             ("saḥ", "REF=<realization>", "REF=<highest>"),
+                             ("agra-dharma-eka-bhūmikaḥ", "GEN=m", "GEN=f")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree.label(), "satya-abhisamayaḥ")
+        self.assertEqual(tree[-2][0], "tridhā")
+        self.assertEqual(tree[-1][0], "saḥ")
+
+    def test_distinctions_while_suffering_is_seen(self):
+        for old, new, theory in [
+            ("Participates => {", "Participates => {(feeling,seeing),", "scope"),
+            ("Participates => {", "Participates => {(discipline,support),", "scope"),
+            ("Realized => {", "Realized => {(origin,seeing),", "seeing_now"),
+            ("Realized => {", "Realized => {(path,support),", "seeing_now"),
+            ("(cessation,actualize)", "(cessation,abandon)", "work_now"),
+            ("(path,work)", "(origin,work)", "work_now"),
+            ("Admitted => {", "Admitted => {singlevision,", "unity"),
+            ("Open => {emergence}", "Open => {}", "unity"),
+        ]:
+            with self.subTest(new=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_moments_match_previous_verse(self):
+        def valuation(study):
+            return load_valuation(dict(BLOCK.findall(section(study, 8)))["nltk-valuation"])
+
+        moments = valuation(self.study)["Moment"]
+        self.assertEqual(len(moments), 16)
+        previous = Path(__file__).resolve().parents[1] / "06-marga" / "VAK_6.26.md"
+        sequence = valuation(previous.read_text(encoding="utf-8"))
+        self.assertEqual(moments, sequence["Acceptance"] | sequence["Knowing"])
+        self.assertEqual(moments, {(m,) for pair in sequence["Next"] for m in pair})
+
+    def test_ground_is_shared_for_every_choice(self):
+        for ground in ("access", "intermediate", "first", "second", "third", "fourth"):
+            with self.subTest(ground=ground):
+                _, errors = self.change_valuation(",first)", f",{ground})")
+                self.assertEqual(errors, [])
+        for moment in ("highest", "sa", "cv", "pv"):
+            with self.subTest(moment=moment):
+                _, errors = self.change_valuation(f"({moment},first)", f"({moment},second)")
+                self.assertEqual(errors, ["theory ground: expected T, got F"])
+
+
+class SeeingBoundaryTests(MargaStudy):
+    filename = "VAK_6.28.md"
+
+    def test_ordered_compounds_and_causal_ablative(self):
+        self.check_study()
+        self.check_features([("jñānāni", "NUM=pl", "NUM=sg"),
+                             ("mārgāḥ", "GEN=m", "GEN=n"),
+                             ("adṛṣṭa-dṛṣṭeḥ", "CASE=abl", "CASE=gen"),
+                             ("kṣaṇāḥ", "NUM=pl", "NUM=sg")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree.label(), "mārgāḥ")
+        self.assertEqual(tree[-1].label(), "dṛṅ-mārgaḥ")
+
+    def test_yathakramam_cannot_reverse_functions(self):
+        reversed_order = self.study.replace("Function(x,z) & Function(y,w)",
+                                            "Function(x,w) & Function(y,z)")
+        _, errors = check_grammar(reversed_order, strict=True)
+        self.assertIn("Function(acceptance,release) & Function(knowing,immediacy)",
+                      " ".join(errors))
+
+    def test_last_pair_crosses_boundary_on_same_support(self):
+        def valuation(number):
+            folder = Path(__file__).resolve().parents[1] / "06-marga"
+            study = (folder / f"VAK_6.{number}.md").read_text(encoding="utf-8")
+            return load_valuation(dict(BLOCK.findall(section(study, 8)))["nltk-valuation"])
+
+        sequence, realization, current = map(valuation, (26, 27, 28))
+        for kind in ("Acceptance", "Knowing"):
+            self.assertEqual(current[kind], sequence[kind])
+        supports = dict(sequence["Support"])
+        expected = {(a, k) for a, k in sequence["Next"] if (a,) in sequence["Acceptance"]}
+        self.assertEqual(current["Paired"], expected)
+        self.assertEqual(len(expected), 8)
+        for a, k in expected:
+            self.assertEqual(supports[a], supports[k])
+        self.assertEqual(current["Seeing"], realization["Moment"] - {("pv",)})
+        self.assertEqual(current["Cultivation"], {("pv",)})
+        self.assertEqual(len(current["Seeing"] & current["Knowing"]), 7)
+        self.assertEqual({(a, k) for a, k in expected if (k,) in current["Cultivation"]},
+                         {("pu", "pv")})
+
+    def test_severance_novelty_and_completion(self):
+        for old, new, theory in [
+            ("(knowing,disconnectionacquisition)", "(acceptance,disconnectionacquisition)", "acts"),
+            ("UnseenTruthAt => {}", "UnseenTruthAt => {pv}", "last"),
+            ("IncompleteAt => {sk,", "IncompleteAt => {", "boundary"),
+            ("MaintainsAbandonment => {pv}", "MaintainsAbandonment => {pu}", "overreach"),
+            ("(pv,eightknowings)", "(pu,eightknowings)", "reasons"),
+        ]:
+            with self.subTest(theory=theory):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("verse=T", results)
+                self.assertEqual(len(errors), 1)
+                self.assertIn(f"theory {theory}:", errors[0])
+
+
+class TwoFollowersTests(MargaStudy):
+    filename = "VAK_6.29.md"
+
+    def test_two_people_in_fifteen_moments(self):
+        self.check_study()
+        self.check_features([("teṣu", "NUM=pl", "NUM=du"),
+                             ("tīkṣṇa-indriyau", "NUM=du", "NUM=pl"),
+                             ("dharma-anusāriṇau", "NUM=du", "NUM=pl"),
+                             ("ahīna-bhāvanā-heyau", "NUM=du", "NUM=sg"),
+                             ("phala-ādya-pratipannakau", "NUM=du", "NUM=sg")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree.label(), "dharma-anusāriṇau")
+        self.assertEqual(tree[-1][0], "ahīna-bhāvanā-heyau")
+
+    def test_prior_route_is_distinct_from_faculty(self):
+        for old, new, theory in [
+            ("(faithfollower,gentle)", "(faithfollower,sharp)", "verse"),
+            ("(faithfollower,meaning,trustanother)", "(faithfollower,meaning,personalstudy)", "meaning"),
+            ("(dharmafollower,meaning,personalstudy)", "(dharmafollower,meaning,trustanother)", "meaning"),
+            ("FullyBound => {faithfollower,dharmafollower}", "FullyBound => {faithfollower}", "bonds"),
+        ]:
+            with self.subTest(old=old):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_condition_applies_individually_and_only_in_one_direction(self):
+        for bound, other in permutations(("faithfollower", "dharmafollower")):
+            with self.subTest(bound=bound):
+                study = self.study.replace("{faithfollower,dharmafollower}", "{" + bound + "}")
+                # The other practitioner can still approach the first fruit (6.30).
+                self.assertEqual(check_logic(study, strict=True)[1], [])
+                for remaining in (bound, other):
+                    changed = study.replace(
+                        "Approaches => {(faithfollower,streamentry),(dharmafollower,streamentry)}",
+                        f"Approaches => {{({remaining},streamentry)}}")
+                    expected = [] if remaining == bound else ["theory verse: expected T, got F"]
+                    self.assertEqual(check_logic(changed, strict=True)[1], expected)
+
+    def test_approaching_is_distinct_from_attainment(self):
+        for person in ("faithfollower", "dharmafollower"):
+            with self.subTest(person=person):
+                results, errors = self.change_valuation("Established => {}",
+                                                        f"Established => {{({person},streamentry)}}")
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, ["theory first: expected T, got F"])
+
+
+class PriorAbandonmentFruitTests(MargaStudy):
+    filename = "VAK_6.30.md"
+
+    def test_duals_limits_and_direction(self):
+        self.check_study()
+        self.check_features([("pañca-prakāra-ghnau", "NUM=du", "NUM=sg"),
+                             ("dvitīye", "CASE=loc", "CASE=nom"),
+                             ("nava-kṣayāt", "CASE=abl", "CASE=loc"),
+                             ("kāmāt", "CASE=abl", "CASE=loc"),
+                             ("viraktau", "LIMIT=<nine>", "LIMIT=<eight>"),
+                             ("tṛtīya-pratipannakau", "NUM=du", "NUM=pl")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree[1][0].label(), "arvāk")
+        self.assertEqual(tree[-1][0].label(), "viraktau")
+
+    def test_all_prior_histories_for_both_followers(self):
+        def valuation(study):
+            return load_valuation(dict(BLOCK.findall(section(study, 8)))["nltk-valuation"])
+
+        current = valuation(self.study)
+        previous = Path(__file__).resolve().parents[1] / "06-marga" / "VAK_6.29.md"
+        preceding = valuation(previous.read_text(encoding="utf-8"))
+        histories = "zero one two three four five six seven eight nine higher".split()
+        followers = {person for person, faculty in preceding["Faculty"]}
+        self.assertEqual(current["Follower"], {(p,) for p in followers})
+        self.assertEqual(current["Approaches"], {
+            (p, history, "streamentry" if i <= 5 else "oncereturn" if i < 9 else "nonreturn")
+            for p in followers for i, history in enumerate(histories)
+        })
+        self.assertEqual({(p, fruit) for p, h, fruit in current["Approaches"] if h == "zero"},
+                         preceding["Approaches"])
+
+    def test_misplacing_either_boundary(self):
+        for person, (grade, fruit, wrong, theory) in product(
+            ("faithfollower", "dharmafollower"),
+            [("five", "streamentry", "oncereturn", "first"),
+             ("six", "oncereturn", "streamentry", "second"),
+             ("eight", "oncereturn", "nonreturn", "second"),
+             ("nine", "nonreturn", "oncereturn", "third"),
+             ("higher", "nonreturn", "oncereturn", "third")],
+        ):
+            with self.subTest(person=person, grade=grade):
+                results, errors = self.change_valuation(f"({person},{grade},{fruit})",
+                                                        f"({person},{grade},{wrong})")
+                self.assertIn("verse=T", results)
+                self.assertCountEqual(errors, [f"theory {theory}: expected T, got F",
+                                               "theory unique: expected T, got F"])
+
+
+class FruitEstablishmentTests(MargaStudy):
+    filename = "VAK_6.31.md"
+
+    def test_dual_singular_and_time(self):
+        self.check_study()
+        self.check_features([("ṣoḍaśe", "CASE=loc", "CASE=nom"),
+                             ("tau", "NUM=du", "NUM=sg"),
+                             ("yaḥ", "NUM=sg", "NUM=du"),
+                             ("pratipannakaḥ", "NUM=sg", "NUM=du"),
+                             ("dṛṣṭi-āptau", "NUM=du", "NUM=sg"),
+                             ("tadā", "TIME=<sixteenth>", "TIME=<fifteenth>")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree.label(), "phala-sthau")
+        self.assertEqual(tree[-2].label(), "pratipannakaḥ")
+        self.assertEqual(tree[-1][-1], "tadā")
+
+    def test_each_retains_the_fruit_approached(self):
+        path = Path(__file__).resolve().parents[1] / "06-marga" / "VAK_6.30.md"
+        block = dict(BLOCK.findall(section(path.read_text(encoding="utf-8"), 8)))["nltk-valuation"]
+        approaches = load_valuation(block)["Approaches"]
+        outcomes = [{fruit for person, _, fruit in approaches if person == follower}
+                    for follower in ("faithfollower", "dharmafollower")]
+        self.assertEqual([len(values) for values in outcomes], [3, 3])
+        for gentle, sharp in product(*outcomes):
+            with self.subTest(gentle=gentle, sharp=sharp):
+                study = self.study.replace("(personone,streamentry", f"(personone,{gentle}")
+                study = study.replace("(persontwo,nonreturn", f"(persontwo,{sharp}")
+                self.assertEqual(check_logic(study, strict=True)[1], [])
+                if gentle != sharp:
+                    swapped = study.replace(f"(personone,{gentle},sixteenth)", f"(personone,{sharp},sixteenth)")
+                    swapped = swapped.replace(f"(persontwo,{sharp},sixteenth)", f"(persontwo,{gentle},sixteenth)")
+                    self.assertCountEqual(check_logic(swapped, strict=True)[1], [
+                        "theory verse: expected T, got F", "theory same_fruit: expected T, got F"])
+
+    def test_old_names_and_initial_limit(self):
+        for old, new, theory in [
+            ("Candidate => {}", "Candidate => {(personone,sixteenth)}", "designations"),
+            ("Named => {", "Named => {(sharp,dharmafollower,sixteenth),", "designations"),
+            ("(gentle,faithresolved,sixteenth)", "(gentle,throughseeing,sixteenth)", "verse"),
+            ("(sharp,prajna)", "(sharp,faith)", "predominance"),
+            ("Abandons => {}", "Abandons => {(seeingpath,cultivationafflictions)}", "initial_limit"),
+            ("PriorDispassion => {}", "PriorDispassion => {summit}", "initial_limit"),
+        ]:
+            with self.subTest(new=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+        self.assertEqual(self.change_valuation("personone,streamentry", "personone,arhatship")[1],
+                         ["theory initial_limit: expected T, got F"])
+
+
+class FurtherPathTests(MargaStudy):
+    filename = "VAK_6.32.md"
+
+    def test_separated_genitives_and_negation(self):
+        self.check_study()
+        self.check_features([("phale", "CASE=loc", "CASE=gen"),
+                             ("phala-viśiṣṭasya", "REF=<furtherpath>", "REF=<fruit>"),
+                             ("mārgasya", "GEN=m", "GEN=n"),
+                             ("viśeṣāya", "CASE=dat", "CASE=loc"),
+                             ("pratipannakaḥ", "NUM=sg", "NUM=du")])
+        parser = ProjectiveDependencyParser(DependencyGrammar.fromstring(self.grammar["nltk-dep"]))
+        tree, = parser.parse(self.tokens)
+        self.assertEqual(tree.label(), "asti")
+        self.assertEqual(tree[-1].label(), "pratipannakaḥ")
+        self.assertIn("na", tree)
+        self.assertIn("na", tree[-1])
+
+    def test_five_grades_still_lead_to_stream_entry(self):
+        def valuation(study):
+            return load_valuation(dict(BLOCK.findall(section(study, 8)))["nltk-valuation"])
+
+        folder = Path(__file__).resolve().parents[1] / "06-marga"
+        previous = valuation((folder / "VAK_6.30.md").read_text(encoding="utf-8"))
+        current = valuation(self.study)
+        grade = dict(current["Abandoned"])["fivecase"]
+        fruit = dict(current["Established"])["fivecase"]
+        for person, in previous["Follower"]:
+            self.assertIn((person, grade, fruit), previous["Approaches"])
+        _, errors = self.change_valuation("Proceeding => {secondcase}", "Proceeding => {secondcase,fivecase}")
+        self.assertCountEqual(errors, ["theory verse: expected T, got F",
+                                       "theory example: expected T, got F"])
+
+    def test_application_is_necessary_and_converse_is_open(self):
+        _, errors = self.change_valuation("Applies => {(secondcase,distinction)}", "Applies => {}")
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+        _, errors = self.change_valuation("Proceeding => {secondcase}", "Proceeding => {}")
+        self.assertEqual(errors, [])
+        _, errors = self.change_valuation("Proceeding => {secondcase}",
+                                          "Proceeding => {secondcase,thirdcase}")
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_manifestation_and_acquisition_are_distinct(self):
+        _, errors = self.change_valuation("AcquiredAt => {}", "AcquiredAt => {(furtherpath,attainment)}")
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+        results, errors = self.change_valuation("MustManifest => {(special,furtherpath)}",
+                                                "MustManifest => {}")
+        self.assertIn("verse=T", results)
+        self.assertCountEqual(errors, ["theory qualification: expected T, got F",
+                                       "theory instance: expected T, got F"])
+
+
+class CultivationTests(unittest.TestCase):
+    def study(self, number):
+        class Verse(MargaStudy):
+            filename = f"VAK_6.{number}.md"
+
+        Verse.setUpClass()
+        return Verse()
+
+    def test_verse_and_commentary(self):
+        for number in range(33, 45):
+            with self.subTest(verse=number):
+                self.study(number).check_study()
+
+    def test_case_and_agreement(self):
+        cases = [
+            ("bhūmau", "CASE=loc", "CASE=gen"),
+            ("dvi-tri-janmā", "NUM=sg", "NUM=du"),
+            ("asau", "NUM=sg", "NUM=pl"),
+            ("nava-kṣayāt", "CASE=abl", "CASE=loc"),
+            ("dhyāne", "CASE=loc", "CASE=acc"),
+            ("sarva-cyutaḥ", "NUM=sg", "NUM=pl"),
+            ("trividhān", "CASE=acc", "CASE=nom"),
+            ("sat-asat-vṛtti-avṛttibhyām", "NUM=du", "NUM=pl"),
+            ("kāme", "CASE=loc", "CASE=nom"),
+            ("caturtham", "NUM=sg", "NUM=pl"),
+            ("kāya-sākṣī", "NUM=sg", "NUM=du"),
+            ("navamasya", "CASE=gen", "CASE=loc"),
+        ]
+        for number, change in enumerate(cases, 33):
+            with self.subTest(verse=number):
+                self.study(number).check_features([change])
+
+    def test_predicates_and_repeated_forms(self):
+        for number in range(33, 45):
+            with self.subTest(verse=number):
+                verse = self.study(number)
+                grammar = DependencyGrammar.fromstring(verse.grammar["nltk-dep"])
+                trees = list(ProjectiveDependencyParser(grammar).parse(verse.tokens))
+                # The dependency lexicon cannot distinguish two occurrences
+                # of saḥ or ca. Check that the intended attachment is available.
+                if number == 37:
+                    trees = [t for t in trees if "saḥ" in t[-1]]
+                if number == 41:
+                    trees = [t for t in trees if not isinstance(t[-1][0], str)
+                             and t[-1][0].leaves() == ["ca"]]
+                self.assertEqual(len(trees), 1)
+                if number == 44:
+                    self.assertEqual(trees[0].label(), "pratipannakaḥ")
+                    self.assertEqual(trees[0][-1].label(), "vajra-upamaḥ")
+                    self.assertIn("saḥ", trees[0][-1])
+
+    def test_full_inverse_order(self):
+        study = self.study(33).study
+        valuation = load_valuation(dict(BLOCK.findall(section(study, 8)))["nltk-valuation"])
+        grades = [a + b for a, b in product(("low", "mid", "high"), repeat=2)]
+        self.assertEqual(valuation["Opposes"], set(zip(grades, reversed(grades))))
+
+    def test_commentary_distinctions(self):
+        changes = [
+            ("inverse", "(lowlow,highhigh)", "(lowlow,lowlow)"),
+            ("obligatory", "Required => {}", "Required => {(entrant,seven)}"),
+            ("boundary", "Once => {later}", "Once => {later,throughfive}"),
+            ("prior", "{(interval,third)}", "{(interval,third),(prior,third)}"),
+            ("scope", "{(upward,akanistha)}", "{(upward,akanistha),(nonreturn,akanistha)}"),
+            ("maximum", "Required => {}", "Required => {(unmixed,summit)}"),
+            ("inverse", "(upward,mild)", "(upward,strong)"),
+            ("qualified", "Unqualified => {courses}", "Unqualified => {courses,trainee}"),
+            ("extension", "CrossesFrom => {(higher,form)}", "CrossesFrom => {}"),
+            ("agreement", "(author,streams)", "(author,moments)"),
+            ("simultaneous", "{(vijnana,after)", "{(citta,during),(vijnana,after)"),
+            ("act", "BreaksNow => {(finalpath,last)}",
+             "BreaksNow => {(finalpath,last),(finalpath,earlier)}"),
+        ]
+        for number, (name, old, new) in enumerate(changes, 33):
+            with self.subTest(verse=number):
+                results, errors = self.study(number).change_valuation(old, new)
+                self.assertIn("verse=T", results)
+                self.assertTrue(any(e.startswith(f"theory {name}:") for e in errors), errors)
+
+    def test_capacity_and_fruit_at_the_last_grade(self):
+        verse = self.study(44)
+        results, errors = verse.change_valuation("(finalpath,earlier),(finalpath,last)",
+                                                 "(finalpath,last)")
+        self.assertIn("act=F", results)
+        self.assertEqual(errors, ["theory power: expected T, got F"])
+        _, errors = verse.change_valuation("FruitAt => {}", "FruitAt => {ninth}")
+        self.assertEqual(errors, ["theory last: expected T, got F"])
 
 
 if __name__ == "__main__":

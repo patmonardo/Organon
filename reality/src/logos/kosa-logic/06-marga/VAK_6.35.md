@@ -14,9 +14,11 @@
 kṣīṇa-ṣaṣṭha-prakāras tu sakṛd-āgāmy asau punaḥ || 6.35 ||
 ```
 
-The verse follows the same fruit-established practitioner into the
-next Path: abandonment through the fifth grade marks candidacy for the
-second fruit; exhaustion of the sixth marks its attainment.
+The family-to-family practitioner of 6.34 can already be proceeding toward a
+second fruit. The two descriptions overlap.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1074–1075.
+Compare [Pradhan, pp. 357–358](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=188) and [Gokhale, p. 94, VI.36](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
 
 ## 3. Lexical Analysis
 
@@ -31,63 +33,64 @@ second fruit; exhaustion of the sixth marks its attainment.
 | **punaḥ** | indeclinable | again, in turn; advances the sequential classification |
 
 ```text
-ā-pañcama-prakāra-ghnaḥ | dvitīya-pratipannakaḥ |
-kṣīṇa-ṣaṣṭha-prakāraḥ | tu | sakṛt-āgāmī | asau | punaḥ
+# tokens: ā-pañcama-prakāra-ghnaḥ dvitīya-pratipannakaḥ kṣīṇa-ṣaṣṭha-prakāraḥ tu sakṛd-āgāmī asau punaḥ
 ```
-
-The first line predicates candidate status throughout a range of
-abandonment; the second predicates fruit status at its threshold.
-The running source writes `dvitīyapratīpannakaḥ`, with a long `ī` in
-the second member; the study keeps the received `pratipannakaḥ`.
 
 ## 4. Grammar
 
-The preverb-like **ā** in **ā-pañcama** sets an inclusive terminus: abandonment extends “up to the fifth.” The agentive final member **-ghna** identifies the practitioner through the destruction accomplished. **dvitīya-pratipannakaḥ** supplies the resulting Path-designation: candidate for the second fruit.
+The inclusive *ā-* sets the limit of *-ghnaḥ* (√han, striking down). In
+*kṣīṇa-ṣaṣṭha-prakāraḥ* the completed condition belongs to the grade. The
+compound describes its bearer. Restore *sakṛd-āgāmī + asau* across the glide in
+*āgāmy asau*. The demonstrative resumes the practitioner across the change of
+predicate.
 
-In the contrasting clause, **kṣīṇa-ṣaṣṭha-prakāraḥ** is a possessive description: the sixth grade has become exhausted for that practitioner. **asau** resumes the same person, while **punaḥ** marks the next determination in the sequence. **sakṛdāgāmī** is then predicated: that candidate is now a once-returner.
-
-The verse itself states the grade boundary. The preceding nine-grade
-sequence supplies its Desire Realm scope; the Bhāṣya identifies the prior
-fruit and explains once-returning by the return to human life, absence
-of further birth, and attenuation of greed, hatred, and delusion.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PERSON[CURRENT-FRUIT=first, GRADES-ABANDONED=1..5]
-  → ROLE[candidate, TARGET-FRUIT=second]
-PERSON[CURRENT-FRUIT=first, SIXTH-GRADE=exhausted]
-  → ROLE[fruit-established, FRUIT=second, NAME=once-returner]
+```nltk-fcfg
+% start S
+# tokens: ā-pañcama-prakāra-ghnaḥ dvitīya-pratipannakaḥ kṣīṇa-ṣaṣṭha-prakāraḥ tu sakṛd-āgāmī asau punaḥ
+S[SEM=<(?approach & ?fruit)>] -> APPROACH[SEM=?approach] FRUIT[SEM=?fruit]
+APPROACH[SEM=<?next(?cut)>] -> CUT[CASE=nom,NUM=?n,SEM=?cut] NEXT[CASE=nom,NUM=?n,SEM=?next]
+FRUIT[SEM=<(?sixth(?that)&?return(?that))>] -> SIXTH[CASE=nom,NUM=?m,SEM=?sixth] BUT RETURN[CASE=nom,NUM=?m,SEM=?return] THAT[CASE=nom,NUM=?m,SEM=?that] AGAIN
+CUT[CASE=nom,NUM=sg,SEM=<throughfive>] -> 'ā-pañcama-prakāra-ghnaḥ'
+NEXT[CASE=nom,NUM=sg,SEM=<\x.Candidate(x,second)>] -> 'dvitīya-pratipannakaḥ'
+SIXTH[CASE=nom,NUM=sg,SEM=<\x.Exhausted(x,sixth)>] -> 'kṣīṇa-ṣaṣṭha-prakāraḥ'
+BUT -> 'tu'
+RETURN[CASE=nom,NUM=sg,SEM=<\x.Once(x)>] -> 'sakṛd-āgāmī'
+THAT[CASE=nom,NUM=sg,SEM=<later>] -> 'asau'
+AGAIN -> 'punaḥ'
 ```
 
-The source explicitly calls the first case a candidate and the second
-an attainer of the second fruit. The prior-fruit condition comes from
-the prose's `phalasthaḥ`, not from the isolated kārikā line.
+```nltk-dep
+'dvitīya-pratipannakaḥ' -> 'ā-pañcama-prakāra-ghnaḥ' | 'sakṛd-āgāmī'
+'sakṛd-āgāmī' -> 'kṣīṇa-ṣaṣṭha-prakāraḥ' | 'asau' | 'punaḥ'
+'kṣīṇa-ṣaṣṭha-prakāraḥ' -> 'tu'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One who destroys up through the fifth grade is a candidate for the
-> second fruit. But when the sixth grade is exhausted, that one becomes
-> a once-returner.
+> One destroying grades up through the fifth is proceeding toward the second.
+> But that same one, the sixth grade exhausted, is in turn a once-returner.
 
 ### Bhāṣya-informed study translation
 
-> One who has destroyed up through the fifth grade is a candidate for the second
-> fruit; when the sixth grade is exhausted, that one is again a once-returner.
+> From abandonment of the first grade through the fifth, the stream-enterer
+> proceeds toward the second fruit. With the sixth exhausted, that same
+> practitioner stands in the second fruit as a once-returner.
 
 ## 6. Philosophical Translation
 
-The person established in the first fruit can become a candidate once more. Renewed cultivation progressively transforms the residual field, yet the first five removals remain determinations of transition toward the second fruit. The sixth is the decisive completion: the course reaches its End and candidate-status becomes possession of the new fruit.
-
-This End is causally expressed in existence. With only mild afflictive grades remaining, the forces sustaining repeated return have been attenuated; the practitioner's possible future contracts to the condition named “once-returner.”
+A fruit already attained and an act directed beyond it can belong to the same
+practitioner. What changes at the sixth is the truth of the second judgment. The
+person who was proceeding has arrived.
 
 ## 7. Technical Vocabulary
 
 **`Dvitīya-pratipannaka` — candidate for the second fruit**
 
-The **candidate for the second fruit** is not a separate personal kind. It is the stream-enterer, already established in the first fruit, whose renewed cultivation has abandoned one through five grades:
+The **candidate for the second fruit** is not a separate personal kind. It is
+the stream-enterer, already established in the first fruit, whose renewed
+cultivation has abandoned one through five grades:
 
 ```text
 first fruit possessed
@@ -96,7 +99,10 @@ first fruit possessed
     → second-fruit candidate
 ```
 
-The Bhāṣya stresses the sequential context. The same number of prior abandonments can have a different classification when it occurs before the Path of Seeing; here the abandonments occur after stream-entry within the Path of Cultivation.
+The Bhāṣya stresses the sequential context. The same number of prior
+abandonments can have a different classification when it occurs before the Path
+of Seeing; here the abandonments occur after stream-entry within the Path of
+Cultivation.
 
 **`Pratipannaka / phalastha` — candidate / fruit-established**
 
@@ -110,19 +116,28 @@ phalastha
     that fruit has been attained and possessed
 ```
 
-The same continuum can alternate between these determinations. Fruit-establishment is not a permanent personal identity, and candidacy is not merely the absence of a fruit; each names a present function in the Path.
+The same continuum can alternate between these determinations.
+Fruit-establishment is not a permanent personal identity, and candidacy is not
+merely the absence of a fruit; each names a present function in the Path.
 
 **`Ṣaṣṭha-prakāra` — sixth grade**
 
-The sixth cultivation-removable grade is the threshold of the second fruit. Its destruction is not merely another increment after the fifth. It completes the determinate course toward once-returning and changes the practitioner's classification.
+The sixth cultivation-removable grade is the threshold of the second fruit. Its
+destruction is not merely another increment after the fifth. It completes the
+determinate course toward once-returning and changes the practitioner's
+classification.
 
 **`Sakṛdāgāmin` — once-returner**
 
-The **once-returner** is one who has attained the second fruit. The Bhāṣya explains the name through one further coming to the human world after existence among the gods. This remaining range externally manifests an internal causal condition rather than an arbitrary itinerary.
+The **once-returner** is one who has attained the second fruit. The Bhāṣya
+explains the name through one further coming to the human world after existence
+among the gods. This remaining range externally manifests an internal causal
+condition rather than an arbitrary itinerary.
 
 **`Tanutva` — attenuation**
 
-The Bhāṣya says that greed, hatred, and delusion have become attenuated because only their mild grades remain. Thus:
+The Bhāṣya says that greed, hatred, and delusion have become attenuated because
+only their mild grades remain. Thus:
 
 ```text
 six grades destroyed
@@ -136,55 +151,43 @@ The fruit-name and its cosmological range are grounded in the transformed afflic
 
 ## 8. Logical Determination
 
-The kārikā defines a threshold transition:
+The constants distinguish two positions of one practitioner. Test whether the
+name once-returner can be carried back across the sixth-grade boundary.
 
-```text
-for abandonedGradeCount in {1, 2, 3, 4, 5}:
-    status = CandidateForSecondFruit
-
-if abandonedGradeCount = 6:
-    status = OnceReturner
-    fruit  = SecondFruit
+```nltk-sem
+approach : Candidate(throughfive,second)
+fruit : (Exhausted(later,sixth) & Once(later))
 ```
 
-The transition joins four determinations:
-
-```text
-grade of abandonment
-    → residual affliction-profile
-    → Path or fruit status
-    → remaining existential range
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Candidate(throughfive,second) & (Exhausted(later,sixth) & Once(later)))
+# THEORY boundary
+# EXPECT boundary F
+(Once(throughfive) & Once(later))
+# THEORY residue
+# EXPECT residue T
+(Once(later) & Remains(later,mild))
 ```
 
-It also demonstrates that classification depends upon sequence, not number alone:
-
-```text
-same abandonment count
-    + different temporal relation to Seeing
-    → different Path-significance
+```nltk-valuation
+throughfive => throughfive
+second => second
+later => later
+sixth => sixth
+mild => mild
+Candidate => {(throughfive,second)}
+Exhausted => {(later,sixth)}
+Once => {later}
+Remains => {(later,mild)}
 ```
-
-In Organon terms, explicitly as project synthesis, grades one through five articulate the internal moments of a single course. The sixth grade is its End because it exhausts the obstruction sufficient to prevent the second fruit. At that threshold, quantity does not merely cease; it is recollected as a new qualitative Path-position.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies the prior fruit-position, explicitly
-identifies sixth-grade exhaustion with attainment of the second fruit, and
-explains both the once-return name and attenuation of the three afflictions.
-The source's `pareṇa janmāghāvāt` is uneven. A parallel manuscript reads
-`pareṇa janmābhāvāt`, supporting the Bhāṣya translation's “no birth beyond
-that return”; the running source reading remains open to collation.
-
-
-VAK 6.34 excludes five abandoned grades as a family-to-family fruit
-classification; this verse does classify that case as a candidate
-proceeding toward the second fruit. Up through five, the practitioner is
-still *pratipannaka*; with six exhausted, the practitioner is *phalastha*
-in the second fruit.
-
-This is the objective genesis of the next Path-position. The result is neither externally conferred nor merely contemplated in advance. It arises when the cultivation-process has removed the precise obstruction defining the boundary. The achieved End then constrains Loka because the remaining afflictive morphology can sustain only a sharply reduced range of return.
-
-The verse's classifications and sixth-grade boundary belong to the kārikā. The renewed-cultivation context, the distinction from prior abandonment, attainment of the second fruit, etymology of once-returning, and attenuation of greed, hatred, and delusion belong to the Bhāṣya. The interpretation of the first five grades as moments of one course and the sixth as their qualitative recollection is Organon synthesis.
+The fifth belongs to the range of approach even though 6.34 denies it a stable
+family-to-family designation. An inclusive limit and a place of rest answer
+different questions.
 
 ## 10. OWL++ Seed
 
@@ -221,9 +224,8 @@ ExhaustionOfSixthGrade leavesRemaining MildResidualAffliction
 MildResidualAffliction boundsReturn OneReturn
 ExhaustionOfSixthGrade crossesThresholdInto SecondFruit
 
-KārikāRule: Abandonment through grades one to five implies candidacy for the second fruit.
+KārikāRule: Active abandonment through grades one to five marks approach to the second fruit.
 KārikāRule: Exhaustion of the sixth grade implies once-returner status.
 BhāṣyaRule: OnceReturner has attained the second fruit.
 BhāṣyaRule: Only mild grades remain, so greed, hatred, and delusion are attenuated.
-ProjectRule: CandidateRange becomes FruitPosition at its determinate obstruction-threshold.
 ```

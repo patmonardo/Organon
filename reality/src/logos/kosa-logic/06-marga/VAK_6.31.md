@@ -14,202 +14,208 @@
 śraddhādhimuktadṛṣṭyāptau mṛdutīkṣṇendriyau tadā || 6.31 ||
 ```
 
-The sixteenth moment establishes each follower in the fruit previously
-approached. Faculty persists, while the practitioner's designation changes.
+[6.29](VAK_6.29.md) distinguished the two followers.
+[6.30](VAK_6.30.md) distinguished three fruits they could
+approach. What happens to both classifications when the
+sixteenth moment arises?
+
+The verse follows `Vasubandhu/Sources/vakobhau.txt`, lines
+1066–1067. Compare [Pradhan, p. 354, VI.31](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=187)
+and [Gokhale, p. 94, VI.32](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+Both support *dṛṣṭyāptau* and *mṛdutīkṣṇendriyau* where
+the running e-text is damaged.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| `ṣoḍaśe` | locative singular | at the sixteenth moment of consciousness |
-| `tu` | transitional or contrastive particle | but, however; marks the change from candidacy to attained fruit |
-| `phala-sthau` | masculine nominative dual compound | the two established in a fruit |
-| `tau` | masculine nominative dual demonstrative | those two: the former Faith- and Dharma-Followers |
-| `yatra yaḥ pratipannakaḥ` | distributive relative construction | whichever fruit each had been proceeding toward |
-| `śraddhā-adhimukta-dṛṣṭi-āptau` | masculine nominative dual coordinate compound | the Faith-Resolved and the one Attained through Seeing |
-| `mṛdu-tīkṣṇa-indriyau` | masculine nominative dual compound | the practitioners of gentle and sharp faculties, respectively |
-| `tadā` | indeclinable | then, at the sixteenth moment |
+| *ṣoḍaśe* | neuter locative singular ordinal, *citte* supplied | at the sixteenth moment of consciousness |
+| *tu* | particle marking a turn | now, in contrast to the preceding fifteen |
+| *phala-sthau* | masculine nominative dual, from √*sthā* | the two standing in the fruit |
+| *tau* | masculine nominative dual demonstrative | those same two followers |
+| *yatra* | relative adverb of place | in whichever fruit |
+| *yaḥ* | masculine nominative singular relative pronoun | whichever one, each in turn |
+| *pratipannakaḥ* | masculine nominative singular | one who had been proceeding toward it |
+| *śraddhā-adhimukta-dṛṣṭi-āptau* | masculine nominative dual, coordinate compound | Faith-Resolved and Attained through Seeing |
+| *mṛdu-tīkṣṇa-indriyau* | masculine nominative dual, possessive | those of gentle and sharp faculty respectively |
+| *tadā* | temporal adverb | then, at that very moment |
 
 ```text
-ṣoḍaśe | tu | phala-sthau | tau | yatra | yaḥ | pratipannakaḥ |
-śraddhā-adhimukta-dṛṣṭi-āptau | mṛdu-tīkṣṇa-indriyau | tadā
+# tokens: ṣoḍaśe tu phala-sthau tau yatra yaḥ pratipannakaḥ śraddhā-adhimukta dṛṣṭi-āptau mṛdu tīkṣṇa-indriyau tadā
 ```
-
-The kārikā's compact **dṛṣṭyāpta** is explained in the Bhāṣya through the standard designation **dṛṣṭiprāpta**, one who has attained through Seeing. **śraddhādhimukta** is retained in Sanskrit because no single English rendering captures its technical range without possible overstatement.
 
 ## 4. Grammar
 
-The locative **ṣoḍaśe** supplies the decisive temporal-path condition: “at the sixteenth [moment].” The particle **tu** contrasts this moment with the first fifteen moments during which the two persons were still *pratipannakas*.
+**When?** In *ṣoḍaśe tu* the commentary supplies the noun
+and the event, *citte utpanne*, “when the moment of consciousness
+has arisen.” *Tadā* at the end returns to this opening locative.
+Establishment in the fruit and the change of name occur together.
 
-**tau phalasthau** is the main nominal statement: “those two are established in fruit.” The distributive expression **yatra yaḥ pratipannakaḥ** preserves the distinct trajectory of each practitioner: each becomes established in whichever fruit that practitioner had been approaching.
+**Which fruit for which person?** The main statement has two
+duals, *phalasthau tau*. The relative clause changes to singular
+*yaḥ pratipannakaḥ*. The prose fills out two correlations,
+*yaḥ ... saḥ* for the person and *yatra phale ... tatra*
+for the fruit. It also supplies the earlier time through *bhūtaḥ*.
+The person who was proceeding toward a particular fruit now
+stands in that same fruit. The dual alone would leave open
+whether both persons must stand in a single common fruit.
 
-The second line renames the same two persons. The order of **mṛdutīkṣṇendriyau** distributes the two predicates respectively:
+**Which name for which faculty?** The order of expression in
+[6.29](VAK_6.29.md) was faculties followed by names. Here the
+names come first. *Śraddhā + adhimukta* contracts to
+*śraddhādhimukta*, *dṛṣṭi + āpta* gives *dṛṣṭyāpta*, and
+*tīkṣṇa + indriya* gives *tīkṣṇendriya*. The dual endings
+close the compounds. The final member *indriya* belongs with
+both *mṛdu* and *tīkṣṇa*.
 
-```text
-mṛdu-indriya   → śraddhādhimukta
-tīkṣṇa-indriya → dṛṣṭiprāpta
+**What does the grammar preserve?** The chart splits the two
+coordinated compounds at their internal divisions. TIME links
+*ṣoḍaśe* to *tadā*. The dual is shared across the main
+predicates while the relative clause requires a singular person.
+Within its semantic expression the same variables *x* and *y*
+carry the person and fruit from approach into establishment.
+FIRST and SECOND pair each new designation with its faculty.
+
+```nltk-fcfg
+% start S
+# tokens: ṣoḍaśe tu phala-sthau tau yatra yaḥ pratipannakaḥ śraddhā-adhimukta dṛṣṭi-āptau mṛdu tīkṣṇa-indriyau tadā
+S[SEM=<(?each(?stand,?t) & Named(?a,?first,?t) & Named(?b,?second,?t))>] -> WHEN[CASE=loc,NUM=sg,TIME=?t] TURN STAND[CASE=nom,NUM=?n,GEN=?g,SEM=?stand] BOTH[CASE=nom,NUM=?n,GEN=?g] RELATIVE[GEN=?g,SEM=?each] NAMES[NUM=?n,GEN=?g,FIRST=?first,SECOND=?second] FACULTIES[NUM=?n,GEN=?g,FIRST=?a,SECOND=?b] THEN[TIME=?t]
+RELATIVE[GEN=?g,SEM=<?where(?approach)>] -> WHERE[SEM=?where] WHO[CASE=nom,NUM=sg,GEN=?g] CANDIDATE[CASE=nom,NUM=sg,GEN=?g,SEM=?approach]
+NAMES[NUM=?n,GEN=?g,FIRST=?a,SECOND=?b] -> RESOLVED[FORM=stem,SEM=?a] ATTAINED[CASE=nom,NUM=?n,GEN=?g,SEM=?b]
+FACULTIES[NUM=?n,GEN=?g,FIRST=?a,SECOND=?b] -> GENTLE[FORM=stem,SEM=?a] SHARP[CASE=nom,NUM=?n,GEN=?g,SEM=?b]
+WHEN[CASE=loc,NUM=sg,TIME=<sixteenth>] -> 'ṣoḍaśe'
+TURN -> 'tu'
+STAND[CASE=nom,NUM=du,GEN=m,SEM=<\x y t.Established(x,y,t)>] -> 'phala-sthau'
+BOTH[CASE=nom,NUM=du,GEN=m] -> 'tau'
+WHERE[SEM=<\P Q t.all x y.(P(x,y) -> Q(x,y,t))>] -> 'yatra'
+WHO[CASE=nom,NUM=sg,GEN=m] -> 'yaḥ'
+CANDIDATE[CASE=nom,NUM=sg,GEN=m,SEM=<\x y.Approached(x,y)>] -> 'pratipannakaḥ'
+RESOLVED[FORM=stem,SEM=<faithresolved>] -> 'śraddhā-adhimukta'
+ATTAINED[CASE=nom,NUM=du,GEN=m,SEM=<throughseeing>] -> 'dṛṣṭi-āptau'
+GENTLE[FORM=stem,SEM=<gentle>] -> 'mṛdu'
+SHARP[CASE=nom,NUM=du,GEN=m,SEM=<sharp>] -> 'tīkṣṇa-indriyau'
+THEN[TIME=<sixteenth>] -> 'tadā'
 ```
 
-**tadā** links the new names to the same sixteenth-moment transition. The faculty remains; path-position and technical designation change.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PERSON[PRIOR=fruit-candidate, MOMENT=16, STATUS=fruit-established,
-       FRUIT=same-as-candidate-target]
-  ← ṣoḍaśe tu phalasthau tau yatra yaḥ pratipannakaḥ
-PERSON[PRIOR=Faith-Follower, FACULTY=gentle, NAME=śraddhādhimukta]
-  ← śraddhādhimukta + mṛdu-indriya + tadā
-PERSON[PRIOR=Dharma-Follower, FACULTY=sharp, NAME=dṛṣṭiprāpta]
-  ← dṛṣṭyāpta + tīkṣṇa-indriya + tadā
+```nltk-dep
+'phala-sthau' -> 'ṣoḍaśe' | 'tu' | 'tau' | 'pratipannakaḥ' | 'dṛṣṭi-āptau'
+'pratipannakaḥ' -> 'yatra' | 'yaḥ'
+'dṛṣṭi-āptau' -> 'śraddhā-adhimukta' | 'tīkṣṇa-indriyau' | 'tadā'
+'tīkṣṇa-indriyau' -> 'mṛdu'
 ```
-
-The prose names the three possible fruits and explains why arhatship is
-not attained immediately at this moment.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> At the sixteenth moment, the two are established in whichever fruit each
-> had been approaching. Then the practitioners of gentle and sharp faculty
-> are respectively the Faith-Resolved and the one Attained through Seeing.
+> At the sixteenth, however, those two stand in the fruit toward which each had proceeded.
+> Then the two of gentle and sharp faculties are Faith-Resolved and Attained through Seeing.
 
 ### Bhāṣya-informed study translation
 
-> At the sixteenth moment, the two are established in whichever fruit each was
-> approaching. Then, as practitioners of gentle and sharp faculties, they are
-> respectively Faith-Resolved and Attained through Seeing.
+> When the sixteenth moment of consciousness arises, each of the two followers
+> stands in the very fruit toward which that practitioner had been proceeding.
+> The former Faith-Follower of gentle faculty is then called Faith-Resolved,
+> the former Dharma-Follower of sharp faculty, Attained through Seeing.
 
 ## 6. Philosophical Translation
 
-At the sixteenth moment, the directed course becomes an attained position. The fruit that governed the preceding movement as its End is now actual in the practitioner. Yet this actualization preserves the determinations through which it arose: faculty, prior abandonment, and prospective fruit are not erased.
-
-The same continuum therefore receives a new name according to its accomplished status. Following has become attainment. But the attained End is not absolute completion: because cultivation-removable afflictions remain, fruit-establishment becomes the new Beginning from which the Path of Cultivation proceeds.
+What becomes of the person who was following Meaning? The
+Bhāṣya answers twice. Asked where the person stands, it
+points back to the fruit approached. Asked what the person
+is called, it points back to the faculty and the earlier way
+of following. The fruit can be the same for two people whose
+new names differ. The new name can be the same for two people
+who stand in different fruits.
 
 ## 7. Technical Vocabulary
 
-**`Pratipannaka` — proceeding toward fruit**
-
-A **pratipannaka** is one who has entered upon and proceeds toward a fruit. During the fifteen moments of the Path of Seeing, the fruit is the determinate End being approached, not yet the position occupied.
-
-**`Phalastha` — established in fruit**
-
-A **phalastha** is one established in a Noble fruit. At the sixteenth moment, candidacy ceases and each practitioner stands in the fruit already determined by the prior abandonment-state:
-
-```text
-0–5 grades previously abandoned → established in stream-entry
-6–8 grades previously abandoned → established in once-return
-9+ grades previously abandoned  → established in non-return
-```
-
-The sixteenth moment does not select a new result arbitrarily. It actualizes the trajectory determined in 6.29–6.30.
-
-**`Śraddhādhimukta` — Faith-Resolved**
-
-The gentle-faculty practitioner formerly called **śraddhānusārin** is now **śraddhādhimukta**. “Faith-Resolved” preserves the predominance of faith and decisive inclination without implying that every work of liberation has already been completed.
-
-The Bhāṣya relates the name to the predominance of **śraddhā**, faith, and the resulting influence of **adhimokṣa**, decisive resolve:
-
-```text
-gentle faculty
-    → faith predominates
-    → decisive resolve shapes the designation
-    → śraddhādhimukta
-```
-
-**`Dṛṣṭiprāpta` — attained through Seeing**
-
-The sharp-faculty practitioner formerly called **dharmānusārin** is now **dṛṣṭiprāpta**, one who has attained through Seeing or View. The Bhāṣya relates this designation to the predominance of Prajñā and the resulting influence of *dṛṣṭi*.
-
-```text
-sharp faculty
-    → Prajñā predominates
-    → Seeing shapes the designation
-    → dṛṣṭiprāpta
-```
-
-The pair is not a contrast between irrational devotion and rational knowledge. It is a technical differentiation by predominating faculties within the attained Noble continuum.
-
-**`Arhattva` — why immediate arhatship is excluded**
-
-The Bhāṣya states that arhatship cannot be attained immediately through this first completion of Seeing. It gives two reasons:
-
-1. the Path of Seeing does not abandon the afflictions removable through cultivation;
-2. prior mundane detachment cannot extend through **bhavāgra**, the summit of conditioned existence.
-
-Seeing has a determinate scope: it abandons seeing-removable afflictions. Even extensive prior mundane detachment has a determinate upper limit. No admissible starting-state therefore makes immediate arhatship the fruit of this sixteenth moment.
-
-**Path-functional names — designation follows attained status**
-
-The same continuum passes through two designations:
-
-```text
-during first Seeing:
-    Faith-Follower / Dharma-Follower
-
-when established in fruit:
-    Faith-Resolved / Attained through Seeing
-```
-
-The names are not personal essences. They encode faculty, causal history, current path-stage, and attained result.
+- **Ṣoḍaśaṃ cittam** — the sixteenth moment, Anvaya-Knowing concerning the Path, the first moment of Cultivation in [6.28](VAK_6.28.md).
+- **Pratipannaka / phalastha** — proceeding toward a fruit / standing in that fruit.
+- **Śraddhādhimukta** — Faith-Resolved. The commentary relates predominance of faith to *adhimokṣa*, resolve.
+- **Dṛṣṭyāpta / dṛṣṭiprāpta** — Attained through Seeing. The second is the prose designation, associated with predominance of Prajñā.
+- **Bhavāgra** — the summit of conditioned existence. Earlier dispassion by a mundane Path cannot extend to this last ground.
 
 ## 8. Logical Determination
 
-The sixteenth moment performs two coordinated transitions:
+The example chooses two different histories allowed by
+[6.30](VAK_6.30.md). The gentle practitioner approaches
+Stream-Entry and the sharp practitioner Non-Return. The tests
+vary both independently. *Named* gives the designation by
+faculty at the sixteenth moment. *Former* records a prior
+designation. The verse checks preservation of the fruit in
+the forward direction. The commentary rules out a different
+fruit and the continued use of the former designations.
 
-```text
-Path transition:
-    Path of Seeing → Path of Cultivation
-
-Person transition:
-    fruit-candidate → fruit-established
+```nltk-sem
+continuity : all x y.(Approached(x,y) -> Established(x,y,sixteenth))
+names : (Named(gentle,faithresolved,sixteenth) & Named(sharp,throughseeing,sixteenth))
 ```
 
-The result preserves its genesis:
-
-```text
-faculty
-+ prior abandonment-state
-+ fifteen-moment Seeing
-+ sixteenth liberation-path moment
-= establishment in the corresponding fruit
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((all x y.(Approached(x,y) -> Established(x,y,sixteenth))) & Named(gentle,faithresolved,sixteenth) & Named(sharp,throughseeing,sixteenth))
+# THEORY same_fruit
+# EXPECT same_fruit T
+all x y.(Established(x,y,sixteenth) -> Approached(x,y))
+# THEORY individual
+# EXPECT individual T
+(all x y.(Faculty(x,y) -> exists z.Approached(x,z)) & all x y z.((Approached(x,y) & Approached(x,z)) -> (y = z)))
+# THEORY histories
+# EXPECT histories T
+(Former(personone,faithfollower) & Faculty(personone,gentle) & Former(persontwo,dharmafollower) & Faculty(persontwo,sharp))
+# THEORY designations
+# EXPECT designations T
+all x y z.((Former(x,y) & Faculty(x,z)) -> (-Named(z,y,sixteenth) & -Candidate(x,sixteenth)))
+# THEORY predominance
+# EXPECT predominance T
+(Predominates(gentle,faith) & Predominates(sharp,prajna) & MarkedBy(faithresolved,resolve) & MarkedBy(throughseeing,seeing))
+# THEORY initial_limit
+# EXPECT initial_limit T
+(-Abandons(seeingpath,cultivationafflictions) & -PriorDispassion(summit) & all x.-Established(x,arhatship,sixteenth))
 ```
 
-The renaming function is state-dependent:
-
-```text
-FaithFollower + fruit establishment
-    → FaithResolved
-
-DharmaFollower + fruit establishment
-    → AttainedThroughView
+```nltk-valuation
+personone => personone
+persontwo => persontwo
+sixteenth => sixteenth
+gentle => gentle
+sharp => sharp
+faithresolved => faithresolved
+throughseeing => throughseeing
+faithfollower => faithfollower
+dharmafollower => dharmafollower
+streamentry => streamentry
+oncereturn => oncereturn
+nonreturn => nonreturn
+arhatship => arhatship
+faith => faith
+prajna => prajna
+resolve => resolve
+seeing => seeing
+seeingpath => seeingpath
+cultivationafflictions => cultivationafflictions
+summit => summit
+Approached => {(personone,streamentry),(persontwo,nonreturn)}
+Established => {(personone,streamentry,sixteenth),(persontwo,nonreturn,sixteenth)}
+Named => {(gentle,faithresolved,sixteenth),(sharp,throughseeing,sixteenth)}
+Former => {(personone,faithfollower),(persontwo,dharmafollower)}
+Faculty => {(personone,gentle),(persontwo,sharp)}
+Candidate => {}
+Predominates => {(gentle,faith),(sharp,prajna)}
+MarkedBy => {(faithresolved,resolve),(throughseeing,seeing)}
+Abandons => {}
+PriorDispassion => {}
 ```
-
-In Organon terms, explicitly as project synthesis, this is the conversion of **End-in-view** into **End-attained**:
-
-```text
-pratipannaka → movement determined by its End
-phalastha    → the End actualized as present position
-```
-
-Because that fruit remains short of arhatship, the result immediately functions as a new Beginning. The completed course preserves itself by changing into the movement appropriate to what has now been attained.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies the three possible fruits, the two
-reasons immediate arhatship is excluded, and the respective predominance of
-faith and Prajñā, with resolve and Seeing shaping the new names. The running witness's damaged
-second kārikā line is preserved in the continuous Sanskrit section.
-
-
-VAK 6.28 showed that Seeing ends when it has made the unseen Truth seen. VAK 6.31 shows the same completion from the side of the practitioner. One no longer proceeds toward the fruit; one stands in it.
-
-This confirms that the End was real throughout the course. During the fifteen moments it selected and organized the movement as fruit-candidacy. At the sixteenth it becomes actuality and changes the practitioner's formal status. The End is not merely a subjective picture of a possible future; it is the rule according to which the course produces its result.
-
-Yet the new position contains a further task. Seeing cannot do the work proper to Cultivation, and mundane preparation cannot already remove the summit of existence. The attained fruit therefore becomes a determinate Beginning for the next Path-course.
-
-The kārikā states fruit-establishment at the sixteenth moment, preservation of the previously approached fruit, and the two new faculty-based names. The three possible fruits, exclusion of immediate arhatship, its two causal reasons, and the respective roles of faith, Prajñā, resolve, and Seeing are Bhāṣya determinations. The End-in-view / End-attained / new-Beginning structure is Organon synthesis.
+The small word *tadā*, “then,” makes the two changes simultaneous.
+A single moment closes the earlier approach and opens Cultivation.
+The [Bhāṣya](VAK_6.31_bhasya.md) is precise about the limit of
+that achievement. Even the highest prior detachment admitted in
+6.30 leaves something still to be abandoned.
 
 ## 10. OWL++ Seed
 
@@ -246,10 +252,7 @@ SixteenthMoment Facts:
 FaithResolved transitionsFrom FaithFollower
 AttainedThroughView transitionsFrom DharmaFollower
 
-FruitEstablishedPerson becomesEstablishedIn:
-  StreamEntryFruit
-  OnceReturnFruit
-  NonReturnFruit
+Constraint: The fruit at this first establishment is one of StreamEntryFruit, OnceReturnFruit or NonReturnFruit.
 
 SixteenthMoment cannotImmediatelyAttain Arhatship
 
@@ -257,5 +260,4 @@ Constraint: Each practitioner becomes established in the fruit previously approa
 Constraint: Faculty-type persists while the path-person designation changes.
 Constraint: Immediate arhatship is excluded because cultivation-abandonable afflictions remain and prior mundane detachment cannot include bhavāgra.
 BhāṣyaRule: Faith predominates and resolve shapes FaithResolved; Prajñā predominates and Seeing shapes AttainedThroughView.
-ProjectRule: EndAttained becomes NewBeginning when further determinate work remains.
 ```

@@ -3,15 +3,12 @@
 ## 1. Kārikā Anchor
 
 > kṣīṇa-saptāṣṭa-doṣāṃśa ekajanmaikavīcikaḥ |
-> tṛtīya-pratipannaś ca so 'nāgāmi nava-kṣayāt || 6.36 ||
+> tṛtīya-pratipannaś ca so 'nāgāmī nava-kṣayāt || 6.36 ||
 
-> One who has exhausted seven or eight portions of affliction has one birth
-> remaining, is one-interval, and proceeds toward the third fruit; with
-> destruction of the ninth, that one is a non-returner.
-
-The commentary specifies the one-interval position, explains why a
-single remaining grade can obstruct the fruit, and completes the
-nine-grade Desire Realm sequence at non-returning.
+> The once-returner who has abandoned seven or eight grades and has one birth
+> left is called one-interval and is proceeding toward the third fruit. With the
+> ninth grade exhausted, that practitioner no longer returns to the Desire
+> Realm.
 
 ## 2. Continuous Sanskrit
 
@@ -76,7 +73,7 @@ requires crossing a realm. As said earlier, actions stand in the way at
 three stages; afflictions should be understood similarly. The
 crossing of the ground of ripening and derivative fruit is at issue.
 *Vīci* means an interval: this practitioner is separated from Nirvāṇa
-by one birth, or from the non-return fruit by one affliction grade.
+by one birth, or, with eight grades gone, from the non-return fruit by one affliction grade.
 The one-interval person with seven or eight grades abandoned should
 therefore also be understood as proceeding toward the third fruit.
 
@@ -101,6 +98,13 @@ Path be present. Ninth-grade destruction gives non-returning, while
 the five-fetter formula groups earlier and later abandonments.
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 358](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=189) and [Gokhale, p. 94, VI.37](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+The standalone transcription has short *-i* in *anāgāmi*. The study uses
+nominative *anāgāmī* as in the running quotation. The prose offers two measures
+of *vīci* with *vā*. One birth separates from Nirvāṇa. In the limiting case
+after eight abandonments one affliction grade separates from the fruit.
 
 **Translation decisions.** `Ekavīcika` is rendered “one-interval” so
 that its birth and affliction-grade explanations remain distinct.

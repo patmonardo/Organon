@@ -14,10 +14,13 @@
 sad-asad-vṛtty-avṛttibhyāṃ gatāpratyāgateś ca tāḥ || 6.40 ||
 ```
 
-The Bhāṣya asks why a sūtra teaches seven good-person courses after
-the finer ninefold account. Counting the upward-streamer without its
-subdivisions gives the canonical seven; the verse then states why
-these courses receive the designation.
+The sūtra counts seven courses of the good person. The commentary asks first why
+seven, then why good.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1084–1085.
+Compare [Pradhan, pp. 361](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=190) and [Gokhale, p. 94, VI.41](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+Read *-srotur* for *-strotur* in the standalone transcription. The running
+quotation has *ūrdhvaṃsrotur*.
 
 ## 3. Lexical Analysis
 
@@ -34,59 +37,70 @@ these courses receive the designation.
 | **tāḥ** | feminine nominative plural pronoun | those [seven courses] |
 
 ```text
-ūrdhva-srotuḥ | abhedena | sapta | sat-gatayaḥ | matāḥ |
-sat-asat-vṛtti-avṛttibhyām | gata-apratyāgateḥ | ca | tāḥ
+# tokens: ūrdhva-srotuḥ abhedena sapta sat-gatayaḥ matāḥ sat-asat-vṛtti-avṛttibhyām gata-apratyāgateḥ ca tāḥ
 ```
-
-The running source has `gatāopratyāgateśca`; this study keeps the
-received `gatāpratyāgateś ca` in its verse. The prose construes
-`sat/asat` through wholesome and unwholesome operation, rather than
-an abstract opposition of being and non-being.
 
 ## 4. Grammar
 
-The genitive **ūrdhvasrotuḥ** depends upon **abhedena**: the upward-streamer is counted without internal division. **sapta sadgatayaḥ** is the subject and **matāḥ** its predicate—seven good-person courses are accepted under that mode of enumeration.
+The genitive *ūrdhvasrotuḥ* depends on *abhedena*. The instrumental singular
+explains the count. The instrumental dual *-bhyām* pairs *sat* with *vṛtti* and
+*asat* with *avṛtti*. The ablative adds a further reason. Feminine plural *tāḥ*
+resumes *gatayaḥ* across the half-verse.
 
-The instrumental dual **vṛtty-avṛttibhyām** gives two grounds: positive activity and non-activity. The preceding **sat-asat** members are construed through the Bhāṣya as wholesome and unwholesome respectively. **gatāpratyāgateḥ ca** adds the third ground: having entered these courses, the practitioner does not return.
-
-Thus the verse contains both an enumeration rule and a criterion of membership.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-CANONICAL-COUNT[UPWARD-STREAMER=undivided] → COURSES[COUNT=7]
-GOOD-PERSON-COURSE[WHOLESOME=active, UNWHOLESOME=inactive,
-                   RETURN=excluded]
+```nltk-fcfg
+% start S
+# tokens: ūrdhva-srotuḥ abhedena sapta sat-gatayaḥ matāḥ sat-asat-vṛtti-avṛttibhyām gata-apratyāgateḥ ca tāḥ
+S[SEM=<(?method & ?count & ?grounds)>] -> METHOD[SEM=?method] COUNT[SEM=?count] GROUNDS[SEM=?grounds]
+METHOD[SEM=<?whole(?up)>] -> UP[CASE=gen,NUM=sg,SEM=?up] WHOLE[CASE=ins,NUM=sg,SEM=?whole]
+COUNT[SEM=<?seven(?ways)>] -> SEVEN[SEM=?seven] WAYS[CASE=nom,NUM=?p,GEN=?g,SEM=?ways] HELD[CASE=nom,NUM=?p,GEN=?g]
+GROUNDS[SEM=<(?pair(?they)&?reason(?they))>] -> PAIR[CASE=ins,NUM=du,SEM=?pair] REASON[CASE=abl,NUM=sg,SEM=?reason] AND THEY[CASE=nom,NUM=pl,GEN=f,SEM=?they]
+UP[CASE=gen,NUM=sg,SEM=<upward>] -> 'ūrdhva-srotuḥ'
+WHOLE[CASE=ins,NUM=sg,SEM=<\x.Undivided(x)>] -> 'abhedena'
+SEVEN[SEM=<\x.Seven(x)>] -> 'sapta'
+WAYS[CASE=nom,NUM=pl,GEN=f,SEM=<courses>] -> 'sat-gatayaḥ'
+HELD[CASE=nom,NUM=pl,GEN=f] -> 'matāḥ'
+PAIR[CASE=ins,NUM=du,SEM=<\x.(Active(x,good) & -Active(x,bad))>] -> 'sat-asat-vṛtti-avṛttibhyām'
+REASON[CASE=abl,NUM=sg,SEM=<\x.Nonreturn(x)>] -> 'gata-apratyāgateḥ'
+AND -> 'ca'
+THEY[CASE=nom,NUM=pl,GEN=f,SEM=<courses>] -> 'tāḥ'
 ```
 
-The first rule concerns level of enumeration; the second concerns the
-criteria given for these seven in the commentary.
+```nltk-dep
+'abhedena' -> 'ūrdhva-srotuḥ'
+'matāḥ' -> 'abhedena' | 'sat-gatayaḥ' | 'tāḥ'
+'sat-gatayaḥ' -> 'sapta'
+'tāḥ' -> 'sat-asat-vṛtti-avṛttibhyām' | 'gata-apratyāgateḥ'
+'gata-apratyāgateḥ' -> 'ca'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Because the upward-streamer is not subdivided, seven courses of the
-> good person are reckoned. They are such through activity in the good,
-> non-activity in the bad, and no return once these courses are entered.
+> By leaving the upward-streamer undivided, seven good courses are recognized.
+> They are so called through activity and non-activity in the good and bad
+> respectively, and because those who have gone do not return.
 
 ### Bhāṣya-informed study translation
 
-> Leaving the upward-streamer undivided, seven courses of the good person are
-> reckoned. They are marked by good conduct, non-conduct in what is bad, and
-> the non-return of those who enter them.
+> Count the upward-streamer as one and there are seven courses of the good
+> person. Those on these courses act in what is wholesome, refrain from what is
+> unwholesome and, having entered, do not return.
 
 ## 6. Philosophical Translation
 
-One Path-field may be expressed at more than one valid resolution. Fine analysis distinguishes the causal routes of the upward stream; canonical teaching gathers them under one functional unity and therefore counts seven courses.
-
-That unity is not merely nominal. A good course is one whose operation has become asymmetrical: wholesome action is active, unwholesome action no longer operates, and achieved direction cannot be reversed. The Path is known through what it does, what it excludes, and where it can no longer return.
+A purely negative account of goodness would leave out half the dual. There is a
+positive determination of action in the wholesome. The commentary then asks how
+strongly this name may already be given to another trainee.
 
 ## 7. Technical Vocabulary
 
 **`Sapta satpuruṣa-gatayaḥ` — seven good-person courses**
 
-The Bhāṣya identifies the **seven good courses** as the sūtra's seven *satpuruṣa-gatis*. The problem is reconciliatory: preceding Abhidharma analysis produced more finely differentiated non-returners, whereas the sūtra names seven.
+The Bhāṣya identifies the **seven good courses** as the sūtra's seven
+*satpuruṣa-gatis*. The problem is reconciliatory: preceding Abhidharma analysis
+produced more finely differentiated non-returners, whereas the sūtra names
+seven.
 
 The difference is classificatory resolution, not contradictory doctrine.
 
@@ -111,11 +125,15 @@ Abstraction here preserves the functional unity while suppressing route-specific
 
 **`Kuśala-vṛtti` — wholesome operation**
 
-The first strict criterion is activity in the wholesome. The practitioner is defined positively by the operation that now governs the course, not merely by absence of a defect.
+The first strict criterion is activity in the wholesome. The practitioner is
+defined positively by the operation that now governs the course, not merely by
+absence of a defect.
 
 **`Akuśala-avṛtti` — unwholesome non-operation**
 
-The second criterion is non-activity in the unwholesome. **Avṛtti** is not bare non-being; it is the cessation or exclusion of an operation that could otherwise determine conduct and continuation.
+The second criterion is non-activity in the unwholesome. **Avṛtti** is not bare
+non-being; it is the cessation or exclusion of an operation that could otherwise
+determine conduct and continuation.
 
 Together:
 
@@ -129,11 +147,15 @@ negative determination:
 
 **`Gata-apratyāgati` — no return after entry**
 
-The third criterion is directional irreversibility. Once the practitioner has entered these courses, there is no return. This does not mean immobility; it means that further movement cannot reinstate the lower rule already overcome.
+The third criterion is directional irreversibility. Once the practitioner has
+entered these courses, there is no return. This does not mean immobility; it
+means that further movement cannot reinstate the lower rule already overcome.
 
 **`Paryāyika / niṣparyāya satpuruṣatva` — qualified and strict good-personhood**
 
-The Bhāṣya acknowledges that other trainees may also be called good persons in a qualified or contextual sense because they possess restraint from five forms of wrongdoing and have largely abandoned the unwholesome.
+The Bhāṣya acknowledges that other trainees may also be called good persons in a
+qualified or contextual sense because they possess restraint from five forms of
+wrongdoing and have largely abandoned the unwholesome.
 
 It therefore distinguishes:
 
@@ -145,66 +167,52 @@ niṣparyāya satpuruṣatva
     strict or unqualified good-personhood
 ```
 
-The present seven concern the strict sense. This lexical qualification prevents a broader sūtra usage from dissolving the technical boundary of the present classification.
+The present seven concern the strict sense. This lexical qualification prevents
+a broader sūtra usage from dissolving the technical boundary of the present
+classification.
 
 ## 8. Logical Determination
 
-The first rule changes classificatory resolution:
+Three intermediate courses plus three after arising plus one upward course make
+seven. The negative applies to activity in the unwholesome. The last example
+leaves room for the qualified use of “good person”.
 
-```text
-FineTaxonomy
-    --collapse internal UpwardStreamer subtypes-->
-CanonicalSevenfoldTaxonomy
+```nltk-sem
+method : Undivided(upward)
+count : Seven(courses)
+grounds : ((Active(courses,good) & -Active(courses,bad)) & Nonreturn(courses))
 ```
 
-This is a controlled many-to-one abstraction:
-
-```text
-different routes
-    + same decisive Path-function
-    → one canonical class
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Undivided(upward) & Seven(courses) & ((Active(courses,good) & -Active(courses,bad)) & Nonreturn(courses)))
+# THEORY wrong
+# EXPECT wrong F
+(Active(courses,bad) & Nonreturn(courses))
+# THEORY qualified
+# EXPECT qualified T
+(Qualified(trainee) & -Unqualified(trainee))
 ```
 
-The second rule defines strict membership:
-
-```text
-StrictGoodPersonCourse =
-    WholesomeActivity
-    + UnwholesomeNonActivity
-    + NoReturnAfterEntry
+```nltk-valuation
+upward => upward
+courses => courses
+good => good
+bad => bad
+trainee => trainee
+Undivided => {upward}
+Seven => {courses}
+Active => {(courses,good)}
+Nonreturn => {courses}
+Qualified => {trainee}
+Unqualified => {courses}
 ```
-
-The Path-person is therefore specified by transition constraints:
-
-```text
-permitted operation:
-    kuśala
-
-excluded operation:
-    akuśala
-
-excluded transition:
-    return to overcome course
-```
-
-In Organon terms, explicitly as project synthesis, the course has become an a priori practical morphology: Indriya permits one order of action, excludes its contrary, and preserves the result as irreversible direction. Its identity lies in this rule-governed operation rather than in a substantial bearer.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya reconciles the sūtra's seven with the finer
-Abhidharma count by leaving the upward-streamer undivided. It construes
-`sat/asat` through wholesome and unwholesome activity and distinguishes strict
-from qualified uses of “good person.” The witness's uneven
-`gatāopratyāgateśca` remains visible in the continuous Sanskrit.
-
-
-VAK 6.39 generated the fine differences among Path-persons from Karma, Kleśa, and Indriya. VAK 6.40 demonstrates that the same generated field can be validly represented at a coarser level when the suppressed differences do not alter the criterion presently at issue.
-
-This is directly relevant to an NLP Pipeline of Practical Meaning. Meaning-preserving abstraction does not simply discard detail; it identifies which differences remain operative at the selected level. At the sūtra level, the routes of the upward-streamer differ, but their wholesome operation and irreversible direction make them one course-type.
-
-The result also clarifies the “good.” It is not an honorific attached to a person. It is the practical form of a course in which the wholesome can operate, the unwholesome has become inoperative, and regression has ceased to be a possible transition.
-
-The sevenfold count and its compressed criteria belong to the kārikā. The reconciliation with the sūtra, non-division of the upward-streamer, kuśala/akuśala construe, strict/qualified distinction, and restraint explanation belong to the Bhāṣya. The formulations in terms of resolution-preserving abstraction, transition constraints, and practical morphology are Organon synthesis.
+The seven here are not the seven of 6.38. Both the direct Formless case and
+completion here lie outside the population being subdivided in 6.39–40.
 
 ## 10. OWL++ Seed
 
@@ -241,5 +249,4 @@ GoodPersonCourse qualifiesAs StrictGoodPersonhood
 KārikāRule: Counting the upward-streamer without subdivision yields seven good-person courses.
 KārikāRule: These courses have wholesome activity, no unwholesome activity, and no return after entry.
 BhāṣyaRule: Other trainees possess good-personhood only in a qualified sense in this context.
-ProjectRule: MeaningPreservingAbstraction collapses differences irrelevant to the selected operative criterion.
 ```

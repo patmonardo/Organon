@@ -2,14 +2,13 @@
 
 ## 1. Kārikā Anchor
 
-> ākīryate caturthaṃ prāk niṣpatti-kṣaṇa-miśraṇāt |
+> ākīryate caturthaṃ prāk niṣpattiḥ kṣaṇa-miśraṇāt |
 > upapatti-vihārārthaṃ kleśa-bhīrutayāpi ca || 6.42 ||
 
-> The fourth dhyāna is first among the intermingled practices; its completion is through mixing moments. This is for rebirth, for pleasant abiding, and also from fear of affliction.
-
-The commentary first describes intermingling the fourth dhyāna,
-then distinguishes a Vaibhāṣika moment account from Vasubandhu's
-stream-level account and allocates the purposes by practitioner.
+> The fourth dhyāna is intermingled first. In the account stated in the verse,
+> intermingling is accomplished by mixing individual moments. Its purposes are
+> rebirth and pleasant abiding here, with wariness of affliction as a further
+> motive.
 
 ## 2. Continuous Sanskrit
 
@@ -69,7 +68,7 @@ question. Source labels are removed and line breaks editorial. The
 source has the anomalous label `[363|02-362|03]`; uneven forms such
 as `katamaddhacyānaṃ`, `niṣpatti`, and `pravāhāprahāsena` remain
 unrepaired in the witness. The local `āsvādanāsaṃprayuktasamādhi` is
-also uncertain: its apparent negative segmentation conflicts with the
+read here as *āsvādanā + saṃprayukta + samādhi*, in accord with the
 “concentration associated with savoring” in [Xuanzang's Kośa
 translation](https://web.ss.ncu.edu.tw/~calin/scripture/t29/T29n1558.pdf).
 The English follows that parallel sense while retaining the local
@@ -83,8 +82,7 @@ fourth. It is a concentration serviceable for all work and foremost
 among pleasant modes of practice. An arhat or non-returner enters the
 uncontaminated fourth dhyāna in a continuous stream. On emerging,
 that practitioner enters the same fourth dhyāna as a contaminated
-stream and then enters the uncontaminated again. In the reported
-preparation the
+stream and then enters the uncontaminated again. In the reported preparation the
 streams are shortened to two uncontaminated moments, two contaminated
 moments, and two uncontaminated moments.
 
@@ -100,8 +98,8 @@ continents of the Desire Realm; later, after a fall, it can be done
 in the form realm.
 
 But exact intermingling of moments is impossible for anyone other
-than a Buddha. We understand completion instead as the ability to
-enter the three continuous streams at will. Why intermix dhyāna?
+than a Buddha. We therefore hold that intermingling is accomplished when one can
+enter the three streams at will. Why intermix dhyāna?
 For rebirth, present abiding, and wariness of affliction.
 
 Sharp-faculty non-returners do so for rebirth in the Pure Abodes and
@@ -123,15 +121,21 @@ faculty.
 
 ## 5. Translation and Interpretation
 
+Compare [Pradhan, pp. 362–363](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=191) and [Gokhale, p. 94, VI.43](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Where the standalone text joins *niṣpatti-kṣaṇa-*, Pradhan p. 362 separates the
+words. The analysis supplies the nominative ending. Compare Gokhale’s verbal
+*siddhyati*. In the prose *tad eva sāsravam* means that very fourth dhyāna, now
+contaminated. At *iti paśyāmaḥ* the voice changes to “we hold”.
+
 **Translation decisions.** `Anāsrava` and `sāsrava` mark uncontaminated
 and contaminated modes of the same fourth dhyāna. `Kṣaṇa-miśraṇa` is
 the Vaibhāṣika completion claim, signaled by `iti vaibhāṣikāḥ`.
 `Paśyāmaḥ` introduces Vasubandhu's alternative: completion through
 voluntary entry into three streams. `Upapatti`, `vihāra`, and
 `kleśabhīrutā` are allocated by practitioner and faculty in the prose.
-The savoring-associated concentration in §3 follows the Chinese
-parallel; the running Sanskrit's `āsvādanāsaṃprayukta` remains
-unrepaired. The other damaged forms are not silently regularized.
+The reading of *āsvādanāsaṃprayukta* in §3 agrees with the Chinese parallel. The
+other damaged forms are not silently regularized.
 
 **Organon determination.** A formal moment-level account can exceed
 the faculty available to a practitioner. The reported practice has a
@@ -152,6 +156,5 @@ according to Path position. This is project synthesis.
 ## 7. Review Status
 
 The complete running unit [362|10]–[363|05] is present. The anomalous
-source label and uneven readings, especially the savoring compound,
-await collation. The kārikā anchor
+source label and uneven readings remain visible. The kārikā anchor
 copies the study's Bhāṣya-informed translation exactly. Next: 6.43.

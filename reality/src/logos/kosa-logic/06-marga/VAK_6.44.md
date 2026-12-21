@@ -14,9 +14,13 @@
 navamasyāpy ānantarya-pathe vajropamaś ca saḥ || 6.44 ||
 ```
 
-The non-returner proceeds toward arhatship throughout higher-realm
-cultivation. Even the final uninterrupted Path against the ninth grade
-at the summit of existence remains within that candidacy.
+The non-returner remains the subject until the last *saḥ*. There the commentary
+changes from naming a practitioner to naming a Path.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1092–1093.
+Compare [Pradhan, pp. 364–365](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=192) and [Gokhale, p. 94, VI.45](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+The standalone *pratipannakaḥ* agrees with Pradhan and the prose against
+*pratipakṣakaḥ* in the running quotation.
 
 ## 3. Lexical Analysis
 
@@ -29,63 +33,73 @@ at the summit of existence remains within that candidacy.
 | **navamasya api** | genitive singular plus particle | even [on the Path against] the ninth grade |
 | **ānantarya-pathe** | masculine locative singular | on the uninterrupted Path |
 | **vajra-upamaḥ** | masculine nominative singular | comparable to a diamond |
-| **ca saḥ** | conjunction plus pronoun | and that [Path/practitioner] |
+| **ca saḥ** | conjunction plus pronoun | and that Path |
 
 ```text
-ā-bhava-agra-aṣṭa-bhāga-kṣit | arhattve | pratipannakaḥ |
-navamasya | api | ānantarya-pathe | vajra-upamaḥ | ca | saḥ
+# tokens: ā-bhavāgra-aṣṭa-bhāga-kṣit arhattve pratipannakaḥ navamasya api ānantarya-pathe vajra-upamaḥ ca saḥ
 ```
-
-The running verse has `pratipakṣakaḥ` where the study has
-`pratipannakaḥ`; its prose repeatedly identifies the practitioner as
-proceeding toward arhatship. The first compound spans higher-realm
-cultivation up to eight grades abandoned at `bhavāgra`.
 
 ## 4. Grammar
 
-**arhattve pratipannakaḥ** is the principal predicate: the non-returner is proceeding toward arhatship. The initial compound marks the progressive range of higher-realm abandonment culminating with eight grades at the summit of existence.
+*Ā-* supplies the inclusive upper limit. Before *arhattve*, final *-t* in
+*-kṣit* is voiced to *-d*. The first locative gives the goal, the second the
+occasion. *Api* extends *pratipannakaḥ* into the last uninterrupted Path. The
+genitive *navamasya* requires *prakārasya* from the prose. The last *saḥ* is
+resolved by *sa cānantaryamārgaḥ*.
 
-**navamasya api ānantarya-pathe** locates the practitioner even on the uninterrupted Path directed against the final ninth grade. **saḥ** resumes that final uninterrupted Path, which is predicated as **vajropamaḥ**, diamond-like.
-
-The kārikā names the final Path and its candidate-status. Its maximal power, actual target, and many scholastic variants belong to the Bhāṣya.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-NON-RETURNER[HIGHER-GRADE-REMOVAL=first..eighth-at-bhavāgra]
-  → ROLE[candidate-for-arhatship]
-PATH[FUNCTION=uninterrupted, TARGET=ninth-bhavāgra-grade]
-  → QUALITY[diamond-like]
-PRACTITIONER[ON=final-uninterrupted-Path]
-  → ROLE[candidate-for-arhatship]
+```nltk-fcfg
+% start S
+# tokens: ā-bhavāgra-aṣṭa-bhāga-kṣit arhattve pratipannakaḥ navamasya api ānantarya-pathe vajra-upamaḥ ca saḥ
+S[SEM=<(?approach & ?extension & ?name)>] -> APPROACH[SEM=?approach] EXTENSION[SEM=?extension] NAME[SEM=?name]
+APPROACH[SEM=<?candidate(?goal)(?cut)>] -> CUT[CASE=nom,NUM=?n,SEM=?cut] GOAL[CASE=loc,NUM=sg,SEM=?goal] CANDIDATE[CASE=nom,NUM=?n,SEM=?candidate]
+EXTENSION[SEM=<?path(?ninth)>] -> NINTH[CASE=gen,NUM=sg,SEM=?ninth] EVEN PATH[CASE=loc,NUM=sg,SEM=?path]
+NAME[SEM=<?diamond(?that)>] -> DIAMOND[CASE=nom,NUM=?n,SEM=?diamond] AND THAT[CASE=nom,NUM=?n,SEM=?that]
+CUT[CASE=nom,NUM=sg,SEM=<througheight>] -> 'ā-bhavāgra-aṣṭa-bhāga-kṣit'
+GOAL[CASE=loc,NUM=sg,SEM=<arhatship>] -> 'arhattve'
+CANDIDATE[CASE=nom,NUM=sg,SEM=<\x y.Candidate(y,x)>] -> 'pratipannakaḥ'
+NINTH[CASE=gen,NUM=sg,SEM=<ninth>] -> 'navamasya'
+EVEN -> 'api'
+PATH[CASE=loc,NUM=sg,SEM=<\x.CandidateAt(x,arhatship)>] -> 'ānantarya-pathe'
+DIAMOND[CASE=nom,NUM=sg,SEM=<\x.Diamond(x)>] -> 'vajra-upamaḥ'
+AND -> 'ca'
+THAT[CASE=nom,NUM=sg,SEM=<finalpath>] -> 'saḥ'
 ```
 
-The Path's capacity to break all latent afflictions is supplied by the
-Bhāṣya. It does not imply that every affliction is presently a target.
+```nltk-dep
+'pratipannakaḥ' -> 'ā-bhavāgra-aṣṭa-bhāga-kṣit' | 'arhattve' | 'ānantarya-pathe' | 'vajra-upamaḥ'
+'ānantarya-pathe' -> 'navamasya'
+'navamasya' -> 'api'
+'vajra-upamaḥ' -> 'ca' | 'saḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Destroying grades through the eighth at the summit of existence, one
-> proceeds toward arhatship. Even on the uninterrupted Path against the
-> ninth, that Path is diamond-like.
+> One destroying portions up through eight at the summit of existence is
+> proceeding toward arhatship, even on the uninterrupted Path of the ninth. And
+> that Path is diamond-like.
 
 ### Bhāṣya-informed study translation
 
-> The candidate for arhatship destroys the grades from the first through the eighth, ending at the summit of existence. Even the uninterrupted Path directed against the ninth grade is diamond-like.
+> From the first abandonment in the first dhyāna through the eighth at the
+> summit of existence, the non-returner proceeds toward arhatship. Even on the
+> uninterrupted Path that abandons the ninth, the practitioner is still a
+> candidate. That Path is the diamond-like concentration.
 
 ## 6. Philosophical Translation
 
-Once cultivation passes beyond the desire realm, its entire higher-realm course is directed toward arhatship. At the ultimate boundary, only one obstruction remains. The Path confronting it possesses a power adequate not merely to this last residue but to the whole afflictive field.
-
-Nevertheless, universal capacity does not erase the history of the Path. Earlier obstructions have already been removed; only the last is now broken. Nor is breaking the obstruction identical with possessing the fruit. Even at maximal intensity, the uninterrupted Path remains candidate-action until liberation establishes the completed result.
+The last act has the narrowest actual object and the widest power. The strongest
+uninterrupted Path can break every latent tendency. Most have already been
+broken. Repeating their destruction would make the history of Cultivation
+unintelligible.
 
 ## 7. Technical Vocabulary
 
 **`Arhattva-pratipannaka` — candidate for arhatship**
 
-The **candidate for arhatship** is the non-returner actively traversing the final cultivation course. The Bhāṣya makes its span explicit:
+The **candidate for arhatship** is the non-returner actively traversing the
+final cultivation course. The Bhāṣya makes its span explicit:
 
 ```text
 first higher-realm cultivation grade abandoned
@@ -96,15 +110,21 @@ first higher-realm cultivation grade abandoned
     → candidacy continues
 ```
 
-Candidate-status is determined by the active End of the course, not only by immediate proximity to completion.
+Candidate-status is determined by the active End of the course, not only by
+immediate proximity to completion.
 
 **`Bhavāgra-navamaprakāra` — the ninth summit grade**
 
-The final cultivation-removable grade at the summit of existence is the last obstruction before arhatship. Its uninterrupted Path performs the final abandonment, but arhat fruit arises only with the immediately following liberation Path described in VAK 6.45.
+The final cultivation-removable grade at the summit of existence is the last
+obstruction before arhatship. Its uninterrupted Path performs the final
+abandonment, but arhat fruit arises only with the immediately following
+liberation Path described in VAK 6.45.
 
 **`Vajropama-samādhi` — diamond-like concentration**
 
-The final uninterrupted Path is called **diamond-like concentration** because it can break every latent afflictive tendency. The Bhāṣya identifies it as the strongest of all uninterrupted Paths:
+The final uninterrupted Path is called **diamond-like concentration** because it
+can break every latent afflictive tendency. The Bhāṣya identifies it as the
+strongest of all uninterrupted Paths:
 
 ```text
 maximal uninterrupted-Path strength
@@ -112,11 +132,13 @@ maximal uninterrupted-Path strength
     → vajropama, diamond-like
 ```
 
-The diamond image marks irresistible counteractive capacity rather than decorative hardness or mere chronological finality.
+The diamond image marks irresistible counteractive capacity rather than
+decorative hardness or mere chronological finality.
 
-**`Bhedana / śakti` — present breaking and capacity**
+**`Bhinatti / bhettuṃ samarthaḥ` — present breaking and capacity**
 
-Vasubandhu carefully distinguishes what this Path destroys now from what it is capable of destroying:
+Vasubandhu carefully distinguishes what this Path destroys now from what it is
+capable of destroying:
 
 ```text
 actual present target:
@@ -126,7 +148,9 @@ intrinsic counteractive range:
     every anuśaya
 ```
 
-Calling it capable of breaking all *anuśayas* does not restore already abandoned afflictions in order to destroy them again. Universal competence is manifested through the exact task that remains.
+Calling it capable of breaking all *anuśayas* does not restore already abandoned
+afflictions in order to destroy them again. Universal competence is manifested
+through the exact task that remains.
 
 **`Ānantarya / vimukti-mārga` — uninterrupted and liberation Paths**
 
@@ -142,11 +166,20 @@ vimukti-mārga
 
 Maximal Path-power does not collapse action and fruit into one moment.
 
-**`Jñāna-ākāra-ālambana-bheda` — variants by Knowing, aspect, and Condition**
+**`Jñāna-ākāra-ālambana-bheda` — variants by Knowing, aspect, and Support**
 
-The Bhāṣya reports differentiations of diamond-like concentrations by cognitive Condition, Knowing aspect, meditative ground, lineage, and faculty. On the preliminary ground, eight configurations concern suffering and origin, eight cessation and Path through Dharma-Knowing, thirty-two cessation through Anvaya-Knowing across eight grounds, and four Path through Anvaya-Knowing: **8 + 8 + 32 + 4 = 52**. An attributed alternative that treats each ground's counteractive Path separately adds twenty-eight, yielding eighty. For the three lower formless Essences the running source gives **28, 24, 20** under the first account and **40, 32, 24** under the alternative. Further differences follow from lineage and faculty.
+The Bhāṣya reports differentiations of diamond-like concentrations by Support,
+Knowing aspect, meditative ground, lineage, and faculty. On the preliminary
+ground, eight configurations concern suffering and origin, eight cessation and
+Path through Dharma-Knowing, thirty-two cessation through Anvaya-Knowing across
+eight grounds, and four Path through Anvaya-Knowing: **8 + 8 + 32 + 4 = 52**. An
+attributed alternative that treats each ground's counteractive Path separately
+adds twenty-eight, yielding eighty. For the three lower formless Essences the
+running source gives **28, 24, 20** under the first account and **40, 32, 24**
+under the alternative. Further differences follow from lineage and faculty.
 
-The arithmetic is a fine scholastic analysis rather than the minimal doctrinal core. Its important implication is functional:
+The arithmetic is a fine scholastic analysis rather than the minimal doctrinal
+core. Its important implication is functional:
 
 ```text
 many cognitive and meditative configurations
@@ -156,52 +189,52 @@ many cognitive and meditative configurations
 
 ## 8. Logical Determination
 
-The final candidate range is:
+Quantify over two representative tendencies, one previously broken and the last
+remaining one. The same domain tests capacity and present action. The candidate
+at this ninth uninterrupted Path has yet to attain the fruit.
 
-```text
-HigherRealmAbandonmentActive
-    → CandidateForArhatship
-
-BhavagraGradesAbandoned = 8
-    → FinalGradeRemains
-
-FinalUninterruptedPath targets NinthGrade
-    → DiamondLikeConcentration
+```nltk-sem
+approach : Candidate(througheight,arhatship)
+extension : CandidateAt(ninth,arhatship)
+name : Diamond(finalpath)
 ```
 
-The capacity distinction is:
-
-```text
-PresentTarget(DiamondLikePath) = LastRemainingGrade
-CounteractiveCapacity(DiamondLikePath) = AllAnusayas
-
-PresentTarget ≠ CounteractiveCapacity
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Candidate(througheight,arhatship) & CandidateAt(ninth,arhatship) & Diamond(finalpath))
+# THEORY power
+# EXPECT power T
+(all x.(Tendency(x) -> CanBreak(finalpath,x)))
+# THEORY act
+# EXPECT act F
+(all x.(Tendency(x) -> BreaksNow(finalpath,x)))
+# THEORY last
+# EXPECT last T
+(BreaksNow(finalpath,last) & -BreaksNow(finalpath,earlier) & -FruitAt(ninth))
 ```
 
-The fruit-transition remains mediated:
-
-```text
-DiamondLikeUninterruptedPath
-    → final obstruction destroyed
-    ⇏ arhat fruit yet possessed
-
-FollowingLiberationPath
-    → freedom possessed
-    → arhat fruit established
+```nltk-valuation
+througheight => througheight
+arhatship => arhatship
+ninth => ninth
+finalpath => finalpath
+last => last
+earlier => earlier
+Candidate => {(througheight,arhatship)}
+CandidateAt => {(ninth,arhatship)}
+Diamond => {finalpath}
+Tendency => {earlier,last}
+CanBreak => {(finalpath,earlier),(finalpath,last)}
+BreaksNow => {(finalpath,last)}
+FruitAt => {}
 ```
-
-In Organon terms, explicitly as project synthesis, complete universality is not diffuse attention to every possible obstruction. It is a formed capacity whose universal adequacy is concentrated in the one determinate task actually present.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies the full candidate range, extends candidacy through the final uninterrupted Path, and explains the diamond image through counteractive power. The source verse's `pratipakṣakaḥ` is retained in the continuous witness; `pratipannakaḥ` follows the explicit prose gloss in this study. Arhatship as attained fruit belongs to the following transition. The diamond-like Path is described as the strongest uninterrupted Path, capable of breaking every latent affliction although only the final grade remains its present target.
-
-
-VAK 6.44 locates the diamond-like Path within Cultivation. In the Organon reading, its universal power does not require it to reprocess every previously abandoned affliction. Its present operation has one target: the final remaining grade is broken.
-
-This is the mature relation between universality and determinacy. A merely abstract universal would survey all possible conditions. The concrete universal is the capacity adequate to the whole field while acting without remainder upon the single obstruction that is actual now.
-
-The arhatship-candidate range, final uninterrupted Path, and diamond-like designation belong to the kārikā. Their expanded range, strongest-Path explanation, capacity/actuality distinction, and many scholastic variants belong to the Bhāṣya. The concrete-universal interpretation is Organon synthesis.
+Read back to 6.33. The mildest remaining fault calls for the most intense Path.
+What that Path takes as Support in Knowing must still be distinguished from what
+it removes. The next verse takes up the fruit.
 
 ## 10. OWL++ Seed
 
@@ -239,5 +272,4 @@ FinalLiberationPath establishes ArhatFruit
 KārikāRule: The final ninth-grade uninterrupted Path is diamond-like.
 BhāṣyaRule: Diamond-like concentration is capable of breaking every latent affliction but presently destroys only the final remainder.
 BhāṣyaRule: Arhat fruit follows only with the next liberation Path.
-ProjectRule: UniversalCapacity acts through the one determinate obstruction actually present.
 ```

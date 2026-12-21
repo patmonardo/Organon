@@ -14,191 +14,187 @@ mṛdutīkṣṇendriyau teṣu śraddhādharmānusāriṇau |
 ahīnabhāvanāheyau phalādyapratipannakau || 6.29 ||
 ```
 
-The fifteen moments of Seeing are now classified by the faculties of the
-practitioners who traverse them and by the fruit toward which they proceed.
+[6.28](VAK_6.28.md) ended by counting the moments of Seeing.
+The plural *teṣu*, “in those,” keeps all fifteen in view.
+The dual endings now direct us to the persons living through
+them. How do the two come to be named, and what determines
+the fruit each approaches?
+
+Compare `Vasubandhu/Sources/vakobhau.txt`, lines 1062–1063,
+[Pradhan, p. 353, VI.29](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=186)
+and [Gokhale, p. 94, VI.30](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+The study retains *-anusāriṇau* with the separate local verse
+and *phalādyapratipannakau* with the running Bhāṣya and both
+prints. The separate e-text has *phalādyuapratipannakau*.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| `mṛdu-tīkṣṇa-indriyau` | masculine nominative dual compound | the practitioners of gentle and sharp faculties, respectively |
-| `teṣu` | locative plural pronoun | within those fifteen moments of the Path of Seeing |
-| `śraddhā-dharma-anusāriṇau` | masculine nominative dual coordinate compound | the Faith-Follower and Dharma-Follower, respectively |
-| `ahīna-bhāvanā-heyau` | masculine nominative dual compound | the two for whom cultivation-abandonable afflictions have not previously been abandoned |
-| `phala-ādya-pratipannakau` | masculine nominative dual compound | the two proceeding toward the first fruit |
+| *mṛdu-tīkṣṇa-indriyau* | masculine nominative dual, possessive | the two whose faculties are respectively gentle and sharp |
+| *teṣu* | masculine locative plural of *tad* | during those fifteen moments of Seeing |
+| *śraddhā-dharma-anusāriṇau* | masculine nominative dual, shared final member *anusārin* | the Faith-Follower and the Dharma-Follower |
+| *ahīna-bhāvanā-heyau* | masculine nominative dual, possessive | the two for whom what Cultivation must abandon remains unabandoned |
+| *phala-ādya-pratipannakau* | masculine nominative dual | the two proceeding toward the first of the fruits |
 
 ```text
-mṛdu-tīkṣṇa-indriyau | teṣu | śraddhā-dharma-anusāriṇau |
-ahīna-bhāvanā-heyau | phala-ādya-pratipannakau
+# tokens: mṛdu tīkṣṇa-indriyau teṣu śraddhā dharma-anusāriṇau ahīna-bhāvanā-heyau phala-ādya-pratipannakau
 ```
-
-The earlier study had an extra `upa` in the final compound. The present
-reading follows the running kārikā at [353|19].
-
-The two paired compounds are distributed in order: gentle faculty corresponds to the Faith-Follower, and sharp faculty to the Dharma-Follower. **phalādya** denotes the fruit that is first among the Noble fruits, identified by the Bhāṣya as stream-entry.
 
 ## 4. Grammar
 
-The locative **teṣu** supplies the path-position within which the two persons are classified: during the fifteen moments of Seeing established in 6.28.
+**Which two, and in what?** The four endings in *-au* refer
+to the same two people. *Teṣu* alone is plural. Its antecedent
+is *pañcadaśa kṣaṇāḥ*, the fifteen moments, supplied again in
+the commentary. The prose shifts to the singular twice to
+resolve the correspondence. One is *mṛdvindriyaḥ*, the other
+*tīkṣṇendriyaḥ*. In the verse *tīkṣṇa + indriya* gives
+*tīkṣṇendriya*. The first member shares *indriya* with the second.
 
-The nominative dual **mṛdutīkṣṇendriyau** is equated with the nominative dual **śraddhādharmānusāriṇau**. The order of members governs their correspondence:
+**Who follows what?** In *dharmānusāriṇau*, *dharma + anusārin*
+gives *dharmānusārin*. The shared final member yields two names.
+The Bhāṣya explains the first with instrumental *śraddhayā*,
+“through faith.” It then explains both histories with the same
+*artha-anusaraṇa*, following Meaning. The grammatical distinction
+between means and object is decisive for the translation.
 
-```text
-mṛdu-indriya   → śraddhānusārin
-tīkṣṇa-indriya → dharmānusārin
+**When do they approach the first fruit?** *Heya* is a gerundive
+of √*hā*, “to be abandoned.” *Ahīna* says the abandonment has
+yet to occur. The prose makes the condition explicit with *yadi*,
+“if,” and the prior means with *laukikena mārgeṇa*, “by a
+mundane Path.” It glosses *phalādya* as *phalānām ādyam*,
+“the first of the fruits.” *Pratipannaka* describes the person
+who has entered upon the course toward it.
+
+**How the grammar carries the pair.** The two coordinated
+compounds are split at the first member. FIRST and SECOND
+retain the order of the two faculties and the two names.
+The rule applies the same conditional predicate to each
+follower individually. The conditional comes from the Bhāṣya.
+A change in one person's prior abandonment leaves the other's
+case intact.
+
+```nltk-fcfg
+% start S
+# tokens: mṛdu tīkṣṇa-indriyau teṣu śraddhā dharma-anusāriṇau ahīna-bhāvanā-heyau phala-ādya-pratipannakau
+S[SEM=<(Faculty(?x,?a) & Faculty(?y,?b) & ?during(?x) & ?during(?y) & ?case(?x) & ?case(?y))>] -> FACULTIES[NUM=?n,GEN=?g,FIRST=?a,SECOND=?b] DURING[CASE=loc,NUM=pl,SEM=?during] FOLLOWERS[NUM=?n,GEN=?g,FIRST=?x,SECOND=?y] PROSPECT[NUM=?n,GEN=?g,SEM=?case]
+FACULTIES[NUM=?n,GEN=?g,FIRST=?a,SECOND=?b] -> GENTLE[FORM=stem,SEM=?a] SHARP[CASE=nom,NUM=?n,GEN=?g,SEM=?b]
+FOLLOWERS[NUM=?n,GEN=?g,FIRST=?x,SECOND=?y] -> FAITH[FORM=stem,SEM=?x] DHARMA[CASE=nom,NUM=?n,GEN=?g,SEM=?y]
+PROSPECT[NUM=?n,GEN=?g,SEM=<\x.(?condition(x) -> ?fruit(x))>] -> BOUND[CASE=nom,NUM=?n,GEN=?g,SEM=?condition] GOAL[CASE=nom,NUM=?n,GEN=?g,SEM=?fruit]
+GENTLE[FORM=stem,SEM=<gentle>] -> 'mṛdu'
+SHARP[CASE=nom,NUM=du,GEN=m,SEM=<sharp>] -> 'tīkṣṇa-indriyau'
+DURING[CASE=loc,NUM=pl,SEM=<\x.During(x,fifteen)>] -> 'teṣu'
+FAITH[FORM=stem,SEM=<faithfollower>] -> 'śraddhā'
+DHARMA[CASE=nom,NUM=du,GEN=m,SEM=<dharmafollower>] -> 'dharma-anusāriṇau'
+BOUND[CASE=nom,NUM=du,GEN=m,SEM=<\x.NoneAbandoned(x)>] -> 'ahīna-bhāvanā-heyau'
+GOAL[CASE=nom,NUM=du,GEN=m,SEM=<\x.Approaches(x,streamentry)>] -> 'phala-ādya-pratipannakau'
 ```
 
-**ahīnabhāvanāheyau** adds a shared condition. The relevant defilements are those abandonable through cultivation, and **ahīna** means that they have not been abandoned beforehand.
-
-**phalādyapratipannakau** supplies the resulting status of both persons: they are proceeding toward the first fruit. The compound does not yet call them persons established in that fruit.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-FOLLOWER[FACULTY=gentle, NAME=Faith-Follower, PATH=Seeing-moments-1..15]
-  ← mṛdu-indriya + śraddhānusārin + teṣu
-FOLLOWER[FACULTY=sharp, NAME=Dharma-Follower, PATH=Seeing-moments-1..15]
-  ← tīkṣṇa-indriya + dharmānusārin + teṣu
-FOLLOWER[PRIOR-CULTIVATION-ABANDONMENT=none, TARGET=first-fruit]
-  ← ahīnabhāvanāheyau phalādyapratipannakau
+```nltk-dep
+'dharma-anusāriṇau' -> 'tīkṣṇa-indriyau' | 'teṣu' | 'śraddhā' | 'phala-ādya-pratipannakau'
+'tīkṣṇa-indriyau' -> 'mṛdu'
+'phala-ādya-pratipannakau' -> 'ahīna-bhāvanā-heyau'
 ```
-
-The prose supplies the two earlier ways of following Meaning and names
-stream-entry as the first fruit.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Within those moments, practitioners of gentle and sharp faculty are,
-> respectively, Faith-Follower and Dharma-Follower. If they have not
-> abandoned what cultivation must abandon, they proceed toward the first
-> fruit.
+> In those [moments], the two of gentle and sharp faculties
+> are the Faith-Follower and the Dharma-Follower.
+> With what is to be abandoned through Cultivation still unabandoned,
+> they proceed toward the first of the fruits.
 
 ### Bhāṣya-informed study translation
 
-> Among these [fifteen moments], practitioners of gentle and sharp faculties are,
-> respectively, Faith-Followers and Dharma-Followers; if they have not
-> previously abandoned what Cultivation must abandon, both proceed toward the
-> first fruit.
+> During the fifteen moments of Seeing, the practitioner of gentle faculty
+> is called a Faith-Follower and the practitioner of sharp faculty a Dharma-Follower.
+> Either proceeds toward the first fruit, Stream-Entry, if none of the afflictions
+> to be abandoned through Cultivation have previously been abandoned
+> by means of a mundane Path.
 
 ## 6. Philosophical Translation
 
-The universal Path of Seeing becomes concrete in differently formed practitioners. Its Truths and fifteen-moment order do not change, but the faculty through which that order becomes effective may be gentle or sharp. One practitioner arrives by having followed Meaning through confidence in another; the other by having followed Meaning through Dharma for oneself.
+What did I follow when I trusted another's word? Meaning.
+What did I follow when I examined the teaching for myself?
+Again, Meaning. The Bhāṣya places both acts in the past.
+The names given to the two persons during Seeing preserve
+the history of how they approached what they now see.
 
-The Path also receives the practitioner's prior causal history. If cultivation-removable bonds have not already been weakened or abandoned, the same Seeing-sequence carries both types toward the first fruit. The result-position is therefore jointly determined by the invariant Path-operation and the condition of the continuum upon which it operates.
+A second inquiry reaches back into that history. How much
+had the practitioner already abandoned? This question determines
+what fruit lies ahead. Knowing that a person examined the
+Sūtras independently does not answer it.
 
 ## 7. Technical Vocabulary
 
-**`Mṛdvindriya` and `tīkṣṇendriya` — gentle and sharp faculties**
-
-The Bhāṣya distinguishes a gentle or weaker faculty from a sharp faculty. This does not mean that one practitioner sees an inferior Truth. Both traverse the same uncontaminated Path of Seeing; the distinction concerns the governing capacity through which the Path becomes effective.
-
-```text
-mṛdvindriya    → Faith-Follower
-tīkṣṇendriya   → Dharma-Follower
-```
-
-**`Śraddhānusārin` — Faith-Follower**
-
-A **Faith-Follower** is the gentle-faculty practitioner proceeding through the fifteen moments. Vasubandhu explains the name as one who follows by means of faith or is disposed to follow through faith.
-
-The Bhāṣya then gives the important historical determination: before Noble Path-entry, this practitioner followed **artha**, Meaning, through reliance upon another's assurance (*parasaṃpratyaya*). Faith is therefore not adequately rendered as irrational belief; it is the mediating confidence through which Meaning was followed.
-
-**`Dharmānusārin` — Dharma-Follower**
-
-A **Dharma-Follower** is the sharp-faculty practitioner within the same fifteen moments. Before Noble Path-entry, this person followed Meaning by oneself through dharmas such as the sūtras.
-
-The contrast is precise:
-
-```text
-common End:
-    following artha
-
-different prior route:
-    through another's assurance
-    through Dharma by oneself
-```
-
-The terms do not oppose faith to knowledge in a generic modern sense. They classify two histories of access to the same Meaning and their corresponding faculty-types.
-
-**`Pudgalavyavasthāna` — classification of Path persons**
-
-The Bhāṣya announces a new task: classification of the persons in whom the Noble Path has arisen. This does not posit a substantial self. A person is systematically determined through path-moment, faculty, previous abandonment, and prospective fruit.
-
-**`Bhāvanā-heya` — afflictions abandoned through cultivation**
-
-These are defilements abandonable through the Path of Cultivation. They differ from the defilements abandoned by Seeing during the fifteen-moment sequence.
-
-Some cultivation-abandonable defilements may already have been removed through a mundane path of detachment before the supramundane Path begins. VAK 6.29 treats the simplest case in which none has been previously abandoned.
-
-**`Sakalabandhana` — complete binding**
-
-The Bhāṣya calls such a practitioner one with the complete binding intact. This incoming condition determines which fruit is next, even though the Path of Seeing itself is uncontaminated.
-
-**`Pratipannaka` and `phalastha` — approaching and established in fruit**
-
-A **pratipannaka** is one proceeding toward a fruit; a **phalastha** is one established in it. During the fifteen moments, the practitioners described here are proceeding toward stream-entry. They are not yet established in its fruit.
-
-**`Srotāpattiphala` — fruit of stream-entry**
-
-The first Noble fruit is stream-entry because it is the first attained in the ordered fruit-series. When no cultivation-abandonable grades were removed beforehand, this is the fruit toward which both followers proceed.
+- **Pudgala** — the person classified here by position on the Noble Path.
+- **Indriya** — faculty, distinguished as gentle (*mṛdu*) or sharp (*tīkṣṇa*).
+- **Śraddhānusārin** — Faith-Follower, one accustomed to following through faith.
+- **Dharmānusārin** — Dharma-Follower, one who earlier pursued Meaning personally through teachings such as the Sūtras.
+- **Arthānusaraṇa** — following Meaning, common to both accounts.
+- **Bhāvanāheya** — what must be abandoned through Cultivation.
+- **Sakalabandhana** — still possessing all the bonds in question.
+- **Srotaāpattiphalapratipannaka** — one proceeding toward the fruit of Stream-Entry.
 
 ## 8. Logical Determination
 
-VAK 6.29 changes the coordinate system from Path-operation to path-person:
+The two constants stand for representative practitioners during
+Seeing. *EarlierRoute* records the means by which each followed
+the same Meaning. *NoneAbandoned* is restricted to prior mundane
+abandonment of the afflictions at issue. The example instantiates
+the condition for both practitioners. The verse supplies a
+sufficient condition, leaving other cases to the following verse.
 
-```text
-PathPerson {
-    currentSequence: FifteenSeeingMoments
-    faculty: gentle | sharp
-    priorAccessToMeaning: mediated | self-directed-through-Dharma
-    priorAbandonmentState: determinate
-    prospectiveFruit: determined
-}
+```nltk-sem
+faculties : (Faculty(faithfollower,gentle) & Faculty(dharmafollower,sharp))
+position : (During(faithfollower,fifteen) & During(dharmafollower,fifteen))
+prospect : all x.((During(x,fifteen) & NoneAbandoned(x)) -> Approaches(x,streamentry))
 ```
 
-For this verse:
-
-```text
-gentle faculty
-    + prior following of Meaning through another
-    → Faith-Follower
-
-sharp faculty
-    + prior following of Meaning through Dharma oneself
-    → Dharma-Follower
-
-zero prior abandonment of cultivation-removable bonds
-    → both proceed toward stream-entry
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Faculty(faithfollower,gentle) & Faculty(dharmafollower,sharp) & During(faithfollower,fifteen) & During(dharmafollower,fifteen) & (NoneAbandoned(faithfollower) -> Approaches(faithfollower,streamentry)) & (NoneAbandoned(dharmafollower) -> Approaches(dharmafollower,streamentry)))
+# THEORY meaning
+# EXPECT meaning T
+(EarlierRoute(faithfollower,meaning,trustanother) & EarlierRoute(dharmafollower,meaning,personalstudy))
+# THEORY bonds
+# EXPECT bonds T
+all x.(During(x,fifteen) -> (NoneAbandoned(x) <-> FullyBound(x)))
+# THEORY first
+# EXPECT first T
+(FirstFruit(streamentry) & all x.(Approaches(x,streamentry) -> -Established(x,streamentry)))
 ```
 
-The Path is invariant, but its result is state-sensitive:
-
-```text
-fixed Noble Path-operation
-+ Indriya morphology
-+ incoming abandonment-state
-= determinate path-person and target fruit
+```nltk-valuation
+faithfollower => faithfollower
+dharmafollower => dharmafollower
+gentle => gentle
+sharp => sharp
+fifteen => fifteen
+meaning => meaning
+trustanother => trustanother
+personalstudy => personalstudy
+streamentry => streamentry
+Faculty => {(faithfollower,gentle),(dharmafollower,sharp)}
+During => {(faithfollower,fifteen),(dharmafollower,fifteen)}
+EarlierRoute => {(faithfollower,meaning,trustanother),(dharmafollower,meaning,personalstudy)}
+NoneAbandoned => {faithfollower,dharmafollower}
+FullyBound => {faithfollower,dharmafollower}
+FirstFruit => {streamentry}
+Approaches => {(faithfollower,streamentry),(dharmafollower,streamentry)}
+Established => {}
 ```
-
-In Organon terms, explicitly as project synthesis, Indriya here appears as proto-Path fulfilled within Mārga. The faculty is not an external attribute attached to an otherwise finished course. It is the morphology through which the universal Path is enacted by this determinate continuum.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya supplies the earlier routes of following
-`artha`, Meaning, identifies the first fruit as stream-entry, and specifies
-the mundane path as the possible source of prior abandonment. `Pratipannaka`
-names progress toward that fruit, not possession of it.
-
-
-VAK 6.28 determined the objective operation of the Path: Acceptance severs, Knowing secures release, and Seeing terminates when its End is achieved. VAK 6.29 now determines who traverses that operation.
-
-The verse demonstrates why the Kośa's Indriya stage was already a proto-Mārga. The same objective course assumes a different subjective morphology according to the strength and history of the faculty. Yet the difference does not fragment the common Truth or common End.
-
-The Bhāṣya's repeated use of **arthānusaraṇa**, following Meaning, is especially important. Faith and Dharma are two routes by which the practitioner was already oriented toward the same artha before uncontaminated Seeing arose. The Path retains that genesis in the name of the person who now traverses it.
-
-The kārikā states the two faculty-types, their two follower-designations, the condition of no prior cultivation-abandonment, and progress toward the first fruit. Following Meaning through another or through Dharma oneself, complete binding, the mundane path of prior detachment, and stream-entry as the first fruit are Bhāṣya determinations. The account of Indriya as the morphology through which Mārga is enacted is Organon synthesis.
+The [commentary](VAK_6.29_bhasya.md) opens with a change in
+what is classified. The fifteen moments now serve as the
+location of a judgment concerning a person. For the Organon
+study this matters because a description of a present act
+can leave two questions open. How did this person come to
+its Meaning? What had this person already accomplished?
 
 ## 10. OWL++ Seed
 
@@ -236,12 +232,8 @@ DharmaFollower Facts:
   previouslyFollowedMeaningThrough DharmaGuidedFollowingOfMeaning
   traverses FifteenMomentSeeing
 
-FaithFollower progressesToward StreamEntryFruit
-DharmaFollower progressesToward StreamEntryFruit
-
 Constraint: FaithFollower and DharmaFollower traverse the same Path of Seeing and realize the same Truths.
 Constraint: If no cultivation-abandonable defilements were previously abandoned, the target is StreamEntryFruit.
 Constraint: CandidateTowardFruit is distinct from being established in the fruit.
 BhāṣyaRule: Faculty and prior mode of following Meaning determine the follower-designation.
-ProjectRule: EnactedPath = invariant Path-operation + Indriya morphology + incoming causal state.
 ```

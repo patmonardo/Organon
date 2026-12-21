@@ -5,11 +5,10 @@
 > nava-prakārā doṣā hi bhūmau bhūmau tathā guṇāḥ |
 > mṛdu-madhyādhimātrāṇāṃ punar mṛdv-ādi-bhedataḥ || 6.33 ||
 
-> In each ground, afflictions are ninefold, and so too are the qualities; mild,
-> medium, and intense are each further divided beginning with mild.
-
-The commentary expands the recursive ninefold division and explains the
-inverse order in which Path grades oppose afflictions.
+> On every ground up to the summit of existence there are nine grades of fault
+> and likewise nine of the opposing qualities, the uninterrupted Paths and the
+> Paths of liberation. Each of the three grades, mild, medium and intense,
+> divides again into mild, medium and intense.
 
 ## 2. Continuous Sanskrit
 
@@ -57,10 +56,10 @@ This is the complete running unit from [355|04] through the line labeled
 [355|21-355|22] in
 `Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
 breaks are editorial. Uneven forms including `vacyavasthāpyate`,
-`nirdūyate`, `valavanto`, and `opaghātavacya` remain as transmitted and
-await collation. The phrase `ādita evādhimātramārgasaṃbhavād` lacks the
-negation expected by its argument; the translation follows the contextual
-negative sense without changing the witness. The closing `trivṛtkarṣavat`
+`nirdūyate`, `valavanto`, and `opaghātavacya` remain as transcribed. The phrase
+`ādita evādhimātramārgasaṃbhavād` lacks the
+negation expected by its argument; the translation follows Pradhan’s printed
+negative without changing the witness. The closing `trivṛtkarṣavat`
 image also remains uncertain. The next unit begins at [355|22].
 
 ## 3. Continuous Translation
@@ -99,6 +98,14 @@ darkness explain why the subtler residue calls for a stronger Path.
 
 ## 5. Translation and Interpretation
 
+Compare [Pradhan, pp. 355](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=187) and [Gokhale, p. 94, VI.34](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Pradhan p. 355 prints *ādita evādhimātramārgāsaṃbhavād*. Read *mārga +
+asaṃbhava*. The long vowel preserves the negative. The following
+*kleśāsaṃbhavāt* gives the converse once the strongest Path has arisen. Compare
+also *tāvad vyavasthāpyate*, *nirdhūyate*, *balavanto* and final *-opaghātavac
+ca*.
+
 **Translation decisions.** `Doṣa` names an afflictive fault;
 `guṇa` here names its opposing uninterrupted and liberation Paths.
 `Bhūmau bhūmau` distributes the grading over each ground through
@@ -106,8 +113,8 @@ darkness explain why the subtler residue calls for a stronger Path.
 internal grades. The inverse order of Path and affliction is established
 by the prose, not directly by the kārikā. Damaged source readings
 remain visible. The negative sense of the strongest Path's impossibility
-at the outset is contextual; the running witness lacks the expected
-negation. The final *trivṛt* comparison is translated provisionally.
+at the outset is explicit in the print, obscured in the transcription. The final
+*trivṛt* comparison is translated provisionally.
 
 **Organon determination.** A reflective Model may record ground, fault
 grade, opposing Path grade, and order of removal separately. The next
@@ -134,6 +141,6 @@ explain the developmental order, not an equality of Path and fault power.
 ## 7. Review Status
 
 The complete source unit from [355|04] through [355|21-355|22] is present. Uneven readings,
-especially the apparent missing negation and the closing *trivṛt* image,
-are marked for collation. The kārikā anchor exactly matches the study's
+including the omitted vowel length, are retained. The *trivṛt* image remains
+provisional. The kārikā anchor exactly matches the study's
 Bhāṣya-informed translation.

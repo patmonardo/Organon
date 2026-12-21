@@ -4,26 +4,29 @@
 
 ```sanskrit
 क्षीणसप्ताष्टदोषांश एकजन्मैकवीचिकः ।
-तृतीयप्रतिपन्नश्च सोऽनागामि नवक्षयात् ॥ ६.३६ ॥
+तृतीयप्रतिपन्नश्च सोऽनागामी नवक्षयात् ॥ ६.३६ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 kṣīṇa-saptāṣṭa-doṣāṃśa ekajanmaikavīcikaḥ |
-tṛtīya-pratipannaś ca so 'nāgāmi nava-kṣayāt || 6.36 ||
+tṛtīya-pratipannaś ca so 'nāgāmī nava-kṣayāt || 6.36 ||
 ```
 
-Seven or eight grades abandoned mark the one-interval practitioner
-proceeding toward the third fruit. Destruction of all nine changes the
-designation to non-returner.
+Which interval is measured by “one”? The Bhāṣya changes the endpoint of the
+measure from Nirvāṇa to the third fruit.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1076–1077.
+Compare [Pradhan, pp. 358](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=189) and [Gokhale, p. 94, VI.37](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+Read *anāgāmī* with the Bhāṣya for the standalone *anāgāmi*.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | **kṣīṇa-sapta-aṣṭa-doṣāṃśaḥ** | masculine nominative singular compound | one in whom seven or eight portions of the faults are exhausted |
-| **eka-janma** | masculine nominative singular compound | one having a single birth remaining |
+| **eka-janmā** | masculine nominative singular compound | one having a single birth remaining |
 | **eka-vīcikaḥ** | masculine nominative singular technical designation | one separated by a single interval |
 | **tṛtīya-pratipannaḥ** | masculine nominative singular | one proceeding toward the third fruit |
 | **ca** | indeclinable | and; coordinates the candidate designation |
@@ -32,54 +35,58 @@ designation to non-returner.
 | **nava-kṣayāt** | masculine ablative singular | because of or upon destruction of the ninth grade |
 
 ```text
-kṣīṇa-sapta-aṣṭa-doṣa-aṃśaḥ | eka-janma | eka-vīcikaḥ |
-tṛtīya-pratipannaḥ | ca | saḥ | anāgāmī | nava-kṣayāt
+# tokens: kṣīṇa-sapta-aṣṭa-doṣāṃśaḥ eka-janmā eka-vīcikaḥ tṛtīya-pratipannaḥ ca saḥ anāgāmī nava-kṣayāt
 ```
-
-The opening compounds characterize the practitioner after seven or
-eight abandonments. The final ablative gives the causal threshold for
-non-returning.
 
 ## 4. Grammar
 
-**kṣīṇa-saptāṣṭa-doṣāṃśaḥ** is a possessive compound: the practitioner is characterized by the exhaustion of seven or eight fault-portions. **eka-janma** and **eka-vīcikaḥ** stand in apposition, followed by the coordinated Path-status **tṛtīya-pratipannaḥ**.
+Resolve *ekajanmaikavīcikaḥ* as *eka-janmā + eka-vīcikaḥ*. The long ā of the
+possessive nominative disappears into *ai*. *Ca* adds candidacy to the same
+subject. The ablative *nava-kṣayāt* marks a new ground for predication. All nine
+have now been exhausted.
 
-The pronoun **saḥ** preserves continuity: it is that same practitioner who becomes **anāgāmī**. The ablative **nava-kṣayāt** supplies the ground of the new predicate—non-returning follows from destruction of the ninth grade.
-
-The kārikā gives the grade-count, intermediate designations, candidate-status, and fruit-threshold. The two explanations of *vīci*, acquisition of the counter-faculty, domain-crossing, and the qualification concerning prior abandonment belong to the Bhāṣya.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PERSON[CURRENT-FRUIT=second, GRADES-ABANDONED=7|8,
-       COUNTER-FACULTY=acquired, REMAINING-BIRTHS=1]
-  → ROLE[one-interval, TARGET-FRUIT=third]
-PERSON[GRADES-ABANDONED=9]
-  → ROLE[fruit-established, FRUIT=third, NAME=non-returner]
+```nltk-fcfg
+% start S
+# tokens: kṣīṇa-sapta-aṣṭa-doṣāṃśaḥ eka-janmā eka-vīcikaḥ tṛtīya-pratipannaḥ ca saḥ anāgāmī nava-kṣayāt
+S[SEM=<(?interval & ?result)>] -> INTERVAL[SEM=?interval] RESULT[SEM=?result]
+INTERVAL[SEM=<(?cut(?gap)&?birth(?gap)&?next(?gap))>] -> CUT[CASE=nom,NUM=?n,SEM=?cut] BIRTH[CASE=nom,NUM=?n,SEM=?birth] GAP[CASE=nom,NUM=?n,SEM=?gap] NEXT[CASE=nom,NUM=?n,SEM=?next] AND
+RESULT[SEM=<(?fruit(?he)&?why(?he))>] -> HE[CASE=nom,NUM=?m,SEM=?he] FRUIT[CASE=nom,NUM=?m,SEM=?fruit] WHY[CASE=abl,NUM=sg,SEM=?why]
+CUT[CASE=nom,NUM=sg,SEM=<\x.Freed(x,seveneight)>] -> 'kṣīṇa-sapta-aṣṭa-doṣāṃśaḥ'
+BIRTH[CASE=nom,NUM=sg,SEM=<\x.OneBirth(x)>] -> 'eka-janmā'
+GAP[CASE=nom,NUM=sg,SEM=<interval>] -> 'eka-vīcikaḥ'
+NEXT[CASE=nom,NUM=sg,SEM=<\x.Candidate(x,third)>] -> 'tṛtīya-pratipannaḥ'
+AND -> 'ca'
+HE[CASE=nom,NUM=sg,SEM=<later>] -> 'saḥ'
+FRUIT[CASE=nom,NUM=sg,SEM=<\x.Nonreturn(x)>] -> 'anāgāmī'
+WHY[CASE=abl,NUM=sg,SEM=<\x.Exhausted(x,nine)>] -> 'nava-kṣayāt'
 ```
 
-The verse supplies the two grade ranges and names. The faculty and
-the requirement that a superior Path be present come from the prose.
+```nltk-dep
+'eka-vīcikaḥ' -> 'kṣīṇa-sapta-aṣṭa-doṣāṃśaḥ' | 'eka-janmā' | 'tṛtīya-pratipannaḥ' | 'anāgāmī'
+'tṛtīya-pratipannaḥ' -> 'ca'
+'anāgāmī' -> 'saḥ' | 'nava-kṣayāt'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One who has exhausted seven or eight portions of fault has one birth
-> remaining, is one-interval, and proceeds toward the third fruit. With
-> destruction of the ninth, that one is a non-returner.
+> With seven or eight portions of fault exhausted, having one birth, one is a
+> one-interval practitioner and proceeding toward the third. With the exhaustion
+> of the nine, that one is a non-returner.
 
 ### Bhāṣya-informed study translation
 
-> One who has exhausted seven or eight portions of affliction has one birth
-> remaining, is one-interval, and proceeds toward the third fruit; with
-> destruction of the ninth, that one is a non-returner.
+> The once-returner who has abandoned seven or eight grades and has one birth
+> left is called one-interval and is proceeding toward the third fruit. With the
+> ninth grade exhausted, that practitioner no longer returns to the Desire
+> Realm.
 
 ## 6. Philosophical Translation
 
-The movement beyond once-returning begins when the superior Path becomes actual and removes the seventh or eighth grade. The practitioner then stands at one interval from the third fruit: almost the whole numerical series has been consumed, yet the final residue still functions as the boundary of an entire domain.
-
-Destruction of the ninth grade is therefore more than the last addition to a sum. It removes the condition that still makes return to the desire realm possible. The Path completes its work within that domain by passing beyond the domain itself.
+A single remaining fault has a different force at a Realm boundary. Here it can
+still determine whether there will be a return. The Bhāṣya names the difference
+*dhātu* itself in asking what must be crossed.
 
 ## 7. Technical Vocabulary
 
@@ -95,7 +102,8 @@ Path-functional interval:
     one affliction-grade separates the practitioner from non-returning
 ```
 
-Both express extreme proximity, but they should not be flattened into one identical count. The term relates remaining existence to remaining Path-work.
+Both express extreme proximity, but they should not be flattened into one
+identical count. The term relates remaining existence to remaining Path-work.
 
 The one-birth condition applies to practitioners with either seven or
 eight grades destroyed. The alternative gloss, “one affliction grade,”
@@ -114,15 +122,22 @@ seven or eight grades abandoned
     → ekavīcika
 ```
 
-The Path-person is determined positively as well as negatively. Progress is not only subtraction of fault; it is acquisition of the uncontaminated capacity opposed to that fault.
+The Path-person is determined positively as well as negatively. Progress is not
+only subtraction of fault; it is acquisition of the uncontaminated capacity
+opposed to that fault.
 
 **`Tṛtīya-pratipanna` — candidate for the third fruit**
 
-After destruction of seven or eight grades, the practitioner is proceeding toward the third fruit, non-returning. The seventh and eighth abandonments belong to a renewed superior Path beyond the fruit of once-returning.
+After destruction of seven or eight grades, the practitioner is proceeding
+toward the third fruit, non-returning. The seventh and eighth abandonments
+belong to a renewed superior Path beyond the fruit of once-returning.
 
 **`Phalaviśiṣṭa-mārga / saṃmukhīkṛta` — superior Path made present**
 
-The Bhāṣya explicitly returns to the rule of VAK 6.32. If relevant grades had been abandoned before fruit-attainment, that stored condition does not immediately make the person *kulaṃkula* or *ekavīcika*. The Path superior to the attained fruit must be **made present** (*samukhīkṛta*).
+The Bhāṣya explicitly returns to the rule of VAK 6.32. If relevant grades had
+been abandoned before fruit-attainment, that stored condition does not
+immediately make the person *kulaṃkula* or *ekavīcika*. The Path superior to the
+attained fruit must be **made present** (*samukhīkṛta*).
 
 ```text
 prior abandonment
@@ -135,81 +150,69 @@ prior abandonment
 
 **`Dhātvatikrama` — crossing a realm**
 
-Why can one weak remaining grade obstruct the fruit? The Bhāṣya answers: because the transition is a **crossing beyond a domain**. The final grade is numerically small but structurally decisive. Until it is destroyed, the desire realm remains a possible domain of return.
+Why can one weak remaining grade obstruct the fruit? The Bhāṣya answers: because
+the transition is a **crossing beyond a domain**. The final grade is numerically
+small but structurally decisive. Until it is destroyed, the desire realm remains
+a possible domain of return.
 
 Here **dhātu** is the existential desire realm, not the eighteen cognition-domains of Chapter 1.
 
 **`Anāgāmin` — non-returner**
 
-Upon destruction of all nine Desire Realm grades, the practitioner becomes a **non-returner** because there is no return to *kāmadhātu*. The third fruit is thus defined by complete Desire Realm afflictive abandonment.
+Upon destruction of all nine Desire Realm grades, the practitioner becomes a
+**non-returner** because there is no return to *kāmadhātu*. The third fruit is
+thus defined by complete Desire Realm afflictive abandonment.
 
 **`Pañcāvarabhāgīya-saṃyojana` — five lower fetters**
 
-The Bhāṣya also invokes abandonment of the five lower fetters. It warns that this is a grouped description: two or three had necessarily been abandoned earlier. The canonical formula summarizes a completed structure; it does not imply simultaneous destruction of all five at the final instant.
+The Bhāṣya also invokes abandonment of the five lower fetters. It warns that
+this is a grouped description: two or three had necessarily been abandoned
+earlier. The canonical formula summarizes a completed structure; it does not
+imply simultaneous destruction of all five at the final instant.
 
 ## 8. Logical Determination
 
-The kārikā completes the Desire Realm nine-grade transition:
+Compare an active candidate with a practitioner at the instant of fruit
+attainment whose abandonment occurred earlier. Equal grade counts do not
+establish the same present Path.
 
-```text
-abandoned grades = 6
-    → OnceReturner
-
-abandoned grades ∈ {7, 8}
-    → OneInterval
-    → CandidateForThirdFruit
-
-abandoned grades = 9
-    → NonReturner
-    → no return to DesireRealm
+```nltk-sem
+interval : (Freed(interval,seveneight) & OneBirth(interval) & Candidate(interval,third))
+result : (Nonreturn(later) & Exhausted(later,nine))
 ```
 
-The Bhāṣya adds two necessary conditions:
-
-```text
-CandidateDesignation
-    requires SuperiorPathMadePresent
-
-DomainCrossing
-    requires FinalObstructingGradeDestroyed
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Freed(interval,seveneight) & OneBirth(interval) & Candidate(interval,third)) & (Nonreturn(later) & Exhausted(later,nine)))
+# THEORY prior
+# EXPECT prior F
+(Freed(prior,seveneight) & Candidate(prior,third))
+# THEORY active
+# EXPECT active T
+(SuperiorPath(interval) & Candidate(interval,third))
 ```
 
-Consequently:
-
-```text
-small numerical residue
-    may possess
-decisive structural function
-
-one final grade
-    blocks
-transcendence of one whole domain
+```nltk-valuation
+interval => interval
+seveneight => seveneight
+third => third
+later => later
+nine => nine
+prior => prior
+Freed => {(interval,seveneight),(prior,seveneight)}
+OneBirth => {interval}
+Candidate => {(interval,third)}
+Nonreturn => {later}
+Exhausted => {(later,nine)}
+SuperiorPath => {interval}
 ```
-
-In Organon terms, explicitly as project synthesis, the final fault is the domain's minimal sufficient condition of recurrence. Removing it does not transport an unchanged practitioner elsewhere; it eliminates the rule under which return to that domain remained possible.
 
 ## 9. Interpretive Note
 
-**Translation note.** The three grounds for the one-interval designation, the
-domain-crossing argument, and the explanation of non-returning come from the
-Bhāṣya. Its `vīci` can point to the one remaining birth before Nirvāṇa or the
-one affliction grade before the third fruit; the latter gloss directly fits
-the eight-grade case within the stated seven-or-eight range. Previously
-abandoned grades do
-not confer this position until the superior Path becomes present.
-
-
-VAK 6.36 brings the relation between Path and Dhātu into full view. A domain is not merely a place containing action; it is the structured possibility of a kind of return. So long as even the final relevant afflictive grade remains, Desire Realm recurrence is still permitted. When that grade is destroyed, the domain loses its determining hold upon the practitioner.
-
-This also sharpens the role of *Indriya*. The one-interval practitioner is not defined only by what has disappeared but by acquisition of the corresponding uncontaminated faculty. Domain-transcendence therefore has two inseparable sides:
-
-```text
-obstructing rule loses its efficacy
-    + counter-capacity becomes actual
-    → Path crosses beyond the domain
-```
-
-The classifications, seven-or-eight range, and ninth-grade threshold belong to the kārikā. The three causes, two explanations of *vīci*, domain-crossing argument, need to actualize the superior Path, causal explanation of non-returning, and grouped lower-fetter account belong to the Bhāṣya. The final grade as the domain's minimal condition of recurrence and the explicit Dhātu–Indriya formulation are Organon synthesis.
+The restriction *yāvat … na* reaches back to family-to-family as well. Prior
+abandonment by itself gives neither name at the instant of fruit attainment. The
+Path superior to the fruit must be made present.
 
 ## 10. OWL++ Seed
 
@@ -248,9 +251,8 @@ NonReturner hasAbandonedGradeCount NineGrades
 NonReturner crossesBeyond DesireRealm
 NonReturner cannotReturnTo DesireRealm
 
-KārikāRule: Seven or eight grades exhausted implies one-interval and third-fruit-candidate status.
+KārikāRule: OneInterval combines seven or eight abandonments with one birth left and approach to the third fruit.
 KārikāRule: Destruction of the ninth grade implies non-returner status.
 BhāṣyaRule: Active intermediate status requires the superior Path to be made present.
 BhāṣyaRule: One final grade can obstruct because the transition crosses an entire domain.
-ProjectRule: FinalAffliction is the minimal sufficient condition of recurrence within its domain.
 ```

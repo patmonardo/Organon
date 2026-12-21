@@ -5,11 +5,9 @@
 > ā-pañcama-prakāra-ghno dvitīya-pratipannakaḥ |
 > kṣīṇa-ṣaṣṭha-prakāras tu sakṛd-āgāmy asau punaḥ || 6.35 ||
 
-> One who has destroyed up through the fifth grade is a candidate for the second
-> fruit; when the sixth grade is exhausted, that one is again a once-returner.
-
-The same practitioner moves from an established first fruit through
-candidate status to attainment of the second fruit.
+> From abandonment of the first grade through the fifth, the stream-enterer
+> proceeds toward the second fruit. With the sixth exhausted, that same
+> practitioner stands in the second fruit as a once-returner.
 
 ## 2. Continuous Sanskrit
 
@@ -53,8 +51,8 @@ proceeding toward the second fruit.
 
 When the sixth grade is exhausted, that same person becomes a
 once-returner: the second fruit has been attained. The name is explained
-by one coming back to the human world after going among the gods. The
-following phrase adds that there is no birth beyond that return. The name
+by one coming back to the human world after going among the gods. Beyond that
+return there is no further birth. The name
 is also explained by the thinning of greed, hatred, and delusion: only mild
 grades remain.
 
@@ -67,6 +65,13 @@ fruit. It explains “once-returner” by return from divine to human life
 and by the attenuation of greed, hatred, and delusion.
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 357–358](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=188) and [Gokhale, p. 94, VI.36](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Read *sa eva punaḥ phalasthaḥ* with the beginning of the verse. The prose
+expands the limit with *eka … yāvat pañcamaḥ*. Its last word on the thinning of
+greed, hatred and delusion is *mṛduprakārāvaśeṣatvāt*, because only the mild
+grades are left. That is the last group of three in 6.33.
 
 **Translation decisions.** `Āpañcama` includes the fifth grade;
 `pratipannaka` designates one proceeding toward a fruit, whereas

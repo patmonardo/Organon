@@ -5,12 +5,10 @@
 > akṣīṇa-bhāvanā-heyaḥ phalasthaḥ saptakṛt-paraḥ |
 > tri-catur-vidha-muktas tu dvi-tri-janmā kulaṃkulaḥ || 6.34 ||
 
-> One established in the fruit with cultivation-abandonable afflictions not
-> exhausted has at most seven births; one freed from three or four grades has
-> two or three births and is family-to-family.
-
-The verse differentiates positions within the first fruit by residual
-cultivation-work and the bounds of future birth.
+> For the stream-enterer established in the first fruit with the work of
+> Cultivation still before them, seven births is the utmost limit. Freed from
+> three or four grades and with two or three births in prospect, the
+> stream-enterer is called family-to-family.
 
 ## 2. Continuous Sanskrit
 
@@ -178,8 +176,9 @@ stanza's contrast; the Sanskrit above retains the running readings.
 
 With nine affliction grades everywhere, the person established in a fruit
 who has not exhausted what cultivation must abandon is seven-at-most.
-Even if just one cultivation-abandonable grade remains, that person is a
-stream-enterer. The name speaks of seven births at most, not necessarily
+Of this person standing in the first fruit the Sanskrit says that even
+one grade to be abandoned by Cultivation remains unabandoned. The name speaks of
+seven births at most, not necessarily
 seven. The scriptural wording is “seven times at most”: *parama* gives
 an upper limit.
 
@@ -250,8 +249,8 @@ birth; acquisition of the opposing faculty follows from the former.
 Births can be fewer; the verse gives the upper range. Why is one who
 has abandoned five grades not separately classified here? With the
 fifth, the sixth must necessarily be abandoned: a single remaining
-grade cannot obstruct the next fruit, as in the case of one with one
-interval remaining before crossing the realm. Family-to-family is
+grade cannot obstruct the next fruit here. Compare the different case
+of the one-interval practitioner who must cross a Realm (6.36). Family-to-family is
 of two types: among divine families, one reaches final Nirvāṇa after
 two or three families in that or another divine class; among human
 families, in that or another continent.
@@ -266,6 +265,10 @@ family-to-family by abandonment, antidotal faculty, and remaining births,
 then explains why five abandoned grades do not form a separate position.
 
 ## 5. Translation and Interpretation
+
+Compare [Pradhan, pp. 355–357](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=187) and [Gokhale, p. 94, VI.35](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+
+Pradhan p. 356 has *eko ’pi … prakāro ’prahīṇaḥ*, literally “even one grade … unabandoned.” [Xuanzang, T1558, fascicle 23](https://deerpark.app/cbeta/T1558/23) introduces the case in which no grade has yet been abandoned (*都未斷*). Keep the two formulations visible. The Sanskrit sentence concerns someone already situated in the first fruit. A single residue by itself cannot diagnose stream-entry, as 6.36 shows.
 
 **Translation decisions.** `Akṣīṇa` includes even one unabandoned grade;
 `para` is a maximum. `Srotas` is the Path toward Nirvāṇa. The debate over

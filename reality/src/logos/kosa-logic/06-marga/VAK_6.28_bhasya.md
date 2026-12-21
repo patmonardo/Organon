@@ -1,16 +1,13 @@
-# VAK_6.28 Bhāṣya — Uninterrupted and Liberation Paths; Fifteen Moments
+# VAK_6.28 Bhāṣya — Acceptance, Knowing and the Fifteen Moments of Seeing
 
 ## 1. Kārikā Anchor
 
-> kṣāntijñānāny ānantaryamuktimārgā yathākramam |
+> kṣāntijñānāny anantaryamuktimārgā yathākramam |
 > adṛṣṭadṛṣṭer dṛṅmārgas tatra pañcadaśa kṣaṇāḥ || 6.28 ||
 
-> Acceptances and Knowings are, respectively, uninterrupted paths and
-> liberation paths. Because it sees what was not seen, the Path of Seeing
-> has fifteen moments.
-
-The commentary assigns the two path-functions and distinguishes the
-sixteen-moment realization from the fifteen-moment Path of Seeing.
+> Each Acceptance is a Path of Immediacy and each Knowing a Path of Release.
+> Of the sixteen moments, the first fifteen constitute the Path of Seeing,
+> for it is here that the Truths previously unseen come to be seen.
 
 ## 2. Continuous Sanskrit
 
@@ -81,95 +78,183 @@ na hi sarvaṃ satyadarśanaṃ samāptamiti tadantarālatvāttanyappi darśanam
 uktaṃ yathā darśanamārgo bhāvanāmārga ścotpadyate /
 ```
 
-This is the complete running unit at [352|12–353|11] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
-breaks are editorial. The source transmits `dṛṇṭṅmārga` in the second
-kārikā line; the study uses the separate kārikā reading `dṛṅmārga`.
-Other uneven forms, including `kṣāṇā`, `apoūrvaṃ`, `dedāram`, and
-`pravandhikatvācca`, remain unregularized for collation. The separate
-kārikā witness `vakobhau.txt` reads `dṛṅgmārga`; this supports the study's
-normalized `dṛṅmārga` without altering the continuous witness. The next unit
-begins at [353|12].
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+[352|12–353|11], ending with the label [353|10-353|11].
+The question about persons at [353|12] opens [6.29](VAK_6.29_bhasya.md).
+The Sanskrit above retains the local forms. The translation
+uses the readings discussed in §5.
 
 ## 3. Continuous Translation
 
-Why must there be both Acceptances and Knowings? Because, in that order,
-they are uninterrupted paths and liberation paths. Acceptances are
-uninterrupted paths because the severance of afflictive acquisition cannot
-be blocked. Knowings are liberation paths because acquisition of
-disconnection arises together with those freed from afflictive
-acquisition. Both are therefore necessary, like expelling a thief and
-closing the door.
+### Why must both arise?
 
-If acquisition of disconnection arose only with the next uninterrupted
-path, a Knowing free of the abandoned doubt would not arise concerning
-the same Support. Someone objects that a treatise calls nine
-groups of fetters “destroyed by Knowing,” although Acceptance abandons
-afflictions. The reply is that Acceptances belong to Knowing's retinue;
-what the king's retinue does can be called the king's act.
+Why, again, must there be both Acceptances and Knowings?
 
-Are all sixteen moments of consciousness the Path of Seeing because they
-see Truths? No. The Path of Seeing sees what was previously unseen; it
-comprises fifteen moments, from Dharma-Knowing-Acceptance concerning
-suffering through Anvaya-Knowing-Acceptance concerning Path. These moments
-see a Truth not previously seen. In the sixteenth, no previously unseen
-Truth remains; this is the Path of Cultivation because it develops what
-has already been seen.
+Because
 
-An objection says the sixteenth moment sees the preceding
-Anvaya-Knowing-Acceptance concerning Path, which itself had not been seen.
-The reply fixes the criterion on the Truth rather than on an individual
-moment. A moment that has not been seen does not make the Truth unseen,
-just as one uncut tuft of grain does not make an entire field unharvested.
-Anvaya-Knowing concerning Path is Cultivation because it is a result,
-because it cultivates eight Knowings and sixteen aspects, because it
-relinquishes the previous Path, and because it belongs to a continuing
-series. It does not regress, since it maintains the abandonment of
-seeing-abandonable afflictions. If that maintenance made it Seeing, the
-classification would extend too far. The preceding seven Knowing moments
-still belong to Seeing because the overall first-seeing of the Truths is
-not yet complete; they occur within that unfinished sequence.
+> Acceptances and Knowings are, respectively, uninterrupted Paths and Paths of Release.
 
-The commentary closes by saying that the arising of the Paths of Seeing
-and Cultivation has been stated and turns next to the classification of
-persons who have entered the Noble Path.
+Acceptances are uninterrupted Paths because nothing can
+intervene to obstruct the severance of afflictive acquisition.
+Knowings are Paths of Release because, free of afflictive
+acquisition, they arise together with the acquisition of
+disconnection.
+
+Both are therefore necessary. It is like two people, one
+driving out a thief and the other shutting the door.
+
+**Question.** What if the acquisition of disconnection were
+to arise only together with the second uninterrupted Path?
+
+**Reply.** Then no Knowing in which doubt had been abandoned
+would have arisen with respect to that very same Support.
+
+**Objection.** If it is the Acceptances that abandon the
+afflictions, this conflicts with the treatise. It says that
+nine groups of fetters are to be destroyed by Knowing.
+
+**Reply.** No. The Acceptances belong to the retinue of
+Knowing. What the king’s retinue has done is described as
+done by the king.
+
+### Where does Seeing end?
+
+**Question.** Since all sixteen moments of consciousness see
+the Truths, are all sixteen the Path of Seeing?
+
+**Reply.** No.
+
+**Question.** How then?
+
+> Because of seeing what was unseen, the Path of Seeing comprises fifteen moments among them.
+
+Beginning with Acceptance of Dharma-Knowing concerning
+suffering and extending through Acceptance of Anvaya-Knowing
+concerning the Path, these fifteen moments constitute the
+Path of Seeing.
+
+Why? Because a Truth previously unseen is seen. In the
+sixteenth there is no new entity. Since one practises what
+has already been seen, this belongs to the Path of Cultivation.
+
+**Objection.** But by that very sixteenth moment one sees
+something previously unseen, namely the Acceptance of
+Anvaya-Knowing concerning the Path.
+
+**Reply.** Our inquiry concerns the Truth, not the individual
+moment. One moment left unseen does not make the Truth unseen.
+If one clump of grain is left uncut, that does not make the
+whole field unharvested.
+
+### Why does the last Knowing belong to Cultivation?
+
+Anvaya-Knowing concerning the Path belongs to the Path of
+Cultivation because it is a fruit, because the eight Knowings
+and sixteen aspects are cultivated, because the preceding Path
+is relinquished, and because it occurs in a continuing series.
+
+There is no regression from it, however, because it sustains
+the abandonment of the afflictions to be abandoned through Seeing.
+
+**Objection.** For that very reason it belongs to the Path of Seeing.
+
+**Reply.** No. That would extend the classification too far.
+
+**Question.** Why do the seven Knowings belong to the Path of Seeing?
+
+**Reply.** Because Seeing is still incomplete. The Seeing of
+all the Truths has yet to be completed. Since those Knowings
+occur in the interval, they too belong to the Path of Seeing.
+
+We have explained how the Path of Seeing and the Path of
+Cultivation arise.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya pairs Acceptance with uninterrupted severance and Knowing with
-liberation and acquisition of disconnection. It answers an attribution
-objection, then asks why a sixteen-moment realization has only fifteen
-Seeing moments. The answer distinguishes novelty of a Truth from novelty
-of an individual moment and assigns the final Knowing to Cultivation.
+1. The thief and the door distinguish two acts. The proposed
+   delay until the next Acceptance tests why the second act has
+   to follow the first while the Support remains the same.
+2. The king and his retinue distinguish direct performance
+   from attribution. This answers the appeal to the treatise.
+3. The uncut grain distinguishes the scale of an individual
+   event from that of a Truth. The objector's example is the
+   very Acceptance that completes Seeing.
+4. Four reasons locate the last Knowing in Cultivation.
+   Maintaining a previous abandonment explains its stability.
+   The objection tries to use that stability to reclassify it.
+5. The final question reverses the problem. If Knowing returns
+   to what has been seen, why include even the first seven?
+   Vasubandhu answers by locating them inside unfinished Seeing.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Yathākramam` distributes the two path
-functions in order. `Kleśaprāpti` is afflictive acquisition;
-`visaṃyogaprāpti` is acquisition of disconnection. `Adṛṣṭadṛṣṭi` refers
-to seeing a previously unseen Truth, not simply a new moment. The damaged
-source form `dṛṇṭṅmārga` is preserved in the witness while the kārikā
-anchor follows the study's separate reading. The source's objections are
-kept distinct from the replies.
+Compare [Pradhan, pp. 352–353](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=186),
+[Gokhale, p. 94, VI.29](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+and [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
+The editorial headings and division into speakers follow the
+questions, conditional objections and replies.
 
-**Organon determination.** A reflective Model can type each moment's
-path function, afflictive acquisition, disconnection, Truth as Support,
-and place in the whole sequence. The completion condition for first seeing
-then explains the transition to Cultivation. This is project synthesis.
+**The two Paths.** Read *ca avaśyam* in *cavaśyam*. Pradhan
+prints *anantarya-* here and records the long-vowel variant
+*ānantarya-* in the notes. The prose supplies *vimuktimārgāḥ*
+for the second member of the verse. *Viccheda* names the severance
+of *kleśaprāpti*. *Sahotpāda* names the co-arising of Knowing
+and *visaṃyogaprāpti*. The genitive plural *vimuktānām* is
+read with the Knowings. The two agents of the door illustration
+are supplied from *dvābhyām*.
 
-## 6. Paired Function and Path Boundary
+**The same Support.** Read *tatra eva ālambane*. The second
+uninterrupted Path is the next Acceptance. Compare the first
+two pairs in [6.26](VAK_6.26_bhasya.md). That next Acceptance
+has already passed to the remaining suffering. The objection
+would leave out the doubt-free Knowing of Desire Realm suffering.
+In *jñānavadhyāḥ*, the gerundive expresses what is to be
+destroyed by Knowing. The retinue analogy explains the scope
+of that attribution.
 
-| Moment | Function | Path classification |
-|---|---|---|
-| Acceptances 1–8 | Uninterrupted severance | Moments 1, 3, 5, 7, 9, 11, 13, and 15 of Seeing |
-| Knowings 1–7 | Liberation and acquisition of disconnection | Still within Seeing while first-seeing remains unfinished |
-| Knowing 8 | Liberation and acquisition of disconnection | Begins Cultivation after all Truths have been first seen |
+**The count.** The study reads *dṛṅmārga* where the running
+text has *dṛṇṭṅmārga* and the separate local verse
+*dṛṅgmārga*. Compare the unambiguous *darśanamārga* in prose.
+Read *anvayajñānakṣāntiḥ*, *kṣaṇāḥ* and *kiṃ kāraṇam* behind
+the spacing and forms *anvayajñāna kṣānti*, *kṣāṇā* and *ki
+kāraṇam*. Printed *nāsty apūrvaṃ dravyam* and
+*yathādṛṣṭābhyasanād* resolve *nāstyapoūrvaṃ dravyam* and
+*yathādraṣṭābhyasanād*. The next exchange specifies the
+respect in which nothing new remains.
 
-The fifteen Seeing moments run through Acceptance 8, the fifteenth
-moment of the ordered series. Knowing 8 is the sixteenth moment.
+**The field.** Read *tenāpy adṛṣṭam* for *tenāṣyadṛṣṭam*.
+The instrumental refers to the sixteenth moment. The accusative
+*mārge ’nvayajñānakṣāntim* names what it sees. In *satyaṃ
+prati cintā na kṣaṇam* supply *prati* again with *kṣaṇam*.
+Printed *kedāram* resolves *dedāram*. “Clump of grain” for
+*luṅgena* is contextual, supported by Xuanzang’s illustration
+of a rice plot with one clump remaining. Its exact lexical
+reading remains open.
+
+**Continuity.** Read printed *prābandhikatvāc ca* for
+*pravandhikatvācca*, indicating occurrence in a continuing
+series. The four ablatives give reasons for Cultivation.
+*Aparihāṇis tu* introduces a further question about stability.
+*Atiprasaṅga* rejects the proposed inference as too broad.
+Finally read *tāny api* for *tanyappi*, resuming the neuter
+plural *sapta jñānāni*.
+
+## 6. One Pair across Two Paths
+
+| Positions in the sixteen | Act | Function | Place in the course |
+|---|---|---|---|
+| 1, 3, 5, 7, 9, 11, 13 | First seven Acceptances | Immediacy | Seeing |
+| 2, 4, 6, 8, 10, 12, 14 | First seven Knowings | Release | Seeing still incomplete |
+| 15 | Acceptance of Anvaya-Knowing concerning the Path | Immediacy | Completes Seeing |
+| 16 | Anvaya-Knowing concerning the Path | Release | Begins Cultivation |
+
+The fifteenth moment is both the completion of Seeing and the
+first member of the final pair. Its partner still answers to
+the same Support. Its place in the complete course has changed.
 
 ## 7. Review Status
 
-The complete source unit [352|12–353|11] is present, including its
-objections and analogies. Damaged readings are marked for collation. The
-kārikā anchor exactly matches the study's Bhāṣya-informed translation.
+The local witness is preserved through the closing formula
+on the arising of the two Paths. The grain term remains
+provisional. The [verse study](VAK_6.28.md) tests the ordered
+pairing separately from the division at fifteen.

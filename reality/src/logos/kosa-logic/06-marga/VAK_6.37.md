@@ -14,9 +14,13 @@ so 'ntarotpanna-saṃskārāsaṃskāra-parinirvṛtiḥ |
 ūrdhvasrotāś ca sa dhyāne vyavakīrṇo 'kaniṣṭhagaḥ || 6.37 ||
 ```
 
-The non-returner has five modes of completing the Path. The verse then
-specifies one upward-stream case: intermingled dhyāna leads to
-Akaniṣṭha.
+The subject of *saḥ* narrows during the verse. First it is the non-returner. By
+the last pāda it is the upward-streamer.
+
+The study follows `Vasubandhu/Sources/vakobhau.txt`, lines 1078–1079.
+Compare [Pradhan, pp. 358–359](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=189) and [Gokhale, p. 94, VI.38](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+Read *ūrdhvasrotāś* with the running quotation for *ūrdhvastrotāś*. For the
+disagreement over *vyavakīrṇa-* see the commentary note.
 
 ## 3. Lexical Analysis
 
@@ -34,53 +38,60 @@ Akaniṣṭha.
 | **akaniṣṭha-gaḥ** | masculine nominative singular compound | one who goes to Akaniṣṭha |
 
 ```text
-saḥ | antara-utpanna-saṃskāra-asaṃskāra-parinirvṛtiḥ |
-ūrdhva-srotāḥ | ca | saḥ | dhyāne | vyavakīrṇaḥ | akaniṣṭha-gaḥ
+# tokens: saḥ antara-utpanna-saṃskāra-asaṃskāra-parinirvṛtiḥ ūrdhva-srotāḥ ca saḥ dhyāne vyavakīrṇaḥ akaniṣṭha-gaḥ
 ```
-
-The long first compound compresses four alternative designations;
-`ūrdhvasrotas` adds a fifth. The second half specifies a cause and
-destination within that fifth type.
 
 ## 4. Grammar
 
-The initial **saḥ** carries forward the **anāgāmin** of VAK 6.36. The long compound is coordinative in sense and must be expanded through the Bhāṣya as four alternative types, not construed as one person successively possessing every predicate.
+The prose supplies *parinirvṛtir asya*, “whose final Nirvāṇa …”, and distributes
+that one ending over four members. Their relations differ. *Antarā* gives the
+interval, *utpannasya* the one already arisen, *saṃskāreṇa* and *asaṃskāreṇa*
+the manner. *Ca* adds the fifth. The second *saḥ* takes its nearer antecedent.
+The two *saḥ* entries encode these distinct antecedents. A dependency edge alone
+cannot resolve the repetition.
 
-**ūrdhvasrotāḥ ca** adds a fifth alternative. The second **saḥ** resumes this upward-streamer. **dhyāne vyavakīrṇaḥ** characterizes the relevant meditative condition, and **akaniṣṭhagaḥ** predicates the resulting destination.
-
-The literal syntax says that the upward-streamer is mixed “in dhyāna.” The Bhāṣya supplies the causal construe: one whose dhyāna is intermingled goes to Akaniṣṭha and reaches final nirvāṇa there.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PERSON[FRUIT=non-return, COMPLETION=intermediate|after-arising|
-       with-effort|without-effort|upward-stream]
-UPWARD-STREAMER[DHYĀNA=intermingled]
-  → DESTINATION[Akaniṣṭha]
+```nltk-fcfg
+% start S
+# tokens: saḥ antara-utpanna-saṃskāra-asaṃskāra-parinirvṛtiḥ ūrdhva-srotāḥ ca saḥ dhyāne vyavakīrṇaḥ akaniṣṭha-gaḥ
+S[SEM=<(?kinds & ?special)>] -> KINDS[SEM=?kinds] SPECIAL[SEM=?special]
+KINDS[SEM=<(?four(?he)&?up(?he))>] -> HE[CASE=nom,NUM=?n,REF=general,SEM=?he] FOUR[CASE=nom,NUM=?n,SEM=?four] UP[CASE=nom,NUM=?n,SEM=?up] AND
+SPECIAL[SEM=<(?mixed(?meditation)&?go(?he))>] -> HE[CASE=nom,NUM=?n,REF=specific,SEM=?he] MEDITATION[CASE=loc,NUM=sg,SEM=?meditation] MIXED[CASE=nom,NUM=?n,SEM=?mixed] GO[CASE=nom,NUM=?n,SEM=?go]
+HE[CASE=nom,NUM=sg,REF=general,SEM=<nonreturn>] -> 'saḥ'
+FOUR[CASE=nom,NUM=sg,SEM=<\x.Modes(x,four)>] -> 'antara-utpanna-saṃskāra-asaṃskāra-parinirvṛtiḥ'
+UP[CASE=nom,NUM=sg,SEM=<\x.Adds(x,upward)>] -> 'ūrdhva-srotāḥ'
+AND -> 'ca'
+HE[CASE=nom,NUM=sg,REF=specific,SEM=<upward>] -> 'saḥ'
+MEDITATION[CASE=loc,NUM=sg,SEM=<dhyana>] -> 'dhyāne'
+MIXED[CASE=nom,NUM=sg,SEM=<\x.Mixed(x)>] -> 'vyavakīrṇaḥ'
+GO[CASE=nom,NUM=sg,SEM=<\x.Limit(x,akanistha)>] -> 'akaniṣṭha-gaḥ'
 ```
 
-The fivefold expansion and the causal reading of intermingled dhyāna
-come from the commentary.
+```nltk-dep
+'antara-utpanna-saṃskāra-asaṃskāra-parinirvṛtiḥ' -> 'saḥ' | 'ūrdhva-srotāḥ' | 'akaniṣṭha-gaḥ'
+'ūrdhva-srotāḥ' -> 'ca'
+'akaniṣṭha-gaḥ' -> 'saḥ' | 'vyavakīrṇaḥ'
+'vyavakīrṇaḥ' -> 'dhyāne'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> That one attains final nirvāṇa in the intermediate state, after
-> arising, with exertion, or without exertion; or is an upward-streamer.
-> With dhyāna intermingled, that one goes to Akaniṣṭha.
+> That one has final Nirvāṇa in the interval, after arising, with exertion or
+> without exertion, and there is the upward-streamer. That one, with
+> intermingling in dhyāna, goes to Akaniṣṭha.
 
 ### Bhāṣya-informed study translation
 
-> The non-returner reaches final Nirvāṇa in the intermediate state, after
-> arising, with exertion, or without exertion; that one is also an upward-
-> streamer. With intermingled dhyāna, the upward-streamer goes to Akaniṣṭha.
+> The non-returner may reach final Nirvāṇa in the intermediate existence, soon
+> after rebirth, with exertion or without exertion. A fifth proceeds upward
+> beyond the first station of rebirth. For this upward-streamer, when dhyāna is
+> intermingled, the furthest destination is Akaniṣṭha.
 
 ## 6. Philosophical Translation
 
-Complete transcendence of the desire realm does not make the remaining course uniform. The same fruit can terminate at different points and under different transition-conditions: before rebirth is established, shortly after arising, through continued application, without renewed exertion, or through an ascent across higher loci.
-
-The Path-person is thus the determinate form of a remaining trajectory. What has been abandoned fixes non-return; the strength and configuration of the Path-current determine how and where the liberated course reaches completion.
+The Bhāṣya glosses stream by course, *sroto gatir ity eko ’rthaḥ*. Non-return
+determines a direction without fixing the station at which the course ends.
 
 ## 7. Technical Vocabulary
 
@@ -97,21 +108,31 @@ anāgāmin
     └─ ūrdhvasrotas
 ```
 
-They are not five fruits. They are five modes in which the continuum already established in the third fruit proceeds to final nirvāṇa.
+They are not five fruits. They are five modes in which the continuum already
+established in the third fruit proceeds to final nirvāṇa.
 
 **`Antarāparinirvāyin` — completion in an intermediate existence**
 
-This non-returner reaches final nirvāṇa during the intermediate existence, before a new rebirth is established. The classification is determined by the temporal locus at which the remaining course terminates.
+This non-returner reaches final nirvāṇa during the intermediate existence,
+before a new rebirth is established. The classification is determined by the
+temporal locus at which the remaining course terminates.
 
 **`Upapadyaparinirvāyin` — completion after arising**
 
-This type reaches final nirvāṇa shortly after rebirth. The Bhāṣya associates the rapid completion with a strongly developed carrying Path (*vāhi-mārga*) and weaker residual tendencies.
+This type reaches final nirvāṇa shortly after rebirth. The Bhāṣya associates the
+rapid completion with a strongly developed carrying Path (*vāhi-mārga*) and
+weaker residual tendencies.
 
-An alternative view concerning whether this completion is nirvāṇa with or without remainder is reported; the latter account is rejected here because the practitioner lacks mastery over relinquishing lifespan. The disagreement should remain attributed rather than silently harmonized.
+An alternative view concerning whether this completion is nirvāṇa with or
+without remainder is reported; the latter account is rejected here because the
+practitioner lacks mastery over relinquishing lifespan. The disagreement should
+remain attributed rather than silently harmonized.
 
 **`Sābhisaṃskāra / anabhisaṃskāra` — with or without renewed effort**
 
-The effortful type reaches completion through continued deliberate exertion; its *prayoga* has not relaxed. The effortless type reaches completion without such renewed exertion:
+The effortful type reaches completion through continued deliberate exertion; its
+*prayoga* has not relaxed. The effortless type reaches completion without such
+renewed exertion:
 
 ```text
 sābhisaṃskāra
@@ -139,11 +160,15 @@ greater carrying strength of Path
     → more immediate completion
 ```
 
-Thus an attained fruit underdetermines the manner of completion; the continuing relation between Path-power and residue remains decisive.
+Thus an attained fruit underdetermines the manner of completion; the continuing
+relation between Path-power and residue remains decisive.
 
 **`Ūrdhvasrotas` — upward-streamer**
 
-The **upward-streamer** does not reach final nirvāṇa in the first place of higher rebirth. The course proceeds upward through successive loci. The Bhāṣya treats *srotas*, stream, and *gati*, course or movement, as equivalent in this context.
+The **upward-streamer** does not reach final nirvāṇa in the first place of
+higher rebirth. The course proceeds upward through successive loci. The Bhāṣya
+treats *srotas*, stream, and *gati*, course or movement, as equivalent in this
+context.
 
 The upward-streamer is classified from two sides:
 
@@ -155,68 +180,67 @@ result:
     Akaniṣṭha or summit-of-existence destination
 ```
 
-This verse states the intermingled-dhyāna and Akaniṣṭha member; the contrasting case follows in VAK 6.38.
+This verse states the intermingled-dhyāna and Akaniṣṭha member; the contrasting
+case follows in VAK 6.38.
 
 **`Vyavakīrṇa-dhyāna` — intermingled dhyāna**
 
-At this point the Bhāṣya establishes only its local Path-function: the technical history or configuration of dhyāna causally determines the upward trajectory and maximal destination. **Vyavakīrṇa** should not be reduced to ordinary psychological distraction or mixture.
+At this point the Bhāṣya establishes only its local Path-function: the technical
+history or configuration of dhyāna causally determines the upward trajectory and
+maximal destination. **Vyavakīrṇa** should not be reduced to ordinary
+psychological distraction or mixture.
 
-Nor should this technical Kośa classification be identified with the project's dhyāna on OM-Artha. That practice concerns the semantic relation enacted through OM; this passage concerns a specific Abhidharma meditative condition governing post-Desire Realm rebirth.
+Nor should this technical Kośa classification be identified with the project's
+dhyāna on OM-Artha. That practice concerns the semantic relation enacted through
+OM; this passage concerns a specific Abhidharma meditative condition governing
+post-Desire Realm rebirth.
 
 **`Akaniṣṭha` — endpoint of this upward course**
 
-Akaniṣṭha is the maximal destination of the intermingled-dhyāna upward-streamer in this classification. The verse makes a meditative determination causally effective as an objective trajectory.
+Akaniṣṭha is the maximal destination of the intermingled-dhyāna upward-streamer
+in this classification. The verse makes a meditative determination causally
+effective as an objective trajectory.
 
 ## 8. Logical Determination
 
-The third fruit admits multiple completion functions:
+The model selects the intermingled case. The first judgment counts four and adds
+a fifth. The second assigns the upper limit within that fifth case only.
 
-```text
-NonReturner
-    → completesIn(IntermediateExistence)
-    or completesSoonAfter(Rebirth)
-    or completesThrough(RenewedExertion)
-    or completesWithout(RenewedExertion)
-    or follows(UpwardTrajectory)
+```nltk-sem
+kinds : (Modes(nonreturn,four) & Adds(nonreturn,upward))
+special : (Mixed(dhyana) & Limit(upward,akanistha))
 ```
 
-For the final type:
-
-```text
-UpwardStreamer
-    + IntermingledDhyāna
-    → proceedsTo(Akaniṣṭha)
-    → reaches(Parinirvāṇa)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Modes(nonreturn,four) & Adds(nonreturn,upward)) & (Mixed(dhyana) & Limit(upward,akanistha)))
+# THEORY scope
+# EXPECT scope F
+(Limit(nonreturn,akanistha) & Limit(upward,akanistha))
+# THEORY fifth
+# EXPECT fifth T
+(Adds(nonreturn,upward) & LaterStation(upward))
 ```
 
-The Bhāṣya supplies a multidimensional determination:
-
-```text
-attained fruit
-    + remaining anuśaya strength
-    + carrying power of Path
-    + effort-condition
-    + meditative configuration
-    → mode, timing, and locus of completion
+```nltk-valuation
+nonreturn => nonreturn
+four => four
+upward => upward
+dhyana => dhyana
+akanistha => akanistha
+Modes => {(nonreturn,four)}
+Adds => {(nonreturn,upward)}
+Mixed => {dhyana}
+Limit => {(upward,akanistha)}
+LaterStation => {upward}
 ```
-
-In Organon terms, explicitly as project synthesis, a completed domain-transcendence establishes the invariant direction, but it does not erase the morphology of the remaining movement. One End can ground several objectively distinct courses toward final completion.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya unfolds four compressed designations and adds
-the upward-streamer as a fifth. It reads the effort distinction in terms of
-Path application, rejects an alternative based on conditioned and
-unconditioned Supports, and specifies the intermingled dhyāna case
-by Akaniṣṭha as its endpoint. The contrasting upward-stream case belongs to
-the following verse.
-
-
-VAK 6.36 showed that destruction of the final Desire Realm grade eliminates return to that domain. VAK 6.37 prevents us from mistaking that negative determination for an empty beyond. The non-returner's continuum remains positively differentiated by its Path-current, effort, meditative history, and destination.
-
-The *ūrdhvasrotas* is especially important for the genesis of Path. A stream is not a substance transported through places; it is the ordered continuity of the movement itself. Its earlier cultivation determines which higher loci can become moments of that movement and where its completion can occur.
-
-The fivefold classification and the mixed-dhyāna Akaniṣṭha relation belong to the kārikā. Their expansion, the effort analysis, rejected object-based explanation, comparative strength of Path and anuśaya, equivalence of stream and course, and cause/result subdivision belong to the Bhāṣya. The interpretation of the stream as the ordered continuity of movement and the explicit distinction from OM-Artha dhyāna are Organon editorial synthesis.
+The discussion tests a rival explanation by conditioned and unconditioned
+Supports. It rejects that division as too broad. Here exertion concerns how the
+Path carries the practitioner forward.
 
 ## 10. OWL++ Seed
 
@@ -261,5 +285,4 @@ UpwardStreamer proceedsTo Akanistha
 KārikāRule: NonReturner has five principal modes of completion.
 KārikāRule: Intermingled-dhyāna upward-streamer proceeds to Akaniṣṭha.
 BhāṣyaRule: CompletionMode depends upon Path-current, residue, effort, and meditative condition.
-ProjectRule: DomainTranscendence fixes direction without eliminating the morphology of remaining movement.
 ```

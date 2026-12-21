@@ -5,12 +5,9 @@
 > iti ṣoḍaśacitto 'yaṃ satyābhisamayas tridhā |
 > darśanālambakāryākhyaḥ so 'gradharmaikabhūmikaḥ || 6.27 ||
 
-> Thus this realization of the Truths has sixteen moments of consciousness and
-> is threefold, named by seeing, Support, and work; it occurs
-> on the same ground as the Highest Mundane Dharmas.
-
-The commentary distinguishes unity of work from the successive seeing
-of the Truths and specifies the scope of each sense of realization.
+> In this order the Truths are directly realized in sixteen moments of consciousness.
+> Direct realization has three senses, through Seeing, through Support and through Work.
+> All sixteen moments occur on the same ground as the preceding Highest Mundane Dharmas.
 
 ## 2. Continuous Sanskrit
 
@@ -81,92 +78,180 @@ yadbhūmiko 'gradharmastadbhūmikānyetāni ṣoḍaśa cittāni /
 ta punaḥ ṣaḍbhūmikā ityuktaṃ prāk /
 ```
 
-This is the complete running unit at [351|07–352|11] in
-`Vasubandhu/Sources/kosabhasya.txt`. Source labels are removed and line
-breaks are editorial. The forms `va4itvalābha`, `ikābhisamaya`,
-`pūrvābhisayaya`, and `ṣoḍhaśacittako` remain as transmitted; their
-precise readings await collation. The next discussion begins at [352|12].
+The continuous Sanskrit follows `Vasubandhu/Sources/kosabhasya.txt`
+from [351|07] through the overlapping label [352|11-352|12].
+The next question, *kasmāt punaḥ kṣāntayaḥ ...*, begins at
+[352|12]. Line divisions are editorial. The local readings
+remain visible above. Section 5 records the readings used below.
 
 ## 3. Continuous Translation
 
-By the sequence just set out, direct realization of the Truths comprises
-sixteen moments of consciousness. Other schools speak of a single direct
-realization of the Truths. Their intended meaning must be examined.
-Realization is spoken of in three senses: seeing, Support, and
-work. Seeing-realization occurs through uncontaminated Prajñā regarding
-the Truths. Realization by Support includes associated factors
-such as feeling. Realization by work extends even to dissociated factors,
-such as discipline and birth. While suffering is seen, it is realized in
-all three senses; the other Truths are realized by work, through
-abandoning, directly actualizing, and cultivating.
+### What does “one realization” mean?
 
-If someone claims one seeing-realization for all Truths simultaneously,
-that does not hold: their aspects differ. If the claim is that all four
-are seen under the aspect of not-self, they would not then be seen as
-suffering and the other Truths specifically. The commentary cites a
-sūtra describing a Noble disciple attending to suffering as suffering,
-origin as origin, and so on through Path, with uncontaminated attention
-and discrimination of dharmas. If one replies that this specificity
-belongs only to the Path of Cultivation, the commentary answers that
-cultivation proceeds according to Seeing.
+> Thus this direct realization of the Truths comprises sixteen moments of consciousness.
 
-If “one realization” instead means that seeing one Truth confers
-mastery regarding the others (the witness reading is damaged), there is
-no immediate objection, though
-the possibility of an intervening emergence still requires examination.
-If it means that fully knowing suffering also abandons origin, directly
-actualizes cessation, and cultivates Path, there is likewise no objection:
-these are work-realizations of the other Truths. Regarding strict seeing,
-however, scripture indicates successive realization of the Truths. The
-commentary adduces three sūtras with examples, including a damaged quotation
-addressed to a householder concerning one realization and a prior
-realization. It answers a further sūtra, “Whoever has no uncertainty or doubt
-about suffering has none about the Buddha either,” by pointing to its
-intended sense of non-manifestation and necessary abandonment. These
-scriptural references do not establish simultaneous seeing.
+“Thus” means in this order. By this sequence the direct
+realization of the Truths comprises sixteen moments of consciousness.
 
-The sixteen moments of consciousness have the same meditative ground as
-the preceding Highest Mundane Dharmas. The six possible grounds were
-specified earlier.
+What, then, of those belonging to other schools who teach a
+single direct realization of the Truths?
+
+We must examine what they intend. For the term “direct realization”
+is used without distinction, although with respect to the Truths
+it is applied
+
+> in three ways, named after Seeing, Support and Work.
+
+Direct realization of the Truths through Seeing is by
+uncontaminated Prajñā. Direct realization through Support
+extends also to feeling and the other factors associated with
+that Prajñā. Direct realization through Work extends even to
+dissociated factors such as discipline and arising.
+
+For while suffering is being seen, its direct realization is
+threefold. Origin and the remaining Truths are realized through
+Work, by abandoning, directly actualizing and cultivating,
+respectively.
+
+### Can all four be seen at once?
+
+If someone were to assert a single realization of the Truths
+with reference to realization through Seeing, that assertion
+would be untenable, since the aspects differ.
+
+**Objection.** All of them are seen under the aspect of non-self.
+
+**Reply.** In that case there would be no seeing the Truths
+as suffering and so forth. That would conflict with the Sūtra.
+
+> Here, when a noble disciple attends to suffering as suffering,
+> or to Origin as Origin, and so on up to the Path as Path,
+> the discrimination of dharmas associated with uncontaminated
+> attention …
+
+**Objection.** That is how it is on the Path of Cultivation.
+
+**Reply.** No, for one cultivates in accordance with what one sees.
+
+### Two admissible senses of unity
+
+Suppose instead one speaks of a single realization because,
+through seeing one Truth, one gains mastery with respect to
+the others. There would be no fault in that. Whether one can
+emerge from meditative absorption in the interval would still
+have to be examined.
+
+Or suppose one says, “In fully comprehending suffering itself,
+one abandons Origin, directly actualizes Cessation and cultivates
+the Path. Hence there is one realization.”
+
+Here too there would be no fault. We have already said that
+when one Truth is seen, the others are realized through Work.
+
+### What do the Sūtras establish?
+
+With reference to realization through Seeing, however, we find
+that the Sūtra teaches direct realization of the Truths in order.
+
+> Householder, the Truths are not directly realized all at once.
+> They are realized successively. […]
+
+There are three Sūtras which set this out at length with illustrations.
+
+**Objection.** The Sūtra says, “Whoever is free of uncertainty
+and doubt concerning suffering is also so concerning the Buddha.”
+Does this establish a single direct realization?
+
+**Reply.** No. The statement intends either that doubt does
+not become manifest or that it will necessarily be abandoned.
+
+### What ground sustains the sequence?
+
+Of this direct realization just described, comprising sixteen
+moments of consciousness, it is said,
+
+> It has one ground in common with the Highest Dharmas.
+
+Whatever the ground of the Highest Mundane Dharma, these sixteen
+moments of consciousness are on that very ground. It was said
+earlier that the Highest Mundane Dharmas can occur on six grounds.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya counts the ordered moments as one direct realization, defines
-its three senses, and tests the other schools' claim of single realization.
-It allows unity through acquired capacity or coordinated work while
-rejecting simultaneous Truth-seeing. Finally it keeps the ground of the
-sixteen moments continuous with the final mundane preparation.
+1. *Abhiprāya* asks what a speaker intends by “one.” Vasubandhu
+   begins by distinguishing three uses of the same term.
+2. *Duḥkhe dṛśyamāne* fixes a single occasion. The three senses
+   coincide for suffering. Only Work extends to the other Truths.
+3. *Ākārabheda* tests the proposed single Seeing. A common aspect,
+   non-self, leaves unexplained how each Truth is seen as such.
+4. The two concessions concern mastery and Work. The first
+   leaves a question open. The second follows from the initial example.
+5. The scriptural exchange turns on the difference between the
+   absence of manifest doubt and its abandonment. The last verse
+   quarter returns to the ground of the whole sequence.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Ṣoḍaśacitta` is rendered “sixteen moments of
-consciousness,” retaining the controlled distinction between `citta` and
-`vijñāna`. `Darśanābhisamaya` belongs specifically to uncontaminated
-Prajñā; `ālambanābhisamaya` includes associated factors sharing the
-Truth as Support; `kāryābhisamaya` extends even to
-dissociated factors through accomplished work. The reported
-`nikāyāntarīya` position and the Bhāṣya's qualified replies remain
-attributed separately.
+Compare [Pradhan, p. 351](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=185),
+[p. 352 and note 1](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=186)
+and [Xuanzang, fascicle 23](https://deerpark.app/cbeta/T1558/23).
+Speaker labels and quotation boundaries are editorial.
 
-**Organon determination.** A reflective Model can register ordered seeing,
-shared Support, and system-wide Path work as distinct
-relations. Functional integration of the Truths does not make their
-seeing simultaneous. This is project synthesis.
+**Participation.** The instrumental *anāsravayā prajñayā*
+specifies what sees. *Tat-saṃprayuktaiḥ* refers back to that
+Prajñā. The two extensions with *api* are cumulative. In
+*śīla-jāty-ādibhiḥ*, *jāti* is read as the conditioned
+characteristic of arising, supported by Xuanzang’s 生相.
+“Dissociated” describes these factors in relation to mind.
+They can contribute to the work without taking a cognitive Support.
 
-## 6. Three Senses and One Sequence
+**One Seeing.** Divide *pratyekābhisamayam* here as *prati
+ekābhisamayam*. *Prati* governs *darśanābhisamayam*.
+The later *darśanābhisamayaṃ tu prati* confirms the construction.
+In the first Sūtra excerpt read printed *āryaśrāvakasya*,
+*kurvataḥ*, *mārgaṃ* and *dharmāṇāṃ* for the corresponding
+local *āryaśravakasya*, *kūrvataḥ*, *mārga* and *dharmāṇo*.
+The excerpt breaks off with *pravicaya*. Its *yāvat* abbreviates
+the middle of the series.
 
-| Sense | Immediate range | Relation to the other Truths |
-|---|---|---|
-| Seeing | Uncontaminated Prajñā | Successive and Truth-specific |
-| Support | Associated factors, including feeling | Share the currently taken Truth as Support |
-| Work | Even dissociated factors, including discipline and birth | Tasks concerning other Truths can be accomplished together |
+**Cultivation and mastery.** Read *yathādarśanaṃ bhāvanāt*
+as giving the reason that cultivation follows Seeing. The print
+resolves *va4itvalābhād* as *vaśitvalābhād*, “because of gaining
+mastery,” and *ata ikābhisamaya* as *ata ekābhisamaya*. The
+force of *na doṣaḥ syāt* is conditional. The author neither
+settles the question of *vyutthāna* here nor attributes all
+three proposals to a single named school.
 
-All sixteen moments remain on the same meditative ground as the Highest
-Mundane Dharmas that immediately precede them. The change in purity and
-Path function does not itself require a change of ground.
+**Householder quotation.** The e-text has *nahaiva ... ’pi
+pūrvābhisayaya*. Pradhan prints *na haiva ... ’pi pūrvābhisamaya*
+and suggests *anupūrvābhisamaya* in the note. “Successively”
+adopts the sense of that conjecture. The preceding *krameṇa*
+and Xuanzang’s explicit contrast between sudden and gradual
+realization support it. The precise wording remains uncertain.
+
+**Doubt.** Resolve the compressed *asaṃmudācārāvaśyaṃprahāṇa-*
+into non-manifestation and inevitable abandonment. The translation
+follows the parallel in treating these as alternative intentions.
+The final count reads printed *ṣoḍaśacittako* for *ṣoḍhaśacittako*.
+
+## 6. While Suffering Is Being Seen
+
+| Truth | Seeing | Support | Work |
+|---|---|---|---|
+| Suffering | Seen as suffering | Shared by associated factors | Fully comprehend |
+| Origin | — | — | Abandon |
+| Cessation | — | — | Directly actualize |
+| Path | — | — | Cultivate |
+
+The dashes apply only to this occasion. They leave intact the
+subsequent Seeing of each Truth in [6.26](VAK_6.26.md).
+The work of cultivating the Path already figures in the first
+row's occasion. Seeing the Path as Path has its own place in the
+sequence. This distinction explains how the work can be one.
 
 ## 7. Review Status
 
-The complete source unit [351|07–352|11] is present. Damaged and
-compressed witness forms are marked for later collation. The kārikā
-anchor exactly matches the study's Bhāṣya-informed translation.
+The full argument and its two conditional concessions are included.
+The householder quotation remains provisional. The six possible
+grounds are specified in [6.20](VAK_6.20.md). The next
+question concerning Acceptance and Knowing belongs to 6.28.

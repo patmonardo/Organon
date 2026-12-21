@@ -39,10 +39,10 @@ theories and valuations in §8. The audit counts require both sections to pass.
 | Loka | 102 | 44 | 44 | 44 |
 | Karma | 127 | 127 | 127 | 127 |
 | Anuśaya | 70 | 70 | 70 | 70 |
-| Mārga | 79 | 25 | 25 | 25 |
+| Mārga | 79 | 44 | 44 | 44 |
 | Jñāna | 56 | 0 | — | — |
 | Samāpatti | 43 | 43 | 43 | 0 |
-| **Total** | **598** | **430** | **408** | **362** |
+| **Total** | **598** | **449** | **427** | **381** |
 
 The Anuśaya and Mārga checks used Python 3.12.10 and NLTK 3.9.4. The earlier
 2026-12-16 comparison with Python 3.13.5 and NLTK 3.10.3 covered the 208
@@ -218,6 +218,32 @@ symbol declarations and an expectation for each theory.
   Tests check lineage limits, the two starting points for the single sitting
   in [6.24](../06-marga/VAK_6.24.md#8-logical-determination), and the three
   accounts of the displacement of ordinary status.
+  [6.26](../06-marga/VAK_6.26.md#8-logical-determination) passes both audits.
+  Tests check the dual, both scopes of *tathā*, immediate succession,
+  purity and the shared Support of each pair.
+  [6.27](../06-marga/VAK_6.27.md#8-logical-determination) passes both audits.
+  Tests distinguish participation by Seeing, Support and Work, compare
+  the sixteen moments with 6.26 and vary the common ground.
+  [6.28](../06-marga/VAK_6.28.md#8-logical-determination) passes both audits.
+  Tests check the order of the two functions and compare all eight pairs
+  with 6.26–27, including the last pair across the boundary of Seeing.
+  [6.29](../06-marga/VAK_6.29.md#8-logical-determination) passes both audits.
+  Tests distinguish the two followers, their earlier ways of following
+  Meaning and the conditional approach to the first fruit.
+  [6.30](../06-marga/VAK_6.30.md#8-logical-determination) passes both audits.
+  Tests cover both followers at every prior grade, higher detachment
+  and the thresholds between the three fruits approached.
+  [6.31](../06-marga/VAK_6.31.md#8-logical-determination) passes both audits.
+  Tests check all nine combinations of fruits from 6.30, the change
+  of names and both reasons for excluding initial arhatship.
+  [6.32](../06-marga/VAK_6.32.md#8-logical-determination) passes both audits.
+  Tests check the five-grade example, renewed application and the
+  distinction between acquisition and required manifestation.
+  [6.33](../06-marga/VAK_6.33.md#4-grammar) through
+  [6.44](../06-marga/VAK_6.44.md#8-logical-determination) pass both audits.
+  Tests cover the inverse grades, birth limits, candidate and fruit,
+  seven and nine courses, the two accounts of intermingling, recognition
+  on emergence and the final Path’s capacity versus its present act.
 - **Jñāna.** See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
   for the distinction between Knowledge and View in tabular and symbolic form.
 - **Samāpatti.** All 43 run under the standard audit. They lack the
@@ -240,7 +266,7 @@ python tests/audit_nltk_blocks.py --chapter 4 --strict
 python -B -m unittest discover -s tests -p test_karma_nltk.py
 python tests/audit_nltk_blocks.py --chapter 5 --start 1 --end 70 --strict
 python -B -m unittest discover -s tests -p 'test_anusaya*.py'
-python tests/audit_nltk_blocks.py --chapter 6 --start 1 --end 25 --strict
+python tests/audit_nltk_blocks.py --chapter 6 --start 1 --end 44 --strict
 python -B -m unittest discover -s tests -p test_marga_nltk.py
 python tests/audit_nltk_blocks.py --chapter 8
 python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md
