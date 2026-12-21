@@ -6,6 +6,7 @@ export default defineConfig({
     // Share the app router with renderers imported from model/src/ui.
     dedupe: ["next", "react", "react-dom"],
     alias: {
+      "@sdk": resolve("../src"),
       "@organon/model/sdsl": resolve("../src/sdsl"),
       "@": resolve("app"),
       "@data": resolve("app/data"),

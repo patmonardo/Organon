@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { RecordStore, Row } from '../../src/generator';
+import type { RecordStore, Row } from './record-model';
 
 // One local Next process. A missing file shows the example data until the
 // first mutation. An empty saved collection stays empty on subsequent visits.

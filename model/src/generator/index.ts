@@ -1,4 +1,4 @@
-export { generateApplication } from './application/idea';
+export { generateApplication, installComponents } from './application/idea';
 export type { Idea } from '../sdsl/idea';
 export { scaffoldRecord } from './scaffold/record';
 export type { RecordStore, Row } from './component/record-model';

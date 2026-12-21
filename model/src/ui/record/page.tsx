@@ -69,7 +69,7 @@ export function RecordPage({ design, storeLabel, page, handlers }: {
           : <span className="block max-w-xs whitespace-pre-line [overflow-wrap:anywhere]">{String(item[column.key] || '—')}</span>}
         renderActions={item => <RowActions id={String(item.id)} />} />
       <details className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
-        <summary className="cursor-pointer font-medium text-ink">Application design · SDSL</summary>
+        <summary className="cursor-pointer font-medium text-ink">Component design · SDSL</summary>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
           <div><dt className="font-medium">Model · {model.origin}</dt><dd>{name} · {features.length} Features</dd></div>
           <div><dt className="font-medium">View · {view.origin}</dt><dd>{fields.length} fields · {columns} column layout</dd></div>

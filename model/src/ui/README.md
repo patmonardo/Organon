@@ -32,7 +32,7 @@ selects its own subset of the library.
 A server View passes an input to [graphicView](../generator/template/graphic.ts).
 It validates the [graphic declaration](../schema/graphic.ts) with Zod and selects
 one component. The Workbench [relation study](../../workbench/app/model/relation-study.ts)
-and its [View](../../workbench/app/view/relation-study.ts) exercise all three cases.
+and its [generated React composition](../../workbench/app/graphics/relation-study.tsx) exercise all three cases.
 
 | Type | Declaration besides title | Output |
 | --- | --- | --- |

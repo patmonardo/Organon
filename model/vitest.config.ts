@@ -15,7 +15,7 @@ const alias = Object.fromEntries(
 
 export default defineConfig({
   resolve: {
-    alias,
+    alias: { ...alias, "@sdk": path.resolve(__dirname, "src") },
   },
   test: {
     environment: 'node',

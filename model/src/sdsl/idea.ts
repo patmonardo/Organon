@@ -3,9 +3,12 @@ import { ApplicationSchema } from '../schema/application';
 import { FormLayoutSchema } from '../schema/shape';
 import { RecordSpecSchema } from './record-model';
 
-// An Idea is a declaration. Stores, React components and handlers bind later.
+const route = z.string().regex(/^\/[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)*$/, 'Expected an application path');
+const slug = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+const edge = z.tuple([z.string().regex(/^[A-Z]$/), z.string().regex(/^[A-Z]$/)]);
+
 export const BusinessFormSchema = z.strictObject({
-  route: z.string().regex(/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/, 'Expected an application path'),
+  route,
   record: RecordSpecSchema,
   view: z.strictObject({
     primary: z.string().optional(),
@@ -23,24 +26,62 @@ export const BusinessFormSchema = z.strictObject({
   }
 });
 
+const RecordComponentSchema = BusinessFormSchema.safeExtend({
+  kind: z.literal('record'),
+  id: slug,
+  store: z.strictObject({
+    directory: slug,
+    initial: z.array(z.record(z.string(), z.string()).and(z.object({ id: z.string() }))).default([]),
+  }),
+});
+
+const RelationSchema = z.strictObject({
+  kind: z.literal('relation'),
+  id: slug,
+  name: z.string().trim().min(1),
+  route,
+  title: z.string().trim().min(1),
+  description: z.string().optional(),
+  edges: z.array(edge).min(1),
+  candidate: edge,
+  sections: z.array(z.enum(['Experiment', 'Figures', 'Rule', 'Witnesses'])).min(1),
+}).superRefine(({ sections, edges, candidate }, ctx) => {
+  if (new Set(sections).size !== sections.length) {
+    ctx.addIssue({ code: 'custom', path: ['sections'], message: 'Duplicate section' });
+  }
+  if (new Set([...edges, candidate].map(pair => pair.join(''))).size !== edges.length + 1) {
+    ctx.addIssue({ code: 'custom', path: ['edges'], message: 'Edges and candidate must be distinct' });
+  }
+});
+
+// One Application owns the route namespace and the generated module names.
 export const IdeaSchema = z.strictObject({
-  id: ApplicationSchema.shape.id.trim().min(1),
+  id: slug,
   name: ApplicationSchema.shape.name.trim().min(1),
-  forms: z.array(BusinessFormSchema).min(1),
-}).superRefine(({ forms }, ctx) => {
+  components: z.array(z.discriminatedUnion('kind', [RecordComponentSchema, RelationSchema])).min(1),
+}).superRefine(({ components }, ctx) => {
   const ids = new Set<string>();
-  const routes = new Set<string>();
-  forms.forEach(({ record, route }, i) => {
-    if (ids.has(record.id)) ctx.addIssue({
-      code: 'custom', path: ['forms', i, 'record', 'id'], message: 'Duplicate Form id',
+  const records = new Set<string>();
+  const routes: string[] = [];
+  components.forEach(({ id, route, ...component }, i) => {
+    if (ids.has(id)) ctx.addIssue({
+      code: 'custom', path: ['components', i, 'id'], message: 'Duplicate Component id',
     });
-    if (routes.has(route)) ctx.addIssue({
-      code: 'custom', path: ['forms', i, 'route'], message: 'Duplicate Form route',
-    });
-    ids.add(record.id);
-    routes.add(route);
+    if (routes.some(r => r === route || r.startsWith(route + '/') || route.startsWith(r + '/'))) {
+      ctx.addIssue({ code: 'custom', path: ['components', i, 'route'], message: 'Overlapping Component route' });
+    }
+    if (component.kind === 'record') {
+      if (records.has(component.record.id)) ctx.addIssue({
+        code: 'custom', path: ['components', i, 'record', 'id'], message: 'Duplicate Form id',
+      });
+      records.add(component.record.id);
+    }
+    ids.add(id);
+    routes.push(route);
   });
 });
 
 export type Idea = z.input<typeof IdeaSchema>;
 export type BusinessForm = z.output<typeof BusinessFormSchema>;
+export type RecordComponent = z.output<typeof RecordComponentSchema>;
+export type RelationComponent = z.output<typeof RelationSchema>;

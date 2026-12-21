@@ -19,5 +19,5 @@
       "@organon/logic": ["../../logic/src/index"]
     }
   },
-  "include": ["*.ts", "business-mvc/*.ts"]
+  "include": ["*.ts"]
 }

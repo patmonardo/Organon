@@ -9,21 +9,26 @@ export type RecordStore = {
   replace(rows: Row[]): void;
 };
 
-// The small local sample reads and replaces a whole collection synchronously.
-// Record identity is owned by the Model and never comes from an input field.
+// Use the same validation for generated seed rows and records read from disk.
+export function storedRecords(specification: RecordSpec, input: unknown): Row[] {
+  const stored = z.strictObject({
+    ...recordValues(specification).shape,
+    id: z.string().regex(/^[a-zA-Z0-9_-]+$/).refine(id => id !== 'create'),
+  });
+  const rows: Row[] = z.array(stored).parse(input);
+  const unique = specification.features.filter(field => field.unique);
+  for (const key of ['id', ...unique.map(field => field.id)]) {
+    const keys = rows.map(row => row[key]).filter(Boolean);
+    if (new Set(keys).size !== keys.length) throw new Error(`Duplicate ${key} in stored records`);
+  }
+  return rows;
+}
+
+// The local store reads and replaces one collection synchronously.
 export function recordModel(specification: RecordSpec, store: RecordStore) {
   const values = recordValues(specification);
-  const stored = z.strictObject({ ...values.shape, id: z.string().regex(/^[a-zA-Z0-9_-]+$/).refine(id => id !== 'create') });
   const unique = specification.features.filter(field => field.unique);
-
-  function read(): Row[] {
-    const rows: Row[] = z.array(stored).parse(store.read());
-    for (const key of ['id', ...unique.map(field => field.id)]) {
-      const keys = rows.map(row => row[key]).filter(Boolean);
-      if (new Set(keys).size !== keys.length) throw new Error(`Duplicate ${key} in stored records`);
-    }
-    return rows;
-  }
+  const read = () => storedRecords(specification, store.read());
 
   function list({ search, orderBy, offset, pageSize }: RecordListRequest) {
     const rows = read();

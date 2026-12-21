@@ -18,6 +18,7 @@
     "jsx": "react-jsx",
     "incremental": true,
     "paths": {
+      "@sdk/*": ["../src/*"],
       "@organon/model/sdsl/*": [
         "../src/sdsl/*"
       ],

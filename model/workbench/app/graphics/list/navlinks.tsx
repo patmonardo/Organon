@@ -9,6 +9,7 @@ import {
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import clsx from 'clsx';
+import { application } from '../../components';
 
 const groups = [
   { title: 'Workspace', items: [
@@ -21,10 +22,11 @@ const groups = [
     { name: 'DataFrame', href: '/dataframe', icon: TableCellsIcon },
     { name: 'BaseFrame', href: '/baseframe', icon: CubeTransparentIcon },
     { name: 'MetaFrame', href: '/metaframe', icon: RectangleStackIcon },
-    { name: 'Business MVC', href: '/samples/suppliers', icon: RectangleGroupIcon },
-    { name: 'Graphics', href: '/samples/graphics', icon: ShareIcon },
+    ...application.components.map(({ kind, name, href }) => ({
+      name, href, icon: kind === 'record' ? RectangleGroupIcon : ShareIcon,
+    })),
   ] },
-  { title: 'Applications', items: [
+  { title: 'Operations', items: [
     { name: 'Analytics', href: '/analytics', icon: ChartBarIcon },
     { name: 'Algorithms', href: '/algorithms', icon: ShareIcon },
     { name: 'Automation', href: '/automation', icon: PuzzlePieceIcon },

@@ -3,6 +3,9 @@
   "private": true,
   "license": "GPL-3.0-only",
   "scripts": {
+    "scaffold": "tsx generate.ts scaffold",
+    "generate:components": "tsx generate.ts install",
+    "check:components": "tsx generate.ts check",
     "generate": "prisma generate --no-hints --schema=./app/data/prisma/schema.prisma",
     "prisma-studio": "prisma studio --schema=./app/data/prisma/schema.prisma",
     "ps": "prisma studio",

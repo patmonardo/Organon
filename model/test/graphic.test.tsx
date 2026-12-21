@@ -8,19 +8,19 @@ import { relationStudy } from '../workbench/app/model/relation-study';
 
 describe('Generator graphical components', () => {
   it('derives the graph, counts and witnesses from the same relation', () => {
-    const open = relationStudy(false);
-    const closed = relationStudy(true);
+    const open = relationStudy({});
+    const closed = relationStudy({ edge: 'AC' });
     expect(open.failures.map(({ x, y, z }) => x + y + z)).toEqual(['ABC', 'ADC']);
     expect(closed.failures).toHaveLength(0);
     expect(closed.paths).toHaveLength(2);
-    expect(closed.graphics[0].source).toContain('A(( A )) --> C(( C ))');
-    expect(open.graphics[1].series.map(p => p.value)).toEqual([2, 1, 0, 1]);
-    expect(closed.graphics[1].series.map(p => p.value)).toEqual([3, 1, 0, 1]);
-    expect(open.graphics[2]).toEqual(closed.graphics[2]);
+    expect(closed.graphics.diagram.source).toContain('A --> C');
+    expect(open.graphics.counts.series.map(p => p.value)).toEqual([2, 1, 0, 1]);
+    expect(closed.graphics.counts.series.map(p => p.value)).toEqual([3, 1, 0, 1]);
+    expect(open.graphics.rule).toEqual(closed.graphics.rule);
   });
 
   it('rejects malformed data before selecting a renderer', () => {
-    const [graph, chart, formula] = relationStudy(false).graphics;
+    const { diagram: graph, counts: chart, rule: formula } = relationStudy({}).graphics;
     expect(() => graphicView({ ...chart, series: [{ label: 'A', value: Infinity }] })).toThrow();
     expect(() => graphicView({ ...graph, source: '<svg />' })).toThrow();
     expect(() => graphicView({ ...formula, tex: '  ' })).toThrow();
@@ -30,7 +30,7 @@ describe('Generator graphical components', () => {
   });
 
   it('renders actual Mermaid and MathJax output as isolated SVG images', async () => {
-    const [graph, , formula] = relationStudy(false).graphics;
+    const { diagram: graph, rule: formula } = relationStudy({}).graphics;
     for (const shape of [graph, formula]) {
       const markup = renderToStaticMarkup(await GraphicImage({ shape }));
       expect(markup).toContain('data:image/svg+xml');

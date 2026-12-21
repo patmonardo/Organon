@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import * as schema from '../src/schema';
 import { FactSchema } from '../src/data/fact-store';
 import { IdeaSchema } from '../src/sdsl/idea';
-import { supplierIdea } from '../examples/business-mvc/idea';
+import { workbench } from '../workbench/idea';
 import { defineRecord } from '../src/sdsl/record';
 
 vi.mock('react', () => { throw new Error('The schema SDK loaded React'); });
@@ -67,9 +67,10 @@ it('keeps SDK image specifications and concrete avatar dimensions distinct', () 
   expect(avatar.quality).toBe(image.quality);
 });
 
-it('reads the Suppliers Idea as SDSL without a React runtime or storage binding', () => {
-  const idea = IdeaSchema.parse(supplierIdea);
-  expect(idea.forms[0].record.models[0].id).toBe('supplier');
-  expect(idea.forms[0].view?.primary).toBe('name');
-  expect(IdeaSchema.safeParse({ ...supplierIdea, name: ' ' }).success).toBe(false);
+it('reads the Workbench Idea as SDSL without a React runtime or storage binding', () => {
+  const idea = IdeaSchema.parse(workbench);
+  if (idea.components[0].kind !== 'record') throw new Error('Expected a record Component');
+  expect(idea.components[0].record.models[0].id).toBe('supplier');
+  expect(idea.components[0].view?.primary).toBe('name');
+  expect(IdeaSchema.safeParse({ ...workbench, name: ' ' }).success).toBe(false);
 });

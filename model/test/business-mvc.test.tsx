@@ -3,10 +3,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
-import { generateApplication, scaffoldRecord, type RecordStore, type Row } from '../src/generator';
-import { supplierIdea } from '../examples/business-mvc/idea';
-import { suppliers } from '../examples/business-mvc/suppliers';
-import { jsonStore } from '../examples/business-mvc/json-store';
+import { scaffoldRecord, type RecordStore, type Row } from '../src/generator';
+import { bindRecord } from '../src/generator/scaffold/record';
+import { form as supplierForm } from '../workbench/app/model/suppliers';
+import { jsonStore } from '../src/generator/component/json-store';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/suppliers',
@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
 }));
 
-const spec = suppliers.model.specification;
+const spec = supplierForm.record;
 const rows = [
   { id: 'beta', name: 'Beta', email: 'beta@example.org', address: 'West' },
   { id: 'alpha', name: 'Alpha', email: 'alpha@example.org', address: 'East' },
@@ -112,29 +112,26 @@ it('reopens local JSON, keeps an empty collection and refuses to overwrite damag
   expect(readFileSync(file, 'utf8')).toBe('broken');
 });
 
-it('generates two independent MVC Forms from one data-only Idea', () => {
-  const first = supplierIdea.forms[0];
+it('binds independent Models to the declared record Forms', () => {
+  const first = supplierForm;
   const other = {
     route: '/archive',
     record: { ...first.record, id: 'archive', title: 'Archive', plans: [spec.plans[0]] },
   };
-  const source = { ...supplierIdea, forms: [first, other] };
   const live = { read: vi.fn(() => rows), replace: vi.fn() };
   const archive = { read: vi.fn(() => [rows[1]]), replace: vi.fn() };
-  const app = generateApplication(JSON.parse(JSON.stringify(source)), { [spec.id]: live, archive });
-
-  expect(app.design.forms.map(f => f.id)).toEqual([spec.id, 'archive']);
-  const form = app.form('archive');
+  const original = bindRecord(first, live);
+  const form = bindRecord(other, archive);
+  expect(original.design.id).toBe(spec.id);
   expect(form.design).toMatchObject({
     model: { origin: 'Being', features: spec.features },
     view: { origin: 'Essence', primary: 'name' },
     controller: { origin: 'Concept', plans: [spec.plans[0]] },
   });
-  expect(JSON.parse(JSON.stringify(app.design))).toEqual(app.design);
+  expect(JSON.parse(JSON.stringify(form.design))).toEqual(form.design);
   expect(form.context().facts).toHaveLength(spec.features.length + 1);
   expect(live.read).not.toHaveBeenCalled();
   expect(archive.read).not.toHaveBeenCalled();
-  expect(() => app.form('unknown')).toThrow(/Unknown Form/);
   expect(form.controller.render({ path: ['create'] }, handlers)).toBeNull();
   expect(() => form.controller.remove('alpha')).toThrow(/delete/);
   const page = renderToStaticMarkup(form.controller.render({}, handlers));
@@ -144,14 +141,14 @@ it('generates two independent MVC Forms from one data-only Idea', () => {
   expect(archive.replace).not.toHaveBeenCalled();
 });
 
-it('rebinds the View and Controller together without mutating the previous Application', () => {
+it('rebinds the View and Controller together without mutating the previous Component', () => {
   const stores = { [spec.id]: { read: () => rows, replace: vi.fn() } };
-  const original = generateApplication(supplierIdea, stores).form(spec.id);
-  const revised = generateApplication({ ...supplierIdea, forms: [{
+  const original = bindRecord(supplierForm, stores[spec.id]);
+  const revised = bindRecord({
     route: original.route,
     view: { primary: 'email', columns: 'double' },
     record: { ...spec, plans: spec.plans.filter(p => p.id !== 'delete') },
-  }] }, stores).form(spec.id);
+  }, stores[spec.id]);
 
   const request = { path: ['alpha', 'delete'] };
   expect(revised.controller.render(request, handlers)).toBeNull();
@@ -164,20 +161,4 @@ it('rebinds the View and Controller together without mutating the previous Appli
   expect(revised.design.view.primary).toBe('email');
   expect(original.design.view.primary).toBe('name');
   expect(stores[spec.id].replace).not.toHaveBeenCalled();
-});
-
-it('rejects ambiguous Forms, unknown Features and missing stores before reading data', () => {
-  const first = supplierIdea.forms[0];
-  const store = { read: vi.fn(), replace: vi.fn() };
-  const stores = { [spec.id]: store };
-  expect(() => generateApplication({ ...supplierIdea, forms: [] }, stores)).toThrow();
-  expect(() => generateApplication({ ...supplierIdea, forms: [first, first] }, stores)).toThrow(/Duplicate Form id/);
-  expect(() => generateApplication({ ...supplierIdea, forms: [
-    first, { ...first, record: { ...spec, id: 'second' } },
-  ] }, stores)).toThrow(/Duplicate Form route/);
-  expect(() => generateApplication({ ...supplierIdea, forms: [
-    { ...first, view: { primary: 'missing' } },
-  ] }, stores)).toThrow(/Unknown primary Feature/);
-  expect(() => generateApplication(supplierIdea, {})).toThrow(/Missing store/);
-  expect(store.read).not.toHaveBeenCalled();
 });

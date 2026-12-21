@@ -1,0 +1,71 @@
+import { relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const json = (value: object) => JSON.stringify(value, null, 2);
+
+// A local Next project uses the same Model SDK sources as the Workbench.
+export function applicationSources(directory: string, id: string) {
+  const sdk = relative(directory, fileURLToPath(new URL('../../../src', import.meta.url))).replace(/\\/g, '/');
+  return {
+    'package.json': json({
+      name: id, private: true,
+      scripts: { dev: 'next dev --hostname 127.0.0.1', build: 'next build', typecheck: 'tsc --noEmit' },
+      dependencies: { next: '16.5.3', react: '19.3.1', 'react-dom': '19.3.1' },
+      devDependencies: {
+        typescript: '6.0.3', '@types/node': '^22', '@types/react': '^19', '@types/react-dom': '^19',
+        tailwindcss: '4.3.5', '@tailwindcss/postcss': '4.3.5', '@tailwindcss/forms': '0.5.11',
+      },
+    }) + '\n',
+    'tsconfig.json': json({
+      compilerOptions: {
+        target: 'ESNext', module: 'ESNext', moduleResolution: 'bundler', jsx: 'react-jsx',
+        strict: true, noEmit: true, skipLibCheck: true, esModuleInterop: true,
+        allowJs: true, incremental: true, lib: ['dom', 'dom.iterable', 'esnext'],
+        resolveJsonModule: true, isolatedModules: true,
+        types: ['node', 'next'], plugins: [{ name: 'next' }],
+        paths: {
+          '@/*': ['./app/*'], '@sdk/*': [sdk + '/*'],
+          '@organon/logic': [sdk + '/../../logic/src/index.ts'],
+          '@organon/logic/dist/*.js': [sdk + '/../../logic/src/*.ts'],
+          '@organon/task': [sdk + '/../../task/src/index.ts'],
+          '@graphics/schema/*': [sdk + '/schema/*'], '@graphics/*': [sdk + '/ui/*'],
+        },
+      },
+      include: ['next-env.d.ts', 'app/**/*.ts', 'app/**/*.tsx', '.next/types/**/*.ts', '.next/dev/types/**/*.ts'],
+      exclude: ['node_modules'],
+    }) + '\n',
+    'next.config.ts': `import type { NextConfig } from 'next';
+
+export default { reactStrictMode: true, agentRules: false } satisfies NextConfig;
+`,
+    'postcss.config.mjs': "export default { plugins: { '@tailwindcss/postcss': {} } };\n",
+    'app/globals.css': `@import "tailwindcss";
+@import "../${sdk}/ui/theme/theme.css";
+@source "../${sdk}/ui";
+@plugin "@tailwindcss/forms";
+`,
+    'app/layout.tsx': `import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { application } from './components';
+import './globals.css';
+
+export const metadata = { title: application.name };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return <html lang="en"><body className="mx-auto max-w-6xl p-8">
+    <nav className="mb-6 flex gap-5">
+      {application.components.map(({ name, href }) => <Link key={href} href={href}>{name}</Link>)}
+    </nav>
+    {children}
+  </body></html>;
+}
+`,
+    'app/page.ts': `import { redirect } from 'next/navigation';
+import { application } from './components';
+
+export default function Home() {
+  redirect(application.components[0].href);
+}
+`,
+  };
+}

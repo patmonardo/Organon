@@ -1,7 +1,9 @@
-# Organon Dashboard
+# Organon Workbench
 
-From `model/workbench`, run `pnpm workbench --demo` for the full local setup.
-From the workspace root, use `corepack pnpm --filter dashboard-v4 workbench --demo`.
+From `model/workbench`, run `corepack pnpm dev` and open the
+[Workbench](http://127.0.0.1:3000/workbench). Both the Relation Study and
+Suppliers run in this app. For a live Kernel, use `corepack pnpm workbench`.
+The equivalent from the repository root is `corepack pnpm --filter dashboard-v4 workbench`.
 
 | Command in `model/workbench` | Services alongside Next.js | Default mode |
 | --- | --- | --- |
@@ -13,7 +15,61 @@ From the workspace root, use `corepack pnpm --filter dashboard-v4 workbench --de
 Both `demo` and `workbench` accept `--dev` for live editing or `--production`
 to build and serve the app locally. Use `--help` to see the options.
 
-## Model Workbench Builder
+## One Application and its generated Components
+
+[idea.ts](idea.ts) declares the two MVC Components currently managed by the
+[Application Generator](../src/generator/application/idea.ts). The Workbench
+owns the Next project. Its other routes and package configuration remain handwritten.
+
+From `model/workbench`, use the following commands after editing the Idea.
+
+```sh
+corepack pnpm run generate:components
+corepack pnpm run check:components
+git diff -- app
+```
+
+The first command writes TypeScript and prints changed paths. The second
+checks the files without writing. The [templates](../src/generator/template/typescript.ts)
+select the imports, fields, component composition and routes. Next compiles
+these files normally. No generator runs on page load.
+
+| Component | Model | View | Controller | Next |
+| --- | --- | --- | --- | --- |
+| [Relation Study](http://127.0.0.1:3000/samples/graphics) | [edges and candidate](app/model/relation-study.ts) | [View](app/view/relation-study.ts) and [React composition](app/graphics/relation-study.tsx) | [query](app/controller/relation-study.ts) | [page](app/(controller)/samples/graphics/page.ts) |
+| [Suppliers](http://127.0.0.1:3000/samples/suppliers) | [record and store](app/model/suppliers.ts) | [record page](app/view/suppliers.ts) | [CRUD](app/controller/suppliers.ts) | [pages and actions](app/(controller)/samples/suppliers) |
+
+Try moving `Witnesses` before `Figures` in `sections` in [idea.ts](idea.ts).
+Regenerate and read the JSX diff. Adding A → C still completes the same
+two paths. Changing the candidate to B → D changes the result instead.
+The TypeScript Model checks a finite relation. MathJax displays the rule.
+
+For Suppliers, remove the delete Plan and regenerate. The delete link
+disappears and the Controller rejects direct deletion. The
+[Agent context](http://127.0.0.1:3000/samples/suppliers/context) exposes
+the design and facts without rows. The local JSON store retains the same
+`$XDG_DATA_HOME/organon/business-mvc/suppliers.json` location (by default
+`~/.local/share/organon/business-mvc/suppliers.json`). Use fictional data
+on loopback with one local server.
+
+The [navigation entries](app/components.ts) are generated from the same
+declaration. Removing a Component from the Idea retires its unchanged
+generated files on the next installation. A changed or handwritten file
+at a target path stops installation before any writes. Keep custom code
+outside generated paths, or change the templates and regenerate.
+
+### Scaffold a new application once
+
+`corepack pnpm run scaffold ../my-workbench` generates a fresh Next project
+from this Idea in an empty directory. It writes packaging, TypeScript
+configuration, root layout, navigation and the selected Components.
+It uses the local Organon SDK sources and workspace dependencies. It does
+not copy unrelated Workbench pages, the Kernel launcher or Prisma setup.
+The generator functions take an Idea and a destination directory. See
+[generate.ts](generate.ts) for both calls. The existing Workbench uses
+`generate:components` to preserve its shell. Plain `pnpm generate` runs Prisma.
+
+## Workbench home page composition
 
 The [home page](http://127.0.0.1:3000/workbench) uses one ordered list of
 components. Change `workbenchDesign.components` in the [Model](app/model/workbench.ts)
@@ -25,30 +81,12 @@ Each binding selects the data its component receives. For example, `ReturnStudy`
 receives the recorded study while `SessionStatus` fetches the live Kernel state.
 The [Builder](../src/generator/scaffold/workbench.ts) validates the
 [design](../src/schema/workbench.ts) and resolves these bindings before rendering.
-It rejects missing bindings and duplicate names. The Generator composes an
+It rejects missing bindings and duplicate names. The home page composes an
 existing [page template](../src/ui/workbench/page.tsx) in memory.
 
 Inspect `design` in the [Agent context](http://127.0.0.1:3000/workbench/context).
 It lists the selected components in display order alongside the recorded evidence.
 The [Next route](app/(controller)/workbench/page.ts) supplies the Model to the View.
-
-## Business MVC
-
-Open [Suppliers](http://127.0.0.1:3000/samples/suppliers) under Design.
-The [TypeScript sample](../examples/business-mvc/README.md) runs with
-`pnpm dev`. Browse, search, create, edit and delete fictional suppliers.
-Open **Application design · SDSL** to inspect the generated Model, View and
-Controller. Compare the [SDSL Idea](../examples/business-mvc/idea.ts) with the
-[Agent context](http://127.0.0.1:3000/samples/suppliers/context).
-This sample saves to a separate local JSON file.
-
-## Generator graphics
-
-Open [Graphics](http://127.0.0.1:3000/samples/graphics) under Design with
-`pnpm dev`. Add or remove A → C and inspect how one relation determines the
-Mermaid diagram, outgoing edge counts and two paths checked for transitivity.
-MathJax displays the rule alongside its HOL Light notation. The example needs
-no database, Kernel or proof session. See the [graphics declarations](../src/ui/README.md#generator-graphics).
 
 ## DataFrame studies
 

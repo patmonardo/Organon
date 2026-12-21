@@ -1,8 +1,8 @@
 # Model examples
 
-[Business MVC](business-mvc/README.md) is the TypeScript sample hosted by
-the original Dashboard. Start there to study CRUD from an SDSL declaration
-and the shared React Components.
+For the TypeScript Generator, use the [Workbench](../workbench/README.md).
+Its [Idea](../workbench/idea.ts) installs Relation Study and Suppliers.
+The standalone packages below are for work on the Rust generators.
 
 Each of the three standalone Next.js packages has a local Oculus Dataset. Start with
 the design. Their `app/` directories are generated and ignored by Git.
@@ -56,7 +56,7 @@ The workspace check never replaces a running demo.
 
 ## Design studies
 
-[Kośa](kosa/README.md) explores review of one Workbook claim at a time.
+[Kośa](yoga-kosa/README.md) explores review of one Workbook claim at a time.
 Its offline prototype reads the curated Karma example.
 
 ## Review a change
