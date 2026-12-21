@@ -12,8 +12,8 @@
  */
 
 import React from 'react';
-import type { FormShape, FormMode, FormHandler } from '../../sdsl/types';
-import { SimpleFormModel, type FormModel } from '../../sdsl/form-model';
+import type { FormShape, FormMode, FormHandler } from './types';
+import { SimpleFormModel, type FormModel } from './form-model';
 import { renderShape, renderShapes, ReactShapeAdapter, reactShapeAdapter } from './react-shape-adapter';
 
 // ============================================================
@@ -132,7 +132,7 @@ export class ReactShapeView<T extends FormShape = FormShape> {
   renderShapeByIndex(index: number, handler?: FormHandler): React.ReactNode {
     const shapes = this.produceShapes();
     const shape = shapes[index];
-    
+
     if (!shape) return null;
 
     return renderShape(shape, index);
@@ -239,4 +239,3 @@ export function FormWithAction<T extends FormShape>({
   const view = ReactShapeView.fromShape(shape, mode, { className });
   return <>{view.renderForm(action, handler)}</>;
 }
-

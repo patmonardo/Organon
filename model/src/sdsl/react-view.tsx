@@ -11,10 +11,10 @@
  */
 
 import React from 'react';
-import { SimpleFormView } from '../../sdsl/form-view';
-import type { FormShape, FormMode, DisplayDocument, DisplayElement, FormHandler } from '../../sdsl/types';
-import { SimpleFormModel, type FormModel } from '../../sdsl/form-model';
-import { renderDocument, renderElement, ReactAdapter, reactAdapter } from './react-adapter';
+import { SimpleFormView } from './form-view';
+import type { FormShape, FormMode, DisplayDocument, DisplayElement, FormHandler } from './types';
+import { SimpleFormModel, type FormModel } from './form-model';
+import { renderElement, type ReactAdapter, reactAdapter } from './react-adapter';
 
 // ============================================================
 // REACT VIEW TYPES
@@ -147,39 +147,3 @@ export class ReactView<T extends FormShape = FormShape> extends SimpleFormView<T
     return view.renderReact(handler).element;
   }
 }
-
-// ============================================================
-// REACT COMPONENT WRAPPERS
-// ============================================================
-
-// ============================================================
-// HOOKS (for future client-side state management)
-// ============================================================
-
-/**
- * useFormView: Hook for managing FormView state (future)
- *
- * This would integrate with React state for client-side forms.
- * For now, we're focused on Server Components + Server Actions.
- */
-// export function useFormView<T extends FormShape>(
-//   initialShape: T,
-//   initialMode: FormMode = 'view'
-// ) {
-//   const [shape, setShape] = React.useState(initialShape);
-//   const [mode, setMode] = React.useState(initialMode);
-//
-//   const view = React.useMemo(
-//     () => ReactView.fromShape(shape, mode),
-//     [shape, mode]
-//   );
-//
-//   return {
-//     view,
-//     shape,
-//     mode,
-//     setShape,
-//     setMode,
-//     render: (handler?: FormHandler) => view.renderReact(handler).element,
-//   };
-// }

@@ -25,7 +25,7 @@ selects its own subset of the library.
 
 ## Shapes and rendering
 
-The [UI entry point](index.tsx) exports components and [React SDSL adapters](sdsl).
+The [UI entry point](index.tsx) exports components and [React SDSL adapters](../sdsl/react.ts).
 The SDK's [List](../schema/list.ts) and [Link](../schema/link.ts) carry Form
 identity and nested layouts. [ListRenderer](components/list/list.tsx) and
 [LinkRenderer](components/button/link.tsx) translate them for the flat

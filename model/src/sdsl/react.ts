@@ -1,10 +1,4 @@
-/**
- * React SDSL Adapters and Controllers
- *
- * React-specific adapters and controllers for SDSL.
- * Moved from sdsl/ to keep sdsl/ isolated.
- */
-
+// React entry point. Agent and Form consumers can use ./index without loading React.
 // React adapters
 export * from './react-adapter';
 export * from './react-shape-adapter';
@@ -13,4 +7,3 @@ export * from './react-view';
 
 // React controller
 export * from './react-controller';
-

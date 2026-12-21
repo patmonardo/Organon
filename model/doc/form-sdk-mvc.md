@@ -8,9 +8,50 @@ The **FORM SDK MVC** is the generic foundation that React clients build upon. It
 - **form-view.ts** — Generic View (display transformation, formatting)
 - **form-controller.ts** — Generic Controller (orchestration, action handling)
 
-## Architecture
+## One declaration, two views
 
-The [React client](../src/ui/sdsl/) provides a controller, view and adapter for the shared Form types.
+A record declaration describes a Model, its Features and the Plans that can
+use them. The [SDSL entry point](../src/sdsl/index.ts) exposes Form MVC and
+Agent MVC without loading React. The [React entry point](../src/sdsl/react.ts)
+adds the display adapters and controller. The package root and
+[UI entry point](../src/ui/index.tsx) re-export the same React implementation.
+
+```mermaid
+flowchart TD
+    Spec["Record specification · Model, Features, Plans"]
+    Spec -->|recordShape| Form["FormModel"]
+    Values["Record values"] --> Form
+    Spec -->|recordAgent| Facts["Feature and Plan declarations"]
+    Facts -->|Agent bus| Agent["AgentModel"]
+    subgraph Display["Display Monitor"]
+        Form --> FV["FormView"] --> Doc["DisplayDocument"] --> React["ReactAdapter"]
+    end
+    subgraph Internal["Hidden Agent"]
+        Agent --> AV["AgentView"] --> Context["ContextDocument"]
+        Context --> Review["Inspect facts and dependencies"]
+        Context --> Prompt["Optional LLM prompt"]
+    end
+```
+
+In the [paired view test](../test/react-adapter.test.tsx), the human sees
+the current email address. The [record Agent](../src/sdsl/record-context.ts)
+can answer “Which Plan writes email?” from the same declaration. It receives
+the field definition and the Plan's access relation. The address stays in
+the Form model. This separation comes from what the record projection passes
+to the Agent. Other Agent models can receive values explicitly.
+
+**Hidden Agent** means the Agent can work without a screen. Its context is
+inspectable. The [Task schema](../../task/src/schema/context-document.ts)
+defines the facts, schema, constraints, goal and dependencies available in a
+`ContextDocument`. [AgentView](../src/sdsl/agent-view.ts) can turn that
+document into an LLM prompt. It can also project the Agent model into
+function arguments or graph data. No LLM call is required to inspect a Plan.
+
+**Display Monitor** describes the human side. The diagram follows the
+existing `DisplayDocument` path. A second path uses
+[ReactShapeAdapter](../src/sdsl/react-shape-adapter.tsx) for registered
+Shapes such as buttons and cards. Both rendering paths live in SDSL.
+Reusable React components live in [UI](../src/ui/README.md).
 
 ## FormModel
 

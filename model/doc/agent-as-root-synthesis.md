@@ -20,7 +20,7 @@ The Agent is the **Final Synthesis** - the point where all particularities retur
 The Agent alone speaks:
 - **GDSL** (Genera DSL) - The universal language of the AI Platform
 - **Every SDSL** (Species DSL) - All particular languages:
-  - React SDSL (`ui/sdsl/`)
+  - React SDSL (`sdsl/react.ts`)
   - Form SDSL (`sdsl/form-*.ts`)
   - Agent SDSL (`sdsl/agent-*.ts`)
   - Any future SDSL
@@ -43,11 +43,11 @@ Root SDSL (src/sdsl/) - RealityPipe
     ├── form-model.ts       # Form state/structure
     ├── form-view.ts        # Form representation
     ├── form-controller.ts  # Form orchestration
-    └── adapter.ts          # Universal adapter interface
+    ├── adapter.ts          # Universal adapter interface
+    └── react.ts            # React views, adapters and controller
     ↓
 UI (src/ui/)
-    ├── components/         # React components
-    └── sdsl/               # React adapters
+    └── components/         # Shared React components
 ```
 
 ## Agent as Root Meaning of MVC
@@ -113,7 +113,7 @@ The Agent is the **Root Meaning of MVC** because:
 └─────────────────────────────────────────────────────────┘
                         ↓ speaks SDSLs
 ┌─────────────────────────────────────────────────────────┐
-│         UI adapters (ui/sdsl/)                          │
+│         UI adapters (sdsl/react.ts)                     │
 │         • React SDSL                                    │
 │         • Any future SDSL                               │
 └─────────────────────────────────────────────────────────┘
@@ -615,7 +615,7 @@ Agent → Synthesizes → Logic:Model
                         ↓
 ┌─────────────────────────────────────────────────────────┐
 │         UI Middleware Adapters                           │
-│         • React (ui/sdsl/)                              │
+│         • React (sdsl/react.ts)                         │
 │         • All UI are Middleware adapters                │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -641,7 +641,7 @@ Agent → Synthesizes → Logic:Model
 
 **UI are Middleware adapters:**
 
-- **React** (`ui/sdsl/`) = Middleware adapter
+- **React** (`sdsl/react.ts`) = Middleware adapter
 
 **They adapt the root SDSL Dyad:**
 - They consume the Form-Agent meeting point

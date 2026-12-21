@@ -8,6 +8,8 @@ React and Next.js application for the Organon platform.
 See the [package map](../README.md) for ownership of schemas, React components
 and generated applications.
 
+See [the two SDSL views](form-sdk-mvc.md#one-declaration-two-views) for the split between the display and the Agent.
+
 ## Business Forms
 
 The [example guide](../examples/README.md) maps each generated app to
@@ -104,7 +106,8 @@ could connect graph questions to execution evidence.
 | --- | --- |
 | [SDSL](../src/sdsl/index.ts) | Record definitions, Form MVC, Agent MVC, contexts and events |
 | [Schema](../src/schema/index.ts) | Shared Zod schemas for representations and controls |
-| [UI](../src/ui/README.md) | Reference React components, views, controllers and display adapters |
+| [React SDSL](../src/sdsl/react.ts) | Display adapters, React views and controller |
+| [UI](../src/ui/README.md) | Shared React components and their renderers |
 | [Data](../src/data/index.ts) | Service interfaces and mock implementations |
 | [Execution](execution-stack.md) | SQL generation and mapping service results to Forms |
 

@@ -7,7 +7,7 @@
  * and renders it using React components with Tailwind styling.
  */
 
-import React, { ChangeEvent } from 'react';
+import React from 'react';
 import type {
   DisplayDocument,
   DisplayElement,
@@ -15,7 +15,7 @@ import type {
   FormField,
   FormHandler,
   FormShape,
-} from '../../sdsl/types';
+} from './types';
 
 // ============================================================
 // COMPONENT REGISTRY
@@ -251,17 +251,11 @@ registerComponent('grid', (element, key, context) => {
 
 // Field wrapper
 registerComponent('field', (element, key, context) => {
-  const props = element.props as FormField & { value?: unknown };
-  const fieldType = props.type || 'text';
-
-  // Get field renderer
-  const fieldRenderer = componentRegistry.get(`field:${fieldType}`);
-  if (fieldRenderer) {
-    return fieldRenderer(element, key, context);
-  }
-
-  // Default text field
-  return renderTextField(element, key, context);
+  // FormView supplies formatted text. Direct Shapes can supply a typed value.
+  const props = { value: element.text, ...element.props };
+  const fieldType = element.props?.type || 'text';
+  const render = componentRegistry.get(`field:${fieldType}`) ?? renderTextField;
+  return render({ ...element, props }, key, context);
 });
 
 // Text field
@@ -447,6 +441,7 @@ registerComponent('field:textarea', (element, key, context) => {
 registerComponent('button', (element, key, context) => {
   const props = element.props as {
     id?: string;
+    action?: string;
     label?: string;
     variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
     type?: 'submit' | 'button' | 'reset';
@@ -461,15 +456,16 @@ registerComponent('button', (element, key, context) => {
   };
 
   const variant = props.variant || 'primary';
+  const action = props.action ?? props.id;
 
   return (
     <button
       key={key}
-      type={props.type || 'button'}
+      type={props.type ?? (props.action === 'submit' && !context.handler?.onAction ? 'submit' : 'button')}
       disabled={props.disabled}
       onClick={() => {
-        if (props.id) {
-          context.handler?.onAction?.(props.id);
+        if (action) {
+          context.handler?.onAction?.(action);
         }
       }}
       className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${variantClasses[variant]} ${props.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}

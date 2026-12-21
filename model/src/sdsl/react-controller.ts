@@ -12,10 +12,9 @@
  * Both share the same FormModel.
  */
 
-import type { FormShape, FormMode, OperationResult, FormHandler } from '../../sdsl/types';
-import { FormController, SimpleFormController } from '../../sdsl/form-controller';
+import type { FormShape, FormMode, OperationResult, FormHandler } from './types';
+import { SimpleFormController } from './form-controller';
 import { ReactView } from './react-view';
-import { SimpleFormModel, type FormModel } from '../../sdsl/form-model';
 
 // ============================================================
 // TYPES
@@ -70,6 +69,8 @@ export class ReactController<T extends FormShape = FormShape> extends SimpleForm
     super(shape, mode);
     this._options = options;
     this._reactView = new ReactView(this._model, mode);
+    // display(), serialize() and renderReact() must observe the same mode.
+    this._view = this._reactView;
   }
 
   // ============================================================
@@ -81,14 +82,6 @@ export class ReactController<T extends FormShape = FormShape> extends SimpleForm
    */
   get reactView(): ReactView<T> {
     return this._reactView;
-  }
-
-  /**
-   * Set the mode on both view and controller
-   */
-  setMode(mode: FormMode): void {
-    this._mode = mode;
-    this._reactView.setMode(mode);
   }
 
   // ============================================================

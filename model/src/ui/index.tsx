@@ -8,4 +8,4 @@
 export * from './components';
 
 // React SDSL adapters
-export * from './sdsl';
+export * from '../sdsl/react';

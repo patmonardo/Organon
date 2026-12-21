@@ -4,19 +4,70 @@
  * Tests the transformation of DisplayDocument → React components
  */
 
-import { describe, it, expect } from 'vitest';
+import { isValidElement } from 'react';
+import { describe, it, expect, vi } from 'vitest';
+import { reactAdapter as packageAdapter } from '../src';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { defineRecord, recordAgent } from '../src/sdsl';
+import { ReactController, reactAdapter as sdslAdapter } from '../src/sdsl/react';
 import {
   renderElement,
   renderLayout,
   renderDocument,
   ReactAdapter,
   reactAdapter,
-  registerComponent,
 } from '../src/sdsl/react-adapter';
 import type { DisplayDocument, DisplayElement, DisplayLayout } from '../src/sdsl/types';
-import { ReactShapeView, ReactView } from '../src/ui';
+import { ReactShapeView, ReactView, reactAdapter as uiAdapter } from '../src/ui';
 
 describe('React Adapter', () => {
+  it('shares one renderer registry across the SDK and UI entry points', () => {
+    expect(sdslAdapter).toBe(reactAdapter);
+    expect(packageAdapter).toBe(reactAdapter);
+    expect(uiAdapter).toBe(reactAdapter);
+  });
+
+  it('shows a record value while the Agent sees its declaration and Plan', () => {
+    const { shape, specification } = defineRecord({
+      id: 'directory', title: 'Directory',
+      classification: { genus: 'record', species: 'contact' },
+      models: [{ id: 'contact', label: 'Contact' }],
+      features: [{ modelId: 'contact', id: 'email', label: 'Email', kind: 'email', required: true, maxLength: 80 }],
+      plans: [{ modelId: 'contact', id: 'edit', label: 'Edit' }],
+    });
+    const display = new ReactController(shape, 'edit');
+    display.model.setField('email', 'pat@example.org');
+    const { element, document } = display.reactView.renderReact();
+    expect(document.layout.children[0].text).toBe('pat@example.org');
+    expect(renderToStaticMarkup(element)).toContain('value="pat@example.org"');
+
+    const agent = recordAgent(specification);
+    const trace = agent.trace('sdsl.FeatureSpec:contact.email');
+    expect(trace?.fact.value).toEqual(specification.features[0]);
+    expect(trace?.dependencies).toEqual([{
+      from: 'sdsl.PlanSpec:contact.edit', to: 'sdsl.FeatureSpec:contact.email', type: 'writes',
+    }]);
+    expect(JSON.stringify(agent.toContext())).not.toContain('pat@example.org');
+  });
+
+  it('keeps the Form and React views in the same mode', () => {
+    const controller = new ReactController({ id: 'contact', name: 'Contact', fields: [] }, 'edit');
+    controller.setMode('view');
+    expect(controller.display()).toEqual(controller.reactView.renderReact().document);
+  });
+
+  it('dispatches the Form submit action once through the handler or the native form', () => {
+    const document = new ReactController({ id: 'contact', name: 'Contact', fields: [] }).display();
+    const submit = document.layout.children.at(-1)!.children![0];
+    expect(renderToStaticMarkup(renderElement(submit))).toContain('type="submit"');
+    const onAction = vi.fn();
+    const button = renderElement(submit, 0, { handler: { onAction } });
+    if (!isValidElement<{ type: string; onClick: () => void }>(button)) throw new Error('Expected a button');
+    expect(button.props.type).toBe('button');
+    button.props.onClick();
+    expect(onAction).toHaveBeenCalledExactlyOnceWith('submit');
+  });
+
   it('constructs both UI views from a Form Shape', () => {
     const shape = { id: 'contact', name: 'Contact', fields: [] };
     expect(ReactView.fromShape(shape, 'edit').mode).toBe('edit');

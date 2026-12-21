@@ -1,6 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 
 import { EssenceAgentRuntime, type AgentBusEvent } from '../src/sdsl';
+
+// Importing the Agent through the SDSL entry point must work without a display.
+vi.mock('react', () => { throw new Error('Agent runtime loaded React'); });
+vi.mock('react/jsx-runtime', () => { throw new Error('Agent runtime loaded JSX'); });
 
 describe('EssenceAgentRuntime (Model middleware)', () => {
   it('records published events and produces ContextDocument', () => {

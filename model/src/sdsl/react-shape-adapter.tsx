@@ -9,24 +9,20 @@
  */
 
 import React from 'react';
-import type { FormShape } from '../../sdsl/types';
-import { ButtonShape } from '../../schema/button';
-import { ListShape } from '../../schema/list';
-import { CardShape, StatCardShape, ContainerCardShape } from '../../schema/card';
-import { LinkShape } from '../../schema/link';
+import type { ButtonShape } from '../schema/button';
+import type { ListShape } from '../schema/list';
+import type { CardShape, StatCardShape, ContainerCardShape } from '../schema/card';
+import type { LinkShape } from '../schema/link';
 
 // Import Shape renderers
 import {
   ButtonRenderer,
   LinkRenderer,
   ListRenderer,
-  BreadcrumbsRenderer,
-  PaginationRenderer,
   CardRenderer,
   StatCardRenderer,
   ContainerCardRenderer,
-  SearchRenderer,
-} from '../components';
+} from '../ui/components';
 
 // ============================================================
 // SHAPE RENDERER REGISTRY
@@ -104,7 +100,7 @@ export function renderShape(
 ): React.ReactNode {
   // All shapes should have a 'type' property
   const shapeType = shape.type;
-  
+
   if (!shapeType) {
     console.warn('Shape missing type property:', shape);
     return null;
@@ -112,7 +108,7 @@ export function renderShape(
 
   // Get registered renderer
   const renderer = shapeRegistry.get(shapeType);
-  
+
   if (renderer) {
     return renderer(shape, key);
   }
@@ -212,4 +208,3 @@ export interface ShapesViewProps {
 export function ShapesView({ shapes, containerClass }: ShapesViewProps): React.ReactElement {
   return <>{renderShapes(shapes, containerClass)}</>;
 }
-

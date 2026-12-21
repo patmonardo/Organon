@@ -1,6 +1,6 @@
 /**
  * The Model SDSL extends Logic specifications with record validation,
- * Form MVC and Agent MVC. Runtime adapters consume those representations.
+ * Form MVC and Agent MVC. Import React renderers separately from ./react.
  */
 
 // Core SDSL (semantic modeling)

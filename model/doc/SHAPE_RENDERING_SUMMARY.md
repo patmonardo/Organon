@@ -39,7 +39,7 @@ All components render Shape objects directly:
 
 - **Index**: `ui/index.tsx` - exports all renderers
 
-### 2. Shape Adapters (`model/src/ui/sdsl/`)
+### 2. Shape Adapters (`model/src/sdsl/react.ts`)
 
 - **`react-shape-adapter.tsx`**: Direct Shape → React rendering
   - Registry system for Shape renderers
