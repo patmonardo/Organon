@@ -1,6 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import * as schema from '../src/schema';
 import { FactSchema } from '../src/data/fact-store';
+import { IdeaSchema } from '../src/sdsl/idea';
+import { supplierIdea } from '../examples/business-mvc/idea';
 import { defineRecord } from '../src/sdsl/record';
 
 vi.mock('react', () => { throw new Error('The schema SDK loaded React'); });
@@ -63,4 +65,11 @@ it('keeps SDK image specifications and concrete avatar dimensions distinct', () 
   const avatar = schema.AvatarSchema.parse({ src: '/photo.png', alt: image.alt, size: { width: 32, height: 32 } });
   expect(avatar.fit).toBe(image.fit);
   expect(avatar.quality).toBe(image.quality);
+});
+
+it('reads the Suppliers Idea as SDSL without a React runtime or storage binding', () => {
+  const idea = IdeaSchema.parse(supplierIdea);
+  expect(idea.forms[0].record.models[0].id).toBe('supplier');
+  expect(idea.forms[0].view?.primary).toBe('name');
+  expect(IdeaSchema.safeParse({ ...supplierIdea, name: ' ' }).success).toBe(false);
 });

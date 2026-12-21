@@ -1,12 +1,18 @@
 import { requireRecordPlan, resolveRecordList } from '../../sdsl/record-plan';
-import type { RecordModel } from '../application/record';
+import type { RecordModel, Row } from './record-model';
+import type { recordView, RecordActions } from './record-view';
 
-export function recordController(model: RecordModel) {
+export type RecordScreen =
+  | ({ screen: 'list' } & ReturnType<RecordModel['list']>)
+  | { screen: 'create' }
+  | { screen: 'detail' | 'edit' | 'delete'; row: Row };
+
+export function recordController(model: RecordModel, View: ReturnType<typeof recordView>) {
   const spec = model.specification;
   requireRecordPlan(spec, 'list');
   const has = (id: string) => spec.plans.some(plan => plan.id === id);
 
-  function open(path: string[] = [], query = '', page = '1') {
+  function open(path: string[] = [], query = '', page = '1'): RecordScreen | null {
     if (!path.length) {
       const request = resolveRecordList(spec, has('search') ? query : '', page);
       return { screen: 'list', ...model.list(request) } as const;
@@ -38,7 +44,10 @@ export function recordController(model: RecordModel) {
     return model.remove(id);
   }
 
-  return { open, save, remove };
-}
+  function render(request: { path?: string[]; query?: string; page?: string }, handlers: RecordActions) {
+    const page = open(request.path, request.query, request.page);
+    return page ? View({ page, handlers }) : null;
+  }
 
-export type RecordScreen = NonNullable<ReturnType<ReturnType<typeof recordController>['open']>>;
+  return { open, render, save, remove };
+}

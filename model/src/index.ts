@@ -11,3 +11,4 @@ export * from './execution';
 export * from './data';
 export * as schema from './schema';
 export * from './sdsl/react';
+export { generateApplication } from './generator/application/idea';

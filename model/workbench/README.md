@@ -37,8 +37,10 @@ The [Next route](app/(controller)/workbench/page.ts) supplies the Model to the V
 Open [Suppliers](http://127.0.0.1:3000/samples/suppliers) under Design.
 The [TypeScript sample](../examples/business-mvc/README.md) runs with
 `pnpm dev`. Browse, search, create, edit and delete fictional suppliers.
-Open **Application design · SDSL** to inspect the declaration and its
-React Components. This sample saves to a separate local JSON file.
+Open **Application design · SDSL** to inspect the generated Model, View and
+Controller. Compare the [SDSL Idea](../examples/business-mvc/idea.ts) with the
+[Agent context](http://127.0.0.1:3000/samples/suppliers/context).
+This sample saves to a separate local JSON file.
 
 ## Generator graphics
 

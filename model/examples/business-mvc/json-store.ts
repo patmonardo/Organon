@@ -6,6 +6,7 @@ import type { RecordStore, Row } from '../../src/generator';
 // first mutation. An empty saved collection stays empty on subsequent visits.
 export function jsonStore(file: string, initial: Row[]): RecordStore {
   return {
+    label: 'Local JSON',
     read() {
       try {
         return JSON.parse(readFileSync(file, 'utf8'));

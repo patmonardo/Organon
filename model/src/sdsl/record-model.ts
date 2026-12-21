@@ -76,9 +76,11 @@ export type RecordDeclaration<K extends string> =
 // Uniqueness is a persistence constraint, not a property of one submitted value.
 export function prepareRecord<const K extends string>(input: RecordDeclaration<K>) {
   const specification = RecordSpecSchema.parse(input);
-  const { features } = specification;
+  return { specification, values: recordValues<K>(specification) };
+}
 
+export function recordValues<K extends string = string>({ features }: RecordSpec) {
   // Preserve the literal Feature ids for typed persistence adapters.
   const fields = Object.fromEntries(features.map(f => [f.id, valueSchema(f)])) as Record<K, z.ZodType<string>>;
-  return { specification, values: z.strictObject(fields) };
+  return z.strictObject(fields);
 }

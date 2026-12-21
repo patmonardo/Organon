@@ -5,17 +5,9 @@ import { TableRenderer } from '../table/table';
 import { ContainerCard } from '../card/summary';
 import { LinkRenderer } from '../list/link';
 import { BreadcrumbsRenderer } from '../list/breadcrumbs';
-import type { RecordSpec } from '../../sdsl/record-model';
-import type { Row } from '../../generator/application/record';
-import type { recordComponents } from '../../generator/catalog/record';
+import type { Row } from '../../generator/component/record-model';
+import type { RecordDesign } from '../../generator/template/record';
 import type { RecordScreen } from '../../generator/component/record-controller';
-
-export type RecordDesign = {
-  route: string;
-  specification: RecordSpec;
-  fields: FormField[];
-  bindings: ReturnType<typeof recordComponents>;
-};
 
 export type RecordActions = {
   save: (id: string | null, draft: RecordDraft, data: FormData) => Promise<RecordDraft>;
@@ -41,13 +33,13 @@ function ConfirmDelete({ remove, cancel }: { remove: () => Promise<void>; cancel
   </form>;
 }
 
-export function RecordPage({ design, page, handlers }: {
-  design: RecordDesign; page: RecordScreen; handlers: RecordActions;
+export function RecordPage({ design, storeLabel, page, handlers }: {
+  design: RecordDesign; storeLabel?: string; page: RecordScreen; handlers: RecordActions;
 }) {
-  const { route, specification, fields, bindings } = design;
-  const { title, features, models } = specification;
-  const name = models[0].label;
-  const primary = features[0].id;
+  const { route, title, model, view, controller } = design;
+  const { label: name, features } = model;
+  const { fields, primary, columns } = view;
+  const { bindings } = controller;
   const label = (id: string) => bindings.find(binding => binding.plan === id)?.label;
   const actions = bindings.flatMap(({ plan, label }) =>
     plan === 'edit' || plan === 'delete' ? [{ id: plan, type: plan, label }] : []);
@@ -68,8 +60,8 @@ export function RecordPage({ design, page, handlers }: {
     });
     return <main className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-semibold uppercase tracking-widest text-action">Business MVC · Sample</span>
-        <span className="text-slate-500">{page.count} {page.count === 1 ? 'record' : 'records'} · Local JSON</span>
+        <span className="font-semibold uppercase tracking-widest text-action">Business Form · {design.id}</span>
+        <span className="text-slate-500">{page.count} {page.count === 1 ? 'record' : 'records'}{storeLabel && ' · ' + storeLabel}</span>
       </div>
       <TableRenderer shape={shape} data={page.rows}
         renderCell={(column, item) => column.key === primary
@@ -78,11 +70,16 @@ export function RecordPage({ design, page, handlers }: {
         renderActions={item => <RowActions id={String(item.id)} />} />
       <details className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
         <summary className="cursor-pointer font-medium text-ink">Application design · SDSL</summary>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div><dt className="font-medium">Model · {model.origin}</dt><dd>{name} · {features.length} Features</dd></div>
+          <div><dt className="font-medium">View · {view.origin}</dt><dd>{fields.length} fields · {columns} column layout</dd></div>
+          <div><dt className="font-medium">Controller · {controller.origin}</dt><dd>{bindings.length} Plans</dd></div>
+        </dl>
         <div className="mt-4 grid gap-4 md:grid-cols-[1fr_2fr]">
           <dl className="space-y-3">{bindings.map(({ plan, components }) =>
-            <div key={plan}><dt className="font-mono text-xs text-action">{models[0].id}.{plan}</dt>
+            <div key={plan}><dt className="font-mono text-xs text-action">{model.id}.{plan}</dt>
               <dd className="text-slate-600">{components.join(' · ')}</dd></div>)}</dl>
-          <pre className="max-h-72 min-w-0 overflow-auto rounded-lg bg-white p-4 text-xs">{JSON.stringify(specification, null, 2)}</pre>
+          <pre className="max-h-72 min-w-0 overflow-auto rounded-lg bg-white p-4 text-xs">{JSON.stringify(design, null, 2)}</pre>
         </div>
       </details>
     </main>;
@@ -97,7 +94,7 @@ export function RecordPage({ design, page, handlers }: {
   if (page.screen === 'create' || page.screen === 'edit') {
     const form = FormShapeSchema.parse({
       fields,
-      layout: { title: row ? 'Edit ' + name.toLowerCase() : heading, columns: 'single', actions: [
+      layout: { title: row ? 'Edit ' + name.toLowerCase() : heading, columns, actions: [
         { id: 'cancel', label: 'Cancel', type: 'button', variant: 'secondary' },
         { id: 'submit', label: row ? 'Save changes' : heading, type: 'submit', variant: 'primary' },
       ] },

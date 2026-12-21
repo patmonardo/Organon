@@ -1,20 +1,25 @@
-import { defineRecord, type RecordDeclaration } from '../../sdsl/record';
+import { BusinessFormSchema, type BusinessForm } from '../../sdsl/idea';
+import type { RecordDeclaration } from '../../sdsl/record-model';
 import { recordContext } from '../../sdsl/record-context';
-import { recordField } from '../../schema/form';
-import { recordModel, type RecordStore } from '../application/record';
+import { recordDesign } from '../template/record';
+import { recordModel, type RecordStore } from '../component/record-model';
+import { recordView } from '../component/record-view';
 import { recordController } from '../component/record-controller';
-import { recordComponents } from '../catalog/record';
-import { recordView } from '../template/record';
 
-// Compose one MVC application from the SDSL. Only the Model sees storage.
-// Building or inspecting a design does not read application records.
+// The Controller receives the Model and View of this Form only.
+export function bindRecord(form: BusinessForm, store: RecordStore) {
+  const design = recordDesign(form);
+  const model = recordModel(form.record, store);
+  const View = recordView(design, store.label);
+  const controller = recordController(model, View);
+  return {
+    route: design.route, design, model, View, controller,
+    bindings: design.controller.bindings,
+    context: () => recordContext(form.record),
+  };
+}
+
+// Single-Form entry point for existing SDSL callers.
 export function scaffoldRecord(input: RecordDeclaration<string>, route: string, store: RecordStore) {
-  const record = defineRecord(input);
-  const { specification, shape } = record;
-  const model = recordModel(record, store);
-  const controller = recordController(model);
-  const bindings = recordComponents(specification);
-  const fields = shape.fields.map(recordField);
-  const View = recordView({ route, specification, fields, bindings });
-  return { route, model, controller, View, bindings, context: () => recordContext(specification) };
+  return bindRecord(BusinessFormSchema.parse({ record: input, route }), store);
 }

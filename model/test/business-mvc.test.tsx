@@ -3,7 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
-import { scaffoldRecord, type RecordStore, type Row } from '../src/generator';
+import { generateApplication, scaffoldRecord, type RecordStore, type Row } from '../src/generator';
+import { supplierIdea } from '../examples/business-mvc/idea';
 import { suppliers } from '../examples/business-mvc/suppliers';
 import { jsonStore } from '../examples/business-mvc/json-store';
 
@@ -109,4 +110,74 @@ it('reopens local JSON, keeps an empty collection and refuses to overwrite damag
   writeFileSync(file, 'broken');
   expect(() => open().save(null, form('Ada', 'a@example.org'))).toThrow();
   expect(readFileSync(file, 'utf8')).toBe('broken');
+});
+
+it('generates two independent MVC Forms from one data-only Idea', () => {
+  const first = supplierIdea.forms[0];
+  const other = {
+    route: '/archive',
+    record: { ...first.record, id: 'archive', title: 'Archive', plans: [spec.plans[0]] },
+  };
+  const source = { ...supplierIdea, forms: [first, other] };
+  const live = { read: vi.fn(() => rows), replace: vi.fn() };
+  const archive = { read: vi.fn(() => [rows[1]]), replace: vi.fn() };
+  const app = generateApplication(JSON.parse(JSON.stringify(source)), { [spec.id]: live, archive });
+
+  expect(app.design.forms.map(f => f.id)).toEqual([spec.id, 'archive']);
+  const form = app.form('archive');
+  expect(form.design).toMatchObject({
+    model: { origin: 'Being', features: spec.features },
+    view: { origin: 'Essence', primary: 'name' },
+    controller: { origin: 'Concept', plans: [spec.plans[0]] },
+  });
+  expect(JSON.parse(JSON.stringify(app.design))).toEqual(app.design);
+  expect(form.context().facts).toHaveLength(spec.features.length + 1);
+  expect(live.read).not.toHaveBeenCalled();
+  expect(archive.read).not.toHaveBeenCalled();
+  expect(() => app.form('unknown')).toThrow(/Unknown Form/);
+  expect(form.controller.render({ path: ['create'] }, handlers)).toBeNull();
+  expect(() => form.controller.remove('alpha')).toThrow(/delete/);
+  const page = renderToStaticMarkup(form.controller.render({}, handlers));
+  expect(page).toContain('href="/archive/alpha"');
+  expect(page).not.toContain('Beta');
+  expect(live.read).not.toHaveBeenCalled();
+  expect(archive.replace).not.toHaveBeenCalled();
+});
+
+it('rebinds the View and Controller together without mutating the previous Application', () => {
+  const stores = { [spec.id]: { read: () => rows, replace: vi.fn() } };
+  const original = generateApplication(supplierIdea, stores).form(spec.id);
+  const revised = generateApplication({ ...supplierIdea, forms: [{
+    route: original.route,
+    view: { primary: 'email', columns: 'double' },
+    record: { ...spec, plans: spec.plans.filter(p => p.id !== 'delete') },
+  }] }, stores).form(spec.id);
+
+  const request = { path: ['alpha', 'delete'] };
+  expect(revised.controller.render(request, handlers)).toBeNull();
+  expect(() => revised.controller.remove('alpha')).toThrow(/delete/);
+  expect(original.controller.render(request, handlers)).not.toBeNull();
+  const editor = renderToStaticMarkup(revised.controller.render({ path: ['alpha', 'edit'] }, handlers));
+  expect(editor).toContain('md:grid-cols-2');
+  const detail = renderToStaticMarkup(revised.controller.render({ path: ['alpha'] }, handlers));
+  expect(detail).toMatch(/<a[^>]*href="\/samples\/suppliers\/alpha"[^>]*>alpha@example.org<\/a>/);
+  expect(revised.design.view.primary).toBe('email');
+  expect(original.design.view.primary).toBe('name');
+  expect(stores[spec.id].replace).not.toHaveBeenCalled();
+});
+
+it('rejects ambiguous Forms, unknown Features and missing stores before reading data', () => {
+  const first = supplierIdea.forms[0];
+  const store = { read: vi.fn(), replace: vi.fn() };
+  const stores = { [spec.id]: store };
+  expect(() => generateApplication({ ...supplierIdea, forms: [] }, stores)).toThrow();
+  expect(() => generateApplication({ ...supplierIdea, forms: [first, first] }, stores)).toThrow(/Duplicate Form id/);
+  expect(() => generateApplication({ ...supplierIdea, forms: [
+    first, { ...first, record: { ...spec, id: 'second' } },
+  ] }, stores)).toThrow(/Duplicate Form route/);
+  expect(() => generateApplication({ ...supplierIdea, forms: [
+    { ...first, view: { primary: 'missing' } },
+  ] }, stores)).toThrow(/Unknown primary Feature/);
+  expect(() => generateApplication(supplierIdea, {})).toThrow(/Missing store/);
+  expect(store.read).not.toHaveBeenCalled();
 });

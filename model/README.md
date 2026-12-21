@@ -14,7 +14,7 @@ the Rust generators or shared components. See [build scopes](examples/README.md#
 
 | Change | Authored source |
 | --- | --- |
-| Business MVC sample | [Suppliers declaration](examples/business-mvc/suppliers.ts) and [TypeScript scaffold](src/generator/scaffold/record.ts) |
+| Business MVC sample | [SDSL Idea](examples/business-mvc/idea.ts), [Application Generator](src/generator/application/idea.ts) and [Suppliers binding](examples/business-mvc/suppliers.ts) |
 | Workbench home | [Model declaration](workbench/app/model/workbench.ts), [component bindings](workbench/app/view/workbench.ts) and [Workbench Builder](src/generator/scaffold/workbench.ts) |
 | Generator graphics | [Zod declarations](src/schema/graphic.ts), [View template](src/generator/template/graphic.ts) and [Workbench relation study](workbench/app/model/relation-study.ts) |
 | MVC vocabulary and component dependencies | [mvc.gdsl](../gds/examples/dataset_mvc/mvc.gdsl) and [Kernel rules](../gds/src/collections/dataset/lab/mvc.rs) |

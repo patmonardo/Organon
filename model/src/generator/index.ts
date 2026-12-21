@@ -1,5 +1,7 @@
+export { generateApplication } from './application/idea';
+export type { Idea } from '../sdsl/idea';
 export { scaffoldRecord } from './scaffold/record';
-export type { RecordStore, Row } from './application/record';
-export type { RecordActions } from './template/record';
+export type { RecordStore, Row } from './component/record-model';
+export type { RecordActions } from './component/record-view';
 export { graphicView } from './template/graphic';
 export { buildWorkbench } from './scaffold/workbench';

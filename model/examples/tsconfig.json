@@ -5,13 +5,19 @@
     "composite": false,
     "incremental": false,
     "types": ["node"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "paths": {
       "@absolute/core": ["../../logic/src/absolute/core/index"],
       "@schema": ["../../logic/src/schema/index"],
       "@schema/*": ["../../logic/src/schema/*"],
+      "@graphics/schema/*": ["../src/schema/*"],
+      "@graphics/*": ["../src/ui/*"],
       "@organon/model/sdsl/*": ["../src/sdsl/*"],
+      "@organon/task": ["../../task/src/index"],
+      "@organon/logic/dist/*.js": ["../../logic/src/*.ts"],
       "@organon/logic": ["../../logic/src/index"]
     }
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "business-mvc/*.ts"]
 }

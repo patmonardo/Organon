@@ -1,17 +1,18 @@
 import { z } from 'zod';
-import type { prepareRecord } from '../../sdsl/record-model';
+import { recordValues, type RecordSpec } from '../../sdsl/record-model';
 import type { RecordListRequest } from '../../sdsl/record-plan';
 
 export type Row = Record<string, string> & { id: string };
 export type RecordStore = {
+  label?: string;
   read(): unknown;
   replace(rows: Row[]): void;
 };
 
 // The small local sample reads and replaces a whole collection synchronously.
 // Record identity is owned by the Model and never comes from an input field.
-export function recordModel({ specification, values }: ReturnType<typeof prepareRecord>, store: RecordStore) {
-  if (specification.features.some(field => field.id === 'id')) throw new Error('id is reserved for record identity');
+export function recordModel(specification: RecordSpec, store: RecordStore) {
+  const values = recordValues(specification);
   const stored = z.strictObject({ ...values.shape, id: z.string().regex(/^[a-zA-Z0-9_-]+$/).refine(id => id !== 'create') });
   const unique = specification.features.filter(field => field.unique);
 
