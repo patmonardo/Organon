@@ -21,6 +21,7 @@ const groups = [
     { name: 'DataFrame', href: '/dataframe', icon: TableCellsIcon },
     { name: 'BaseFrame', href: '/baseframe', icon: CubeTransparentIcon },
     { name: 'MetaFrame', href: '/metaframe', icon: RectangleStackIcon },
+    { name: 'Business MVC', href: '/samples/suppliers', icon: RectangleGroupIcon },
   ] },
   { title: 'Applications', items: [
     { name: 'Analytics', href: '/analytics', icon: ChartBarIcon },

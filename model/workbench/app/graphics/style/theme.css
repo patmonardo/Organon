@@ -1,2 +1,3 @@
 @import "../../../../src/ui/components/theme/theme.css";
 @source "../../../../src/ui/components/**/*.{ts,tsx}";
+@source "../../../../src/generator/template/**/*.tsx";

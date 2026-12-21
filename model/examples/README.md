@@ -1,6 +1,10 @@
 # Model examples
 
-Each of the three Next.js packages has a local Oculus Dataset. Start with
+[Business MVC](business-mvc/README.md) is the TypeScript sample hosted by
+the original Dashboard. Start there to study CRUD from an SDSL declaration
+and the shared React Components.
+
+Each of the three standalone Next.js packages has a local Oculus Dataset. Start with
 the design. Their `app/` directories are generated and ignored by Git.
 The [package map](../README.md) traces the Rust generators, TS Agent SDK
 and React components.
