@@ -21,6 +21,9 @@
       "@organon/model/sdsl/*": [
         "../src/sdsl/*"
       ],
+      "@organon/logic/dist/*.js": [
+        "../../logic/src/*.ts"
+      ],
       "@organon/logic": [
         "../../logic/src/index"
       ],

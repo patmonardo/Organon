@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightIcon, CheckIcon, CodeBracketIcon, ExclamationTriangleIcon } from '@heroicons/react/24/outline';

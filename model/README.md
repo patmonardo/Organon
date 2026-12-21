@@ -6,11 +6,16 @@ uses a TypeScript scaffold to compose its Model, View and Controller inside
 the Dashboard. Both generation paths use the TypeScript record SDK for
 business applications.
 
+From the repository root, `corepack pnpm b` builds the TypeScript packages
+and Workbench. Run `corepack pnpm check:examples` separately when changing
+the Rust generators or shared components. See [build scopes](examples/README.md#build-the-workspace).
+
 ## Where to edit
 
 | Change | Authored source |
 | --- | --- |
 | Business MVC sample | [Suppliers declaration](examples/business-mvc/suppliers.ts) and [TypeScript scaffold](src/generator/scaffold/record.ts) |
+| Workbench home | [Model declaration](workbench/app/model/workbench.ts), [component bindings](workbench/app/view/workbench.ts) and [Workbench Builder](src/generator/scaffold/workbench.ts) |
 | Generator graphics | [Zod declarations](src/schema/graphic.ts), [View template](src/generator/template/graphic.ts) and [Workbench relation study](workbench/app/model/relation-study.ts) |
 | MVC vocabulary and component dependencies | [mvc.gdsl](../gds/examples/dataset_mvc/mvc.gdsl) and [Kernel rules](../gds/src/collections/dataset/lab/mvc.rs) |
 | Contact in both business examples | [contact.gdsl](examples/business-forms/contact.gdsl) and [MVC templates](../gds/examples/dataset_mvc/templates) |

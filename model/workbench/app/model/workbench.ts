@@ -10,6 +10,13 @@ import { gqlLesson } from './gql-lesson';
 import { contactReferrals, type ContactReferrals } from './forms';
 import { shellManual } from './shell-manual';
 
+export const workbenchDesign = {
+  id: 'workbench',
+  title: 'Workbench',
+  description: 'Follow a Program from its declaration to the evidence an Agent can use.',
+  components: ['SessionStatus', 'ReturnStudy', 'Explore', 'MetaFrameStudies', 'GraphStudy', 'BusinessDemo'],
+};
+
 // Project only the recorded scores and query evidence the Workbench displays.
 const rank = z.object({
   graphName: z.literal(sampleName), algorithm: z.literal('pagerank'), mode: z.literal('stream'),

@@ -1,5 +1,4 @@
-import { PrintEnvelopeSchema } from '../schema/prints.js';
-import type { PrintEnvelope } from '../schema/prints.js';
+import { PrintEnvelopeSchema, type PrintEnvelope } from '../schema/prints';
 
 export function assertKernelConclusiveAllowed(
   candidate: unknown,

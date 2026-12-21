@@ -23,15 +23,36 @@ governs the two business examples.
 
 ## Build the workspace
 
-From the repository root, run `corepack pnpm build` or `corepack pnpm b`.
-Cargo builds `dataset_mvc` and `dataset_doctrine` together before pnpm
-starts the parallel package builds. Each example still checks its own
-installation. The first Rust build can take several minutes after a Polars
-update.
+Run these from the repository root. The short forms `b`, `t` and `a`
+also work with Corepack.
 
-Running `corepack pnpm build` inside one example builds just its driver.
-Running `pnpm -r build` directly skips the shared step, so the examples can
-wait on one another for Cargo's build directory.
+| Command | Scope |
+| --- | --- |
+| `corepack pnpm build` | Logic, Logic examples, Task, Model and the Workbench production build |
+| `corepack pnpm test` | The same five packages |
+| `corepack pnpm all` | Clean, install, build and test |
+| `corepack pnpm check:examples` | Fresh Rust-generated apps, their tests and two production builds |
+
+The normal build and tests use the recorded Kernel fixtures in the repository.
+They require no Cargo build or installed example Dataset. Root `dev` uses
+the same package selection. Direct recursive commands such as `pnpm -r build`
+still enter every workspace package, including installed demos.
+
+### Check the Rust generators
+
+[check.sh](check.sh) builds both Cargo drivers together. It generates each
+app in a temporary directory, checks the output against its Dataset, runs
+the package tests and removes the temporary files. The installed demos,
+their local edits and their databases stay in place.
+
+Business Dashboard covers Contact in the production build. Business Forms
+keeps the focused Contact tests and GDSL source. Doctrine gets its own
+production build. Database tests run separately with `pnpm test:db` in a
+business package.
+
+Inside a package, `corepack pnpm build` still builds its installed app.
+If a component is stale, use the [review workflow](#review-a-change).
+The workspace check never replaces a running demo.
 
 ## Design studies
 

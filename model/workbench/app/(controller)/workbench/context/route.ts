@@ -1,5 +1,5 @@
 import { contextFromFactTrace } from '@organon/model/sdsl/fact-trace';
-import { workbench } from '@model/workbench';
+import { workbench, workbenchDesign } from '@model/workbench';
 
 export function GET(request: Request) {
   const params = new URL(request.url).searchParams;
@@ -16,5 +16,5 @@ export function GET(request: Request) {
   ], { schema: { id: 'dashboard.workbench', name: 'Organon Workbench' } });
   const { heading, introduction, related, lesson, exercise } = workbench.reading;
   const doctrine = { heading, introduction, related, principle: lesson?.principle, exercise };
-  return Response.json({ source: 'recording', selection, context, doctrine });
+  return Response.json({ source: 'recording', design: workbenchDesign, selection, context, doctrine });
 }

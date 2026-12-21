@@ -57,7 +57,7 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.tsx"
+    "src/ui/**/*.tsx"
   ],
   "exclude": []
 }

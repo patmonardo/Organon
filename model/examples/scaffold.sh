@@ -7,7 +7,7 @@ build_drivers() (
   CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked -j 4 -p gds "$@"
 )
 
-# The workspace builds both drivers before pnpm starts the examples in parallel.
+# The optional example checks compile both drivers once.
 if [[ ${1:-} == --build-drivers ]]; then
   build_drivers --example dataset_mvc --example dataset_doctrine
   exit
@@ -22,7 +22,7 @@ case "$name" in
 esac
 [[ "$PWD" == "$root/model/examples/$name" ]] || exit 2
 case "$mode" in
-  check|--regenerate|--preview) ;;
+  check|--regenerate|--preview|--check-build) ;;
   --architecture) [[ $name == business-forms ]] || exit 2 ;;
   *) echo "Unknown scaffold mode $mode" >&2; exit 2 ;;
 esac
@@ -33,6 +33,25 @@ fi
 target=${CARGO_TARGET_DIR:-target}
 [[ $target == /* ]] || target="$root/$target"
 kernel="$target/debug/examples/$driver"
+
+# A sibling directory keeps the same SDK imports and relative Kernel paths.
+# Only the package inputs and dependencies are shared with the running demo.
+if [[ $mode == --check-build ]]; then
+  build_dir=$(mktemp -d "$root/model/examples/.check-$name-XXXXXXXX")
+  trap 'rm -rf -- "$build_dir"' EXIT
+  cp package.json *.gdsl *.test.ts tsconfig.json *.config.* "$build_dir/"
+  if [[ $driver == dataset_doctrine ]]; then
+    cp -R components "$build_dir/"
+  else
+    mkdir "$build_dir/prisma"
+  fi
+  ln -s "$PWD/node_modules" "$build_dir/node_modules"
+  export PATH="$PWD/node_modules/.bin:$PATH"
+  export XDG_STATE_HOME="$build_dir/.state"
+  unset MVC_TEST_DATABASE DATABASE_URL
+  cd "$build_dir"
+fi
+
 contact=../business-forms/contact.gdsl
 if [[ $mode == --architecture ]]; then
   if [[ -d .mvc-language ]]; then exec "$kernel" --inspect .mvc-language; fi
@@ -112,3 +131,15 @@ case "$name" in
     "$kernel" --check-dashboard . "$contact" dashboard.gdsl ;;
   organon-doctrine) "$kernel" --check ;;
 esac
+
+if [[ $mode == --check-build ]]; then
+  if [[ $driver == dataset_mvc ]]; then prisma generate --no-hints; fi
+  vitest run
+  # The Dashboard already builds Contact. Keep its standalone contract tests.
+  if [[ $name == business-forms ]]; then
+    next typegen
+    tsc --noEmit
+  else
+    next build --webpack
+  fi
+fi

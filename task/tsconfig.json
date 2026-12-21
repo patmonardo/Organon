@@ -1,5 +1,6 @@
 {
   "extends": "../tsconfig.src.json",
+  "tsc-alias": { "resolveFullPaths": true },
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist"

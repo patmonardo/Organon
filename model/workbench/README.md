@@ -13,6 +13,25 @@ From the workspace root, use `corepack pnpm --filter dashboard-v4 workbench --de
 Both `demo` and `workbench` accept `--dev` for live editing or `--production`
 to build and serve the app locally. Use `--help` to see the options.
 
+## Model Workbench Builder
+
+The [home page](http://127.0.0.1:3000/workbench) uses one ordered list of
+components. Change `workbenchDesign.components` in the [Model](app/model/workbench.ts)
+to select or reorder them. Use `pnpm dev` for live edits. Development and
+production both use Turbopack. A production build includes TypeScript checking.
+
+The [View](app/view/workbench.ts) binds names to [React components](app/graphics/workbench).
+Each binding selects the data its component receives. For example, `ReturnStudy`
+receives the recorded study while `SessionStatus` fetches the live Kernel state.
+The [Builder](../src/generator/scaffold/workbench.ts) validates the
+[design](../src/schema/workbench.ts) and resolves these bindings before rendering.
+It rejects missing bindings and duplicate names. The Generator composes an
+existing [page template](../src/ui/workbench/page.tsx) in memory.
+
+Inspect `design` in the [Agent context](http://127.0.0.1:3000/workbench/context).
+It lists the selected components in display order alongside the recorded evidence.
+The [Next route](app/(controller)/workbench/page.ts) supplies the Model to the View.
+
 ## Business MVC
 
 Open [Suppliers](http://127.0.0.1:3000/samples/suppliers) under Design.

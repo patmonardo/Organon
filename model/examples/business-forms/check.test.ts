@@ -38,7 +38,10 @@ test('the generated editor agrees with the Contact design', async () => {
   assert.deepEqual(ContactInputSchema.parse(input), { name: input.name, email: 'ada@example.org', address: '' });
   const html = renderToStaticMarkup(await ContactController.createForm());
   assert.match(html, /New Contact/);
-  assert.match(html, /<input[^>]*type="email"[^>]*maxLength="254"[^>]*required/i);
+  const email = html.match(/<input\b[^>]*\bname="email"[^>]*>/i)?.[0] ?? '';
+  assert.match(email, /type="email"/i);
+  assert.match(email, /maxLength="254"/i);
+  assert.match(email, /\brequired\b/);
   assert.match(html, /<textarea[^>]*name="address"/);
   const view = new ContactView({
     ...ContactInputSchema.parse(input), id: crypto.randomUUID(), createdAt: new Date(), updatedAt: new Date(),

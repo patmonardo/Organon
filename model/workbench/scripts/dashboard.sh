@@ -128,8 +128,8 @@ if [[ $service == workbench ]]; then start_kernel; fi
 if [[ $database == yes ]]; then start_demo; fi
 
 if [[ ${mode:-$default_mode} == --dev ]]; then
-  next dev --webpack --hostname 127.0.0.1
+  next dev --turbopack --hostname 127.0.0.1
 else
-  next build --webpack
+  next build --turbopack
   next start --hostname 127.0.0.1
 fi

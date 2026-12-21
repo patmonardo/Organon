@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, expect, it, vi } from 'vitest';
 import { GET } from '../(controller)/workbench/context/route';
 import { GET as formFacts } from '../(controller)/forms/context/route';
-import { workbench } from '@model/workbench';
+import { workbench, workbenchDesign } from '@model/workbench';
 import NavLinks from '@graphics/list/navlinks';
 import { WorkbenchView } from './workbench';
 
@@ -35,11 +35,12 @@ it('shares the recorded evidence with the Agent', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Select Bea' }));
   fireEvent.click(screen.getByRole('button', { name: 'PageRank' }));
   const href = screen.getByRole('link', { name: 'Agent context' }).getAttribute('href')!;
-  const { context, source, selection } = await GET(new Request(new URL(href, 'http://localhost'))).json();
+  const { context, source, selection, design } = await GET(new Request(new URL(href, 'http://localhost'))).json();
   expect(selection).toEqual({ id: 1, name: 'Bea', measure: 'score', value: workbench.graph.contacts[1].score });
   expect(GET(new Request('http://localhost/workbench/context?contact=9')).status).toBe(400);
   expect(GET(new Request('http://localhost/workbench/context?measure=bogus')).status).toBe(400);
   expect(source).toBe('recording');
+  expect(design).toEqual(workbenchDesign);
   expect(context.facts.map((fact: { value: unknown }) => fact.value)).toEqual([workbench.graph, workbench.catalog]);
 });
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ProvenanceSchema } from './provenance.js';
+import { ProvenanceSchema } from './provenance';
 
 export const PrintKind = z.enum([
   'knowing',

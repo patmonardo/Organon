@@ -30,3 +30,4 @@ export * from './button';
 export * from './font';
 export * from './image';
 export * from './graphic';
+export * from './workbench';

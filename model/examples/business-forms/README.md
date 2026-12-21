@@ -21,7 +21,7 @@ to look when reviewing the application.
 | `.mvc-language/.frame/` | The MVC vocabulary and dependencies between two Kernel and nine Agent components. |
 | `.frame/` → `MVC.Program` | The GDSL source, three field judgments and five Plan judgments for Contact. |
 | `.frame/` → `MVC.Form` | The admitted record and its Shape, including required fields, types and validation kinds. |
-| `.frame/` → `MVC.TypeScript` | The component dependencies and all 44 output files, including the layout, styles and Prisma schema. The renderer combines [Model UI](../../src/ui/README.md), original Dashboard sources and [MVC templates](../../../gds/examples/dataset_mvc/templates). |
+| `.frame/` → `MVC.TypeScript` | The component dependencies and the generated files, including the layout, styles and Prisma schema. The renderer combines [Model UI](../../src/ui/README.md), original Dashboard sources and [MVC templates](../../../gds/examples/dataset_mvc/templates). |
 | Running Next.js app | The [Agent context](app/context/route.ts) reads the generated specification. Contact reads and writes go through Prisma to PostgreSQL. |
 
 The three stages describe one generation run. Editing a Contact leaves

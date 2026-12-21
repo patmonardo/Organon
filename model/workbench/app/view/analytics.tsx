@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { MetaFrameStudies } from './metaframe-studies';
+import { MetaFrameStudies } from '@graphics/workbench/metaframe-studies';
 import { ArrowRightIcon, CommandLineIcon } from '@heroicons/react/24/outline';
 import { PipelineDiagram } from './shell-pipelines';
 import type { analyticsGuides } from '@model/analytics';
