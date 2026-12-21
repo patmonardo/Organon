@@ -33,7 +33,15 @@ instead. Reuse an existing server when the page is already available.
 ## Workbench home
 
 Open [Workbench](http://127.0.0.1:3000/workbench) or visit the site root.
-Start with [The job succeeded. Did the Form?](../../gds/Doctrine/REFERENCES/form/return-judgment.md).
+The **Kernel session** panel checks the Application Server version, Form
+Catalog and TaskDaemon independently. It refreshes every ten seconds while
+visible. Resource counts reflect the Workbench catalog. Job counts cover
+the monitor's retained jobs across the session. Follow the latest job to
+inspect its ledger. **Open PageRank in Automation** creates an editable
+draft. You choose when to preview it and when to run it.
+
+The recorded study below the live panel asks
+[The job succeeded. Did the Form?](../../gds/Doctrine/REFERENCES/form/return-judgment.md).
 Switch between **Named graph** and **In memory**. Both PageRank jobs finished
 successfully. Only one return met its contract. **Inspect this Form** opens
 the matching recording in Forms. **Agent evidence** opens the same run as
@@ -82,6 +90,21 @@ Open [the business overview](http://127.0.0.1:3000/dashboard). Use the terminal 
 The demo uses Bash and PostgreSQL server and client tools on Linux. It starts a private PostgreSQL cluster over a Unix socket with peer authentication. Data persists under `$XDG_DATA_HOME/organon/dashboard` (normally `~/.local/share/organon/dashboard`). It applies the checked-in migrations and loads fictional contacts, example customers, invoices and monthly revenue once. Subsequent launches keep your changes. The demo sets its own `DATABASE_URL` for this process.
 
 The paid and pending cards summarize invoices. The chart reads independent monthly revenue records. The demo has no sign-in or authorization layer. Keep it on loopback with sample data.
+
+## Form Catalog
+
+Open [Form Catalog](http://127.0.0.1:3000/catalog) under Workspace.
+The connected Dashboard reads a single [Form Catalog](../../gds/doc/FORM-CATALOG.md)
+through `form_eval.catalog`. Searching and inspecting an entry never submits a job.
+
+- Search for `maxIterations` and select PageRank to inspect its operator, modes and default Config.
+- Choose **Open in Automation** on a live algorithm to start a single-call draft. Opening it submits no job.
+- Filter **Frame Components** and select Model, Feature or Plan to inspect their declared tables and columns.
+- **Resources** shows GraphStores and Datasets for the Workbench database, plus GML recipes and trained Models for the Workbench user. Refresh discovers saved Collections manifests after restart. File status describes presence only. Loading rows is a separate Collections operation.
+- [**Last snapshot**](http://127.0.0.1:3000/catalog?view=saved) shows the last [JSON record saved through the Kernel](../../gds/doc/FORM-CATALOG.md#json-snapshots-and-live-resources) for this user and database. It includes the capture time. The Dashboard is read-only. Use **Live catalog** to check current availability before opening Automation.
+
+When the Kernel is offline or unavailable, the live page identifies the recorded
+Shell operations and omits live defaults, schemas and resources.
 
 ## Algorithms and Automation
 

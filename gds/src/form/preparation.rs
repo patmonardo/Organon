@@ -7,10 +7,10 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use super::catalog::{bind_graph, resolve_operation, FormCatalog};
 use super::evaluation::{appearance_from_input, FormEvalResult};
 use super::frame::{AppFrame, GraphProgram};
-use super::judgment::{is_runnable_operator, operator_component};
-use super::runtime::{form_pipeline_component, FormRuntime};
+use super::runtime::FormRuntime;
 use super::{
     FormPrint, FormRequest, FormServer, FormServerError, FormVmOperationKind, LinkedExecutableForm,
     LogicBinding,
@@ -29,8 +29,7 @@ pub struct PreparedForm<'server> {
     server: &'server FormServer,
     evaluation: FormEvalResult,
     runtime: FormRuntime,
-    catalog: Arc<dyn GraphCatalog>,
-    owner: String,
+    catalog: FormCatalog,
 }
 
 impl PreparedForm<'_> {
@@ -62,7 +61,7 @@ impl PreparedForm<'_> {
 
     pub fn run_with_dataset(self) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
         self.server
-            .run_prepared(self.evaluation, self.runtime, self.catalog, self.owner)
+            .run_prepared(self.evaluation, self.runtime, self.catalog)
     }
 }
 
@@ -72,6 +71,16 @@ impl FormServer {
         &self,
         request: FormRequest,
         catalog: Arc<dyn GraphCatalog>,
+    ) -> Result<PreparedForm<'_>, FormServerError> {
+        let catalog = FormCatalog::native(&request.username, catalog);
+        self.prepare_in(request, catalog)
+    }
+
+    /// Inspect, prepare and execute using the same live resource providers.
+    pub fn prepare_in(
+        &self,
+        request: FormRequest,
+        catalog: FormCatalog,
     ) -> Result<PreparedForm<'_>, FormServerError> {
         self.prepare_form(request, catalog, None)
     }
@@ -83,6 +92,7 @@ impl FormServer {
         catalog: Arc<dyn GraphCatalog>,
         pipeline: OculusPipeline,
     ) -> Result<PreparedForm<'_>, FormServerError> {
+        let catalog = FormCatalog::native(&request.username, catalog);
         self.prepare_form(request, catalog, Some(pipeline))
     }
 
@@ -91,9 +101,14 @@ impl FormServer {
     fn prepare_form(
         &self,
         request: FormRequest,
-        catalog: Arc<dyn GraphCatalog>,
+        catalog: FormCatalog,
         oculus: Option<OculusPipeline>,
     ) -> Result<PreparedForm<'_>, FormServerError> {
+        if request.username != catalog.owner() {
+            return Err(FormServerError::Runtime(
+                "Form owner does not match the catalog owner".into(),
+            ));
+        }
         let FormRequest {
             program,
             default_input,
@@ -109,10 +124,10 @@ impl FormServer {
             &op_inputs,
             execution_mode,
             oculus,
+            catalog.graphs().as_ref(),
         )
         .map_err(FormServerError::Runtime)?;
-        let app_frame =
-            AppFrame::from_program(graph, catalog.as_ref()).map_err(FormServerError::Runtime)?;
+        let app_frame = AppFrame::from_program(graph).map_err(FormServerError::Runtime)?;
         let runtime = FormRuntime::new(&evaluation.executable, &username, app_frame)
             .map_err(FormServerError::Runtime)?;
         Ok(PreparedForm {
@@ -120,7 +135,6 @@ impl FormServer {
             evaluation,
             runtime,
             catalog,
-            owner: username,
         })
     }
 }
@@ -131,6 +145,7 @@ pub(super) fn compile_graph(
     op_inputs: &HashMap<String, Value>,
     execution_mode: ExecutionMode,
     oculus: Option<OculusPipeline>,
+    graphs: &dyn GraphCatalog,
 ) -> Result<Option<GraphProgram>, String> {
     let mut name = None;
     let mut task_concurrency = None;
@@ -172,7 +187,9 @@ pub(super) fn compile_graph(
         .map(str::trim)
         .filter(|name| !name.is_empty())
         .map(str::to_owned);
-    Ok(name.map(|name| GraphProgram {
+    let Some(name) = name else { return Ok(None) };
+    Ok(Some(GraphProgram {
+        store: bind_graph(graphs, name)?,
         name: name.to_owned(),
         procedures,
         output,
@@ -187,34 +204,18 @@ fn compile_procedure(
     op_inputs: &HashMap<String, Value>,
     execution_mode: ExecutionMode,
 ) -> Result<Option<GraphProcedureExpr>, String> {
-    // An unknown pattern may have no graph stage at all. Refuse a
-    // misspelled Analytics call before it can look like a successful no-op.
-    if (operator.starts_with("shell.analytics.")
-        || operator.starts_with("procedure.analytics.")
-        || operator.starts_with("shell.oculus.")
-        || operator.starts_with("procedure.oculus."))
-        && form_pipeline_component(operator).is_none()
-    {
-        return Err(format!("Unsupported Analytics operator `{operator}`. Use a registered shell.analytics Component."));
-    }
-    if !is_runnable_operator(service, operator) {
+    let Some(component) = resolve_operation(service, operator)? else {
         return Ok(None);
-    }
-    let (name, default_mode) = if service == "form.algorithms" {
-        (operator_component(operator), execution_mode)
-    } else if let Some(component) = form_pipeline_component(operator) {
-        let mode = if component.supports(execution_mode) {
-            execution_mode
-        } else {
-            component.modes()[0]
-        };
-        (component.name().to_owned(), mode)
+    };
+    let name = component.name();
+    let default_mode = if service == "form.algorithms" || component.supports(execution_mode) {
+        execution_mode
     } else {
-        return Ok(None);
+        component.modes()[0]
     };
     // An operator's inputs may name its own mode; the rest is its
     // Component's configuration.
-    let inputs = op_inputs.get(&name).and_then(Value::as_object);
+    let inputs = op_inputs.get(name).and_then(Value::as_object);
     let mode = match inputs.and_then(|inputs| inputs.get("mode")) {
         Some(Value::String(mode)) => ExecutionMode::from_name(mode)
             .ok_or_else(|| format!("operator `{name}` names unknown mode `{mode}`"))?,

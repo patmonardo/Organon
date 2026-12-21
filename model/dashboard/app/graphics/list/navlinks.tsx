@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import {
-  Bars3Icon, BookOpenIcon, CubeTransparentIcon, ChartBarIcon, ChevronDownIcon, CommandLineIcon, DocumentDuplicateIcon,
+  Bars3Icon, BookOpenIcon, RectangleGroupIcon, CubeTransparentIcon, ChartBarIcon, ChevronDownIcon, CommandLineIcon, DocumentDuplicateIcon,
   HomeIcon, IdentificationIcon, PuzzlePieceIcon, PresentationChartLineIcon, QueueListIcon,
   RectangleStackIcon, ShareIcon, TableCellsIcon, UserGroupIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
@@ -13,6 +13,7 @@ import clsx from 'clsx';
 const groups = [
   { title: 'Workspace', items: [
     { name: 'Workbench', href: '/workbench', icon: HomeIcon },
+    { name: 'Form Catalog', href: '/catalog', icon: RectangleGroupIcon },
     { name: 'Doctrine', href: '/doctrine', icon: BookOpenIcon },
     { name: 'Shell', href: '/doctrine/shell', icon: CommandLineIcon },
   ] },

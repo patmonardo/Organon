@@ -1,7 +1,4 @@
-//! Process-wide singleton for the Dataset catalog service behind the
-//! Collections facade. Mirrors the `GRAPH_CATALOG_SERVICE` singleton used
-//! by the graph-store-catalog facade.
-
+//! Share open disk manifests between Collections and Form Catalog inspection.
 use once_cell::sync::Lazy;
 use std::sync::Arc;
 

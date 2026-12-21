@@ -409,7 +409,7 @@ fn form_server_rejects_invalid_operator_inputs_before_graph_determination() {
         .insert("pagerank".into(), json!({"mode": 42}));
 
     // The catalog has no such graph. The request must fail in Form translation
-    // before AppFrame tries to resolve it.
+    // before preparation tries to resolve it.
     let result = server.prepare(request, Arc::new(InMemoryGraphCatalog::new()));
     assert!(matches!(result, Err(FormServerError::Runtime(message))
         if message.contains("operator `pagerank` mode must be a name")));
@@ -723,6 +723,80 @@ fn clustered_store() -> Arc<DefaultGraphStore> {
     .collect_graph_store(GraphSnapshotIdentity::new("clusters", "test", 0))
     .unwrap()
     .store()
+}
+
+#[test]
+fn one_form_accounts_for_analytic_synthetic_and_algorithm_calls() {
+    use crate::task::ledger::TaskCallOutcome::{Completed, Failed, Skipped};
+
+    let server = FormServer::new();
+    let catalog = Arc::new(InMemoryGraphCatalog::new());
+    catalog.set("clusters", clustered_store());
+    let program = ProgramSpec::new(
+        FormShape::new(
+            Shape::default(),
+            Context::default(),
+            Morph::new(vec![
+                "shell.analytics.gql".into(),
+                "shell.node_classification.predict".into(),
+                "algo.wcc".into(),
+                "form.return".into(),
+            ]),
+        ),
+        Specification::new("form.mixed-return".into(), None, HashMap::new()),
+        vec![],
+        vec![],
+        vec![],
+    );
+    let mut request = FormRequest::new(program, "mixed-return");
+    request.default_input = json!({"graphName": "clusters"});
+    request.op_inputs = HashMap::from([
+        (
+            "analytics.gql".into(),
+            json!({"query": "MATCH (a)-->(b) RETURN b.id"}),
+        ),
+        // An absent model fails during execution, after the independent query.
+        (
+            "node_classification.predict".into(),
+            json!({"modelName": "absent"}),
+        ),
+    ]);
+
+    let prepared = server.prepare(request, catalog).unwrap();
+    let plan = prepared.task_frame().unwrap().program().component_plan();
+    assert!(server.task_daemon().jobs().is_empty());
+    let print = prepared.run().unwrap();
+    let receipt = print.task_job_receipt.as_ref().unwrap();
+    let expected = [
+        ("analytics.gql", Some("analytic"), Completed),
+        ("node_classification.predict", Some("synthetic"), Failed),
+        ("wcc", None, Skipped),
+    ];
+    assert_eq!(plan.len(), expected.len());
+    assert_eq!(receipt.calls.len(), expected.len());
+    for (index, (name, intension, outcome)) in expected.into_iter().enumerate() {
+        let planned = plan.iter().find(|call| call.index == index).unwrap();
+        let actual = &receipt.calls[index];
+        assert_eq!(planned.component, name);
+        assert_eq!(planned.intension.as_deref(), intension);
+        assert_eq!(actual.index, index);
+        assert_eq!(actual.component, planned.component);
+        assert_eq!(actual.mode, planned.mode);
+        assert_eq!(actual.outcome, outcome);
+    }
+    assert!(!receipt.succeeded);
+    assert!(receipt
+        .error
+        .as_deref()
+        .is_some_and(|error| error.contains("mixed-return/absent")));
+    assert!(!print.ok);
+    assert_eq!(print.apply.failed.len(), 1);
+    assert_eq!(
+        print.apply.failed[0].pattern,
+        "shell.node_classification.predict"
+    );
+    assert_eq!(print.apply.skipped, ["algo.wcc"]);
+    assert!(!print.run_report.return_judgment.unwrap().satisfied);
 }
 
 #[test]
@@ -1219,4 +1293,136 @@ mod oculus {
         assert_eq!(print.apply.failed[0].op, "oculus.execute");
         assert!(dataset.is_none());
     }
+}
+
+#[test]
+fn agent_catalog_binds_before_run_and_shares_only_published_graphs() {
+    use crate::applications::services::ApplicationServer;
+    use crate::types::graph_store::DatabaseId;
+
+    let host = ApplicationServer::new();
+    let agent = host.agent("astra");
+    assert!(Arc::ptr_eq(&agent, &host.agent("astra")));
+    let db = DatabaseId::new("demo");
+    let catalog = agent.catalog(&db);
+    let original = clustered_store();
+    catalog.publish_graph("contacts", original.clone());
+    let mut request = FormRequest::new(sample_program(), "astra");
+    request.default_input = json!({"graphName":"contacts", "outputGraphName":"ranked"});
+    let server = agent.form_server();
+    assert!(server
+        .prepare_in(request.clone(), host.agent("bea").catalog(&db))
+        .is_err());
+    let prepared = server.prepare_in(request.clone(), catalog.clone()).unwrap();
+    let replacement = Arc::new(DefaultGraphStore::random(&RandomGraphConfig::seeded(84)).unwrap());
+    agent
+        .catalog(&db)
+        .publish_graph("contacts", replacement.clone());
+    assert!(Arc::ptr_eq(
+        prepared.graph_intent().unwrap().store(),
+        &original
+    ));
+    let fresh = server.prepare_in(request, catalog.clone()).unwrap();
+    assert!(Arc::ptr_eq(
+        fresh.graph_intent().unwrap().store(),
+        &replacement
+    ));
+    drop(fresh);
+    assert!(host.task_daemon().jobs().is_empty());
+
+    let print = prepared.run().unwrap();
+    assert!(print.task_job_receipt.unwrap().succeeded);
+    let ranked = host
+        .agent("astra")
+        .catalog(&db)
+        .graphs()
+        .get("ranked")
+        .unwrap();
+    assert!(Arc::ptr_eq(&ranked, &original));
+    let preview = |user: &str, database: &str| {
+        host.dispatch(&json!({
+        "facade":"form_eval", "op":"preview", "user":{"username":user},
+        "databaseId":database, "graphName":"ranked", "program":{"morph":{"patterns":["algo.wcc"]}}
+    }))
+    };
+    assert_eq!(preview("astra", "demo")["ok"], true);
+    assert_eq!(preview("astra", "other")["ok"], false);
+    assert_eq!(preview("bea", "demo")["ok"], false);
+    assert_eq!(host.task_daemon().jobs().len(), 1);
+}
+
+#[test]
+fn a_recipe_trains_a_model_that_another_form_can_use_in_the_same_agent() {
+    use crate::applications::services::ApplicationServer;
+    use crate::procedures::pipelines::{AnyMap, PipelinesProcedureFacade};
+    use crate::types::graph_store::DatabaseId;
+    use serde_json::Value;
+
+    let host = ApplicationServer::new();
+    let db = DatabaseId::new("training");
+    let catalog = host.agent("astra").catalog(&db);
+    catalog.publish_graph("clusters", clustered_store());
+    let pipelines = catalog.pipelines();
+    let classification = pipelines.node_classification();
+    classification.create_pipeline("recipe");
+    classification.add_node_property(
+        "recipe",
+        "fastRP",
+        serde_json::from_value(json!({
+            "mutateProperty":"embedding", "embeddingDimension":8, "randomSeed":42
+        }))
+        .unwrap(),
+    );
+    classification.select_features("recipe", json!(["embedding"]));
+    classification.add_logistic_regression("recipe", AnyMap::new());
+    classification.configure_split(
+        "recipe",
+        serde_json::from_value(json!({
+            "testFraction":0.25, "validationFolds":2
+        }))
+        .unwrap(),
+    );
+    let inspect = |user: &str, database: &str| {
+        let response = host.dispatch(&json!({"facade":"form_eval", "op":"catalog",
+            "user":{"username":user}, "databaseId":database}));
+        response["data"]["entries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["type"] == "model" || e["type"] == "recipe")
+            .map(|e| e["name"].clone())
+            .collect::<Vec<Value>>()
+    };
+    assert_eq!(inspect("astra", "training"), [json!("recipe")]);
+    assert!(host.task_daemon().jobs().is_empty());
+    let run = |operation: &str, config: Value| {
+        let response = host.dispatch(&json!({
+            "facade":"form_eval", "op":"evaluate", "user":{"username":"astra"},
+            "databaseId":"training", "graphName":"clusters",
+            "program":{"morph":{"patterns":[format!("shell.{operation}"), "form.return"]}},
+            "opInputs":{(operation): config}
+        }));
+        assert_eq!(
+            response["data"]["proof"]["programForm"]["task_job_receipt"]["state"], "succeeded",
+            "{response}"
+        );
+    };
+    run(
+        "node_classification.train",
+        json!({
+            "pipeline":"recipe", "modelName":"groups", "targetProperty":"cluster",
+            "metrics":["ACCURACY"], "randomSeed":42, "concurrency":1
+        }),
+    );
+    assert_eq!(
+        inspect("astra", "training"),
+        [json!("groups"), json!("recipe")]
+    );
+    assert_eq!(inspect("astra", "other"), inspect("astra", "training"));
+    assert!(inspect("bea", "training").is_empty());
+    run(
+        "node_classification.predict",
+        json!({"modelName":"groups", "concurrency":1}),
+    );
+    assert_eq!(host.task_daemon().jobs().len(), 2);
 }

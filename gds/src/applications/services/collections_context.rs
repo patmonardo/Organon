@@ -20,6 +20,18 @@ pub(crate) struct CollectionsContext {
 }
 
 impl CollectionsContext {
+    pub(super) fn new(
+        ctx: FacadeContext,
+        catalog_service: Arc<PerUserDbDatasetCatalogService>,
+    ) -> Self {
+        Self {
+            op: ctx.op,
+            user: ctx.user,
+            db: ctx.db,
+            catalog_service,
+        }
+    }
+
     /// Resolve (or lazily load) the dataset catalog handle for this request.
     pub(crate) fn dataset_catalog(&self) -> Result<Arc<RwLock<DatasetCatalog>>, CatalogError> {
         self.catalog_service.dataset_catalog(&self.user, &self.db)
@@ -49,11 +61,6 @@ impl CollectionsContext {
 
 impl From<FacadeContext> for CollectionsContext {
     fn from(ctx: FacadeContext) -> Self {
-        Self {
-            op: ctx.op,
-            user: ctx.user,
-            db: ctx.db,
-            catalog_service: TSJSON_DATASET_CATALOG_SERVICE.clone(),
-        }
+        Self::new(ctx, TSJSON_DATASET_CATALOG_SERVICE.clone())
     }
 }

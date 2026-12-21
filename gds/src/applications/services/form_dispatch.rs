@@ -1,6 +1,7 @@
 //! Application adapter for previewing and evaluating one Form.
 
 use super::context::FacadeContext;
+use super::AppDaemon;
 use crate::applications::form::capability_source::FormCapabilitySource;
 use crate::applications::form::capability_source::InMemoryDatasetCapabilitySource;
 use crate::applications::form::evidence;
@@ -9,9 +10,8 @@ use crate::applications::form::program_gateway;
 use crate::applications::form::service_registry;
 use crate::applications::response::{err, ok};
 use crate::core::User;
-use crate::form::{FormRequest, FormServer, PreparedForm};
+use crate::form::{FormCatalog, FormRequest, PreparedForm};
 use crate::projection::eval::algorithm::ExecutionMode;
-use crate::task::TaskDaemon;
 use crate::types::graph_store::GraphStore;
 use serde_json::Value;
 use std::collections::HashMap;
@@ -91,7 +91,37 @@ fn preview_form(prepared: &PreparedForm<'_>) -> Value {
     })
 }
 
-pub(super) fn handle_form_eval(request: &Value, ctx: &FacadeContext, daemon: &TaskDaemon) -> Value {
+pub(super) fn handle_form_eval(
+    request: &Value,
+    ctx: &FacadeContext,
+    agent: &AppDaemon,
+    catalog: FormCatalog,
+) -> Value {
+    if ctx.op == "catalog" {
+        return ok(&ctx.op, serde_json::json!(catalog.snapshot()));
+    }
+    if ctx.op == "saveCatalog" {
+        // Always capture the ordinary owner's view, even on an admin request.
+        let snapshot = agent.catalog(&ctx.db).snapshot();
+        return match agent.catalog_file(&ctx.db).save(snapshot) {
+            Ok(record) => ok(&ctx.op, serde_json::json!({"record": record})),
+            Err(_) => err(
+                &ctx.op,
+                "CATALOG_SAVE_FAILED",
+                "Cannot save this Form Catalog. Check the scope, Dataset manifest and storage.",
+            ),
+        };
+    }
+    if ctx.op == "savedCatalog" {
+        return match agent.catalog_file(&ctx.db).read() {
+            Ok(record) => ok(&ctx.op, serde_json::json!({"record": record})),
+            Err(_) => err(
+                &ctx.op,
+                "CATALOG_READ_FAILED",
+                "Cannot read the saved Form Catalog for this scope.",
+            ),
+        };
+    }
     if !matches!(ctx.op.as_str(), "evaluate" | "preview") {
         return err(
             &ctx.op,
@@ -165,9 +195,8 @@ pub(super) fn handle_form_eval(request: &Value, ctx: &FacadeContext, daemon: &Ta
         Err(message) => return err(&ctx.op, "INVALID_REQUEST", message),
     };
 
-    let catalog = ctx.graph_catalog();
-    let server = FormServer::new().with_task_daemon(daemon.clone());
-    let prepared = match server.prepare(form_request, catalog.clone()) {
+    let server = agent.form_server();
+    let prepared = match server.prepare_in(form_request, catalog) {
         Ok(prepared) => prepared,
         Err(error) => {
             return err(
@@ -180,6 +209,17 @@ pub(super) fn handle_form_eval(request: &Value, ctx: &FacadeContext, daemon: &Ta
     if ctx.op == "preview" {
         return ok(&ctx.op, preview_form(&prepared));
     }
+    // A later publication can replace the name while the job runs.
+    // Report dimensions from the actual bound graph.
+    let (node_count, relationship_count) = prepared
+        .graph_intent()
+        .map(|intent| {
+            (
+                intent.store().node_count(),
+                intent.store().relationship_count(),
+            )
+        })
+        .unwrap_or((0, 0));
     let print = match prepared.run() {
         Ok(result) => result,
         Err(error) => {
@@ -196,16 +236,6 @@ pub(super) fn handle_form_eval(request: &Value, ctx: &FacadeContext, daemon: &Ta
         .as_ref()
         .and_then(|receipt| receipt.persisted_graph.as_deref())
         .is_some_and(|persisted| output_graph_name.as_deref() == Some(persisted));
-    let (node_count, relationship_count) = catalog
-        .get(&graph_name)
-        .map(|store| {
-            (
-                GraphStore::node_count(store.as_ref()) as u64,
-                GraphStore::relationship_count(store.as_ref()) as u64,
-            )
-        })
-        .unwrap_or((0, 0));
-
     let proof = match evidence::compose(
         &print,
         program_features,

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ArrowUpIcon, ArrowDownIcon, PlusIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { formOperator } from '@organon/model/sdsl/shell-component';
 import { maxSteps, type Step } from '@data/schema/algorithms';
@@ -61,8 +62,23 @@ function ProgramEditor({ steps, options, purposes, change, disabled }: EditorPro
   </>;
 }
 
-export function AutomationView({ initialPipeline, ...props }: CatalogProps & { initialPipeline: Step[] }) {
+export function AutomationView({ initialPipeline, initialAlgorithm, ...props }: CatalogProps & {
+  initialPipeline: Step[]; initialAlgorithm?: string;
+}) {
   const options = props.catalog?.algorithms ?? exampleAlgorithms;
+  if (initialAlgorithm) {
+    const operation = props.catalog?.algorithms.find(entry => entry.name === initialAlgorithm);
+    if (!operation) return <main className="space-y-4">
+      <h1 className="text-3xl font-semibold">Automation</h1>
+      <p role="alert">The selected algorithm is unavailable in the live Kernel.</p>
+      <Link href="/catalog" className="block text-blue-700 hover:underline">Return to Form Catalog</Link>
+    </main>;
+    // Keep sample inputs for traversals but let the Kernel default PageRank iterations.
+    const step = makeStep(operation);
+    if (step.name === 'pagerank' && step.mode !== 'mutate') step.settings = '{}';
+    return <AlgorithmRun key={operation.name} {...props} application="form_eval" options={options} editor={ProgramEditor}
+      initialSteps={[step]} />;
+  }
   const supported = initialPipeline.every(step => options.some(a => a.name === step.name && a.modes.includes(step.mode)));
   return <AlgorithmRun {...props} application="form_eval" options={options} editor={ProgramEditor}
     initialSteps={supported ? initialPipeline : [makeStep(options[0])]}

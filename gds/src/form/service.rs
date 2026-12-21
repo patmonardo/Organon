@@ -136,8 +136,7 @@ impl FormServer {
         &self,
         mut evaluation: FormEvalResult,
         mut execution: FormRuntime,
-        catalog: Arc<dyn GraphCatalog>,
-        owner: String,
+        catalog: super::FormCatalog,
     ) -> Result<(FormPrint, Option<DatasetOrb>), FormServerError> {
         evaluation
             .vm_lifecycle
@@ -148,7 +147,7 @@ impl FormServer {
         if let Some(task) = execution.submit() {
             // Validate the job before registering a controllable run. A rejected
             // TaskFrame must never leave a permanently active registry entry.
-            let job = task.into_job(owner).map_err(|error| {
+            let job = task.into_job(catalog.owner()).map_err(|error| {
                 FormServerError::Runtime(format!("the TaskDaemon rejected the TaskFrame: {error}"))
             })?;
             let termination = self.activate(&evaluation)?;

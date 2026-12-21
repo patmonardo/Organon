@@ -26,7 +26,6 @@ use crate::applications::graph_store_catalog::services::progress_tracker_factory
 };
 use crate::applications::graph_store_catalog::services::GraphListingService;
 use crate::applications::response::{err, ok};
-use crate::applications::services::context::GRAPH_CATALOG_SERVICE;
 use crate::applications::services::logging::Log;
 use crate::core::User;
 use crate::projection::{NodeLabel, RelationshipType};
@@ -98,6 +97,16 @@ fn optional_string_vec(request: &Value, key: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Existing graph applications take a loader. Bind it once to the exact
+/// catalog supplied by the caller so a nested lookup cannot change scope.
+struct BoundGraphs(Arc<dyn GraphCatalog>);
+
+impl GraphStoreCatalogService for BoundGraphs {
+    fn graph_catalog(&self, _: &dyn User, _: &DatabaseId) -> Arc<dyn GraphCatalog> {
+        self.0.clone()
+    }
+}
+
 pub fn handle_graph_store_catalog(
     request: &Value,
     user: &dyn User,
@@ -109,35 +118,39 @@ pub fn handle_graph_store_catalog(
         return err(operation, "INVALID_REQUEST", "op missing or empty");
     }
 
+    let service = Arc::new(BoundGraphs(catalog.clone()));
+    let graphs = catalog.as_ref();
     match operation {
-        "graphExists" => handle_graph_exists(operation, request, &catalog),
-        "listGraphs" => handle_list_graphs(operation, request, user, db),
-        "graphMemoryUsage" => handle_graph_memory_usage(operation, request, user, db),
-        "dropGraph" => handle_drop_graph(operation, request, user, db),
-        "dropGraphs" => handle_drop_graphs(operation, request, user, db),
-        "dropNodeProperties" => handle_drop_node_properties(operation, request, user, db),
-        "dropRelationships" => handle_drop_relationships(operation, request, user, db),
-        "dropGraphProperty" => handle_drop_graph_property(operation, request, user, db),
-        "mutateLabel" => handle_mutate_label(operation, request, user, db),
-        "writeNodeProperties" => handle_write_node_properties(operation, request, user, db),
+        "graphExists" => handle_graph_exists(operation, request, graphs),
+        "listGraphs" => handle_list_graphs(operation, request, user, db, service),
+        "graphMemoryUsage" => handle_graph_memory_usage(operation, request, user, db, service),
+        "dropGraph" => handle_drop_graph(operation, request, user, db, service),
+        "dropGraphs" => handle_drop_graphs(operation, request, user, db, service),
+        "dropNodeProperties" => handle_drop_node_properties(operation, request, graphs),
+        "dropRelationships" => handle_drop_relationships(operation, request, graphs),
+        "dropGraphProperty" => handle_drop_graph_property(operation, request, graphs),
+        "mutateLabel" => handle_mutate_label(operation, request, graphs),
+        "writeNodeProperties" => handle_write_node_properties(operation, request, graphs),
         "writeRelationshipProperties" => {
-            handle_write_relationship_properties(operation, request, user, db)
+            handle_write_relationship_properties(operation, request, graphs)
         }
-        "writeRelationships" => handle_write_relationships(operation, request, user, db),
-        "writeNodeLabel" => handle_write_node_label(operation, request, user, db),
-        "streamGraphProperty" => handle_stream_graph_property(operation, request, user, db),
-        "streamNodeProperties" => handle_stream_node_properties(operation, request, user, db),
+        "writeRelationships" => handle_write_relationships(operation, request, graphs),
+        "writeNodeLabel" => handle_write_node_label(operation, request, graphs),
+        "streamGraphProperty" => handle_stream_graph_property(operation, request, graphs),
+        "streamNodeProperties" => handle_stream_node_properties(operation, request, graphs),
         "streamRelationshipProperties" => {
-            handle_stream_relationship_properties(operation, request, user, db)
+            handle_stream_relationship_properties(operation, request, graphs)
         }
-        "streamRelationships" => handle_stream_relationships(operation, request, user, db),
-        "generateGraph" => handle_generate_graph(operation, request, user, db),
-        "sampleGraph" => handle_sample_graph(operation, request, user, db),
+        "streamRelationships" => handle_stream_relationships(operation, request, graphs),
+        "generateGraph" => handle_generate_graph(operation, request, user, db, service),
+        "sampleGraph" => handle_sample_graph(operation, request, user, db, service),
         "estimateCommonNeighbourAwareRandomWalk" => {
-            handle_estimate_common_neighbour_aware_random_walk(operation, request, user, db)
+            handle_estimate_common_neighbour_aware_random_walk(operation, request, graphs)
         }
-        "subGraphProject" => handle_sub_graph_project(operation, request, user, db),
-        "estimateNativeProject" => handle_estimate_native_project(operation, request, user, db),
+        "subGraphProject" => handle_sub_graph_project(operation, request, user, db, service),
+        "estimateNativeProject" => {
+            handle_estimate_native_project(operation, request, user, db, service)
+        }
         "estimateCypherProject"
         | "cypherProject"
         | "exportToCsvEstimate"
@@ -157,16 +170,19 @@ pub fn handle_graph_store_catalog(
 
 fn resolve_graph_store(
     op: &str,
-    user: &dyn User,
-    db: &DatabaseId,
+    catalog: &dyn GraphCatalog,
     graph_name: &str,
 ) -> Result<Arc<DefaultGraphStore>, Value> {
-    GRAPH_CATALOG_SERVICE
-        .get_graph_store(user, db, graph_name)
-        .map_err(|e| err(op, "CATALOG_ERROR", e))
+    catalog.get(graph_name).ok_or_else(|| {
+        err(
+            op,
+            "CATALOG_ERROR",
+            format!("Graph not found: {graph_name}"),
+        )
+    })
 }
 
-fn handle_graph_exists(op: &str, request: &Value, catalog: &Arc<dyn GraphCatalog>) -> Value {
+fn handle_graph_exists(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -175,24 +191,36 @@ fn handle_graph_exists(op: &str, request: &Value, catalog: &Arc<dyn GraphCatalog
     ok(op, json!({ "graphName": graph_name, "exists": exists }))
 }
 
-fn handle_list_graphs(_op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_list_graphs(
+    _op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let filter = request
         .get("graphName")
         .and_then(|v| v.as_str())
         .map(str::trim)
         .filter(|v| !v.is_empty());
     let include_degree_distribution = get_bool(request, "includeDegreeDistribution", false);
-    let listing_service = GraphListingService::new(GRAPH_CATALOG_SERVICE.clone());
+    let listing_service = GraphListingService::new(service);
     let app = ListGraphApplication::new(listing_service);
     app.compute(filter, include_degree_distribution, user, db)
 }
 
-fn handle_graph_memory_usage(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_graph_memory_usage(
+    op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
     };
-    let app = GraphMemoryUsageApplication::new(GRAPH_CATALOG_SERVICE.clone());
+    let app = GraphMemoryUsageApplication::new(service);
     let mu = app.compute(user, db, graph_name);
     ok(
         op,
@@ -206,13 +234,19 @@ fn handle_graph_memory_usage(op: &str, request: &Value, user: &dyn User, db: &Da
     )
 }
 
-fn handle_drop_graph(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_drop_graph(
+    op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
     };
     let fail_if_missing = get_bool(request, "failIfMissing", false);
-    let app = DropGraphApplication::new(GRAPH_CATALOG_SERVICE.clone());
+    let app = DropGraphApplication::new(service);
     match app.compute(&[graph_name.to_string()], fail_if_missing, db, user, None) {
         Ok(dropped) => ok(
             op,
@@ -231,13 +265,19 @@ fn handle_drop_graph(op: &str, request: &Value, user: &dyn User, db: &DatabaseId
     }
 }
 
-fn handle_drop_graphs(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_drop_graphs(
+    op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let names = match require_string_vec(op, request, "graphNames") {
         Ok(v) => v,
         Err(e) => return e,
     };
     let fail_if_missing = get_bool(request, "failIfMissing", false);
-    let app = DropGraphApplication::new(GRAPH_CATALOG_SERVICE.clone());
+    let app = DropGraphApplication::new(service);
     match app.compute(&names, fail_if_missing, db, user, None) {
         Ok(dropped) => ok(
             op,
@@ -256,12 +296,7 @@ fn handle_drop_graphs(op: &str, request: &Value, user: &dyn User, db: &DatabaseI
     }
 }
 
-fn handle_drop_node_properties(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_drop_node_properties(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -272,7 +307,7 @@ fn handle_drop_node_properties(
     };
     let fail_if_missing = get_bool(request, "failIfMissing", false);
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -293,9 +328,7 @@ fn handle_drop_node_properties(
         store.as_ref(),
     ) {
         Ok((updated_store, removed)) => {
-            GRAPH_CATALOG_SERVICE
-                .graph_catalog(user, db)
-                .set(graph_name, Arc::new(updated_store));
+            catalog.set(graph_name, Arc::new(updated_store));
             ok(
                 op,
                 json!({
@@ -309,7 +342,7 @@ fn handle_drop_node_properties(
     }
 }
 
-fn handle_drop_relationships(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_drop_relationships(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -319,7 +352,7 @@ fn handle_drop_relationships(op: &str, request: &Value, user: &dyn User, db: &Da
         Err(e) => return e,
     };
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -340,9 +373,7 @@ fn handle_drop_relationships(op: &str, request: &Value, user: &dyn User, db: &Da
         relationship_type,
     ) {
         Ok((updated_store, deletion_result)) => {
-            GRAPH_CATALOG_SERVICE
-                .graph_catalog(user, db)
-                .set(graph_name, Arc::new(updated_store));
+            catalog.set(graph_name, Arc::new(updated_store));
 
             let deleted_relationships = deletion_result.deleted_relationship_count().unwrap_or(0);
             let deleted_nodes = deletion_result.deleted_node_count().unwrap_or(0);
@@ -361,12 +392,7 @@ fn handle_drop_relationships(op: &str, request: &Value, user: &dyn User, db: &Da
     }
 }
 
-fn handle_drop_graph_property(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_drop_graph_property(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -377,7 +403,7 @@ fn handle_drop_graph_property(
     };
     let fail_if_missing = get_bool(request, "failIfMissing", false);
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -385,9 +411,7 @@ fn handle_drop_graph_property(
     let app = DropGraphPropertyApplication::new();
     match app.compute(store.as_ref(), graph_property, fail_if_missing) {
         Ok((updated_store, removed)) => {
-            GRAPH_CATALOG_SERVICE
-                .graph_catalog(user, db)
-                .set(graph_name, Arc::new(updated_store));
+            catalog.set(graph_name, Arc::new(updated_store));
 
             ok(
                 op,
@@ -402,7 +426,7 @@ fn handle_drop_graph_property(
     }
 }
 
-fn handle_mutate_label(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_mutate_label(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -422,7 +446,7 @@ fn handle_mutate_label(op: &str, request: &Value, user: &dyn User, db: &Database
         Err(e) => return err(op, "INVALID_REQUEST", e),
     };
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -442,12 +466,7 @@ fn handle_mutate_label(op: &str, request: &Value, user: &dyn User, db: &Database
     }
 }
 
-fn handle_write_node_properties(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_write_node_properties(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -461,7 +480,7 @@ fn handle_write_node_properties(
         .map(|s| NodeLabel::of(s.as_str()))
         .collect::<Vec<_>>();
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -479,8 +498,7 @@ fn handle_write_node_properties(
 fn handle_write_relationship_properties(
     op: &str,
     request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
+    catalog: &dyn GraphCatalog,
 ) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
@@ -491,7 +509,7 @@ fn handle_write_relationship_properties(
         Err(e) => return e,
     };
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -506,12 +524,7 @@ fn handle_write_relationship_properties(
     }
 }
 
-fn handle_write_relationships(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_write_relationships(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -521,7 +534,7 @@ fn handle_write_relationships(
         Err(e) => return e,
     };
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -536,7 +549,7 @@ fn handle_write_relationships(
     }
 }
 
-fn handle_write_node_label(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_write_node_label(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -546,7 +559,7 @@ fn handle_write_node_label(op: &str, request: &Value, user: &dyn User, db: &Data
         Err(e) => return e,
     };
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -561,12 +574,7 @@ fn handle_write_node_label(op: &str, request: &Value, user: &dyn User, db: &Data
     }
 }
 
-fn handle_stream_graph_property(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_stream_graph_property(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -576,7 +584,7 @@ fn handle_stream_graph_property(
         Err(e) => return e,
     };
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -588,12 +596,7 @@ fn handle_stream_graph_property(
     }
 }
 
-fn handle_stream_node_properties(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_stream_node_properties(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -611,7 +614,7 @@ fn handle_stream_node_properties(
         .collect::<Vec<_>>();
     let list_node_labels = get_bool(request, "listNodeLabels", false);
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -631,8 +634,7 @@ fn handle_stream_node_properties(
 fn handle_stream_relationship_properties(
     op: &str,
     request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
+    catalog: &dyn GraphCatalog,
 ) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
@@ -654,7 +656,7 @@ fn handle_stream_relationship_properties(
         .map(|s| RelationshipType::of(s.as_str()))
         .collect::<Vec<_>>();
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -670,12 +672,7 @@ fn handle_stream_relationship_properties(
     }
 }
 
-fn handle_stream_relationships(
-    op: &str,
-    request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
-) -> Value {
+fn handle_stream_relationships(op: &str, request: &Value, catalog: &dyn GraphCatalog) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -685,7 +682,7 @@ fn handle_stream_relationships(
         .map(|s| RelationshipType::of(s.as_str()))
         .collect::<Vec<_>>();
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -697,7 +694,13 @@ fn handle_stream_relationships(
     }
 }
 
-fn handle_generate_graph(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_generate_graph(
+    op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let generation_cfg = match request.get("generationConfig") {
         Some(v) => v,
         None => return err(op, "INVALID_REQUEST", "generationConfig missing"),
@@ -708,7 +711,7 @@ fn handle_generate_graph(op: &str, request: &Value, user: &dyn User, db: &Databa
         Err(e) => return err(op, "INVALID_REQUEST", e),
     };
 
-    let app = GenerateGraphApplication::new(Log::default(), GRAPH_CATALOG_SERVICE.clone());
+    let app = GenerateGraphApplication::new(Log::default(), service);
     match app.compute(user, db, &cfg) {
         Ok(res) => ok(
             op,
@@ -769,7 +772,13 @@ fn parse_generation_config(value: &Value) -> Result<GraphGenerationConfig, Strin
     })
 }
 
-fn handle_sample_graph(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_sample_graph(
+    op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let origin_graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -781,7 +790,7 @@ fn handle_sample_graph(op: &str, request: &Value, user: &dyn User, db: &Database
 
     let cfg = parse_sampling_config(sampling_cfg_value);
 
-    let app = GraphSamplingApplication::new(Log::default(), GRAPH_CATALOG_SERVICE.clone());
+    let app = GraphSamplingApplication::new(Log::default(), service);
     match app.compute(user, db, origin_graph_name, &cfg) {
         Ok(res) => ok(
             op,
@@ -816,8 +825,7 @@ fn parse_sampling_config(value: &Value) -> SamplingConfig {
 fn handle_estimate_common_neighbour_aware_random_walk(
     op: &str,
     request: &Value,
-    user: &dyn User,
-    db: &DatabaseId,
+    catalog: &dyn GraphCatalog,
 ) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
@@ -828,7 +836,7 @@ fn handle_estimate_common_neighbour_aware_random_walk(
         .cloned()
         .unwrap_or_else(|| json!({}));
 
-    let store = match resolve_graph_store(op, user, db, graph_name) {
+    let store = match resolve_graph_store(op, catalog, graph_name) {
         Ok(s) => s,
         Err(e) => return e,
     };
@@ -838,7 +846,13 @@ fn handle_estimate_common_neighbour_aware_random_walk(
     ok(op, json!({ "graphName": graph_name, "estimate": res }))
 }
 
-fn handle_sub_graph_project(op: &str, request: &Value, user: &dyn User, db: &DatabaseId) -> Value {
+fn handle_sub_graph_project(
+    op: &str,
+    request: &Value,
+    user: &dyn User,
+    db: &DatabaseId,
+    service: Arc<BoundGraphs>,
+) -> Value {
     let graph_name = match require_str(op, request, "graphName") {
         Ok(v) => v,
         Err(e) => return e,
@@ -867,7 +881,7 @@ fn handle_sub_graph_project(op: &str, request: &Value, user: &dyn User, db: &Dat
     let sample_ratio = cfg_value.get("sampleRatio").and_then(|v| v.as_f64());
     let seed = cfg_value.get("seed").and_then(|v| v.as_u64());
 
-    let app = SubGraphProjectApplication::new(Log::default(), GRAPH_CATALOG_SERVICE.clone());
+    let app = SubGraphProjectApplication::new(Log::default(), service);
     match app.compute(
         user,
         db,
@@ -889,6 +903,7 @@ fn handle_estimate_native_project(
     request: &Value,
     user: &dyn User,
     db: &DatabaseId,
+    service: Arc<BoundGraphs>,
 ) -> Value {
     let projection_cfg_value = match request.get("projectionConfig") {
         Some(v) => v,
@@ -901,7 +916,7 @@ fn handle_estimate_native_project(
     };
 
     let app = NativeProjectApplication::default();
-    match app.project(GRAPH_CATALOG_SERVICE.clone(), user, db, &cfg) {
+    match app.project(service, user, db, &cfg) {
         Ok(res) => ok(
             op,
             json!({

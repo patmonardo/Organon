@@ -10,7 +10,7 @@ catalog selection, dispatch and the [response envelope](../src/applications/resp
 | `graph_store` | `put` | Construct a GraphStore in the caller's graph catalog |
 | `graph_store_catalog` | `graphExists` | Inspect and maintain cataloged graphs |
 | `collections` | `datasetListCatalog` | Use the caller's Dataset catalog |
-| `form_eval` | `preview`, `evaluate` | FormServer prepares the Form. AppFrame controls execution. |
+| `form_eval` | `catalog`, `saveCatalog`, `savedCatalog`, `preview`, `evaluate` | AppDaemon supplies the Form Catalog. FormServer prepares Forms. AppFrame controls execution. |
 
 Follow the [FormServer control flow](FORM-SERVER-CONTROL-FLOW.md) from the
 PageRank request below through Form preparation, execution and return judgment.
@@ -49,6 +49,8 @@ organon_request graph_store/put '{
   ]}
 }'
 
+organon_request form_eval/catalog '{"user":{"username":"astra"}, "databaseId":"demo"}'
+
 organon_request algorithms/pagerank '{
   "user":{"username":"astra"}, "databaseId":"demo", "graphName":"contacts",
   "mode":"stream", "config":{}
@@ -63,7 +65,9 @@ organon_request form_eval/evaluate "$form"
 curl -sS -H "Authorization: Bearer $ORGANON_APP_TOKEN" "$api/task.snapshot"
 ```
 
-Direct Compute and preview create no TaskDaemon jobs. The final snapshot should
+The [Form Catalog](FORM-CATALOG.md) includes the new `contacts` graph in
+`data.entries`. Catalog inspection, Direct Compute and preview create no
+TaskDaemon jobs. The final snapshot should
 show one PageRank job from the Form evaluation. A preview releases its
 PreparedForm and the enclosed AppFrame. Evaluation prepares a new invocation
 against the current catalog.
@@ -130,7 +134,22 @@ The [cross-transport test](../src/applications/services/rest/tests.rs) checks th
 a Form evaluated through TSJSON appears in the HTTP job table with the plan that
 HTTP previewed. Separate CLI and HTTP processes have separate in-memory state.
 
-Each Application Server holds a TaskDaemon handle. Catalog services remain
-process-wide and select catalogs by caller and database. Each Form request creates
-its own FormServer. Persistent Agent identities, cross-request Form history and
-policies for sharing work between Agents remain open AppD design questions.
+Each Application Server holds a TaskDaemon and reuses an [AppDaemon](../src/applications/services/daemon.rs)
+per local username. The [Form Catalog](FORM-CATALOG.md#lifetime-of-the-agents-catalog)
+shares graph, Dataset and GML providers across Form requests. Graphs are local
+to the server and database. Recipes and trained Models are local to the Agent
+within that server. Collections continues to share open disk manifests by
+username and database within a process. A fresh FormServer manages each
+invocation. Job monitoring remains session-wide.
+
+For a Rust host, use `server.agent("astra").catalog(&db).pipelines()` to create
+training recipes in this session. Standalone native procedures and the
+one-shot `tsjson::invoke` adapter retain the original process stores.
+
+
+The [Form Catalog snapshot](FORM-CATALOG.md#json-snapshots-and-live-resources)
+persists an explicit record of the owner's view in `form-catalog.json`.
+After restart, the live Catalog reads saved Dataset metadata directly from
+Collections. A historical record never adds graphs, recipes or Models to
+the new session. Set `GDS_COLLECTIONS_ROOT` before launch to choose the
+shared storage root for both JSON files.

@@ -2,7 +2,7 @@
 
 **The Controller is the Concept.** We address it in Language. Even a URL
 with arguments says what we want done. The Controller interprets the
-Request, carries it out and judges the return by what was asked.
+Request, carries it out and submits the evidence to Form Judgment.
 
 In this reading, a Frame is a **Focal Unity**. Think of a Dot from which
 a sequence of Dots emerges as its Components, usually three in Organon.
@@ -12,9 +12,10 @@ That is the sense of **Root Stack Frame** here.
 ## FormServer manages Forms. AppFrame controls execution.
 
 [FormServer](../src/form/service.rs) receives a **FormRequest**. It
-prepares the Form and judges its return. For each invocation it issues
-one [PreparedForm](../src/form/preparation.rs). This holds the evaluation
-and the means of execution together until the caller chooses to run or drop it.
+coordinates preparation and records the result of Form Judgment. For each
+invocation it issues one [PreparedForm](../src/form/preparation.rs).
+This holds the evaluation and the means of execution together until the
+caller chooses to run or drop it.
 
 The [AppFrame](../src/form/frame.rs) within that preparation is the
 **Root Stack Frame of application execution**. Its authority extends over
@@ -23,7 +24,10 @@ What GraphFrame determines becomes the very program of TaskFrame.
 
 ```mermaid
 flowchart TD
-    R["Application Server"] -->|FormRequest| S
+    R["Application Server"] -->|username| H["AppDaemon"]
+    H -->|select database| C["Form Catalog"]
+    C -->|bind GraphStore| F
+    R -->|FormRequest| S
     subgraph S["FormServer"]
         direction TB
         F["Form Preparation<br/>Link and bind inputs"]
@@ -32,7 +36,7 @@ flowchart TD
             G["GraphFrame"] -->|determines| I(["Execution Intent"])
             I -->|program of| T["TaskFrame"]
         end
-        F -->|GraphProgram| A
+        F -->|GraphProgram with bound store| A
         F -->|Form evaluation| J["Return judgment"]
         A -->|Workflow| D["TaskDaemon"]
         D -->|Job receipt| J
@@ -86,8 +90,9 @@ into `facade` and `op`. [Dispatch](../src/applications/services/applications_dis
 selects the [Form handler](../src/applications/services/form_dispatch.rs).
 It [parses the program](../src/applications/form/program_gateway.rs) into
 `ProgramSpec`, builds a `FormRequest` with the caller and inputs, and
-creates a FormServer for this request. The Application Server shares its
-TaskDaemon across requests.
+obtains a FormServer from the Agent's [AppDaemon](../src/applications/services/daemon.rs).
+The same [Form Catalog](FORM-CATALOG.md) supplies inspection, preparation
+and execution. The Application Server shares its TaskDaemon across requests.
 
 ## Reading the preparation code
 
@@ -103,10 +108,10 @@ ordinary and native Oculus requests follow these steps.
 2. **Bind inputs.** `compile_graph` translates the graph name, procedures,
    operator inputs, output name and task concurrency into a typed
    `GraphProgram` when the linked operations call for a graph. A malformed
-   operator mode fails before catalog lookup.
-3. **Constitute execution.** `AppFrame::from_program` receives only the
-   optional graph instructions and a catalog reference. It resolves
-   `contacts` once. GraphFrame compiles the snapshot and Shell plan into a
+   operator mode fails before graph lookup. Preparation resolves
+   `contacts` once and puts the GraphStore in the GraphProgram.
+3. **Constitute execution.** `AppFrame::from_program` receives the optional
+   bound instructions. GraphFrame compiles the snapshot and Shell plan into a
    [GraphExecutionIntent](../src/collections/graphframe/lazy.rs).
    For `ConstituteTask`, AppFrame moves this intent into a
    [TaskFrame](../src/collections/graphframe/task.rs) with seed and compute stages.
@@ -118,7 +123,7 @@ The linker orders Form operations. The [Shell pipeline](../src/shell/graph.rs)
 orders calls by dependency while preserving mutation order. This path has
 no separate general Form optimization pass. The Application Server also
 derives features and a [service manifest](../src/applications/form/service_registry.rs)
-for the response. Its manifest plan is separate from the linked executable.
+for the response. The manifest and preparation resolve operations through the same Form Catalog. The manifest describes capabilities. Each receipt records observed calls.
 
 ### What can be inspected before execution?
 
@@ -161,12 +166,15 @@ evaluate request binds a fresh invocation against the then-current catalog.
 sequenceDiagram
     participant H as Form handler
     participant S as FormServer
+    participant C as FormCatalog
     participant A as AppFrame
     participant P as PreparedForm
     participant D as TaskDaemon
-    H->>S: prepare(request, catalog)
+    H->>S: prepare_in(request, catalog)
     S->>S: Link Form and bind inputs
-    S->>A: from_program(graph, catalog)
+    S->>C: Resolve graph name
+    C-->>S: SharedGraphStore
+    S->>A: from_program(bound graph)
     A->>A: Determine intent and constitute task
     A-->>S: AppFrame
     S->>P: Keep evaluation and runtime together
@@ -178,7 +186,7 @@ sequenceDiagram
     S->>S: Validate job and activate run
     S->>D: Run graph job
     D-->>S: TaskJobReceipt
-    S->>S: Publish named graph on success
+    S->>C: Publish named graph on success
     S->>S: Relate evidence to declarations
     S->>S: Judge and record the Form run
     S-->>P: FormPrint
@@ -191,11 +199,21 @@ The server records the receipt against the original declarations, even
 when the Shell ran the calls in a different order. When several declarations
 share a task, each keeps its own operation receipt and the run records one job.
 
-[`FormServer::finish`](../src/form/service.rs) judges each operator and,
-when the Form declares `form.return`, checks the
-[return contract](../src/form/judgment.rs). The handler exposes the
+[`FormServer::finish`](../src/form/service.rs) calls
+[Form Judgment](../src/form/judgment.rs) to assess operators and derive
+the return contract when the Form declares `form.return`. Today the
+[contract and disposition rules](../src/form/server.rs) and `finish`
+also participate in determining the result. The handler exposes the
 result under `data.proof.programForm`. Read `task_job_receipt.state` and
 `run_report.returnJudgment` together.
+
+The [Subject–Object Pipeline proposal](SUBJECT-OBJECT-PIPELINE.md) examines
+how a single Form can account for Analytic and Synthetic calls, including
+the work completed before a later call failed.
+
+The [Form Catalog](FORM-CATALOG.md) traces the names in Config
+to Component bindings, describes the AppFrame execution boundary and
+proposes consolidating result determination in Form Judgment.
 
 ## One program, two judgments
 

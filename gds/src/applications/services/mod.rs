@@ -4,6 +4,8 @@ pub mod applications_dispatch;
 pub mod collections_context;
 pub mod collections_dispatch;
 pub mod context;
+mod daemon;
+pub use daemon::{AppDaemon, GraphDaemon};
 mod form_dispatch;
 pub mod graph_store_catalog_dispatch;
 pub mod graph_store_dispatch;

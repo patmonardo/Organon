@@ -6,15 +6,12 @@ use crate::task::TaskDaemon;
 
 /// Run one request with a fresh job table.
 pub fn invoke(request_json: String) -> String {
-    invoke_on(&request_json, &ApplicationServer::new())
+    invoke_on(&request_json, &ApplicationServer::native(TaskDaemon::new()))
 }
 
 /// Existing hosts can continue to supply their own TaskDaemon.
 pub fn invoke_with_daemon(request_json: String, daemon: &TaskDaemon) -> String {
-    invoke_on(
-        &request_json,
-        &ApplicationServer::with_task_daemon(daemon.clone()),
-    )
+    invoke_on(&request_json, &ApplicationServer::native(daemon.clone()))
 }
 
 /// Decode one request for an existing application session.
@@ -231,6 +228,45 @@ mod tests {
             .and_then(|v| v.as_array())
             .unwrap();
         assert_eq!(dropped.len(), 2);
+    }
+
+    #[test]
+    fn form_catalog_limits_graphs_to_the_selected_scope() {
+        let server = ApplicationServer::new();
+        let catalog = server
+            .agent("catalog-a")
+            .catalog(&DatabaseId::new("catalog-db"))
+            .graphs();
+        let store = DefaultGraphStore::random(&RandomGraphConfig::seeded(37)).unwrap();
+        let count = store.node_count();
+        catalog.set("model", Arc::new(store));
+        let inspect = |username: &str, database: &str| {
+            let response = server.dispatch(&serde_json::json!({
+                "facade": "form_eval", "op": "catalog",
+                "user": {"username": username}, "databaseId": database
+            }));
+            assert_eq!(response["ok"], true);
+            response["data"]["entries"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|item| item["name"] == "model")
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        let names = inspect("catalog-a", "catalog-db");
+        assert_eq!(names.len(), 2);
+        let graph = names.iter().find(|item| item["type"] == "graph").unwrap();
+        assert_eq!(graph["nodeCount"], count);
+        for other in [
+            inspect("catalog-a", "elsewhere"),
+            inspect("catalog-b", "catalog-db"),
+        ] {
+            assert_eq!(other.len(), 1);
+            assert_eq!(other[0]["type"], "component");
+        }
+        assert!(server.task_daemon().jobs().is_empty());
+        assert!(catalog.get("model").is_some());
     }
 
     #[test]

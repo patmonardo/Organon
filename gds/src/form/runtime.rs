@@ -197,8 +197,15 @@ pub fn prepare_linked_form(
     owner: &str,
     catalog: &dyn GraphCatalog,
 ) -> Result<FormRuntime, String> {
-    let graph = compile_graph(executable, default_input, op_inputs, execution_mode, None)?;
-    let app_frame = AppFrame::from_program(graph, catalog)?;
+    let graph = compile_graph(
+        executable,
+        default_input,
+        op_inputs,
+        execution_mode,
+        None,
+        catalog,
+    )?;
+    let app_frame = AppFrame::from_program(graph)?;
     FormRuntime::new(executable, owner, app_frame)
 }
 
@@ -357,18 +364,7 @@ fn receipt(
     }
 }
 
-/// Shell Components use `shell.<name>`. Preserve the earlier Procedure spelling
-/// for GML and already published host-bound Oculus workflows.
-pub fn form_pipeline_component(operator: &str) -> Option<ShellComponent> {
-    let name = operator
-        .strip_prefix("shell.")
-        .or_else(|| operator.strip_prefix("procedure."))?;
-    ShellComponent::named(name).filter(|component| {
-        component.kind() == ShellComponentKind::Pipeline
-            && (operator.starts_with("shell.")
-                || (!name.starts_with("analytics.") && component.graph_workflow().is_none()))
-    })
-}
+pub use super::catalog::form_pipeline_component;
 
 #[cfg(test)]
 mod tests {

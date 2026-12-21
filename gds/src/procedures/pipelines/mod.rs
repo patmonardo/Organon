@@ -1,3 +1,4 @@
+pub(crate) mod catalog;
 pub mod facades;
 pub mod link_prediction;
 pub mod link_prediction_computation;

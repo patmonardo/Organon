@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::evaluation::{FormPreEvalTrace, MonadicEvaluationSlot, MonadicEvaluationState};
-use super::runtime::{form_pipeline_component, FormRuntimeEvidenceExpectation, FormTaskJobReceipt};
+use super::runtime::{FormRuntimeEvidenceExpectation, FormTaskJobReceipt};
 use super::{FormEvidenceContract, FormReturnContract, FormVmOperation, FormVmOperationKind};
 use crate::task::ledger::TaskCallOutcome;
 
@@ -39,24 +39,7 @@ pub struct FormFailure {
     pub response: Value,
 }
 
-/// Whether an operator becomes a Shell call: algorithm operators and
-/// registered Shell pipeline operators do.
-pub fn is_runnable_operator(service: &str, operator: &str) -> bool {
-    service == "form.algorithms" || form_pipeline_component(operator).is_some()
-}
-
-/// The Shell Component name an operator lowers to.
-pub fn operator_component(operator: &str) -> String {
-    if let Some(component) = form_pipeline_component(operator) {
-        return component.name().to_string();
-    }
-    for prefix in ["algo.", "algorithm.", "applications.algorithms."] {
-        if let Some(name) = operator.strip_prefix(prefix) {
-            return name.to_string();
-        }
-    }
-    operator.to_string()
-}
+pub use super::catalog::{is_runnable_operator, operator_component};
 
 /// Report each runnable operator by the outcome of its own Shell call.
 ///

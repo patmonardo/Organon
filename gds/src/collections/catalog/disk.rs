@@ -32,21 +32,48 @@ impl CollectionsCatalogDisk {
     pub fn load(root: impl Into<PathBuf>) -> Result<Self, CatalogError> {
         let root = root.into();
         fs::create_dir_all(&root).map_err(|e| CatalogError::Io(e.to_string()))?;
-        let manifest_path = root.join(CATALOG_MANIFEST_FILE);
-        let manifest = if manifest_path.exists() {
-            let raw =
-                fs::read_to_string(&manifest_path).map_err(|e| CatalogError::Io(e.to_string()))?;
-            serde_json::from_str::<CollectionsCatalogManifest>(&raw)
-                .map_err(|e| CatalogError::Parse(e.to_string()))?
-        } else {
-            CollectionsCatalogManifest {
+        if let Some(existing) = Self::read_existing(&root)? {
+            return Ok(existing);
+        }
+        Ok(Self {
+            root,
+            manifest: CollectionsCatalogManifest {
                 version: 1,
                 created_at: Utc::now().to_rfc3339(),
                 entries: Vec::new(),
-            }
-        };
+            },
+        })
+    }
 
-        Ok(Self { root, manifest })
+    /// Read metadata only. Inspection must never create a directory, an
+    /// empty catalog or a handle that can later overwrite a saved manifest.
+    pub(crate) fn read_existing(root: &Path) -> Result<Option<Self>, CatalogError> {
+        let raw = match fs::read(root.join(CATALOG_MANIFEST_FILE)) {
+            Ok(raw) => raw,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(error) => return Err(CatalogError::Io(error.to_string())),
+        };
+        let manifest: CollectionsCatalogManifest =
+            serde_json::from_slice(&raw).map_err(|e| CatalogError::Parse(e.to_string()))?;
+        if manifest.version != 1 {
+            return Err(CatalogError::Parse(
+                "Unsupported Collections catalog version".into(),
+            ));
+        }
+        let mut names = std::collections::HashSet::new();
+        if manifest
+            .entries
+            .iter()
+            .any(|e| e.name.trim().is_empty() || !names.insert(&e.name))
+        {
+            return Err(CatalogError::Parse(
+                "Invalid or duplicate Dataset name".into(),
+            ));
+        }
+        Ok(Some(Self {
+            root: root.to_owned(),
+            manifest,
+        }))
     }
 
     /// Persist the manifest to disk.

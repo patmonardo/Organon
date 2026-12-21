@@ -1,11 +1,10 @@
+use crate::applications::form::service_manifest::FormServiceComponent;
 use crate::applications::form::service_manifest::FormServiceExecutionState;
 use crate::applications::form::service_manifest::FormServiceMachine;
 use crate::applications::form::service_manifest::FormServiceManifest;
 use crate::applications::form::service_manifest::ShellDaemonRuntimeProfile;
-use crate::applications::form::service_manifest::FormServiceComponent;
+use crate::form::catalog::{algorithm_alias, resolve_operation};
 use crate::form::ProgramSpec;
-use crate::shell::ShellComponent;
-use crate::shell::ShellComponentKind;
 
 const PROGRAM_SERVICE_ID: &str = "form.program";
 const ALGORITHM_SERVICE_ID: &str = "form.algorithms";
@@ -48,19 +47,19 @@ pub fn service_manifest(
     let mut recursion_activated = service_override == Some(RECURSION_SERVICE_ID);
 
     for pattern in &execution_plan.patterns {
-        if let Some(alias) = algorithm_alias(pattern) {
-            let name = alias.rsplit_once('.').map_or(alias, |(_, name)| name);
-            match ShellComponent::named(name)
-                .filter(|component| component.kind() == ShellComponentKind::Algorithm)
-            {
-                Some(component) => push_unique(&mut algorithm_components, component.into()),
-                None => unresolved_patterns.push(pattern.clone()),
+        if algorithm_alias(pattern).is_some() {
+            match resolve_operation(ALGORITHM_SERVICE_ID, pattern) {
+                Ok(Some(component)) => {
+                    push_unique(&mut algorithm_components, component.into());
+                    push_unique(&mut shell_components, component.into());
+                }
+                _ => unresolved_patterns.push(pattern.clone()),
             }
         } else if is_dataset_pattern(pattern) {
             dataset_activated = true;
         } else if is_shell_pattern(pattern) {
             shell_activated = true;
-            if let Some(component) = crate::form::form_pipeline_component(pattern) {
+            if let Some(component) = resolve_operation(SHELL_SERVICE_ID, pattern)? {
                 push_unique(&mut shell_components, component.into());
             }
         } else if is_recursion_pattern(pattern) {
@@ -71,9 +70,6 @@ pub fn service_manifest(
     let algorithm_activated = service_override == Some(ALGORITHM_SERVICE_ID)
         || !algorithm_components.is_empty()
         || !unresolved_patterns.is_empty();
-    let pagerank_shell_actual = algorithm_components
-        .iter()
-        .any(|component| component.name == "pagerank");
     if algorithm_activated {
         let execution_state = if algorithm_components.is_empty() {
             FormServiceExecutionState::Planned
@@ -85,7 +81,7 @@ pub fn service_manifest(
             "Resolve algorithm operators into Shell-bindable component plans",
             execution_state,
             "ShellEvaluator",
-            algorithm_components.clone(),
+            algorithm_components,
         ));
     }
 
@@ -123,27 +119,19 @@ pub fn service_manifest(
 
     if shell_activated {
         let shell_machine = if !shell_components.is_empty() {
-            for component in algorithm_components {
-                push_unique(&mut shell_components, component);
-            }
+            // Algorithm implementations are present in this Kernel. Pipeline
+            // operations may still need host bindings or trained resources.
+            let state = if shell_components.iter().all(|c| c.kind == "algorithm") {
+                FormServiceExecutionState::Actual
+            } else {
+                FormServiceExecutionState::Bindable
+            };
             FormServiceMachine::new(
                 SHELL_SERVICE_ID,
                 "Run the linked Shell Components through GraphFrame and TaskFrame",
-                FormServiceExecutionState::Bindable,
+                state,
                 "ShellEvaluator",
                 shell_components,
-            )
-        } else if pagerank_shell_actual {
-            FormServiceMachine::new(
-                SHELL_SERVICE_ID,
-                "Mediate canonical Form PageRank plans through Shell procedures",
-                FormServiceExecutionState::Actual,
-                "ShellEvaluator",
-                algorithm_components
-                    .iter()
-                    .filter(|component| component.name == "pagerank")
-                    .cloned()
-                    .collect(),
             )
         } else {
             FormServiceMachine::new(
@@ -164,17 +152,6 @@ pub fn service_manifest(
     }
 
     Ok(FormServiceManifest::new(machines, unresolved_patterns))
-}
-
-fn algorithm_alias(pattern: &str) -> Option<&str> {
-    let pattern = pattern.trim();
-    for prefix in ["algo.", "algorithm.", "applications.algorithms."] {
-        if let Some(alias) = pattern.strip_prefix(prefix) {
-            return (!alias.is_empty()).then_some(alias);
-        }
-    }
-
-    (!pattern.is_empty() && !pattern.contains('.')).then_some(pattern)
 }
 
 fn is_dataset_pattern(pattern: &str) -> bool {
@@ -198,7 +175,10 @@ fn is_recursion_pattern(pattern: &str) -> bool {
 }
 
 fn push_unique(components: &mut Vec<FormServiceComponent>, component: FormServiceComponent) {
-    if !components.iter().any(|current| current.name == component.name) {
+    if !components
+        .iter()
+        .any(|current| current.name == component.name)
+    {
         components.push(component);
     }
 }
@@ -262,6 +242,31 @@ mod tests {
         assert_eq!(shell.runtime_binding, "ShellEvaluator");
         assert_eq!(shell.components, vec![pagerank]);
         assert!(shell.daemon_runtime.is_none());
+    }
+
+    #[test]
+    fn shell_manifest_names_each_resolved_operation_in_declaration_order() {
+        let manifest = service_manifest(&program(vec!["algo.pagerank", "algo.wcc"]), None).unwrap();
+        let shell = manifest
+            .machines
+            .iter()
+            .find(|m| m.service_id == SHELL_SERVICE_ID)
+            .unwrap();
+        assert_eq!(
+            shell.components.iter().map(|c| c.name).collect::<Vec<_>>(),
+            ["pagerank", "wcc"]
+        );
+        let mixed =
+            service_manifest(&program(vec!["algo.wcc", "shell.analytics.gql"]), None).unwrap();
+        let shell = mixed
+            .machines
+            .iter()
+            .find(|m| m.service_id == SHELL_SERVICE_ID)
+            .unwrap();
+        assert_eq!(
+            shell.components.iter().map(|c| c.name).collect::<Vec<_>>(),
+            ["wcc", "analytics.gql"]
+        );
     }
 
     #[test]

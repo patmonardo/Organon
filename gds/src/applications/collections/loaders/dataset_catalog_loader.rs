@@ -15,7 +15,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, RwLock};
 
 use crate::collections::catalog::CatalogError;
-use crate::collections::dataset::core::catalog::DatasetCatalog;
+use crate::collections::dataset::core::catalog::{DatasetCatalog, DatasetCatalogSlot};
 use crate::collections::dataset::lab::compile::DatasetCompilation;
 use crate::core::User;
 use crate::types::graph_store::DatabaseId;
@@ -25,7 +25,7 @@ use super::super::services::dataset_catalog_service::DatasetCatalogService;
 /// Environment variable controlling the base root for all dataset catalogs.
 pub const GDS_COLLECTIONS_ROOT_ENV: &str = "GDS_COLLECTIONS_ROOT";
 
-type CatalogRegistry = Arc<RwLock<HashMap<(String, String), Arc<RwLock<DatasetCatalog>>>>>;
+type CatalogRegistry = Arc<RwLock<HashMap<(String, String), DatasetCatalogSlot>>>;
 
 /// In-memory store for named `DatasetCompilation` values, scoped per
 /// (user, database). Used as a short-lived workspace for compile -> materialize
@@ -58,7 +58,7 @@ impl PerUserDbDatasetCatalogService {
         }
     }
 
-    fn resolve_base_root(&self) -> PathBuf {
+    pub(crate) fn resolve_base_root(&self) -> PathBuf {
         if let Some(root) = &self.base_root {
             return root.clone();
         }
@@ -75,6 +75,31 @@ impl PerUserDbDatasetCatalogService {
         self.resolve_base_root()
             .join(sanitize_segment(username))
             .join(sanitize_segment(database_id.database_name()))
+    }
+
+    pub(crate) fn slot(&self, username: &str, database: &DatabaseId) -> DatasetCatalogSlot {
+        let key = (username.to_owned(), database.database_name().to_owned());
+        self.catalogs
+            .write()
+            .expect("dataset catalogs poisoned")
+            .entry(key)
+            .or_insert_with(|| {
+                // The legacy path mapping can collapse distinct names. Never
+                // auto-discover a different spelling on behalf of a caller.
+                let db = database.database_name();
+                if username.is_empty()
+                    || db.is_empty()
+                    || sanitize_segment(username) != username
+                    || sanitize_segment(db) != db
+                {
+                    return DatasetCatalogSlot::default();
+                }
+                DatasetCatalogSlot::with_discovery(
+                    self.resolve_base_root(),
+                    PathBuf::from(username).join(db),
+                )
+            })
+            .clone()
     }
 
     /// Resolve (or lazily create) the per-(user, database) compilation store.
@@ -106,23 +131,8 @@ impl DatasetCatalogService for PerUserDbDatasetCatalogService {
         user: &dyn User,
         database_id: &DatabaseId,
     ) -> Result<Arc<RwLock<DatasetCatalog>>, CatalogError> {
-        let key = (
-            user.username().to_string(),
-            database_id.database_name().to_string(),
-        );
-
-        if let Ok(map) = self.catalogs.read() {
-            if let Some(existing) = map.get(&key) {
-                return Ok(existing.clone());
-            }
-        }
-
-        let root = self.catalog_root(user.username(), database_id);
-        let loaded = DatasetCatalog::load(root)?;
-        let handle = Arc::new(RwLock::new(loaded));
-
-        let mut map = self.catalogs.write().expect("dataset catalogs poisoned");
-        Ok(map.entry(key).or_insert(handle).clone())
+        self.slot(user.username(), database_id)
+            .open(self.catalog_root(user.username(), database_id))
     }
 }
 

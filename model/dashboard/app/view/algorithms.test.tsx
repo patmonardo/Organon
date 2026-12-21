@@ -20,6 +20,21 @@ const catalog: Catalog = { graphs: [], algorithms: [
 const sample = examples.parse(recording);
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
+it('opens only the selected live algorithm as an editable draft and never runs it on load', () => {
+  const draft = (name: string) => <AutomationView catalog={catalog} initialPipeline={referralPipeline()} initialAlgorithm={name} />;
+  const { rerender } = render(draft('pagerank'));
+  expect((screen.getByLabelText('Algorithm 1') as HTMLSelectElement).value).toBe('pagerank');
+  expect((screen.getByLabelText('Settings 1') as HTMLTextAreaElement).value).toBe('{}');
+  expect(screen.queryByLabelText('Algorithm 2')).toBeNull();
+  rerender(draft('bfs'));
+  expect((screen.getByLabelText('Algorithm 1') as HTMLSelectElement).value).toBe('bfs');
+  expect(screen.getByText('Preview pipeline')).toBeTruthy();
+  rerender(draft('missing'));
+  expect(screen.getByRole('alert').textContent).toContain('unavailable');
+  expect(screen.queryByText('Preview pipeline')).toBeNull();
+  expect(runAlgorithm).not.toHaveBeenCalled();
+});
+
 it('shows the recorded examples without launching work', () => {
   render(<AlgorithmsView />);
   expect(screen.getByText('Recorded example')).toBeTruthy();

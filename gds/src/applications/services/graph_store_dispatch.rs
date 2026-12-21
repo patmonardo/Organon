@@ -2,6 +2,7 @@ use super::context::FacadeContext;
 use crate::applications::response::{err, ok};
 use crate::collections::backends::vec::{VecDouble, VecDoubleArray, VecLong};
 use crate::config::GraphStoreConfig;
+use crate::form::FormCatalog;
 use crate::projection::{NodeLabel, RelationshipType};
 use crate::types::graph::MappedNodeId;
 use crate::types::graph::OriginalNodeId;
@@ -27,7 +28,11 @@ use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-pub(super) fn handle_graph_store(request: &Value, ctx: &FacadeContext) -> Value {
+pub(super) fn handle_graph_store(
+    request: &Value,
+    ctx: &FacadeContext,
+    catalog: &FormCatalog,
+) -> Value {
     let op = ctx.op.as_str();
 
     match op {
@@ -423,7 +428,7 @@ pub(super) fn handle_graph_store(request: &Value, ctx: &FacadeContext) -> Value 
             let node_count = GraphStore::node_count(&store) as u64;
             let relationship_count_actual = GraphStore::relationship_count(&store) as u64;
 
-            ctx.graph_catalog().set(graph_name, Arc::new(store));
+            catalog.publish_graph(graph_name, Arc::new(store));
 
             ok(
                 op,

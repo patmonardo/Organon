@@ -4,16 +4,14 @@
 use crate::applications::response::err;
 use once_cell::sync::Lazy;
 
-use crate::applications::graph_store_catalog::loaders::{
-    GraphStoreCatalogService, PerUserDbGraphStoreCatalogService,
-};
+use crate::applications::graph_store_catalog::loaders::PerUserDbGraphStoreCatalogService;
 use crate::core::User;
-use crate::types::catalog::GraphCatalog;
 use crate::types::graph_store::DatabaseId;
 
 use serde_json::Value;
 use std::sync::Arc;
 
+/// Compatibility for the one-shot TSJSON adapter only.
 pub(super) static GRAPH_CATALOG_SERVICE: Lazy<Arc<PerUserDbGraphStoreCatalogService>> =
     Lazy::new(|| Arc::new(PerUserDbGraphStoreCatalogService::new()));
 
@@ -57,15 +55,6 @@ pub(super) struct FacadeContext {
     pub(super) op: String,
     pub(super) user: ApplicationUser,
     pub(super) db: DatabaseId,
-}
-
-impl FacadeContext {
-    /// Collections resolves its own Dataset catalog and never needs a graph catalog.
-    pub(super) fn graph_catalog(&self) -> Arc<dyn GraphCatalog> {
-        GRAPH_CATALOG_SERVICE
-            .clone()
-            .graph_catalog(&self.user, &self.db)
-    }
 }
 
 pub(super) fn parse_facade_context(request: &Value) -> Result<FacadeContext, Value> {

@@ -6,7 +6,8 @@ import { AutomationView } from '@view/automation';
 
 export const metadata = { title: 'Automation · Organon Dashboard' };
 
-export default async function Automation() {
-  return <AutomationView {...await algorithmCatalog()} initialPipeline={referralPipeline()}
+export default async function Automation({ searchParams }: { searchParams: Promise<{ algorithm?: string }> }) {
+  const { algorithm } = await searchParams;
+  return <AutomationView key={algorithm} initialAlgorithm={algorithm} {...await algorithmCatalog()} initialPipeline={referralPipeline()}
     help={<DoctrineDialog><ReferralPlanStudy study={shellManual.referralStudy} panel /></DoctrineDialog>} />;
 }

@@ -153,6 +153,11 @@ impl FrameSchema {
         &self.columns
     }
 
+    /// Whether a matching Object Frame may carry additional columns.
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
     /// Whether `frame` is of this shape. The ground names the first thing that is not.
     pub fn check(&self, frame: &GDSDataFrame) -> Result<(), String> {
         let mut seen = BTreeSet::new();

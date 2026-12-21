@@ -132,6 +132,27 @@ impl PipelineModelStore {
         Self::default()
     }
 
+    /// Public family and name only. The trained objects stay in this store.
+    pub(crate) fn model_names(&self, username: &str) -> Vec<(&'static str, String)> {
+        let models = self.models.read();
+        let mut names = Vec::new();
+        let mut collect = |family, (owner, name): &(String, String)| {
+            if owner == username {
+                names.push((family, name.clone()));
+            }
+        };
+        for key in models.node_classification.keys() {
+            collect("node_classification", key);
+        }
+        for key in models.node_regression.keys() {
+            collect("node_regression", key);
+        }
+        for key in models.link_prediction.keys() {
+            collect("link_prediction", key);
+        }
+        names
+    }
+
     fn verify_can_store(&self, username: &str, model_name: &str) -> Result<(), String> {
         let key = (username.to_string(), model_name.to_string());
         let models = self.models.read();

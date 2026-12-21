@@ -4,8 +4,9 @@
 use std::sync::Arc;
 
 use super::service::FormServer;
+use super::FormCatalog;
 use crate::collections::graphframe::{GraphExecutionIntent, GraphStageEvaluator};
-use crate::shell::{ShellEvaluator, ShellRun};
+use crate::shell::ShellRun;
 use crate::task::concurrency::TerminationFlag;
 use crate::task::frame::TaskFrame;
 use crate::task::job::{TaskJob, TaskJobReceipt, TaskJobState};
@@ -34,22 +35,22 @@ impl FormServer {
         termination: TerminationFlag,
     ) -> Result<GraphReturn, TaskSpecError> {
         let job = task_frame.into_job(owner)?;
-        Ok(self.run_graph_job(job, catalog, termination))
+        Ok(self.run_graph_job(job, FormCatalog::native(owner, catalog), termination))
     }
 
     pub(super) fn run_graph_job(
         &self,
         job: TaskJob<GraphExecutionIntent>,
-        catalog: Arc<dyn GraphCatalog>,
+        catalog: FormCatalog,
         termination: TerminationFlag,
     ) -> GraphReturn {
         let output_name = job.program().persist_as().map(str::to_owned);
-        let stages = GraphStageEvaluator::new(ShellEvaluator::new(job.owner()));
+        let stages = GraphStageEvaluator::new(catalog.shell());
         let receipt = self.task_daemon().run(job, &stages, termination);
 
         let persisted_as = match (output_name, receipt.output()) {
             (Some(name), Some(run)) if receipt.state() == TaskJobState::Succeeded => {
-                catalog.set(&name, Arc::clone(&run.graph));
+                catalog.publish_graph(&name, Arc::clone(&run.graph));
                 Some(name)
             }
             _ => None,

@@ -2,15 +2,16 @@
 //! output is the determined intent or the task that carries that intent.
 //! The enclosing server owns the request, lifecycle and return judgment.
 
+use crate::collections::graphframe::SharedGraphStore;
 use crate::collections::graphframe::{GraphExecutionIntent, GraphFrame, GraphProcedureExpr};
 use crate::shell::OculusPipeline;
 use crate::task::frame::TaskFrame;
-use crate::types::catalog::GraphCatalog;
 
 /// Typed instructions for graph work in one application.
 /// Only a ConstituteTask instruction supplies a task concurrency.
 pub(super) struct GraphProgram {
     pub name: String,
+    pub store: SharedGraphStore,
     pub procedures: Vec<GraphProcedureExpr>,
     pub output: Option<String>,
     pub task_concurrency: Option<usize>,
@@ -30,18 +31,12 @@ pub struct AppFrame {
 }
 
 impl AppFrame {
-    /// Resolve a graph once, even when several instructions refer to it.
-    pub(super) fn from_program(
-        graph: Option<GraphProgram>,
-        catalog: &dyn GraphCatalog,
-    ) -> Result<Self, String> {
+    /// The program already holds the graph selected by Form preparation.
+    pub(super) fn from_program(graph: Option<GraphProgram>) -> Result<Self, String> {
         let Some(graph) = graph else {
             return Ok(Self { graph: None });
         };
-        let store = catalog
-            .get(&graph.name)
-            .ok_or_else(|| format!("graph `{}` was not found for FormVM", graph.name))?;
-        let mut plan = GraphFrame::from_store(store)
+        let mut plan = GraphFrame::from_store(graph.store)
             .map_err(|error| format!("GraphFrame determination failed: {error}"))?
             .plan();
         if let Some(pipeline) = graph.oculus {

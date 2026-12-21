@@ -1,13 +1,14 @@
-//! Dataset catalog integration with CollectionsCatalogDisk.
-//!
-//! Dataset catalog integration with CollectionsCatalogDisk.
+//! Frame Component declarations and Dataset catalog integration with CollectionsCatalogDisk.
 //!
 //! This module owns Dataset-facing catalog and registry helpers: the
 //! disk-backed catalog of concrete tables, plus a small legacy in-memory
 //! family/split registry used by examples and planning code.
 
+use once_cell::sync::OnceCell;
+use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, RwLock};
 
 use crate::collections::catalog::schema::CollectionsSchema;
 use crate::collections::catalog::{
@@ -20,6 +21,47 @@ use crate::collections::dataset::core::dataset::Dataset;
 use crate::collections::dataset::core::io::detect_format_from_path;
 use crate::config::CollectionsBackend;
 use crate::types::ValueType;
+
+use super::frame::{ConceptDriver, FrameSchema};
+
+/// A declared Frame Component exists independently of saved Dataset instances.
+pub(crate) struct FrameComponent {
+    pub name: &'static str,
+    pub frame: &'static str,
+    pub required: Vec<FrameSchema>,
+    pub optional: Vec<FrameSchema>,
+    pub object_index: Option<&'static str>,
+}
+
+fn component<D: ConceptDriver>(frame: &'static str) -> FrameComponent {
+    FrameComponent {
+        name: D::CONCEPT,
+        frame,
+        required: D::schemas(),
+        optional: D::optional_schemas(),
+        object_index: D::object_frame_index(),
+    }
+}
+
+/// Preserve Frame order when a client filters the catalog to Components.
+pub(crate) fn frame_components() -> [FrameComponent; 9] {
+    use crate::collections::dataset::{
+        corpus::CorpusFrames, feature::FeatureFrames, language::LanguageFrames,
+        link::component::Link, logic::LogicFrames, model::ModelFrames, node::component::Node,
+        path::component::Path, plan::PlanFrames,
+    };
+    [
+        component::<Node>("BaseFrame"),
+        component::<Link>("BaseFrame"),
+        component::<Path>("BaseFrame"),
+        component::<ModelFrames>("MetaFrame"),
+        component::<FeatureFrames>("MetaFrame"),
+        component::<PlanFrames>("MetaFrame"),
+        component::<CorpusFrames>("LogicFrame"),
+        component::<LanguageFrames>("LogicFrame"),
+        component::<LogicFrames>("LogicFrame"),
+    ]
+}
 
 /// Indicates whether a schema came directly from the persisted catalog entry or
 /// had to be derived from the underlying table.
@@ -43,6 +85,112 @@ impl DatasetCatalogSchemaSource {
 pub struct ResolvedDatasetSchema {
     pub schema: CollectionsSchema,
     pub source: DatasetCatalogSchemaSource,
+}
+
+/// A scope can exist before Collections opens its disk manifest. The optional
+/// root is used for read-only discovery. Native callers may have no disk scope.
+#[derive(Clone, Default)]
+pub(crate) struct DatasetCatalogSlot {
+    handle: Arc<OnceCell<Arc<RwLock<DatasetCatalog>>>>,
+    discovery: Option<Arc<DatasetDiscovery>>,
+}
+
+struct DatasetDiscovery {
+    base: PathBuf,
+    scope: PathBuf,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum DatasetSource {
+    Open,
+    Saved,
+    Absent,
+    Unavailable,
+    Unconfigured,
+}
+
+#[derive(Debug, Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum DatasetFileStatus {
+    Present,
+    Missing,
+    Unchecked,
+}
+
+/// Inspection checks for an ordinary file without following links or
+/// traversing a parent directory. Only datasetLoad establishes readability.
+pub(crate) fn dataset_file_status(root: &Path, relative: &Path) -> DatasetFileStatus {
+    use std::path::Component;
+    let mut path = root.to_owned();
+    let mut components = relative.components().peekable();
+    while let Some(component) = components.next() {
+        let Component::Normal(segment) = component else {
+            return DatasetFileStatus::Unchecked;
+        };
+        path.push(segment);
+        match std::fs::symlink_metadata(&path) {
+            Ok(meta) if meta.is_dir() && components.peek().is_some() => continue,
+            Ok(meta) if meta.is_file() && components.peek().is_none() => {
+                return DatasetFileStatus::Present
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return DatasetFileStatus::Missing
+            }
+            _ => return DatasetFileStatus::Unchecked,
+        }
+    }
+    DatasetFileStatus::Unchecked
+}
+
+impl DatasetCatalogSlot {
+    pub fn with_discovery(base: PathBuf, scope: PathBuf) -> Self {
+        Self {
+            discovery: Some(Arc::new(DatasetDiscovery { base, scope })),
+            ..Self::default()
+        }
+    }
+
+    pub fn open(
+        &self,
+        root: impl Into<PathBuf>,
+    ) -> Result<Arc<RwLock<DatasetCatalog>>, CatalogError> {
+        self.handle
+            .get_or_try_init(|| DatasetCatalog::load(root).map(|c| Arc::new(RwLock::new(c))))
+            .cloned()
+    }
+
+    /// Never populate the writable cache from a Dashboard request. A later
+    /// refresh must see a repaired manifest or a newly opened live catalog.
+    pub fn inspect(&self, visit: impl FnOnce(&CollectionsCatalogDisk)) -> DatasetSource {
+        if let Some(handle) = self.handle.get() {
+            let Ok(catalog) = handle.read() else {
+                return DatasetSource::Unavailable;
+            };
+            visit(catalog.catalog());
+            return DatasetSource::Open;
+        }
+        let Some(location) = &self.discovery else {
+            return DatasetSource::Unconfigured;
+        };
+        // Check both scope directories and the manifest relative to the configured base.
+        let relative = location
+            .scope
+            .join(crate::collections::catalog::CATALOG_MANIFEST_FILE);
+        match dataset_file_status(&location.base, &relative) {
+            DatasetFileStatus::Missing => return DatasetSource::Absent,
+            DatasetFileStatus::Unchecked => return DatasetSource::Unavailable,
+            DatasetFileStatus::Present => {}
+        }
+        match CollectionsCatalogDisk::read_existing(&location.base.join(&location.scope)) {
+            Ok(Some(catalog)) => {
+                visit(&catalog);
+                DatasetSource::Saved
+            }
+            Ok(None) => DatasetSource::Absent,
+            Err(_) => DatasetSource::Unavailable,
+        }
+    }
 }
 
 /// Dataset-first wrapper for the disk catalog.

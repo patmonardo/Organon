@@ -1604,6 +1604,12 @@ mod executor_backed_facade_tests {
                 .is_number()
         );
 
+        assert_eq!(
+            model_store.model_names("alice"),
+            vec![("node_classification", "classification-model".to_string())]
+        );
+        assert!(model_store.model_names("bob").is_empty());
+
         let prediction_facade = make_facade();
         let predict_config = |label: &str| {
             AnyMap::from([

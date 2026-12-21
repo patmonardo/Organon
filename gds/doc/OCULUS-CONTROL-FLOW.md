@@ -84,6 +84,10 @@ it to Oculus is proposed work.
 
 ## Control in the current Kernel
 
+The [Subject–Object Pipeline proposal](SUBJECT-OBJECT-PIPELINE.md) asks how
+Oculus judgments could inform subsequent GDS and GML work. The routes
+below describe the calls and handoffs available today.
+
 ### Who defines and runs GQL?
 
 The [BaseFrame API](../src/collections/dataset/base_frame/api.rs) defines

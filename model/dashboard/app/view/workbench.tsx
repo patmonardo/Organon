@@ -156,8 +156,8 @@ export function WorkbenchView({ model }: { model: Workbench }) {
         <h1 className="text-3xl font-semibold tracking-tight">Workbench</h1>
         <p className="mt-1 text-sm text-slate-600">Follow a Program from its declaration to the evidence an Agent can use.</p>
       </div>
-      <SessionStatus />
     </header>
+    <SessionStatus />
     <ReturnStudy study={model.study} />
     <section aria-label="Explore" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {paths.map(({ name, icon: Icon, tone, href, title, detail }) => <Link key={href} href={href}
