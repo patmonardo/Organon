@@ -1,11 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { ButtonShape } from '@graphics/schema/button';
+import type { ButtonControl } from '@graphics/schema/button';
 import { CustomerButton } from './customer';
 
 // Mock the renderer component with proper typing
 vi.mock('./renderer', () => ({
-  ButtonRenderer: ({ shape }: { shape: ButtonShape }) => (
+  ButtonRenderer: ({ shape }: { shape: ButtonControl }) => (
     <div data-testid="button-renderer" data-shape={JSON.stringify(shape)}>
       {shape.label}
     </div>

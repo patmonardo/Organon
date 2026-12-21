@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ButtonShapeSchema } from '@graphics/schema/button';
+import { ButtonControlSchema } from '@graphics/schema/button';
 import { ButtonRenderer } from '@graphics/button/renderer';
 import { Card } from '@graphics/card/card';
 import { RevenueChart } from '@graphics/chart/revenue';
@@ -25,7 +25,7 @@ export function Buttons(props: Preview) {
   const [icons, setIcons] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [message, setMessage] = useState('Try a button');
-  const inputs = actions.map(action => ButtonShapeSchema.parse({ ...action, srOnly: icons, disabled }));
+  const inputs = actions.map(action => ButtonControlSchema.parse({ ...action, srOnly: icons, disabled }));
   return <Specimen {...props} inputs={inputs} tools={<>
     <Toggle label="Icons only" checked={icons} change={setIcons} />
     <Toggle label="Disabled" checked={disabled} change={setDisabled} />

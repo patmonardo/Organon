@@ -5,6 +5,19 @@ fn output_dir() -> std::path::PathBuf {
     std::env::temp_dir().join(format!("organon-mvc-{}", uuid::Uuid::new_v4()))
 }
 
+fn check_model_schemas(dir: &Path, names: &[&str]) -> Result<()> {
+    let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/src/schema");
+    for name in names {
+        let file = format!("{name}.ts");
+        assert_eq!(
+            fs::read_to_string(dir.join("app/graphics/schema").join(&file))?,
+            fs::read_to_string(source.join(&file))?,
+            "Generated schema differs from the Model SDK in {file}"
+        );
+    }
+    Ok(())
+}
+
 #[test]
 fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
     let dir = output_dir();
@@ -29,12 +42,14 @@ fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
             fs::read(reference.join(file))?
         );
     }
-    let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/src/ui/components");
+    let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/src/ui");
+    check_model_schemas(&dir, &["shape", "form", "button", "table"])?;
     for (target, source) in [
         ("style/theme.css", "theme/theme.css"),
         ("form/record.tsx", "form/record.tsx"),
         ("button/renderer.tsx", "button/renderer.tsx"),
-        ("adapter/jsx.tsx", "adapter/jsx.tsx"),
+        ("form/renderer.tsx", "form/renderer.tsx"),
+        ("form/field.tsx", "form/field.tsx"),
         ("table/renderer.tsx", "table/renderer.tsx"),
         ("search/search.tsx", "search/input.tsx"),
         ("list/pagination.tsx", "list/pages.tsx"),
@@ -240,6 +255,10 @@ fn compose_dashboard(source: &str, dir: &Path) -> Result<()> {
 fn business_dashboard_preserves_relationships_and_authored_controls() -> Result<()> {
     let dir = output_dir();
     compose_dashboard(DASHBOARD, &dir)?;
+    check_model_schemas(
+        &dir,
+        &["shape", "form", "button", "table", "link", "list", "image"],
+    )?;
     let folder = open(&dir)?;
     assert_eq!(folder.stage_count()?, 4);
     assert!(dir.join("app/layout.tsx").is_file());
@@ -291,12 +310,12 @@ fn business_dashboard_preserves_relationships_and_authored_controls() -> Result<
         (
             "List",
             "list/list.tsx",
-            include_str!("../../../model/src/ui/components/list/interactive.tsx"),
+            include_str!("../../../model/src/ui/list/interactive.tsx"),
         ),
         (
             "Link",
             "list/link.tsx",
-            include_str!("../../../model/src/ui/components/list/link.tsx"),
+            include_str!("../../../model/src/ui/list/link.tsx"),
         ),
     ] {
         let entry = gallery["entries"]

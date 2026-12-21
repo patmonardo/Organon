@@ -1,6 +1,6 @@
 import { defineRecord, type RecordDeclaration } from '../../sdsl/record';
 import { recordContext } from '../../sdsl/record-context';
-import { FormFieldSchema } from '../../schema/graphics/form';
+import { recordField } from '../../schema/form';
 import { recordModel, type RecordStore } from '../application/record';
 import { recordController } from '../component/record-controller';
 import { recordComponents } from '../catalog/record';
@@ -14,11 +14,7 @@ export function scaffoldRecord(input: RecordDeclaration<string>, route: string, 
   const model = recordModel(record, store);
   const controller = recordController(model);
   const bindings = recordComponents(specification);
-  const fields = shape.fields.map(field => FormFieldSchema.parse({
-    ...field,
-    label: field.required ? field.label : field.label + ' (optional)',
-    maxLength: field.validation?.maxLength,
-  }));
+  const fields = shape.fields.map(recordField);
   const View = recordView({ route, specification, fields, bindings });
   return { route, model, controller, View, bindings, context: () => recordContext(specification) };
 }

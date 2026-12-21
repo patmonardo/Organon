@@ -1,26 +1,25 @@
 /**
- * @model/schema - SDSL Data Model Schemas
- *
- * The Schema layer defines the Special Data Science Language (SDSL)
- * for data models - the first SDSL in our architecture.
- *
- * These schemas are:
- * - Projectable from @logic/FactStore forms
- * - Renderable via React/Next components
- * - Persistable via FactStore or any backend adapter
+ * Model SDK contracts. Logic supplies the GDSL and SDSL declarations.
+ * Model specializes those declarations and projects them into data and views.
+ * This entry point can be used without a React runtime.
  */
 
 // Core MVC schemas
 export * from './model';
+export * from './fact';
 export * from './view';
 export * from './controller';
+export { ApplicationSchema, createApplication, type Application } from './application';
+export { DashboardShapeSchema, DashboardComponentSchema, type DashboardShape, type DashboardComponent } from './dashboard';
 
-// Data Model shapes
+// Keep the general Form and the editor projection distinct at the SDK boundary.
 export * from './shape';
-// export * from './dashboard';
+export {
+  FormShapeSchema as RecordFormSchema, type FormShape as RecordFormShape,
+  FormFieldSchema as RecordFieldSchema, type FormField as RecordField, recordField,
+} from './form';
 export * from './card';
 export * from './table';
-// export * from './chart';  // needs visualization module
 export * from './presentation';
 export * from './messaging';
 export * from './document';
@@ -30,3 +29,4 @@ export * from './text';
 export * from './button';
 export * from './font';
 export * from './image';
+export * from './graphic';

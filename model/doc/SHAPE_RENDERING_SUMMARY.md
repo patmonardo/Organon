@@ -17,7 +17,7 @@ FormModel → FormView → DisplayDocument → ReactAdapter → React Components
 
 ## Files Created
 
-### 1. React UI Components (`model/src/ui/components/`)
+### 1. React UI Components (`model/src/ui/`)
 
 All components render Shape objects directly:
 
@@ -37,17 +37,17 @@ All components render Shape objects directly:
 - **Search Components**:
   - `search/search.tsx` - SearchRenderer with URL and debouncing
 
-- **Index**: `ui/index.tsx` - exports all renderers
+- **Index**: `ui/index.ts` - exports all renderers
 
 ### 2. Shape Adapters (`model/src/sdsl/react.ts`)
 
-- **`react-shape-adapter.tsx`**: Direct Shape → React rendering
+- **`ui/shape/renderer.tsx`**: Direct Shape → React rendering
   - Registry system for Shape renderers
   - `renderShape()` and `renderShapes()` functions
   - `ReactShapeAdapter` class
   - `ShapeView` and `ShapesView` components
 
-- **`react-shape-view.tsx`**: View layer for Shape production
+- **`sdsl/react-shape-view.ts`**: View layer for Shape production
   - `ReactShapeView` class (alternative to FormView)
   - `ShapeRenderer` and `FormShapeRenderer` components
   - `FormWithAction` for Next.js server actions

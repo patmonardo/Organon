@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ShapeToJSXAdapter } from "./jsx";
+import { ShapeToJSXAdapter } from "../../../../src/ui/form/compat";
 
 describe("ShapeToJSXAdapter", () => {
   // Text input test

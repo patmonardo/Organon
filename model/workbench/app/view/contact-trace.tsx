@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CodeBracketIcon, UserIcon } from '@heroicons/react/24/outline';
 import type { ContactTrace } from '@controller/contact-trace';
 import { contact } from '@data/schema/contact';
-import { ShapeToJSXAdapter } from '@graphics/adapter/jsx';
+import { FieldRenderer } from '@graphics/form/field';
 import { contactFields } from './contact-fields';
 import { IrInspector } from './ir-inspector';
 import { planSummary } from './record-design';
@@ -62,7 +62,7 @@ export function ContactTraceView({ trace }: { trace: ContactTrace }) {
             <h2 className="flex items-center gap-2 font-semibold"><UserIcon className="size-5 text-blue-700" />Human view</h2>
             {field && feature && <>
               <fieldset disabled className="min-w-0">
-                {ShapeToJSXAdapter.renderField(field, {})}
+                <FieldRenderer field={field} />
               </fieldset>
               <dl className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 text-sm">
                 <dt className="text-slate-500">Control</dt><dd><code>{field.type}</code></dd>

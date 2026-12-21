@@ -1,1 +1,1 @@
-export * from '../../../../src/ui/components/list/link';
+export * from '../../../../src/ui/list/link';

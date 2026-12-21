@@ -5,7 +5,7 @@ import { TableShapeSchema } from '../src/schema/table';
 import {
   Avatar, AvatarSchema, BreadcrumbsRenderer, DisplayListSchema, LinkSchema, ListRenderer, NavLinksRenderer,
   RecordForm, RecordFormSchema, TableRenderer, renderList,
-} from '../src/ui/components';
+} from '../src/ui';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/contacts/42/edit',

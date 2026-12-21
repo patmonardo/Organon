@@ -20,10 +20,12 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
         "Agent.Zod" => original!("data/schema/base.ts"),
         "Agent.Form" => {
             ui!(
-                "ui/components/theme/theme.css" => "style/theme.css",
-                "schema/graphics/form.ts" => "schema/form.ts",
-                "ui/components/form/record.tsx" => "form/record.tsx",
-                "ui/components/adapter/jsx.tsx" => "adapter/jsx.tsx",
+                "ui/theme/theme.css" => "style/theme.css",
+                "schema/shape.ts" => "schema/shape.ts",
+                "schema/form.ts" => "schema/form.ts",
+                "ui/form/record.tsx" => "form/record.tsx",
+                "ui/form/renderer.tsx" => "form/renderer.tsx",
+                "ui/form/field.tsx" => "form/field.tsx",
             );
             original!(
                 "graphics/form/form.ts",
@@ -34,28 +36,27 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
             );
         }
         "Agent.Table" => ui!(
-            "schema/graphics/table.ts" => "schema/table.ts",
-            "schema/graphics/button.ts" => "schema/button.ts",
-            "ui/components/table/base.tsx" => "table/table.tsx",
-            "ui/components/table/adapter.tsx" => "table/adapter.tsx",
-            "ui/components/table/renderer.tsx" => "table/renderer.tsx",
-            "ui/components/search/input.tsx" => "search/search.tsx",
-            "ui/components/list/pages.tsx" => "list/pagination.tsx",
-            "ui/components/button/renderer.tsx" => "button/renderer.tsx",
+            "schema/table.ts" => "schema/table.ts",
+            "schema/button.ts" => "schema/button.ts",
+            "ui/table/base.tsx" => "table/table.tsx",
+            "ui/table/renderer.tsx" => "table/renderer.tsx",
+            "ui/search/input.tsx" => "search/search.tsx",
+            "ui/list/pages.tsx" => "list/pagination.tsx",
+            "ui/button/renderer.tsx" => "button/renderer.tsx",
         ),
         "Agent.Navigation" => ui!(
-            "schema/graphics/link.ts" => "schema/link.ts",
-            "schema/graphics/list.ts" => "schema/list.ts",
-            "ui/components/list/link.tsx" => "list/link.tsx",
-            "ui/components/list/items.tsx" => "list/items.tsx",
-            "ui/components/list/interactive.tsx" => "list/list.tsx",
-            "ui/components/list/render.tsx" => "list/render.tsx",
+            "schema/link.ts" => "schema/link.ts",
+            "schema/list.ts" => "schema/list.ts",
+            "ui/list/link.tsx" => "list/link.tsx",
+            "ui/list/items.tsx" => "list/items.tsx",
+            "ui/list/interactive.tsx" => "list/list.tsx",
+            "ui/list/render.tsx" => "list/render.tsx",
         ),
         "Agent.Customers" => ui!(
-            "schema/graphics/image.ts" => "schema/image.ts",
-            "ui/components/image/renderer.tsx" => "image/renderer.tsx",
+            "schema/image.ts" => "schema/image.ts",
+            "ui/image/renderer.tsx" => "image/renderer.tsx",
         ),
-        "Agent.Overview" => ui!("ui/components/card/summary.tsx" => "card/card.tsx"),
+        "Agent.Overview" => ui!("ui/card/summary.tsx" => "card/card.tsx"),
         "Agent.View" => original!("view/form.ts"),
         "Agent.Controller" => original!("controller/record.ts"),
         _ => {}

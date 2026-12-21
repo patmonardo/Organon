@@ -1,3 +1,3 @@
 'use client';
 
-export { RecordForm, type RecordActions, type RecordDraft } from '../../../../src/ui/components/form/record';
+export { RecordForm, type RecordActions, type RecordDraft } from '../../../../src/ui/form/record';

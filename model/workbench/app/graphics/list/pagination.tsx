@@ -1,3 +1,3 @@
 'use client';
 
-export { default, generatePagination } from '../../../../src/ui/components/list/pages';
+export { default, generatePagination } from '../../../../src/ui/list/pages';

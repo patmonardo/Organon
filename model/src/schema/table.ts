@@ -1,1 +1,83 @@
-export * from './graphics/table';
+import { z } from "zod";
+import { ButtonVariantSchema } from "./button";
+
+// Define TableMode type
+export const TableModeSchema = z.enum(["list", "detail"]).default("list");
+
+// Define TableContent type
+export const TableContentSchema = z.enum(["jsx", "json"]).default("jsx");
+
+// Column definition
+export const TableColumnSchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  className: z.string().optional(),
+  width: z.string().optional(),
+  sortable: z.boolean().optional().default(false),
+  filterable: z.boolean().optional().default(false),
+});
+
+// Action definition
+export const TableActionSchema = z.object({
+  id: z.string(),
+  type: z.enum(["edit", "delete", "view", "custom"]),
+  label: z.string().optional(),
+  icon: z.string().optional(),
+  variant: ButtonVariantSchema
+    .default("secondary")
+    .optional(),
+});
+
+// Table layout
+export const TableLayoutSchema = z.object({
+  title: z.string(),
+  searchable: z.boolean().optional().default(true),
+  responsive: z.boolean().optional().default(true),
+  striped: z.boolean().optional().default(false),
+  hoverable: z.boolean().optional().default(false),
+  paginated: z.boolean().optional().default(true),
+  addButton: z
+    .object({
+      label: z.string(),
+      href: z.string(),
+      icon: z.string().default("plus").optional(),
+    })
+    .optional(),
+});
+
+// Table state
+export const TableStateSchema = z.object({
+  status: z.enum(["idle", "loading", "error", "success"]),
+  message: z.string().optional(),
+  page: z.number().default(1).optional(),
+  totalPages: z.number().optional().default(1),
+  sortColumn: z.string().optional(),
+  sortDirection: z.enum(["asc", "desc"]).optional(),
+});
+
+// Complete table definition
+export const TableShapeSchema = z.object({
+  columns: z.array(TableColumnSchema),
+  layout: TableLayoutSchema,
+  state: TableStateSchema,
+  actions: z.array(TableActionSchema).optional(),
+});
+
+// Export types from schemas
+export type TableData = Record<string, any>;
+export type TableMode = z.infer<typeof TableModeSchema>;
+export type TableContent = z.infer<typeof TableContentSchema>;
+export type TableColumn = z.infer<typeof TableColumnSchema>;
+export type TableAction = z.infer<typeof TableActionSchema>;
+export type TableLayout = z.infer<typeof TableLayoutSchema>;
+export type TableState = z.infer<typeof TableStateSchema>;
+export type TableShape = z.infer<typeof TableShapeSchema>;
+
+export function defineTable(config: Partial<z.input<typeof TableShapeSchema>>): TableShape {
+  return TableShapeSchema.parse({
+    columns: config.columns ?? [],
+    layout: { ...config.layout, title: config.layout?.title || "Data Table" },
+    state: { ...config.state, status: config.state?.status ?? "idle" },
+    actions: config.actions ?? [],
+  });
+}

@@ -11,11 +11,12 @@ business applications.
 | Change | Authored source |
 | --- | --- |
 | Business MVC sample | [Suppliers declaration](examples/business-mvc/suppliers.ts) and [TypeScript scaffold](src/generator/scaffold/record.ts) |
+| Generator graphics | [Zod declarations](src/schema/graphic.ts), [View template](src/generator/template/graphic.ts) and [Workbench relation study](workbench/app/model/relation-study.ts) |
 | MVC vocabulary and component dependencies | [mvc.gdsl](../gds/examples/dataset_mvc/mvc.gdsl) and [Kernel rules](../gds/src/collections/dataset/lab/mvc.rs) |
 | Contact in both business examples | [contact.gdsl](examples/business-forms/contact.gdsl) and [MVC templates](../gds/examples/dataset_mvc/templates) |
 | Customers, Invoices, Revenue, navigation and Gallery | [dashboard.gdsl](examples/business-dashboard/dashboard.gdsl), [Dashboard renderer](../gds/examples/dataset_mvc/dashboard/render.rs) and [templates](../gds/examples/dataset_mvc/dashboard/templates) |
 | Doctrine studies | [doctrine.gdsl](examples/organon-doctrine/doctrine.gdsl), [components](examples/organon-doctrine/components) and [Doctrine driver](../gds/examples/dataset_doctrine/design.rs) |
-| Shared React components and theme | [Model UI](src/ui/README.md) and [Zod Shapes](src/schema/graphics). [form_target.rs](../gds/examples/dataset_mvc/form_target.rs) maps each source to an Agent component and output path. |
+| Shared React components and theme | [Model UI](src/ui/README.md) and [Zod Shapes](src/schema). [form_target.rs](../gds/examples/dataset_mvc/form_target.rs) maps each source to an Agent component and output path. |
 | Business data, specialized tables and server adapters | [Original Dashboard](workbench/app) and [TypeScript renderer](../gds/examples/dataset_mvc/typescript.rs) |
 | Contact in the original Dashboard only | [Handwritten record](workbench/app/data/schema/contact.ts). This is separate from the GDSL Contact. |
 | Package setup, tests, scripts and database migrations | Tracked files in each [example package](examples/README.md) |
@@ -60,17 +61,25 @@ before replacing an installation.
 | [src/data](src/data/index.ts) and [src/execution](src/execution/index.ts) | SDK services, FactStore, SQL generation and hydration, exercised in [package tests](test). The business apps have separate Prisma clients. |
 | [prisma](prisma) | Package-level schema and database scripts. The original Dashboard has [its own schema](workbench/app/data/prisma/schema.prisma). Both [Dashboard](workbench/scripts/dashboard.sh) and [Business Dashboard](examples/business-dashboard/scripts/postgres.sh) read the shared seed SQL in `prisma/backups`. |
 
-### One name, three Form contracts
+### From a declaration to React
 
-- [schema/shape.ts](src/schema/shape.ts) defines the SDK Form with identity, fields and optional layout.
-- [sdsl/types.ts](src/sdsl/types.ts) extends the Logic Form. [recordShape](src/sdsl/record.ts) uses this contract.
-- [schema/graphics/form.ts](src/schema/graphics/form.ts) defines fields, layout and state for the shared Dashboard JSX adapter.
+The [Model schema](src/schema/index.ts) is a flat SDK. Each module owns
+the Zod definitions for a concept and any projection a component needs.
+The [FactStore contracts](src/schema/fact.ts) and the display projections
+can both be used without loading React.
 
-A proposed first handoff to a TS Agent generator is to take the saved MVC
-record for one Contact and reproduce the current Zod and Form outputs in
-TypeScript. Compare validation, controls and Plans against the current Rust
-output. The generator reads shared Shapes from `src/schema/graphics` and
-writes application schemas into each example.
+The [record SDSL](src/sdsl/record-model.ts) specializes the
+[Logic specification](../logic/src/schema/sdsl.ts).
+[recordShape](src/sdsl/record.ts) uses the [Logic Form extensions](src/sdsl/types.ts)
+to expose fields to Form MVC. The editor uses [recordField](src/schema/form.ts)
+to project each field into a control. The editor also reuses the SDK's
+[general Form](src/schema/shape.ts) options, layout and state contracts.
+
+The TypeScript scaffold and Workbench share these projections directly.
+The Rust generators install copies from `src/schema` into standalone apps.
+See the [Contact pipeline](doc/INDEX.md#the-contact-pipeline) for the
+Prisma data path and the [component map](src/ui/README.md#shapes-and-rendering)
+for the React consumers.
 
 See the [SDK guide](doc/INDEX.md) for the Agent APIs and the
 [example guide](examples/README.md) for regeneration and standalone experiments.

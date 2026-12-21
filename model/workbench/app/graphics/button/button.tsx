@@ -1,11 +1,11 @@
 import { ReactNode } from 'react';
-import { ButtonShape } from '@graphics/schema/button';
-import { ButtonShapeAdapter } from './adapter';
+import type { ButtonControl } from '@graphics/schema/button';
+import { ButtonRenderer } from './renderer';
 
 /**
  * Abstract base class for all button types
  */
-export abstract class Button<T extends ButtonShape> {
+export abstract class Button<T extends ButtonControl> {
   /**
    * Get the button shape configuration
    */
@@ -23,6 +23,6 @@ export abstract class Button<T extends ButtonShape> {
    * Render implementation - uses adapter
    */
   protected renderButton(shape: T): ReactNode {
-    return ButtonShapeAdapter.toJSX(shape);
+    return <ButtonRenderer shape={shape} />;
   }
 }

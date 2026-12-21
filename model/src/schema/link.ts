@@ -48,3 +48,43 @@ export const LinkShapeSchema = FormShapeSchema.extend({
 });
 
 export type LinkShape = z.infer<typeof LinkShapeSchema>;
+
+// Page links have a concrete, validated destination.
+export const LinkSchema = z.object({
+  label: z.string().trim().min(1),
+  href: z.string().trim().min(1).refine(value => {
+    if (/[\u0000-\u001f\\]/.test(value) || value.startsWith('//')) return false;
+    const url = URL.parse(value, 'https://dashboard.local/');
+    return url !== null && ['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol);
+  }, 'Expected a page, web address, email or telephone link'),
+  active: z.boolean().optional(),
+  relation: z.enum(['navigate', 'action', 'reference']).optional(),
+  icon: z.enum(['pencil', 'trash', 'plus', 'arrow', 'code', 'table', 'trace']).optional(),
+});
+
+export type Link = z.infer<typeof LinkSchema>;
+export type BreadcrumbItem = Link;
+
+export const BreadcrumbSchema = z.object({
+  path: z.array(LinkSchema),
+  separator: z.string().optional().default('/'),
+  font: z.string().optional(),
+});
+
+export type Breadcrumb = z.infer<typeof BreadcrumbSchema>;
+
+export function pageLink(link: Link | LinkShape): Link {
+  if (!('layout' in link)) return link;
+  const { href, label, icon, relation } = link.layout;
+  const icons: Record<string, Link['icon']> = {
+    edit: 'pencil', delete: 'trash', create: 'plus', view: 'arrow',
+    pencil: 'pencil', trash: 'trash', plus: 'plus', eye: 'arrow',
+    code: 'code', table: 'table', trace: 'trace', arrow: 'arrow',
+  };
+  return {
+    label, href: href ?? '#',
+    icon: icons[icon ?? relation ?? ''],
+    relation: link.type === 'external' || link.type === 'reference' ? 'reference'
+      : link.type === 'action' || relation === 'create' ? 'action' : 'navigate',
+  };
+}

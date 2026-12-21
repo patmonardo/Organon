@@ -75,7 +75,7 @@ subfeature email: string as email max 254 unique;
 | Which values can enter the application? | [Zod data, state, shape, create, update and input schemas](app/data/schema/contact.ts) |
 | Which Features and Plans can the Agent see? | [Contact specification](app/data/contact-program.ts) and [context](http://127.0.0.1:3010/context) |
 | Which controls can display the field? | [Graphics schema](app/graphics/schema/contact.ts) and [ContactForm](app/graphics/form/contact.ts) |
-| How does the form become JSX? | [ContactView](app/view/contact.ts) → [FormView](app/view/form.ts) → [Form](app/graphics/form/form.ts) → [RecordForm](app/graphics/form/record.tsx) → [JSX adapter](app/graphics/adapter/jsx.tsx) |
+| How does the form become JSX? | [ContactView](app/view/contact.ts) → [FormView](app/view/form.ts) → [Form](app/graphics/form/form.ts) → [RecordForm](app/graphics/form/record.tsx) → [FormRenderer](app/graphics/form/renderer.tsx) → [FieldRenderer](app/graphics/form/field.tsx) |
 | How does a draft reach the database? | [Next action](app/(controller)/contacts/actions/create.tsx) → [ContactController](app/controller/contact.tsx) → [saveRecord](app/controller/record.ts) → [ContactModel](app/model/contact.ts) |
 | Where does uniqueness hold across records? | [Prisma schema](prisma/schema.prisma) and [PostgreSQL migration](prisma/migrations/0001_contacts/migration.sql) |
 | How does a read become a page? | [List route](app/(controller)/contacts/page.tsx) → controller → model → view → [ContactTable](app/graphics/table/contact.tsx) |

@@ -32,11 +32,15 @@
   },
   "dependencies": {
     "@heroicons/react": "catalog:dashboard",
+    "@mathjax/src": "4.1.3",
+    "@mermaid-js/diagram-flowchart": "13.0.0",
+    "@mermaid-js/mermaid-base": "13.0.0",
     "@organon/logic": "workspace:*",
     "@organon/task": "workspace:*",
     "@prisma/client": "catalog:dashboard",
     "@radix-ui/react-tooltip": "catalog:dashboard",
     "clsx": "^2.1.1",
+    "recharts": "catalog:dashboard",
     "tailwind-merge": "3.7.3",
     "zod": "catalog:dashboard"
   },

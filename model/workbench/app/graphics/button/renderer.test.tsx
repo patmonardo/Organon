@@ -2,7 +2,7 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
 import { ButtonRenderer } from "./renderer";
-import { defineButton } from "../schema/button";
+import { defineButtonControl } from "../schema/button";
 import { TableActionSchema } from "../schema/table";
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -22,7 +22,7 @@ describe("ButtonRenderer", () => {
     const action = TableActionSchema.parse({
       id: "delete", type: "delete", label: "Delete contact", icon: "trash", variant: "danger",
     });
-    const shape = defineButton({ ...action, href: "/contacts/1/delete", srOnly: true });
+    const shape = defineButtonControl({ ...action, href: "/contacts/1/delete", srOnly: true });
     render(<ButtonRenderer shape={shape} />);
     const link = screen.getByRole("link", { name: "Delete contact" });
     expect(link.classList.contains("text-danger")).toBe(true);
@@ -35,7 +35,7 @@ describe("ButtonRenderer", () => {
 
   it("renders a link when href is provided", () => {
     // Use the helper function to ensure proper shape
-    const shape = defineButton({
+    const shape = defineButtonControl({
       variant: "primary",
       label: "Edit Item",
       href: "/edit/123",
@@ -52,7 +52,7 @@ describe("ButtonRenderer", () => {
     const handleClick = vi.fn();
 
     // Ensure proper typing of the onClick function
-    const shape = defineButton({
+    const shape = defineButtonControl({
       variant: "danger",
       label: "Delete",
       icon: "trash",
@@ -69,7 +69,7 @@ describe("ButtonRenderer", () => {
 
   it("shows confirmation dialog when confirmMessage is set", () => {
     const handleClick = vi.fn();
-    const shape = defineButton({
+    const shape = defineButtonControl({
       variant: "danger",
       label: "Delete",
       confirmMessage: "Are you sure?",
@@ -92,7 +92,7 @@ describe("ButtonRenderer", () => {
   });
 
   it("applies the correct CSS classes based on variant", () => {
-    const shape = defineButton({
+    const shape = defineButtonControl({
       variant: "primary",
       label: "Submit",
     });
@@ -105,7 +105,7 @@ describe("ButtonRenderer", () => {
   });
 
   it("renders icon when provided", () => {
-    const shape = defineButton({
+    const shape = defineButtonControl({
       variant: "secondary",
       label: "Settings",
       icon: "cog",
@@ -122,7 +122,7 @@ describe("ButtonRenderer", () => {
   });
 
   it("applies disabled state when specified", () => {
-    const shape = defineButton({
+    const shape = defineButtonControl({
       variant: "primary",
       label: "Submit",
       disabled: true,

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { ListShapeSchema, type ListShape } from '@graphics/schema/list';
+import { DisplayListSchema, type DisplayList } from '@graphics/schema/list';
 import { renderList } from './render';
 
 afterEach(cleanup);
 
-const list: ListShape = {
+const list: DisplayList = {
   label: 'customers',
   items: Array.from({ length: 12 }, (_, index) => ({
     id: 'private-' + index,
@@ -68,8 +68,8 @@ describe('List', () => {
   });
 
   it('rejects ambiguous keys, invalid page sizes and malformed relations', () => {
-    expect(ListShapeSchema.safeParse({ ...list, items: [list.items[0], list.items[0]] }).success).toBe(false);
-    expect(ListShapeSchema.safeParse({ ...list, navigation: { pageSize: 0 } }).success).toBe(false);
-    expect(ListShapeSchema.safeParse({ ...list, relations: [{ label: 'Missing' }] }).success).toBe(false);
+    expect(DisplayListSchema.safeParse({ ...list, items: [list.items[0], list.items[0]] }).success).toBe(false);
+    expect(DisplayListSchema.safeParse({ ...list, navigation: { pageSize: 0 } }).success).toBe(false);
+    expect(DisplayListSchema.safeParse({ ...list, relations: [{ label: 'Missing' }] }).success).toBe(false);
   });
 });

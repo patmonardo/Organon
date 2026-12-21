@@ -41,9 +41,8 @@ import { CustomerTable } from './customer';
  *    - Bridges business domain with presentation
  *
  * 4. ADAPTER-RENDERER PATTERN
- *    - TableShapeAdapter (server): The noumenal - processes raw data out of sight
- *    - TableRenderer (client): The phenomenal - presents data in perceptible form
- *    - Adapter: The transcendental bridge connecting the two worlds
+ *    - Table.renderJSX passes the specialized table, its shape and rows to TableRenderer.
+ *    - TableRenderer calls the table's cell and action methods for each row.
  */
 
 // Mock the renderer component since we're testing the table logic, not the rendering

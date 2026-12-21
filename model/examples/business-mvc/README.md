@@ -32,7 +32,7 @@ The Rust example generators retain their own build and install workflows.
 | [Scaffold](../../src/generator/scaffold/record.ts) | Build the triad and expose a declaration-only Agent context. |
 | [Model](../../src/generator/application/record.ts) | Validate rows, generate identities, check uniqueness, query and persist. |
 | [Controller](../../src/generator/component/record-controller.ts) | Resolve screens, bind route identities and enforce the declared Plans. |
-| [View template](../../src/generator/template/record.tsx) | Compose the shared Table, Search, Pagination, RecordForm, links, breadcrumbs and card with the detail and confirmation screens. |
+| [View template](../../src/generator/template/record.ts) and [RecordPage](../../src/ui/record/page.tsx) | Compose the shared Table, Search, Pagination, RecordForm, links, breadcrumbs and card with the detail and confirmation screens. |
 | [Catalog](../../src/generator/catalog/record.ts) | Describe the Components used by each Plan for inspection. |
 | [Next bridge](../../workbench/app/(controller)/samples/suppliers) | Forward route parameters and server actions, handle missing pages and redirect after a write. |
 

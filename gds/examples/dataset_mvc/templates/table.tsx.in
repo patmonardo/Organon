@@ -1,7 +1,7 @@
 import type { {{model}} } from "@data/schema/{{id}}";
 import { specification } from "@data/{{id}}-program";
 import { defineTable, type TableShape, type TableColumn, type TableAction } from "@graphics/schema/table";
-import { defineButton } from "@graphics/schema/button";
+import { defineButtonControl } from "@graphics/schema/button";
 import { ButtonRenderer } from "@graphics/button/renderer";
 import { Table } from "./table";
 
@@ -29,7 +29,7 @@ export class {{model}}Table extends Table<TableShape> {
 
   renderActions(row: {{model}}, actions: TableAction[]) {
     return actions.map(({ id, label, icon }) => (
-      <ButtonRenderer key={id} shape={defineButton({
+      <ButtonRenderer key={id} shape={defineButtonControl({
         href: `/{{route}}/${row.id}/${id}`, label, icon, variant: id === "delete" ? "danger" : "secondary", srOnly: true,
       })} />
     ));

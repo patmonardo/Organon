@@ -1,14 +1,14 @@
 import { CustomerImagePathSchema } from '@data/schema/customer';
 import type { OperationResult } from '@data/schema/base';
-import type { ImageShape } from '@graphics/schema/image';
+import type { AvatarShape } from '@graphics/schema/image';
 import { AvatarImage } from './avatar';
 
 export class CustomerImage extends AvatarImage {
-  constructor(config: Partial<ImageShape>) {
+  constructor(config: Partial<AvatarShape>) {
     super({ alt: 'Customer image', size: { width: 100, height: 100 }, ...config });
   }
 
-  protected create(): OperationResult<ImageShape> {
+  protected create(): OperationResult<AvatarShape> {
     if (!CustomerImagePathSchema.safeParse(this.config.src).success) {
       return { status: 'error', data: null, message: 'Expected a local customer image' };
     }

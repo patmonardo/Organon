@@ -1,4 +1,4 @@
-import { ButtonShape, defineButton } from '@graphics/schema/button';
+import { type ButtonControl, defineButtonControl } from '@graphics/schema/button';
 import { Button } from './button';
 
 /**
@@ -9,7 +9,7 @@ export type InvoiceAction = 'edit' | 'delete' | 'view' | 'create';
 /**
  * Button specifically for customer actions
  */
-export class InvoiceButton extends Button<ButtonShape> {
+export class InvoiceButton extends Button<ButtonControl> {
   constructor(
     private readonly invoiceId: string,
     private readonly action: InvoiceAction
@@ -17,10 +17,10 @@ export class InvoiceButton extends Button<ButtonShape> {
     super();
   }
 
-  protected getButtonShape(): ButtonShape {
+  protected getButtonShape(): ButtonControl {
     switch (this.action) {
       case 'edit':
-        return defineButton({
+        return defineButtonControl({
           variant: 'secondary',
           icon: 'pencil',
           iconSource: 'heroicons',
@@ -31,7 +31,7 @@ export class InvoiceButton extends Button<ButtonShape> {
         });
 
       case 'delete':
-        return defineButton({
+        return defineButtonControl({
           variant: 'danger',
           icon: 'trash',
           iconSource: 'heroicons',
@@ -48,7 +48,7 @@ export class InvoiceButton extends Button<ButtonShape> {
         });
 
       case 'view':
-        return defineButton({
+        return defineButtonControl({
           variant: 'ghost',
           icon: 'eye',
           iconSource: 'heroicons',
@@ -57,7 +57,7 @@ export class InvoiceButton extends Button<ButtonShape> {
         });
 
       case 'create':
-        return defineButton({
+        return defineButtonControl({
           variant: 'primary',
           icon: 'plus',
           iconSource: 'heroicons',

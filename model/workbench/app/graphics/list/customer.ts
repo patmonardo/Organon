@@ -1,8 +1,8 @@
 //@graphics/list/customer.ts
 import { Customer } from "@/data/schema/customer";
-import { ListShape } from "@graphics/schema/list";
+import type { DisplayList } from "@graphics/schema/list";
 
-export function createCustomerList(customers: Customer[]): ListShape {
+export function createCustomerList(customers: Customer[]): DisplayList {
   return {
     items: customers.map(customer => ({
       id: customer.id,

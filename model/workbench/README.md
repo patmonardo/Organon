@@ -21,6 +21,14 @@ The [TypeScript sample](../examples/business-mvc/README.md) runs with
 Open **Application design · SDSL** to inspect the declaration and its
 React Components. This sample saves to a separate local JSON file.
 
+## Generator graphics
+
+Open [Graphics](http://127.0.0.1:3000/samples/graphics) under Design with
+`pnpm dev`. Add or remove A → C and inspect how one relation determines the
+Mermaid diagram, outgoing edge counts and two paths checked for transitivity.
+MathJax displays the rule alongside its HOL Light notation. The example needs
+no database, Kernel or proof session. See the [graphics declarations](../src/ui/README.md#generator-graphics).
+
 ## DataFrame studies
 
 From the Organon root, start just the Dashboard for the recorded lessons.

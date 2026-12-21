@@ -1,3 +1,3 @@
 'use client';
 
-export { ButtonRenderer } from '../../../../src/ui/components/button/renderer';
+export { ButtonRenderer } from '../../../../src/ui/button/renderer';

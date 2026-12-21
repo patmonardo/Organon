@@ -7,7 +7,7 @@ export const ImageSizeSchema = z.object({
   aspectRatio: z.string().optional()
 });
 
-export const ImageShapeSchema = FormShapeSchema.extend({
+const ImageProperties = z.object({
   src: z.string().url(),
   alt: z.string(),
   size: ImageSizeSchema,
@@ -18,6 +18,15 @@ export const ImageShapeSchema = FormShapeSchema.extend({
   quality: z.number().min(1).max(100).default(75)
 });
 
+export const ImageShapeSchema = FormShapeSchema.extend(ImageProperties.shape);
+
+// A rendered avatar needs concrete pixel dimensions and can use a local asset.
+export const AvatarSchema = ImageProperties.extend({
+  src: z.union([z.string().regex(/^\/(?![\/\\])[^\\]+$/), z.url({ protocol: /^https?$/ })]),
+  size: ImageSizeSchema.extend({ width: z.int().positive(), height: z.int().positive() }),
+  quality: z.int().min(1).max(100).default(75),
+});
+export type AvatarShape = z.infer<typeof AvatarSchema>;
+
 export type ImageSize = z.infer<typeof ImageSizeSchema>;
 export type ImageShape = z.infer<typeof ImageShapeSchema>;
-

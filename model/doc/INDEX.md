@@ -47,6 +47,40 @@ returns the specification, shape and context together. It reads no contact
 records. The [record tests](../test/record.test.ts) check that the projections
 agree on Feature identity, constraints and Plan dependencies.
 
+## The Contact pipeline
+
+In Workbench, **Prisma DataFrame** describes the role of the Model.
+[ContactModel.list](../workbench/app/model/contact.ts) returns typed rows
+and a page count from one Prisma transaction. The current implementation
+uses ordinary records. It requires no separate DataFrame class.
+
+```mermaid
+flowchart LR
+    S["SDSL · Model, Features, Plans"] --> C["ContactController"]
+    C -->|resolve list or search| M["ContactModel · Prisma"]
+    M -->|rows and page count| T["Table component"]
+    S -->|columns and actions| T
+    M -->|one row| F["RecordForm component"]
+    S -->|editor fields| F
+    T -->|React elements| V["View"]
+    F -->|React elements| V
+    V -->|user action| C
+```
+
+The [Controller](../workbench/app/controller/contact.ts) selects a declared
+operation. The [View](../workbench/app/view/contact.tsx) composes React
+components, supplying their Shapes separately from row values. The same
+[field projection](../src/schema/form.ts) serves the Prisma-backed
+[Contact editor](../workbench/app/view/contact-fields.ts) and the
+[TypeScript scaffold](../src/generator/scaffold/record.ts). The Suppliers
+sample uses a local JSON store.
+
+The [Agent](../src/sdsl/record-context.ts) can inspect Features and Plans
+before a query runs. The [FactStore](../src/data/fact-store.ts) uses
+[Appearance, Fact and Assertion](../src/schema/fact.ts). The separate
+[analytical execution path](execution-stack.md) generates SQL from a
+DataView and can bind results to a Form through a SemanticHydrator.
+
 ## Model, Feature and Plan
 
 This is the Agent's analogue of MetaFrame. The Model identifies the record.

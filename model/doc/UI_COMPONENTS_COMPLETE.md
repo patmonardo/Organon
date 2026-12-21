@@ -49,39 +49,17 @@ Successfully migrated and created a complete React UI component library from San
 - Comprehensive skeleton components
 - Shimmer animations
 
-## File Structure
+## File structure
 
-```
-model/src/ui/components/
-├── lib/
-│   └── utils.ts              # cn() utility
-├── button/
-│   ├── button.tsx            # ButtonRenderer
-│   └── link.tsx              # LinkRenderer
-├── card/
-│   ├── card.tsx              # Card renderers
-│   └── primitives.tsx        # Card primitives
-├── list/
-│   ├── list.tsx              # ListRenderer
-│   ├── breadcrumbs.tsx       # BreadcrumbsRenderer
-│   ├── pagination.tsx        # PaginationRenderer
-│   ├── navlinks.tsx          # NavLinksRenderer ⭐ NEW
-│   └── sidenav.tsx           # SideNavRenderer ⭐ NEW
-├── search/
-│   └── search.tsx            # SearchRenderer
-├── table/
-│   └── table.tsx             # TableRenderer
-├── text/
-│   └── text.tsx              # TextRenderer ⭐ NEW
-├── skeleton/
-│   └── skeletons.tsx         # Loading skeletons
-├── theme/                     ⭐ NEW
-│   ├── colors.ts             # Color system
-│   ├── spacing.ts            # Spacing, radius, shadows
-│   ├── typography.ts         # Font system
-│   └── index.ts              # Unified theme
-└── index.ts                  # Component exports
-```
+[Model UI](../src/ui/README.md) is the React component library. The
+[entry point](../src/ui/index.ts) exports components from each group
+and the React adapters. The TypeScript generator imports individual
+renderers directly, for example [RecordForm](../src/ui/form/record.tsx)
+and [TableRenderer](../src/ui/table/table.tsx).
+
+The [Model schemas](../src/schema/index.ts) define the data each component
+accepts. The [generator map](../../gds/examples/dataset_mvc/form_target.rs)
+selects the same sources for standalone applications.
 
 ## Usage Examples
 

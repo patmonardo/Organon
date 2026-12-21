@@ -12,8 +12,8 @@
       "DOM.Iterable"
     ],
     "paths": {
-      "@graphics/schema/*": ["./src/schema/graphics/*"],
-      "@graphics/*": ["./src/ui/components/*"],
+      "@graphics/schema/*": ["./src/schema/*"],
+      "@graphics/*": ["./src/ui/*"],
       "@organon/logic/dist/*": [
         "../logic/dist/*"
       ],

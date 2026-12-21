@@ -1,8 +1,8 @@
 //@graphics/list/invoice.ts
 import { Invoice } from "@/data/schema/invoice";
-import { ListShape } from "@graphics/schema/list";
+import type { DisplayList } from "@graphics/schema/list";
 
-export function createInvoiceList(invoices: Invoice[]): ListShape {
+export function createInvoiceList(invoices: Invoice[]): DisplayList {
   return {
     items: invoices.map(invoice => ({
       id: invoice.id,

@@ -1,1 +1,1 @@
-export * from '../../../../src/ui/components/table/base';
+export * from '../../../../src/ui/table/base';

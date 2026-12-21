@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { LinkSchema } from '@graphics/schema/link';
-import { ListShapeSchema, type ListShape } from '@graphics/schema/list';
+import { DisplayListSchema, type DisplayList } from '@graphics/schema/list';
 import { LinkRenderer } from '@graphics/list/link';
 import { renderList } from '@graphics/list/render';
 import type { GalleryModel } from '@model/gallery';
@@ -52,9 +52,9 @@ export function Links(props: Preview) {
 }
 
 export function Lists({ items, ...props }: Preview & { items: GalleryModel['items'] }) {
-  const [layout, setLayout] = useState<ListShape['layout']['type']>('linear');
+  const [layout, setLayout] = useState<DisplayList['layout']['type']>('linear');
   const [paginate, setPaginate] = useState(true);
-  const inputs = ListShapeSchema.parse({
+  const inputs = DisplayListSchema.parse({
     label: 'business models', items, layout: { type: layout, spacing: 'compact' },
     navigation: { search: true, pagination: paginate, pageSize: 2 },
   });

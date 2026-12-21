@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { control, type trace } from '@controller/business';
-import { ShapeToJSXAdapter } from '@graphics/adapter/jsx';
+import { FieldRenderer } from '@graphics/form/field';
 import { factLink, summary, type Study } from './model';
 
 export function AgentTrace({ model, features, plans, result }: Study & {
@@ -35,7 +35,7 @@ export function AgentTrace({ model, features, plans, result }: Study & {
         <div className="grid divide-y divide-slate-200 lg:grid-cols-2 lg:divide-x lg:divide-y-0">
           <div className="min-w-0 space-y-4 p-5">
             <h3 className="font-semibold">Human view</h3>
-            {field && <fieldset disabled>{ShapeToJSXAdapter.renderField(field, {})}</fieldset>}
+            {field && <fieldset disabled><FieldRenderer field={field} /></fieldset>}
             {feature && <p className="text-sm text-slate-600">{feature.datatype} · {feature.kind}
               {feature.references && ' · Customer options are loaded only in the editor'}
               {!field && ' · Read-only series'}</p>}

@@ -1,1 +1,1 @@
-export * from '../../../../src/schema/graphics/link';
+export * from '../../../../src/schema/link';
