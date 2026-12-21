@@ -128,9 +128,9 @@ checks that manifest before the Next page prepares the previews.
 `query` and resets `page` in the URL. The Next controller and server model
 apply the business Plan. The delay is a UI choice in the shared component.
 
-`Agent.Customers` supplies the [Customer image](../../dashboard/app/graphics/image/customer.ts)
+`Agent.Customers` supplies the [Customer image](../../workbench/app/graphics/image/customer.ts)
 to both Customer and Invoice tables. The form and thumbnail share the
-[local path rule](../../dashboard/app/data/schema/customer.ts). The server
+[local path rule](../../workbench/app/data/schema/customer.ts). The server
 prepares the image Shape. The [React avatar](../../src/ui/components/image/renderer.tsx)
 shows initials when a picture is absent or fails to load.
 

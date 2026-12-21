@@ -73,7 +73,7 @@ TSJSON releases the PreparedForm and its AppFrame after the preview. A later
 identifies the program and cannot pin a graph, authorize execution or
 guarantee that a model or algorithm setting will be accepted at runtime.
 
-The [Dashboard Contact experiment](../dashboard/README.md#compare-two-contact-runs)
+The [Dashboard Contact experiment](../workbench/README.md#compare-two-contact-runs)
 compares each preview with the TaskDaemon ledger and the Form return. A named graph
 can be readable even when the Form still lacks a required Dataset artifact.
 
@@ -134,7 +134,7 @@ direction between a claim and its execution.
 | [GraphCatalog](../../gds/src/types/catalog/service.rs) and [TSJSON catalog operations](../../gds/src/applications/services/graph_store_catalog_dispatch.rs) | A scoped catalog can list named graphs and counts. A name can be rebound to a different store. |
 | [GraphSnapshotIdentity](../../gds/src/types/graph_store/graph_store_loader.rs) and [GraphStoreProjection](../../gds/src/collections/dataset/base_frame/graph_source.rs) | The loader accepts a snapshot identity. The projection supplies the reversible mapping between Dataset Node IDs and numeric IDs local to the projection. |
 | [Form Server](../../gds/src/form/service.rs), [planning](../../gds/src/form/runtime.rs) and [graph execution](../../gds/src/form/graph.rs) | The Form Server evaluates a Form, prepares a GraphFrame plan, runs its TaskFrame and judges the return. It owns publication of a named output graph. |
-| [TaskDaemon](../../gds/src/task/daemon.rs) and [Jobs](../dashboard/README.md#live-taskdaemon-jobs) | The daemon owns admission, status, stop and the ledger. The read-only snapshot exposes recent execution observations. The caller receives the result through the receipt. |
+| [TaskDaemon](../../gds/src/task/daemon.rs) and [Jobs](../workbench/README.md#live-taskdaemon-jobs) | The daemon owns admission, status, stop and the ledger. The read-only snapshot exposes recent execution observations. The caller receives the result through the receipt. |
 | [GraphInferenceWorker](../../gds/src/collections/graphframe/inference.rs) | Optional inference can already run on a supplied TaskDaemon. Generated text carries no execution authority. |
 | [Oculus pipeline](../../gds/src/shell/oculus.rs) and [Document lesson](../../gds/fixtures/collections/dataset/dataset_oculus/README.md) | A Rust host can bind typed Oculus workflows to a Form run. TaskDaemon observes the Shell calls. Oculus returns the Concept judgments. |
 

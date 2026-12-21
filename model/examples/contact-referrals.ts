@@ -7,10 +7,10 @@ import { exampleSession, openKernelSession } from '../../logic/examples/src/gds/
 import { previewForm } from '../src/sdsl/form-preview';
 import { FormReflectionSchema } from '../src/sdsl/form-reflection';
 import { TaskSnapshotSchema } from '../src/sdsl/task-snapshot';
-import { connectApplicationServer } from '../dashboard/app/model/application-rest';
-import { names, links, referrals } from '../dashboard/app/data/referrals';
-import { contactProgram as program } from '../dashboard/app/data/contact-program';
-import { contact } from '../dashboard/app/data/schema/contact';
+import { connectApplicationServer } from '../workbench/app/model/application-rest';
+import { names, links, referrals } from '../workbench/app/data/referrals';
+import { contactProgram as program } from '../workbench/app/data/contact-program';
+import { contact } from '../workbench/app/data/schema/contact';
 
 // Only synthetic IDs and links cross into the graph. Keep the validated records local.
 const contacts = names.map(name =>
@@ -100,7 +100,7 @@ try {
   console.table(scores);
 
   if (process.argv.includes('--record')) {
-    const file = new URL('../dashboard/app/data/contact-referrals.json', import.meta.url);
+    const file = new URL('../workbench/app/data/contact-referrals.json', import.meta.url);
     await writeFile(file, JSON.stringify({ ephemeral, published: { ...published, scores } }, null, 2) + '\n');
     console.log('Saved the Dashboard example', file.pathname);
   }

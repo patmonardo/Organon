@@ -4,7 +4,7 @@ const config: Config = {
   content: [
     './src/**/*.{js,ts,jsx,tsx,mdx}',
     './examples/**/*.{js,ts,jsx,tsx,mdx}',
-    './dashboard/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './workbench/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {

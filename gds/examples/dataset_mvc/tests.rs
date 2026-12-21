@@ -11,7 +11,7 @@ fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
     generate(&language()?, CONTACT, &dir, true)?;
     let folder = FrameFolder::open(&dir)?;
     assert_eq!(folder.stage_count()?, 3);
-    let reference = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/dashboard/app");
+    let reference = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/workbench/app");
     let features: FeatureFrames = folder.read_concept("mf", 2)?;
     assert!(features
         .dependencies
@@ -276,7 +276,7 @@ fn business_dashboard_preserves_relationships_and_authored_controls() -> Result<
         .is_file());
     assert_eq!(
         fs::read_to_string(dir.join("app/graphics/form/invoice.ts"))?,
-        include_str!("../../../model/dashboard/app/graphics/form/invoice.ts")
+        include_str!("../../../model/workbench/app/graphics/form/invoice.ts")
     );
     // Business crosses an Appearance boundary. Check its actual value.
     let admitted = folder.read_appearance(2)?;

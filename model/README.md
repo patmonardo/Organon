@@ -14,11 +14,11 @@ can inspect the resulting specifications and Plans.
 | Customers, Invoices, Revenue, navigation and Gallery | [dashboard.gdsl](examples/business-dashboard/dashboard.gdsl), [Dashboard renderer](../gds/examples/dataset_mvc/dashboard/render.rs) and [templates](../gds/examples/dataset_mvc/dashboard/templates) |
 | Doctrine studies | [doctrine.gdsl](examples/organon-doctrine/doctrine.gdsl), [components](examples/organon-doctrine/components) and [Doctrine driver](../gds/examples/dataset_doctrine/design.rs) |
 | Shared React components and theme | [Model UI](src/ui/README.md) and [Zod Shapes](src/schema/graphics). [form_target.rs](../gds/examples/dataset_mvc/form_target.rs) maps each source to an Agent component and output path. |
-| Business data, specialized tables and server adapters | [Original Dashboard](dashboard/app) and [TypeScript renderer](../gds/examples/dataset_mvc/typescript.rs) |
-| Contact in the original Dashboard only | [Handwritten record](dashboard/app/data/schema/contact.ts). This is separate from the GDSL Contact. |
+| Business data, specialized tables and server adapters | [Original Dashboard](workbench/app) and [TypeScript renderer](../gds/examples/dataset_mvc/typescript.rs) |
+| Contact in the original Dashboard only | [Handwritten record](workbench/app/data/schema/contact.ts). This is separate from the GDSL Contact. |
 | Package setup, tests, scripts and database migrations | Tracked files in each [example package](examples/README.md) |
 
-The original [dashboard/app](dashboard/app) is source. Each `examples/*/app`
+The original [workbench/app](workbench/app) is source. Each `examples/*/app`
 is generated. The local `.frame` holds the installed design and component
 files. A clean Git status cannot rule out edits to these ignored files.
 The two business examples also generate `.mvc-language` and
@@ -56,7 +56,7 @@ before replacing an installation.
 | [src/sdsl](src/sdsl/index.ts) | Record, Form and Agent MVC. The original Dashboard and both business examples resolve selected modules directly from source. Doctrine runs its own server model against Rust. |
 | [src/ui](src/ui/README.md) | Reference library for shared React components and adapters. The [package entry point](src/index.ts) exports the adapters. The original Dashboard re-exports shared components. Each generator installs its selection under `app/graphics`. |
 | [src/data](src/data/index.ts) and [src/execution](src/execution/index.ts) | SDK services, FactStore, SQL generation and hydration, exercised in [package tests](test). The business apps have separate Prisma clients. |
-| [prisma](prisma) | Package-level schema and database scripts. The original Dashboard has [its own schema](dashboard/app/data/prisma/schema.prisma). Both [Dashboard](dashboard/scripts/dashboard.sh) and [Business Dashboard](examples/business-dashboard/scripts/postgres.sh) read the shared seed SQL in `prisma/backups`. |
+| [prisma](prisma) | Package-level schema and database scripts. The original Dashboard has [its own schema](workbench/app/data/prisma/schema.prisma). Both [Dashboard](workbench/scripts/dashboard.sh) and [Business Dashboard](examples/business-dashboard/scripts/postgres.sh) read the shared seed SQL in `prisma/backups`. |
 
 ### One name, three Form contracts
 

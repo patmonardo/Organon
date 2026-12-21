@@ -7,7 +7,7 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
     macro_rules! original {
         ($($path:literal),+) => {{ $(
             files.insert(concat!("app/", $path).into(),
-                include_str!(concat!("../../../model/dashboard/app/", $path)).into());
+                include_str!(concat!("../../../model/workbench/app/", $path)).into());
         )+ }};
     }
     macro_rules! ui {

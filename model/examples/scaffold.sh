@@ -107,8 +107,8 @@ case "$name" in
   business-forms) "$kernel" --inspect . "$contact" ;;
   business-dashboard)
     mkdir -p public/customers public/icons
-    cp -n ../../dashboard/public/customers/*.png public/customers/
-    cp -n ../../dashboard/public/icons/favicon.ico public/icons/
+    cp -n ../../workbench/public/customers/*.png public/customers/
+    cp -n ../../workbench/public/icons/favicon.ico public/icons/
     "$kernel" --check-dashboard . "$contact" dashboard.gdsl ;;
   organon-doctrine) "$kernel" --check ;;
 esac

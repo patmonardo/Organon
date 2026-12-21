@@ -1,9 +1,9 @@
 # Organon Dashboard
 
-From `model/dashboard`, run `pnpm workbench --demo` for the full local setup.
+From `model/workbench`, run `pnpm workbench --demo` for the full local setup.
 From the workspace root, use `corepack pnpm --filter dashboard-v4 workbench --demo`.
 
-| Command in `model/dashboard` | Services alongside Next.js | Default mode |
+| Command in `model/workbench` | Services alongside Next.js | Default mode |
 | --- | --- | --- |
 | `pnpm dev` | None, for recorded studies | Development |
 | `pnpm demo` | Private PostgreSQL with sample data | Production |
@@ -64,7 +64,7 @@ even when the Kernel is connected. **Open Analytics GQL** leads to the
 live query browser when the local Application Server is available.
 
 For a local production build alongside another dev session, run the following
-from `model/dashboard` with the example ports free.
+from `model/workbench` with the example ports free.
 
 ```sh
 PORT=3001 ORGANON_APP_PORT=8081 corepack pnpm workbench --demo --production
@@ -208,7 +208,7 @@ documents** opens the host-bound example in Shell.
 
 Open the [Analytics GQL](http://127.0.0.1:3000/analytics/gql) to query the
 contact graph or another graph in the local catalog. Use `pnpm workbench`
-from `model/dashboard` for live queries. **Preview query** checks the Form,
+from `model/workbench` for live queries. **Preview query** checks the Form,
 then **Run query** starts a job. Editing the query clears the preview.
 **Form IR** shows the request, AppFrame plan and returned Agent context.
 Without the Application Server the page shows a recorded run.
@@ -512,7 +512,7 @@ This first record SDSL supports one Model and string Features. The Prisma schema
 
 ## Use your own database
 
-Set `DATABASE_URL` in `model/dashboard/.env` for a dedicated PostgreSQL database. From that directory run `corepack pnpm run generate`, `corepack pnpm run migrate` and `corepack pnpm run dev`. This path leaves seeding to you.
+Set `DATABASE_URL` in `model/workbench/.env` for a dedicated PostgreSQL database. From that directory run `corepack pnpm run generate`, `corepack pnpm run migrate` and `corepack pnpm run dev`. This path leaves seeding to you.
 
 ## Dashboard architecture
 

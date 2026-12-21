@@ -8,7 +8,7 @@ pub type Files = BTreeMap<String, String>;
 // loading a Dashboard application, package, server or database.
 macro_rules! dashboard {
     ($path:literal) => {
-        include_str!(concat!("../../../model/dashboard/app/", $path))
+        include_str!(concat!("../../../model/workbench/app/", $path))
     };
 }
 
@@ -232,7 +232,7 @@ pub fn render(
                 // Specialize the original Customer page and action signatures.
                 macro_rules! route_file {
                     ($($path:literal),+) => { $(
-                        let template = include_str!(concat!("../../../model/dashboard/app/(controller)/customers/", $path))
+                        let template = include_str!(concat!("../../../model/workbench/app/(controller)/customers/", $path))
                             .replace("Customers", "{{heading}}").replace("customers", "{{route}}")
                             .replace("Customer", "{{model}}").replace("customer", "{{id}}");
                         files.insert(format!("app/(controller)/{route}/{}", $path), bind(&template));

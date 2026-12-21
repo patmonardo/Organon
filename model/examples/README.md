@@ -12,7 +12,7 @@ and React components.
 | [Organon Doctrine](organon-doctrine/README.md) | [Doctrine](organon-doctrine/doctrine.gdsl) | [Doctrine components](organon-doctrine/components) |
 
 Edit shared React components in [Model UI](../src/ui/README.md). The original
-[Dashboard](../dashboard/app) re-exports them and owns the business-specific
+[Dashboard](../workbench/app) re-exports them and owns the business-specific
 implementations. The [component map](../../gds/examples/dataset_mvc/form_target.rs)
 shows which sources each Agent component installs. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
 governs the two business examples.
@@ -65,4 +65,4 @@ corepack pnpm exec tsx --tsconfig model/examples/tsconfig.json model/examples/co
 [AppFrame preview](app-frame-preview.ts) checks the Kernel's plan without
 starting a job. [Contact referrals](contact-referrals.ts) runs PageRank
 on synthetic links. Its optional `--record` flag refreshes the original
-Dashboard's [saved result](../dashboard/app/data/contact-referrals.json).
+Dashboard's [saved result](../workbench/app/data/contact-referrals.json).

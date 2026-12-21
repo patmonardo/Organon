@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document analyzes the structure of the [Organon Dashboard](../dashboard/README.md). It serves as a reference for the "Given Form" generated from the "Pure Form".
+This document analyzes the structure of the [Organon Dashboard](../workbench/README.md). It serves as a reference for the "Given Form" generated from the "Pure Form".
 
 ## Top-Level Path
 
@@ -23,7 +23,7 @@ The application is structured into a 6-layer architecture (Top-Down):
 
 _Substance (Being). Extends `BaseModel`. Wraps `FormShape` and `PrismaClient`._
 
-#### [customer.ts](../dashboard/app/model/customer.ts)
+#### [customer.ts](../workbench/app/model/customer.ts)
 
 ```typescript
 import { prisma } from "@data/client";
@@ -42,7 +42,7 @@ import {
 import { BaseModel } from "./base";
 ```
 
-#### [revenue.ts](../dashboard/app/model/revenue.ts)
+#### [revenue.ts](../workbench/app/model/revenue.ts)
 
 ```typescript
 import { prisma } from "@data/client";
@@ -68,7 +68,7 @@ import { BaseModel } from "./base";
 
 _Representation (Essence). Extends `FormView`. Transforms Data to Graphics._
 
-#### [customer.ts](../dashboard/app/view/customer.ts)
+#### [customer.ts](../workbench/app/view/customer.ts)
 
 ```typescript
 import { ReactNode } from "react";
@@ -80,7 +80,7 @@ import { CustomerTable } from "@graphics/table/customer";
 import { FormView } from "./form";
 ```
 
-#### [revenue.ts](../dashboard/app/view/revenue.ts)
+#### [revenue.ts](../workbench/app/view/revenue.ts)
 
 ```typescript
 import { Revenue } from "@/data/schema/revenue";
@@ -95,7 +95,7 @@ import { FormView } from "./form";
 
 _Mediation (Concept). Orchestrates Model + View._
 
-#### [customer.tsx](../dashboard/app/controller/customer.tsx)
+#### [customer.tsx](../workbench/app/controller/customer.tsx)
 
 ```typescript
 import type { ReactNode } from "react";
@@ -110,7 +110,7 @@ import updateCustomer from "@/(controller)/customers/actions/update";
 import cancelCustomer from "@/(controller)/customers/actions/cancel";
 ```
 
-#### [invoice.tsx](../dashboard/app/controller/invoice.tsx)
+#### [invoice.tsx](../workbench/app/controller/invoice.tsx)
 
 ```typescript
 import type { ReactNode } from "react";
@@ -131,14 +131,14 @@ import cancelInvoice from "@/(controller)/invoices/actions/cancel";
 
 _Next.js App Router (File System Routing)._
 
-#### [customers/page.tsx](<../dashboard/app/(controller)/customers/page.tsx>)
+#### [customers/page.tsx](<../workbench/app/(controller)/customers/page.tsx>)
 
 ```typescript
 import { Suspense } from "react";
 import { CustomerController } from "@controller/customer";
 ```
 
-#### [dashboard/page.tsx](<../dashboard/app/(controller)/dashboard/page.tsx>)
+#### [dashboard/page.tsx](<../workbench/app/(controller)/dashboard/page.tsx>)
 
 ```typescript
 import { Suspense } from "react";
@@ -154,7 +154,7 @@ import { DashboardModel } from "@model/dashboard";
 
 _Manifestation (UI). Pure React Components & Display Schemas._
 
-#### [form/customer.ts](../dashboard/app/graphics/form/customer.ts)
+#### [form/customer.ts](../workbench/app/graphics/form/customer.ts)
 
 ```typescript
 import type { Customer } from "@/data/schema/customer";
@@ -169,7 +169,7 @@ import { Form } from "@graphics/form/form";
 
 _Schema / Storage. Zod Definitions & Prisma._
 
-#### [schema/customer.ts](../dashboard/app/data/schema/customer.ts)
+#### [schema/customer.ts](../workbench/app/data/schema/customer.ts)
 
 ```typescript
 import { z } from "zod";

@@ -3,7 +3,7 @@ packages:
   - model
   - task
   - logic/examples
-  - model/dashboard
+  - model/workbench
   - model/examples/business-forms
   - model/examples/business-dashboard
   - model/examples/organon-doctrine

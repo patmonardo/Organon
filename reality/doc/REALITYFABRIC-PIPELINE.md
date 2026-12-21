@@ -19,7 +19,7 @@ The Logic concern is conceptual validity and coherence of the grounds. The empir
 
 ## One Pulse, from Contact to a revised judgment
 
-Take [Contact.email](../../model/dashboard/app/data/schema/contact.ts) and the question of uniqueness within a proposed import. Use synthetic input. Normalize addresses with the declared record rules before grouping. A proposed Dataset plugin produces one positive count per distinct normalized email. For the example the counts are `[1, 2, 1]`. Keep the addresses out of the export.
+Take [Contact.email](../../model/workbench/app/data/schema/contact.ts) and the question of uniqueness within a proposed import. Use synthetic input. Normalize addresses with the declared record rules before grouping. A proposed Dataset plugin produces one positive count per distinct normalized email. For the example the counts are `[1, 2, 1]`. Keep the addresses out of the export.
 
 ```mermaid
 sequenceDiagram

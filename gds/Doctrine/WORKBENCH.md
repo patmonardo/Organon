@@ -3,7 +3,7 @@
 ## Build a live MetaFrame
 
 Open the [Model builder](http://127.0.0.1:3000/doctrine?view=model) with
-the [local Workbench](../../model/dashboard/README.md#shell-analytics-and-the-live-metaframe).
+the [local Workbench](../../model/workbench/README.md#shell-analytics-and-the-live-metaframe).
 The [starting Model](DATASET/model.json) supplies only the proposal.
 Choose **Analyze Model**. Why must `citations` precede `references` in the
 Plan when the reader appears first in the editor?
@@ -96,7 +96,7 @@ describes what the comparison checks and what survives a trial.
 
 **Can lowercasing change recognition for every token and still have zero
 average effect?** Open [Experimental design](http://127.0.0.1:3000/doctrine/experiments)
-in the [local Workbench](../../model/dashboard/README.md#shell-analytics-and-the-live-metaframe).
+in the [local Workbench](../../model/workbench/README.md#shell-analytics-and-the-live-metaframe).
 The [starting study](DATASET/recognition.json) identifies three token
 occurrences. Predict the outcome before you run it.
 
@@ -227,7 +227,7 @@ branches. The [Agent evidence](http://127.0.0.1:3000/doctrine/features/context?c
 identifies the same input, provider links, available values and recorded
 refusals. Use `conflict=none` to inspect the original result.
 
-With the [live Workbench](../../model/dashboard/README.md#shell-analytics-and-the-live-metaframe),
+With the [live Workbench](../../model/workbench/README.md#shell-analytics-and-the-live-metaframe),
 select **Preview Model** and **Run Model**. The Shell gives MetaFrame the
 input values and the four proposed Features. It derives the dependencies
 again. **Query the Feature graph** asks BaseFrame about the recorded
@@ -418,7 +418,7 @@ with `cargo run --locked -p gds --example dataframe_windows -- --record`.
 
 ## The BaseFrame collection
 
-Open the [recorded library](http://127.0.0.1:3000/doctrine?view=library) in the [Organon Dashboard](../../model/dashboard/README.md).
+Open the [recorded library](http://127.0.0.1:3000/doctrine?view=library) in the [Organon Dashboard](../../model/workbench/README.md).
 Start with **Test a verb** in [Exemplar 036](EXEMPLARS/dataset/036-sentence-scope.md).
 Choose **fly** and switch between the two sentences. The same verb remains
 possible for the shared subject. Only one sentence has a direct link to it.

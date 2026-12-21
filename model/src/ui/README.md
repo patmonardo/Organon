@@ -2,7 +2,7 @@
 
 Edit shared React components in [components](components/index.ts) and their
 Zod contracts in [schema/graphics](../schema/graphics). The original
-[Dashboard](../../dashboard/app/graphics) re-exports these files through its
+[Dashboard](../../workbench/app/graphics) re-exports these files through its
 existing imports. The [Rust component map](../../../gds/examples/dataset_mvc/form_target.rs)
 selects source files by Agent component and installs copies under each
 generated app's `app/graphics`. Use [preview](../../examples/README.md#review-a-change)

@@ -222,7 +222,7 @@ host’s bindings and owns its outputs. Plugin workflows continue to use
 
 ### Workbench Models
 
-The [Agent](../../model/dashboard/app/model/analytics-form.ts) previews a
+The [Agent](../../model/workbench/app/model/analytics-form.ts) previews a
 read-only Form, checks the graph and scheduled dependencies, then evaluates
 the Form through the Application Server. The [Kernel](../src/shell/sml.rs)
 builds and fits the Model. The browser can submit two bounded specifications
@@ -285,7 +285,7 @@ Feature establishes a LogicFrame conclusion.
 
 ### What the Dashboard reflects
 
-The local [Model builder](../../model/dashboard/app/view/model-builder.tsx)
+The local [Model builder](../../model/workbench/app/view/model-builder.tsx)
 starts from [an editable input](../Doctrine/DATASET/model.json). It contains
 no recorded verdicts. The standalone Task runs in the Workbench's
 `metaframe-workbench` graph context. The server creates a single node
@@ -330,7 +330,7 @@ determination. The Plan can then say why a proposed Feature conflicts
 with it. In turn, the Model, Features and Plan of a realized stage can be
 read as a graph through
 [`stage_sources`](../src/collections/dataset/meta_frame/inspection.rs).
-Doctrine 038 retains its recorded provider graph. The [GQL designer](../../model/dashboard/app/view/stage-designer.tsx)
+Doctrine 038 retains its recorded provider graph. The [GQL designer](../../model/workbench/app/view/stage-designer.tsx)
 queries the current Model through the reverse composition.
 
 ### From an SML fit back to GQL

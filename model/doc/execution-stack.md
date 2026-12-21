@@ -32,7 +32,7 @@ a plan. The hydrator maps those rows to fields, collections and metrics.
 
 ## Dashboard persistence
 
-The dashboard calls [Prisma](../dashboard/app/data/client.ts)
-directly from its [models](../dashboard/app/model/) and persists
+The dashboard calls [Prisma](../workbench/app/data/client.ts)
+directly from its [models](../workbench/app/model/) and persists
 records in PostgreSQL. The [Neo4j repositories](../../logic/src/repository/)
 belong to Logic and are separate from dashboard storage.

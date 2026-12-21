@@ -10,7 +10,7 @@ Objects of a [Subject–Object Pipeline](SUBJECT-OBJECT-PIPELINE.md).
 
 ## What runs today
 
-The [Dashboard](../../model/dashboard/README.md#form-catalog) presents one
+The [Dashboard](../../model/workbench/README.md#form-catalog) presents one
 searchable list from [FormCatalog::snapshot](../src/form/catalog.rs).
 The [Application Server](APPLICATION-SERVER.md) accepts `form_eval.catalog`
 over TSJSON and `POST /v0.3/form_eval/catalog` over REST with the usual
@@ -117,7 +117,7 @@ organon_request form_eval/savedCatalog "$scope"
 organon_request form_eval/catalog "$scope"
 ```
 
-Open **Last snapshot** on the [Dashboard](../../model/dashboard/README.md#form-catalog).
+Open **Last snapshot** on the [Dashboard](../../model/workbench/README.md#form-catalog).
 Both save and read return `data.record` with `username`, `databaseId`, the UTC
 `savedAt` time and the versioned `catalog`. The [record writer](../src/form/catalog/record.rs)
 writes a temporary file beside its destination, syncs it and renames it

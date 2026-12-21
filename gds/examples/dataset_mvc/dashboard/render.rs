@@ -6,7 +6,7 @@ use design::{Design, Entity};
 use std::fmt::Write;
 
 macro_rules! original {
-    ($($part:literal),+) => { include_str!(concat!("../../../../model/dashboard/app/", $($part),+)) };
+    ($($part:literal),+) => { include_str!(concat!("../../../../model/workbench/app/", $($part),+)) };
 }
 macro_rules! shared {
     ($files:ident, $($path:literal),+ $(,)?) => { $(

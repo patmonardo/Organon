@@ -280,7 +280,7 @@ export function JobsView({ reading, jobId }: { reading?: ReturnType<typeof doctr
         <div className="rounded-xl border border-slate-200 px-5 py-14 text-center">
           {isError ? <QueueListIcon className="mx-auto w-9 text-blue-600" /> : <ArrowPathIcon className="mx-auto w-7 animate-spin text-slate-400" />}
           <h2 className="mt-3 font-medium">{isError ? 'Connect a Kernel session' : 'Reading the job table…'}</h2>
-          {isError && <p className="mt-2 text-sm text-slate-600">To watch the example, run <code className="rounded bg-slate-100 px-1.5 py-1">corepack pnpm jobs</code> in model/dashboard.</p>}
+          {isError && <p className="mt-2 text-sm text-slate-600">To watch the example, run <code className="rounded bg-slate-100 px-1.5 py-1">corepack pnpm jobs</code> in model/workbench.</p>}
         </div>}
     </main>
   );

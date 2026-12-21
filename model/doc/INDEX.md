@@ -2,7 +2,7 @@
 
 The Model package extends the [Logic SDK's SDSL](../../logic/src/schema/sdsl.ts)
 for the TypeScript Agent. Its record SDSL specializes Models and Features,
-then adds Plans for controller operations. The [Organon Dashboard](../dashboard/README.md) is the
+then adds Plans for controller operations. The [Organon Dashboard](../workbench/README.md) is the
 React and Next.js application for the Organon platform.
 
 See the [package map](../README.md) for ownership of schemas, React components
@@ -29,18 +29,18 @@ binds an editable declaration to Kernel review and optional Fit.
 
 ## Start with a Contact in the original Dashboard
 
-The [Contact declaration](../dashboard/app/data/schema/contact.ts)
+The [Contact declaration](../workbench/app/data/schema/contact.ts)
 specifies a name, email and optional address. The same declaration answers
 four questions before a single row exists.
 
 | Question | Implementation |
 | --- | --- |
 | Which Features belong to the Model, and which values are valid? | [Record specification and Zod validator](../src/sdsl/record.ts) |
-| What does the human see and edit? | [Contact form and table](../dashboard/app/view/contact.tsx) |
-| Which operations can the controller perform? | [Record Plans](../src/sdsl/record-plan.ts) and [Contact controller](../dashboard/app/controller/contact.ts) |
+| What does the human see and edit? | [Contact form and table](../workbench/app/view/contact.tsx) |
+| Which operations can the controller perform? | [Record Plans](../src/sdsl/record-plan.ts) and [Contact controller](../workbench/app/controller/contact.ts) |
 | What does an Agent learn about the design? | [Feature and Plan facts in an Agent context](../src/sdsl/record-context.ts) |
 
-The [schema route](../dashboard/app/(controller)/contacts/schema/route.ts)
+The [schema route](../workbench/app/(controller)/contacts/schema/route.ts)
 returns the specification, shape and context together. It reads no contact
 records. The [record tests](../test/record.test.ts) check that the projections
 agree on Feature identity, constraints and Plan dependencies.
@@ -50,7 +50,7 @@ agree on Feature identity, constraints and Plan dependencies.
 This is the Agent's analogue of MetaFrame. The Model identifies the record.
 Features describe what can appear in a View. A Plan declares how the
 controller can use those Features. The Plan is data, so the
-[design page](../dashboard/app/view/record-design.tsx) can display it before
+[design page](../workbench/app/view/record-design.tsx) can display it before
 any controller runs.
 
 The [middleware bus](../src/sdsl/agent-bus.ts) carries declarations through
@@ -86,14 +86,14 @@ specialization that keeps Plans out of the form field count and carries
 the read and write relationships. The trace pairs a query result with
 its original event and its fact in that context.
 
-In the [Dashboard trace](../dashboard/app/view/contact-trace.tsx), select
+In the [Dashboard trace](../workbench/app/view/contact-trace.tsx), select
 Address. The shared React adapter renders a textarea. The Agent sees an
 optional `address` Feature. Follow Search to inspect which Features the
 directory searches.
 
 ## The Organon Dashboard
 
-[Jobs](../dashboard/README.md#live-taskdaemon-jobs) projects a running
+[Jobs](../workbench/README.md#live-taskdaemon-jobs) projects a running
 TaskDaemon into a human view and an Agent context. The [AppFrame design review](graphdaemon-conversation.md)
 traces the existing Form Server and VM, then proposes how a future AppDaemon
 could connect graph questions to execution evidence.

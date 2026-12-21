@@ -8,7 +8,7 @@ result come back with everything the Program required?
 Open the [Workbench](http://127.0.0.1:3000/workbench). Both recordings
 declare `algo.pagerank` followed by `form.return`. Both plans use
 `mutate` on the same five-node referral graph. Follow the two calls
-through the [recorded evidence](../../../../model/dashboard/app/data/contact-referrals.json).
+through the [recorded evidence](../../../../model/workbench/app/data/contact-referrals.json).
 The difference lies in what the caller asked to keep.
 
 ## Named graph
