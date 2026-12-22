@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, expect, it } from 'vitest';
@@ -10,6 +10,18 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'organon-application-')); }
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 const read = (file: string) => readFileSync(join(root, file), 'utf8');
 const [record, relation] = workbench.components;
+
+it('scaffolds an Application before the first Component is installed', () => {
+  const empty = { id: 'studio', name: 'Studio', components: [] };
+  generateApplication(empty, root);
+  const home = read('app/page.tsx');
+  expect(home).toContain('No components installed.');
+  expect(read('app/components.ts')).toContain('components: []');
+  expect(existsSync(join(root, 'app/(controller)'))).toBe(false);
+  installComponents({ ...empty, components: [relation] }, root);
+  expect(read('app/page.tsx')).toBe(home);
+  expect(read('app/components.ts')).toContain(relation.route);
+});
 
 it('scaffolds once and emits MVC source consumed by the installed Workbench', () => {
   const files = generateApplication(workbench, root);
@@ -52,11 +64,56 @@ it('preserves hand edits before writing any other changes', () => {
 
 it('checks names, paths, Features and seed rows before scaffolding', () => {
   const build = (components: typeof workbench.components) => generateApplication({ ...workbench, components }, root);
-  expect(() => build([])).toThrow();
   expect(() => build([record, record])).toThrow(/Duplicate Component id/);
   expect(() => build([record, { ...relation, route: record.route }])).toThrow(/Overlapping/);
   expect(() => build([{ ...relation, id: '../unsafe' }])).toThrow();
   expect(() => build([{ ...record, view: { ...record.view, primary: 'missing' } }])).toThrow(/Unknown primary/);
   expect(() => build([{ ...record, store: { ...record.store, initial: [record.store.initial[0], record.store.initial[0]] } }])).toThrow(/Duplicate/);
   expect(readdirSync(root)).toEqual([]);
+});
+
+it('installs, relocates and removes a specialized Plugin while preserving authored sources', () => {
+  const samples = { id: 'studio', name: 'Studio', components: [] };
+  const plugin = { kind: 'specialized' as const, id: 'study', name: 'Study', route: '/study', section: 'Workspace' };
+  const installed = { ...samples, components: [plugin] };
+  expect(() => generateApplication(installed, root)).toThrow(/specialized Plugins/);
+  expect(readdirSync(root)).toEqual([]);
+  generateApplication(samples, root);
+  const before = read('app/components.ts');
+  const model = 'app/model/study.ts';
+  const graphic = 'app/graphics/study/index.tsx';
+  expect(() => installComponents(installed, root)).toThrow(/model\/study/);
+  mkdirSync(join(root, 'app/model'));
+  writeFileSync(join(root, model), 'export const load = async () => ({ count: 42 });');
+  expect(() => installComponents(installed, root)).toThrow(/graphics\/study/);
+  expect(read('app/components.ts')).toBe(before);
+  mkdirSync(join(root, 'app/graphics/study'), { recursive: true });
+  mkdirSync(join(root, 'app/view'));
+  writeFileSync(join(root, graphic), 'export default function Study() { return null; }');
+  const oldView = join(root, 'app/view/study.tsx');
+  writeFileSync(oldView, '// legacy View');
+  expect(() => installComponents(installed, root)).toThrow(/Conflicting Plugin/);
+  expect(read('app/components.ts')).toBe(before);
+  rmSync(oldView);
+
+  installComponents(installed, root);
+  expect(read('app/components.ts')).toContain('section: "Workspace"');
+  expect(read('app/controller/study.ts')).toContain('View(await load(request))');
+  expect(read('app/view/study.ts')).toContain("from '@/graphics/study'");
+  expect(read('app/(controller)/study/page.ts')).toContain("from '@/controller/study'");
+  expect(installComponents(installed, root, true)).toEqual([]);
+  const moved = { ...samples, components: [{ ...plugin, route: '/library' }] };
+  installComponents(moved, root);
+  expect(existsSync(join(root, 'app/(controller)/study/page.ts'))).toBe(false);
+  expect(read('app/(controller)/library/page.ts')).toContain('render({ host');
+  expect(read('app/view/study.ts')).toContain('route: "/library"');
+  expect(read('app/components.ts')).toContain('href: "/library"');
+
+  installComponents(samples, root);
+  expect(read('app/components.ts')).toBe(before);
+  expect(existsSync(join(root, 'app/(controller)/library/page.ts'))).toBe(false);
+  expect(existsSync(join(root, 'app/controller/study.ts'))).toBe(false);
+  expect(existsSync(join(root, 'app/view/study.ts'))).toBe(false);
+  expect(read(model)).toContain('count: 42');
+  expect(read(graphic)).toContain('function Study');
 });

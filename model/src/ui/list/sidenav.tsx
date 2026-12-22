@@ -12,6 +12,7 @@ export interface SideNavProps {
   logoHref?: string;
   navItems?: NavItem[];
   footer?: React.ReactNode;
+  responsive?: boolean;
   className?: string;
 }
 
@@ -23,17 +24,19 @@ export function SideNavRenderer({
   logoHref = "/",
   navItems = defaultNavItems,
   footer,
+  responsive = false,
   className,
 }: SideNavProps) {
   return (
     <div
       className={cn(
         "flex h-full flex-col p-4 border-r bg-white",
+        responsive && "max-md:h-auto max-md:border-r-0 max-md:border-b max-md:py-2",
         className
       )}
     >
       {/* Logo/Header */}
-      <div className="mb-6">
+      <div className={responsive ? "mb-2 md:mb-6" : "mb-6"}>
         <Link
           href={logoHref}
           className="flex items-center rounded-md p-2 h-14 transition-colors hover:bg-gray-100"
@@ -43,9 +46,9 @@ export function SideNavRenderer({
       </div>
 
       {/* Navigation Links */}
-      <div className="flex flex-col grow">
-        <NavLinksRenderer items={navItems} variant="vertical" />
-        <div className="flex-1" />
+      <div className="min-h-0 grow overflow-y-auto">
+        <NavLinksRenderer items={navItems} variant="vertical"
+          className={responsive ? "max-md:flex-row max-md:gap-2 max-md:space-y-0 max-md:overflow-x-auto max-md:[&>a]:w-auto max-md:[&>a]:shrink-0" : undefined} />
       </div>
 
       {/* Footer */}

@@ -12,3 +12,4 @@ export * from './data';
 export * as schema from './schema';
 export * from './sdsl/react';
 export { generateApplication, installComponents } from './generator/application/idea';
+export { generateRuntime } from './generator/application/runtime';

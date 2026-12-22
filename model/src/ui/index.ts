@@ -15,6 +15,7 @@ export * from './list/breadcrumbs';
 export * from './list/pagination';
 export * from './list/navlinks';
 export * from './list/sidenav';
+export * from './dashboard/empty';
 
 // Search Components
 export * from './search/search';

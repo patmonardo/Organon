@@ -5,9 +5,9 @@ import { TableRenderer } from '../table/table';
 import { ContainerCard } from '../card/summary';
 import { LinkRenderer } from '../list/link';
 import { BreadcrumbsRenderer } from '../list/breadcrumbs';
-import type { Row } from '../../generator/component/record-model';
-import type { RecordDesign } from '../../generator/template/record';
-import type { RecordScreen } from '../../generator/component/record-controller';
+import type { Row } from '../../data/record-model';
+import type { RecordDesign } from '../../sdsl/record-design';
+import type { RecordScreen } from '../../execution/record-controller';
 
 export type RecordActions = {
   save: (id: string | null, draft: RecordDraft, data: FormData) => Promise<RecordDraft>;
@@ -58,7 +58,7 @@ export function RecordPage({ design, storeLabel, page, handlers }: {
       state: { status: 'success', totalPages: page.totalPages },
       actions,
     });
-    return <main className="mx-auto max-w-6xl space-y-5">
+    return <main className="mx-auto w-full max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-semibold uppercase tracking-widest text-action">Business Form · {design.id}</span>
         <span className="text-slate-500">{page.count} {page.count === 1 ? 'record' : 'records'}{storeLabel && ' · ' + storeLabel}</span>
@@ -101,14 +101,14 @@ export function RecordPage({ design, storeLabel, page, handlers }: {
       state: { status: 'idle' },
     });
     const values = Object.fromEntries(fields.map(({ id }) => [id, row?.[id] ?? '']));
-    return <main className="mx-auto max-w-xl">{trail}
+    return <main className="mx-auto w-full max-w-xl">{trail}
       <div className="rounded-lg border border-slate-200">
         <RecordForm shape={form} values={values} saveAction={handlers.save.bind(null, row?.id ?? null)}
           cancelAction={handlers.cancel} />
       </div>
     </main>;
   }
-  return <main className="mx-auto max-w-xl">{trail}
+  return <main className="mx-auto w-full max-w-xl">{trail}
     <ContainerCard className="border border-slate-200">
       <h1 className="text-xl font-semibold">{page.screen === 'delete' ? 'Delete this ' + name.toLowerCase() + '?' : name + ' details'}</h1>
       <RecordDetails row={page.row} fields={fields} />

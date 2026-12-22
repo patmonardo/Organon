@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "../../../src/ui/theme/theme.css";
+@source "../../../src/ui";
+@plugin "@tailwindcss/forms";
+
+/* Use the Table component's own column labels when the content area is narrow. */
+@container studio (width < 42rem) {
+  .responsive-table, .responsive-table tbody { display: block; }
+  .responsive-table thead { @apply sr-only; }
+  .responsive-table tr { display: grid; gap: 0.5rem; padding: 1rem; }
+  .responsive-table td { padding: 0; white-space: normal; }
+  .responsive-table td[data-label] {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .responsive-table td[data-label]::before {
+    content: attr(data-label);
+    color: var(--color-slate-500);
+  }
+  .responsive-table td:not([data-label]) { padding-top: 0.5rem; }
+}

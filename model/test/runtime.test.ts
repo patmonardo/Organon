@@ -1,0 +1,110 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { generateApplication, installComponents } from '../src/generator/application/idea';
+import { generateRuntime } from '../src/generator/application/runtime';
+import { runtimeSources } from '../src/generator/template/runtime';
+import { suppliers } from '../examples/studio/suppliers';
+import { application } from '../examples/studio/app/components';
+import { runtimeModules } from '../examples/studio/app/runtime';
+import { MockFactStore } from '../examples/studio/app/runtime/data';
+import { FactSchema } from '../examples/studio/app/runtime/schema';
+import { defineModel, count } from '../examples/studio/app/runtime/sdsl';
+import { SqlEngine } from '../examples/studio/app/runtime/execution';
+import Home from '../examples/studio/app/page';
+import RuntimePage from '../examples/studio/app/(controller)/runtime/page';
+
+let root: string;
+beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'organon-runtime-')); });
+afterEach(() => rmSync(root, { recursive: true, force: true }));
+const empty = { id: 'studio', name: 'Studio', components: [] };
+const read = (path: string) => readFileSync(join(root, path), 'utf8');
+
+it('checks and installs independently of the Application and its Plugin selection', () => {
+  expect(() => generateRuntime(root)).toThrow(/Application/);
+  generateApplication(empty, root);
+  const catalog = read('app/components.ts');
+  writeFileSync(join(root, 'app/page.tsx'), '// researcher home');
+  const plan = runtimeSources();
+  expect(() => generateRuntime(root, { check: true })).toThrow(/Stale/);
+  expect(existsSync(join(root, 'app/runtime'))).toBe(false);
+  expect(generateRuntime(root)).toEqual(Object.keys(plan));
+  expect(generateRuntime(root)).toEqual([]);
+  expect(read('app/components.ts')).toBe(catalog);
+  expect(read('app/page.tsx')).toBe('// researcher home');
+  expect(existsSync(join(root, 'app/(controller)'))).toBe(false);
+  for (const [path, source] of Object.entries(plan)) {
+    expect(read(path)).toContain(source);
+    expect(source).not.toContain('@sdk/generator');
+  }
+
+  const installed = { ...empty, components: [{
+    kind: 'relation' as const, id: 'study', name: 'Study', title: 'Study', route: '/study',
+    edges: [['A', 'B'] as [string, string]], candidate: ['A', 'C'] as [string, string],
+    sections: ['Witnesses' as const],
+  }] };
+  installComponents(installed, root);
+  expect(generateRuntime(root, { check: true })).toEqual([]);
+  expect(generateRuntime(root)).toEqual([]);
+  expect(read('app/(controller)/study/page.ts')).toContain('controller/study');
+});
+
+it('protects edits before replacing any missing runtime file', () => {
+  generateApplication(empty, root);
+  generateRuntime(root);
+  rmSync(join(root, 'app/runtime/schema.ts'));
+  writeFileSync(join(root, 'app/runtime/execution.ts'), '// custom execution');
+  expect(() => generateRuntime(root)).toThrow(/edited source/);
+  expect(existsSync(join(root, 'app/runtime/schema.ts'))).toBe(false);
+  expect(read('app/runtime/execution.ts')).toBe('// custom execution');
+});
+
+const studio = { ...empty, components: [suppliers] };
+
+it('installs Suppliers through the Runtime and removes only its generated files', () => {
+  generateApplication(empty, root);
+  const shell = read('app/page.tsx');
+  const catalog = read('app/components.ts');
+  expect(() => installComponents(studio, root, { runtime: true })).toThrow(/Stale/);
+  expect(read('app/components.ts')).toBe(catalog);
+  generateRuntime(root);
+  const files = installComponents(studio, root, { runtime: true });
+  expect(files).toContain('app/(controller)/suppliers/[[...path]]/page.ts');
+  for (const file of files) expect(read(file)).not.toContain('@sdk/');
+  expect(read('app/model/suppliers.ts')).toContain('../runtime/data');
+  expect(read('app/view/suppliers.ts')).toContain('../runtime/ui');
+  expect(read('app/controller/suppliers.ts')).toContain('../runtime/execution');
+  expect(installComponents(studio, root, { runtime: true })).toEqual([]);
+  installComponents(empty, root, { runtime: true });
+  expect(read('app/page.tsx')).toBe(shell);
+  expect(read('app/components.ts')).toBe(catalog);
+  expect(existsSync(join(root, 'app/model/suppliers.ts'))).toBe(false);
+  expect(generateRuntime(root, { check: true })).toEqual([]);
+});
+
+it('links to the installed Suppliers Plugin from the Studio Dashboard', () => {
+  expect(installComponents(studio, join(__dirname, '../examples/studio'), { runtime: true, check: true })).toEqual([]);
+  expect(application.components).toEqual([{ id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers' }]);
+  const html = renderToStaticMarkup(Home());
+  expect(html).toContain('1 plugin installed');
+  expect(html).toContain('href="/suppliers"');
+  expect(html).not.toContain('app/runtime/');
+});
+
+it('uses the installed schema, React controls and adapter to show the Studio inventory', () => {
+  const html = renderToStaticMarkup(RuntimePage());
+  for (const { path } of runtimeModules) expect(html).toContain(path);
+});
+
+it('binds local facts and SQL planning without a live database or Kernel', async () => {
+  const store = new MockFactStore();
+  const id = await store.createFact('studio', 'plugins', 0);
+  expect(FactSchema.parse(await store.getFact(id))).toMatchObject({ predicate: 'plugins', value: 0 });
+  const facts = defineModel({ name: 'Facts', source: 'facts', measures: { total: count() } });
+  const view = facts.view({ aggregate: ['total'], filter: { ground: 'studio' } });
+  expect(new SqlEngine().toSelect(view)).toEqual({
+    text: 'SELECT COUNT(*) AS "total" FROM facts WHERE ground = $1', params: ['studio'],
+  });
+});

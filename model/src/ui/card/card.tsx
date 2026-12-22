@@ -7,7 +7,7 @@ import {
   ArrowUpIcon,
   ArrowDownIcon,
 } from '@heroicons/react/24/outline';
-import { CardShape, StatCardShape, ContainerCardShape } from '@/model/schema/card';
+import type { CardShape, StatCardShape, ContainerCardShape } from '../../schema/card';
 import {
   CardPrimitive,
   CardHeaderPrimitive,

@@ -1,5 +1,5 @@
-import { storedRecords } from '../component/record-model';
-import type { RecordComponent, RelationComponent } from '../../sdsl/idea';
+import { storedRecords } from '../../data/record-model';
+import type { RecordComponent, RelationComponent, SpecializedPlugin } from '../../sdsl/idea';
 
 // Quote all data. Only validated module names and section names enter the templates.
 export function literal(value: unknown, indent = ''): string {
@@ -16,14 +16,37 @@ export function literal(value: unknown, indent = ''): string {
   return start + '\n' + parts.map(part => indent + '  ' + part + ',').join('\n') + '\n' + indent + end;
 }
 
-export function recordSources({ id, route, record, view, store }: RecordComponent) {
+// Studio binds through its installed Runtime. Preserve direct SDK imports for existing applications.
+const runtimeImports = {
+  model: `import type { BusinessForm } from '../runtime/sdsl';
+import { jsonStore, recordModel } from '../runtime/data';`,
+  view: `import { recordDesign } from '../runtime/sdsl';
+import type { RecordScreen } from '../runtime/execution';
+import { RecordPage, type RecordActions } from '../runtime/ui';`,
+  controller: '../runtime/execution',
+  draft: '@/runtime/ui',
+  context: '@/runtime/sdsl',
+};
+
+const sdkImports = {
+  model: `import type { BusinessForm } from '@sdk/sdsl/idea';
+import { jsonStore } from '@sdk/generator/component/json-store';
+import { recordModel } from '@sdk/generator/component/record-model';`,
+  view: `import { recordDesign } from '@sdk/generator/template/record';
+import type { RecordScreen } from '@sdk/generator/component/record-controller';
+import { RecordPage, type RecordActions } from '@sdk/ui/record/page';`,
+  controller: '@sdk/generator/component/record-controller',
+  draft: '@sdk/ui/form/record',
+  context: '@sdk/sdsl/record-context',
+};
+
+export function recordSources({ id, route, record, view, store }: RecordComponent, runtime = false) {
+  const imports = runtime ? runtimeImports : sdkImports;
   const base = 'app/(controller)' + route;
   return {
     [`app/model/${id}.ts`]: `import { homedir } from 'node:os';
 import { join } from 'node:path';
-import type { BusinessForm } from '@sdk/sdsl/idea';
-import { jsonStore } from '@sdk/generator/component/json-store';
-import { recordModel } from '@sdk/generator/component/record-model';
+${imports.model}
 
 export type Row = {
   id: string;
@@ -38,9 +61,7 @@ export const store = jsonStore(join(root, 'organon', '${store.directory}', '${id
 export const model = recordModel(form.record, store);
 `,
     [`app/view/${id}.ts`]: `import { createElement } from 'react';
-import { recordDesign } from '@sdk/generator/template/record';
-import type { RecordScreen } from '@sdk/generator/component/record-controller';
-import { RecordPage, type RecordActions } from '@sdk/ui/record/page';
+${imports.view}
 import { form, store } from '../model/${id}';
 
 export const design = recordDesign(form);
@@ -49,18 +70,17 @@ export function View({ page, handlers }: { page: RecordScreen; handlers: RecordA
   return createElement(RecordPage, { design, storeLabel: store.label, page, handlers });
 }
 `,
-    [`app/controller/${id}.ts`]: `import { recordController } from '@sdk/generator/component/record-controller';
+    [`app/controller/${id}.ts`]: `import { recordController } from '${imports.controller}';
 import { model } from '../model/${id}';
 import { View } from '../view/${id}';
 
 export const controller = recordController(model, View);
 `,
     [base + '/[[...path]]/page.ts']: `import { notFound } from 'next/navigation';
-import { application } from '@/components';
-import { controller } from '@/controller/${id}';
+${runtime ? '' : "import { application } from '@/components';\n"}import { controller } from '@/controller/${id}';
 import { save, remove, cancel } from '../actions';
 
-export const metadata = { title: ${literal(record.title)} + ' · ' + application.name };
+export const metadata = { title: ${literal(record.title)}${runtime ? '' : " + ' · ' + application.name"} };
 
 export default async function Page({ params, searchParams }: {
   params: Promise<{ path?: string[] }>;
@@ -75,7 +95,7 @@ export default async function Page({ params, searchParams }: {
 
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import type { RecordDraft } from '@sdk/ui/form/record';
+import type { RecordDraft } from '${imports.draft}';
 import { controller } from '@/controller/${id}';
 import { form } from '@/model/${id}';
 
@@ -96,7 +116,7 @@ export async function cancel() {
   redirect(form.route);
 }
 `,
-    [base + '/context/route.ts']: `import { recordContext } from '@sdk/sdsl/record-context';
+    [base + '/context/route.ts']: `import { recordContext } from '${imports.context}';
 import { application } from '@/components';
 import { form } from '@/model/${id}';
 import { design } from '@/view/${id}';
@@ -163,6 +183,39 @@ export const metadata = { title: ${literal(component.title)} };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ edge?: string | string[] }> }) {
   return render(await searchParams);
+}
+`,
+  };
+}
+
+// The host stays on the server. Only the Model result and public route go to React.
+export function specializedSources({ id, route, name, title }: SpecializedPlugin) {
+  return {
+    [`app/view/${id}.ts`]: `import { createElement } from 'react';
+import Component from '@/graphics/${id}';
+import type { load } from '@/model/${id}';
+
+export function View(model: Awaited<ReturnType<typeof load>>) {
+  return createElement(Component, { model, route: ${literal(route)} });
+}
+`,
+    [`app/controller/${id}.ts`]: `import type { PluginRequest } from '@sdk/sdsl/idea';
+import { load } from '@/model/${id}';
+import { View } from '@/view/${id}';
+
+export async function render(request: PluginRequest) {
+  return View(await load(request));
+}
+`,
+    [`app/(controller)${route}/page.ts`]: `import { headers } from 'next/headers';
+import type { PluginRequest } from '@sdk/sdsl/idea';
+import { render } from '@/controller/${id}';
+
+export const metadata = { title: ${literal(title ?? name)} };
+
+export default async function Page({ searchParams }: { searchParams: Promise<PluginRequest['query']> }) {
+  const host = (await headers()).get('host');
+  return render({ host, query: await searchParams });
 }
 `,
   };

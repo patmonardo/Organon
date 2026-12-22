@@ -54,11 +54,28 @@ const RelationSchema = z.strictObject({
   }
 });
 
+// Specialized Plugins supply their own server Model and React component.
+const SpecializedSchema = z.strictObject({
+  kind: z.literal('specialized'),
+  section: z.string().trim().min(1).optional(),
+  id: slug,
+  name: z.string().trim().min(1),
+  route,
+  title: z.string().trim().min(1).optional(),
+});
+
+export type PluginRequest = {
+  host: string | null;
+  query: Record<string, string | string[] | undefined>;
+};
+
+export type SpecializedPlugin = z.output<typeof SpecializedSchema>;
+
 // One Application owns the route namespace and the generated module names.
 export const IdeaSchema = z.strictObject({
   id: slug,
   name: ApplicationSchema.shape.name.trim().min(1),
-  components: z.array(z.discriminatedUnion('kind', [RecordComponentSchema, RelationSchema])).min(1),
+  components: z.array(z.discriminatedUnion('kind', [RecordComponentSchema, RelationSchema, SpecializedSchema])),
 }).superRefine(({ components }, ctx) => {
   const ids = new Set<string>();
   const records = new Set<string>();

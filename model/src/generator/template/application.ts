@@ -36,7 +36,11 @@ export function applicationSources(directory: string, id: string) {
     }) + '\n',
     'next.config.ts': `import type { NextConfig } from 'next';
 
-export default { reactStrictMode: true, agentRules: false } satisfies NextConfig;
+export default {
+  reactStrictMode: true,
+  agentRules: false,
+  experimental: { agentUpgrade: false },
+} satisfies NextConfig;
 `,
     'postcss.config.mjs': "export default { plugins: { '@tailwindcss/postcss': {} } };\n",
     'app/globals.css': `@import "tailwindcss";
@@ -53,18 +57,24 @@ export const metadata = { title: application.name };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="en"><body className="mx-auto max-w-6xl p-8">
-    <nav className="mb-6 flex gap-5">
+    {application.components.length > 0 && <nav className="mb-6 flex gap-5">
       {application.components.map(({ name, href }) => <Link key={href} href={href}>{name}</Link>)}
-    </nav>
+    </nav>}
     {children}
   </body></html>;
 }
 `,
-    'app/page.ts': `import { redirect } from 'next/navigation';
+    'app/page.tsx': `import { redirect } from 'next/navigation';
 import { application } from './components';
 
 export default function Home() {
-  redirect(application.components[0].href);
+  const routes: readonly { href: string }[] = application.components;
+  if (routes.length) redirect(routes[0].href);
+
+  return <main className="mt-12 border-t-2 border-action pt-6 text-ink">
+    <h1 className="text-3xl font-semibold tracking-tight">{application.name}</h1>
+    <p className="mt-2 text-slate-600">No components installed.</p>
+  </main>;
 }
 `,
   };
