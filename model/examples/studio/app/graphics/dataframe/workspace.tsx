@@ -76,11 +76,12 @@ type WorkspaceProps<P, R> = {
   };
   input: (program: P) => ReactNode;
   table: (result: R) => Result;
+  report?: (program: P, result: R) => ReactNode;
   trace?: (program: P, result: R, row: number) => ReactNode;
   children: ReactNode;
 };
 
-export function FrameWorkspace<P extends object, R extends object>({ name, language, example, model, compile, input, table, trace, children }: WorkspaceProps<P, R>) {
+export function FrameWorkspace<P extends object, R extends object>({ name, language, example, model, compile, input, table, report, trace, children }: WorkspaceProps<P, R>) {
   const operation = name.toLowerCase() + '.collect';
   const scriptKey = 'studio.' + name.toLowerCase() + '.script';
   const editorHeight = example.split('\n').length > 14 ? 'h-80 @4xl/studio:h-[35rem]' : 'h-80';
@@ -192,6 +193,7 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
         <div className="space-y-4 p-4">
           {(draft.error || error) && <p role="alert" className="break-words rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{draft.error || error}</p>}
           {view === 'Input' && draft.program && <div key={script}>{input(draft.program)}</div>}
+          {view === 'Result' && result && program && report?.(program, result)}
           {view === 'Result' && result && program && <FrameInspector frame={table(result)} title={'Collected ' + name}
             trace={trace ? row => trace(program, result, row) : undefined} />}
           {view === 'Plan' && result && <Plans result={table(result)} />}

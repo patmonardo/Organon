@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { gdsApplicationBase } from './common';
 import { Program as DataFrameProgram } from './dataframe';
 import { Program as BaseFrameProgram } from './baseframe';
+import { Program as MetaFrameProgram } from './metaframe';
 export { gdsApplicationBase };
 
 import {
@@ -25,6 +26,12 @@ export const GdsBaseFrameCollectSchema = gdsApplicationBase(z.literal('collectio
 });
 export type GdsBaseFrameCollect = z.infer<typeof GdsBaseFrameCollectSchema>;
 
+export const GdsMetaFrameCollectSchema = gdsApplicationBase(z.literal('collections')).extend({
+  op: z.literal('metaframeCollect'),
+  program: MetaFrameProgram,
+});
+export type GdsMetaFrameCollect = z.infer<typeof GdsMetaFrameCollectSchema>;
+
 export const GdsApplicationCallSchema = z.union([
   GdsGraphStoreCatalogCallSchema,
   GdsGraphStoreCallSchema,
@@ -32,6 +39,7 @@ export const GdsApplicationCallSchema = z.union([
   GdsFormEvalCallSchema,
   GdsDataFrameCollectSchema,
   GdsBaseFrameCollectSchema,
+  GdsMetaFrameCollectSchema,
 ]);
 
 export type GdsApplicationCall =
@@ -40,7 +48,8 @@ export type GdsApplicationCall =
   | GdsAlgorithmsCall
   | GdsFormEvalCall
   | GdsDataFrameCollect
-  | GdsBaseFrameCollect;
+  | GdsBaseFrameCollect
+  | GdsMetaFrameCollect;
 
 export function gdsApplicationOperationId(call: GdsApplicationCall): string {
   return `gds.${call.facade}.${call.op}`;

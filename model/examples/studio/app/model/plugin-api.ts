@@ -9,6 +9,8 @@ import { operations } from '../../plugin-api';
 import { createStudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
 import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
+import { parseScript as parseMeta } from '@sdk/sdsl/metaframe';
+import { collectMetaFrame } from '@sdk/execution/metaframe';
 import { collectBaseFrame } from '@sdk/execution/baseframe';
 import { collectFrame } from '@sdk/execution/dataframe';
 import { applicationScope } from '@sdk/execution/application-rest';
@@ -125,6 +127,10 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       surprisal: async () => (await base()).surprisal,
     },
     metaframe: {
+      compile: async ({ script }) => parseMeta(script),
+      async collect(program) {
+        return reply(collectMetaFrame(frameKernel(), applicationScope(), program));
+      },
       async rows() {
         const { walks, estimates } = (await import('./metaframe')).load(request);
         return { walks, estimates };

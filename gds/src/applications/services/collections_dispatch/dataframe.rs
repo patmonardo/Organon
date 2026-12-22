@@ -43,10 +43,10 @@ enum Step {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Expression {
+pub(super) struct Expression {
     column: String,
     ops: Vec<Operation>,
-    alias: Option<String>,
+    pub(super) alias: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -94,7 +94,7 @@ impl InputColumn {
 type Fields = HashMap<String, DataType>;
 
 impl Expression {
-    fn lower(&self, fields: &Fields) -> Result<(Expr, DataType), String> {
+    pub(super) fn lower(&self, fields: &Fields) -> Result<(Expr, DataType), String> {
         let mut dtype = fields
             .get(&self.column)
             .cloned()

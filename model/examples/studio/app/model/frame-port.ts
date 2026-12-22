@@ -9,7 +9,8 @@ const cli: KernelPort = {
   name: 'tsjson_cli', mode: 'live',
   run({ input, model }) {
     const op = model.id === 'gds.collections.dataframeCollect' ? 'dataframeCollect'
-      : model.id === 'gds.collections.baseframeCollect' ? 'baseframeCollect' : undefined;
+      : model.id === 'gds.collections.baseframeCollect' ? 'baseframeCollect'
+      : model.id === 'gds.collections.metaframeCollect' ? 'metaframeCollect' : undefined;
     if (!op) throw new Error('Expected a Frame collection request.');
     // The host supplies the Rust executable at runtime. Exclude both path resolution
     // and process launch so Next traces neither the debug binary nor the workspace.

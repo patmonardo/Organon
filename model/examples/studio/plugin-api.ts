@@ -6,7 +6,7 @@ import { FormPreviewSchema } from '../../src/sdsl/form-preview';
 import { RecordedFormSchema } from '../../src/sdsl/form-reflection';
 import { recordValues, RecordSpecSchema } from '../../src/sdsl/record-model';
 import { ChartShapeSchema } from '../../src/schema/graphic';
-import { BaseFrameStudies } from './app/schema/baseframe';
+import { metaframeOperations } from './metaframe';
 import { baseframeOperations } from './baseframe';
 import { dataframeOperations } from './dataframe';
 import { suppliers } from './suppliers';
@@ -94,13 +94,7 @@ export const operations = registerPlugins({
   },
   dataframe: dataframeOperations,
   baseframe: baseframeOperations,
-  metaframe: {
-    rows: inspectorRead('Recording', 'Read the BaseFrame rows available for MetaFrame design.',
-      empty, z.object({
-        walks: BaseFrameStudies.shape.walks.shape.rows,
-        estimates: BaseFrameStudies.shape.surprisal.shape.rows,
-      }), {}),
-  },
+  metaframe: metaframeOperations,
   suppliers: {
     list: operation('Repository', 'List or search Supplier Records using the declared Record Plans.',
       z.strictObject({ search: z.string().optional(), page: z.int().positive().optional() }),

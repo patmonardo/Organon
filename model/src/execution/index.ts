@@ -1,3 +1,4 @@
+export { collectMetaFrame } from './metaframe';
 export { collectBaseFrame } from './baseframe';
 export { collectFrame } from './dataframe';
 

@@ -2,6 +2,7 @@
 
 mod baseframe;
 mod dataframe;
+mod metaframe;
 
 use serde_json::Value;
 
@@ -25,6 +26,7 @@ pub(super) fn dispatch(request: &Value, ctx: CollectionsContext) -> Value {
     match ctx.op.as_str() {
         "baseframeCollect" => baseframe::handle(request, &ctx.op),
         "dataframeCollect" => dataframe::handle(request, &ctx.op),
+        "metaframeCollect" => metaframe::handle(request, &ctx.op),
         // Catalog ops
         "datasetListCatalog" => catalog_applications::handle_list_catalog(&ctx, request),
         "datasetRegisterTablePath" => {

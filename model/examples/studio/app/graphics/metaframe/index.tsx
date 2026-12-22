@@ -10,6 +10,7 @@ import {
 import { H1, Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
 import { lessons } from '../baseframe/graph';
+import { Workspace } from './workspace';
 import { Part, Triad } from './design';
 import { Return } from './return';
 
@@ -99,6 +100,7 @@ function MeasureStudy({ rows, selected, select }: Selection & { rows: Estimates 
 }
 
 export default function MetaFrame({ model, route }: { model: MetaFrameModel; route: string }) {
+  const [showStudies, show] = useState(model.showStudies);
   const [{ study, index }, setSelection] = useState(model.initial);
   function choose(next: typeof study, row: number) {
     setSelection({ study: next, index: row });
@@ -106,32 +108,41 @@ export default function MetaFrame({ model, route }: { model: MetaFrameModel; rou
   }
   const select = (row: number) => choose(study, row);
 
-  return <main className="mx-auto w-full max-w-6xl space-y-5 text-slate-900">
+  return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
-        <p className="text-sm leading-6 text-slate-600">What must a Form mean before it can return as a typed set?</p>
-      </div>
-      <Link href={'/baseframe?study=' + study + '&row=' + index}
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline">
-        <ArrowLeftIcon className="size-4" />BaseFrame
-      </Link>
+      <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
+      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', studies: 'Studies' }}
+        value={showStudies ? 'studies' : 'workspace'} select={mode => {
+          const studies = mode === 'studies';
+          show(studies);
+          window.history.replaceState(null, '', studies ? route + '?study=' + study + '&row=' + index : route);
+        }} />
     </header>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <Choices label="Study" options={lessons} value={study} select={s => choose(s, 0)} />
-      <Small className="text-slate-600">Doctrine 034 · Recorded input · Browser simulation</Small>
-    </div>
-    {study === 'walks'
-      ? <WalkStudy rows={model.walks} selected={index} select={select} />
-      : <MeasureStudy rows={model.estimates} selected={index} select={select} />}
-    <details className="rounded-xl border border-slate-200 px-5 py-4 text-sm leading-6 text-slate-600">
-      <summary className="cursor-pointer font-medium text-slate-900">Rūpa and Nāma · What has changed?</summary>
-      <p className="mt-3">Read the given BaseFrame as Rūpa. In this study the Model gives a vocabulary for naming what appears.
-        A Feature says something in that vocabulary. The Plan gives the statement a consequence in the rows that return.</p>
-      <p className="mt-2">{study === 'walks'
-        ? 'Try keeping both walks under the Token Model. Then change only the Model to Ordered walk. The same rows now satisfy a different demand for identity.'
-        : 'Try returning p as given under the Surprisal Model. Both columns are Float64. Only one already expresses the requested meaning.'}</p>
-      <p className="mt-2">Only the source rows come from the Kernel recording. The rules here are proposals. A refusal leaves the source intact and withholds the simulated return.</p>
-    </details>
+    <div hidden={showStudies}><Workspace model={model} /></div>
+    {showStudies && <>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm leading-6 text-slate-600">What must a Form mean before it can return as a typed set?</p>
+        <Link href={'/baseframe?study=' + study + '&row=' + index}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline">
+          <ArrowLeftIcon className="size-4" />BaseFrame
+        </Link>
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Choices label="Study" options={lessons} value={study} select={s => choose(s, 0)} />
+        <Small className="text-slate-600">Doctrine 034 · Recorded input · Browser simulation</Small>
+      </div>
+      {study === 'walks'
+        ? <WalkStudy rows={model.walks} selected={index} select={select} />
+        : <MeasureStudy rows={model.estimates} selected={index} select={select} />}
+      <details className="rounded-xl border border-slate-200 px-5 py-4 text-sm leading-6 text-slate-600">
+        <summary className="cursor-pointer font-medium text-slate-900">Rūpa and Nāma · What has changed?</summary>
+        <p className="mt-3">Read the given BaseFrame as Rūpa. In this study the Model gives a vocabulary for naming what appears.
+          A Feature says something in that vocabulary. The Plan gives the statement a consequence in the rows that return.</p>
+        <p className="mt-2">{study === 'walks'
+          ? 'Try keeping both walks under the Token Model. Then change only the Model to Ordered walk. The same rows now satisfy a different demand for identity.'
+          : 'Try returning p as given under the Surprisal Model. Both columns are Float64. Only one already expresses the requested meaning.'}</p>
+        <p className="mt-2">Only the source rows come from the Kernel recording. The rules here are proposals. A refusal leaves the source intact and withholds the simulated return.</p>
+      </details>
+    </>}
   </main>;
 }

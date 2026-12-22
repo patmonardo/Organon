@@ -90,7 +90,7 @@ const manual = await api.shell.operations({ name: 'pagerank' });
 const selection = await api.dataframe.selection({});
 ```
 
-DataFrame and BaseFrame can compile and collect programs as well as read recorded studies.
+DataFrame, BaseFrame and MetaFrame can compile and collect programs as well as read recorded studies.
 The five Form operations under
 `api.formCatalog` that use Absolute Logic require an explicit
 `studioApi({ kernel })`. They validate the original TSJSON, preserve
@@ -118,7 +118,7 @@ Open **Logic Monitor** at the bottom right of any Studio page or use the
 while minimized. **Disconnect wire** stops this tab's subscription.
 
 The [Monitor Model](app/model/monitor.ts) observes **Absolute Form** and
-DataFrame and BaseFrame **Collections** calls through the Kernel Monitor in Absolute Core.
+**Collections** calls from DataFrame, BaseFrame and MetaFrame through the Kernel Monitor in Absolute Core.
 Live, mock and replay identify the source of each exchange. Relative Form
 and Core have no instrumentation here yet.
 
@@ -288,7 +288,34 @@ study and zero-based row index. The endpoint reports the same recording.
 
 ## MetaFrame
 
-[MetaFrame](http://localhost:3001/metaframe) starts with BaseFrame's recorded
+[MetaFrame](http://localhost:3001/metaframe) opens a live [MF workspace](app/graphics/metaframe/workspace.tsx).
+The experimental [TypeScript API](../../src/sdsl/metaframe/functions.ts) covers one inline
+DataFrame, a tagger Model, 1–16 additive Features and a Plan. The tagger declares
+a part of speech for the experiment. It does no automatic tagging.
+
+1. **Collect** the [opening script](../../src/sdsl/metaframe/script.ts).
+   The Kernel admits `token_len` and `is_long`. The Plan returns “judgment”
+   and “syllogism”. Inspect **Result** for the grounds of each refusal and
+   **Plan** for the authored and optimized Polars plans.
+2. Change only `tagger("terms", "noun")` to `tagger("terms", "verb")`.
+   Collect again. The Kernel now admits `verb_flag`. The output rows stay
+   the same because the Plan uses neither its value nor its name.
+3. Add `lemma: str(["concept", "judge", "syllogism"]),` to the table.
+   The Kernel can now resolve `lemma_len`. Add it to `project` to inspect
+   its values. A Plan that reads a refused Feature fails to materialize.
+
+The [Plugin](metaframe.ts) declares
+[`metaframe.compile`](http://localhost:3001/generator?operation=metaframe.compile)
+and [`metaframe.collect`](http://localhost:3001/generator?operation=metaframe.collect).
+The editor parses a restricted call grammar into [validated TSJSON](../../../logic/src/schema/metaframe.ts).
+Logic Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
+call. The [Collections adapter](../../../gds/src/applications/services/collections_dispatch/metaframe.rs)
+uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
+[dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
+
+### Recorded studies
+
+**Studies** starts with BaseFrame's recorded
 rows. The two pages link to each other with the same study and selected row.
 The browser simulates changes to the Model, Feature and Plan. The Kernel
 recording stays unchanged.

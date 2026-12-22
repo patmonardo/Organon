@@ -155,7 +155,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <button className={button + ' ml-auto'} disabled={disabled || !calls.length || calls.some(c => !c.finishedAt)}
           onClick={() => control('clear')}><TrashIcon className="size-4" />Clear</button>
       </div>
-      {connected && !state?.live && <p className="text-xs text-slate-600">No Application Server configured. DataFrame and BaseFrame use the local Kernel CLI.</p>}
+      {connected && !state?.live && <p className="text-xs text-slate-600">No Application Server configured. Frame Plugins use the local Kernel CLI.</p>}
       <button className="text-xs font-medium text-slate-600 underline underline-offset-2"
         onClick={() => {
           if (enabled) {

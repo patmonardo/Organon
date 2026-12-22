@@ -36,6 +36,21 @@ const step = z.discriminatedUnion('op', [
 const program = z.strictObject({ columns: z.array(Column).min(1).max(32), steps: z.array(step).max(16) });
 export type Program = z.infer<typeof program>;
 
+export function expressionType(fields: ReadonlyMap<string, DType>, expr: Expression): DType {
+  let dtype = fields.get(expr.column);
+  if (!dtype) throw new Error('Unknown column ' + expr.column);
+  for (const { op, value } of expr.ops) {
+    const numeric = dtype === 'i64' || dtype === 'f64';
+    const scalarType = numeric ? 'number' : dtype === 'str' ? 'string' : 'boolean';
+    if (typeof value !== scalarType || (!numeric && op !== 'eq' && op !== 'ne')) {
+      throw new Error('Invalid ' + op + ' operand for ' + expr.column + ' (' + dtype + ')');
+    }
+    if (op === 'div' && value === 0) throw new Error('Division by zero');
+    dtype = ['add', 'sub', 'mul', 'div'].includes(op) ? 'f64' : 'bool';
+  }
+  return dtype;
+}
+
 // Each step sees only the preceding schema. The Kernel checks the same
 // constraints independently before lowering to Polars.
 export function schemaOf({ columns, steps }: Program) {
@@ -45,23 +60,9 @@ export function schemaOf({ columns, steps }: Program) {
     if (column.values.length !== columns[0].values.length) throw new Error('Columns must have equal lengths');
     fields.set(column.name, column.dtype);
   }
-  function infer(expr: Expression): DType {
-    let dtype = fields.get(expr.column);
-    if (!dtype) throw new Error('Unknown column ' + expr.column);
-    for (const { op, value } of expr.ops) {
-      const numeric = dtype === 'i64' || dtype === 'f64';
-      const scalarType = numeric ? 'number' : dtype === 'str' ? 'string' : 'boolean';
-      if (typeof value !== scalarType || (!numeric && op !== 'eq' && op !== 'ne')) {
-        throw new Error('Invalid ' + op + ' operand for ' + expr.column + ' (' + dtype + ')');
-      }
-      if (op === 'div' && value === 0) throw new Error('Division by zero');
-      dtype = ['add', 'sub', 'mul', 'div'].includes(op) ? 'f64' : 'bool';
-    }
-    return dtype;
-  }
   for (const step of steps) {
     if (step.op === 'filter') {
-      if (step.predicate.alias !== undefined || infer(step.predicate) !== 'bool') {
+      if (step.predicate.alias !== undefined || expressionType(fields, step.predicate) !== 'bool') {
         throw new Error('Filter requires an unaliased Boolean expression');
       }
     } else {
@@ -69,7 +70,7 @@ export function schemaOf({ columns, steps }: Program) {
       for (const expr of step.expressions) {
         const key = expr.alias ?? expr.column;
         if (next.has(key)) throw new Error('Duplicate projection ' + key);
-        next.set(key, infer(expr));
+        next.set(key, expressionType(fields, expr));
       }
       fields = next;
     }
