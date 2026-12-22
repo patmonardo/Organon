@@ -137,7 +137,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
           {indicator}Live Wire · {!connected ? 'Offline' : paused ? 'Paused' : 'Connected'}
         </p>
-        <p className="mt-1 text-xs text-slate-300">{state?.formMode ?? 'No active mode'} · {held} held</p>
+        <p className="mt-1 text-xs text-slate-300">{current?.model.startsWith('gds.collections.') ? 'Collections' : state?.formMode ?? 'No active mode'} · {held} held</p>
       </div>
       <div className="flex gap-1.5">
         <button className={button} disabled={disabled} onClick={() => control(paused ? 'resume' : 'pause')}>
@@ -155,7 +155,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <button className={button + ' ml-auto'} disabled={disabled || !calls.length || calls.some(c => !c.finishedAt)}
           onClick={() => control('clear')}><TrashIcon className="size-4" />Clear</button>
       </div>
-      {connected && !state?.live && <p className="text-xs text-slate-600">No live Kernel configured. Mock and replay are available.</p>}
+      {connected && !state?.live && <p className="text-xs text-slate-600">No Application Server configured. DataFrame uses the local Kernel CLI.</p>}
       <button className="text-xs font-medium text-slate-600 underline underline-offset-2"
         onClick={() => {
           if (enabled) {
@@ -170,7 +170,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
       {error && <p className="text-sm text-rose-700" role="alert">{error}</p>}
     </div>
     <div className={full ? 'grid min-w-0 xl:grid-cols-[22rem_minmax(0,1fr)]' : ''}>
-      <section aria-label="Form requests" className="min-w-0 border-b border-slate-200">
+      <section aria-label="Kernel requests" className="min-w-0 border-b border-slate-200">
         <div className="flex items-center justify-between px-4 py-3">
           <h3 className="font-semibold">Requests <span className="font-mono text-slate-500">{calls.length}</span></h3>
           <button disabled={!selection} onClick={() => select('')} className="text-xs font-semibold text-blue-700 disabled:text-slate-500">

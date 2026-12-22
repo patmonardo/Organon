@@ -7,6 +7,9 @@ import { pluginApiSource } from '@sdk/generator/plugin-api';
 import { resolveRecordList } from '@sdk/sdsl/record-plan';
 import { operations } from '../../plugin-api';
 import { createStudioApi } from '../api.generated';
+import { parseScript } from '@sdk/sdsl/dataframe';
+import { collectFrame } from '@sdk/execution/dataframe';
+import { applicationScope } from '@sdk/execution/application-rest';
 import type { StudioMonitor } from './monitor';
 
 const contracts = new Map<string, PluginOperation>();
@@ -96,6 +99,11 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       },
     },
     dataframe: {
+      compile: async ({ script }) => parseScript(script),
+      async collect(program) {
+        const port = kernel ?? (await import('./dataframe-port')).dataframePort(host);
+        return reply(collectFrame(monitor?.liveKernel(port) ?? port, applicationScope(), program));
+      },
       arithmetic: async () => (await frame()).arithmetic,
       selection: async () => (await frame()).selection,
       labels: async () => (await frame()).labels,

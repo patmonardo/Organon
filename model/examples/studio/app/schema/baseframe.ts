@@ -1,13 +1,10 @@
 import { z } from 'zod';
+import { describes, Field as field, Profile as profile } from '../../../../src/sdsl/dataframe/schema';
+export type Profile = z.infer<typeof profile>;
 
 // Doctrine 034 has two independent populations. Token IDs are local to each one.
 const id = z.string().min(1);
 const fingerprint = z.string().regex(/^[a-f0-9]{64}$/);
-const field = z.object({ name: id, dtype: id });
-const profile = z.array(field.extend({
-  nulls: z.number().int().nonnegative(), distinct: z.number().int().nonnegative(),
-})).min(1);
-export type Profile = z.infer<typeof profile>;
 const operations = z.array(z.object({
   kind: id, reads: z.array(id), fields: z.array(field),
 })).min(1);
@@ -32,15 +29,6 @@ export function projectEstimate(row: z.infer<typeof estimate>) {
   return { word: row.word, n: row.count, p: row.probability, bits: row.bits };
 }
 
-function describes(columns: Profile, rows: Record<string, unknown>[]) {
-  return rows.length > 0 && columns.length === Object.keys(rows[0]).length &&
-    new Set(columns.map(c => c.name)).size === columns.length &&
-    columns.every(c => {
-      const values = rows.map(row => row[c.name]);
-      return !values.includes(undefined) && c.nulls === values.filter(v => v === null).length &&
-        c.distinct === new Set(values).size;
-    });
-}
 const walks = z.object({
   sources: z.object({ nodes: profile, links: profile }),
   nodes: z.array(z.object({ id, label: z.enum(['Token', 'Lemma']), form: id })).length(3),

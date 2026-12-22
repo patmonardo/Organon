@@ -35,8 +35,8 @@ export function connectApplicationServer(signal?: AbortSignal): KernelPort {
         redirect: 'error', cache: 'no-store', signal,
       });
       const result = GdsTsjsonResponseSchema.parse(await response.json());
-      if (result.ok && facade === 'form_eval' && (!response.ok || result.op !== op)) {
-        throw new Error('Unexpected Form response');
+      if (result.ok && (facade === 'form_eval' || facade === 'collections') && (!response.ok || result.op !== op)) {
+        throw new Error(facade === 'form_eval' ? 'Unexpected Form response' : 'Unexpected Collections response');
       }
       return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };
     },

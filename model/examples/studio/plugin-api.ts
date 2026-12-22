@@ -1,15 +1,13 @@
 import { z } from 'zod';
 import { GdsFormOperations } from '@organon/logic/dist/schema/program.js';
-import { inspectorRead, operation, registerPlugins, wireOperation } from '../../src/sdsl/plugin-api';
+import { agentResult, inspectorRead, operation, registerPlugins, wireOperation } from '../../src/sdsl/plugin-api';
 import { formCatalogSchema, savedCatalogSchema, saveCatalogSchema } from '../../src/sdsl/form-catalog';
 import { FormPreviewSchema } from '../../src/sdsl/form-preview';
 import { RecordedFormSchema } from '../../src/sdsl/form-reflection';
 import { recordValues, RecordSpecSchema } from '../../src/sdsl/record-model';
 import { ChartShapeSchema } from '../../src/schema/graphic';
 import { BaseFrameStudies } from './app/schema/baseframe';
-import {
-  ArithmeticRecording, SelectionRecording, LabelRecording, NestedRecording, DoctrineRecordings,
-} from './app/schema/dataframe';
+import { dataframeOperations } from './dataframe';
 import { suppliers } from './suppliers';
 
 const empty = z.strictObject({});
@@ -26,11 +24,6 @@ const shellEntry = z.object({
   name, kind: z.enum(['algorithm', 'pipeline']), operator: name, namespace: name,
   modes: z.array(name), purpose: z.string().optional(), defaults: z.record(z.string(), z.json()).nullable(),
 });
-const source = z.object({ port: name, mode: z.enum(['live', 'mock', 'replay', 'unknown']) });
-const form = <S extends z.ZodType>(output: S) => z.discriminatedUnion('ok', [
-  z.object({ ok: z.literal(true), source, output }),
-  z.object({ ok: z.literal(false), source, error: z.json() }),
-]);
 const wire = z.object({
   formMode: z.literal('Absolute Form'), paused: z.boolean(), live: z.boolean(),
   calls: z.array(z.object({
@@ -61,15 +54,15 @@ export const operations = registerPlugins({
     read: inspectorRead('Studio', 'Read the current or saved Form Catalog with its actual source.',
       z.strictObject({ saved: z.boolean().optional() }), catalog, { saved: false }),
     catalog: wireOperation('Kernel', 'Request the Form operators and resources available in a scope.',
-      GdsFormOperations.catalog, form(formCatalogSchema), { ...scope, op: 'catalog' }),
+      GdsFormOperations.catalog, agentResult(formCatalogSchema), { ...scope, op: 'catalog' }),
     savedCatalog: wireOperation('Kernel', 'Read a saved Form Catalog from the selected Kernel port.',
-      GdsFormOperations.savedCatalog, form(savedCatalogSchema.shape.record), { ...scope, op: 'savedCatalog' }),
+      GdsFormOperations.savedCatalog, agentResult(savedCatalogSchema.shape.record), { ...scope, op: 'savedCatalog' }),
     saveCatalog: wireOperation('Kernel', 'Persist the current Form Catalog in the selected scope.',
-      GdsFormOperations.saveCatalog, form(saveCatalogSchema.shape.record), { ...scope, op: 'saveCatalog' }),
+      GdsFormOperations.saveCatalog, agentResult(saveCatalogSchema.shape.record), { ...scope, op: 'saveCatalog' }),
     preview: wireOperation('Kernel', 'Prepare a Form program and inspect the compilation before evaluation.',
-      GdsFormOperations.preview, form(FormPreviewSchema), { ...scope, op: 'preview', program }),
+      GdsFormOperations.preview, agentResult(FormPreviewSchema), { ...scope, op: 'preview', program }),
     evaluate: wireOperation('Kernel', 'Evaluate a Form program on a graph and return its Agent projection.',
-      GdsFormOperations.evaluate, form(RecordedFormSchema), { ...scope, op: 'evaluate', graphName: 'demo', program }),
+      GdsFormOperations.evaluate, agentResult(RecordedFormSchema), { ...scope, op: 'evaluate', graphName: 'demo', program }),
   },
   shell: {
     operations: inspectorRead('Form Catalog', 'Find registered Shell operations by name or namespace.',
@@ -98,13 +91,7 @@ export const operations = registerPlugins({
         z.object({ valid: z.literal(false), issues: z.array(z.object({ path: z.string(), message: name })) }),
       ]), { ...sample, payload: { name: 'pagerank' } }),
   },
-  dataframe: {
-    arithmetic: inspectorRead('Recording', 'Read the recorded series and scalar calculations.', empty, ArithmeticRecording, {}),
-    selection: inspectorRead('Recording', 'Inspect recorded masks and row selection results.', empty, SelectionRecording, {}),
-    labels: inspectorRead('Recording', 'Read the recorded label transformations.', empty, LabelRecording, {}),
-    nested: inspectorRead('Recording', 'Read the recorded nested column study.', empty, NestedRecording, {}),
-    studies: inspectorRead('Recording', 'Read the five recorded DataFrame Doctrine studies.', empty, DoctrineRecordings, {}),
-  },
+  dataframe: dataframeOperations,
   baseframe: {
     walks: inspectorRead('Recording', 'Inspect recorded Token and Lemma paths with their plan.',
       empty, BaseFrameStudies.shape.walks, {}),

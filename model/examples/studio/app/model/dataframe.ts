@@ -22,7 +22,21 @@ const recordings = {
 };
 
 export function load({ query }: PluginRequest) {
-  return { ...recordings, initial: typeof query.lesson === 'string' ? query.lesson : '' };
+  return { ...recordings, collect, transport: process.env.ORGANON_APP_TOKEN ? 'Application Server' : 'tsjson_cli', initial: typeof query.lesson === 'string' ? query.lesson : '' };
 }
 
 export type DataFrameModel = ReturnType<typeof load>;
+
+export async function collect(program: import('@sdk/sdsl/dataframe').Program) {
+  'use server';
+  const { cookies, headers } = await import('next/headers');
+  const { activeMonitor, sessionCookie } = await import('./monitor');
+  const { studioApi } = await import('./plugin-api');
+  const host = (await headers()).get('host');
+  const monitor = activeMonitor((await cookies()).get(sessionCookie)?.value);
+  try {
+    return await studioApi({ host, monitor }).dataframe.collect(program);
+  } catch (error) {
+    return { ok: false as const, error: { message: error instanceof Error ? error.message : 'Collection failed' } };
+  }
+}

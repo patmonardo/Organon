@@ -10,7 +10,7 @@ import { H1, Small } from '@/runtime/ui';
 import { Choices } from './choices';
 import { lessons, Surprisal, Walks } from './graph';
 import { Doctrine } from './doctrine';
-import { FrameTable, SeriesDetails } from '../dataframe/frame';
+import { FrameInspector, FrameTable, SeriesDetails } from '../dataframe/frame';
 import { Computation, Plan } from './polars';
 
 const views = { graph: 'Graph', gql: 'GQL', polars: 'Polars', schema: 'Schema' };
@@ -81,23 +81,13 @@ function Source({ title, columns, rows }: {
   title: string; columns: Profile; rows: Record<string, string>[];
 }) {
   return <section className={panel}>
-    <h3 className="mb-3 font-semibold">{title} <span className={hint}>· {rows.length} rows</span></h3>
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead><tr>{columns.map(c => <th key={c.name} className="pr-3 pb-2 font-medium">{c.name}
-          <span className="block font-mono text-xs text-slate-500">{c.dtype}</span>
-        </th>)}</tr></thead>
-        <tbody>{rows.map(row => <tr className="border-t border-slate-100" key={row.id}>
-          {columns.map(c => <td key={c.name} className="py-2 pr-3 font-mono text-xs">{row[c.name]}</td>)}
-        </tr>)}</tbody>
-      </table>
-    </div>
+    <FrameInspector title={title} frame={{ columns, rows }} />
   </section>;
 }
 
 function Sources({ frame }: { frame: Studies[Study] }) {
   return <div className="grid gap-4 lg:grid-cols-2">
-    <Source title="Source Nodes" columns={frame.sources.nodes} rows={'nodes' in frame ? frame.nodes : frame.tokens} />
+    <Source key={'nodes' in frame ? 'nodes' : 'tokens'} title="Source Nodes" columns={frame.sources.nodes} rows={'nodes' in frame ? frame.nodes : frame.tokens} />
     {'links' in frame && <Source title="Source Links" columns={frame.sources.links} rows={frame.links} />}
   </div>;
 }
@@ -127,7 +117,7 @@ function Projection({ study, frame, index, column, select, trace }: {
         <p className={hint}>{'ids' in row ? 'Tokens · ' + row.ids.join(', ')
           : [row.token, '→', row.first, '→', row.lemma, '←', row.second, '←', row.token].join(' ')}</p>
         <button type="button" className={action} onClick={trace}>Trace in Graph <ArrowRightIcon className="size-4" /></button>
-        <Link href="/dataframe" className="block text-blue-700 hover:underline">Explore Frame and Series arithmetic</Link>
+        <Link href="/dataframe?lesson=arithmetic" className="block text-blue-700 hover:underline">Explore Frame and Series arithmetic</Link>
       </SeriesDetails>
     </div>
   </section>;

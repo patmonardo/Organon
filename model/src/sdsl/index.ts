@@ -76,3 +76,6 @@ export * from './runtime-algorithms';
 // Types and adapters (Universal adapter interface)
 export * from './types';
 export * from './adapter';
+
+// DataFrame authoring is independent of Studio and the Kernel transport.
+export * as DF from './dataframe';

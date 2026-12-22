@@ -80,3 +80,9 @@ export function bindOperation<C extends PluginOperation>(contract: C, handle: Ha
   };
   return Object.assign((payload: z.input<C['request']>) => fromJson(payload), { fromJson });
 }
+
+const source = z.object({ port: z.string().min(1), mode: z.enum(['live', 'mock', 'replay', 'unknown']) });
+export const agentResult = <S extends z.ZodType>(output: S) => z.discriminatedUnion('ok', [
+  z.object({ ok: z.literal(true), source, output }),
+  z.object({ ok: z.literal(false), source, error: z.json() }),
+]);

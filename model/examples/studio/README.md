@@ -90,7 +90,8 @@ const manual = await api.shell.operations({ name: 'pagerank' });
 const selection = await api.dataframe.selection({});
 ```
 
-Frame methods read recorded studies. The five Form operations under
+DataFrame can compile and collect a program as well as read recorded studies.
+The five Form operations under
 `api.formCatalog` that use Absolute Logic require an explicit
 `studioApi({ kernel })`. They validate the original TSJSON, preserve
 omitted fields for the Kernel and return the Agent projection with its
@@ -116,10 +117,10 @@ Open **Logic Monitor** at the bottom right of any Studio page or use the
 [full inspector](http://localhost:3001/monitor). The panel stays connected
 while minimized. **Disconnect wire** stops this tab's subscription.
 
-The [Monitor Model](app/model/monitor.ts) currently observes **Absolute Form**.
-It uses the Kernel Monitor in Absolute Core. Live, mock and replay identify
-the source of each exchange within that Form mode. Relative Form and Core
-have no instrumentation here yet.
+The [Monitor Model](app/model/monitor.ts) observes **Absolute Form** and
+DataFrame **Collections** calls through the Kernel Monitor in Absolute Core.
+Live, mock and replay identify the source of each exchange. Relative Form
+and Core have no instrumentation here yet.
 
 1. Choose **Pause**, then **Mock preview**. Inspect the Contact request
    before dispatch. This example works without a Kernel or database.
@@ -131,6 +132,9 @@ have no instrumentation here yet.
 4. With the Application Server configured as above, choose **Live catalog**
    or refresh Form Catalog, Last snapshot or Shell. The wire observes their
    Form calls after connection. Recorded Shell data generates no live calls.
+5. On DataFrame, choose **Pause** and then **Collect**. Inspect the program
+   in `gds.collections.dataframeCollect`. **Step** sends it to Rust. Inspect
+   **Response** for the columns, rows and plans, then **Resume**.
 
 The [local wire](app/(controller)/monitor/wire/route.ts) streams summaries
 and fetches the selected exchange on demand. The server owns credentials
@@ -155,8 +159,56 @@ and [View](app/view/shell.ts).
 
 ## DataFrame
 
-[DataFrame](http://localhost:3001/dataframe) presents four bakery lessons
-and five Doctrine studies. The [declaration](dataframe.ts) generates the
+[DataFrame](http://localhost:3001/dataframe) opens the [DF workspace](app/graphics/dataframe/workspace.tsx).
+The [Plugin declaration](dataframe.ts) supplies the contracts for
+[`dataframe.compile`](http://localhost:3001/generator?operation=dataframe.compile)
+and [`dataframe.collect`](http://localhost:3001/generator?operation=dataframe.collect).
+The first compiles a script to TSJSON locally. The second takes that program
+through the Logic port to [Rust Collections](../../../gds/src/applications/services/collections_dispatch/dataframe.rs).
+The Kernel prepares a lazy GDS DataFrame and returns the authored and optimized
+Polars plans with the collected table. Collection leaves the catalog unchanged.
+
+From the repository root build the local Kernel with
+`cargo build --locked -p gds --bin tsjson_cli`. Studio runs that binary on
+localhost when you choose **Collect** or press Ctrl/⌘ + Enter. Set
+`ORGANON_TSJSON_CLI` to override its path. If Studio has `ORGANON_APP_TOKEN`,
+it uses the Application Server instead. Rebuild and restart that server
+with the new Collections operation before collecting.
+
+The editor accepts a subset of the [TypeScript DF API](../../src/sdsl/dataframe/functions.ts).
+It parses declarations and DF calls without evaluating JavaScript. The last
+statement supplies the DataFrame. Scripts live in the current page.
+
+```ts
+const df = tbl_def({ id: i64([1, 2, 3]), score: f64([10, 25, 40]) });
+const high = col("score").gt(20);
+const result = select(filter(df, high), col("id"), col("score").mul(2).alias("double"));
+```
+
+The example returns IDs 2 and 3 with doubles 50 and 80. Change the threshold
+to 30 to keep only ID 3. **TSJSON** shows the compiled program. **Schema**
+shows the projected fields before collection and verifies them against the
+Kernel result afterward. Select a cell to inspect its series. Editing clears
+the previous result. BaseFrame uses the same column profiles and table for
+its source nodes, links and result projections.
+
+In TypeScript, import `DF` from the Model SDSL or use the generated API
+with a Kernel port and optional connected Monitor.
+
+```ts
+const api = studioApi({ kernel, monitor });
+const program = await api.dataframe.compile({ script });
+const reply = await api.dataframe.collect(program);
+```
+
+The [wire schema](../../../logic/src/schema/dataframe.ts) accepts 1–32
+equal-length columns, 1–1,000 rows, up to 16 steps and 8 operators per
+expression. Columns support nullable `i64` (safe JS integers), `f64`, `str`
+and `bool` values. Arithmetic produces `f64`. A filter retains true rows.
+Profiles count null as a distinct value.
+
+**Studies** retains four bakery lessons and five Doctrine studies.
+The [declaration](dataframe.ts) generates the
 [route](app/(controller)/dataframe/page.ts), [Controller](app/controller/dataframe.ts)
 and [View](app/view/dataframe.ts). The [Model](app/model/dataframe.ts) validates
 recorded GDS results with [Zod](app/schema/dataframe.ts). Selecting a lesson

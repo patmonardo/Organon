@@ -1,3 +1,5 @@
+export { collectFrame } from './dataframe';
+
 // SQL generation. Applications supply their own database connections.
 export { SqlEngine, type SqlQuery } from './sql-engine';
 

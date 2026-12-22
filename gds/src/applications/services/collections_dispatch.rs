@@ -1,5 +1,7 @@
 //! Route Dataset operations using the caller's Collections catalog.
 
+mod dataframe;
+
 use serde_json::Value;
 
 use super::collections_context::CollectionsContext;
@@ -20,6 +22,7 @@ pub fn handle_collections(request: &Value) -> Value {
 
 pub(super) fn dispatch(request: &Value, ctx: CollectionsContext) -> Value {
     match ctx.op.as_str() {
+        "dataframeCollect" => dataframe::handle(request, &ctx.op),
         // Catalog ops
         "datasetListCatalog" => catalog_applications::handle_list_catalog(&ctx, request),
         "datasetRegisterTablePath" => {

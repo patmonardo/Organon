@@ -107,10 +107,10 @@ export class StudioMonitor {
     this.publish();
   }
 
-  liveKernel(): KernelPort {
+  liveKernel(port: KernelPort = this.live): KernelPort {
     return {
-      name: this.live.name, mode: this.live.mode,
-      run: async request => this.record(this.live).run(request),
+      name: port.name, mode: port.mode,
+      run: async request => this.record(port).run(request),
     };
   }
 

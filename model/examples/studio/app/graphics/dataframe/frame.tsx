@@ -1,10 +1,12 @@
 'use client';
 
 import clsx from 'clsx';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { TableCellsIcon } from '@heroicons/react/24/outline';
 
-type Field = { name: string; dtype: string };
-type Cell = string | number | boolean | null;
+import type { Cell, Profile } from '@sdk/sdsl/dataframe/schema';
+
+type Field = Pick<Profile[number], 'name' | 'dtype'>;
 type FrameProps = {
   label: string;
   columns: readonly Field[];
@@ -46,12 +48,31 @@ export function FrameTable({ label, columns, rows, rowLabels, rowHeading, index,
 }
 
 export function SeriesDetails({ field, children }: {
-  field: Field & { distinct: number; nulls: number };
+  field: Profile[number];
   children: ReactNode;
 }) {
   return <div className="min-w-0 space-y-2 rounded-lg bg-slate-50 p-4 text-sm" aria-live="polite">
     <h3 className="font-semibold">Series · {field.name} <code className="font-normal text-slate-600">{field.dtype}</code></h3>
     <p>{field.distinct} distinct · {field.nulls} {field.nulls === 1 ? 'null' : 'nulls'}</p>
     {children}
+  </div>;
+}
+
+export function FrameInspector({ frame, title }: { frame: { columns: Profile; rows: FrameProps['rows'] }; title: string }) {
+  const [[i, j], select] = useState([0, 0]);
+  const { columns, rows } = frame;
+  const field = columns[j] ?? columns[0];
+  const row = rows[i] ?? rows[0];
+  return <div className="space-y-4">
+    <div className="flex items-center justify-between gap-2">
+      <h3 className="flex items-center gap-2 text-sm font-semibold"><TableCellsIcon className="size-4" />{title}</h3>
+      <span className="text-xs text-slate-500">{rows.length} {rows.length === 1 ? 'row' : 'rows'} × {columns.length} {columns.length === 1 ? 'column' : 'columns'}</span>
+    </div>
+    <div className="max-h-72 overflow-auto">
+      <FrameTable label={title} rows={rows} columns={columns} index={i} column={j} select={(a, b) => select([a, b])} />
+    </div>
+    {row ? <SeriesDetails field={field}>
+      <p className="break-words border-t border-slate-200 pt-2 font-mono">Row {i + 1} · {JSON.stringify(row[field.name])}</p>
+    </SeriesDetails> : <p className="text-sm text-slate-600">No rows in this DataFrame.</p>}
   </div>;
 }
