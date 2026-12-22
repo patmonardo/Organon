@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { invokeKernelModel, type KernelPort, type KernelRunResult } from '../core/kernel-port';
-import { GdsFormOperations } from '../../schema/program';
+import { mockKernel } from '../core/kernel-session';
+import { GdsFormOperations, isGdsFormEvalCall } from '../../schema/program';
 
 // Preserve the original routed call type for existing Absolute Form clients.
 export type FormEvalCall = z.input<typeof GdsFormOperations.evaluate>;
@@ -38,8 +39,36 @@ export function createFormService(port: KernelPort): FormService {
   };
 }
 
-export type LogicApi = { readonly kernel: KernelPort; form: FormService };
+// An authored scenario is a port. Production Form calls take the same route,
+// and the monitor sees the same request envelope, whichever port is selected.
+export type FormMock = {
+  [Op in FormOperation]?: KernelRunResult | ((
+    call: z.input<typeof GdsFormOperations[Op]>, occurrence: number,
+  ) => KernelRunResult | Promise<KernelRunResult>);
+};
 
-export function createLogicApi(kernel: KernelPort): LogicApi {
+export function mockFormKernel(name: string, replies: FormMock): KernelPort {
+  const counts = new Map<FormOperation, number>();
+  function respond<Op extends FormOperation>(
+    op: Op, call: z.input<typeof GdsFormOperations[Op]>,
+  ): KernelRunResult | Promise<KernelRunResult> {
+    const reply: FormMock[Op] = replies[op];
+    if (!reply) throw new Error(`Unscripted Form operation ${op} in ${name}`);
+    if ('ok' in reply) return reply;
+    const occurrence = (counts.get(op) ?? 0) + 1;
+    counts.set(op, occurrence);
+    return reply(call, occurrence);
+  }
+  return mockKernel(({ model, input }) => {
+    if (!isGdsFormEvalCall(input) || model.id !== 'gds.form_eval.' + input.op) {
+      throw new Error('Inconsistent Form route ' + model.id);
+    }
+    return respond(input.op, input);
+  }, name);
+}
+
+export type LogicApi<Port extends KernelPort = KernelPort> = { readonly kernel: Port; form: FormService };
+
+export function createLogicApi<Port extends KernelPort>(kernel: Port): LogicApi<Port> {
   return { kernel, form: createFormService(kernel) };
 }

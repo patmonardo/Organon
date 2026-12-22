@@ -50,6 +50,9 @@ it('binds one declaration to Features, Plans, an Agent context and a shared Reac
   expect(table).toContain('href="/suppliers/alpha/edit"');
   expect(table).toContain('href="/suppliers/alpha/delete"');
   expect(table.indexOf('>Alpha<')).toBeLessThan(table.indexOf('>Beta<'));
+  const detail = renderToStaticMarkup(<View page={controller.open(['alpha'])!} handlers={handlers} />);
+  const back = detail.split('</a>').find(link => link.includes('Back to Suppliers'));
+  expect(back).toContain('href="/suppliers"');
   expect(store.replace).not.toHaveBeenCalled();
 });
 

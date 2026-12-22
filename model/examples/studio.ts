@@ -6,12 +6,15 @@ import { suppliers } from './studio/suppliers';
 import { supplierDashboard } from './studio/supplier-dashboard';
 import { formCatalog } from './studio/form-catalog';
 import { shell } from './studio/shell';
+import { generator } from './studio/generator';
+import { operations } from './studio/plugin-api';
+import { monitor } from './studio/monitor';
 import { dataframe } from './studio/dataframe';
 import { baseframe } from './studio/baseframe';
 import { metaframe } from './studio/metaframe';
 
 const studio = { id: 'studio', name: 'Studio', components: [] };
-const installed = { ...studio, components: [formCatalog, shell, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
+const installed = { ...studio, components: [formCatalog, shell, monitor, generator, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
 const directory = fileURLToPath(new URL('./studio/', import.meta.url));
 
 switch (process.argv[2] ?? 'scaffold') {
@@ -19,7 +22,7 @@ switch (process.argv[2] ?? 'scaffold') {
     console.log(generateApplication(studio, directory).join('\n'));
     break;
   case 'preview': {
-    const files = process.argv[3] === 'plugins' ? componentSources(installed, { runtime: true }) : runtimeSources();
+    const files = process.argv[3] === 'plugins' ? componentSources(installed, { runtime: true, api: operations }) : runtimeSources();
     for (const [path, source] of Object.entries(files)) console.log(path, '\n' + source);
     break;
   }
@@ -29,7 +32,7 @@ switch (process.argv[2] ?? 'scaffold') {
   case 'plugins':
   case 'check': {
     const check = process.argv[2] === 'check';
-    const paths = installComponents(installed, directory, { runtime: true, check });
+    const paths = installComponents(installed, directory, { runtime: true, api: operations, check });
     console.log(paths.join('\n') || 'Runtime and Plugins are current.');
     break;
   }

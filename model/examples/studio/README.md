@@ -64,6 +64,81 @@ on the current result. Expand an entry to inspect the JSON.
 - **Last snapshot** reads `form_eval.savedCatalog` for that scope.
   A missing snapshot and an unavailable snapshot have separate displays.
 
+## Generator
+
+Open [Generator](http://localhost:3001/generator) to explore the TypeScript
+API for every installed Plugin. Select `shell.operations` and **Run read**
+to look up PageRank. The response identifies the catalog source. Change
+`name` to a number and choose **Validate** to see the failing field.
+
+- **TSJSON** validates an editable request against its registered Zod schema.
+  Operations marked `inspectorRead` also allow local, read-only execution.
+  The browser cannot dispatch arbitrary Kernel calls or Repository writes.
+- **Schemas** shows JSON Schema representations of the request and response.
+  Zod runs the refinements and transformations that JSON Schema cannot express.
+- **TypeScript** shows a call example and the generated API source. The
+  [CLI](#preview-and-regenerate) writes the files and checks for stale output.
+
+For a server-side caller in Studio, the [Model bindings](app/model/plugin-api.ts)
+create the [generated API](app/api.generated.ts).
+
+```ts
+import { studioApi } from '@/model/plugin-api';
+
+const api = studioApi();
+const manual = await api.shell.operations({ name: 'pagerank' });
+const selection = await api.dataframe.selection({});
+```
+
+Frame methods read recorded studies. The five Form operations under
+`api.formCatalog` that use Absolute Logic require an explicit
+`studioApi({ kernel })`. They validate the original TSJSON, preserve
+omitted fields for the Kernel and return the Agent projection with its
+source. Pass a connected Monitor as `studioApi({ monitor })` to inspect or
+control that session. Supplier methods use Studio's Prisma Repository.
+
+### Register a Plugin API
+
+1. Add the Plugin to the [Application Idea](../studio.ts). Register its
+   methods under the same id in [plugin-api.ts](plugin-api.ts). Each method
+   declares a source, description, request schema, response schema and example.
+2. Use `operation` for a normal Model method, `wireOperation` to preserve the
+   submitted Form payload, or `inspectorRead` to explicitly allow a local read.
+3. Supply the methods in [the server Model](app/model/plugin-api.ts). Keep
+   credentials and execution ports out of the request payload.
+4. Regenerate Plugins, run `check`, then run `corepack pnpm typecheck` in
+   Studio. Installation checks the two sets of Plugin ids. TypeScript checks
+   the bindings and the generated API validates requests and responses.
+
+## Logic Monitor
+
+Open **Logic Monitor** at the bottom right of any Studio page or use the
+[full inspector](http://localhost:3001/monitor). The panel stays connected
+while minimized. **Disconnect wire** stops this tab's subscription.
+
+The [Monitor Model](app/model/monitor.ts) currently observes **Absolute Form**.
+It uses the Kernel Monitor in Absolute Core. Live, mock and replay identify
+the source of each exchange within that Form mode. Relative Form and Core
+have no instrumentation here yet.
+
+1. Choose **Pause**, then **Mock preview**. Inspect the Contact request
+   before dispatch. This example works without a Kernel or database.
+2. **Step** releases the oldest held request and leaves the wire paused.
+   Inspect **Response** and **Trace** to see the reply and paired events.
+3. **Replay** uses the recorded exchange and preserves its original source.
+   **Cancel** drops a held request. **Resume** releases all held requests.
+   Controls cannot recall a request already sent to the Kernel.
+4. With the Application Server configured as above, choose **Live catalog**
+   or refresh Form Catalog, Last snapshot or Shell. The wire observes their
+   Form calls after connection. Recorded Shell data generates no live calls.
+
+The [local wire](app/(controller)/monitor/wire/route.ts) streams summaries
+and fetches the selected exchange on demand. The server owns credentials
+and scope. Connected tabs sharing the browser cookie share controls and
+history within one Studio process. The last disconnect cancels held calls
+and resets Pause. History stays in memory for up to a minute after disconnect
+and holds up to 32 exchanges. **Clear** removes history when idle.
+
 ## Shell
 
 [Shell](http://localhost:3001/shell) is a read-only System Plugin. Its

@@ -12,6 +12,9 @@ import { dataframe } from '../examples/studio/dataframe';
 import { baseframe } from '../examples/studio/baseframe';
 import { metaframe } from '../examples/studio/metaframe';
 import { formCatalog } from '../examples/studio/form-catalog';
+import { monitor } from '../examples/studio/monitor';
+import { generator } from '../examples/studio/generator';
+import { operations } from '../examples/studio/plugin-api';
 import { supplierDashboard } from '../examples/studio/supplier-dashboard';
 import { application } from '../examples/studio/app/components';
 import { runtimeModules } from '../examples/studio/app/runtime';
@@ -108,11 +111,13 @@ it('protects an edited Prisma schema before updating or removing its application
 });
 
 it('links to each installed Plugin from Studio', () => {
-  const installed = { ...studio, components: [formCatalog, shell, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
-  expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, check: true })).toEqual([]);
+  const installed = { ...studio, components: [formCatalog, shell, monitor, generator, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
+  expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'form-catalog', kind: 'specialized', name: 'Form Catalog', href: '/catalog', section: 'System' },
     { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
+    { id: 'monitor', kind: 'specialized', name: 'Logic Monitor', href: '/monitor', section: 'System' },
+    { id: 'generator', kind: 'specialized', name: 'Generator', href: '/generator', section: 'System' },
     { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
     { id: 'baseframe', kind: 'specialized', name: 'BaseFrame', href: '/baseframe', section: 'Design' },
     { id: 'metaframe', kind: 'specialized', name: 'MetaFrame', href: '/metaframe', section: 'Design' },
@@ -120,7 +125,9 @@ it('links to each installed Plugin from Studio', () => {
     { id: 'supplier-dashboard', kind: 'specialized', name: 'Supplier dashboard', href: '/supplier-dashboard' },
   ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('7 plugins installed');
+  expect(html).toContain('9 plugins installed');
+  expect(html).toContain('href="/monitor"');
+  expect(html).toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');
   expect(html).toContain('href="/baseframe"');
   expect(html).toContain('href="/metaframe"');

@@ -6,8 +6,12 @@ import { IdeaSchema, type Idea } from '../../sdsl/idea';
 import { applicationSources } from '../template/application';
 import { literal, recordSources, relationSources, specializedSources } from '../template/typescript';
 import { prismaSchema } from '../prisma';
+import type { PluginRegistry } from '../../sdsl/plugin-api';
+import { pluginApiSource } from '../plugin-api';
 
-export function componentSources(input: Idea, { runtime = false } = {}) {
+type GenerationOptions = { runtime?: boolean; api?: PluginRegistry };
+
+export function componentSources(input: Idea, { runtime = false, api }: GenerationOptions = {}) {
   const { id, name, components } = IdeaSchema.parse(input);
   const navigation = components.map(c => ({
     id: c.id, kind: c.kind, name: c.kind === 'record' ? c.record.title : c.name, href: c.route,
@@ -16,6 +20,16 @@ export function componentSources(input: Idea, { runtime = false } = {}) {
   const files: Record<string, string> = {
     'app/components.ts': `export const application = ${literal({ id, name, components: navigation })} as const;\n`,
   };
+  if (api) {
+    const ids = new Set(components.map(c => c.id));
+    for (const id of ids) {
+      if (!Object.prototype.hasOwnProperty.call(api, id)) throw new Error('Missing Plugin API for ' + id);
+    }
+    for (const id of Object.keys(api)) {
+      if (!ids.has(id)) throw new Error('Uninstalled Plugin API for ' + id);
+    }
+    files['app/api.generated.ts'] = pluginApiSource(api);
+  }
   const records = components.flatMap(c =>
     c.kind === 'record' && 'provider' in c.store ? [c.record] : []);
   if (records.length) {
@@ -39,12 +53,12 @@ export function componentSources(input: Idea, { runtime = false } = {}) {
 // Install the complete selection. Preflight all edits before touching the first file.
 // Shell files and handwritten components stay outside the generated set.
 export function installComponents(
-  input: Idea, directory: string, options: boolean | { check?: boolean; runtime?: boolean } = {},
+  input: Idea, directory: string, options: boolean | (GenerationOptions & { check?: boolean }) = {},
 ) {
   const { check = false, runtime = false } = typeof options === 'boolean' ? { check: options } : options;
   if (runtime) generateRuntime(directory, { check: true });
   const root = resolve(directory);
-  const files = componentSources(input, { runtime });
+  const files = componentSources(input, typeof options === 'boolean' ? {} : options);
   for (const component of input.components) {
     if (component.kind !== 'specialized') continue;
     requireApplicationSource(root, `app/model/${component.id}.ts`);

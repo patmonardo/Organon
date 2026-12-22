@@ -1,5 +1,8 @@
 import { expect, it, vi } from 'vitest';
-import { PureFormSchema, formCall, createLogicApi, mockKernel, recordKernel, replayKernel, type KernelRunRequest } from '../src';
+import {
+  PureFormSchema, formCall, createLogicApi, KernelMonitor, mockFormKernel,
+  mockKernel, recordKernel, replayKernel, type KernelRunRequest,
+} from '../src';
 
 const input = {
   user: { username: 'test' }, databaseId: 'test', graphName: 'graph',
@@ -72,4 +75,129 @@ it('keeps the PureForm principle inspectable apart from the Program bindings', (
   expect(call.program).toEqual(program);
   expect(PureFormSchema.parse(call.program)).toEqual(principle);
   expect(() => formCall('evaluate', { ...input, graphName: '' })).toThrow();
+});
+
+it('controls admission without changing the Form service or dispatching a cancelled write', async () => {
+  const write = vi.fn(() => ({ ok: true, output: 'saved' }));
+  const port = mockFormKernel('catalog study', {
+    preview: (call, occurrence) => ({ ok: true, output: [call.program.morph.patterns, occurrence] }),
+    saveCatalog: write,
+  });
+  const { kernel, form } = createLogicApi(new KernelMonitor(port));
+  const transitions: string[] = [];
+  const unsubscribe = kernel.subscribe(run => {
+    transitions.push(run.runId + ':' + run.status);
+    run.request.model.id = 'changed by observer';
+  });
+  kernel.pause();
+  const proposal = structuredClone(input);
+  const first = form.preview(proposal);
+  const second = form.saveCatalog(input);
+  const third = form.preview(input);
+  proposal.program.morph.patterns.length = 0;
+  expect(kernel.history({ status: 'held' })).toHaveLength(3);
+  expect(kernel.history({ modelId: 'gds.form_eval.preview' })).toHaveLength(2);
+  expect(kernel.step()).toBe('1');
+  expect(kernel.paused).toBe(true);
+  expect(await first).toEqual({ ok: true, output: [['algo.pagerank'], 1] });
+  expect(kernel.trace('1')).toHaveLength(2);
+  expect(() => kernel.trace()).toThrow(/Incomplete/);
+  expect(() => kernel.clear()).toThrow(/Incomplete/);
+  expect(kernel.cancel('1')).toBe(false);
+  expect(kernel.cancel('2', 'Keep catalog unchanged')).toBe(true);
+  await expect(second).rejects.toThrow('Keep catalog unchanged');
+  expect(write).not.toHaveBeenCalled();
+  kernel.resume();
+  expect(kernel.paused).toBe(false);
+  expect(await third).toEqual({ ok: true, output: [['algo.pagerank'], 2] });
+  expect(transitions).toEqual([
+    '1:held', '2:held', '3:held', '1:running', '1:returned',
+    '2:cancelled', '3:running', '3:returned',
+  ]);
+  const cancelled = kernel.history({ status: 'cancelled' })[0];
+  expect(cancelled).not.toHaveProperty('startedAt');
+  await expect(createLogicApi(replayKernel(kernel.trace('2'))).form.saveCatalog(input))
+    .rejects.toThrow('Keep catalog unchanged');
+  unsubscribe();
+  kernel.clear();
+  expect(kernel.history()).toEqual([]);
+  await form.preview(input);
+  expect(kernel.history()[0].runId).toBe('4');
+  expect(transitions).toHaveLength(8);
+});
+
+it('preserves authored origin through repeated replay and refuses unhandled operations', async () => {
+  const original = recordKernel(mockFormKernel('missing graph', {
+    evaluate: { ok: false, error: { code: 'MISSING' } },
+  }));
+  const logic = createLogicApi(original);
+  await expect(logic.form.catalog(input)).rejects.toThrow(/Unscripted.*catalog/);
+  await expect(logic.form.evaluate(input)).resolves.toMatchObject({ ok: false });
+  expect(original.history().map(run => run.status)).toEqual(['threw', 'refused']);
+  let trace = original.trace();
+  for (let i = 0; i < 2; i++) {
+    const replay = replayKernel(JSON.parse(JSON.stringify(trace)));
+    const monitor = recordKernel(replay);
+    const { form } = createLogicApi(monitor);
+    await expect(form.catalog(input)).rejects.toThrow(/Unscripted.*catalog/);
+    await expect(form.evaluate(input)).resolves.toEqual({ ok: false, error: { code: 'MISSING' } });
+    expect(replay.remaining).toBe(0);
+    expect(monitor.history()[1]).toMatchObject({
+      mode: 'replay', status: 'refused',
+      origin: { mode: 'mock', port: 'missing graph', traceId: original.traceId, runId: '2' },
+    });
+    trace = monitor.trace();
+  }
+});
+
+it('records thrown errors separately from replies and snapshots each side of a live port', async () => {
+  const output = { values: [1, 2] };
+  const error = new Error('transport closed');
+  const kernel = recordKernel({
+    name: 'test transport', mode: 'live',
+    async run(request) {
+      if (request.model.id === 'fail') throw error;
+      request.model.id = 'changed by adapter';
+      return { ok: true, output };
+    },
+  });
+  const request = { model: { id: 'lookup' }, input: { name: 'dataset' } };
+  kernel.subscribe(() => { throw new Error('broken display'); });
+  kernel.subscribe(async () => { throw new Error('broken async display'); });
+  await expect(kernel.run({ model: { id: 'fail' }, input: {} })).rejects.toBe(error);
+  await kernel.run(request);
+  expect(kernel.observerFailures).toBe(8);
+  output.values.push(3);
+  kernel.history()[1].request.model.id = 'changed by caller';
+  expect(kernel.history()[1]).toMatchObject({
+    request, result: { ok: true, output: { values: [1, 2] } }, mode: 'live',
+  });
+  const trace = kernel.trace();
+  expect(trace[1].kind).toBe('kernel.run.exception');
+  expect(trace[1].payload).not.toHaveProperty('result');
+  const replay = replayKernel(trace);
+  await expect(replay.run({ model: { id: 'fail' }, input: {} })).rejects.toThrow('transport closed');
+  expect(await replay.run(request)).toEqual({ ok: true, output: { values: [1, 2] } });
+  trace[1].meta!.mode = 'mock';
+  expect(() => replayKernel(trace)).toThrow(/Inconsistent/);
+});
+
+it('exposes running work and permits independent inspection when another call is pending', async () => {
+  let finish!: () => void;
+  const gate = new Promise<void>(resolve => { finish = resolve; });
+  const kernel = recordKernel(mockKernel(async ({ model }) => {
+    if (model.id === 'wait') await gate;
+    return { ok: true };
+  }));
+  const pending = kernel.run({ model: { id: 'wait' }, input: null });
+  kernel.pause();
+  expect(kernel.history()[0].status).toBe('running');
+  expect(kernel.cancel('1')).toBe(false);
+  const second = kernel.run({ model: { id: 'done' }, input: null });
+  kernel.step();
+  await second;
+  expect(kernel.trace('2')[1].meta?.status).toBe('returned');
+  finish();
+  await pending;
+  expect(kernel.trace().map(e => e.meta?.runId)).toEqual(['1', '1', '2', '2']);
 });

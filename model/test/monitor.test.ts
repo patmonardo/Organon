@@ -1,0 +1,99 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createFormService } from '@organon/logic';
+import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/model/monitor';
+
+const scope = { user: { username: 'tester' }, databaseId: 'demo' };
+
+describe('Logic Monitor · Absolute Form', () => {
+  it('steps in submission order across sources and publishes summaries before dispatch', async () => {
+    const run = vi.fn(async () => ({ ok: true, output: { entries: [] } }));
+    const wire = new StudioMonitor({ name: 'test', mode: 'live', run });
+    const statuses: string[] = [];
+    wire.subscribe(() => statuses.push(wire.state().calls.map(c => c.status).join(',')));
+    const form = createFormService(wire.liveKernel());
+    wire.control('pause');
+    const preview = wire.control('mock');
+    const catalog = form.catalog(scope);
+    const { calls, formMode } = wire.state();
+    expect(formMode).toBe('Absolute Form');
+    expect(calls.map(c => c.mode)).toEqual(['mock', 'live']);
+    expect(calls[0]).not.toHaveProperty('request');
+    expect(wire.detail(calls[0].key)?.run.request.input).toMatchObject({ op: 'preview' });
+    expect(wire.detail(calls[1].key)?.trace).toBeUndefined();
+    expect(() => wire.control('clear')).toThrow(/pending/);
+    wire.control('step');
+    await preview;
+    expect(run).not.toHaveBeenCalled();
+    expect(wire.state().paused).toBe(true);
+    expect(statuses).toContain('running,held');
+    expect(statuses).toContain('returned,held');
+    wire.control('resume');
+    await catalog;
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(wire.detail(calls[1].key)?.trace).toHaveLength(2);
+    expect(wire.state().paused).toBe(false);
+  });
+
+  it('replays a refusal locally and traces an adapter exception separately', async () => {
+    const refusal = { ok: false, error: { message: 'Scope unavailable' } };
+    const run = vi.fn(async () => refusal).mockRejectedValueOnce(new Error('unreachable'));
+    const wire = new StudioMonitor({ name: 'test', mode: 'live', run });
+    const form = createFormService(wire.liveKernel());
+    await expect(form.catalog(scope)).rejects.toThrow('unreachable');
+    await form.catalog(scope);
+    const [failed, refused] = wire.state().calls;
+    expect(failed.status).toBe('threw');
+    expect(() => wire.control('replay', failed.key)).toThrow();
+    expect(refused.status).toBe('refused');
+    expect(await wire.control('replay', refused.key)).toEqual(refusal);
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(wire.state().calls[2]).toMatchObject({
+      status: 'refused', mode: 'replay', origin: { mode: 'live', traceId: wire.detail(refused.key)?.run.traceId },
+    });
+  });
+
+  it('cancels a selected request and keeps held requests during history rotation', async () => {
+    const wire = new StudioMonitor();
+    wire.control('pause');
+    const pending = Array.from({ length: 32 }, () => wire.control('mock'));
+    const [first, second] = wire.state().calls;
+    expect(() => wire.control('mock')).toThrow(/pending/);
+    wire.control('cancel', second.key);
+    await expect(pending[1]).rejects.toThrow(/Cancelled/);
+    expect(wire.detail(second.key)?.run.status).toBe('cancelled');
+    const last = wire.control('mock');
+    expect(wire.detail(second.key)).toBeUndefined();
+    expect(wire.detail(first.key)?.run.status).toBe('held');
+    expect(wire.state().calls).toHaveLength(32);
+    wire.control('resume');
+    await Promise.all([pending[0], ...pending.slice(2), last]);
+    wire.control('clear');
+    expect(wire.state().calls).toEqual([]);
+  });
+
+  it('shares controls only within a connected browser and cancels on last disconnect', async () => {
+    const first = connectMonitor(undefined, () => {});
+    const second = connectMonitor(first.id, () => {});
+    const separate = connectMonitor('unrecognized', () => {});
+    expect(separate.id).not.toBe('unrecognized');
+    const wire = first.session;
+    wire.control('pause');
+    const pending = wire.control('mock');
+    first.close();
+    expect(activeMonitor(first.id)).toBe(second.session);
+    expect(second.session.state().paused).toBe(true);
+    expect(separate.session.state().calls).toEqual([]);
+    second.close();
+    await expect(pending).rejects.toThrow(/disconnected/);
+    expect(activeMonitor(first.id)).toBeUndefined();
+    expect(wire.state().paused).toBe(false);
+    separate.close();
+  });
+
+  it('only admits local Studio hosts', () => {
+    expect(localHost('localhost:3001')).toBe(true);
+    expect(localHost('127.0.0.1')).toBe(true);
+    expect(localHost('localhost.example')).toBe(false);
+    expect(localHost(null)).toBe(false);
+  });
+});

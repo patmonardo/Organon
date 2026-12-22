@@ -1,5 +1,7 @@
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
-import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
+import { applicationScope } from '@sdk/execution/application-rest';
+import { cookies } from 'next/headers';
+import { activeMonitor, livePort, localHost, sessionCookie } from './monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { ShellComponentSchema } from '@sdk/sdsl/shell-component';
 import registry from '@gds/fixtures/collections/shell/shell_components.json';
@@ -18,16 +20,18 @@ const recorded = formCatalogSchema.parse({
 }).entries;
 
 // Only the Studio server selects the Kernel, credentials and catalog scope.
-function formService() {
-  return createAgentApi(connectApplicationServer(AbortSignal.timeout(5000))).form;
+async function formService() {
+  const id = (await cookies()).get(sessionCookie)?.value;
+  return createAgentApi(activeMonitor(id)?.liveKernel() ?? livePort).form;
 }
 
 async function inspect(host: string | null, saved: boolean) {
-  const token = host && /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) && process.env.ORGANON_APP_TOKEN;
+  const token = localHost(host) && process.env.ORGANON_APP_TOKEN;
   if (saved) {
     if (token) {
       try {
-        const result = await formService().savedCatalog(applicationScope());
+        const form = await formService();
+        const result = await form.savedCatalog(applicationScope());
         if (!result.ok) throw result.error;
         const record = result.output;
         if (!record) return { source: 'empty' as const, entries: [] };
@@ -39,7 +43,8 @@ async function inspect(host: string | null, saved: boolean) {
   }
   if (!token) return { source: 'offline' as const, entries: recorded };
   try {
-    const result = await formService().catalog(applicationScope());
+    const form = await formService();
+    const result = await form.catalog(applicationScope());
     if (!result.ok) throw result.error;
     return { ...result.output, source: 'live' as const };
   } catch {

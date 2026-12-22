@@ -105,7 +105,10 @@ export function RecordPage({ design, storeLabel, page, handlers }: {
       <RecordDetails row={page.row} fields={fields} />
       {page.screen === 'delete'
         ? <ConfirmDelete remove={handlers.remove.bind(null, page.row.id)} cancel={route} />
-        : <div className="mt-6 flex justify-end gap-5"><RowActions id={page.row.id} /></div>}
+        : <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <LinkRenderer link={{ href: route, label: 'Back to ' + title, icon: 'table', relation: 'action' }} />
+            <div className="flex items-center gap-5"><RowActions id={page.row.id} /></div>
+          </div>}
     </ContainerCard>
   </main>;
 }
