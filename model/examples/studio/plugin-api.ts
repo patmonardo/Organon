@@ -7,6 +7,7 @@ import { RecordedFormSchema } from '../../src/sdsl/form-reflection';
 import { recordValues, RecordSpecSchema } from '../../src/sdsl/record-model';
 import { ChartShapeSchema } from '../../src/schema/graphic';
 import { BaseFrameStudies } from './app/schema/baseframe';
+import { baseframeOperations } from './baseframe';
 import { dataframeOperations } from './dataframe';
 import { suppliers } from './suppliers';
 
@@ -92,12 +93,7 @@ export const operations = registerPlugins({
       ]), { ...sample, payload: { name: 'pagerank' } }),
   },
   dataframe: dataframeOperations,
-  baseframe: {
-    walks: inspectorRead('Recording', 'Inspect recorded Token and Lemma paths with their plan.',
-      empty, BaseFrameStudies.shape.walks, {}),
-    surprisal: inspectorRead('Recording', 'Inspect the recorded unigram estimates and plan.',
-      empty, BaseFrameStudies.shape.surprisal, {}),
-  },
+  baseframe: baseframeOperations,
   metaframe: {
     rows: inspectorRead('Recording', 'Read the BaseFrame rows available for MetaFrame design.',
       empty, z.object({

@@ -7,6 +7,7 @@ import { ArrowRightIcon, CodeBracketIcon } from '@heroicons/react/24/outline';
 import { projectEstimate, type Profile, type Studies, type Study } from '@/schema/baseframe';
 import type { BaseFrameModel } from '@/model/baseframe';
 import { H1, Small } from '@/runtime/ui';
+import { Workspace } from './workspace';
 import { Choices } from './choices';
 import { lessons, Surprisal, Walks } from './graph';
 import { Doctrine } from './doctrine';
@@ -124,8 +125,29 @@ function Projection({ study, frame, index, column, select, trace }: {
 }
 
 export default function BaseFrame({ model, route }: { model: BaseFrameModel; route: string }) {
-  const { studies, notation, principle, initial } = model;
-  const [{ study, index }, setSelection] = useState(initial);
+  const [showStudies, show] = useState(model.showStudies);
+  const [selection, setSelection] = useState(model.initial);
+  return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <H1 className="text-3xl font-semibold md:text-3xl">BaseFrame</H1>
+      <Choices label="BaseFrame mode" options={{ workspace: 'Workspace', studies: 'Studies' }}
+        value={showStudies ? 'studies' : 'workspace'} select={mode => {
+          const studies = mode === 'studies';
+          show(studies);
+          window.history.replaceState(null, '', studies ? route + '?study=' + selection.study + '&row=' + selection.index : route);
+        }} />
+    </header>
+    <div hidden={showStudies}><Workspace model={model} /></div>
+    {showStudies && <StudiesPanel model={model} route={route} selection={selection} setSelection={setSelection} />}
+  </main>;
+}
+
+function StudiesPanel({ model, route, selection, setSelection }: {
+  model: BaseFrameModel; route: string;
+  selection: BaseFrameModel['initial']; setSelection: (selection: BaseFrameModel['initial']) => void;
+}) {
+  const { studies, notation, principle } = model;
+  const { study, index } = selection;
   function choose(study: Study, index: number) {
     setSelection({ study, index });
     window.history.replaceState(null, '', route + '?study=' + study + '&row=' + index);
@@ -139,10 +161,10 @@ export default function BaseFrame({ model, route }: { model: BaseFrameModel; rou
   const inspect = (component: Component) => { setPart(component); setView('polars'); };
   const projection = <Projection study={study} frame={frame} index={index} column={column}
     select={(i, j) => { choose(study, i); setColumn(j); }} trace={() => setView('graph')} />;
-  return <main className="mx-auto w-full max-w-6xl space-y-4 text-slate-900 [overflow-wrap:anywhere]">
+  return <div className="space-y-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <H1 className="text-3xl font-semibold md:text-3xl">BaseFrame</H1>
+        <h2 className="text-lg font-semibold">Doctrine studies</h2>
         <p className={hint}>Follow a graph match into the computation that produced it.</p>
       </div>
       <div className="flex flex-wrap items-center gap-4 text-sm">
@@ -216,5 +238,5 @@ export default function BaseFrame({ model, route }: { model: BaseFrameModel; rou
     </>}
     {view === 'polars' && (part === 'Node' ? projection : part === 'Link'
       ? <Computation key={study} plan={frame.plan} /> : <Plan key={study} plan={frame.plan} />)}
-  </main>;
+  </div>;
 }

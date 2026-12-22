@@ -25,7 +25,22 @@ export function selection(study: unknown, row: unknown): { study: Study; index: 
 
 export function load({ query }: PluginRequest) {
   const initial = selection(query.study ?? 'walks', query.row ?? '0') ?? { study: 'walks' as const, index: 0 };
-  return { ...lesson, initial };
+  return { ...lesson, initial, showStudies: query.study !== undefined || query.row !== undefined,
+    collect, transport: process.env.ORGANON_APP_TOKEN ? 'Application Server' : 'tsjson_cli' };
 }
 
 export type BaseFrameModel = ReturnType<typeof load>;
+
+export async function collect(program: import('@sdk/sdsl/baseframe').Program) {
+  'use server';
+  const { cookies, headers } = await import('next/headers');
+  const { activeMonitor, sessionCookie } = await import('./monitor');
+  const { studioApi } = await import('./plugin-api');
+  const host = (await headers()).get('host');
+  const monitor = activeMonitor((await cookies()).get(sessionCookie)?.value);
+  try {
+    return await studioApi({ host, monitor }).baseframe.collect(program);
+  } catch (error) {
+    return { ok: false as const, error: { message: error instanceof Error ? error.message : 'Collection failed' } };
+  }
+}

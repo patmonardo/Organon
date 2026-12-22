@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { gdsApplicationBase } from './common';
 import { Program as DataFrameProgram } from './dataframe';
+import { Program as BaseFrameProgram } from './baseframe';
 export { gdsApplicationBase };
 
 import {
@@ -18,12 +19,19 @@ export const GdsDataFrameCollectSchema = gdsApplicationBase(z.literal('collectio
 });
 export type GdsDataFrameCollect = z.infer<typeof GdsDataFrameCollectSchema>;
 
+export const GdsBaseFrameCollectSchema = gdsApplicationBase(z.literal('collections')).extend({
+  op: z.literal('baseframeCollect'),
+  program: BaseFrameProgram,
+});
+export type GdsBaseFrameCollect = z.infer<typeof GdsBaseFrameCollectSchema>;
+
 export const GdsApplicationCallSchema = z.union([
   GdsGraphStoreCatalogCallSchema,
   GdsGraphStoreCallSchema,
   GdsAlgorithmsCallSchema,
   GdsFormEvalCallSchema,
   GdsDataFrameCollectSchema,
+  GdsBaseFrameCollectSchema,
 ]);
 
 export type GdsApplicationCall =
@@ -31,7 +39,8 @@ export type GdsApplicationCall =
   | GdsGraphStoreCall
   | GdsAlgorithmsCall
   | GdsFormEvalCall
-  | GdsDataFrameCollect;
+  | GdsDataFrameCollect
+  | GdsBaseFrameCollect;
 
 export function gdsApplicationOperationId(call: GdsApplicationCall): string {
   return `gds.${call.facade}.${call.op}`;

@@ -19,7 +19,7 @@ struct Program {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct InputColumn {
+pub(super) struct InputColumn {
     name: String,
     #[serde(flatten)]
     data: Values,
@@ -56,7 +56,7 @@ struct Operation {
     value: Value,
 }
 
-fn identifier(name: &str) -> bool {
+pub(super) fn identifier(name: &str) -> bool {
     !name.is_empty()
         && name != "__proto__"
         && name.len() <= 64
@@ -146,13 +146,13 @@ impl Expression {
     }
 }
 
-fn collect(program: Program) -> Result<Value, String> {
-    if !(1..=32).contains(&program.columns.len()) || program.steps.len() > 16 {
-        return Err("Expected 1–32 columns and at most 16 steps".into());
+pub(super) fn inline_frame(inputs: Vec<InputColumn>) -> Result<GDSDataFrame, String> {
+    if !(1..=32).contains(&inputs.len()) {
+        return Err("Expected 1–32 columns".into());
     }
     let mut fields = Fields::new();
     let mut columns = Vec::new();
-    for input in program.columns {
+    for input in inputs {
         let name = input.name.clone();
         let column = input.build()?;
         if !identifier(&name) || fields.insert(name, column.dtype().clone()).is_some() {
@@ -165,7 +165,21 @@ fn collect(program: Program) -> Result<Value, String> {
     }
     let frame = crate::collections::dataframe::pl::DataFrame::new_infer_height(columns)
         .map_err(|e| e.to_string())?;
-    let mut lazy = GDSDataFrame::new(frame).lazy();
+    Ok(GDSDataFrame::new(frame))
+}
+
+fn collect(program: Program) -> Result<Value, String> {
+    if program.steps.len() > 16 {
+        return Err("Expected at most 16 steps".into());
+    }
+    let frame = inline_frame(program.columns)?;
+    let mut fields: Fields = frame
+        .dataframe()
+        .columns()
+        .iter()
+        .map(|c| (c.name().to_string(), c.dtype().clone()))
+        .collect();
+    let mut lazy = frame.lazy();
     for step in program.steps {
         lazy = match step {
             Step::Filter { predicate } => {
@@ -204,6 +218,14 @@ fn collect(program: Program) -> Result<Value, String> {
         .explain(true)
         .map_err(|e| e.to_string())?;
     let result = prepared.collect_frame().map_err(|e| e.to_string())?;
+    table(&result, authored, optimized)
+}
+
+pub(super) fn table(
+    result: &GDSDataFrame,
+    authored: String,
+    optimized: String,
+) -> Result<Value, String> {
     let df = result.dataframe();
     let mut profile = Vec::new();
     let mut rows = vec![serde_json::Map::new(); df.height()];

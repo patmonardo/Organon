@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const name = z.string().max(64).regex(/^[A-Za-z_][A-Za-z_0-9]*$/).refine(n => n !== '__proto__', 'Reserved name');
+export const name = z.string().max(64).regex(/^[A-Za-z_][A-Za-z_0-9]*$/).refine(n => n !== '__proto__', 'Reserved name');
 const text = z.string().max(256);
 const scalar = z.union([z.number(), text, z.boolean()]);
 const cell = scalar.nullable();

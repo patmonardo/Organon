@@ -1,3 +1,4 @@
+export { collectBaseFrame } from './baseframe';
 export { collectFrame } from './dataframe';
 
 // SQL generation. Applications supply their own database connections.

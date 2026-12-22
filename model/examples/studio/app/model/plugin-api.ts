@@ -8,9 +8,12 @@ import { resolveRecordList } from '@sdk/sdsl/record-plan';
 import { operations } from '../../plugin-api';
 import { createStudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
+import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
+import { collectBaseFrame } from '@sdk/execution/baseframe';
 import { collectFrame } from '@sdk/execution/dataframe';
 import { applicationScope } from '@sdk/execution/application-rest';
 import type { StudioMonitor } from './monitor';
+import { framePort } from './frame-port';
 
 const contracts = new Map<string, PluginOperation>();
 const inventory = Object.entries(operations).flatMap(([plugin, methods]) =>
@@ -48,6 +51,10 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
   const base = async () => (await import('./baseframe')).load(request).studies;
   const repository = async () => (await import('./suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
+  function frameKernel() {
+    const port = kernel ?? framePort(host);
+    return monitor?.liveKernel(port) ?? port;
+  }
   function form() {
     if (!kernel) throw new Error('Provide a Kernel port to invoke Form operations.');
     return createAgentApi(kernel).form;
@@ -101,8 +108,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     dataframe: {
       compile: async ({ script }) => parseScript(script),
       async collect(program) {
-        const port = kernel ?? (await import('./dataframe-port')).dataframePort(host);
-        return reply(collectFrame(monitor?.liveKernel(port) ?? port, applicationScope(), program));
+        return reply(collectFrame(frameKernel(), applicationScope(), program));
       },
       arithmetic: async () => (await frame()).arithmetic,
       selection: async () => (await frame()).selection,
@@ -111,6 +117,10 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       studies: async () => (await frame()).studies,
     },
     baseframe: {
+      compile: async ({ script }) => parseBase(script),
+      async collect(program) {
+        return reply(collectBaseFrame(frameKernel(), applicationScope(), program));
+      },
       walks: async () => (await base()).walks,
       surprisal: async () => (await base()).surprisal,
     },

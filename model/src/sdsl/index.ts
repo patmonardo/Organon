@@ -79,3 +79,4 @@ export * from './adapter';
 
 // DataFrame authoring is independent of Studio and the Kernel transport.
 export * as DF from './dataframe';
+export * as BF from './baseframe';

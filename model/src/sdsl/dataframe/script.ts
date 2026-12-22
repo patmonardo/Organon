@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { col, Expr, filter, select } from './functions';
 import { Operator, Program } from './schema';
 
-export const Script = z.string().min(1).max(50_000);
+import { frameScript } from '../frame-script';
+export { Script } from '../frame-script';
 
 export const initialScript = `const df = tbl_def({
   id: i64([1, 2, 3]),
@@ -21,51 +22,9 @@ const result = select(
 type Binding = Expr | Program;
 
 export function parseScript(text: string): Program {
-  Script.parse(text);
-  const token = /\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|[\[\]{}(),.:;=]|./gy;
-  const tokens = [...text.matchAll(token)].filter(([s]) => !/^\s|^\/\//.test(s));
+  const { peek, fail: report, take, identifier, literal, scalar, list, table } = frameScript(text);
+  const fail: (message: string) => never = report;
   const names = new Map<string, Binding>();
-  let pos = 0;
-  const peek = () => tokens[pos]?.[0];
-  function fail(message: string): never {
-    const line = text.slice(0, tokens[pos]?.index ?? text.length).split('\n').length;
-    throw new Error('Line ' + line + ' · ' + message);
-  }
-  function take(expected?: string) {
-    const s = peek();
-    if (s === undefined || (expected && s !== expected)) fail('Expected ' + (expected ?? 'an expression'));
-    pos++;
-    return s;
-  }
-  function identifier() {
-    if (!/^[A-Za-z_]\w*$/.test(peek() ?? '')) fail('Expected a name');
-    return take();
-  }
-  function literal(): string | number | boolean | null {
-    if (peek() === 'lit') {
-      take(); take('(');
-      const value = scalar();
-      take(')');
-      return value;
-    }
-    return scalar();
-  }
-  function scalar(): string | number | boolean | null {
-    const s = take();
-    if (s.startsWith("'")) return JSON.parse('"' + s.slice(1, -1).replace(/\\'/g, "'").replace(/"/g, '\\"') + '"');
-    if (!/^["0-9-]|^(true|false|null)$/.test(s)) fail('Expected a scalar literal');
-    return JSON.parse(s);
-  }
-  function list<T>(end: string, parse: () => T): T[] {
-    const values: T[] = [];
-    while (peek() !== end) {
-      values.push(parse());
-      if (peek() !== ',') break;
-      take(',');
-    }
-    take(end);
-    return values;
-  }
   function expression(value: Binding): Expr {
     if (!(value instanceof Expr)) fail('Expected a column expression');
     return value;
@@ -83,20 +42,7 @@ export function parseScript(text: string): Program {
     } else {
       take('(');
       switch (name) {
-        case 'tbl_def': {
-          take('{');
-          const columns = list('}', () => {
-            const key = /^['"]/.test(peek()) ? scalar() : identifier();
-            take(':');
-            const dtype = identifier();
-            take('('); take('[');
-            const values = list(']', scalar);
-            take(')');
-            return { name: key, dtype, values };
-          });
-          value = Program.parse({ columns, steps: [] });
-          break;
-        }
+        case 'tbl_def': value = table(); break;
         case 'col': value = col(z.string().parse(scalar())); break;
         case 'filter': {
           const source = frame(parse(depth + 1));

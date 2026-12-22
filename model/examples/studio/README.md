@@ -90,7 +90,7 @@ const manual = await api.shell.operations({ name: 'pagerank' });
 const selection = await api.dataframe.selection({});
 ```
 
-DataFrame can compile and collect a program as well as read recorded studies.
+DataFrame and BaseFrame can compile and collect programs as well as read recorded studies.
 The five Form operations under
 `api.formCatalog` that use Absolute Logic require an explicit
 `studioApi({ kernel })`. They validate the original TSJSON, preserve
@@ -118,7 +118,7 @@ Open **Logic Monitor** at the bottom right of any Studio page or use the
 while minimized. **Disconnect wire** stops this tab's subscription.
 
 The [Monitor Model](app/model/monitor.ts) observes **Absolute Form** and
-DataFrame **Collections** calls through the Kernel Monitor in Absolute Core.
+DataFrame and BaseFrame **Collections** calls through the Kernel Monitor in Absolute Core.
 Live, mock and replay identify the source of each exchange. Relative Form
 and Core have no instrumentation here yet.
 
@@ -226,7 +226,48 @@ mean to each event.
 
 ## BaseFrame
 
-[BaseFrame](http://localhost:3001/baseframe) follows two recorded Kernel studies
+[BaseFrame](http://localhost:3001/baseframe) opens a live [BF workspace](app/graphics/baseframe/workspace.tsx).
+It uses the same local Kernel setup, script editor, per-tab draft storage,
+table inspector and Logic Monitor controls as DataFrame. Each Frame has
+its own draft. **Reset** restores the Token and Lemma example.
+
+The [BF API](../../src/sdsl/baseframe/functions.ts) accepts two inline DataFrame
+tables. Declare Nodes with unique string `id` and a `label`. Links require a
+unique string `id`, a `kind`, and `source` and `target` Node IDs. Properties
+can use any of the four DataFrame column types. For isolated Nodes, omit
+the Link table and call `matching(node("t").with_label("Token"))`.
+
+1. Inspect **Nodes** and **Links**. The **GQL** tab renders a textual reading
+   of the pattern. **TSJSON** shows the executable program.
+2. Choose **Collect**. Select the two rows for `runs` to see the same Token
+   and Lemma bound by distinct Links `a` and `b`. **Plan** shows the authored
+   and optimized Polars plans. **Schema** checks the returned projection.
+3. Replace the path and final projection in the example with the following
+   two-hop query. It returns `a` then `b` and `b` then `a`. Repeating `t`
+   requires the same Node at both ends. Each Link can be used once per walk.
+
+```ts
+const path = matching(node("t").with_label("Token").with_identity("t1"), [
+  outgoing("r", node("m").with_label("Lemma")).with_type("HAS_LEMMA"),
+  incoming("s", node("t")).with_type("HAS_LEMMA"),
+]);
+const result = gql_return(graph, path,
+  gql_col("r", "id").alias("first"),
+  gql_col("s", "id").alias("second"),
+);
+```
+
+The [Plugin](baseframe.ts) registers
+[`baseframe.compile`](http://localhost:3001/generator?operation=baseframe.compile)
+and [`baseframe.collect`](http://localhost:3001/generator?operation=baseframe.collect).
+The latter sends `gds.collections.baseframeCollect` to the
+[BaseFrame runner](../../../gds/src/applications/services/collections_dispatch/baseframe.rs).
+Each collection builds a temporary KnowledgeGraph. The inline DSL accepts
+zero, one or two hops and up to 32 projected fields. Two-hop walks accept
+up to 31 Links to bound the number of possible pairs. Node and single-hop
+matches use the DataFrame limit of 1,000 rows per table.
+
+**Studies** opens two recorded Kernel studies
 from [Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
 The [declaration](baseframe.ts) generates the [route](app/(controller)/baseframe/page.ts),
 [Controller](app/controller/baseframe.ts) and [View](app/view/baseframe.ts).

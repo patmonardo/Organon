@@ -58,7 +58,10 @@ export function SeriesDetails({ field, children }: {
   </div>;
 }
 
-export function FrameInspector({ frame, title }: { frame: { columns: Profile; rows: FrameProps['rows'] }; title: string }) {
+export function FrameInspector({ frame, title, trace }: {
+  frame: { columns: Profile; rows: FrameProps['rows'] }; title: string;
+  trace?: (row: number) => ReactNode;
+}) {
   const [[i, j], select] = useState([0, 0]);
   const { columns, rows } = frame;
   const field = columns[j] ?? columns[0];
@@ -71,6 +74,7 @@ export function FrameInspector({ frame, title }: { frame: { columns: Profile; ro
     <div className="max-h-72 overflow-auto">
       <FrameTable label={title} rows={rows} columns={columns} index={i} column={j} select={(a, b) => select([a, b])} />
     </div>
+    {row && trace?.(i)}
     {row ? <SeriesDetails field={field}>
       <p className="break-words border-t border-slate-200 pt-2 font-mono">Row {i + 1} · {JSON.stringify(row[field.name])}</p>
     </SeriesDetails> : <p className="text-sm text-slate-600">No rows in this DataFrame.</p>}
