@@ -131,7 +131,7 @@ Repo grounding:
 
 - `logic/doc/concept-controller-workflow.md` (the contract-level layering)
 - `logic/doc/architecture-guardrails.md` (don’t collapse Logic into Controllers)
-- `task/README.md` (Workflow orchestration as the Kriya/Jnana “Science of Action” layer)
+- `agent/README.md` (Workflow orchestration as the Kriya/Jnana “Science of Action” layer)
 
 ## 7) Where “Measure / Taylor series” fits (optional but important)
 

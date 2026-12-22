@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import type { KernelPort } from './kernel-port';
+import { invokeKernelModel, type KernelPort } from './kernel-port';
 import { AlgorithmModeSchema, type AlgorithmMode } from '@schema/algorithms';
 import {
   GdsFormEvalEvaluateDataSchema,
@@ -28,8 +28,7 @@ async function invokeApplicationCall(
   port: KernelPort,
   call: ApplicationCall,
 ): Promise<unknown> {
-  const modelId = `gds.${call.facade}.${call.op}`;
-  const result = await port.run({ model: { id: modelId }, input: call });
+  const result = await invokeKernelModel(port, call);
   if (result.ok) return result.output;
   throw new Error(
     typeof (result as any)?.error?.message === 'string'

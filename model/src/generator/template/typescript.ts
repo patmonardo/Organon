@@ -1,4 +1,5 @@
 import { storedRecords } from '../../data/record-model';
+import { prismaRecordModel } from '../prisma';
 import type { RecordComponent, RelationComponent, SpecializedPlugin } from '../../sdsl/idea';
 
 // Quote all data. Only validated module names and section names enter the templates.
@@ -43,8 +44,12 @@ import { RecordPage, type RecordActions } from '@sdk/ui/record/page';`,
 export function recordSources({ id, route, record, view, store }: RecordComponent, runtime = false) {
   const imports = runtime ? runtimeImports : sdkImports;
   const base = 'app/(controller)' + route;
+  const prisma = 'provider' in store;
+  const controller = prisma ? 'repositoryController' : 'recordController';
+  const form = literal({ route, record, view });
+  const initial = storedRecords(record, store.initial);
   return {
-    [`app/model/${id}.ts`]: `import { homedir } from 'node:os';
+    [`app/model/${id}.ts`]: prisma ? prismaRecordModel(record, form, runtime) : `import { homedir } from 'node:os';
 import { join } from 'node:path';
 ${imports.model}
 
@@ -53,28 +58,28 @@ export type Row = {
 ${record.features.map(f => `  ${f.id}: string;`).join('\n')}
 };
 
-export const form = ${literal({ route, record, view })} satisfies BusinessForm;
+export const form = ${form} satisfies BusinessForm;
 
 const root = process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share');
-const initial: Row[] = ${literal(storedRecords(record, store.initial))};
+const initial: Row[] = ${literal(initial)};
 export const store = jsonStore(join(root, 'organon', '${store.directory}', '${id}.json'), initial);
 export const model = recordModel(form.record, store);
 `,
     [`app/view/${id}.ts`]: `import { createElement } from 'react';
 ${imports.view}
-import { form, store } from '../model/${id}';
+import { form${prisma ? '' : ', store'} } from '../model/${id}';
 
 export const design = recordDesign(form);
 
 export function View({ page, handlers }: { page: RecordScreen; handlers: RecordActions }) {
-  return createElement(RecordPage, { design, storeLabel: store.label, page, handlers });
+  return createElement(RecordPage, { design, storeLabel: ${prisma ? "'PostgreSQL'" : 'store.label'}, page, handlers });
 }
 `,
-    [`app/controller/${id}.ts`]: `import { recordController } from '${imports.controller}';
+    [`app/controller/${id}.ts`]: `import { ${controller} } from '${imports.controller}';
 import { model } from '../model/${id}';
 import { View } from '../view/${id}';
 
-export const controller = recordController(model, View);
+export const controller = ${controller}(model, View);
 `,
     [base + '/[[...path]]/page.ts']: `import { notFound } from 'next/navigation';
 ${runtime ? '' : "import { application } from '@/components';\n"}import { controller } from '@/controller/${id}';
@@ -88,7 +93,7 @@ export default async function Page({ params, searchParams }: {
 }) {
   const { path } = await params;
   const { query, page } = await searchParams;
-  return controller.render({ path, query, page }, { save, remove, cancel }) ?? notFound();
+  return ${prisma ? 'await ' : ''}controller.render({ path, query, page }, { save, remove, cancel }) ?? notFound();
 }
 `,
     [base + '/actions.ts']: `'use server';
@@ -100,14 +105,14 @@ import { controller } from '@/controller/${id}';
 import { form } from '@/model/${id}';
 
 export async function save(id: string | null, _draft: RecordDraft, data: FormData) {
-  const result = controller.save(id, data);
+  const result = ${prisma ? 'await ' : ''}controller.save(id, data);
   if (!result.ok) return result.draft;
   revalidatePath(form.route, 'layout');
   redirect(form.route + '/' + result.id);
 }
 
 export async function remove(id: string) {
-  controller.remove(id);
+  ${prisma ? 'await ' : ''}controller.remove(id);
   revalidatePath(form.route, 'layout');
   redirect(form.route);
 }

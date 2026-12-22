@@ -14,11 +14,11 @@
       "@organon/logic/*": [
         "../../logic/dist/*"
       ],
-      "@organon/task": [
-        "../../task/dist/index"
+      "@organon/agent": [
+        "../../agent/dist/index"
       ],
-      "@organon/task/*": [
-        "../../task/dist/*"
+      "@organon/agent/*": [
+        "../../agent/dist/*"
       ]
     }
   },

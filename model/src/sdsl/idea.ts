@@ -15,9 +15,6 @@ export const BusinessFormSchema = z.strictObject({
     columns: FormLayoutSchema.shape.columns,
   }).optional(),
 }).superRefine(({ record, view }, ctx) => {
-  if (record.features.some(field => field.id === 'id')) {
-    ctx.addIssue({ code: 'custom', path: ['record', 'features'], message: 'id is reserved for record identity' });
-  }
   if (!record.plans.some(plan => plan.id === 'list')) {
     ctx.addIssue({ code: 'custom', path: ['record', 'plans'], message: 'A record Form requires a list Plan' });
   }
@@ -26,13 +23,14 @@ export const BusinessFormSchema = z.strictObject({
   }
 });
 
+const initial = z.array(z.record(z.string(), z.string()).and(z.object({ id: z.string() }))).default([]);
 const RecordComponentSchema = BusinessFormSchema.safeExtend({
   kind: z.literal('record'),
   id: slug,
-  store: z.strictObject({
-    directory: slug,
-    initial: z.array(z.record(z.string(), z.string()).and(z.object({ id: z.string() }))).default([]),
-  }),
+  store: z.union([
+    z.strictObject({ directory: slug, initial }),
+    z.strictObject({ provider: z.literal('prisma'), initial }),
+  ]),
 });
 
 const RelationSchema = z.strictObject({
@@ -99,6 +97,7 @@ export const IdeaSchema = z.strictObject({
 });
 
 export type Idea = z.input<typeof IdeaSchema>;
+export type BusinessFormInput = z.input<typeof BusinessFormSchema>;
 export type BusinessForm = z.output<typeof BusinessFormSchema>;
 export type RecordComponent = z.output<typeof RecordComponentSchema>;
 export type RelationComponent = z.output<typeof RelationSchema>;

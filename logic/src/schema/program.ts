@@ -67,7 +67,9 @@ export const GdslMorphSchema = z
   .catchall(z.unknown());
 export type GdslMorph = z.infer<typeof GdslMorphSchema>;
 
-export const GdsFormProgramSchema = z
+// PureForm appears as Shape, Context and Morph. The wire representation
+// permits the Kernel to supply empty Shape and Context defaults.
+export const PureFormSchema = z
   .object({
     /**
      * Optional structural metadata about the program.
@@ -106,32 +108,56 @@ export const GdsFormProgramSchema = z
 
     // NOTE: kernel executes `morph.patterns`; `morph.steps` is optional planning metadata.
     morph: GdslMorphSchema,
-  })
-  .catchall(z.unknown());
+  });
+export type PureForm = z.infer<typeof PureFormSchema>;
+
+const specification = z.looseObject({
+  name: z.string().min(1),
+  version: z.string().nullable().optional(),
+  attributes: z.record(z.string(), z.string()).optional(),
+});
+const application = z.looseObject({
+  name: z.string().optional(),
+  domain: z.string().optional(),
+  features: z.array(z.string()).optional(),
+  patterns: z.array(GdslFormOpSchema).optional(),
+  specifications: z.record(z.string(), z.string()).optional(),
+});
+
+// Keep the flat TSJSON spelling consumed by the Rust Program gateway.
+export const GdsFormProgramSchema = PureFormSchema.extend({
+  gdsl: specification.optional(),
+  sdsl: z.array(specification).optional(),
+  applicationForms: z.array(application).optional(),
+  selectedForms: z.array(z.string()).optional(),
+}).catchall(z.unknown());
 export type GdsFormProgram = z.infer<typeof GdsFormProgramSchema>;
 
-const FormEvalBase = z.object({
+const scope = z.looseObject({
   kind: GdsApplicationFormKindSchema.optional(),
   facade: GdsFormEvalFacadeSchema,
   user: GdsUserSchema,
   databaseId: GdsDatabaseIdSchema,
 });
+const programCall = scope.extend({
+  program: GdsFormProgramSchema,
+  outputGraphName: GdsGraphNameSchema.optional(),
+  artifacts: z.record(z.string(), z.unknown()).optional(),
+  serviceId: z.string().min(1).optional(),
+});
 
-/**
- * Mirrors the kernel's `FormRequest` at the JSON boundary.
- *
- * - `graphName` corresponds to the base graph loaded from ExecutionContext
- * - `outputGraphName` optionally persists a new graph in the context
- * - `program.morph.patterns` is the operator pipeline
- */
+// The operations of handle_form_eval in gds/src/applications/services/form_dispatch.rs.
+export const GdsFormOperations = {
+  catalog: scope.extend({ op: z.literal('catalog') }),
+  savedCatalog: scope.extend({ op: z.literal('savedCatalog') }),
+  saveCatalog: scope.extend({ op: z.literal('saveCatalog') }),
+  preview: programCall.extend({ op: z.literal('preview'), graphName: GdsGraphNameSchema.optional() }),
+  evaluate: programCall.extend({ op: z.literal('evaluate'), graphName: GdsGraphNameSchema }),
+} as const;
+
 export const GdsFormEvalCallSchema = z.discriminatedUnion('op', [
-  FormEvalBase.extend({
-    op: z.literal('evaluate'),
-    graphName: GdsGraphNameSchema,
-    outputGraphName: GdsGraphNameSchema.optional(),
-    program: GdsFormProgramSchema,
-    artifacts: z.record(z.string(), z.unknown()).optional(),
-  }),
+  GdsFormOperations.catalog, GdsFormOperations.savedCatalog, GdsFormOperations.saveCatalog,
+  GdsFormOperations.preview, GdsFormOperations.evaluate,
 ]);
 export type GdsFormEvalCall = z.infer<typeof GdsFormEvalCallSchema>;
 

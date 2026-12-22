@@ -1,7 +1,7 @@
 // Local replay of a proposed editorial review. No external actions or approvals.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RootAgent } from '../../../../../../task/src/agent/RootAgent';
+import { RootAgent } from '../../../../../../agent/src/agent/RootAgent';
 import { folder, topic } from './projection';
 
 const idea = readFileSync(new URL('IDEA.md', import.meta.url), 'utf8');

@@ -2,7 +2,9 @@
 // pnpm exec tsx --tsconfig model/examples/tsconfig.json model/examples/app-frame-preview.ts
 import assert from 'node:assert/strict';
 import { exampleSession, openKernelSession } from '../../logic/examples/src/gds/_tsjson';
-import { formPreviewContext, previewForm } from '../src/sdsl/form-preview';
+import { recordKernel, replayKernel } from '@organon/logic';
+import { createAgentApi } from '../src/sdsl/agent.generated';
+import { formPreviewContext } from '../src/sdsl/form-preview';
 import { TaskSnapshotSchema } from '../src/sdsl/task-snapshot';
 
 const kernel = openKernelSession();
@@ -21,7 +23,7 @@ try {
   if (!seed.ok) throw seed.error;
 
   // Ask for prediction first. The Kernel finds the model dependency.
-  const preview = await previewForm(kernel, {
+  const input = {
     ...exampleSession, graphName,
     program: {
       gdsl: { name: 'form.program', attributes: { 'form.logic': 'MVC' } },
@@ -36,7 +38,19 @@ try {
       'node_classification.train': { pipeline: 'clusters', modelName: 'groups' },
       'node_classification.predict': { modelName: 'groups' },
     },
-  });
+  };
+  const recording = recordKernel(kernel);
+  const live = await createAgentApi(recording).form.preview(input);
+  if (!live.ok) throw live.error;
+  assert.equal(live.source.mode, 'live');
+  const replay = replayKernel(JSON.parse(JSON.stringify(recording.trace())));
+  const repeated = await createAgentApi(replay).form.preview(input);
+  if (!repeated.ok) throw repeated.error;
+  assert.equal(repeated.source.mode, 'replay');
+  assert.deepEqual(repeated.output, live.output);
+  assert.equal(replay.remaining, 0);
+  console.log('Same Form preview', live.source, repeated.source);
+  const preview = live.output;
   const components = preview.task?.gdsl.components;
   assert.deepEqual(components?.map(call => call.index), [1, 0]);
   assert.deepEqual(components?.[1].requires, [1]);

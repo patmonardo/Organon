@@ -1,0 +1,44 @@
+import { GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
+import { z } from 'zod';
+
+const request = z.looseObject({
+  facade: z.string().min(1).optional(),
+  op: z.string().min(1),
+});
+
+// The server owns the scope. Browser input cannot choose a user or database.
+export function applicationScope() {
+  return {
+    user: { username: process.env.ORGANON_WORKBENCH_USER || 'contact-demo' },
+    databaseId: process.env.ORGANON_WORKBENCH_DATABASE || 'contact-demo',
+  };
+}
+
+/** A local Application Server already running in a separate process. */
+export function connectApplicationServer(signal?: AbortSignal): KernelPort {
+  const token = process.env.ORGANON_APP_TOKEN;
+  if (!token) throw new Error('Set ORGANON_APP_TOKEN to the local Application Server token.');
+  const port = z.coerce.number().int().min(1).max(65535).parse(process.env.ORGANON_APP_PORT ?? 8080);
+  const base = `http://127.0.0.1:${port}/v0.3`;
+  return {
+    name: 'applications-rest', mode: 'live',
+    async run({ input }) {
+      const { facade, op, ...params } = request.parse(input);
+      if (!facade && Object.keys(params).length) {
+        throw new Error('REST session observations accept no parameters.');
+      }
+      const path = (facade ? [facade, op] : [op]).map(encodeURIComponent).join('/');
+      const response = await fetch(`${base}/${path}`, {
+        method: facade ? 'POST' : 'GET',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: facade ? JSON.stringify(params) : undefined,
+        redirect: 'error', cache: 'no-store', signal,
+      });
+      const result = GdsTsjsonResponseSchema.parse(await response.json());
+      if (result.ok && facade === 'form_eval' && (!response.ok || result.op !== op)) {
+        throw new Error('Unexpected Form response');
+      }
+      return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };
+    },
+  };
+}

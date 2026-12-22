@@ -1,63 +1,137 @@
 import { z } from 'zod';
 // This schema also validates browser previews. The Logic barrel loads Node adapters.
 import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic/dist/schema/sdsl.js';
-import { RecordPlanSchema } from './record-plan';
+import { RecordPlanSchema, type RecordPlan } from './record-plan';
 
-// A small SDSL for a single model whose Features hold string values.
-// Feature kinds are semantic. The choice of control belongs to the projection.
+// The existing Form editor handles one Model with string values.
+// A Feature's semantic kind is independent of its storage type.
+const identifier = z.string().regex(/^[a-z][a-zA-Z0-9_]*$/);
 export const RecordFeatureSchema = SdslFeatureSpecSchema.extend({
-  id: z.string().regex(/^[a-z][a-zA-Z0-9_]*$/),
+  id: identifier.refine(id => id !== 'id', 'id is reserved for record identity'),
   modelId: z.string().min(1),
   kind: z.enum(['text', 'email', 'address']),
   required: z.boolean(),
   unique: z.boolean().default(false),
   maxLength: z.int().positive(),
-});
+  datatype: z.literal('string').optional(),
+}).strict();
 
-export const RecordSpecSchema = SdslSpecificationSchema.extend({
-  models: z.tuple([SdslModelSpecSchema]),
-  features: z.array(RecordFeatureSchema).min(1),
-  plans: z.array(RecordPlanSchema).default([]),
-}).superRefine(({ models, features, plans }, ctx) => {
-  const ids = new Set<string>();
-  features.forEach(({ id, modelId }, index) => {
-    if (modelId !== models[0]?.id) {
+// A Repository can contain several Models. Record identity is separate
+// from editable Features. Existing string Records use a UUID by default.
+const RepositoryModel = SdslModelSpecSchema.extend({
+  id: identifier,
+  identity: z.enum(['uuid', 'assigned', 'increment']).default('uuid'),
+}).strict();
+
+const RepositoryFeature = RecordFeatureSchema.extend({
+  datatype: z.enum(['string', 'integer', 'float', 'boolean', 'datetime', 'json']).default('string'),
+  kind: SdslFeatureSpecSchema.shape.kind,
+  maxLength: z.int().positive().optional(),
+  // The Feature holds the referenced id. Name both directions explicitly.
+  references: z.strictObject({ modelId: identifier, field: identifier, inverse: identifier }).optional(),
+}).strict();
+
+type Declarations = {
+  models: { id: string }[];
+  features: { id: string; modelId: string; datatype?: string }[];
+  plans: RecordPlan[];
+};
+
+// Qualify every lookup by Model, including search and ordering. Two Models
+// can each have a name Feature and a list Plan.
+function validateDeclarations({ models, features, plans }: Declarations, ctx: z.RefinementCtx) {
+  const owners = new Set<string>();
+  models.forEach(({ id }, index) => {
+    if (owners.has(id)) {
+      ctx.addIssue({ code: 'custom', path: ['models', index, 'id'], message: 'Duplicate Model' });
+    }
+    owners.add(id);
+  });
+  const fields = new Map<string, string>();
+  features.forEach(({ id, modelId, datatype }, index) => {
+    if (!owners.has(modelId)) {
       ctx.addIssue({ code: 'custom', path: ['features', index, 'modelId'],
         message: 'Feature must belong to this model' });
     }
-    if (ids.has(id) || id in Object.prototype) {
+    const key = modelId + '.' + id;
+    if (fields.has(key) || id in Object.prototype) {
       ctx.addIssue({ code: 'custom', path: ['features', index, 'id'],
         message: 'Duplicate or reserved feature id' });
     }
-    ids.add(id);
+    fields.set(key, datatype ?? 'string');
   });
   const operations = new Set<string>();
   plans.forEach((plan, index) => {
     const path = ['plans', index];
-    if (plan.modelId !== models[0]?.id) {
+    const prefix = plan.modelId + '.';
+    if (!owners.has(plan.modelId)) {
       ctx.addIssue({ code: 'custom', path: [...path, 'modelId'], message: 'Plan must belong to this model' });
     }
-    if (operations.has(plan.id)) {
+    if (operations.has(prefix + plan.id)) {
       ctx.addIssue({ code: 'custom', path: [...path, 'id'], message: 'Duplicate record plan' });
     }
-    operations.add(plan.id);
-    if (plan.id === 'list' && !ids.has(plan.orderBy.featureId)) {
+    operations.add(prefix + plan.id);
+    if (plan.id === 'list' && !fields.has(prefix + plan.orderBy.featureId)) {
       ctx.addIssue({ code: 'custom', path: [...path, 'orderBy', 'featureId'], message: 'Unknown sort Feature' });
     }
     if (plan.id === 'search') {
-      if (!plans.some(p => p.id === 'list')) {
+      if (!plans.some(p => p.modelId === plan.modelId && p.id === 'list')) {
         ctx.addIssue({ code: 'custom', path, message: 'Search requires a list plan' });
       }
       const searched = new Set<string>();
       plan.featureIds.forEach((id, i) => {
-        if (!ids.has(id) || searched.has(id)) {
-          ctx.addIssue({ code: 'custom', path: [...path, 'featureIds', i], message: 'Unknown or duplicate search Feature' });
+        if (fields.get(prefix + id) !== 'string' || searched.has(id)) {
+          ctx.addIssue({ code: 'custom', path: [...path, 'featureIds', i], message: 'Expected a distinct string Feature of this Model' });
         }
         searched.add(id);
       });
     }
   });
+}
+
+const plans = z.array(RecordPlanSchema).default([]);
+export const RecordSpecSchema = SdslSpecificationSchema.extend({
+  models: z.tuple([SdslModelSpecSchema.extend({ identity: z.literal('uuid').optional() }).strict()]),
+  features: z.array(RecordFeatureSchema).min(1),
+  plans,
+}).superRefine(validateDeclarations);
+
+// JSON input for a Repository Provider. Parse the same declaration used by
+// the Editor, without requiring a Form, a database client or a live MetaFrame.
+export const RecordRepositorySchema = SdslSpecificationSchema.extend({
+  models: z.array(RepositoryModel).min(1),
+  features: z.array(RepositoryFeature).min(1),
+  plans,
+}).superRefine(validateDeclarations).superRefine(({ models, features }, ctx) => {
+  const identities = new Map(models.map(m => [m.id, m.identity]));
+  const names = new Set(models.map(m => m.id + '.id'));
+  features.forEach(({ id, modelId, datatype, maxLength, references }, index) => {
+    const reject = (field: string, message: string) =>
+      ctx.addIssue({ code: 'custom', path: ['features', index, field], message });
+    const reserve = (owner: string, name: string, field: string) => {
+      const key = owner + '.' + name;
+      if (names.has(key) || name in Object.prototype) reject(field, 'Conflicting Record field ' + key);
+      names.add(key);
+    };
+    reserve(modelId, id, 'id');
+    if (maxLength !== undefined && datatype !== 'string') {
+      reject('maxLength', 'Only string Features have a maximum length');
+    }
+    if (!references) return;
+    const identity = identities.get(references.modelId);
+    if (!identity) {
+      reject('references', 'Unknown referenced Model');
+      return;
+    }
+    if (datatype !== (identity === 'increment' ? 'integer' : 'string')) {
+      reject('datatype', 'Feature type must match the referenced identity');
+    }
+    reserve(modelId, references.field, 'references');
+    reserve(references.modelId, references.inverse, 'references');
+  });
 });
+
+export type RecordRepositorySpec = z.infer<typeof RecordRepositorySchema>;
 
 export type RecordSpec = z.infer<typeof RecordSpecSchema>;
 

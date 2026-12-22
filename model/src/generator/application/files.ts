@@ -32,6 +32,9 @@ export function installSources(
   const marker = markers[owner];
   const scope = owner === 'runtime' ? 'app/runtime' : 'app';
   const paths = new Set(Object.keys(files));
+  if (owner === 'application' && existsSync(join(root, 'prisma/schema.prisma'))) {
+    paths.add('prisma/schema.prisma');
+  }
   const folder = join(root, scope);
   const existing = existsSync(folder) ? readdirSync(folder, { recursive: true, encoding: 'utf8' }) : [];
   for (const path of existing) {

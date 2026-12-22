@@ -57,13 +57,13 @@ The crucial seam is inside Rust. [DatasetOrb::dispatch](../../gds/src/collection
 
 - Reuse `ConceptCorrelationId` for one conversation. Encode `ConceptRevision(u64)` as canonical decimal text with range checks. Assign each print its own ID. A proposal and its answer share a revision. `derivedFrom` identifies the exact prints being answered.
 - One writer per conversation accepts the next revision against the last receipt. A retry with the same revision and identical request returns the recorded result. Conflicting reuse, a missing parent or a stale base fails before dispatch. This first guarantee lasts for the session. It requires serialization of concurrent submissions and a request identity check, neither supplied by the bus today.
-- Preserve receipt judgment, operation, artifact IDs, relevant diagnostic codes, mediation trace references and provenance. An error before a receipt, missing evidence or a cancelled read is an execution failure. None implies a refused judgment. A Kernel admission is scoped to its request. It does not set the Agent's [conclusive flag](../../task/src/policy/kernel-conclusive.ts).
+- Preserve receipt judgment, operation, artifact IDs, relevant diagnostic codes, mediation trace references and provenance. An error before a receipt, missing evidence or a cancelled read is an execution failure. None implies a refused judgment. A Kernel admission is scoped to its request. It does not set the Agent's [conclusive flag](../../agent/src/policy/kernel-conclusive.ts).
 - Bind each evidence ID to its Dataset, stage, artifact ID, immutable snapshot, column, type and logical length. Record a [content fingerprint](../../gds/src/collections/dataframe/fingerprint.rs) when available and require a verified snapshot for reopening after restart. Fingerprinting can scan the table. Compute it outside the handoff and charge that cost separately. Artifact names alone can be rebound.
 - Keep live access outside the print. On replay, history explains the judgment even if the data is gone. A new authorized opening must resolve the exact version or return `EvidenceUnavailable`. Never substitute the latest artifact. Rehydration starts a new allocation lifetime.
 
 ### Example print sequence
 
-These example DTOs use the current [PrintEnvelope](../../task/src/schema/prints.ts) fields. The small `metadata.pipeline` extension is proposed. The Agent adapter validates it separately, then lifts its correlation ID to the top-level RealityPipe filter field. The IDs are local examples. E is session-only. The original receipt supplies the full grounds.
+These example DTOs use the current [PrintEnvelope](../../agent/src/schema/prints.ts) fields. The small `metadata.pipeline` extension is proposed. The Agent adapter validates it separately, then lifts its correlation ID to the top-level RealityPipe filter field. The IDs are local examples. E is session-only. The original receipt supplies the full grounds.
 
 ```json
 [

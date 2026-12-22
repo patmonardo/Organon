@@ -4,7 +4,7 @@ import { AgentRunner } from './agent-runner';
 import type { EmpowermentLike } from '../empowerment-core';
 
 // Replace heavy workspace imports with tiny local factories so the proto flow runs
-// even when @organon/task imports/path mappings are not available.
+// even when @organon/agent imports/path mappings are not available.
 const TaskFactory = {
   createBeingTask: (goal: string, methodName: string) => ({
     id: `task:${Math.random().toString(36).slice(2, 9)}`,

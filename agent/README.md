@@ -1,15 +1,17 @@
-# Task / Agent / Workflow — Engineering Overview
+# @organon/agent
 
-A compact overview of the Task–Agent–Workflow subsystem: typed schemas, runtime roles, and implementation guidance for building, testing, and integrating workflow engines.
+Organon Agent provides the TypeScript runtime and schemas for Task, Agent
+and Workflow. This is Organon’s **Kriya Jnana (Science of Action)** layer.
+An Agent can review the evidence from a completed Task. A Workflow can
+carry a warranted change in Method into the next Task.
 
-## Purpose
-Provide a type-safe, extensible framework for defining and executing computational Tasks, assigning them to Agents, and orchestrating them inside Workflows. Designed for production use (validation, observability, scalability) and for reuse across the Organon monorepo.
-
-Organon Task is the **Kriya Jnana (Science of Action)** layer: knowledge that is made objective through execution (traces, artifacts, results) and then re-internalized into the next determination.
+```ts
+import { RootAgent, TaskSchema, AgentSchema, WorkflowSchema } from '@organon/agent';
+```
 
 ## Task, Agent and Workflow
 
-| Movement in Organon | Practical question | Task package |
+| Movement in Organon | Practical question | Agent package |
 | --- | --- | --- |
 | Being → Model → Task | What working Model makes this Activity possible? | Goal and Method |
 | Essence → View → Agent | What did our own Method contribute to what we now take as evidence? | Capacity and Awareness |
@@ -54,15 +56,13 @@ in Indriya 2.53. The proposals remain open for review.
 - `src/schema/task.ts` — Task Zod schema (execution, state, config)  
 - `src/schema/agent.ts` — Agent Zod schema (Capacity and Awareness)
 - `src/schema/workflow.ts` — Workflow Zod schema (steps, orchestration)  
-- `src/schema/definition.ts` — conceptual foundation (reference)  
+- [Conceptual foundation](doc/definition.txt)
 - `src/schema/index.ts` — consolidated exports
 
 ## Runtime
-- `src/agent/` contains the framework-agnostic agent runtime surface (RootAgent loop + absorption).
 
-Organon Task’s agent runtime is designed to be **embeddable**: treat it like a component you can host inside another system.
-
-Note: Organon Task intentionally does **not** implement external agent-stack integrations (MCP/GenKit/etc). If you need a NestJS (or similar) infrastructure, the agent embeds into an external host-adapter package (e.g. a NestJS module) rather than Task depending on that framework.
+The [Agent runtime](src/agent/) is embeddable. It handles the RootAgent
+loop and absorption. The host supplies integrations such as MCP or GenKit.
 
 ## Design Principles
 - Schema-first: small, precise, validated artifacts.  
@@ -77,14 +77,16 @@ Note: Organon Task intentionally does **not** implement external agent-stack int
 3. Agent runtime: RootAgent loop/absorption surfaces.
 
 ## Development
-- Build: `pnpm --filter @organon/task build`  
-- Test: `pnpm --filter @organon/task test`  
-- Generate docs (if configured): `pnpm --filter @organon/task run doc:api`
+
+Run these commands from the workspace root.
+
+```sh
+corepack pnpm run agent:build
+corepack pnpm run agent:test
+corepack pnpm run agent:dev
+```
 
 ## Notes
-- Prefer package-scoped imports (e.g. `@organon/task`) across the monorepo.  
+- Import the public API from `@organon/agent` across the monorepo.
 - Keep schemas minimal and well-documented to support API-first development.  
 - Use the `src/schema` index for barrel exports to simplify imports.
-
-## Conceptual context
-A Task makes a working Model effective. The Agent can bring the grounds of that activity into View. Workflow can carry a warranted correction back into the Method of a subsequent Task.

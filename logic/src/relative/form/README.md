@@ -1,10 +1,22 @@
 # Relative Form (Reflection Engine)
 
-`relative/form` is the **Reflection Engine**.
+`relative/form` is the **Reflection Engine**. Its **Rational Pillars** are
+**Shape, Context and Morph**. The Engine processes the Rational Principle
+that an SDSL defines as **Model, Feature and Plan**.
+
+| SDSL determination | Rational Pillar in Relative Form |
+| --- | --- |
+| Model | Shape |
+| Feature | Context |
+| Plan | Morph |
+
+These express one principle. The correspondence guides how a Component
+interprets a declaration. Each SDSL still has to specify how its Models,
+Features and Plans enter a particular Program.
 
 ## Canonical mapping
 
-- **Reflection** is the container-side triad of the form engine: **Shape / Context / Morph**.
+- **Reflection** is the container-side triad of the form engine.
 - **Shape** is the moment of **Active Consciousness**.
 - **Context** is the moment of **Active Determination-of-Reflection** (a determination _within_ Reflection; not “Reflection itself”).
 - **Morph** is the moment of **Active Ground**.
@@ -13,14 +25,17 @@
 
 ## Kernel boundary (Pure Form presupposed)
 
-Our system **presupposes Absolute Form**.
-We do not implement it here; its Principle as **Pure Form** lives in the GDS kernel.
+The Reflection Engine **presupposes Absolute Form**. PureForm is the
+Being or Appearance of Absolute Form. Kernel Logic serves the Reflective
+Logic Components through the [GDSL Form services](../../absolute/form/README.md).
+The TypeScript service submits a Program and receives the Kernel's determination.
+The reflective Component examines the grounds and can revise its proposal.
 
 Working boundary vocabulary:
 
-- **Pure Form** is the **Application Form** the GDS kernel receives.
+- The Kernel holds the PureForm principle invariant as it projects Application Forms.
 - **Absolute Form** manifests for us as **ProjectionFactory:EvalForm** (i.e. a projection/evaluation form that can be submitted).
-- The kernel manipulates **FormShape** into a **Truth step** (a validated/grounded transformation).
+- The Kernel's **FormShape** manifests the principle as Shape, Context and Morph.
 
 `Eval` shows up twice because it is the **true middle** in two directions:
 

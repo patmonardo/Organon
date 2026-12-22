@@ -6,7 +6,7 @@ import { z } from 'zod';
  * This is the portable schema for what an Agent consumes:
  * facts + schema + optional constraints/goals/dependencies.
  *
- * NOTE: This previously lived in @organon/gdsl. It now lives in @organon/task
+ * NOTE: This previously lived in @organon/gdsl. It now lives in @organon/agent
  * so agent runtimes do not reach into GDSL.
  */
 

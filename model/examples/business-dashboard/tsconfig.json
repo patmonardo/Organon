@@ -31,8 +31,8 @@
       "@organon/logic": [
         "../../../logic/src/index.ts"
       ],
-      "@organon/task": [
-        "../../../task/src/index.ts"
+      "@organon/agent": [
+        "../../../agent/src/index.ts"
       ],
       "@data/*": [
         "./app/data/*"

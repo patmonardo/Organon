@@ -25,7 +25,7 @@ export const suppliers = {
   },
   view: { primary: 'name', columns: 'single' },
   store: {
-    directory: 'studio',
+    provider: 'prisma',
     initial: [
       { id: 'alder', name: 'Alder Paper Co.', email: 'orders@alder.example', address: 'Portland, OR' },
       { id: 'birch', name: 'Birch Bindery', email: 'hello@birch.example', address: 'Salem, OR' },

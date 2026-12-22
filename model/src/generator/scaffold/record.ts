@@ -1,13 +1,14 @@
-import { BusinessFormSchema, type BusinessForm } from '../../sdsl/idea';
+import { BusinessFormSchema, type BusinessFormInput } from '../../sdsl/idea';
 import type { RecordDeclaration } from '../../sdsl/record-model';
 import { recordContext } from '../../sdsl/record-context';
-import { recordDesign } from '../template/record';
-import { recordModel, type RecordStore } from '../component/record-model';
+import { recordDesign } from '../../sdsl/record-design';
+import { recordModel, type RecordStore } from '../../data/record-model';
 import { recordView } from '../component/record-view';
-import { recordController } from '../component/record-controller';
+import { recordController } from '../../execution/record-controller';
 
-// The Controller receives the Model and View of this Form only.
-export function bindRecord(form: BusinessForm, store: RecordStore) {
+// A Component can be previewed with a local store without opening its declared provider.
+export function bindRecord({ route, record, view }: BusinessFormInput, store: RecordStore) {
+  const form = BusinessFormSchema.parse({ route, record, view });
   const design = recordDesign(form);
   const model = recordModel(form.record, store);
   const View = recordView(design, store.label);
@@ -21,5 +22,5 @@ export function bindRecord(form: BusinessForm, store: RecordStore) {
 
 // Single-Form entry point for existing SDSL callers.
 export function scaffoldRecord(input: RecordDeclaration<string>, route: string, store: RecordStore) {
-  return bindRecord(BusinessFormSchema.parse({ record: input, route }), store);
+  return bindRecord({ record: input, route }, store);
 }

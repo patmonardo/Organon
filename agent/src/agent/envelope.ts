@@ -17,7 +17,7 @@ import {
  * - emits TAW events (intent → plan → act → result)
  * - carries a trace delta
  *
- * NOTE: This previously lived in @organon/gdsl. It now lives in @organon/task.
+ * NOTE: This previously lived in @organon/gdsl. It now lives in @organon/agent.
  */
 
 export const RootAgentStepIdSchema = z.string().min(1);

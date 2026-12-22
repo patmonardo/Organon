@@ -135,7 +135,7 @@ If we preserve this boundary, we avoid a recurring design error:
 
 - Sublingual kernel: `gds/`
 - Objectified concept / protocol: `gdsl/` (TS)
-- Discursive understanding: `logic/`, `model/`, `task/`
+- Discursive understanding: `logic/`, `model/`, `agent/`
 
 See also:
 - `gds/doc/PRELINGUAL-KERNEL-COGITO-MEDIATION.md`

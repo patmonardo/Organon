@@ -5,7 +5,7 @@
  *
  * This is intentionally small and structural:
  * - Event type matches the FactTrace bridge (kind/payload/meta)
- * - No dependency on @organon/logic or @organon/task
+ * - No dependency on @organon/logic or @organon/agent
  */
 
 import type { FactTraceEvent } from './fact-trace';

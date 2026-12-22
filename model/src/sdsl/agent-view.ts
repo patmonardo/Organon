@@ -24,7 +24,7 @@ import {
   type ContextDocument,
   type SchemaDescription,
   type StructuredFact,
-} from '@organon/task';
+} from '@organon/agent';
 
 // =============================================================================
 // CONTEXT DOCUMENT - The Agent's Display Language

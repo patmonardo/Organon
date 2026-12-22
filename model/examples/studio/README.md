@@ -3,11 +3,47 @@
 Studio is the Application. Suppliers is its first Plugin. The Dashboard
 and sidebar both read the generated [Plugin catalog](app/components.ts).
 
-With local dependencies installed, run `cd model/examples/studio` and
-`corepack pnpm dev --port 3001`. Open [Suppliers](http://localhost:3001/suppliers).
+## Start Studio
+
+Install the workspace dependencies first. Studio has its own lockfile.
+From the repository root, install Studio and generate its Prisma client.
+
+```sh
+cd model/examples/studio
+corepack pnpm install --frozen-lockfile --ignore-workspace --ignore-scripts
+corepack pnpm db:generate
+```
+
+Suppliers and its dashboard use PostgreSQL. Set `DATABASE_URL` in the shell
+to an **empty local development database dedicated to Studio**. The following
+commands apply the schema, add six example Records and start the server.
+`db:push` changes the selected database. Other Plugins can run without a
+database connection.
+
+```sh
+corepack pnpm db:push
+corepack pnpm db:seed
+corepack pnpm dev --port 3001
+```
+
+Open [Suppliers](http://localhost:3001/suppliers).
 Expand **Component design · SDSL** below the table to inspect the Model,
 Features, Plans and React components. The [context endpoint](http://localhost:3001/suppliers/context)
 returns the design and Agent context without supplier rows.
+
+## Inspect Suppliers in Prisma Studio
+
+In a second terminal, run this from `model/examples/studio`.
+
+```sh
+corepack pnpm db:studio
+```
+
+Open [Prisma Studio](http://localhost:5555) to browse the Supplier table,
+explore the Visualizer or use the SQL console. The command connects to
+`organon_studio` as your current OS user through `/var/run/postgresql`.
+It overrides `DATABASE_URL` for Prisma Studio only. Edits affect the local
+database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack pnpm db:studio`.
 
 ## Form Catalog
 
@@ -114,8 +150,8 @@ The Generator writes the [Next route](app/(controller)/supplier-dashboard/page.t
 [Controller](app/controller/supplier-dashboard.ts) and [View](app/view/supplier-dashboard.ts).
 Studio supplies two parts.
 
-- [The Model](app/model/supplier-dashboard.ts) reads the validated Supplier
-  store. It groups addresses ending in a city, comma and two-letter code,
+- [The Model](app/model/supplier-dashboard.ts) reads addresses and the directory
+  from the Supplier Repository in one transaction. It groups addresses ending in a city, comma and two-letter code,
   optionally followed by a ZIP code. Coverage measures this format only.
 - [The React components](app/graphics/supplier-dashboard) compose the
   shared stat cards, chart and table with Studio's coverage ring and
@@ -128,19 +164,28 @@ Studio supplies two parts.
 2. [studio.ts](../studio.ts) selects the Plugins to install. The
    [Generator](../../src/generator/application/idea.ts) validates the whole
    selection and emits [TypeScript](../../src/generator/template/typescript.ts).
-3. The generated [Model](app/model/suppliers.ts) binds the record specification
-   to local storage. The [View](app/view/suppliers.ts) builds the design and
+3. The [Prisma generator](../../src/generator/prisma.ts) derives the
+   [PostgreSQL schema](prisma/schema.prisma) from the declared Models and Features.
+   The generated [Model](app/model/suppliers.ts) wraps the Repository's Records.
+   The [View](app/view/suppliers.ts) builds the design and
    calls the shared React RecordPage. The [Controller](app/controller/suppliers.ts)
    joins the Model and View.
 4. The [Next route](app/(controller)/suppliers/%5B%5B...path%5D%5D/page.ts)
    passes the path and search parameters to the Controller. [Server actions](app/(controller)/suppliers/actions.ts)
    handle saves, deletion and cancellation.
 
-Six fictional suppliers appear until the first write. A single local Next
-process stores the collection in `$XDG_DATA_HOME/organon/studio/suppliers.json`,
-defaulting to `~/.local/share/organon/studio/suppliers.json`. Regenerating
-the Plugin leaves saved rows alone. Use sample data on a local machine.
-There is no authentication or database connection.
+The Repository accepts Model, Feature and Plan declarations as JSON. The
+[schema](../../src/sdsl/record-model.ts) validates identities, scalar types,
+references and Plan targets before generation. The current Editor supports
+one string-valued Model per Plugin. A blank address becomes SQL `NULL`.
+The database enforces unique email addresses. The list and its count share
+a repeatable-read transaction.
+
+Earlier Studio versions wrote `$XDG_DATA_HOME/organon/studio/suppliers.json`.
+Studio leaves that file alone and does not import those rows. The optional
+[seed](prisma/seed.ts) skips duplicate identities and emails. Regenerating
+Plugins leaves database contents alone. Use sample data on a local machine.
+There is no authentication.
 
 ## Preview and regenerate
 
@@ -159,6 +204,8 @@ Both previews and `check` are read-only. The `plugins` step checks the
 Runtime first, then synchronizes the complete selection, including removal
 of generated files for deselected Plugins. Each pass protects handwritten
 files and stops on edits to its generated files before writing changes.
+After changing the generated Prisma schema, review the diff and rerun
+`corepack pnpm db:generate` in Studio. Apply database changes separately.
 
 ## Runtime and Application ownership
 
@@ -173,7 +220,7 @@ path. Each Plugin imports the modules it uses.
 | [sdsl](app/runtime/sdsl.ts) | Describe records, queries, component designs and Agent context |
 | [adapters](app/runtime/adapters.ts) | Translate documents and shapes into React elements |
 | [ui](app/runtime/ui.ts) | Supply standard React controls and the record page |
-| [data](app/runtime/data.ts) | Bind record Models, local JSON storage and in-memory services on the server |
+| [data](app/runtime/data.ts) | Bind Repository Models, local JSON storage and in-memory services on the server |
 | [execution](app/runtime/execution.ts) | Execute record Controllers and generate SQL |
 
 Studio owns the [Dashboard](app/page.tsx), [Runtime page](app/(controller)/runtime/page.tsx)

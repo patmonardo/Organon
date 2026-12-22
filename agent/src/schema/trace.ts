@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Trace vocabulary (structural)
  *
- * NOTE: This previously lived in @organon/gdsl. It now lives in @organon/task
+ * NOTE: This previously lived in @organon/gdsl. It now lives in @organon/agent
  * so agent runtimes can operate without importing agent-oriented schemas from GDSL.
  */
 

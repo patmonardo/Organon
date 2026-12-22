@@ -4,8 +4,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { createAbsoluteFormClient } from '@absolute/core';
 import { exampleSession, openKernelSession } from '../../logic/examples/src/gds/_tsjson';
-import { previewForm } from '../src/sdsl/form-preview';
-import { FormReflectionSchema } from '../src/sdsl/form-reflection';
+import { createAgentApi } from '../src/sdsl/agent.generated';
 import { TaskSnapshotSchema } from '../src/sdsl/task-snapshot';
 import { connectApplicationServer } from '../workbench/app/model/application-rest';
 import { names, links, referrals } from '../workbench/app/data/referrals';
@@ -24,6 +23,7 @@ const session = local ? exampleSession : {
   user: { username: 'contact-demo', isAdmin: false }, databaseId: 'contact-demo',
 };
 const client = createAbsoluteFormClient(kernel, session);
+const agent = createAgentApi(kernel);
 
 async function jobs() {
   const result = await kernel.run({ model: { id: 'gds.task.snapshot' }, input: { op: 'task.snapshot' } });
@@ -41,13 +41,13 @@ async function run(outputGraphName?: string) {
     opInputs: { pagerank: { mutateProperty: 'rank', maxIterations: 50 } },
   };
   const before = await jobIds();
-  const preview = await previewForm(kernel, input);
+  const prepared = await agent.form.preview(input);
+  if (!prepared.ok) throw prepared.error;
+  const preview = prepared.output;
   assert.deepEqual(await jobIds(), before);
-  const result = await kernel.run({
-    model: { id: 'gds.form_eval.evaluate' }, input: { ...input, facade: 'form_eval', op: 'evaluate' },
-  });
+  const result = await agent.form.evaluate(input);
   if (!result.ok) throw result.error;
-  const form = FormReflectionSchema.parse({ ok: true, op: 'evaluate', data: result.output });
+  const form = result.output;
   const receipt = form.task_job_receipt;
   assert.ok(receipt);
   // The daemon can evict older entries while recording a new job.
@@ -69,10 +69,12 @@ async function run(outputGraphName?: string) {
 try {
   await client.graphStore.put(graphName, referrals);
   const before = await jobIds();
-  const inspection = await previewForm(kernel, {
+  const prepared = await agent.form.preview({
     ...session, graphName,
     program: { ...program, morph: { patterns: ['graphframe.determine', 'form.return'] } },
   });
+  if (!prepared.ok) throw prepared.error;
+  const inspection = prepared.output;
   assert.deepEqual(inspection.graph, { name: graphName, nodes: contacts.length, links: links.length });
   assert.equal(inspection.task, null);
   assert.deepEqual(await jobIds(), before);

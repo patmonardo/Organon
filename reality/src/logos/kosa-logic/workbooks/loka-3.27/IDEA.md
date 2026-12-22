@@ -67,10 +67,10 @@ It supplies a test case for a human review. No editor has signed off on it.
 
 ## Where TAW stands
 
-[RootAgent.step](../../../../../../task/src/agent/RootAgent.ts) can now
-receive a [review](../../../../../../task/src/agent/review.ts) of a
+[RootAgent.step](../../../../../../agent/src/agent/RootAgent.ts) can now
+receive a [review](../../../../../../agent/src/agent/review.ts) of a
 completed action. The resulting View is a reflective Knowledge Unit.
-The [default absorber](../../../../../../task/src/agent/absorb.ts) still
+The [default absorber](../../../../../../agent/src/agent/absorb.ts) still
 handles the trace. The next turn can consult the judgment separately.
 
 The [exercise](review.ts) uses the [Concept](CONCEPT.md) as its Model.

@@ -65,7 +65,7 @@ CARGO_PROFILE_DEV_DEBUG=0 cargo run -p gds --example dataset_bf_link_kosa < targ
 
 The [preview](preview.ts) checks each warrant against the cited lines,
 checks the selected pairs, and validates the graph with the
-[Task schema](../../../../../../task/src/schema/graph.ts). The
+[Knowledge graph schema](../../../../../../agent/src/schema/graph.ts). The
 [Rust example](../../../../../../gds/examples/dataset_bf_link_kosa.rs)
 loads the Node and Link tables into a BaseFrame KnowledgeGraph and runs
 three GQL queries in memory. Expect three outgoing links from Cetanā, three

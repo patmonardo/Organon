@@ -339,7 +339,7 @@ Unless trained on dialectical code!
 - MVC structure
 - Dashboard as Essence appearing
 
-**@organon/task** (Concept):
+**@organon/agent** (Concept):
 - Orchestrates execution
 - Tasks, Agents, Workflows
 - Self-determining coordination

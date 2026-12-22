@@ -25,11 +25,11 @@ export class AlgorithmModel extends GraphWorkbench {
     const call = compileRequest(request, await this.catalog());
     const example = request.graph === null;
     if (example) await this.prepareExample();
-    if (request.action === 'direct') {
+    if (!call.program) {
       return { kind: 'direct', direct: directResult.parse(await this.call(call, example)) };
     }
     // The server releases preview frames. Always check the current compilation before submission.
-    const preview = FormPreviewSchema.parse(await this.call({ ...call, op: 'preview' }, example));
+    const preview = FormPreviewSchema.parse(await this.runForm('preview', call, example));
     const components = preview.task?.gdsl.components;
     if (preview.task?.graphName !== call.graphName || components?.length !== request.steps.length ||
         components.some(component => {
@@ -38,7 +38,7 @@ export class AlgorithmModel extends GraphWorkbench {
     })) throw new Error('The Kernel plan did not match the requested steps.');
     if (request.action === 'preview') return { kind: 'preview', preview };
     const { run_report: report, task_job_receipt: job, ...ir } =
-      receipt.parse(await this.call(call, example)).proof.programForm;
+      receipt.parse(await this.runForm('evaluate', call, example)).proof.programForm;
     if (report.linkedFormId !== preview.linkedFormId) throw new Error('The evaluated Form changed after preview.');
     return { kind: 'evaluate', preview, pipeline: { report, job, ir } };
   }

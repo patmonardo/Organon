@@ -1,10 +1,10 @@
-# Task Schema Module - Engineering Implementation
+# Organon Agent schemas and runtime
 
-This module transforms the philosophical and dialectical foundations from `definition.ts` into concrete, engineering-focused Zod schemas and a small runtime surface.
+This module transforms the philosophical and dialectical foundations from [definition.txt](definition.txt) into concrete, engineering-focused Zod schemas and a small runtime surface.
 
 In Organon terms, this module is part of **Kriya Jnana (Science of Action)**: cognition that becomes objective through enacted workflows (and the artifacts they produce).
 
-Organon Task intentionally does **not** ship a server/framework runtime (Express/etc) or “integration layers” for external agent stacks. Anything beyond an Active/Applied Model is accessed externally (MCP, GenKit, etc) and is out-of-scope here.
+Organon Agent intentionally does **not** ship a server/framework runtime (Express/etc) or “integration layers” for external agent stacks. Anything beyond an Active/Applied Model is accessed externally (MCP, GenKit, etc) and is out-of-scope here.
 
 The agent runtime in this package is meant to be **embeddable**: a component that can be hosted by another system. If you want NestJS, build a separate NestJS package that embeds the agent runtime as a module/component.
 
@@ -35,7 +35,7 @@ The agent runtime in this package is meant to be **embeddable**: a component tha
 
 ### Foundation Schema
 
-4. **`definition.ts`** - Philosophical Foundation (Preserved)
+4. **[definition.txt](definition.txt)** - Philosophical Foundation (Preserved)
    - Original speculative and philosophical reasoning
    - BEC-MVC-TAW Architectonic of Reason
    - Triadic dialectical structures
@@ -80,10 +80,10 @@ Each schema includes:
 
 ## Embeddable Singularity (stack view)
 
-Organon Task is designed to be the synthesis point (Workflow) in a larger chain:
-Reality → GDS → GDSL → Logic → Model → Task.
+Organon Agent is designed to be the synthesis point (Workflow) in a larger chain:
+Reality → GDS → GDSL → Logic → Model → Agent.
 
-Inside Task, a useful working mapping is:
+Inside the Agent package, a useful working mapping is:
 - TS process = Active Logic
 - Controller = Model (Action:Rule)
 - Concept Activation → Controller (Concept becomes effective in control/decision)

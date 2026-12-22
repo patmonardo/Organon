@@ -14,7 +14,7 @@ export type ProtoTask = {
 /**
  * AgentRunner - thin orchestrator that asks the Processor whether an actor is allowed
  * to perform an action on a resource and then performs a simulated execution (audit).
- * Keeps everything in-proto (no external task package).
+ * Keeps everything in-proto (no external Agent package).
  */
 export class AgentRunner {
   private readonly processor: PrototypeProcessor;

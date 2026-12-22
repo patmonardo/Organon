@@ -43,7 +43,7 @@ export class AnalyticsForm extends GraphWorkbench {
     }
     const form = build(name, 'preview');
     const patterns = form.program.morph.patterns.slice(0, -1);
-    const preview = FormPreviewSchema.parse(await this.call(form, sample));
+    const preview = FormPreviewSchema.parse(await this.runForm('preview', form, sample));
     const task = preview.task;
     const calls = task?.gdsl.components;
     if (task?.graphName !== name || task.outputGraphName !== null || calls?.length !== patterns.length ||
@@ -56,7 +56,7 @@ export class AnalyticsForm extends GraphWorkbench {
     if (action === 'preview') return { preview };
 
     const { run_report: report, task_job_receipt: job } = evaluation.parse(
-      await this.call(build(name, 'evaluate'), sample),
+      await this.runForm('evaluate', build(name, 'evaluate'), sample),
     ).proof.programForm;
     if (report.linkedFormId !== preview.linkedFormId) throw new Error('The Form changed after preview.');
     if (!job.succeeded || report.terminalDisposition !== 'succeeded') {

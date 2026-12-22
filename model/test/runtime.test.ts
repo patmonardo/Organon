@@ -80,6 +80,10 @@ it('installs Suppliers through the Runtime and removes only its generated files'
   expect(files).toContain('app/(controller)/suppliers/[[...path]]/page.ts');
   for (const file of files) expect(read(file)).not.toContain('@sdk/');
   expect(read('app/model/suppliers.ts')).toContain('../runtime/data');
+  expect(read('prisma/schema.prisma')).toContain('model Supplier');
+  expect(read('app/model/suppliers.ts')).toContain('class SupplierModel extends RepositoryModel');
+  expect(read('app/model/suppliers.ts')).not.toContain('jsonStore');
+  expect(read('app/(controller)/suppliers/actions.ts')).toContain('await controller.save');
   expect(read('app/view/suppliers.ts')).toContain('../runtime/ui');
   expect(read('app/controller/suppliers.ts')).toContain('../runtime/execution');
   expect(installComponents(studio, root, { runtime: true })).toEqual([]);
@@ -87,7 +91,20 @@ it('installs Suppliers through the Runtime and removes only its generated files'
   expect(read('app/page.tsx')).toBe(shell);
   expect(read('app/components.ts')).toBe(catalog);
   expect(existsSync(join(root, 'app/model/suppliers.ts'))).toBe(false);
+  expect(existsSync(join(root, 'prisma/schema.prisma'))).toBe(false);
   expect(generateRuntime(root, { check: true })).toEqual([]);
+});
+
+it('protects an edited Prisma schema before updating or removing its application', () => {
+  generateApplication(empty, root);
+  generateRuntime(root);
+  installComponents(studio, root, { runtime: true });
+  const path = join(root, 'prisma/schema.prisma');
+  writeFileSync(path, read('prisma/schema.prisma') + '// edited\n');
+  for (const selection of [studio, empty]) {
+    expect(() => installComponents(selection, root, { runtime: true })).toThrow(/edited source/);
+  }
+  expect(read('app/model/suppliers.ts')).toContain('SupplierModel');
 });
 
 it('links to each installed Plugin from Studio', () => {

@@ -52,13 +52,14 @@ export { RecordForm, type RecordDraft } from '@sdk/ui/form/record';`,
     description: 'Record Models, local JSON storage and in-memory services',
     source: `export * from '@sdk/data';
 export { jsonStore } from '@sdk/data/json-store';
-export { recordModel } from '@sdk/data/record-model';`,
+export { recordModel } from '@sdk/data/record-model';
+export { RepositoryModel, RecordConflict, type RecordListRequest } from '@sdk/data/record-repository';`,
   },
   execution: {
     name: 'Execution',
     description: 'Record Controllers, SQL generation and result mapping',
     source: `export * from '@sdk/execution';
-export { recordController, type RecordScreen } from '@sdk/execution/record-controller';`,
+export { recordController, repositoryController, type RecordScreen } from '@sdk/execution/record-controller';`,
   },
 };
 

@@ -66,7 +66,7 @@ ProgramForm execution is valid only as in-world interpretation under a pre-estab
 - GDSL/SDSL specifications define the epistemic pathway shared by Rust and TS toolchains.
 - FormDB embedding is represented as specification metadata, not ad-hoc execution flags.
 - Canonical business meaning may originate from Cypher FactStore/KnowledgeStore, while Rust holds an execution-ready projection.
-- Existing `logic/model/task` schema structure is treated as non-arbitrary and must be referenced, not re-invented.
+- Existing `logic/model/agent` schema structure is treated as non-arbitrary and must be referenced, not re-invented.
 
 ### Rust-first mock strategy (current phase)
 

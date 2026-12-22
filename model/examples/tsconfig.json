@@ -14,7 +14,7 @@
       "@graphics/schema/*": ["../src/schema/*"],
       "@graphics/*": ["../src/ui/*"],
       "@organon/model/sdsl/*": ["../src/sdsl/*"],
-      "@organon/task": ["../../task/src/index"],
+      "@organon/agent": ["../../agent/src/index"],
       "@organon/logic/dist/*.js": ["../../logic/src/*.ts"],
       "@organon/logic": ["../../logic/src/index"]
     }

@@ -8,9 +8,11 @@
 
 /// <reference types="node" />
 
-import { tsjsonInvoke } from '../gds/_tsjson';
+import { invokeKernelModel } from '@absolute/core';
+import { createFormService, type FormInput } from '@absolute/form';
+import { openKernelSession } from '../gds/_tsjson';
 
-export function runGdslFormProgramDemo(): void {
+export async function runGdslFormProgramDemo() {
   const user = { username: 'copilot', isAdmin: true };
   const databaseId = 'db1';
   const graphName = `gdsl-${Date.now()}`;
@@ -27,8 +29,6 @@ export function runGdslFormProgramDemo(): void {
 
   const formProgramCall = {
     kind: 'ApplicationForm',
-    facade: 'form_eval',
-    op: 'evaluate',
     user,
     databaseId,
     graphName,
@@ -64,28 +64,27 @@ export function runGdslFormProgramDemo(): void {
       source: 'gdsl',
       ontology: 'active',
     },
-  };
+  } satisfies FormInput<'evaluate'>;
 
-  const batch = [
-    {
-      kind: 'ApplicationForm',
-      facade: 'graph_store',
-      op: 'put',
-      user,
-      databaseId,
-      graphName,
-      snapshot: datasetSnapshot,
-    },
-    formProgramCall,
-  ];
-
-  // eslint-disable-next-line no-console
-  console.log('batch.request:', batch);
-  const response = tsjsonInvoke(batch);
-  // eslint-disable-next-line no-console
-  console.log('batch.response:', response);
+  const kernel = openKernelSession();
+  try {
+    const seed = await invokeKernelModel(kernel, {
+      kind: 'ApplicationForm', facade: 'graph_store', op: 'put',
+      user, databaseId, graphName, snapshot: datasetSnapshot,
+    });
+    if (!seed.ok) throw seed.error;
+    const form = createFormService(kernel);
+    const preview = await form.preview(formProgramCall);
+    if (!preview.ok) throw preview.error;
+    console.log('Form preview', preview.output);
+    const result = await form.evaluate(formProgramCall);
+    if (!result.ok) throw result.error;
+    console.log('Form evaluation', result.output);
+  } finally {
+    kernel.close();
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  runGdslFormProgramDemo();
+  await runGdslFormProgramDemo();
 }

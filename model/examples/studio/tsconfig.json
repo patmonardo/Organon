@@ -40,8 +40,8 @@
       "@organon/logic/dist/*.js": [
         "../../src/../../logic/src/*.ts"
       ],
-      "@organon/task": [
-        "../../src/../../task/src/index.ts"
+      "@organon/agent": [
+        "../../src/../../agent/src/index.ts"
       ],
       "@graphics/schema/*": [
         "../../src/schema/*"

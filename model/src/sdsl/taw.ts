@@ -11,7 +11,7 @@
 import type { RealityPipe, RealityPipeEnvelope, RealityPipeId } from './reality-pipe';
 import type { EventMeta } from './terminology';
 
-import { TAW_KINDS, type TawKind, type TawPayload } from '@organon/task';
+import { TAW_KINDS, type TawKind, type TawPayload } from '@organon/agent';
 
 export { TAW_KINDS };
 export type { TawKind, TawPayload };

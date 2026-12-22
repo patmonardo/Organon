@@ -1,34 +1,22 @@
-import { z } from 'zod';
-import { recordValues, type RecordSpec } from '../sdsl/record-model';
+import type { RecordSpec } from '../sdsl/record-model';
 import type { RecordListRequest } from '../sdsl/record-plan';
+import { recordData, type Row } from './record-values';
 
-export type Row = Record<string, string> & { id: string };
+export type { Row };
 export type RecordStore = {
   label?: string;
   read(): unknown;
   replace(rows: Row[]): void;
 };
 
-// Use the same validation for generated seed rows and records read from disk.
 export function storedRecords(specification: RecordSpec, input: unknown): Row[] {
-  const stored = z.strictObject({
-    ...recordValues(specification).shape,
-    id: z.string().regex(/^[a-zA-Z0-9_-]+$/).refine(id => id !== 'create'),
-  });
-  const rows: Row[] = z.array(stored).parse(input);
-  const unique = specification.features.filter(field => field.unique);
-  for (const key of ['id', ...unique.map(field => field.id)]) {
-    const keys = rows.map(row => row[key]).filter(Boolean);
-    if (new Set(keys).size !== keys.length) throw new Error(`Duplicate ${key} in stored records`);
-  }
-  return rows;
+  return recordData(specification).stored(input);
 }
 
 // The local store reads and replaces one collection synchronously.
 export function recordModel(specification: RecordSpec, store: RecordStore) {
-  const values = recordValues(specification);
-  const unique = specification.features.filter(field => field.unique);
-  const read = () => storedRecords(specification, store.read());
+  const data = recordData(specification);
+  const read = () => data.stored(store.read());
 
   function list({ search, orderBy, offset, pageSize }: RecordListRequest) {
     const rows = read();
@@ -43,22 +31,17 @@ export function recordModel(specification: RecordSpec, store: RecordStore) {
   }
 
   function save(id: string | null, input: Record<string, string>) {
-    const parsed = values.safeParse(input);
+    const parsed = data.validate(input);
+    if (!parsed.ok) return parsed;
     const errors: Record<string, string[]> = {};
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        (errors[String(issue.path[0] ?? '_form')] ??= []).push(issue.message);
-      }
-      return { ok: false, errors } as const;
-    }
     const rows = read();
     if (id !== null && !rows.some(row => row.id === id)) {
       errors._form = ['This record no longer exists.'];
     }
-    for (const field of unique) {
+    for (const field of data.unique) {
       const value = parsed.data[field.id];
       if (value && rows.some(row => row.id !== id && row[field.id] === value)) {
-        errors[field.id] = [`${field.label} is already in use.`];
+        Object.assign(errors, data.conflict(field.id));
       }
     }
     if (Object.keys(errors).length) return { ok: false, errors } as const;

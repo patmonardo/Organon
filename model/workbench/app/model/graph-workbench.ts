@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { connectApplicationServer } from './application-rest';
+import { createFormService, invokeKernelModel, type GdsFormProgram, type KernelRunResult } from '@organon/logic';
+import { applicationScope, connectApplicationServer } from './application-rest';
 import { referrals } from '@data/referrals';
 import { graphList, sampleName } from '@data/schema/algorithms';
 
@@ -14,18 +15,24 @@ export function isWorkbenchHost(host: string | null) {
 }
 
 export class GraphWorkbench {
-  private readonly scope = {
-    user: { username: process.env.ORGANON_WORKBENCH_USER || 'contact-demo' },
-    databaseId: process.env.ORGANON_WORKBENCH_DATABASE || 'contact-demo',
-  };
+  private readonly scope = applicationScope();
 
   constructor(private readonly port: Port = connectApplicationServer()) {}
 
   protected async call(input: { facade: string; op: string }, example = false) {
-    const result = await this.port.run({
-      model: { id: 'gds.' + input.facade + '.' + input.op },
-      input: { ...input, ...(example ? sample : this.scope) },
-    });
+    const result = await invokeKernelModel(this.port, { ...input, ...(example ? sample : this.scope) });
+    return this.output(result);
+  }
+
+  // Each reflective Component selects the evidence it needs from the same Form service.
+  protected async runForm(
+    op: 'preview' | 'evaluate', input: { graphName: string; program: GdsFormProgram }, example: boolean,
+  ) {
+    const form = createFormService(this.port);
+    return this.output(await form[op]({ ...input, ...(example ? sample : this.scope) }));
+  }
+
+  private output(result: KernelRunResult) {
     if (!result.ok) {
       const error = failure.safeParse(result.error);
       throw new Error(error.success ? error.data.message : 'The Kernel refused this request.');

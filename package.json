@@ -27,10 +27,9 @@
     "model:test": "pnpm --filter=@organon/model test",
     "model:dev": "pnpm --filter=@organon/model dev",
     "model:start": "pnpm --filter=@organon/model start",
-    "task:build": "pnpm --filter=@organon/task build",
-    "task:test": "pnpm --filter=@organon/task test",
-    "task:dev": "pnpm --filter=@organon/task dev",
-    "task:start": "pnpm --filter=@organon/task start"
+    "agent:build": "\"$npm_execpath\" --filter=@organon/agent run build",
+    "agent:test": "\"$npm_execpath\" --filter=@organon/agent run test",
+    "agent:dev": "\"$npm_execpath\" --filter=@organon/agent run dev"
   },
   "devDependencies": {
     "fast-glob": "^3.3.2",

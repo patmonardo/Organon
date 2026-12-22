@@ -11,5 +11,5 @@ Scope (scientific, implementation-focused):
 
 Design notes:
 - Zod schemas are the source of truth; factories are convenience only.
-- No runtime dependencies on model or logic; this layer is standalone within @organon/task.
+- No runtime dependencies on model or logic; this layer is standalone within @organon/agent.
 - The graph APIs here are minimal and safe to evolve.

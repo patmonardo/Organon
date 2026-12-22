@@ -5,6 +5,7 @@ import { generateRuntime } from './runtime';
 import { IdeaSchema, type Idea } from '../../sdsl/idea';
 import { applicationSources } from '../template/application';
 import { literal, recordSources, relationSources, specializedSources } from '../template/typescript';
+import { prismaSchema } from '../prisma';
 
 export function componentSources(input: Idea, { runtime = false } = {}) {
   const { id, name, components } = IdeaSchema.parse(input);
@@ -15,6 +16,16 @@ export function componentSources(input: Idea, { runtime = false } = {}) {
   const files: Record<string, string> = {
     'app/components.ts': `export const application = ${literal({ id, name, components: navigation })} as const;\n`,
   };
+  const records = components.flatMap(c =>
+    c.kind === 'record' && 'provider' in c.store ? [c.record] : []);
+  if (records.length) {
+    files['prisma/schema.prisma'] = prismaSchema({
+      id, title: name, classification: { genus: 'repository', species: id },
+      models: records.flatMap(r => r.models),
+      features: records.flatMap(r => r.features),
+      plans: records.flatMap(r => r.plans),
+    });
+  }
   for (const component of components) {
     switch (component.kind) {
       case 'record': Object.assign(files, recordSources(component, runtime)); break;

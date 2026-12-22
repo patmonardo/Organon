@@ -2,7 +2,7 @@
 // the evidence. Do not infer any links from the Cartesian product of terms.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { KnowledgeGraphSchema } from '../../../../../../task/src/schema/graph';
+import { KnowledgeGraphSchema } from '../../../../../../agent/src/schema/graph';
 
 const root = 'reality/src/logos/kosa-logic';
 const workbook = 'OPENING-WORKBOOK.md';

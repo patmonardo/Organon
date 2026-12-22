@@ -40,7 +40,7 @@ This repo’s layer split can be read as an engineering analogue of that mediati
   - The objectification boundary.
   - Makes a kernel-adjacent act **transmissible** and **judgeable** by discursive layers.
 
-- **Abstract/Discursive reason (TS `logic/`, plus runtime in `model/` and orchestration in `task/`)**
+- **Abstract/Discursive reason (TS `logic/`, plus runtime in `model/` and orchestration in `agent/`)**
   - The place where humans (and human-facing tools) can narrate, justify, debug, and verify.
   - This is where “understanding” operates with names, schemas, explanations, traces.
 

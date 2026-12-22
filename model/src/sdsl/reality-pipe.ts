@@ -9,7 +9,7 @@
  * - Minimal envelope to support correlation + provenance.
  */
 
-import { assertKernelConclusiveAllowed } from '@organon/task';
+import { assertKernelConclusiveAllowed } from '@organon/agent';
 
 export type RealityPipeId = string;
 

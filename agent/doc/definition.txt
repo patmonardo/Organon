@@ -52,7 +52,7 @@
  * 3. Task-Agent-Workflow: Absolute cognition as complete self-development
  *
  * IMPLEMENTATION NOTE:
- * Organon Task is intentionally framework-agnostic. Anything beyond an Active/
+ * Organon Agent is intentionally framework-agnostic. Anything beyond an Active/
  * Applied Model is accessed externally (MCP, GenKit, etc) and is out-of-scope
  * for this package.
  *

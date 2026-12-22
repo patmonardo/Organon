@@ -219,7 +219,7 @@ LLM can't corrupt the logic—it only proposes. GNN verifies before execution.
 - `.github/codegen-boundaries.md`: Defines TS/Rust split.
 - `gds/doc/PRELINGUAL-KERNEL-COGITO-MEDIATION.md`: Explains kernel/userspace boundary.
 - `logic/validate.ts`: Canonical reversibility checker.
-- `task/README.md`: Agent orchestration schemas (TAW).
+- `agent/README.md`: Agent orchestration schemas (TAW).
 
 ## Next steps
 

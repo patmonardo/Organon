@@ -6,3 +6,9 @@ import * as schemaNamespace from './schema';
 export const schema = schemaNamespace;
 
 export * from './schema';
+
+// Absolute Logic exposes the JSON boundary independently of the Node transports.
+export * from './absolute/core/kernel-port';
+export * from './absolute/core/kernel-trace';
+export * from './absolute/core/kernel-session';
+export * from './absolute/form';

@@ -12,7 +12,7 @@ export {
   TawActEventSchema,
   TawResultEventSchema,
   TawEventSchema,
-} from '@organon/task';
+} from '@organon/agent';
 
 export type {
   TawKind,
@@ -27,6 +27,6 @@ export type {
   TawActEvent,
   TawResultEvent,
   TawEvent,
-} from '@organon/task';
+} from '@organon/agent';
 
-export type TawEventInput = import('@organon/task').TawEvent;
+export type TawEventInput = import('@organon/agent').TawEvent;

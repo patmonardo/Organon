@@ -3,7 +3,7 @@ import { InMemoryRealityPipe } from '../src/sdsl/reality-pipe';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-const fixturesDir = join(__dirname, '..', '..', 'task', 'test', 'fixtures', 'prints');
+const fixturesDir = join(__dirname, '..', '..', 'agent', 'test', 'fixtures', 'prints');
 
 describe('InMemoryRealityPipe read primitive', () => {
   it('returns all prints when no filter provided', () => {

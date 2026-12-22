@@ -1,5 +1,4 @@
 import { FormShapeSchema, type FormField } from '../../schema/form';
-import { TableShapeSchema } from '../../schema/table';
 import { RecordForm, type RecordDraft } from '../form/record';
 import { TableRenderer } from '../table/table';
 import { ContainerCard } from '../card/summary';
@@ -38,26 +37,18 @@ export function RecordPage({ design, storeLabel, page, handlers }: {
 }) {
   const { route, title, model, view, controller } = design;
   const { label: name, features } = model;
-  const { fields, primary, columns } = view;
+  const { fields, primary, columns, table } = view;
   const { bindings } = controller;
   const label = (id: string) => bindings.find(binding => binding.plan === id)?.label;
-  const actions = bindings.flatMap(({ plan, label }) =>
-    plan === 'edit' || plan === 'delete' ? [{ id: plan, type: plan, label }] : []);
 
   function RowActions({ id }: { id: string }) {
-    return <>{actions.map(action => <LinkRenderer key={action.id} link={{
-      label: action.label, href: `${route}/${id}/${action.id}`, icon: action.id === 'edit' ? 'pencil' : 'trash',
+    return <>{table.actions?.map(action => <LinkRenderer key={action.id} link={{
+      label: action.label ?? action.id, href: `${route}/${id}/${action.id}`, icon: action.id === 'edit' ? 'pencil' : 'trash',
     }} />)}</>;
   }
 
   if (page.screen === 'list') {
-    const shape = TableShapeSchema.parse({
-      columns: features.map(({ id, label }) => ({ key: id, label })),
-      layout: { title, searchable: !!label('search'), hoverable: true,
-        addButton: label('create') ? { label: label('create'), href: route + '/create' } : undefined },
-      state: { status: 'success', totalPages: page.totalPages },
-      actions,
-    });
+    const shape = { ...table, state: { status: 'success' as const, totalPages: page.totalPages } };
     return <main className="mx-auto w-full max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-semibold uppercase tracking-widest text-action">Business Form · {design.id}</span>

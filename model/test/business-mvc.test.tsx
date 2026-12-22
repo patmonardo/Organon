@@ -3,9 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
-import { scaffoldRecord, type RecordStore, type Row } from '../src/generator';
-import { bindRecord } from '../src/generator/scaffold/record';
+import { bindRecord, scaffoldRecord, type RecordStore, type Row } from '../src/generator';
 import { form as supplierForm } from '../workbench/app/model/suppliers';
+import { suppliers } from '../examples/studio/suppliers';
 import { jsonStore } from '../src/generator/component/json-store';
 
 vi.mock('next/navigation', () => ({
@@ -55,9 +55,17 @@ it('binds one declaration to Features, Plans, an Agent context and a shared Reac
 
 it('honors the declared search fields, order, page size and missing mutation Plans', () => {
   const store = { read: () => rows, replace: vi.fn() };
-  const { View, controller } = sample(store, [
+  const { View, controller, design, context } = sample(store, [
     { id: 'list', modelId: 'supplier', label: 'List', pageSize: 1, orderBy: { featureId: 'name', direction: 'desc' } },
     { id: 'search', modelId: 'supplier', label: 'Search', featureIds: ['name'] },
+  ]);
+  const search = design.controller.bindings.find(b => b.plan === 'search');
+  expect(search?.access).toEqual({ effect: 'reads', featureIds: ['name'] });
+  expect(design.view.table.columns.filter(c => c.filterable).map(c => c.key)).toEqual(['name']);
+  expect(design.view.table.actions).toEqual([]);
+  expect(design.view.table.layout.addButton).toBeUndefined();
+  expect(context().dependencies?.filter(d => d.from.endsWith('.search'))).toEqual([
+    { from: 'sdsl.PlanSpec:supplier.search', to: 'sdsl.FeatureSpec:supplier.name', type: 'reads' },
   ]);
   expect(controller.open()).toMatchObject({ rows: [rows[0]], totalPages: 2 });
   expect(controller.open([], '', '2')).toMatchObject({ rows: [rows[1]] });
@@ -72,6 +80,26 @@ it('honors the declared search fields, order, page size and missing mutation Pla
   expect(() => controller.remove('alpha')).toThrow(/delete/);
   const table = renderToStaticMarkup(<View page={controller.open()!} handlers={handlers} />);
   expect(table).not.toMatch(/href="[^"]*\/(edit|delete|create)"/);
+  expect(store.replace).not.toHaveBeenCalled();
+});
+
+it('checks a directly bound Form before creating a View or accessing data', () => {
+  const store = { read: vi.fn(), replace: vi.fn() };
+  expect(() => bindRecord({
+    ...supplierForm, view: { primary: 'missing', columns: 'single' },
+  }, store)).toThrow(/Unknown primary Feature/);
+  expect(store.read).not.toHaveBeenCalled();
+});
+
+it('previews the Studio Prisma Component against a local store without changing its declaration', () => {
+  const store = { read: vi.fn(() => suppliers.store.initial), replace: vi.fn() };
+  const preview = bindRecord(suppliers, store);
+  expect(preview.route).toBe(suppliers.route);
+  expect(preview.design.view.table.layout.addButton?.href).toBe('/suppliers/create');
+  expect(preview.context().schema.id).toBe(suppliers.record.id);
+  expect(store.read).not.toHaveBeenCalled();
+  expect(preview.controller.open([], 'orders@alder')).toMatchObject({ count: 1 });
+  expect(suppliers.store.provider).toBe('prisma');
   expect(store.replace).not.toHaveBeenCalled();
 });
 

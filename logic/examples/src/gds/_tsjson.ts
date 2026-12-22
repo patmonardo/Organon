@@ -59,7 +59,7 @@ export function openKernelSession(): KernelSession {
   });
 
   return {
-    name: 'tsjson-session',
+    name: 'tsjson-session', mode: 'live',
     run(request) {
       return new Promise((resolveRun, rejectRun) => {
         waiting.push({

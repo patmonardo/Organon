@@ -24,11 +24,14 @@ export {
 
 // Form MVC Core (Client of Form Processor)
 export * from './record';
+export * from './record-design';
 export * from './idea';
 export * from './record-context';
 export * from './task-snapshot';
 export * from './form-reflection';
 export * from './form-preview';
+export * from './agent.generated';
+export type { AgentResult } from './agent-operation';
 export * from './shell-component';
 export * from './analytics-gql';
 export * from './analytics-sml';

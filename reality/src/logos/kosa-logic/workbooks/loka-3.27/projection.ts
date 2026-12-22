@@ -1,7 +1,7 @@
 // Local preview of the 3.27 workbook. No runtime registration or file writes.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TopicModelSchema } from '../../../../../../task/src/schema/topic';
+import { TopicModelSchema } from '../../../../../../agent/src/schema/topic';
 
 const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const root = 'reality/src/logos/kosa-logic';

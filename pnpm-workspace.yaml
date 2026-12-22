@@ -1,7 +1,7 @@
 packages:
   - logic
   - model
-  - task
+  - agent
   - logic/examples
   - model/workbench
   - model/examples/business-forms

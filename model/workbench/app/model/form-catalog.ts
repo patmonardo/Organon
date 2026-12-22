@@ -1,14 +1,23 @@
-import { formCatalogSchema, savedCatalogSchema } from '@data/schema/form-catalog';
-import { GraphWorkbench } from './graph-workbench';
+import { createAgentApi } from '@sdk/sdsl/agent.generated';
+import { applicationScope, connectApplicationServer } from './application-rest';
 
-export class FormCatalogModel extends GraphWorkbench {
+export class FormCatalogModel {
+  private readonly scope = applicationScope();
+  private readonly form;
+
+  constructor(port = connectApplicationServer()) {
+    this.form = createAgentApi(port).form;
+  }
+
   async saved() {
-    const data = await this.call({ facade: 'form_eval', op: 'savedCatalog' });
-    return savedCatalogSchema.parse(data).record;
+    const result = await this.form.savedCatalog(this.scope);
+    if (!result.ok) throw result.error;
+    return result.output;
   }
 
   async inspect() {
-    const data = await this.call({ facade: 'form_eval', op: 'catalog' });
-    return formCatalogSchema.parse(data);
+    const result = await this.form.catalog(this.scope);
+    if (!result.ok) throw result.error;
+    return result.output;
   }
 }

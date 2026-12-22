@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ContextDocumentSchema } from '@organon/task';
+import { ContextDocumentSchema } from '@organon/agent';
 import { defineRecord, recordShape, RecordSpecSchema, requireRecordPlan, resolveRecordList } from '../src/sdsl/record';
 import { prepareRecord } from '../src/sdsl/record-model';
 import { recordAgent, recordContext } from '../src/sdsl/record-context';
@@ -28,7 +28,7 @@ describe('Model and Feature declarations', () => {
   });
 
   it('rejects duplicate ids, unsupported kinds and orphan features', () => {
-    for (const change of [{ id: 'mail' }, { id: 'constructor' }, { kind: 'unknown' }, { modelId: 'other' }]) {
+    for (const change of [{ id: 'mail' }, { id: 'id' }, { id: 'constructor' }, { kind: 'unknown' }, { modelId: 'other' }]) {
       const [first, ...rest] = specification.features;
       const features = [{ ...first, ...change }, ...rest];
       expect(RecordSpecSchema.safeParse({ ...specification, features }).success).toBe(false);

@@ -44,7 +44,7 @@ export function resolveRecordList(spec: RecordSpec, query = '', page = '1') {
   return {
     pageSize, orderBy,
     offset: Number.isSafeInteger(number) && number > 0 && Number.isSafeInteger(offset) ? offset : 0,
-    search: term ? { term, featureIds: requireRecordPlan(spec, 'search').featureIds } : undefined,
+    search: term ? { term, featureIds: recordPlanAccess(spec, requireRecordPlan(spec, 'search')).featureIds } : undefined,
   };
 }
 export type RecordListRequest = ReturnType<typeof resolveRecordList>;

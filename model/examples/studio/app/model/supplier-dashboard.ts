@@ -1,7 +1,6 @@
 import type { PluginRequest } from '@sdk/sdsl/idea';
-import { storedRecords } from '@sdk/data/record-model';
 import { ChartShapeSchema } from '@/runtime/schema';
-import { form, store } from '@/model/suppliers';
+import { form, repository } from '@/model/suppliers';
 
 // The CRUD model stores a free-text address. Only group recognizable City, ST endings.
 export function summarize(addresses: string[], by: 'city' | 'state') {
@@ -33,14 +32,14 @@ export function summarize(addresses: string[], by: 'city' | 'state') {
   };
 }
 
-export function load({ query }: PluginRequest) {
-  // Read the same validated collection as Suppliers, including rows beyond its first page.
-  const rows = storedRecords(form.record, store.read());
-  const summary = summarize(rows.map(row => row.address), query.by === 'city' ? 'city' : 'state');
-  return {
-    ...summary, directory: form.route,
-    rows: rows.sort((a, b) => a.name.localeCompare(b.name, 'en')).slice(0, 6),
-  };
+export async function load({ query }: PluginRequest) {
+  const db = repository();
+  const [addresses, rows] = await db.$transaction([
+    db.supplier.findMany({ select: { address: true } }),
+    db.supplier.findMany({ orderBy: [{ name: 'asc' }, { id: 'asc' }], take: 6 }),
+  ], { isolationLevel: 'RepeatableRead' });
+  const summary = summarize(addresses.map(row => row.address ?? ''), query.by === 'city' ? 'city' : 'state');
+  return { ...summary, directory: form.route, rows };
 }
 
-export type Overview = ReturnType<typeof load>;
+export type Overview = Awaited<ReturnType<typeof load>>;

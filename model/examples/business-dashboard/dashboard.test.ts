@@ -12,7 +12,7 @@ import { GET } from './app/context/route';
 import { schema, study, trace } from '@controller/business';
 import { business, requirePlan } from '@data/business-program';
 import { BusinessSchema } from '@data/schema/business';
-import { ContextDocumentSchema } from '@organon/task';
+import { ContextDocumentSchema } from '@organon/agent';
 
 test('Customer validation and controls agree, Contact retains its design', async () => {
   const fields = (await new CustomerForm().createForm()).fields;

@@ -41,7 +41,7 @@ the Form model. This separation comes from what the record projection passes
 to the Agent. Other Agent models can receive values explicitly.
 
 **Hidden Agent** means the Agent can work without a screen. Its context is
-inspectable. The [Task schema](../../task/src/schema/context-document.ts)
+inspectable. The [Context document schema](../../agent/src/schema/context-document.ts)
 defines the facts, schema, constraints, goal and dependencies available in a
 `ContextDocument`. [AgentView](../src/sdsl/agent-view.ts) can turn that
 document into an LLM prompt. It can also project the Agent model into

@@ -28,8 +28,8 @@
       "@organon/logic": [
         "../../logic/src/index"
       ],
-      "@organon/task": [
-        "../../task/src/index"
+      "@organon/agent": [
+        "../../agent/src/index"
       ],
       "@/*": [
         "./app/*"

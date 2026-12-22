@@ -36,7 +36,7 @@ cargo run -p gds --example dataset_dsl_oculus -- --taskframe
   Polars computation, and saved stages. For another GML workflow, see the
   [link prediction example](gds/examples/proc_pipeline_link_prediction.rs).
 - **Agent.** Forms specify work and TaskFrames carry it into execution. The
-  [Task package](task/README.md) describes the TypeScript Task, Agent, and
+  [Agent package](agent/README.md) describes the TypeScript Task, Agent, and
   Workflow vocabulary.
 - **Logic.** Dataset’s LogicFrame connects Corpus evidence, Language, and
   inference. The [Oculus example](gds/fixtures/collections/dataset/dataset_oculus/README.md)

@@ -9,7 +9,7 @@ operation through the URL. Direct Compute, catalog maintenance, Collections
 and Form evaluation are peer services. The survey below describes the earlier tree.
 
 A plan, not yet work. It comes from one mechanical survey of `gds/src/applications`
-(28,625 lines) and of the TypeScript callers in `logic/` and `task/`. The aim, in the
+(28,625 lines) and of the TypeScript callers in `logic/` and `agent/`. The aim, in the
 user's words: a "charming third-pass review and upgrade" of a system that never had
 its second, speculative-bubble cleanup. The Applications interface is a traditional
 service dispatcher. Today only the TS Node interface (TS-JSON) uses it; it should be

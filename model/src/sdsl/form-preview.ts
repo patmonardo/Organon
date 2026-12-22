@@ -1,4 +1,4 @@
-import type { FormEvalCall, KernelPort } from '@organon/logic/dist/absolute/core/kernel-port.js';
+import { createLogicApi, type FormInput, type KernelPort } from '@organon/logic';
 import { z } from 'zod';
 import { contextFromFactTrace, type FactTraceEvent } from './fact-trace';
 import { ModelReviewSchema } from './analytics-sml';
@@ -46,15 +46,11 @@ export const FormPreviewResponse = z.object({
 });
 
 export type FormPreview = z.output<typeof FormPreviewSchema>;
-export type FormPreviewInput = Pick<FormEvalCall, 'user' | 'databaseId' | 'program'> &
-  Partial<Pick<FormEvalCall, 'graphName' | 'outputGraphName'>> & Record<string, unknown>;
+export type FormPreviewInput = FormInput<'preview'>;
 
 /** Accept an evaluation request, but always ask the Kernel to preview it. */
 export async function previewForm(port: KernelPort, input: FormPreviewInput): Promise<FormPreview> {
-  const result = await port.run({
-    model: { id: 'gds.form_eval.preview' },
-    input: { ...input, facade: 'form_eval', op: 'preview' },
-  });
+  const result = await createLogicApi(port).form.preview(input);
   if (!result.ok) {
     const error = z.object({ message: z.string() }).safeParse(result.error);
     throw new Error(error.success ? error.data.message : 'Form preview failed');

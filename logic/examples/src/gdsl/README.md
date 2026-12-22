@@ -8,17 +8,14 @@ This folder is for **pure GDSL language operations** and avoids coupling to SDSL
 - **SDSL**: design/specification input to compilers.
 - **Dataset compiler**: may read SDSL as specification, but persisted graph/data snapshots must come from dataset projections, not model-feature definitions.
 
-## Current intent
+## Run the example
 
-1. Author Program-level GDSL payloads directly.
-2. Send `form_eval.evaluate` through TSJSON.
-3. Keep dataset payload (`graph_store.put`) separate from GDSL program payload.
-4. Use this path to define canonical transport for complete Shape-Context-Morph and Entity-Property-Aspect semantics.
+The [GDSL Form service](../../../src/absolute/form/README.md) uses a
+single TSJSON session. The example installs a synthetic graph, previews
+the Program and submits the same declaration for evaluation.
 
-## Starter example
+From the workspace root run
 
-Run:
-
-- `npx tsx gdsl-form-program.ts`
-
-The starter demonstrates a pure GDSL-oriented Form Program call with a separate dataset snapshot.
+```bash
+corepack pnpm exec tsx --tsconfig logic/examples/tsconfig.json logic/examples/src/gdsl/gdsl-form-program.ts
+```

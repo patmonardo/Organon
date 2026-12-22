@@ -27,7 +27,7 @@ export function applicationSources(directory: string, id: string) {
           '@/*': ['./app/*'], '@sdk/*': [sdk + '/*'],
           '@organon/logic': [sdk + '/../../logic/src/index.ts'],
           '@organon/logic/dist/*.js': [sdk + '/../../logic/src/*.ts'],
-          '@organon/task': [sdk + '/../../task/src/index.ts'],
+          '@organon/agent': [sdk + '/../../agent/src/index.ts'],
           '@graphics/schema/*': [sdk + '/schema/*'], '@graphics/*': [sdk + '/ui/*'],
         },
       },

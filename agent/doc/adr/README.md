@@ -52,5 +52,5 @@ to continue with [2.54](../../../reality/src/logos/kosa-logic/workbooks/02-indri
   the judgment while preserving the cases that still hold?
 
 [Kośa reading map](../../../reality/src/logos/kosa-logic/workbooks/README.md) ·
-[Task package](../../README.md) ·
+[Agent package](../../README.md) ·
 [Alignment charter](../../../docs/ALIGNMENT-CHARTER-STATISTICAL-REFLECTION.md)
