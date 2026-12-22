@@ -1,13 +1,4 @@
-//! Shared dataset catalog service for the Collections facade.
-//!
-//! Mirrors the shape of [`GraphStoreCatalogService`] from `graph_store_catalog`
-//! but resolves a **disk-backed** `DatasetCatalog` keyed by (username,
-//! databaseId). The dataset catalog is persisted on disk, so the service
-//! caches handles under a shared lock so multiple ops within the same
-//! request/user/database see a consistent view.
-//!
-//! Not yet wired into the dispatcher; Batch 3 will use this to implement
-//! the first vertical slice of catalog operations.
+//! Resolve the open Dataset catalog for a given user and database.
 
 use crate::collections::catalog::CatalogError;
 use crate::collections::dataset::core::catalog::DatasetCatalog;

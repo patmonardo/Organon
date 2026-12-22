@@ -1,5 +1,9 @@
 # GraphStore Catalog - Architectural Review
 
+> Historical inventory of the retired Java port. Its old paths describe the
+> previous implementation. See [GraphFrame commands](../src/collections/graphframe/commands/README.md)
+> and the [Application Server](APPLICATION-SERVER.md) for the current API.
+
 ## Overview
 
 This document reviews the **GraphStore Catalog Applications** under:

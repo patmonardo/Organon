@@ -1,70 +1,87 @@
-//! Database-backed graph store estimation service.
-//!
-//! Java parity target: this mirrors the role of Neo4j GDS' database-backed
-//! graph store estimation service (i.e., estimating a projection against a
-//! live database / projection config).
-//!
-//! In this repo, the graph-store loading layer lives under
-//! `crate::applications::graph_store_catalog::loaders`. This service bridges
-//! into that layer and adapts it to the `memest` API surface.
+//! Fixed projection estimate used until a database supplies real dimensions.
+//! The previous loader always returned 5,000 nodes, 25,000 relationships and 5 MiB.
 
 use super::GraphMemoryEstimation;
-use crate::applications::graph_store_catalog::loaders::{
-    GraphLoaderContext, GraphProjectConfig, GraphStoreCreator, GraphStoreFromDatabaseLoader,
-    GraphStoreLoader,
-};
-use crate::core::graph_dimensions::ConcreteGraphDimensions;
+use crate::core::{ConcreteGraphDimensions, GraphDimensions};
+use crate::task::concurrency::TerminationFlag;
+use crate::task::memory::{MemoryEstimation, MemoryRange, MemoryTree};
+use crate::types::graph_store::DatabaseId;
 
-/// Service for estimating memory usage for database-backed graph projections.
-///
-/// This service is intentionally thin: it delegates to the graph-store loader
-/// layer and returns a `GraphMemoryEstimation` that contains a deferred
-/// `MemoryEstimation`.
+pub trait GraphProjectConfig {
+    fn graph_name(&self) -> &str;
+    fn username(&self) -> &str;
+}
+
+#[derive(Clone)]
+#[allow(dead_code)]
+pub struct GraphLoaderContext {
+    database_id: DatabaseId,
+    termination_flag: TerminationFlag,
+    transaction_context: TransactionContext,
+}
+
+impl GraphLoaderContext {
+    pub fn new(
+        database_id: DatabaseId,
+        termination_flag: TerminationFlag,
+        transaction_context: TransactionContext,
+    ) -> Self {
+        Self {
+            database_id,
+            termination_flag,
+            transaction_context,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+#[allow(dead_code)]
+pub struct TransactionContext {
+    transaction_id: String,
+}
+
+impl TransactionContext {
+    pub fn new(transaction_id: String) -> Self {
+        Self { transaction_id }
+    }
+}
+
 pub struct DatabaseGraphEstimationService {
-    graph_loader_context: GraphLoaderContext,
-    username: String,
+    _context: GraphLoaderContext,
+    _username: String,
 }
 
 impl DatabaseGraphEstimationService {
-    /// Creates a new service.
-    pub fn new(graph_loader_context: GraphLoaderContext, username: String) -> Self {
+    pub fn new(context: GraphLoaderContext, username: String) -> Self {
         Self {
-            graph_loader_context,
-            username,
+            _context: context,
+            _username: username,
         }
     }
 
-    /// Estimates memory usage for a graph projection.
-    pub fn estimate(
-        &self,
-        graph_project_config: Box<dyn GraphProjectConfig>,
-    ) -> GraphMemoryEstimation {
-        let loader = GraphStoreFromDatabaseLoader::new(
-            graph_project_config,
-            self.username.clone(),
-            self.graph_loader_context.clone(),
-        );
-
-        let dimensions = loader.graph_dimensions();
-        let concrete_dimensions = ConcreteGraphDimensions::of(
-            dimensions.node_count(),
-            dimensions.rel_count_upper_bound(),
-        );
-
+    pub fn estimate(&self, _config: Box<dyn GraphProjectConfig>) -> GraphMemoryEstimation {
         GraphMemoryEstimation::new(
-            concrete_dimensions,
-            loader.estimate_memory_usage_after_loading(),
+            ConcreteGraphDimensions::new(5000, 25000),
+            Box::new(DatabaseMemoryEstimation),
         )
+    }
+}
+
+struct DatabaseMemoryEstimation;
+
+impl MemoryEstimation for DatabaseMemoryEstimation {
+    fn description(&self) -> String {
+        "Database graph store memory estimate".to_string()
+    }
+
+    fn estimate(&self, _dimensions: &dyn GraphDimensions, _concurrency: usize) -> MemoryTree {
+        MemoryTree::leaf(self.description(), MemoryRange::of(5 * 1024 * 1024))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::applications::graph_store_catalog::loaders::TransactionContext;
-    use crate::core::graph_dimensions::GraphDimensions;
-    use crate::task::concurrency::TerminationFlag;
-    use crate::types::graph_store::DatabaseId;
 
     #[derive(Clone, Debug)]
     struct TestProjectConfig {

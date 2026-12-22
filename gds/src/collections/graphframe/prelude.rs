@@ -1,6 +1,9 @@
 //! GraphFrame prelude: curated exports for the graphframe DSL surface.
 
-pub use crate::collections::graphframe::stages::GraphStageEvaluator;
+pub use crate::collections::graphframe::commands::configs::{
+    GraphGenerationConfig, GraphGenerationRelationshipConfig, NativeProjectionConfig,
+    SamplingConfig,
+};
 pub use crate::collections::graphframe::expr::GraphFeatureGrammarExpr;
 pub use crate::collections::graphframe::expr::GraphFrameExpr;
 pub use crate::collections::graphframe::expr::GraphModelExpr;
@@ -61,3 +64,4 @@ pub use crate::collections::graphframe::plugins::GraphFeatureGrammarPlugin;
 pub use crate::collections::graphframe::plugins::GRAPH_FEATURE_GRAMMAR_LANGUAGE_ID;
 pub use crate::collections::graphframe::plugins::GRAPH_FEATURE_GRAMMAR_PLUGIN_ID;
 pub use crate::collections::graphframe::series::SeriesGraphFrameExt;
+pub use crate::collections::graphframe::stages::GraphStageEvaluator;

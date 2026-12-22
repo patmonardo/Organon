@@ -1,6 +1,6 @@
-import { GdsMetaFrameCollectSchema, invokeKernelModel, type KernelPort } from '@organon/logic';
-import type { AgentResult } from '../sdsl/agent-operation';
-import { type Program, Result, schemaOf } from '../sdsl/metaframe';
+import { GdsCollectionsOperations } from '@organon/logic';
+import { directCollect } from './direct-collect';
+import { type Program, type Result, schemaOf } from '../sdsl/metaframe';
 
 function verify(program: Program, { admitted, refused, table }: Result) {
   const remaining = new Set(program.features.map(f => f.name));
@@ -20,13 +20,5 @@ function verify(program: Program, { admitted, refused, table }: Result) {
   }
 }
 
-export async function collectMetaFrame(port: KernelPort, scope: { user: { username: string }; databaseId: string },
-  program: Program): Promise<AgentResult<Result>> {
-  const call = GdsMetaFrameCollectSchema.parse({ ...scope, facade: 'collections', op: 'metaframeCollect', program });
-  const source = { port: port.name, mode: port.mode ?? 'unknown' };
-  const reply = await invokeKernelModel(port, call);
-  if (!reply.ok) return { source, ok: false, error: reply.error };
-  const output = Result.parse(reply.output);
-  verify(call.program, output);
-  return { source, ok: true, output };
-}
+export const collect = directCollect(GdsCollectionsOperations.metaframe, verify);
+export { collect as collectMetaFrame };

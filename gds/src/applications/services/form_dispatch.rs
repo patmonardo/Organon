@@ -1,7 +1,6 @@
 //! Application adapter for previewing and evaluating one Form.
 
 use super::context::FacadeContext;
-use super::AppDaemon;
 use crate::applications::form::capability_source::FormCapabilitySource;
 use crate::applications::form::capability_source::InMemoryDatasetCapabilitySource;
 use crate::applications::form::evidence;
@@ -9,6 +8,7 @@ use crate::applications::form::hook_artifacts::parse_form_eval_hook_artifacts;
 use crate::applications::form::program_gateway;
 use crate::applications::form::service_registry;
 use crate::applications::response::{err, ok};
+use crate::applications::server::AppDaemon;
 use crate::core::User;
 use crate::form::{FormCatalog, FormRequest, PreparedForm};
 use crate::projection::eval::algorithm::ExecutionMode;
@@ -91,12 +91,17 @@ fn preview_form(prepared: &PreparedForm<'_>) -> Value {
     })
 }
 
-pub(super) fn handle_form_eval(
+pub(in crate::applications) fn handle_form_eval(
     request: &Value,
     ctx: &FacadeContext,
     agent: &AppDaemon,
     catalog: FormCatalog,
 ) -> Value {
+    if let Some(response) =
+        crate::applications::form::graphs::dispatch(&ctx.op, request, catalog.graphs().as_ref())
+    {
+        return response;
+    }
     if ctx.op == "catalog" {
         return ok(&ctx.op, serde_json::json!(catalog.snapshot()));
     }

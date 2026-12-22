@@ -2,9 +2,7 @@
 //!
 //! Catalog roots are computed as `<base>/<username>/<database>` where `<base>`
 //! is taken from the `GDS_COLLECTIONS_ROOT` environment variable and defaults
-//! to `$TMPDIR/gds-collections-root`. The default intentionally keeps the
-//! scaffold self-contained; production callers are expected to set
-//! `GDS_COLLECTIONS_ROOT` explicitly.
+//! to `$TMPDIR/gds-collections-root`. Set `GDS_COLLECTIONS_ROOT` for persistent storage.
 //!
 //! Handles are cached in-process under `Arc<RwLock<DatasetCatalog>>` so that
 //! concurrent ops against the same (user, database) see the same manifest

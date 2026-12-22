@@ -10,10 +10,7 @@ use serde::{Deserialize, Serialize};
 
 /// Request for `datasetCompilePipeline`.
 ///
-/// Accepts a pipeline/specification request model and produces a
-/// `DatasetCompilation`. The exact schema of `specification`, `pipeline`, and
-/// `program_features` is left opaque at Batch 2; each is a JSON envelope that
-/// the service layer lowers into the kernel structs.
+/// Reserved request shape. This operation currently returns `UNSUPPORTED_OP`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DatasetCompilePipelineConfig {

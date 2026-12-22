@@ -2,18 +2,11 @@
 //! The existing local protocol trusts caller-provided user and role fields.
 
 use crate::applications::response::err;
-use once_cell::sync::Lazy;
 
-use crate::applications::graph_store_catalog::loaders::PerUserDbGraphStoreCatalogService;
 use crate::core::User;
 use crate::types::graph_store::DatabaseId;
 
 use serde_json::Value;
-use std::sync::Arc;
-
-/// Compatibility for the one-shot TSJSON adapter only.
-pub(super) static GRAPH_CATALOG_SERVICE: Lazy<Arc<PerUserDbGraphStoreCatalogService>> =
-    Lazy::new(|| Arc::new(PerUserDbGraphStoreCatalogService::new()));
 
 #[derive(Clone, Debug)]
 pub(crate) struct ApplicationUser {
@@ -23,7 +16,7 @@ pub(crate) struct ApplicationUser {
 }
 
 impl ApplicationUser {
-    pub(super) fn new(username: String, is_admin: bool) -> Self {
+    pub(in crate::applications) fn new(username: String, is_admin: bool) -> Self {
         Self {
             username,
             roles: if is_admin {
@@ -51,13 +44,15 @@ impl User for ApplicationUser {
     }
 }
 
-pub(super) struct FacadeContext {
-    pub(super) op: String,
-    pub(super) user: ApplicationUser,
-    pub(super) db: DatabaseId,
+pub(in crate::applications) struct FacadeContext {
+    pub(in crate::applications) op: String,
+    pub(in crate::applications) user: ApplicationUser,
+    pub(in crate::applications) db: DatabaseId,
 }
 
-pub(super) fn parse_facade_context(request: &Value) -> Result<FacadeContext, Value> {
+pub(in crate::applications) fn parse_facade_context(
+    request: &Value,
+) -> Result<FacadeContext, Value> {
     let op = request
         .get("op")
         .and_then(|v| v.as_str())

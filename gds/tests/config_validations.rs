@@ -120,31 +120,28 @@ fn auto_tuning_and_context_property_validations() {
 
 #[test]
 fn application_config_validations() {
+    use gds::collections::graphframe::commands::configs as graph;
+
     // GraphStreamRelationshipsConfig has a validate closure in its define_config
-    let rels = gds::applications::graph_store_catalog::GraphStreamRelationshipsConfig::default();
+    let rels = graph::GraphStreamRelationshipsConfig::default();
     assert!(ValidatedConfig::validate(&rels).is_ok());
 
     // SamplingConfig is permissive
-    let samp = gds::applications::graph_store_catalog::SamplingConfig::default();
+    let samp = graph::SamplingConfig::default();
     assert!(ValidatedConfig::validate(&samp).is_ok());
 
     // GraphGenerationConfig default is ok; zero node_count is invalid
-    let mut gen = gds::applications::graph_store_catalog::GraphGenerationConfig::default();
+    let mut gen = graph::GraphGenerationConfig::default();
     assert!(ValidatedConfig::validate(&gen).is_ok());
     gen.node_count = Some(0);
     assert!(ValidatedConfig::validate(&gen).is_err());
 
     // GraphAccessGraphPropertiesConfig requires a non-empty graph_property; build a valid one
-    let access = gds::applications::graph_store_catalog::GraphAccessGraphPropertiesConfig::of(
-        None,
-        "prop".to_string(),
-    )
-    .unwrap();
+    let access = graph::GraphAccessGraphPropertiesConfig::of(None, "prop".to_string()).unwrap();
     assert!(ValidatedConfig::validate(&access).is_ok());
 
     // WriteRelationshipPropertiesConfig is a marker config (no-op)
-    let write =
-        gds::applications::graph_store_catalog::WriteRelationshipPropertiesConfig::of().unwrap();
+    let write = graph::WriteRelationshipPropertiesConfig::of().unwrap();
     assert!(ValidatedConfig::validate(&write).is_ok());
 }
 

@@ -1,7 +1,7 @@
 use crate::applications::algorithms::machinery::{
     GraphStoreNodePropertiesWritten, Label, WriteStep, WriteToDatabase,
 };
-use crate::applications::graph_store_catalog::loaders::ResultStore;
+use crate::core::loading::ResultStore;
 use crate::procedures::GraphFacade;
 use crate::projection::NodeLabel;
 use crate::task::progress::JobId;

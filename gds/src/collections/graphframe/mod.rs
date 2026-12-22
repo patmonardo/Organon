@@ -6,12 +6,14 @@
 //!
 //! The `gql` module begins the external graph-language surface.
 
+pub mod commands;
+mod dataset_stage;
 pub mod expr;
 pub mod feature_grammar;
 pub mod frame;
 pub mod functions;
-pub mod graph_form;
 pub mod gql;
+pub mod graph_form;
 pub mod inference;
 pub mod lazy;
 pub mod r#macro;
@@ -23,9 +25,7 @@ pub mod rational_language;
 pub mod series;
 pub mod stages;
 pub mod task;
-mod dataset_stage;
 
-pub use stages::{GraphStageError, GraphStageEvaluator};
 pub use expr::{
     GraphFeatureGrammarExpr, GraphFrameExpr, GraphModelExpr, GraphPlanExpr, GraphProcedureExpr,
     GraphViewExpr,
@@ -59,4 +59,5 @@ pub use rational_language::{
     GraphSemanticProgram, GraphSharedPlanTemplate,
 };
 pub use series::{GraphFrameSeriesNameSpace, SeriesGraphFrameExt};
+pub use stages::{GraphStageError, GraphStageEvaluator};
 pub use task::{COMPUTE_STAGE, GRAPH_TASK_NAMESPACE, SEED_STAGE};

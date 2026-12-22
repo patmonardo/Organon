@@ -9,6 +9,11 @@ use crate::procedures::GraphFacade as FacadeGraph;
 use crate::types::catalog::GraphCatalog;
 use crate::types::graph_store::DefaultGraphStore;
 
+/// Optional result storage for algorithm and pipeline write steps.
+pub trait ResultStore {
+    fn is_empty(&self) -> bool;
+}
+
 /// Graph resources needed by algorithms.
 ///
 /// This is the "loaded" state that the machinery template works with.
@@ -24,8 +29,7 @@ pub struct GraphResources {
     /// Optional result store (Java parity: used for write-back caching).
     ///
     /// Today this is typically `None` for catalog-backed loading.
-    pub result_store:
-        Option<Arc<dyn crate::applications::graph_store_catalog::loaders::ResultStore>>,
+    pub result_store: Option<Arc<dyn ResultStore>>,
 }
 
 impl GraphResources {

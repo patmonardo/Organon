@@ -1,5 +1,6 @@
 //! Local, single-trust-domain HTTP host for the Kernel applications.
-use gds::applications::services::{rest, ApplicationServer};
+use gds::applications::server::ApplicationServer;
+use gds::applications::services::rest;
 use std::sync::Arc;
 use tokio::net::TcpListener;
 

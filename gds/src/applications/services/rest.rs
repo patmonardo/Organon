@@ -1,8 +1,8 @@
 //! HTTP transport for the Application Server. One local bearer grants the
 //! same access as the trusted TSJSON client, including its choice of user.
 
-use super::ApplicationServer;
 use crate::applications::response::err;
+use crate::applications::server::ApplicationServer;
 use axum::{
     extract::{rejection::JsonRejection, DefaultBodyLimit, Path, Request, State},
     http::{header, HeaderValue, StatusCode},

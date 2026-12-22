@@ -86,11 +86,11 @@ and the Form program.
 ```
 
 The [REST adapter](../src/applications/services/rest.rs) turns the URL
-into `facade` and `op`. [Dispatch](../src/applications/services/applications_dispatch.rs)
+into `facade` and `op`. [Dispatch](../src/applications/server/dispatch.rs)
 selects the [Form handler](../src/applications/services/form_dispatch.rs).
 It [parses the program](../src/applications/form/program_gateway.rs) into
 `ProgramSpec`, builds a `FormRequest` with the caller and inputs, and
-obtains a FormServer from the Agent's [AppDaemon](../src/applications/services/daemon.rs).
+obtains a FormServer from the Agent's [AppDaemon](../src/applications/server/daemon.rs).
 The same [Form Catalog](FORM-CATALOG.md) supplies inspection, preparation
 and execution. The Application Server shares its TaskDaemon across requests.
 

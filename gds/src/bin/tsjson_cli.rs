@@ -1,5 +1,6 @@
 fn main() {
-    use gds::applications::services::{tsjson, ApplicationServer};
+    use gds::applications::server::ApplicationServer;
+    use gds::applications::services::tsjson;
     use std::io::{BufRead, Read, Write};
 
     let server = ApplicationServer::new();

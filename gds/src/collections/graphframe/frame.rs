@@ -52,7 +52,7 @@ pub enum GraphFrameError {
 pub struct GraphFrame {
     store: SharedGraphStore,
     view_spec: GraphViewSpec,
-    instrumentation: Option<Arc<dyn GraphStoreOperationalHooks>>,
+    pub(super) instrumentation: Option<Arc<dyn GraphStoreOperationalHooks>>,
 }
 
 impl GraphFrame {

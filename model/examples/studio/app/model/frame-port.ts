@@ -1,16 +1,19 @@
 import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
-import { GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
+import { GdsCollectionsOperations, GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
 import { livePort, localHost } from './monitor';
+
+const operations = new Map(Object.values(GdsCollectionsOperations).map(({ call }) => {
+  const op = call.shape.op.value;
+  return ['gds.collections.' + op, op] as const;
+}));
 
 // Local Studio can collect an inline Frame without a running Application Server.
 // The executable is server configuration. Only the validated JSON goes to stdin.
 const cli: KernelPort = {
   name: 'tsjson_cli', mode: 'live',
   run({ input, model }) {
-    const op = model.id === 'gds.collections.dataframeCollect' ? 'dataframeCollect'
-      : model.id === 'gds.collections.baseframeCollect' ? 'baseframeCollect'
-      : model.id === 'gds.collections.metaframeCollect' ? 'metaframeCollect' : undefined;
+    const op = operations.get(model.id);
     if (!op) throw new Error('Expected a Frame collection request.');
     // The host supplies the Rust executable at runtime. Exclude both path resolution
     // and process launch so Next traces neither the debug binary nor the workspace.

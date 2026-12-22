@@ -1,5 +1,9 @@
 GraphStoreCatalog — Java sources inventory
 
+> Historical inventory of the retired Java port. Its old paths describe the
+> previous implementation. See [GraphFrame commands](../src/collections/graphframe/commands/README.md)
+> and the [Application Server](APPLICATION-SERVER.md) for the current API.
+
 This document maps the Java classes in the `graphstorecatalog` folder to their primary responsibilities. Use this as the reference for the migration/JSX plan.
 
 - `CatalogConfigurationService.java`: configuration entrypoints for catalog behavior and defaults. → Rust: TODO (not ported)

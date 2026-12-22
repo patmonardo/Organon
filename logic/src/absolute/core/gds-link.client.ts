@@ -1,11 +1,15 @@
 import { z } from 'zod';
 
 import { invokeKernelModel, type KernelPort } from './kernel-port';
-import { AlgorithmModeSchema, type AlgorithmMode } from '@schema/algorithms';
+import {
+  GraphFrameCommandSchema, FormGraphCommandSchema,
+  type GraphFrameCommand, type FormGraphCommand,
+} from '../../schema/graphframe';
+import { AlgorithmModeSchema, type AlgorithmMode } from '../../schema/algorithms';
 import {
   GdsFormEvalEvaluateDataSchema,
-  GdsFormEvalEvaluateData,
-} from '@schema/program';
+  type GdsFormEvalEvaluateData,
+} from '../../schema/program';
 
 /**
  * Absolute / Form (Logic)
@@ -171,18 +175,28 @@ export function createAbsoluteFormClient(
     return await invokeApplicationCall(port, call);
   }
 
+  function submitGraphFrame(command: unknown) {
+    return call({ ...base, facade: 'collections', ...GraphFrameCommandSchema.parse(command) });
+  }
+
+  const graphFrame = (command: GraphFrameCommand) => submitGraphFrame(command);
+
+  function graphCatalog(command: FormGraphCommand) {
+    return call({ ...base, facade: 'form_eval', ...FormGraphCommandSchema.parse(command) });
+  }
+
   return {
+    graphFrame,
+    graphCatalog,
     /** Raw escape hatch (sometimes useful while the protocol is evolving). */
     call,
 
     graphStoreCatalog: {
       graphExists: async (graphName: string): Promise<GraphExistsData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphCatalog({
           op: 'graphExists',
           graphName,
-        } as any);
+        });
         return GraphExistsDataSchema.parse(data);
       },
 
@@ -190,25 +204,21 @@ export function createAbsoluteFormClient(
         graphName?: string;
         includeDegreeDistribution?: boolean;
       }): Promise<ListGraphsData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphCatalog({
           op: 'listGraphs',
           graphName: opts?.graphName,
           includeDegreeDistribution: opts?.includeDegreeDistribution,
-        } as any);
+        });
         return ListGraphsDataSchema.parse(data);
       },
 
       graphMemoryUsage: async (
         graphName: string,
       ): Promise<GraphMemoryUsageData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphCatalog({
           op: 'graphMemoryUsage',
           graphName,
-        } as any);
+        });
         return GraphMemoryUsageDataSchema.parse(data);
       },
 
@@ -216,13 +226,11 @@ export function createAbsoluteFormClient(
         graphName: string,
         opts?: { failIfMissing?: boolean },
       ): Promise<DropGraphsData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphCatalog({
           op: 'dropGraph',
           graphName,
           failIfMissing: opts?.failIfMissing ?? false,
-        } as any);
+        });
         return DropGraphsDataSchema.parse(data);
       },
 
@@ -230,13 +238,11 @@ export function createAbsoluteFormClient(
         graphNames: string[],
         opts?: { failIfMissing?: boolean },
       ): Promise<DropGraphsData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphCatalog({
           op: 'dropGraphs',
           graphNames,
           failIfMissing: opts?.failIfMissing ?? false,
-        } as any);
+        });
         return DropGraphsDataSchema.parse(data);
       },
 
@@ -244,13 +250,11 @@ export function createAbsoluteFormClient(
         graphName: string,
         opts?: { relationshipTypes?: string[] },
       ): Promise<StreamRelationshipsData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphFrame({
           op: 'streamRelationships',
           graphName,
           relationshipTypes: opts?.relationshipTypes ?? [],
-        } as any);
+        });
         return StreamRelationshipsDataSchema.parse(data);
       },
 
@@ -262,15 +266,13 @@ export function createAbsoluteFormClient(
           listNodeLabels?: boolean;
         },
       ): Promise<StreamNodePropertiesData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphFrame({
           op: 'streamNodeProperties',
           graphName,
           nodeProperties: opts?.nodeProperties ?? [],
           nodeLabels: opts?.nodeLabels ?? [],
           listNodeLabels: opts?.listNodeLabels ?? false,
-        } as any);
+        });
         return StreamNodePropertiesDataSchema.parse(data);
       },
 
@@ -281,14 +283,12 @@ export function createAbsoluteFormClient(
           relationshipTypes?: string[];
         },
       ): Promise<StreamRelationshipPropertiesData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store_catalog',
+        const data = await graphFrame({
           op: 'streamRelationshipProperties',
           graphName,
           relationshipProperties: opts?.relationshipProperties ?? [],
           relationshipTypes: opts?.relationshipTypes ?? [],
-        } as any);
+        });
         return StreamRelationshipPropertiesDataSchema.parse(data);
       },
     },
@@ -328,13 +328,7 @@ export function createAbsoluteFormClient(
         graphName: string,
         snapshot: unknown,
       ): Promise<GraphStorePutData> => {
-        const data = await call({
-          ...base,
-          facade: 'graph_store',
-          op: 'put',
-          graphName,
-          snapshot,
-        } as any);
+        const data = await submitGraphFrame({ op: 'graphPut', graphName, snapshot });
         return GraphStorePutDataSchema.parse(data);
       },
     },

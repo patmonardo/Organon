@@ -36,17 +36,12 @@ pub struct DatasetRegisterTablePathConfig {
 }
 
 /// Request for `datasetIngestTable`.
-///
-/// Batch 2 scaffold: the table payload wire format is deliberately left as an
-/// opaque inline reference. Actual table materialization is lowered in the
-/// service layer in a later batch.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DatasetIngestTableConfig {
     pub dataset_name: String,
     pub format: String,
-    /// Opaque inline table reference. The exact payload shape is reserved for
-    /// the service-layer lowering (Batch 3+).
+    /// Nonempty array of JSON row objects.
     #[serde(default)]
     pub table: serde_json::Value,
 }

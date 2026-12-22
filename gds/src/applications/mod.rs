@@ -1,8 +1,7 @@
 pub mod algorithms;
 pub mod collections;
 pub mod form;
-pub mod graph_store_catalog;
+mod request;
 mod response;
+pub mod server;
 pub mod services;
-
-pub use graph_store_catalog::*;

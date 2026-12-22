@@ -33,8 +33,8 @@ recording and shows only the recorded Shell operations.
 
 ## Lifetime of the Agent's catalog
 
-An [ApplicationServer](../src/applications/services/applications_dispatch.rs)
-creates an [AppDaemon](../src/applications/services/daemon.rs) on first use
+An [ApplicationServer](../src/applications/server/mod.rs)
+creates an [AppDaemon](../src/applications/server/daemon.rs) on first use
 of a username. The Agent keeps its providers as requests come and go.
 Selecting a database gives the caller a cheap **FormCatalog** handle.
 Inspection builds a **FormCatalogSnapshot** from those providers on demand.
@@ -158,7 +158,7 @@ Each Dataset's `fileStatus` distinguishes a regular file (`present`), an
 absent file (`missing`) and a path the inspector cannot confirm (`unchecked`).
 These are observations at inspection time. Explicit `collections.datasetLoad`
 reads the rows and establishes that the table can be opened. The [restart
-tests](../src/applications/services/applications_dispatch.rs) cover both
+tests](../src/applications/server/tests.rs) cover both
 paths, including a missing file, a damaged manifest and a successful retry.
 
 The remaining sections describe further design work. Saved GivenForms,

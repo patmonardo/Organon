@@ -1,6 +1,6 @@
-import { GdsBaseFrameCollectSchema, invokeKernelModel, type KernelPort } from '@organon/logic';
-import type { AgentResult } from '../sdsl/agent-operation';
-import { type Program, Result, schemaOf } from '../sdsl/baseframe';
+import { GdsCollectionsOperations } from '@organon/logic';
+import { directCollect } from './direct-collect';
+import { type Program, type Result, schemaOf } from '../sdsl/baseframe';
 import type { Column } from '../sdsl/dataframe';
 
 function source(columns: Column[]) {
@@ -51,13 +51,5 @@ function verify(program: Program, { table, bindings }: Result) {
   });
 }
 
-export async function collectBaseFrame(port: KernelPort, scope: { user: { username: string }; databaseId: string },
-  program: Program): Promise<AgentResult<Result>> {
-  const call = GdsBaseFrameCollectSchema.parse({ ...scope, facade: 'collections', op: 'baseframeCollect', program });
-  const source = { port: port.name, mode: port.mode ?? 'unknown' };
-  const reply = await invokeKernelModel(port, call);
-  if (!reply.ok) return { source, ok: false, error: reply.error };
-  const output = Result.parse(reply.output);
-  verify(call.program, output);
-  return { source, ok: true, output };
-}
+export const collect = directCollect(GdsCollectionsOperations.baseframe, verify);
+export { collect as collectBaseFrame };

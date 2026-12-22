@@ -1,12 +1,12 @@
 == gds-agent-client.ts
 put: {
-  graphName: 'agent-roads-1797118047588',
+  graphName: 'agent-roads-1797979212857',
   nodeCount: 4,
   relationshipCount: 4
 }
 exists: true | listed: [
   {
-    name: 'agent-roads-1797118047588',
+    name: 'agent-roads-1797979212857',
     nodeCount: 4,
     relationshipCount: 4
   }
@@ -26,7 +26,7 @@ dijkstra configuration: {
   relationshipTypes: [],
   direction: 'outgoing'
 }
-dijkstra result: {"pathFindingResult":{"paths":[{"index":0,"sourceNode":0,"targetNode":3,"nodeIds":[0,1,3],"relationshipIds":[],"costs":[0,1,3]}]},"computationTimeMs":2,"nodesExpanded":3,"edgesConsidered":3,"maxQueueSize":2}
+dijkstra result: {"pathFindingResult":{"paths":[{"index":0,"sourceNode":0,"targetNode":3,"nodeIds":[0,1,3],"relationshipIds":[],"costs":[0,1,3]}]},"computationTimeMs":0,"nodesExpanded":3,"edgesConsidered":3,"maxQueueSize":2}
 pagerank wrote rank : [
   0.15000000000000002,
   0.21375000000000002,
@@ -34,7 +34,7 @@ pagerank wrote rank : [
   0.513375
 ]
 a misspelled setting is refused: unknown field `max_iterations`, expected one of `direction`, `variant`, `concurrency`, `maxIterations`, `tolerance`, `dampingFactor`, `sourceNodes`, `relationshipWeightProperty`, `relationshipTypes`
-dropped: [ 'agent-roads-1797118047588' ]
+dropped: [ 'agent-roads-1797979212857' ]
 == gds-algorithms-tour.ts
 ok    all_shortest_paths         stream  results[14], nodeCount, maxDistance, minDistance
 ok    all_shortest_paths         stats   results[14], nodeCount, maxDistance, minDistance
@@ -136,13 +136,13 @@ ok    yens                       stream  paths[1], pathCount, computationTimeMs,
   before: {
     ok: true,
     op: 'graphExists',
-    data: { graphName: 'exists-1797118049449', exists: false }
+    data: { graphName: 'exists-1797979214162', exists: false }
   },
   put: {
     ok: true,
     op: 'put',
     data: {
-      graphName: 'exists-1797118049449',
+      graphName: 'exists-1797979214162',
       nodeCount: 2,
       relationshipCount: 1
     }
@@ -150,7 +150,7 @@ ok    yens                       stream  paths[1], pathCount, computationTimeMs,
   after: {
     ok: true,
     op: 'graphExists',
-    data: { graphName: 'exists-1797118049449', exists: true }
+    data: { graphName: 'exists-1797979214162', exists: true }
   }
 }
 == gds-list-graphs-admin-scope.ts
@@ -161,7 +161,7 @@ batch.request: [
     op: 'put',
     user: { username: 'alice', isAdmin: false },
     databaseId: 'db1',
-    graphName: 'alice-1797118049939',
+    graphName: 'alice-1797979214672',
     snapshot: { nodes: [Array], relationships: [Array] }
   },
   {
@@ -170,7 +170,7 @@ batch.request: [
     op: 'put',
     user: { username: 'bob', isAdmin: false },
     databaseId: 'db1',
-    graphName: 'bob-1797118049939',
+    graphName: 'bob-1797979214672',
     snapshot: { nodes: [Array], relationships: [Array] }
   },
   {
@@ -200,7 +200,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'alice-1797118049939',
+      graphName: 'alice-1797979214672',
       nodeCount: 2,
       relationshipCount: 1
     }
@@ -209,7 +209,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'bob-1797118049939',
+      graphName: 'bob-1797979214672',
       nodeCount: 3,
       relationshipCount: 1
     }
@@ -219,9 +219,9 @@ batch.response: [
   { ok: true, op: 'listGraphs', data: { entries: [Array] } }
 ]
 {
-  aliceEntries: [ 'alice-1797118049939' ],
-  bobEntries: [ 'bob-1797118049939' ],
-  adminEntries: [ 'alice-1797118049939', 'bob-1797118049939' ]
+  aliceEntries: [ 'alice-1797979214672' ],
+  bobEntries: [ 'bob-1797979214672' ],
+  adminEntries: [ 'alice-1797979214672', 'bob-1797979214672' ]
 }
 == gds-list-graphs.ts
 batch.request: [
@@ -231,7 +231,7 @@ batch.request: [
     op: 'put',
     user: { username: 'alice', isAdmin: true },
     databaseId: 'db1',
-    graphName: 'demo-1797118050432',
+    graphName: 'demo-1797979215193',
     snapshot: { nodes: [Array], relationships: [Array] }
   },
   {
@@ -240,7 +240,7 @@ batch.request: [
     op: 'listGraphs',
     user: { username: 'alice', isAdmin: true },
     databaseId: 'db1',
-    graphName: 'demo-1797118050432',
+    graphName: 'demo-1797979215193',
     includeDegreeDistribution: true
   }
 ]
@@ -249,7 +249,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'demo-1797118050432',
+      graphName: 'demo-1797979215193',
       nodeCount: 3,
       relationshipCount: 2
     }
@@ -259,7 +259,7 @@ batch.response: [
 {
   entries: [
     {
-      name: 'demo-1797118050432',
+      name: 'demo-1797979215193',
       nodeCount: 3,
       relationshipCount: 2,
       degreeDistribution: { '0': 1, '1': 2 }
@@ -267,15 +267,15 @@ batch.response: [
   ]
 }
 == gds-ping.ts
-request: { op: 'ping', nonce: 'n-1797118050919' }
-response: { ok: true, op: 'ping', data: { nonce: 'n-1797118050919' } }
+request: { op: 'ping', nonce: 'n-1797979215701' }
+response: { ok: true, op: 'ping', data: { nonce: 'n-1797979215701' } }
 == gds-project-native-prune-properties.ts
 batch.response: [
   {
     ok: true,
     op: 'put',
     data: {
-      graphName: 'srcprops-1797118051402',
+      graphName: 'srcprops-1797979216208',
       nodeCount: 3,
       relationshipCount: 2
     }
@@ -284,8 +284,8 @@ batch.response: [
     ok: true,
     op: 'subGraphProject',
     data: {
-      graphName: 'projprops-1797118051402',
-      fromGraphName: 'srcprops-1797118051402',
+      graphName: 'projprops-1797979216208',
+      fromGraphName: 'srcprops-1797979216208',
       nodeFilter: '*',
       relationshipFilter: 'KNOWS',
       nodeCount: 3,
@@ -296,17 +296,17 @@ batch.response: [
   {
     ok: true,
     op: 'streamNodeProperties',
-    data: { graphName: 'projprops-1797118051402', results: [Array] }
+    data: { graphName: 'projprops-1797979216208', results: [Array] }
   },
   {
     ok: true,
     op: 'streamRelationshipProperties',
-    data: { graphName: 'projprops-1797118051402', results: [Array] }
+    data: { graphName: 'projprops-1797979216208', results: [Array] }
   }
 ]
 {
-  sourceGraphName: 'srcprops-1797118051402',
-  projectedGraphName: 'projprops-1797118051402',
+  sourceGraphName: 'srcprops-1797979216208',
+  projectedGraphName: 'projprops-1797979216208',
   nodeRows: [
     {
       nodeId: 10,
@@ -382,7 +382,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'src-1797118051899',
+      graphName: 'src-1797979216716',
       nodeCount: 3,
       relationshipCount: 2
     }
@@ -391,8 +391,8 @@ batch.response: [
     ok: true,
     op: 'subGraphProject',
     data: {
-      graphName: 'proj-1797118051899',
-      fromGraphName: 'src-1797118051899',
+      graphName: 'proj-1797979216716',
+      fromGraphName: 'src-1797979216716',
       nodeFilter: '*',
       relationshipFilter: 'KNOWS',
       nodeCount: 3,
@@ -403,11 +403,11 @@ batch.response: [
   { ok: true, op: 'listGraphs', data: { entries: [Array] } }
 ]
 {
-  sourceGraphName: 'src-1797118051899',
-  projectedGraphName: 'proj-1797118051899',
+  sourceGraphName: 'src-1797979216716',
+  projectedGraphName: 'proj-1797979216716',
   project: {
-    graphName: 'proj-1797118051899',
-    fromGraphName: 'src-1797118051899',
+    graphName: 'proj-1797979216716',
+    fromGraphName: 'src-1797979216716',
     nodeFilter: '*',
     relationshipFilter: 'KNOWS',
     nodeCount: 3,
@@ -415,8 +415,8 @@ batch.response: [
     filterMillis: 0
   },
   entries: [
-    { name: 'src-1797118051899', nodeCount: 3, relationshipCount: 2 },
-    { name: 'proj-1797118051899', nodeCount: 3, relationshipCount: 2 }
+    { name: 'src-1797979216716', nodeCount: 3, relationshipCount: 2 },
+    { name: 'proj-1797979216716', nodeCount: 3, relationshipCount: 2 }
   ]
 }
 == gds-stream-node-properties.ts
@@ -425,7 +425,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'nodeprops-1797118052398',
+      graphName: 'nodeprops-1797979217223',
       nodeCount: 3,
       relationshipCount: 1
     }
@@ -433,11 +433,11 @@ batch.response: [
   {
     ok: true,
     op: 'streamNodeProperties',
-    data: { graphName: 'nodeprops-1797118052398', results: [Array] }
+    data: { graphName: 'nodeprops-1797979217223', results: [Array] }
   }
 ]
 {
-  graphName: 'nodeprops-1797118052398',
+  graphName: 'nodeprops-1797979217223',
   rows: [
     {
       nodeId: 100,
@@ -483,7 +483,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'relprops-1797118052889',
+      graphName: 'relprops-1797979217730',
       nodeCount: 3,
       relationshipCount: 3
     }
@@ -491,11 +491,11 @@ batch.response: [
   {
     ok: true,
     op: 'streamRelationshipProperties',
-    data: { graphName: 'relprops-1797118052889', results: [Array] }
+    data: { graphName: 'relprops-1797979217730', results: [Array] }
   }
 ]
 {
-  graphName: 'relprops-1797118052889',
+  graphName: 'relprops-1797979217730',
   rows: [
     {
       sourceNodeId: 0,
@@ -533,7 +533,7 @@ batch.response: [
     ok: true,
     op: 'put',
     data: {
-      graphName: 'stream-1797118053377',
+      graphName: 'stream-1797979218245',
       nodeCount: 3,
       relationshipCount: 3
     }
@@ -541,11 +541,11 @@ batch.response: [
   {
     ok: true,
     op: 'streamRelationships',
-    data: { graphName: 'stream-1797118053377', results: [Array] }
+    data: { graphName: 'stream-1797979218245', results: [Array] }
   }
 ]
 {
-  graphName: 'stream-1797118053377',
+  graphName: 'stream-1797979218245',
   rows: [
     { sourceNodeId: 10, targetNodeId: 11, relationshipType: 'KNOWS' },
     { sourceNodeId: 11, targetNodeId: 12, relationshipType: 'KNOWS' }

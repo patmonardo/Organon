@@ -6,7 +6,7 @@
 //! - execution **capabilities** (SIMD / GPU / parallel / ...),
 //! - storage **modifiers** (compression / caching / encryption / ...).
 //!
-//! Batch 4 exposes the backend and format directly from the catalog entry
+//! The application exposes the backend and format directly from the catalog entry
 //! and surfaces compression as the first storage modifier. Execution
 //! capabilities are reported as an empty list until a capability-detection
 //! layer is wired in.

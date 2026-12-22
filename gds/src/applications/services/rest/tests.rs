@@ -30,7 +30,7 @@ fn client() -> Client {
 }
 
 #[test]
-fn rest_and_tsjson_share_all_five_applications_and_the_job_table() {
+fn rest_and_tsjson_share_three_applications_and_the_job_table() {
     let server = Arc::new(ApplicationServer::new());
     let (_runtime, url) = serve(server.clone());
     let http = client();
@@ -62,9 +62,13 @@ fn rest_and_tsjson_share_all_five_applications_and_the_job_table() {
             {"source":1, "target":2, "type":"REFERS_TO"}
         ]
     });
-    post("graph_store/put", &seed);
+    let created = post("collections/graphPut", &seed);
+    assert_eq!(created["data"]["nodeCount"], 3);
+    assert_eq!(post("graph_store/put", &seed)["data"], created["data"]);
     for (service, op, mut params) in [
         ("graph_store_catalog", "graphExists", graph.clone()),
+        ("form_eval", "graphExists", graph.clone()),
+        ("collections", "streamRelationships", graph.clone()),
         ("algorithms", "list", caller.clone()),
         ("collections", "datasetListCatalog", caller.clone()),
     ] {

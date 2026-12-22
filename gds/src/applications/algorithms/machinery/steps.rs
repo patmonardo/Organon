@@ -1,7 +1,7 @@
 //! MutateStep / WriteStep (Java parity).
 
-use crate::applications::graph_store_catalog::loaders::ResultStore;
 use crate::core::loading::GraphResources;
+use crate::core::loading::ResultStore;
 use crate::procedures::GraphFacade;
 use crate::task::progress::JobId;
 use crate::types::graph_store::DefaultGraphStore;

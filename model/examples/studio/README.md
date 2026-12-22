@@ -91,6 +91,8 @@ const selection = await api.dataframe.selection({});
 ```
 
 DataFrame, BaseFrame and MetaFrame can compile and collect programs as well as read recorded studies.
+The [Collections Application](../../../gds/src/applications/collections/README.md) describes
+how the Agent and Rust routes are generated from the same Logic declarations.
 The five Form operations under
 `api.formCatalog` that use Absolute Logic require an explicit
 `studioApi({ kernel })`. They validate the original TSJSON, preserve
@@ -164,7 +166,7 @@ The [Plugin declaration](dataframe.ts) supplies the contracts for
 [`dataframe.compile`](http://localhost:3001/generator?operation=dataframe.compile)
 and [`dataframe.collect`](http://localhost:3001/generator?operation=dataframe.collect).
 The first compiles a script to TSJSON locally. The second takes that program
-through the Logic port to [Rust Collections](../../../gds/src/applications/services/collections_dispatch/dataframe.rs).
+through the Logic port to [Rust Collections](../../../gds/src/applications/collections/direct/dataframe.rs).
 The Kernel prepares a lazy GDS DataFrame and returns the authored and optimized
 Polars plans with the collected table. Collection leaves the catalog unchanged.
 
@@ -261,7 +263,7 @@ The [Plugin](baseframe.ts) registers
 [`baseframe.compile`](http://localhost:3001/generator?operation=baseframe.compile)
 and [`baseframe.collect`](http://localhost:3001/generator?operation=baseframe.collect).
 The latter sends `gds.collections.baseframeCollect` to the
-[BaseFrame runner](../../../gds/src/applications/services/collections_dispatch/baseframe.rs).
+[BaseFrame runner](../../../gds/src/applications/collections/direct/baseframe.rs).
 Each collection builds a temporary KnowledgeGraph. The inline DSL accepts
 zero, one or two hops and up to 32 projected fields. Two-hop walks accept
 up to 31 Links to bound the number of possible pairs. Node and single-hop
@@ -309,7 +311,7 @@ The [Plugin](metaframe.ts) declares
 and [`metaframe.collect`](http://localhost:3001/generator?operation=metaframe.collect).
 The editor parses a restricted call grammar into [validated TSJSON](../../../logic/src/schema/metaframe.ts).
 Logic Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
-call. The [Collections adapter](../../../gds/src/applications/services/collections_dispatch/metaframe.rs)
+call. The [Collections adapter](../../../gds/src/applications/collections/direct/metaframe.rs)
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
 

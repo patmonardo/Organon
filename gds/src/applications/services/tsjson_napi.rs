@@ -1,7 +1,7 @@
 //! TS-JSON string transport shared by the CLI and optional Node adapter.
 
-use super::ApplicationServer;
 use crate::applications::response::err;
+use crate::applications::server::ApplicationServer;
 use crate::task::TaskDaemon;
 
 /// Run one request with a fresh job table.
@@ -30,8 +30,7 @@ pub fn version() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::applications::graph_store_catalog::loaders::GraphStoreCatalogService;
-    use crate::applications::services::context::{ApplicationUser, GRAPH_CATALOG_SERVICE};
+    use crate::applications::server::NATIVE_GRAPHS;
     use crate::types::catalog::GraphCatalog;
     use crate::types::graph_store::DatabaseId;
     use serde_json::Value;
@@ -43,9 +42,7 @@ mod tests {
     use rand::SeedableRng;
 
     fn test_catalog(username: &str, is_admin: bool, database_id: &str) -> Arc<dyn GraphCatalog> {
-        let user = ApplicationUser::new(username.to_string(), is_admin);
-        let db = DatabaseId::new(database_id);
-        GRAPH_CATALOG_SERVICE.clone().graph_catalog(&user, &db)
+        NATIVE_GRAPHS.select(username, &DatabaseId::new(database_id), is_admin)
     }
 
     /// Give a Form request the graph it names; a Form refuses to run without it.
@@ -874,7 +871,7 @@ mod tests {
 
 #[cfg(test)]
 mod analytics_gql_tests {
-    use super::ApplicationServer;
+    use crate::applications::server::ApplicationServer;
     use serde_json::{json, Value};
 
     fn call(server: &ApplicationServer, graph: &str, mut request: Value) -> Value {

@@ -1,16 +1,18 @@
 # Organon Application Server
 
-The Kernel exposes five applications through one [ApplicationServer](../src/applications/services/applications_dispatch.rs).
+The Kernel exposes three applications through one [ApplicationServer](../src/applications/server/mod.rs).
 The Agent selects an application and an operation. TSJSON and REST share validation,
 catalog selection, dispatch and the [response envelope](../src/applications/response.rs).
 
 | Application | Example operation | Execution |
 | --- | --- | --- |
 | `algorithms` | `pagerank` | Direct Compute through the Eval catalog and ProcedureExecutor |
-| `graph_store` | `put` | Construct a GraphStore in the caller's graph catalog |
-| `graph_store_catalog` | `graphExists` | Inspect and maintain cataloged graphs |
-| `collections` | `datasetListCatalog` | Use the caller's Dataset catalog |
-| `form_eval` | `catalog`, `saveCatalog`, `savedCatalog`, `preview`, `evaluate` | AppDaemon supplies the Form Catalog. FormServer prepares Forms. AppFrame controls execution. |
+| [`collections`](../src/applications/collections/README.md) | `dataframeCollect`, `baseframeCollect`, `metaframeCollect`, `graphPut`, `sampleGraph` | DirectCollect, named Datasets and GraphFrame commands |
+| `form_eval` | `catalog`, `listGraphs`, `preview`, `evaluate` | The AppDaemon supplies the catalog. FormServer prepares Forms. AppFrame controls execution. |
+
+[GraphFrame commands](../src/collections/graphframe/commands/README.md) operate on
+graphs. [Form catalog operations](../src/applications/form/graphs.rs) manage their
+names. Both see the same graphs for the selected Agent and database.
 
 Follow the [FormServer control flow](FORM-SERVER-CONTROL-FLOW.md) from the
 PageRank request below through Form preparation, execution and return judgment.
@@ -41,7 +43,7 @@ organon_request() {
     -H 'Content-Type: application/json' "$api/$1" --data "$2"
 }
 
-organon_request graph_store/put '{
+organon_request collections/graphPut '{
   "user":{"username":"astra"}, "databaseId":"demo", "graphName":"contacts",
   "snapshot":{"nodes":[0,1,2],"relationships":[
     {"source":0,"target":1,"type":"REFERS_TO"},
@@ -107,11 +109,17 @@ job table over the Unix socket and needs no HTTP bearer token.
 
 Use this host for **trusted local clients only**. Anyone holding the token can
 supply the same user, role and database fields as the local CLI and use all
-five applications, including file and catalog operations. The token grants access
+three applications, including file and catalog operations. The token grants access
 to the entire session. Keep the token and terminal output private.
 The host has no individual Agent authentication or tenant isolation.
 
 ## Transport contract
+
+Existing clients can still send `graph_store.put` and `graph_store_catalog` commands.
+The [compatibility adapter](../src/applications/services/applications_dispatch.rs)
+uses the same handlers and preserves the original response operation names.
+The Rust module `applications::graph_store_catalog` and its wildcard re-exports
+have been removed. Use `collections::graphframe::commands::configs` for graph inputs.
 
 - REST accepts `POST /v0.3/{service}/{op}` with a JSON object containing the remaining
   arguments. Supply `user.username` and `databaseId`. The URL owns `facade` and `op`.
@@ -127,25 +135,40 @@ The host has no individual Agent authentication or tenant isolation.
   status code. Inspect the Form's return judgment even on HTTP 200. A completed
   evaluation may report missing evidence.
 
-## Session boundaries
+## Server and request lifetimes
+
+The [server module](../src/applications/server/mod.rs) owns the Agent directory
+and the session's TaskDaemon. The [services module](../src/applications/services/mod.rs)
+supplies REST and TSJSON adapters, operation handlers and task observation.
+Both transports call [the same dispatcher](../src/applications/server/dispatch.rs).
+
+| Lifetime | What happens |
+| --- | --- |
+| Server | The host constructs one `applications::server::ApplicationServer` and keeps it across calls. |
+| Agent | The first valid application envelope for a username initializes its AppDaemon and GraphDaemon. Subsequent calls reuse them across database changes. |
+| Request | The caller selects a database and role. The server resolves a catalog view only for operations that need it. DirectCollect can execute with inline data. |
+| Form | Preview and evaluation obtain a fresh FormServer from the AppDaemon. Catalog inspection needs no FormServer. |
+
+Session observations and invalid envelopes leave the directory untouched.
+The [lifecycle tests](../src/applications/server/tests.rs) exercise these boundaries.
+Looking up a username initializes resources. The trusted local client remains
+responsible for the identity it supplies.
 
 A Rust host can pass the same server to `rest::router` and `tsjson::invoke_on`.
 The [cross-transport test](../src/applications/services/rest/tests.rs) checks that
 a Form evaluated through TSJSON appears in the HTTP job table with the plan that
 HTTP previewed. Separate CLI and HTTP processes have separate in-memory state.
 
-Each Application Server holds a TaskDaemon and reuses an [AppDaemon](../src/applications/services/daemon.rs)
-per local username. The [Form Catalog](FORM-CATALOG.md#lifetime-of-the-agents-catalog)
+The [AppDaemon](../src/applications/server/daemon.rs) supplies the providers
+for the [Form Catalog](FORM-CATALOG.md#lifetime-of-the-agents-catalog). It
 shares graph, Dataset and GML providers across Form requests. Graphs are local
 to the server and database. Recipes and trained Models are local to the Agent
 within that server. Collections continues to share open disk manifests by
-username and database within a process. A fresh FormServer manages each
-invocation. Job monitoring remains session-wide.
+username and database within a process. Job monitoring remains session-wide.
 
 For a Rust host, use `server.agent("astra").catalog(&db).pipelines()` to create
 training recipes in this session. Standalone native procedures and the
 one-shot `tsjson::invoke` adapter retain the original process stores.
-
 
 The [Form Catalog snapshot](FORM-CATALOG.md#json-snapshots-and-live-resources)
 persists an explicit record of the owner's view in `form-catalog.json`.

@@ -10,9 +10,6 @@ import { createStudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
 import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
 import { parseScript as parseMeta } from '@sdk/sdsl/metaframe';
-import { collectMetaFrame } from '@sdk/execution/metaframe';
-import { collectBaseFrame } from '@sdk/execution/baseframe';
-import { collectFrame } from '@sdk/execution/dataframe';
 import { applicationScope } from '@sdk/execution/application-rest';
 import type { StudioMonitor } from './monitor';
 import { framePort } from './frame-port';
@@ -53,9 +50,9 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
   const base = async () => (await import('./baseframe')).load(request).studies;
   const repository = async () => (await import('./suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
-  function frameKernel() {
+  function collections() {
     const port = kernel ?? framePort(host);
-    return monitor?.liveKernel(port) ?? port;
+    return createAgentApi(monitor?.liveKernel(port) ?? port).collections;
   }
   function form() {
     if (!kernel) throw new Error('Provide a Kernel port to invoke Form operations.');
@@ -110,7 +107,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     dataframe: {
       compile: async ({ script }) => parseScript(script),
       async collect(program) {
-        return reply(collectFrame(frameKernel(), applicationScope(), program));
+        return reply(collections().dataframe.collect({ ...applicationScope(), program }));
       },
       arithmetic: async () => (await frame()).arithmetic,
       selection: async () => (await frame()).selection,
@@ -121,7 +118,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     baseframe: {
       compile: async ({ script }) => parseBase(script),
       async collect(program) {
-        return reply(collectBaseFrame(frameKernel(), applicationScope(), program));
+        return reply(collections().baseframe.collect({ ...applicationScope(), program }));
       },
       walks: async () => (await base()).walks,
       surprisal: async () => (await base()).surprisal,
@@ -129,7 +126,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     metaframe: {
       compile: async ({ script }) => parseMeta(script),
       async collect(program) {
-        return reply(collectMetaFrame(frameKernel(), applicationScope(), program));
+        return reply(collections().metaframe.collect({ ...applicationScope(), program }));
       },
       async rows() {
         const { walks, estimates } = (await import('./metaframe')).load(request);

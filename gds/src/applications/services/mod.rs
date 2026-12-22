@@ -1,20 +1,16 @@
-//! The Application Server and its transport adapters.
+//! Transport adapters and application services used by the Kernel server.
 
 pub mod applications_dispatch;
-pub mod collections_context;
 pub mod collections_dispatch;
 pub mod context;
-mod daemon;
-pub use daemon::{AppDaemon, GraphDaemon};
-mod form_dispatch;
-pub mod graph_store_catalog_dispatch;
-pub mod graph_store_dispatch;
+pub(super) mod form_dispatch;
 pub mod logging;
 #[cfg(feature = "rest")]
 pub mod rest;
 pub mod task_monitor;
 
-pub use applications_dispatch::ApplicationServer;
+// Preserve existing Rust hosts while new callers import applications::server.
+pub use super::server::{AppDaemon, ApplicationServer, GraphDaemon};
 pub use context as tsjson_support;
 
 #[path = "tsjson_napi.rs"]

@@ -8,6 +8,7 @@ export const schema = schemaNamespace;
 export * from './schema';
 
 // Absolute Logic exposes the JSON boundary independently of the Node transports.
+export { createAbsoluteFormClient, type AbsoluteFormSession } from './absolute/core/gds-link.client';
 export * from './absolute/core/kernel-port';
 export * from './absolute/core/kernel-trace';
 export * from './absolute/core/kernel-session';

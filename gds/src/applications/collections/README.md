@@ -1,0 +1,71 @@
+# Collections Application
+
+The [Application Server adapter](../services/collections_dispatch.rs) supplies the
+caller, database, Dataset service and a lazy graph lookup to [CollectionsApplication](mod.rs).
+The three paths share the `collections` facade over TSJSON and REST.
+
+| Path | Input | What it can access |
+| --- | --- | --- |
+| [DirectCollect](direct/mod.rs) | An inline Frame program | The columns, expressions and plans in that request |
+| [GraphFrame](graph/mod.rs) | A graph command | The selected graph and any named result in this database |
+| [Dataset](dataset/mod.rs) | A typed operation config | The selected user's Dataset catalog and compilation workspace for this database |
+
+DirectCollect can run without opening a catalog. A missing or invalid Frame
+program returns the corresponding Frame error. A failed Frame cannot fall
+through to a Dataset operation. Dataset operations can still register, load,
+inspect and remove tables, compile and materialize GDSL, and evaluate Features.
+The existing `datasetCompilePipeline` placeholder still returns `UNSUPPORTED_OP`.
+
+The [GraphFrame DSL](../../collections/graphframe/commands/README.md) implements
+graph operations. Collections resolves the source and publishes a returned frame
+only after the command succeeds. Form manages graph names.
+
+## Follow a Studio call
+
+1. The [Studio Plugin](../../../../model/examples/studio/metaframe.ts) declares
+   compile and collect operations. The [Studio Model](../../../../model/examples/studio/app/model/plugin-api.ts)
+   supplies the server's scope and the monitored Kernel port.
+2. The [generated Agent API](../../../../model/src/sdsl/agent.generated.ts)
+   binds the port. The [common collector](../../../../model/src/execution/direct-collect.ts)
+   validates the input, invokes the Kernel and validates the reply.
+   Each Frame verifies its result against the submitted program.
+3. The [generated Rust routes](direct/mod.rs) select a typed collector.
+   [Shared decoding](direct/collect.rs) deserializes the program and formats the response.
+   The [MetaFrame collector](direct/metaframe.rs) builds and materializes the
+   Model, Features and Plan. Its admission record comes from the Kernel.
+
+The Agent can call the same method independently of Studio.
+
+```ts
+import { createAgentApi, DF } from '@organon/model';
+
+const agent = createAgentApi(port);
+const program = DF.tbl_def({ score: DF.i64([8, 13]) });
+const result = await agent.collections.dataframe.collect({ ...scope, program });
+```
+
+The trusted host supplies `port` and `scope` (user and database). A fresh CLI
+process can execute the inline program. To reuse an in-memory compilation,
+use one Application Server or one CLI session.
+
+## Change a Frame operation
+
+Start with the [Logic declarations](../../../../logic/src/schema/collections.ts).
+A registration pairs a Zod call schema with its result schema. Its key names
+the Agent method group and the Rust module. The operation name appends
+`Collect`. The generator emits the Agent methods and Rust routes only.
+Rust program types, bounds and execution, TypeScript semantic checks, and
+Studio graphics remain handwritten. Keep the Rust and Zod validation tests
+in sync when the program shape changes.
+
+From the repository root, rebuild Logic and run the generator after editing
+declarations. The checked-in Rust routes allow Cargo to build independently.
+
+```sh
+corepack pnpm --filter @organon/logic run build
+node_modules/.bin/tsx model/generate-agent.ts
+node_modules/.bin/tsx model/generate-agent.ts --check
+node_modules/.bin/tsx model/examples/studio.ts check
+cargo test --locked -p gds --lib applications::collections
+cargo test --locked -p gds --test dataframe_tsjson --test baseframe_tsjson --test metaframe_tsjson
+```

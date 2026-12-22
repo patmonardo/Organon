@@ -1,15 +1,9 @@
 import { z } from 'zod';
 
-import { GdsGraphNameSchema } from './common';
-import { gdsApplicationBase } from './common';
+import { GdsGraphNameSchema, gdsApplicationBase } from './common';
+import { FormGraphCommands, GraphFrameCommands } from './graphframe';
 
-/**
- * Graph Store Catalog facade (mirrors Java: `GraphCatalogApplications`)
- *
- * See:
- * - gds/src/applications/graph_store_catalog/java/GraphCatalogApplications.java
- * - gds/src/applications/services/graph_store_catalog_dispatch.rs
- */
+// Compatibility schemas for recordings and older clients.
 export const GdsGraphStoreCatalogFacadeSchema = z.literal(
   'graph_store_catalog',
 );
@@ -21,63 +15,15 @@ const GraphStoreCatalogBase = gdsApplicationBase(
   GdsGraphStoreCatalogFacadeSchema,
 );
 
-// ---- Individual “Application” calls (named after Java domain apps) ----
-
-export const GraphExistsCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('graphExists'),
-  graphName: GdsGraphNameSchema,
-});
-
-export const ListGraphsCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('listGraphs'),
-  /** Optional filter: when present, list only this graph name. */
-  graphName: GdsGraphNameSchema.optional(),
-  /** If true, include a degree distribution histogram per entry (may be expensive). */
-  includeDegreeDistribution: z.boolean().optional(),
-});
-
-export const GraphMemoryUsageCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('graphMemoryUsage'),
-  graphName: GdsGraphNameSchema,
-});
-
-export const DropGraphCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('dropGraph'),
-  graphName: GdsGraphNameSchema,
-  failIfMissing: z.boolean().optional(),
-});
-
-export const DropGraphsCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('dropGraphs'),
-  graphNames: z.array(GdsGraphNameSchema).min(1),
-  failIfMissing: z.boolean().optional(),
-});
-
-export const DropNodePropertiesCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('dropNodeProperties'),
-  graphName: GdsGraphNameSchema,
-  nodeProperties: z.array(z.string().min(1)).min(1),
-  failIfMissing: z.boolean().optional(),
-});
-
-export const DropRelationshipsCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('dropRelationships'),
-  graphName: GdsGraphNameSchema,
-  relationshipType: z.string().min(1),
-});
-
-export const DropGraphPropertyCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('dropGraphProperty'),
-  graphName: GdsGraphNameSchema,
-  graphProperty: z.string().min(1),
-  failIfMissing: z.boolean().optional(),
-});
-
-export const StreamGraphPropertyCallSchema = GraphStoreCatalogBase.extend({
-  op: z.literal('streamGraphProperty'),
-  graphName: GdsGraphNameSchema,
-  graphProperty: z.string().min(1),
-});
+export const GraphExistsCallSchema = GraphStoreCatalogBase.extend(FormGraphCommands.graphExists.shape);
+export const ListGraphsCallSchema = GraphStoreCatalogBase.extend(FormGraphCommands.listGraphs.shape);
+export const GraphMemoryUsageCallSchema = GraphStoreCatalogBase.extend(FormGraphCommands.graphMemoryUsage.shape);
+export const DropGraphCallSchema = GraphStoreCatalogBase.extend(FormGraphCommands.dropGraph.shape);
+export const DropGraphsCallSchema = GraphStoreCatalogBase.extend(FormGraphCommands.dropGraphs.shape);
+export const DropNodePropertiesCallSchema = GraphStoreCatalogBase.extend(GraphFrameCommands.dropNodeProperties.shape);
+export const DropRelationshipsCallSchema = GraphStoreCatalogBase.extend(GraphFrameCommands.dropRelationships.shape);
+export const DropGraphPropertyCallSchema = GraphStoreCatalogBase.extend(GraphFrameCommands.dropGraphProperty.shape);
+export const StreamGraphPropertyCallSchema = GraphStoreCatalogBase.extend(GraphFrameCommands.streamGraphProperty.shape);
 
 export const StreamNodePropertiesCallSchema = GraphStoreCatalogBase.extend({
   op: z.literal('streamNodeProperties'),

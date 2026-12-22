@@ -1,6 +1,6 @@
 //! Serde-facing request models for Dataset feature evaluation and reporting.
 //!
-//! Batch 4 keeps `FeatureSpec` narrow but extensible: the only supported
+//! The only supported
 //! `kind` today is `"identity"` (read the cataloged dataset unmodified).
 //! Compositional specs (filter / select / item / split / dataop) will be
 //! lowered through this schema in later batches as the wire surface
@@ -9,7 +9,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Declarative feature description. `kind = "identity"` is the only variant
-/// recognized in Batch 4; unknown kinds yield `INVALID_REQUEST`.
+/// recognized. Unknown kinds yield `INVALID_REQUEST`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FeatureSpec {
@@ -24,8 +24,7 @@ pub struct FeatureSpec {
 pub struct DatasetEvalFeatureConfig {
     /// Name of a cataloged dataset to bind as the evaluation source.
     pub dataset_name: String,
-    /// Inline feature description. Only `kind = "identity"` is supported
-    /// in Batch 4.
+    /// Inline feature description. Only `kind = "identity"` is supported.
     pub feature_spec: FeatureSpec,
     /// Evaluation mode. Accepted values: `"preview"` (default) and `"fit"`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
