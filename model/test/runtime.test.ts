@@ -11,6 +11,8 @@ import { shell } from '../examples/studio/shell';
 import { dataframe } from '../examples/studio/dataframe';
 import { baseframe } from '../examples/studio/baseframe';
 import { metaframe } from '../examples/studio/metaframe';
+import { logicframe } from '../examples/studio/logicframe';
+import { graphframe } from '../examples/studio/graphframe';
 import { formCatalog } from '../examples/studio/form-catalog';
 import { monitor } from '../examples/studio/monitor';
 import { generator } from '../examples/studio/generator';
@@ -111,7 +113,7 @@ it('protects an edited Prisma schema before updating or removing its application
 });
 
 it('links to each installed Plugin from Studio', () => {
-  const installed = { ...studio, components: [formCatalog, shell, monitor, generator, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
+  const installed = { ...studio, components: [formCatalog, shell, monitor, generator, dataframe, baseframe, metaframe, logicframe, graphframe, suppliers, supplierDashboard] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'form-catalog', kind: 'specialized', name: 'Form Catalog', href: '/catalog', section: 'System' },
@@ -121,16 +123,20 @@ it('links to each installed Plugin from Studio', () => {
     { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
     { id: 'baseframe', kind: 'specialized', name: 'BaseFrame', href: '/baseframe', section: 'Design' },
     { id: 'metaframe', kind: 'specialized', name: 'MetaFrame', href: '/metaframe', section: 'Design' },
+    { id: 'logicframe', kind: 'specialized', name: 'LogicFrame', href: '/logicframe', section: 'Design' },
+    { id: 'graphframe', kind: 'specialized', name: 'GraphFrame', href: '/graphframe', section: 'Design' },
     { id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers' },
     { id: 'supplier-dashboard', kind: 'specialized', name: 'Supplier dashboard', href: '/supplier-dashboard' },
   ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('9 plugins installed');
+  expect(html).toContain('11 plugins installed');
   expect(html).toContain('href="/monitor"');
   expect(html).toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');
   expect(html).toContain('href="/baseframe"');
   expect(html).toContain('href="/metaframe"');
+  expect(html).toContain('href="/logicframe"');
+  expect(html).toContain('href="/graphframe"');
   expect(html).toContain('href="/shell"');
   expect(html).toContain('href="/catalog"');
   expect(html).toContain('href="/supplier-dashboard"');

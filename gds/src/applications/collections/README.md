@@ -6,7 +6,7 @@ The three paths share the `collections` facade over TSJSON and REST.
 
 | Path | Input | What it can access |
 | --- | --- | --- |
-| [DirectCollect](direct/mod.rs) | An inline Frame program | The columns, expressions and plans in that request |
+| [DirectCollect](direct/mod.rs) | An inline Frame program | Only the data and operations in that request |
 | [GraphFrame](graph/mod.rs) | A graph command | The selected graph and any named result in this database |
 | [Dataset](dataset/mod.rs) | A typed operation config | The selected user's Dataset catalog and compilation workspace for this database |
 
@@ -33,6 +33,12 @@ only after the command succeeds. Form manages graph names.
    [Shared decoding](direct/collect.rs) deserializes the program and formats the response.
    The [MetaFrame collector](direct/metaframe.rs) builds and materializes the
    Model, Features and Plan. Its admission record comes from the Kernel.
+
+All five Frames use DirectCollect. [LogicFrame](direct/logicframe.rs) interprets
+a realized document Feature as a unary relation and evaluates quantified claims.
+[GraphFrame](direct/graphframe.rs) builds a temporary graph from a topology
+snapshot and streams relationships by type. The named [GraphFrame commands](graph/mod.rs)
+remain separate and can reuse catalog state.
 
 The Agent can call the same method independently of Studio.
 
@@ -67,5 +73,5 @@ node_modules/.bin/tsx model/generate-agent.ts
 node_modules/.bin/tsx model/generate-agent.ts --check
 node_modules/.bin/tsx model/examples/studio.ts check
 cargo test --locked -p gds --lib applications::collections
-cargo test --locked -p gds --test dataframe_tsjson --test baseframe_tsjson --test metaframe_tsjson
+cargo test --locked -p gds --test dataframe_tsjson --test baseframe_tsjson --test metaframe_tsjson --test logic_graph_tsjson
 ```

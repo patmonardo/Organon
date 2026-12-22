@@ -5,6 +5,8 @@ import { bindCollect } from '../execution/direct-collect';
 import { collect as dataframe } from '../execution/dataframe';
 import { collect as baseframe } from '../execution/baseframe';
 import { collect as metaframe } from '../execution/metaframe';
+import { collect as logicframe } from '../execution/logicframe';
+import { collect as graphframe } from '../execution/graphframe';
 
 export function createAgentApi(port: KernelPort) {
   const logic = createLogicApi(port);
@@ -20,6 +22,8 @@ export function createAgentApi(port: KernelPort) {
       dataframe: { collect: bindCollect(port, dataframe) },
       baseframe: { collect: bindCollect(port, baseframe) },
       metaframe: { collect: bindCollect(port, metaframe) },
+      logicframe: { collect: bindCollect(port, logicframe) },
+      graphframe: { collect: bindCollect(port, graphframe) },
     },
   };
 }

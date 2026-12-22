@@ -81,3 +81,5 @@ export * from './adapter';
 export * as DF from './dataframe';
 export * as BF from './baseframe';
 export * as MF from './metaframe';
+export * as LF from './logicframe';
+export * as GF from './graphframe';

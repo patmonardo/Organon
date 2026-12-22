@@ -27,15 +27,29 @@ function message(error: unknown) {
 export function preview({ columns }: Pick<Program, 'columns'>) {
   const rows: Record<string, Cell>[] = columns[0].values.map((_, i) =>
     Object.fromEntries(columns.map(c => [c.name, c.values[i]])));
-  return {
-    rows,
-    columns: columns.map(({ name, dtype, values }) => ({
-      name, dtype, distinct: new Set<Cell>(values).size, nulls: values.filter(v => v === null).length,
-    })),
-  };
+  return inspectRows(columns.map(({ name, dtype }) => ({ name, dtype })), rows);
 }
 
-function Plans({ result }: { result: Result }) {
+type Inspection = Omit<Result, 'plan'> & { plan: Result['plan'] | string[] };
+
+// A typed row stream can use the DataFrame inspector without inventing a
+// Polars optimizer plan. Derive the profile from the verified Kernel rows.
+export function inspectRows(schema: readonly Pick<Result['columns'][number], 'name' | 'dtype'>[],
+  rows: Result['rows'], plan: string[] = []): Inspection {
+  const columns = schema.map(field => {
+    const values = rows.map(row => row[field.name]);
+    return { ...field, distinct: new Set(values).size, nulls: values.filter(v => v === null).length };
+  });
+  return { columns, rows, plan };
+}
+
+function Plans({ result }: { result: Inspection }) {
+  if (Array.isArray(result.plan)) return <div className="space-y-3">
+    <p className={label}>Collection steps</p>
+    <ol className="list-decimal space-y-2 pl-5 text-sm marker:text-blue-700">
+      {result.plan.map((step, i) => <li key={i} className="break-words pl-1">{step}</li>)}
+    </ol>
+  </div>;
   return <div className="space-y-3">
     <p className={label}>Authored</p><pre className={code}>{result.plan.authored}</pre>
     <p className={label}>Optimized</p><pre className={code}>{result.plan.optimized}</pre>
@@ -75,7 +89,7 @@ type WorkspaceProps<P, R> = {
     program: P; schema: { name: string; dtype: string }[]; summary: string; notation?: string;
   };
   input: (program: P) => ReactNode;
-  table: (result: R) => Result;
+  table: (result: R, program: P) => Inspection;
   report?: (program: P, result: R) => ReactNode;
   trace?: (program: P, result: R, row: number) => ReactNode;
   children: ReactNode;
@@ -194,9 +208,9 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
           {(draft.error || error) && <p role="alert" className="break-words rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{draft.error || error}</p>}
           {view === 'Input' && draft.program && <div key={script}>{input(draft.program)}</div>}
           {view === 'Result' && result && program && report?.(program, result)}
-          {view === 'Result' && result && program && <FrameInspector frame={table(result)} title={'Collected ' + name}
+          {view === 'Result' && result && program && <FrameInspector frame={table(result, program)} title={'Collected ' + name}
             trace={trace ? row => trace(program, result, row) : undefined} />}
-          {view === 'Plan' && result && <Plans result={table(result)} />}
+          {view === 'Plan' && result && program && <Plans result={table(result, program)} />}
           {view === 'Schema' && draft.schema && <>
             <h3 className={label}>{result ? 'Verified output schema' : 'Projected output schema'}</h3>
             <dl className="divide-y divide-slate-100">{draft.schema.map(f =>

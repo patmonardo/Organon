@@ -1,3 +1,5 @@
+export { collect as collectLogicFrame } from './logicframe';
+export { collect as collectGraphFrame } from './graphframe';
 export { collectMetaFrame } from './metaframe';
 export { collectBaseFrame } from './baseframe';
 export { collectFrame } from './dataframe';

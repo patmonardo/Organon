@@ -90,7 +90,8 @@ const manual = await api.shell.operations({ name: 'pagerank' });
 const selection = await api.dataframe.selection({});
 ```
 
-DataFrame, BaseFrame and MetaFrame can compile and collect programs as well as read recorded studies.
+All five Frame Plugins compile and collect inline programs.
+DataFrame, BaseFrame and MetaFrame also read recorded studies.
 The [Collections Application](../../../gds/src/applications/collections/README.md) describes
 how the Agent and Rust routes are generated from the same Logic declarations.
 The five Form operations under
@@ -120,7 +121,7 @@ Open **Logic Monitor** at the bottom right of any Studio page or use the
 while minimized. **Disconnect wire** stops this tab's subscription.
 
 The [Monitor Model](app/model/monitor.ts) observes **Absolute Form** and
-**Collections** calls from DataFrame, BaseFrame and MetaFrame through the Kernel Monitor in Absolute Core.
+**Collections** calls from all five Frames through the Kernel Monitor in Absolute Core.
 Live, mock and replay identify the source of each exchange. Relative Form
 and Core have no instrumentation here yet.
 
@@ -337,6 +338,43 @@ The [Model](app/model/metaframe.ts) loads the rows. The
 The [React component](app/graphics/metaframe/index.tsx) connects the
 [design controls](app/graphics/metaframe/design.tsx) to the
 [return tables and evidence links](app/graphics/metaframe/return.tsx).
+
+## LogicFrame
+
+[LogicFrame](http://localhost:3001/logicframe) turns a Boolean MetaFrame Feature
+into the predicate `Long(x)` over document IDs. In the [LF script](../../src/sdsl/logicframe.ts),
+the second argument is a strict length threshold. Input shows a browser preview.
+**Collect** asks the [Kernel](../../../gds/src/applications/collections/direct/logicframe.rs)
+to realize the Feature, build its interpretation and evaluate the requested claims.
+
+1. Collect with the opening threshold of 7. Two of the four documents satisfy
+   `Long(x)`. Select a row to see a witness or counterexample.
+2. Change the threshold to 3 and collect again. The universal claim becomes true.
+   At 9 even the existential claim is false.
+3. Open [the generated operation](http://localhost:3001/generator?operation=logicframe.collect)
+   to inspect the schemas. LF currently accepts just these two formulas.
+   The Kernel counts Unicode code points. Documents are limited to 4,096 UTF-16
+   code units each and the domain to 256 documents.
+
+## GraphFrame
+
+[GraphFrame](http://localhost:3001/graphframe) opens an inline directed graph.
+The [GF script](../../src/sdsl/graphframe.ts) supplies original node IDs, edges
+and an optional relationship type selection. Each **Collect** builds a fresh
+[Kernel GraphFrame](../../../gds/src/applications/collections/direct/graphframe.rs)
+from the snapshot. It never registers a graph in the catalog.
+
+1. Click a type in the diagram to highlight its edges. This changes the display only.
+2. Collect the opening script to stream four `CITES` edges. Switch to
+   `stream_relationships(["EXTENDS"])` for two edges or `stream_relationships()`
+   for all six. Isolated nodes remain in the graph.
+3. The input supports 1–256 nodes and up to 2,048 edges. **Inspect input edges**
+   gives the full list even when a graph is too dense to draw or contains parallel edges.
+
+Both Plugins use the shared workspace. **Plan** describes the collection steps.
+**View API** opens the generated operation. Pause Logic Monitor before collecting,
+inspect the held `gds.collections.logicframeCollect` or `gds.collections.graphframeCollect`
+request, then **Step** to run it. **Resume** releases subsequent calls.
 
 ## Inspect the Supplier dashboard
 

@@ -7,6 +7,8 @@ import { RecordedFormSchema } from '../../src/sdsl/form-reflection';
 import { recordValues, RecordSpecSchema } from '../../src/sdsl/record-model';
 import { ChartShapeSchema } from '../../src/schema/graphic';
 import { metaframeOperations } from './metaframe';
+import { logicframeOperations } from './logicframe';
+import { graphframeOperations } from './graphframe';
 import { baseframeOperations } from './baseframe';
 import { dataframeOperations } from './dataframe';
 import { suppliers } from './suppliers';
@@ -95,6 +97,8 @@ export const operations = registerPlugins({
   dataframe: dataframeOperations,
   baseframe: baseframeOperations,
   metaframe: metaframeOperations,
+  logicframe: logicframeOperations,
+  graphframe: graphframeOperations,
   suppliers: {
     list: operation('Repository', 'List or search Supplier Records using the declared Record Plans.',
       z.strictObject({ search: z.string().optional(), page: z.int().positive().optional() }),

@@ -2,6 +2,8 @@
 mod baseframe;
 mod collect;
 mod dataframe;
+mod graphframe;
+mod logicframe;
 mod metaframe;
 
 use collect::run;
@@ -12,6 +14,8 @@ pub(super) fn dispatch(op: &str, program: &Value) -> Option<Value> {
         "dataframeCollect" => run(op, program, "INVALID_DATAFRAME", dataframe::collect),
         "baseframeCollect" => run(op, program, "INVALID_BASEFRAME", baseframe::collect),
         "metaframeCollect" => run(op, program, "INVALID_METAFRAME", metaframe::collect),
+        "logicframeCollect" => run(op, program, "INVALID_LOGICFRAME", logicframe::collect),
+        "graphframeCollect" => run(op, program, "INVALID_GRAPHFRAME", graphframe::collect),
         _ => return None,
     })
 }

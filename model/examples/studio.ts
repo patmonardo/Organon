@@ -12,9 +12,11 @@ import { monitor } from './studio/monitor';
 import { dataframe } from './studio/dataframe';
 import { baseframe } from './studio/baseframe';
 import { metaframe } from './studio/metaframe';
+import { logicframe } from './studio/logicframe';
+import { graphframe } from './studio/graphframe';
 
 const studio = { id: 'studio', name: 'Studio', components: [] };
-const installed = { ...studio, components: [formCatalog, shell, monitor, generator, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
+const installed = { ...studio, components: [formCatalog, shell, monitor, generator, dataframe, baseframe, metaframe, logicframe, graphframe, suppliers, supplierDashboard] };
 const directory = fileURLToPath(new URL('./studio/', import.meta.url));
 
 switch (process.argv[2] ?? 'scaffold') {

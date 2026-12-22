@@ -10,6 +10,8 @@ import { createStudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
 import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
 import { parseScript as parseMeta } from '@sdk/sdsl/metaframe';
+import { parseScript as parseLogic } from '@sdk/sdsl/logicframe';
+import { parseScript as parseGraph } from '@sdk/sdsl/graphframe';
 import { applicationScope } from '@sdk/execution/application-rest';
 import type { StudioMonitor } from './monitor';
 import { framePort } from './frame-port';
@@ -131,6 +133,18 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       async rows() {
         const { walks, estimates } = (await import('./metaframe')).load(request);
         return { walks, estimates };
+      },
+    },
+    logicframe: {
+      compile: async ({ script }) => parseLogic(script),
+      async collect(program) {
+        return reply(collections().logicframe.collect({ ...applicationScope(), program }));
+      },
+    },
+    graphframe: {
+      compile: async ({ script }) => parseGraph(script),
+      async collect(program) {
+        return reply(collections().graphframe.collect({ ...applicationScope(), program }));
       },
     },
     suppliers: {

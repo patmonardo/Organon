@@ -4,6 +4,8 @@ import { gdsApplicationBase } from './common';
 import { Program as DataFrameProgram, Result as DataFrameResult } from './dataframe';
 import { Program as BaseFrameProgram, Result as BaseFrameResult } from './baseframe';
 import { Program as MetaFrameProgram, Result as MetaFrameResult } from './metaframe';
+import { Program as LogicFrameProgram, Result as LogicFrameResult } from './logicframe';
+import { Program as GraphFrameProgram, Result as GraphFrameResult } from './graphframe-collect';
 
 export const GdsDataFrameCollectSchema = gdsApplicationBase(z.literal('collections')).extend({
   op: z.literal('dataframeCollect'),
@@ -23,12 +25,26 @@ export const GdsMetaFrameCollectSchema = gdsApplicationBase(z.literal('collectio
 });
 export type GdsMetaFrameCollect = z.infer<typeof GdsMetaFrameCollectSchema>;
 
+export const GdsLogicFrameCollectSchema = gdsApplicationBase(z.literal('collections')).extend({
+  op: z.literal('logicframeCollect'),
+  program: LogicFrameProgram,
+});
+export type GdsLogicFrameCollect = z.infer<typeof GdsLogicFrameCollectSchema>;
+
+export const GdsGraphFrameCollectSchema = gdsApplicationBase(z.literal('collections')).extend({
+  op: z.literal('graphframeCollect'),
+  program: GraphFrameProgram,
+});
+export type GdsGraphFrameCollect = z.infer<typeof GdsGraphFrameCollectSchema>;
+
 // The Agent generator uses the keys as method groups and Rust module names.
 // The call schema supplies the wire name. Dataset administration stays separate.
 export const GdsCollectionsOperations = {
   dataframe: { call: GdsDataFrameCollectSchema, result: DataFrameResult },
   baseframe: { call: GdsBaseFrameCollectSchema, result: BaseFrameResult },
   metaframe: { call: GdsMetaFrameCollectSchema, result: MetaFrameResult },
+  logicframe: { call: GdsLogicFrameCollectSchema, result: LogicFrameResult },
+  graphframe: { call: GdsGraphFrameCollectSchema, result: GraphFrameResult },
 } as const;
 
 export const GdsCollectionsCallSchema = z.union([

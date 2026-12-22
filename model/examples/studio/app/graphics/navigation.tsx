@@ -1,6 +1,6 @@
 'use client';
 
-import { CommandLineIcon, CubeTransparentIcon, RectangleGroupIcon, RectangleStackIcon, TableCellsIcon } from '@heroicons/react/24/outline';
+import { CommandLineIcon, CubeTransparentIcon, RectangleGroupIcon, RectangleStackIcon, ScaleIcon, ShareIcon, TableCellsIcon } from '@heroicons/react/24/outline';
 import { SideNavRenderer } from '../runtime/ui';
 import { application } from '../components';
 
@@ -54,6 +54,8 @@ export function Navigation() {
         icon: plugin.id === 'dataframe' ? TableCellsIcon
           : plugin.id === 'baseframe' ? CubeTransparentIcon
           : plugin.id === 'metaframe' ? RectangleStackIcon
+          : plugin.id === 'logicframe' ? ScaleIcon
+          : plugin.id === 'graphframe' ? ShareIcon
           : plugin.id === 'shell' ? CommandLineIcon
           : 'section' in plugin && plugin.section === 'System' ? RectangleGroupIcon : PluginIcon,
       })),
