@@ -1,5 +1,6 @@
 'use client';
 
+import { CommandLineIcon, CubeTransparentIcon, RectangleGroupIcon, RectangleStackIcon, TableCellsIcon } from '@heroicons/react/24/outline';
 import { SideNavRenderer } from '../runtime/ui';
 import { application } from '../components';
 
@@ -44,10 +45,17 @@ export function Navigation() {
   );
 
   return <SideNavRenderer responsive logo={logo} footer={footer}
-    className="bg-slate-50 max-md:[&_nav>a]:px-2 max-md:[&_nav>a]:text-sm max-sm:[&_nav_svg]:hidden"
+    className="bg-slate-50 max-md:[&_nav>a]:px-2 max-md:[&_nav>a]:text-sm max-sm:[&_nav_svg]:hidden max-sm:[&_nav]:grid max-sm:[&_nav]:grid-cols-2 max-sm:[&_nav>a]:justify-center"
     navItems={[
       { name: 'Dashboard', href: '/', icon: DashboardIcon },
       { name: 'Runtime', href: '/runtime', icon: RuntimeIcon },
-      ...application.components.map(({ name, href }) => ({ name, href, icon: PluginIcon })),
+      ...application.components.map(plugin => ({
+        name: plugin.name, href: plugin.href,
+        icon: plugin.id === 'dataframe' ? TableCellsIcon
+          : plugin.id === 'baseframe' ? CubeTransparentIcon
+          : plugin.id === 'metaframe' ? RectangleStackIcon
+          : plugin.id === 'shell' ? CommandLineIcon
+          : 'section' in plugin && plugin.section === 'System' ? RectangleGroupIcon : PluginIcon,
+      })),
     ]} />;
 }

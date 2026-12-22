@@ -15,9 +15,9 @@ export default function Home() {
     {count ? renderList(DisplayListSchema.parse({
       label: 'Installed plugins',
       layout: { type: 'linear' },
-      items: application.components.map(({ id, name, href }) => ({
-        id, content: { name },
-        relations: [{ label: 'Open ' + name, href, icon: 'arrow', relation: 'action' }],
+      items: application.components.map(plugin => ({
+        id: plugin.id, content: { name: plugin.name, section: 'section' in plugin ? plugin.section : undefined },
+        relations: [{ label: 'Open ' + plugin.name, href: plugin.href, icon: 'arrow', relation: 'action' }],
       })),
     })) : <EmptyDashboard description="Explore the runtime modules included with Studio.">
       <LinkRenderer link={{ href: '/runtime', label: 'View runtime', icon: 'arrow' }} />

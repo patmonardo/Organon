@@ -20,3 +20,14 @@
   }
   .responsive-table td:not([data-label]) { padding-top: 0.5rem; }
 }
+
+/* Stack the illustrations above the metrics when the sidebar leaves little room. */
+.supplier-metric h3 { @apply text-sm; }
+.supplier-metric p { @apply text-3xl; }
+
+@container studio (width < 42rem) {
+  .supplier-metric { @apply pt-14 text-center; }
+  .supplier-metric > div { @apply justify-center p-1; }
+  .supplier-metric h3 { @apply text-xs; }
+  .supplier-metric p { @apply w-full pb-1 text-2xl; }
+}

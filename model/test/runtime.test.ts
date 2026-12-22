@@ -7,6 +7,12 @@ import { generateApplication, installComponents } from '../src/generator/applica
 import { generateRuntime } from '../src/generator/application/runtime';
 import { runtimeSources } from '../src/generator/template/runtime';
 import { suppliers } from '../examples/studio/suppliers';
+import { shell } from '../examples/studio/shell';
+import { dataframe } from '../examples/studio/dataframe';
+import { baseframe } from '../examples/studio/baseframe';
+import { metaframe } from '../examples/studio/metaframe';
+import { formCatalog } from '../examples/studio/form-catalog';
+import { supplierDashboard } from '../examples/studio/supplier-dashboard';
 import { application } from '../examples/studio/app/components';
 import { runtimeModules } from '../examples/studio/app/runtime';
 import { MockFactStore } from '../examples/studio/app/runtime/data';
@@ -84,11 +90,26 @@ it('installs Suppliers through the Runtime and removes only its generated files'
   expect(generateRuntime(root, { check: true })).toEqual([]);
 });
 
-it('links to the installed Suppliers Plugin from the Studio Dashboard', () => {
-  expect(installComponents(studio, join(__dirname, '../examples/studio'), { runtime: true, check: true })).toEqual([]);
-  expect(application.components).toEqual([{ id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers' }]);
+it('links to each installed Plugin from Studio', () => {
+  const installed = { ...studio, components: [formCatalog, shell, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
+  expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, check: true })).toEqual([]);
+  expect(application.components).toEqual([
+    { id: 'form-catalog', kind: 'specialized', name: 'Form Catalog', href: '/catalog', section: 'System' },
+    { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
+    { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
+    { id: 'baseframe', kind: 'specialized', name: 'BaseFrame', href: '/baseframe', section: 'Design' },
+    { id: 'metaframe', kind: 'specialized', name: 'MetaFrame', href: '/metaframe', section: 'Design' },
+    { id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers' },
+    { id: 'supplier-dashboard', kind: 'specialized', name: 'Supplier dashboard', href: '/supplier-dashboard' },
+  ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('1 plugin installed');
+  expect(html).toContain('7 plugins installed');
+  expect(html).toContain('href="/dataframe"');
+  expect(html).toContain('href="/baseframe"');
+  expect(html).toContain('href="/metaframe"');
+  expect(html).toContain('href="/shell"');
+  expect(html).toContain('href="/catalog"');
+  expect(html).toContain('href="/supplier-dashboard"');
   expect(html).toContain('href="/suppliers"');
   expect(html).not.toContain('app/runtime/');
 });

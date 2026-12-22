@@ -3,9 +3,15 @@ import { componentSources, generateApplication, installComponents } from '../src
 import { generateRuntime } from '../src/generator/application/runtime';
 import { runtimeSources } from '../src/generator/template/runtime';
 import { suppliers } from './studio/suppliers';
+import { supplierDashboard } from './studio/supplier-dashboard';
+import { formCatalog } from './studio/form-catalog';
+import { shell } from './studio/shell';
+import { dataframe } from './studio/dataframe';
+import { baseframe } from './studio/baseframe';
+import { metaframe } from './studio/metaframe';
 
 const studio = { id: 'studio', name: 'Studio', components: [] };
-const installed = { ...studio, components: [suppliers] };
+const installed = { ...studio, components: [formCatalog, shell, dataframe, baseframe, metaframe, suppliers, supplierDashboard] };
 const directory = fileURLToPath(new URL('./studio/', import.meta.url));
 
 switch (process.argv[2] ?? 'scaffold') {
