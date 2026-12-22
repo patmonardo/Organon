@@ -177,7 +177,10 @@ with the new Collections operation before collecting.
 
 The editor accepts a subset of the [TypeScript DF API](../../src/sdsl/dataframe/functions.ts).
 It parses declarations and DF calls without evaluating JavaScript. The last
-statement supplies the DataFrame. Scripts live in the current page.
+statement supplies the DataFrame. Studio keeps the script in this tab's
+session storage across navigation and reloads, including unfinished edits.
+**Reset** clears the draft and restores the example. Returning to the page
+rebuilds the input preview without running another collection.
 
 ```ts
 const df = tbl_def({ id: i64([1, 2, 3]), score: f64([10, 25, 40]) });

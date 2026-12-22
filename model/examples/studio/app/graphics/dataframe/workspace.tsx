@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { z } from 'zod';
 import { ArrowPathIcon, CodeBracketIcon, PlayIcon } from '@heroicons/react/24/outline';
@@ -9,6 +9,7 @@ import { initialScript, parseScript } from '@sdk/sdsl/dataframe/script';
 import type { DataFrameModel } from '@/model/dataframe';
 import { FrameInspector } from './frame';
 
+const scriptKey = 'studio.dataframe.script';
 const tab = 'border-b-2 border-transparent py-3 text-sm font-medium text-slate-600 aria-pressed:border-blue-600 aria-pressed:text-blue-700';
 const label = 'text-xs font-semibold uppercase tracking-wider text-slate-500';
 const card = 'min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white';
@@ -43,11 +44,21 @@ function Plans({ result }: { result: Result }) {
 
 export function Workspace({ model }: { model: DataFrameModel }) {
   const [script, setScript] = useState(initialScript);
+  const [storageUnavailable, setStorageUnavailable] = useState(false);
   const [view, setView] = useState<'Input' | 'Schema' | 'Result' | 'Plan'>('Input');
   const [json, setJson] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState('');
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(scriptKey);
+      if (saved !== null) setScript(saved);
+    } catch {
+      setStorageUnavailable(true);
+    }
+  }, []);
+
   const draft = useMemo(() => {
     try {
       const program = parseScript(script);
@@ -57,6 +68,14 @@ export function Workspace({ model }: { model: DataFrameModel }) {
 
   function edit(value: string) {
     setScript(value);
+    // Save the source immediately, including incomplete edits before navigation.
+    try {
+      if (value === initialScript) sessionStorage.removeItem(scriptKey);
+      else sessionStorage.setItem(scriptKey, value);
+      setStorageUnavailable(false);
+    } catch {
+      setStorageUnavailable(true);
+    }
     setError('');
     setResult(undefined);
     if (view !== 'Schema') setView('Input');
@@ -118,6 +137,9 @@ export function Workspace({ model }: { model: DataFrameModel }) {
             : 'Invalid program'}</span>
           <span>Ctrl / ⌘ + Enter to collect</span>
         </div>
+        {storageUnavailable && <p role="status" className="px-4 pb-3 text-xs text-amber-800">
+          Browser storage unavailable. Copy your script before leaving this page.
+        </p>}
       </section>
       <section className={card} aria-label="DataFrame inspection">
         <div className="flex gap-4 border-b border-slate-200 px-4">
