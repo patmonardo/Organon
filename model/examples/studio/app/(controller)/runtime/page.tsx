@@ -1,7 +1,8 @@
 import { runtimeModules } from '../../runtime';
 import { DisplayListSchema } from '../../runtime/schema';
 import { renderList } from '../../runtime/adapters';
-import { H1, Small } from '../../runtime/ui';
+import { H1, LinkRenderer, Small } from '../../runtime/ui';
+import { RuntimeNav } from '../../graphics/runtime-nav';
 
 export const metadata = { title: 'Runtime' };
 
@@ -19,6 +20,17 @@ export default function RuntimePage() {
       <H1 className="text-3xl font-semibold md:text-3xl">Organon Runtime</H1>
       <Small className="text-slate-600">{runtimeModules.length} modules installed</Small>
     </header>
+    <RuntimeNav active="Modules" />
+    <section className="space-y-3 rounded-xl border border-blue-100 bg-blue-50 p-5">
+      <h2 className="text-lg font-semibold">Runtime Browser</h2>
+      <p className="text-sm leading-6 text-slate-700">Follow a Plugin from its declaration to the code that runs it. Open the source and bookmark a line to revisit it.</p>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-blue-700">
+        <LinkRenderer link={{ href: "/runtime/map?topic=generation", label: "How Studio is generated", icon: "arrow" }} />
+        <LinkRenderer link={{ href: "/runtime/map?topic=dataframe", label: "Trace DataFrame", icon: "arrow" }} />
+        <LinkRenderer link={{ href: "/runtime/map?topic=automation", label: "Trace Automation", icon: "arrow" }} />
+        <LinkRenderer link={{ href: "/runtime/map?topic=verification", label: "Compare result checks", icon: "arrow" }} />
+      </div>
+    </section>
     {renderList(modules)}
   </main>;
 }

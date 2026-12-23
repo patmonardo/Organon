@@ -31,6 +31,29 @@ Expand **Component design · SDSL** below the table to inspect the Model,
 Features, Plans and React components. The [context endpoint](http://localhost:3001/suppliers/context)
 returns the design and Agent context without supplier rows.
 
+## Runtime Browser
+
+Open [Runtime](http://localhost:3001/runtime) for the installed modules or
+choose **Code map** to follow a Plugin or a concern across packages.
+The [Studio review](CODE-REVIEW.md) gives a guided reading and the open findings.
+From a selected Monitor exchange, **Browse code** opens the matching contract
+in a separate tab. **Inspect in Generator** opens the related schemas.
+Both links carry only the model ID. Shared Form operations can appear in
+several Plugin methods. Generator shows their registered examples and
+does not submit the observed request.
+
+**Source** searches paths in the local Organon Git checkout. It includes
+uncommitted source files in the project directories. Open a file, select
+a line number and save the file or line in **Bookmarks**. Bookmarks stay
+in local storage for this browser and Studio address. Edits can move the
+code under a saved line number.
+
+The reader is read-only and intended for localhost. It uses the [source
+index](app/model/source.ts) and skips symlinks, hidden directories and
+files larger than 512 KiB. The [map](app/model/code-map.ts) associates
+source anchors with the installed Plugins. The [browser tests](../../test/studio-browser.test.ts)
+check those anchors and method names against the checkout.
+
 ## Inspect Suppliers in Prisma Studio
 
 In a second terminal, run this from `model/examples/studio`.
@@ -45,9 +68,9 @@ explore the Visualizer or use the SQL console. The command connects to
 It overrides `DATABASE_URL` for Prisma Studio only. Edits affect the local
 database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack pnpm db:studio`.
 
-## Form Catalog
+## Catalog
 
-[Form Catalog](http://localhost:3001/catalog) is a read-only System Plugin.
+[Catalog](http://localhost:3001/catalog) is a read-only System Plugin.
 Its [declaration](form-catalog.ts) generates the [Next page](app/(controller)/catalog/page.ts),
 [Controller](app/controller/form-catalog.ts) and [View](app/view/form-catalog.ts).
 Studio owns the [Model](app/model/form-catalog.ts), [Zod schema](app/schema/form-catalog.ts)
@@ -114,9 +137,9 @@ control that session. Supplier methods use Studio's Prisma Repository.
    Studio. Installation checks the two sets of Plugin ids. TypeScript checks
    the bindings and the generated API validates requests and responses.
 
-## Logic Monitor
+## Monitor
 
-Open **Logic Monitor** at the bottom right of any Studio page or use the
+Open **Monitor** at the bottom right of any Studio page or use the
 [full inspector](http://localhost:3001/monitor). The panel stays connected
 while minimized. **Disconnect wire** stops this tab's subscription.
 
@@ -133,7 +156,7 @@ and Core have no instrumentation here yet.
    **Cancel** drops a held request. **Resume** releases all held requests.
    Controls cannot recall a request already sent to the Kernel.
 4. With the Application Server configured as above, choose **Live catalog**
-   or refresh Form Catalog, Last snapshot or Shell. The wire observes their
+   or refresh Catalog, Last snapshot or Shell. The wire observes their
    Form calls after connection. Recorded Shell data generates no live calls.
 5. On DataFrame, choose **Pause** and then **Collect**. Inspect the program
    in `gds.collections.dataframeCollect`. **Step** sends it to Rust. Inspect
@@ -149,7 +172,7 @@ and holds up to 32 exchanges. **Clear** removes history when idle.
 ## Shell
 
 [Shell](http://localhost:3001/shell) is a read-only System Plugin. Its
-[Model](app/model/shell.ts) selects the operation entries from Form Catalog.
+[Model](app/model/shell.ts) selects the operation entries from Catalog.
 The [React components](app/graphics/shell) show the operator, supported modes
 and, when available, live Kernel defaults. The illustrated pipelines and
 settings come from the Doctrine examples. Selecting a step opens its
@@ -231,7 +254,7 @@ mean to each event.
 
 [BaseFrame](http://localhost:3001/baseframe) opens a live [BF workspace](app/graphics/baseframe/workspace.tsx).
 It uses the same local Kernel setup, script editor, per-tab draft storage,
-table inspector and Logic Monitor controls as DataFrame. Each Frame has
+table inspector and Monitor controls as DataFrame. Each Frame has
 its own draft. **Reset** restores the Token and Lemma example.
 
 The [BF API](../../src/sdsl/baseframe/functions.ts) accepts two inline DataFrame
@@ -311,7 +334,7 @@ The [Plugin](metaframe.ts) declares
 [`metaframe.compile`](http://localhost:3001/generator?operation=metaframe.compile)
 and [`metaframe.collect`](http://localhost:3001/generator?operation=metaframe.collect).
 The editor parses a restricted call grammar into [validated TSJSON](../../../logic/src/schema/metaframe.ts).
-Logic Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
+Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
 call. The [Collections adapter](../../../gds/src/applications/collections/direct/metaframe.rs)
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
@@ -372,9 +395,82 @@ from the snapshot. It never registers a graph in the catalog.
    gives the full list even when a graph is too dense to draw or contains parallel edges.
 
 Both Plugins use the shared workspace. **Plan** describes the collection steps.
-**View API** opens the generated operation. Pause Logic Monitor before collecting,
+**View API** opens the generated operation. Pause Monitor before collecting,
 inspect the held `gds.collections.logicframeCollect` or `gds.collections.graphframeCollect`
 request, then **Step** to run it. **Resume** releases subsequent calls.
+
+## Operations
+
+Design supplies a graph through `api.graphframe.compile({ script })`.
+Three Operations Plugins consume that typed program. Choose **Example** for
+all six edges or **This tab’s GraphFrame** to use the current GF script,
+including its relationship selection. The script lives in session storage.
+A draft can be used before collection. The diagram highlights edge types
+without changing the query.
+
+- [Algorithms](http://localhost:3001/algorithms) exposes
+  [three stream methods](algorithms.ts). Run **WCC** on both sources.
+  The full example has one weakly connected component. The initial GF
+  script keeps only CITES, leaving node 40 isolated. Try **Degree** in
+  each direction, or increase the iteration limit in **PageRank** and
+  check convergence before interpreting the scores.
+- [Analytics](http://localhost:3001/analytics) exposes
+  [preview and query](analytics.ts). Choose **Link types** and **Preview plan**.
+  **Run query** prepares the current request again, checks the plan and
+  evaluates it. With the full example, the six matches include four CITES
+  and two EXTENDS. Under **Characters and bytes** inspect both the admitted
+  column and the ground for refusal. Choose **None** to run GQL alone.
+
+The [Generator](http://localhost:3001/generator?operation=algorithms.pageRank)
+can validate and run these methods. This example uses the current GF script in a local Studio server call.
+
+```ts
+const api = studioApi({ host: 'localhost' });
+const graph = await api.graphframe.compile({ script });
+const rank = await api.algorithms.pageRank({ graph, maxIterations: 80, dampingFactor: 0.85 });
+const matches = await api.analytics.query({ graph, query: 'MATCH (a)-->(b) RETURN b.id' });
+```
+
+Build `tsjson_cli` as described under [DataFrame](#dataframe). Each Algorithms or Analytics
+call uses a [fresh CLI catalog](app/model/operation-port.ts), even when
+Studio has an Application Server token. The CLI loads only the selected
+snapshot and discards it on exit. No shared graph or Supplier database
+changes. In Monitor, inspect `params.snapshot` and the Kernel
+request. A query has separate preview and evaluation exchanges.
+An injected test port receives the snapshot in the same request parameters.
+
+### Automation Generator
+
+Open [Automation](http://localhost:3001/automation) from Generator. The first
+task asks whether each node’s degree agrees with the links in the selected
+GraphFrame. Studio generates a proposal on page load. Changing the direction,
+graph or evidence source clears the proposal and any results. Choose
+**Generate plan** to inspect the revised steps, their rationale and the TSJSON.
+
+[Generator](automation.ts) derives the workflow without calling the Kernel.
+**Run workflow** gives the reviewed plan to [Automation](app/model/automation.ts).
+These are separate, typed operations on the same Studio API.
+
+```ts
+const plan = await api.generator.automation({ graph, direction: 'incoming', evidence: 'auto' });
+const report = await api.automation.run(plan);
+```
+
+1. Algorithms computes degree. Incoming uses reverse orientation and outgoing
+   uses natural orientation.
+2. Analytics queries target or source IDs. When the selected edge count
+   exceeds the [GQL projection limit](../../src/sdsl/analytics-gql.ts),
+   Generator chooses the complete GraphFrame stream instead. Select **Full
+   GraphFrame stream** to request this route for any graph. It uses the
+   configured Collections transport.
+3. The Agent counts endpoints by original node ID, including parallel links
+   and nodes with zero degree. DataFrame compiles the resulting DF script.
+   Inspect the comparison and copy the script into Design to continue.
+
+The runner checks that the submitted steps still follow from the task.
+A refused call stops the run and identifies the step. A disagreement returns
+both counts. This is a rule-based generator for one task. It keeps the plan
+available for review and runs only on request.
 
 ## Inspect the Supplier dashboard
 

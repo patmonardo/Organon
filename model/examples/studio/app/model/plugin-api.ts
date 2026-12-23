@@ -6,14 +6,20 @@ import { apiName, type PluginOperation } from '@sdk/sdsl/plugin-api';
 import { pluginApiSource } from '@sdk/generator/plugin-api';
 import { resolveRecordList } from '@sdk/sdsl/record-plan';
 import { operations } from '../../plugin-api';
-import { createStudioApi } from '../api.generated';
+import { createStudioApi, type StudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
 import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
 import { parseScript as parseMeta } from '@sdk/sdsl/metaframe';
 import { parseScript as parseLogic } from '@sdk/sdsl/logicframe';
-import { parseScript as parseGraph } from '@sdk/sdsl/graphframe';
+import { parseScript as parseGraph, type Program as GraphProgram } from '@sdk/sdsl/graphframe';
 import { applicationScope } from '@sdk/execution/application-rest';
 import type { StudioMonitor } from './monitor';
+import { operationPort } from './operation-port';
+import { algorithmResults } from '../../algorithms';
+import { generateAutomation } from '../../automation';
+import { execute } from './automation';
+import { compute } from './algorithms';
+import { prepare, analyze } from './analytics';
 import { framePort } from './frame-port';
 
 const contracts = new Map<string, PluginOperation>();
@@ -52,6 +58,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
   const base = async () => (await import('./baseframe')).load(request).studies;
   const repository = async () => (await import('./suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
+  const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel);
   function collections() {
     const port = kernel ?? framePort(host);
     return createAgentApi(monitor?.liveKernel(port) ?? port).collections;
@@ -60,7 +67,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     if (!kernel) throw new Error('Provide a Kernel port to invoke Form operations.');
     return createAgentApi(kernel).form;
   }
-  return createStudioApi({
+  const api: StudioApi = createStudioApi({
     'form-catalog': {
       async read({ saved }) {
         const { load } = await import('./form-catalog');
@@ -84,12 +91,13 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     monitor: {
       state,
       control(input) {
-        if (!monitor) throw new Error('Connect the Logic Monitor before sending controls.');
+        if (!monitor) throw new Error('Connect the Monitor before sending controls.');
         monitor.control(input.command, 'key' in input ? input.key : undefined);
         return state();
       },
     },
     generator: {
+      automation: generateAutomation,
       list: () => inventory,
       describe({ operation }) {
         const { request, response } = lookup(operation);
@@ -147,6 +155,16 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
         return reply(collections().graphframe.collect({ ...applicationScope(), program }));
       },
     },
+    algorithms: {
+      pageRank: input => reply(compute(inline(input.graph), algorithmResults.pageRank, input)),
+      degreeCentrality: input => reply(compute(inline(input.graph), algorithmResults.degreeCentrality, input)),
+      wcc: input => reply(compute(inline(input.graph), algorithmResults.wcc, input)),
+    },
+    analytics: {
+      preview: input => reply(prepare(inline(input.graph), input)),
+      query: input => reply(analyze(inline(input.graph), input)),
+    },
+    automation: { run: plan => execute(api, plan) },
     suppliers: {
       async list({ search, page }) {
         const model = await repository();
@@ -161,4 +179,5 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       overview: async ({ by }) => (await import('./supplier-dashboard')).load({ host, query: { by } }),
     },
   });
+  return api;
 }

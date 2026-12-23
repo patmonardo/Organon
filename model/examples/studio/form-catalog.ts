@@ -4,6 +4,6 @@ export const formCatalog = {
   kind: 'specialized',
   section: 'System',
   id: 'form-catalog',
-  name: 'Form Catalog',
+  name: 'Catalog',
   route: '/catalog',
 } satisfies Idea['components'][number];

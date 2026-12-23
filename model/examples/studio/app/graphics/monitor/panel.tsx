@@ -137,7 +137,8 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
           {indicator}Live Wire · {!connected ? 'Offline' : paused ? 'Paused' : 'Connected'}
         </p>
-        <p className="mt-1 text-xs text-slate-300">{current?.model.startsWith('gds.collections.') ? 'Collections' : state?.formMode ?? 'No active mode'} · {held} held</p>
+        <p className="mt-1 text-xs text-slate-300">{current?.model.startsWith('gds.collections.') ? 'Collections'
+          : current?.model.startsWith('gds.algorithms.') ? 'Algorithms' : state?.formMode ?? 'No active mode'} · {held} held</p>
       </div>
       <div className="flex gap-1.5">
         <button className={button} disabled={disabled} onClick={() => control(paused ? 'resume' : 'pause')}>
@@ -155,7 +156,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <button className={button + ' ml-auto'} disabled={disabled || !calls.length || calls.some(c => !c.finishedAt)}
           onClick={() => control('clear')}><TrashIcon className="size-4" />Clear</button>
       </div>
-      {connected && !state?.live && <p className="text-xs text-slate-600">No Application Server configured. Frame Plugins use the local Kernel CLI.</p>}
+      {connected && !state?.live && <p className="text-xs text-slate-600">No Application Server configured. Design and Operations use the local Kernel CLI.</p>}
       <button className="text-xs font-medium text-slate-600 underline underline-offset-2"
         onClick={() => {
           if (enabled) {
@@ -200,6 +201,12 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           {(status === 'returned' || status === 'refused') &&
             <button className={button} disabled={disabled} onClick={() => control('replay')}>Replay</button>}
         </div>
+        <div className="flex flex-wrap gap-4 text-xs font-semibold text-blue-700">
+          <a target="_blank" rel="noopener" className="hover:underline"
+            href={'/runtime/map?model=' + encodeURIComponent(current.model)}>Browse code ↗</a>
+          <a target="_blank" rel="noopener" className="hover:underline"
+            href={'/generator?model=' + encodeURIComponent(current.model)}>Inspect in Generator ↗</a>
+        </div>
         {current.origin && <p className="text-xs text-slate-600">Recorded from {current.origin.port} · {current.origin.mode} · trace {current.origin.traceId?.slice(0, 8)}</p>}
         <div className="flex gap-4 border-b border-slate-200">
           {(['Request', 'Response', 'Trace'] as const).map(name =>
@@ -218,15 +225,15 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     {!full && <button ref={trigger} aria-expanded={open} aria-controls="logic-monitor" hidden={open}
       onClick={() => { setEnabled(true); setOpen(true); }}
       className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-slate-800">
-      {indicator}<SignalIcon className="size-4" />Logic Monitor{held ? ' · ' + held + ' held' : paused ? ' · Paused' : ''}
+      {indicator}<SignalIcon className="size-4" />Monitor{held ? ' · ' + held + ' held' : paused ? ' · Paused' : ''}
     </button>}
-    {!full && open && <aside id="logic-monitor" aria-label="Logic Monitor"
+    {!full && open && <aside id="logic-monitor" aria-label="Monitor"
       className="fixed inset-y-0 right-0 z-40 w-full max-w-md shrink-0 overflow-y-auto overscroll-contain border-l border-slate-200 bg-white shadow-xl xl:sticky xl:top-0 xl:h-dvh xl:w-[26rem] xl:shadow-none">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
-        <h2 className="flex items-center gap-2 font-bold"><SignalIcon className="size-5 text-blue-700" />Logic Monitor</h2>
+        <h2 className="flex items-center gap-2 font-bold"><SignalIcon className="size-5 text-blue-700" />Monitor</h2>
         <div className="flex gap-2">
-          <Link href={route} aria-label="Expand Logic Monitor" className={button}><ArrowsPointingOutIcon className="size-4" /></Link>
-          <button ref={close} aria-label="Minimize Logic Monitor" className={button} onClick={minimize}><XMarkIcon className="size-4" /></button>
+          <Link href={route} aria-label="Expand Monitor" className={button}><ArrowsPointingOutIcon className="size-4" /></Link>
+          <button ref={close} aria-label="Minimize Monitor" className={button} onClick={minimize}><XMarkIcon className="size-4" /></button>
         </div>
       </header>
       {content}

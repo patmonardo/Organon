@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "../lib/utils";
@@ -12,6 +13,7 @@ export interface NavItem {
   href: string;
   icon?: React.ComponentType<{ className?: string }>;
   disabled?: boolean;
+  section?: string;
 }
 
 /**
@@ -60,7 +62,7 @@ export function NavLinksRenderer({
 
   return (
     <nav aria-label="Main" className={cn("flex", layoutClasses, className)}>
-      {items.map(item => {
+      {items.map((item, index) => {
         const LinkIcon = item.icon;
         const classes = cn(
           "flex items-center gap-2 rounded-lg font-medium transition-colors",
@@ -74,14 +76,22 @@ export function NavLinksRenderer({
           {LinkIcon && <LinkIcon className={iconSizeClass} />}
           <span>{item.name}</span>
         </>;
-        return item.disabled ? (
-          <span key={item.href} aria-disabled="true" className={classes}>{content}</span>
+        const target = item.disabled ? (
+          <span aria-disabled="true" className={classes}>{content}</span>
         ) : (
-          <Link key={item.href} href={item.href} className={classes}
+          <Link href={item.href} className={classes}
             aria-current={item === active ? "page" : undefined}>
             {content}
           </Link>
         );
+        return <Fragment key={item.href}>
+          {variant === "vertical" && item.section && item.section !== items[index - 1]?.section && (
+            <h2 className="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {item.section}
+            </h2>
+          )}
+          {target}
+        </Fragment>;
       })}
     </nav>
   );

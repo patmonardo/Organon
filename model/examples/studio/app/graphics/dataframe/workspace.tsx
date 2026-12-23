@@ -157,7 +157,7 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
         <CodeBracketIcon className="size-5 text-teal-300" />
         <div>
           <h2 className="text-sm font-semibold">{language} · TypeScript</h2>
-          <p className="text-xs text-slate-300" role="status">{busy ? 'Awaiting Kernel · check Logic Monitor if paused'
+          <p className="text-xs text-slate-300" role="status">{busy ? 'Awaiting Kernel · check Monitor if paused'
             : result ? 'Collected · ' + model.transport : 'Kernel · ' + model.transport}</p>
         </div>
       </div>

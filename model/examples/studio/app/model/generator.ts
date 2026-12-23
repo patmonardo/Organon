@@ -5,6 +5,7 @@ import { inspectorReads } from '../api.generated';
 import { application } from '../components';
 import { activeMonitor, localHost, sessionCookie } from './monitor';
 import { studioApi } from './plugin-api';
+import { runtimeContract } from './runtime-contract';
 
 async function inspect(operation: string, text: string, execute: boolean) {
   'use server';
@@ -36,6 +37,7 @@ export async function load({ host, query }: PluginRequest) {
     readable: available.has(entry.id),
     schemas: await api.generator.describe({ operation: entry.id }),
   })));
-  const initial = items.find(entry => entry.id === query.operation)?.id ?? 'shell.operations';
-  return { items, initial, local: localHost(host), source: await api.generator.source({}), inspect };
+  const contract = runtimeContract(query.model);
+  const initial = items.find(entry => entry.id === query.operation)?.id ?? contract?.methods[0] ?? 'shell.operations';
+  return { items, initial, contract, local: localHost(host), source: await api.generator.source({}), inspect };
 }

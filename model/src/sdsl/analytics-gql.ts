@@ -23,16 +23,17 @@ export const GqlPreviewSchema = FormPreviewSchema.refine(({ task }) => {
     calls[0].component === gqlComponent && calls[0].intension === 'analytic' && calls[0].mode === 'stream';
 }, 'Expected one analytics.gql call.');
 
+export const gqlProjectionLimit = 100;
 export const GqlReceiptSchema = z.object({
   workflow: z.literal('baseframe.gql'), pluginId: z.literal('graphframe.gql'),
   judgment: z.literal('admitted'), summary: z.string(),
   mediationTrace: z.array(z.string()), artifactIds: z.array(z.string()),
   result: z.object({
-    column: z.string(), values: z.array(z.string()).max(100),
+    column: z.string(), values: z.array(z.string()).max(gqlProjectionLimit),
     rowCount: z.number().int().nonnegative(), truncated: z.boolean(),
   }),
 }).refine(({ result, artifactIds }) => artifactIds.includes('baseframe.gql.matches') &&
-  result.values.length === Math.min(result.rowCount, 100) && result.truncated === (result.rowCount > 100));
+  result.values.length === Math.min(result.rowCount, gqlProjectionLimit) && result.truncated === (result.rowCount > gqlProjectionLimit));
 
 export type GqlEvidence = {
   preview: z.output<typeof GqlPreviewSchema>;

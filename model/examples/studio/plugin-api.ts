@@ -8,6 +8,9 @@ import { recordValues, RecordSpecSchema } from '../../src/sdsl/record-model';
 import { ChartShapeSchema } from '../../src/schema/graphic';
 import { metaframeOperations } from './metaframe';
 import { logicframeOperations } from './logicframe';
+import { algorithmsOperations } from './algorithms';
+import { automationGenerator, automationOperations } from './automation';
+import { analyticsOperations } from './analytics';
 import { graphframeOperations } from './graphframe';
 import { baseframeOperations } from './baseframe';
 import { dataframeOperations } from './dataframe';
@@ -53,35 +56,17 @@ const sample = { operation: 'shell.operations' };
 // Registry keys are installed Plugin ids. The schemas are executable on the
 // server. Studio displays the TSJSON shapes and validates with the originals.
 export const operations = registerPlugins({
-  'form-catalog': {
-    read: inspectorRead('Studio', 'Read the current or saved Form Catalog with its actual source.',
-      z.strictObject({ saved: z.boolean().optional() }), catalog, { saved: false }),
-    catalog: wireOperation('Kernel', 'Request the Form operators and resources available in a scope.',
-      GdsFormOperations.catalog, agentResult(formCatalogSchema), { ...scope, op: 'catalog' }),
-    savedCatalog: wireOperation('Kernel', 'Read a saved Form Catalog from the selected Kernel port.',
-      GdsFormOperations.savedCatalog, agentResult(savedCatalogSchema.shape.record), { ...scope, op: 'savedCatalog' }),
-    saveCatalog: wireOperation('Kernel', 'Persist the current Form Catalog in the selected scope.',
-      GdsFormOperations.saveCatalog, agentResult(saveCatalogSchema.shape.record), { ...scope, op: 'saveCatalog' }),
-    preview: wireOperation('Kernel', 'Prepare a Form program and inspect the compilation before evaluation.',
-      GdsFormOperations.preview, agentResult(FormPreviewSchema), { ...scope, op: 'preview', program }),
-    evaluate: wireOperation('Kernel', 'Evaluate a Form program on a graph and return its Agent projection.',
-      GdsFormOperations.evaluate, agentResult(RecordedFormSchema), { ...scope, op: 'evaluate', graphName: 'demo', program }),
-  },
-  shell: {
-    operations: inspectorRead('Form Catalog', 'Find registered Shell operations by name or namespace.',
-      z.strictObject({ name: name.optional(), namespace: name.optional() }),
-      z.object({ source: catalogSource, operations: z.array(shellEntry) }), { name: 'pagerank' }),
-  },
   monitor: {
-    state: inspectorRead('Session', 'Inspect the connected Logic Monitor. A disconnected session returns null.',
+    state: inspectorRead('Session', 'Inspect the connected Monitor. A disconnected session returns null.',
       empty, wire.nullable(), {}),
-    control: operation('Session', 'Control admission of Form calls in the connected session.',
+    control: operation('Session', 'Control admission of Kernel calls in the connected session.',
       z.discriminatedUnion('command', [
         z.strictObject({ command: z.enum(['pause', 'resume', 'step', 'clear']) }),
         z.strictObject({ command: z.literal('cancel'), key: name }),
       ]), wire, { command: 'pause' }),
   },
   generator: {
+    automation: automationGenerator,
     list: inspectorRead('Registry', 'List the operations registered by installed Plugins.',
       empty, z.array(info), {}),
     describe: inspectorRead('Registry', 'Inspect request and response schemas for an operation.',
@@ -94,11 +79,33 @@ export const operations = registerPlugins({
         z.object({ valid: z.literal(false), issues: z.array(z.object({ path: z.string(), message: name })) }),
       ]), { ...sample, payload: { name: 'pagerank' } }),
   },
+  'form-catalog': {
+    read: inspectorRead('Studio', 'Read the current or saved Catalog with its actual source.',
+      z.strictObject({ saved: z.boolean().optional() }), catalog, { saved: false }),
+    catalog: wireOperation('Kernel', 'Request the Form operators and resources available in a scope.',
+      GdsFormOperations.catalog, agentResult(formCatalogSchema), { ...scope, op: 'catalog' }),
+    savedCatalog: wireOperation('Kernel', 'Read a saved Catalog from the selected Kernel port.',
+      GdsFormOperations.savedCatalog, agentResult(savedCatalogSchema.shape.record), { ...scope, op: 'savedCatalog' }),
+    saveCatalog: wireOperation('Kernel', 'Persist the current Catalog in the selected scope.',
+      GdsFormOperations.saveCatalog, agentResult(saveCatalogSchema.shape.record), { ...scope, op: 'saveCatalog' }),
+    preview: wireOperation('Kernel', 'Prepare a Form program and inspect the compilation before evaluation.',
+      GdsFormOperations.preview, agentResult(FormPreviewSchema), { ...scope, op: 'preview', program }),
+    evaluate: wireOperation('Kernel', 'Evaluate a Form program on a graph and return its Agent projection.',
+      GdsFormOperations.evaluate, agentResult(RecordedFormSchema), { ...scope, op: 'evaluate', graphName: 'demo', program }),
+  },
+  shell: {
+    operations: inspectorRead('Catalog', 'Find registered Shell operations by name or namespace.',
+      z.strictObject({ name: name.optional(), namespace: name.optional() }),
+      z.object({ source: catalogSource, operations: z.array(shellEntry) }), { name: 'pagerank' }),
+  },
   dataframe: dataframeOperations,
   baseframe: baseframeOperations,
   metaframe: metaframeOperations,
   logicframe: logicframeOperations,
   graphframe: graphframeOperations,
+  algorithms: algorithmsOperations,
+  analytics: analyticsOperations,
+  automation: automationOperations,
   suppliers: {
     list: operation('Repository', 'List or search Supplier Records using the declared Record Plans.',
       z.strictObject({ search: z.string().optional(), page: z.int().positive().optional() }),

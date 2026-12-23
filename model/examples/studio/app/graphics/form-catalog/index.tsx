@@ -30,11 +30,11 @@ function CatalogBrowser({ model, route }: Props) {
   const [selected, select] = useState('');
   if (source === 'empty' || source === 'unreadable') {
     return <main className="mx-auto w-full max-w-6xl space-y-4">
-      <h1 className="text-3xl font-semibold tracking-tight">Saved Form Catalog</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">Saved Catalog</h1>
       <p role="status">{source === 'empty'
         ? <>No snapshot has been saved for this user and database. Use <code>form_eval.saveCatalog</code> in the Kernel to save one.</>
         : 'The saved snapshot is unavailable. Check the Kernel connection and the catalog file.'}</p>
-      <Link href={route} className={action}>Return to Form Catalog</Link>
+      <Link href={route} className={action}>Return to Catalog</Link>
     </main>;
   }
   const live = source === 'live';
@@ -46,7 +46,7 @@ function CatalogBrowser({ model, route }: Props) {
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div>
         <p className={cn(eyebrow, 'text-blue-700')}>FormServer</p>
-        <H1 className="mt-1 text-3xl font-semibold md:text-3xl">Form Catalog</H1>
+        <H1 className="mt-1 text-3xl font-semibold md:text-3xl">Catalog</H1>
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <span className="flex items-center gap-2 text-sm text-slate-600">
@@ -70,7 +70,7 @@ function CatalogBrowser({ model, route }: Props) {
       {' '}Resource counts exclude Datasets.
     </p>}
     {recorded && <p role="status" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-950">
-      {source === 'offline' ? 'No local Kernel connection is configured.' : 'The live Form Catalog is unavailable.'}
+      {source === 'offline' ? 'No local Kernel connection is configured.' : 'The live Catalog is unavailable.'}
       {' '}This recording includes Shell operations only. Connect the Kernel for Frame schemas, defaults and session resources.
     </p>}
     <CatalogFilters matches={matches} recorded={recorded} query={query} filter={filter}

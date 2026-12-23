@@ -4,6 +4,6 @@ export const monitor = {
   kind: 'specialized',
   section: 'System',
   id: 'monitor',
-  name: 'Logic Monitor',
+  name: 'Monitor',
   route: '/monitor',
 } satisfies Idea['components'][number];

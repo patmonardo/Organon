@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   CheckCircleIcon, ChevronRightIcon, CodeBracketIcon, MagnifyingGlassIcon,
@@ -78,7 +79,7 @@ function TypeScript({ entry, source }: { entry: Entry; source: string }) {
 export default function Generator({ model }: { model: Model; route: string }) {
   const [selected, select] = useState(model.initial);
   const [filter, search] = useState('');
-  const [tab, change] = useState<typeof tabs[number]>('TSJSON');
+  const [tab, change] = useState<typeof tabs[number]>(model.contract ? 'Schemas' : 'TSJSON');
   const entry = model.items.find(item => item.id === selected) ?? model.items[0];
   const plugins = [...new Set(model.items.map(item => item.title))];
   const matches = model.items.filter(item =>
@@ -96,8 +97,22 @@ export default function Generator({ model }: { model: Model; route: string }) {
           <CodeBracketIcon className="size-4" />Studio API</p>
         <h1 className="text-3xl font-semibold tracking-tight">Generator</h1>
       </div>
-      <p className="text-sm text-slate-600">{plugins.length} Plugins · {model.items.length} operations</p>
+      <div className="flex flex-wrap items-center gap-4 text-sm">
+        <p className="text-slate-600">{plugins.length} Plugins · {model.items.length} operations</p>
+        {model.items.some(item => item.id === 'automation.run') &&
+          <Link href="/automation" className="rounded-lg bg-blue-50 px-3 py-2 font-semibold text-blue-700 hover:bg-blue-100">Automation Generator →</Link>}
+      </div>
     </header>
+    {model.contract && <section aria-label="Related contracts" className="space-y-2 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm">
+      <h2 className="font-semibold [overflow-wrap:anywhere]">Kernel model · {model.contract.model}</h2>
+      <p>{model.contract.methods.length > 1 ? "Several methods use this Kernel operation. " : ""}Examples come from the registry.</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {model.contract.methods.map(id => <button key={id} className={button + ' font-mono aria-pressed:border-blue-600 aria-pressed:text-blue-800'}
+          aria-pressed={entry.id === id} onClick={() => { choose(id); change('Schemas'); }}>{id}</button>)}
+        <Link className="font-medium text-blue-700 hover:underline" prefetch={false}
+          href={'/runtime/map?model=' + encodeURIComponent(model.contract.model)}>Browse code →</Link>
+      </div>
+    </section>}
     <div className="grid min-w-0 items-start gap-5 @3xl/studio:grid-cols-[15rem_minmax(0,1fr)]">
       <section aria-label="Plugin APIs" className="min-w-0 overflow-hidden rounded-xl border border-slate-200">
         <div className="relative border-b border-slate-200 p-3">

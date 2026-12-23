@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import { application } from '../../components';
 import { useState } from 'react';
 import { cn } from '@sdk/ui/lib/utils';
 import { ArrowRightIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
@@ -33,6 +35,9 @@ export function ManualPage({ entry, guide, choose }: {
   entry: Entry; guide?: Guide; choose: (name: string) => void;
 }) {
   const call = guide?.calls.find(c => c.name === entry.name);
+  const page = application.components.find(plugin =>
+    (plugin.id === 'algorithms' && ['pagerank', 'degree_centrality', 'wcc'].includes(entry.name)) ||
+    (plugin.id === 'analytics' && ['analytics.gql', 'analytics.sml'].includes(entry.name)));
   return <article className="min-w-0 rounded-xl border border-slate-200 bg-white text-sm leading-6">
     <header className="border-b border-slate-200 px-4 py-5 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -43,6 +48,10 @@ export function ManualPage({ entry, guide, choose }: {
         {qualifiedName(entry.name)}
       </h2>
       <p className="mt-1 text-base text-slate-700">{entry.purpose}</p>
+      {page && <Link className="mt-2 inline-block font-medium text-blue-700 hover:underline"
+        href={page.id === 'algorithms' ? page.href + '?algorithm=' + entry.name : page.href}>
+        Open {page.name} →
+      </Link>}
       <dl className="mt-4 flex flex-wrap gap-3 border-t border-slate-100 pt-3">
         <div className="min-w-0 flex-[3_1_auto]">
           <dt className={label}>Form operator</dt>

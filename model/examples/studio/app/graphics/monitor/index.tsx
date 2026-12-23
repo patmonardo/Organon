@@ -6,13 +6,10 @@ import { MonitorConsole } from './panel';
 export default function Monitor({ model }: { model: ReturnType<typeof load>; route: string }) {
   return <main className="mx-auto w-full max-w-6xl space-y-6">
     <header className="space-y-2">
-      <H1 className="text-3xl font-semibold">Logic Monitor</H1>
+      <H1 className="text-3xl font-semibold">Monitor</H1>
       <p className="text-sm leading-6 text-slate-600">
-        Follow <Link href="/metaframe" prefetch={false} className="text-blue-700 underline">MetaFrame</Link>,{' '}
-        <Link href="/baseframe" prefetch={false} className="text-blue-700 underline">BaseFrame</Link>,{' '}
-        <Link href="/dataframe" prefetch={false} className="text-blue-700 underline">DataFrame</Link>,{' '}<Link href="/catalog" prefetch={false} className="text-blue-700 underline">Form Catalog</Link> and{' '}
-        <Link href="/shell" prefetch={false} className="text-blue-700 underline">Shell</Link> requests across Studio.
-        Pause holds new calls before dispatch.
+        Inspect Kernel requests across Studio. Pause new calls before dispatch, step through a workflow or replay a recorded response.
+        {' '}<Link href="/runtime" className="text-blue-700 underline">View installed runtime modules</Link>
       </p>
     </header>
     {model.local ? <div className="overflow-hidden rounded-xl border border-slate-200"><MonitorConsole /></div>

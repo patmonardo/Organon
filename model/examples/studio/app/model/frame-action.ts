@@ -6,7 +6,7 @@ export function frameTransport() {
 
 // Keep the session and transport on the server. Each Plugin binds its own
 // generated method so the client can only supply that method's program.
-export async function collectFrame<T>(run: (api: ReturnType<typeof studioApi>) => Promise<T>) {
+export async function studioAction<T>(run: (api: ReturnType<typeof studioApi>) => Promise<T>) {
   const { cookies, headers } = await import('next/headers');
   const { activeMonitor, sessionCookie } = await import('./monitor');
   const { studioApi } = await import('./plugin-api');
@@ -15,6 +15,8 @@ export async function collectFrame<T>(run: (api: ReturnType<typeof studioApi>) =
   try {
     return await run(studioApi({ host, monitor }));
   } catch (error) {
-    return { ok: false as const, error: { message: error instanceof Error ? error.message : 'Collection failed' } };
+    return { ok: false as const, error: { message: error instanceof Error ? error.message : 'Studio operation failed' } };
   }
 }
+
+export const collectFrame = studioAction;

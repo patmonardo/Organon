@@ -16,7 +16,7 @@ export function CatalogFilters({ matches, recorded, filter, query, onQuery, onFi
   return <div className="space-y-4">
     <div className="relative">
       <MagnifyingGlassIcon className="absolute left-4 top-3 size-5 text-slate-500" />
-      <input type="search" aria-label="Search Form Catalog" placeholder="Search names, operators, settings and columns"
+      <input type="search" aria-label="Search Catalog" placeholder="Search names, operators, settings and columns"
         className="w-full rounded-xl border-slate-300 py-2.5 pl-12 pr-10 text-sm focus:ring-blue-600 sm:text-base"
         value={query} onChange={event => onQuery(event.target.value)} />
       {query && <button type="button" aria-label="Clear search" onClick={() => onQuery('')} className="absolute right-3 top-3 text-slate-600"><XMarkIcon className="size-5" /></button>}

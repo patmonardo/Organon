@@ -4,7 +4,7 @@ import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../exam
 
 const scope = { user: { username: 'tester' }, databaseId: 'demo' };
 
-describe('Logic Monitor · Absolute Form', () => {
+describe('Monitor · Absolute Form', () => {
   it('steps in submission order across sources and publishes summaries before dispatch', async () => {
     const run = vi.fn(async () => ({ ok: true, output: { entries: [] } }));
     const wire = new StudioMonitor({ name: 'test', mode: 'live', run });

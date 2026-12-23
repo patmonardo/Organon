@@ -1,6 +1,10 @@
 'use client';
 
-import { CommandLineIcon, CubeTransparentIcon, RectangleGroupIcon, RectangleStackIcon, ScaleIcon, ShareIcon, TableCellsIcon } from '@heroicons/react/24/outline';
+import type { ComponentType } from 'react';
+import {
+  ChartBarIcon, CodeBracketIcon, CommandLineIcon, CpuChipIcon, CubeTransparentIcon,
+  QueueListIcon, RectangleGroupIcon, RectangleStackIcon, ScaleIcon, ShareIcon, SignalIcon, TableCellsIcon,
+} from '@heroicons/react/24/outline';
 import { SideNavRenderer } from '../runtime/ui';
 import { application } from '../components';
 
@@ -27,6 +31,21 @@ function PluginIcon({ className }: { className?: string }) {
   </svg>;
 }
 
+const icons: Record<string, ComponentType<{ className?: string }>> = {
+  monitor: SignalIcon,
+  'form-catalog': RectangleGroupIcon,
+  shell: CommandLineIcon,
+  generator: CodeBracketIcon,
+  dataframe: TableCellsIcon,
+  baseframe: CubeTransparentIcon,
+  metaframe: RectangleStackIcon,
+  logicframe: ScaleIcon,
+  graphframe: ShareIcon,
+  algorithms: CpuChipIcon,
+  analytics: ChartBarIcon,
+  automation: QueueListIcon,
+};
+
 export function Navigation() {
   const logo = <span className="flex items-center gap-3 text-xl font-semibold tracking-tight">
     <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8">
@@ -45,19 +64,15 @@ export function Navigation() {
   );
 
   return <SideNavRenderer responsive logo={logo} footer={footer}
-    className="bg-slate-50 max-md:[&_nav>a]:px-2 max-md:[&_nav>a]:text-sm max-sm:[&_nav_svg]:hidden max-sm:[&_nav]:grid max-sm:[&_nav]:grid-cols-2 max-sm:[&_nav>a]:justify-center"
+    className="bg-slate-50 [&_nav>a]:text-sm md:[&_nav]:space-y-0.5 md:[&_nav>a]:py-1.5
+      max-md:[&_nav>h2]:hidden max-md:[&_nav>a]:px-2 max-sm:[&_nav_svg]:hidden
+      max-sm:[&_nav]:grid max-sm:[&_nav]:grid-cols-2 max-sm:[&_nav>a]:justify-center"
     navItems={[
       { name: 'Dashboard', href: '/', icon: DashboardIcon },
       { name: 'Runtime', href: '/runtime', icon: RuntimeIcon },
       ...application.components.map(plugin => ({
-        name: plugin.name, href: plugin.href,
-        icon: plugin.id === 'dataframe' ? TableCellsIcon
-          : plugin.id === 'baseframe' ? CubeTransparentIcon
-          : plugin.id === 'metaframe' ? RectangleStackIcon
-          : plugin.id === 'logicframe' ? ScaleIcon
-          : plugin.id === 'graphframe' ? ShareIcon
-          : plugin.id === 'shell' ? CommandLineIcon
-          : 'section' in plugin && plugin.section === 'System' ? RectangleGroupIcon : PluginIcon,
+        name: plugin.name, href: plugin.href, icon: icons[plugin.id] ?? PluginIcon,
+        section: 'section' in plugin ? plugin.section === 'System' ? undefined : plugin.section : 'Examples',
       })),
     ]} />;
 }
