@@ -87,3 +87,45 @@ it('checks the admission partition and the appearance against the Plan', async (
     await expect(api.metaframe.collect(program)).rejects.toThrow();
   }
 });
+
+it('parses Boolean set composition and checks both operands before dispatch', () => {
+  const script = `const rows = tbl_def({ first: i64([1, 2]), second: i64([2, 2]) });
+    meta_frame(rows, tagger("readings", "noun"), [
+      feature("a", col("first").ge(2)), feature("b", col("second").ge(2)),
+      feature("selected", set_op("difference", "a", "b")),
+    ], plan().select_where("selected").project("first"));`;
+  const program = MF.parseScript(script);
+  expect(program.features[2]).toEqual(feature('selected', MF.set_op('difference', 'a', 'b')));
+  expect(() => MF.parseScript(script.replace('"a", "b"', '"first", "b"'))).toThrow(/Boolean/);
+  expect(() => MF.parseScript(script.replace('"a", "b"', '"a", "absent"'))).toThrow(/Boolean/);
+  expect(() => MF.parseScript(script.replace('"difference"', '"invalid"'))).toThrow();
+});
+
+it('plans images over a projected text function and Boolean predicates', () => {
+  const script = `const rows = tbl_def({ id: str(["t1","t2"]), word: str(["x","x"]), a: bool([true,false]) });
+    meta_frame(rows, tagger("readings","noun"), [feature("b",col("a").eq(true))],
+      plan().image("id","word","a","b").project("id","word","a","b"));`;
+  expect(MF.parseScript(script).plan).toEqual(plan().image('id','word','a','b').project('id','word','a','b'));
+  expect(() => MF.parseScript(script.replace('image("id"', 'image("a"'))).toThrow(/text/);
+  expect(() => MF.parseScript(script.replace('project("id","word","a","b")', 'project("id","word","b")'))).toThrow(/Boolean/);
+});
+
+it('checks the returned image and all preimage witnesses against the projected rows', async () => {
+  const program = meta_frame(tbl_def({ id: str(['t1', 't2']), word: str(['x', 'x']) }),
+    tagger('terms', 'noun'), [feature('a', col('id').eq('t1'))],
+    plan().image('id', 'word', 'a').project('id', 'word', 'a'));
+  const output = {
+    table: {
+      columns: MF.schemaOf(program).map(f => ({ ...f, nulls: 0, distinct: f.name === 'word' ? 1 : 2 })),
+      rows: [{ id: 't1', word: 'x', a: true }, { id: 't2', word: 'x', a: false }],
+      plan: { authored: 'SELECT', optimized: 'SELECT' },
+    },
+    admitted: ['a'], refused: [],
+    images: [{ predicate: 'a', values: ['x'], preimage: ['t1', 't2'] }],
+  };
+  const run = vi.fn(async () => ({ ok: true, output }));
+  const api = studioApi({ kernel: { name: 'test', run } });
+  await expect(api.metaframe.collect(program)).resolves.toMatchObject({ ok: true, output });
+  output.images[0].preimage = ['t1', 't1'];
+  await expect(api.metaframe.collect(program)).rejects.toThrow(/preimage/);
+});

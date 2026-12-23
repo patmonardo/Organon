@@ -16,14 +16,37 @@ use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSo
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::feature::mediator::FeatureId;
+use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
+use crate::collections::dataset::model::ModelSpec;
 use crate::collections::dataset::plan::{
-    expr_output_names, expr_root_names, Plan, PlanError, Step,
+    expr_output_names, expr_root_names, Determination, JudgmentInput, Plan, PlanError, RefusalReason, Step,
 };
 
 pub use crate::collections::dataset::dsl::expressions::feature::FeatureExpr;
 pub use crate::collections::dataset::dsl::namespaces::feature::{
     FeatureExprNs, FeatureNs as FeatureNamespace,
 };
+
+/// Pointwise composition of two Boolean predicates on the same carrier.
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SetOperation {
+    Intersection,
+    Union,
+    Difference,
+    Symmetric,
+}
+
+impl SetOperation {
+    pub(crate) fn apply(self, left: Expr, right: Expr) -> Expr {
+        match self {
+            Self::Intersection => left.and(right),
+            Self::Union => left.or(right),
+            Self::Difference => left.and(right.not()),
+            Self::Symmetric => left.xor(right),
+        }
+    }
+}
 
 /// An executable proposal, in the order its operations were authored.
 #[derive(Debug, Clone)]
@@ -68,6 +91,41 @@ impl Feature {
             operations: vec![Step::WithColumns(vec![expr.alias(name.as_str())])],
             id: None,
         }
+    }
+
+    /// A total finite text lookup. A key outside the graph must fail.
+    pub(crate) fn lookup(
+        input: &str,
+        output: &str,
+        graph: &std::collections::BTreeMap<String, String>,
+    ) -> Self {
+        use crate::collections::dataframe::pl::{NamedFrom, Series};
+        use crate::collections::dataframe::col_exact;
+
+        let keys = graph.keys().map(String::as_str).collect::<Vec<_>>();
+        let values = graph.values().map(String::as_str).collect::<Vec<_>>();
+        let expr = col_exact(input).replace_strict(
+            lit(Series::new("".into(), keys)),
+            lit(Series::new("".into(), values)),
+            None,
+            Some(DataType::String),
+        );
+        Self::additive(output, expr)
+    }
+
+    /// The characteristic predicate of a finite set of text keys. Capture
+    /// the identities, leaving record order and other attributes to the Base.
+    pub fn membership(name: &str, key: &str, members: &std::collections::BTreeSet<String>) -> Self {
+        Self::additive(name, Self::membership_expr(key, members))
+    }
+
+    pub(crate) fn membership_expr(key: &str, members: &std::collections::BTreeSet<String>) -> Expr {
+        use crate::collections::dataframe::pl::{NamedFrom, Series};
+        use crate::collections::dataframe::{col_exact, lit};
+
+        let values: Vec<_> = members.iter().map(String::as_str).collect();
+        let keys = lit(Series::new("".into(), values)).implode(false);
+        col_exact(key).is_in(keys, false)
     }
 
     /// Create a `Feature` and enforce that the plan ends in an `item` step.
@@ -189,6 +247,47 @@ impl Feature {
             Step::Batch(n) => Some(*n),
             _ => None,
         })
+    }
+}
+
+impl Feature {
+    /// Bind this operation as the sole row Feature of a Model. The Model
+    /// identity may differ from the name of the column it predicts.
+    pub fn as_model(&self, id: &str, plan: Plan) -> Result<MetaFrame, MetaFrameError> {
+        let name = self
+            .name()
+            .ok_or(MetaFrameError::MissingFeatureName { index: 0 })?;
+        if self.is_additive() && self.added_columns().is_empty() {
+            return Err(MetaFrameError::RefusedPrediction {
+                feature: name.into(),
+                reason: RefusalReason::Unrealizable,
+                ground: "a prediction needs an output column".into(),
+            });
+        }
+        let frame = MetaFrame::build(
+            ModelSpec::features(id),
+            None,
+            vec![JudgmentInput::contingent(self.clone()).of_each_row()],
+            plan,
+        )?;
+        Ok(frame.require_prediction(name))
+    }
+
+    fn standalone(&self) -> Result<MetaFrame, MetaFrameError> {
+        let name = self
+            .name()
+            .ok_or(MetaFrameError::MissingFeatureName { index: 0 })?;
+        self.as_model(name, Plan::from_var("cases").named(name))
+    }
+}
+
+impl Determination for Feature {
+    fn fit(&self, observations: &BaseFrame) -> Result<MetaFrame, MetaFrameError> {
+        self.standalone()?.fit(observations)
+    }
+
+    fn predict(&self, cases: &BaseFrame) -> Result<BaseFrame, MetaFrameError> {
+        self.standalone()?.predict(cases)
     }
 }
 

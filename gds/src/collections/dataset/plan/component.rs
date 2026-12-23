@@ -157,6 +157,12 @@ impl Plan {
         Self::new(PlanSource::Base(base))
     }
 
+    /// Substitute only the input. Keep the authored steps, principle and anchors,
+    /// and take the supplied Base's Path through the usual PlanSource::Base route.
+    pub(crate) fn bind_base(&mut self, base: &crate::collections::dataset::BaseFrame) {
+        self.source = PlanSource::Base(base.clone());
+    }
+
     /// Bind a Feature's named operations to a source for standalone execution.
     /// Model admission still goes through preparation and `admit_feature`.
     pub fn from_feature(source: PlanSource, feature: &Feature) -> Self {

@@ -12,12 +12,14 @@ use std::collections::BTreeSet;
 use super::appropriateness::{Meaning, MeaningSchema, RealizedMeanings, Relation};
 use super::core::{ModelKind, ModelSpec, ModelView};
 use super::formed::{FormedFrame, Row, RowRefusal};
-use super::seed::SeedForce;
+use super::seed::{one_test, SeedForce};
 use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::core::table::{Rows, Table};
-use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
+use crate::collections::dataset::feature::{FeatStruct, FeatValue, Feature};
+use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
+use crate::collections::dataset::plan::{Determination, JudgmentInput, Plan};
 
 /// Read the stage's Node appearance for the Form. Missing and non-text
 /// columns supply no valuation. Null cells do not assert a meaning.
@@ -110,6 +112,93 @@ pub struct Model {
     pub essence: Option<FeatStruct>,
     /// What the seed asserts of the rows; carried, so the next stage means what this one did.
     pub seed_force: SeedForce,
+}
+
+impl Model {
+    /// A classifier asks whether each row falls under the given sort.
+    /// Other sorts lie outside its focus. They do not contradict an axiom.
+    pub fn of_sort(
+        id: &str,
+        form: MeaningSchema,
+        attribute: &str,
+        sort: &str,
+    ) -> Result<Self, MetaFrameError> {
+        let model = Self {
+            spec: ModelSpec::features(id),
+            schema: Some(form),
+            essence: Some(FeatStruct::dict(
+                [(attribute.into(), FeatValue::text(sort))].into(),
+            )),
+            seed_force: SeedForce::Focus,
+        };
+        model.row_predicate(id)?;
+        Ok(model)
+    }
+
+    /// Read this Model's evidenced sort as a predicate in a larger Plan.
+    /// Keep the sentence with the computation so the receiving Form can
+    /// judge it. The extension includes every subsort in the source Form.
+    pub fn as_feature(&self, name: &str) -> Result<JudgmentInput, MetaFrameError> {
+        Ok(self.row_predicate(name)?.1)
+    }
+
+    fn row_predicate(&self, name: &str) -> Result<(&MeaningSchema, JudgmentInput), MetaFrameError> {
+        if self.spec.id.0.is_empty() {
+            return Err(MetaFrameError::MissingModel);
+        }
+        let invalid = |reason: &str| MetaFrameError::InvalidPredicate {
+            model: self.spec.id.0.clone(),
+            reason: reason.into(),
+        };
+        let mark = self
+            .essence
+            .as_ref()
+            .ok_or_else(|| invalid("missing essence"))?;
+        let (attribute, sort) = one_test(mark)
+            .ok_or_else(|| invalid("expected one attribute test such as [kind='cat']"))?;
+        let form = self
+            .schema
+            .as_ref()
+            .ok_or_else(|| invalid("missing Form"))?;
+        if !matches!(form.entries().get(&attribute), Some(Meaning::Sort(_))) || !form.admits(mark) {
+            return Err(invalid(&format!(
+                "the Form does not license {attribute} = {sort}"
+            )));
+        }
+        let taxonomy = form
+            .taxonomy()
+            .filter(|t| t.contains(&sort))
+            .ok_or_else(|| invalid(&format!("no hierarchy for sort `{sort}`")))?;
+        let feature = Feature::membership(name, &attribute, &taxonomy.cases(&sort));
+        Ok((
+            form,
+            JudgmentInput::optional(feature, mark.clone()).of_each_row(),
+        ))
+    }
+
+    fn predicate_frame(&self) -> Result<MetaFrame, MetaFrameError> {
+        let name = &self.spec.id.0;
+        let (schema, predicate) = self.row_predicate(name)?;
+        let frame = MetaFrame::build(
+            self.spec.clone(),
+            self.essence.clone(),
+            vec![predicate],
+            Plan::from_var("cases").named(name),
+        )?
+        .with_schema(schema.clone())
+        .with_seed_force(self.seed_force);
+        Ok(frame.require_prediction(name))
+    }
+}
+
+impl Determination for Model {
+    fn fit(&self, observations: &BaseFrame) -> Result<MetaFrame, MetaFrameError> {
+        self.predicate_frame()?.fit(observations)
+    }
+
+    fn predict(&self, cases: &BaseFrame) -> Result<BaseFrame, MetaFrameError> {
+        self.predicate_frame()?.predict(cases)
+    }
 }
 
 impl Model {

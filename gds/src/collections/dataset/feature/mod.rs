@@ -3,6 +3,7 @@
 //! Keep `mod.rs` structural; the executable Feature lives in `component.rs`.
 
 mod component;
+mod derived;
 pub mod featstruct;
 mod frames;
 pub mod mediator;
@@ -11,6 +12,7 @@ mod scaffolding;
 pub mod spec;
 
 pub use component::*;
+pub use derived::DerivedFeature;
 pub use featstruct::*;
 pub use frames::*;
 pub use mediator::*;

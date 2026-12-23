@@ -1,6 +1,6 @@
 //! BaseFrame's Node Component.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::data::NodeData;
 use super::object::{KeyedColumn, NodeColumn, NodeObject, NodeValue};
@@ -261,6 +261,12 @@ impl Node {
 
     pub fn fingerprint(&self) -> String {
         self.column.dataframe().fingerprint()
+    }
+
+    /// The finite set of identities in this appearance. Refuse missing, null,
+    /// non-text or duplicate keys instead of silently collapsing records.
+    pub fn text_keys(&self, key: &str) -> Result<BTreeSet<String>, String> {
+        Ok(self.keyed_column(key, key)?.values.into_keys().collect())
     }
 
     pub(crate) fn keyed_column(&self, key: &str, attribute: &str) -> Result<KeyedColumn, String> {

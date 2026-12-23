@@ -70,6 +70,7 @@ polars = { version = "0.55.2", features = [
     "ipc",
     "csv",
     "is_in",
+    "replace",
     "zip_with",
     "round_series",
     "repeat_by",

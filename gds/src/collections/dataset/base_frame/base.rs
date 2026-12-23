@@ -98,6 +98,28 @@ impl BaseFrame {
         Self::materialize(self.scan_appearance().filter(predicate))
     }
 
+    /// Literal substring search across record fields, ignoring case. A null
+    /// field contributes no match. A blank search retains the current Path.
+    pub fn search_text(&self, fields: &[&str], query: &str) -> PolarsResult<Self> {
+        use crate::collections::dataframe::{col_exact, lit};
+
+        let query = query.trim().to_lowercase();
+        if query.is_empty() {
+            return Ok(self.clone());
+        }
+        let predicate = fields.iter().fold(lit(false), |matches, field| {
+            matches.or(
+                col_exact(field)
+                    .str()
+                    .to_lowercase()
+                    .str()
+                    .contains_literal(lit(query.clone()))
+                    .fill_null(lit(false)),
+            )
+        });
+        self.filter(predicate)
+    }
+
     /// Execute a query and retain its Link and Path with the Node appearance.
     pub(crate) fn materialize(query: GDSLazyFrame) -> PolarsResult<Self> {
         Self::collect_link(Link::new(query))

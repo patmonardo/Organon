@@ -1,8 +1,9 @@
-//! The inline tagger subset of dataset_meta_frame. Studio supplies the design.
+//! The inline Feature and tagger subset of dataset_meta_frame. Studio supplies the design.
 //! The Kernel judges the marks and materializes the feature-based Plan.
 use super::dataframe::{identifier, inline_frame, table, Expression, InputColumn};
 use crate::collections::dataframe::{functions::col_exact, pl::DataType};
 use crate::collections::dataset::{
+    feature::SetOperation,
     meta_frame::MetaFrame,
     model::appropriateness::MeaningSchema,
     plan::{EvalMode, PlanEnv},
@@ -19,16 +20,16 @@ use std::{
 #[serde(deny_unknown_fields)]
 pub(super) struct Program {
     columns: Vec<InputColumn>,
-    model: Tagger,
+    model: ModelInput,
     features: Vec<Mark>,
     plan: Projection,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
-struct Tagger {
+struct ModelInput {
     id: String,
-    pos: Pos,
+    pos: Option<Pos>,
 }
 
 #[derive(Deserialize)]
@@ -59,7 +60,14 @@ struct Mark {
 #[derive(Deserialize)]
 #[serde(untagged, deny_unknown_fields)]
 enum Calculation {
-    Length { len_chars: String },
+    Length {
+        len_chars: String,
+    },
+    Set {
+        set_op: SetOperation,
+        left: String,
+        right: String,
+    },
     Column(Expression),
 }
 
@@ -68,6 +76,17 @@ enum Calculation {
 struct Projection {
     select_where: Option<String>,
     project: Vec<String>,
+    image: Option<Image>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Image {
+    input: String,
+    output: String,
+    predicates: Vec<String>,
+    #[serde(default)]
+    relation: bool,
 }
 
 pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
@@ -78,7 +97,7 @@ pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
         plan,
     } = program;
     if !identifier(&model.id) || !(1..=16).contains(&features.len()) {
-        return Err("Expected a tagger identifier and 1–16 Features".into());
+        return Err("Expected a Model identifier and 1–16 Features".into());
     }
     let frame = inline_frame(columns)?;
     let mut fields: HashMap<_, _> = frame
@@ -89,6 +108,9 @@ pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
         .collect();
     let mut marks = Vec::new();
     for mark in features {
+        if mark.pos.is_some() && model.pos.is_none() {
+            return Err("A part-of-speech mark requires a tagger".into());
+        }
         if !identifier(&mark.name) || fields.contains_key(&mark.name) {
             return Err("Features must add distinct new columns".into());
         }
@@ -109,8 +131,23 @@ pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
                     DataType::Int64,
                 )
             }
+            Calculation::Set {
+                set_op,
+                left,
+                right,
+            } => {
+                if fields.get(&left) != Some(&DataType::Boolean)
+                    || fields.get(&right) != Some(&DataType::Boolean)
+                {
+                    return Err("set_op requires two Boolean columns".into());
+                }
+                (
+                    set_op.apply(col_exact(&left), col_exact(&right)),
+                    DataType::Boolean,
+                )
+            }
             Calculation::Column(expr) if expr.alias.is_none() => expr.lower(&fields)?,
-            _ => return Err("Expected len_chars or an unaliased column expression".into()),
+            _ => return Err("Expected set_op, len_chars or an unaliased column expression".into()),
         };
         fields.insert(mark.name.clone(), dtype);
         let feature = Feature::additive(mark.name, expr);
@@ -135,20 +172,30 @@ pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
         }
         query = query.select_where(predicate);
     }
+    let (kind, input, output) = match &model.pos {
+        Some(_) => (ModelKind::Tagger, ModelView::Tokens, ModelView::Tags),
+        None => (
+            ModelKind::FeatureModel,
+            ModelView::Features,
+            ModelView::Features,
+        ),
+    };
     let spec = ModelSpec {
         id: ModelId(model.id),
-        kind: ModelKind::Tagger,
-        input: ModelView::Tokens,
-        output: ModelView::Tags,
+        kind,
+        input,
+        output,
         description: None,
     };
-    let meta = MetaFrame::build(
+    let mut meta = MetaFrame::build(
         spec,
-        Some(model.pos.mark()),
+        model.pos.as_ref().map(Pos::mark),
         marks,
         query.project(plan.project),
-    )?
-    .with_schema(MeaningSchema::new().atoms("pos", ["noun", "verb"]));
+    )?;
+    if model.pos.is_some() {
+        meta = meta.with_schema(MeaningSchema::new().atoms("pos", ["noun", "verb"]));
+    }
     let expanded = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
     let admission = expanded.admission();
     let refused: Vec<_> = admission
@@ -165,5 +212,94 @@ pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
         expanded.lowered().explain(false)?,
         expanded.optimized()?.explain(),
     )?;
-    Ok(json!({"table": appearance, "admitted": admission.admitted(), "refused": refused}))
+    let mut result =
+        json!({"table": appearance, "admitted": admission.admitted(), "refused": refused});
+    if let Some(image) = plan.image {
+        if !(1..=16).contains(&image.predicates.len())
+            || image.predicates.iter().collect::<HashSet<_>>().len() != image.predicates.len()
+        {
+            return Err("image requires 1–16 distinct predicates".into());
+        }
+        let trace = if image.relation {
+            Plan::trace_relation_images
+        } else {
+            Plan::trace_images
+        };
+        result["images"] = json!(trace(
+            &expanded.base(),
+            &image.input,
+            &image.output,
+            &image.predicates,
+        )?);
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_operations_lower_boolean_features_and_reject_non_predicates() {
+        let program = |op: &str, right: &str| {
+            json!({
+                "columns": [
+                    {"name":"first","dtype":"i64","values":[2,2,1,0]},
+                    {"name":"second","dtype":"i64","values":[2,1,2,0]}
+                ],
+                "model":{"id":"readings","pos":"noun"},
+                "features":[
+                    {"name":"a","expr":{"column":"first","ops":[{"op":"ge","value":2}]}},
+                    {"name":"b","expr":{"column":"second","ops":[{"op":"ge","value":2}]}},
+                    {"name":"selected","expr":{"set_op":op,"left":"a","right":right}}
+                ],
+                "plan":{"project":["selected"]}
+            })
+        };
+        for (op, expected) in [
+            ("intersection", [true, false, false, false]),
+            ("union", [true, true, true, false]),
+            ("difference", [false, true, false, false]),
+            ("symmetric", [false, true, true, false]),
+        ] {
+            let result = collect(Program::deserialize(program(op, "b")).unwrap()).unwrap();
+            assert_eq!(result["admitted"], json!(["a", "b", "selected"]));
+            assert_eq!(
+                result["table"]["rows"],
+                json!(expected.map(|selected| json!({"selected": selected})))
+            );
+        }
+        for right in ["first", "missing"] {
+            let input = Program::deserialize(program("union", right)).unwrap();
+            assert!(collect(input).unwrap_err().to_string().contains("Boolean"));
+        }
+        assert!(Program::deserialize(program("unknown", "b")).is_err());
+    }
+}
+
+#[cfg(test)]
+mod image_tests {
+    use super::*;
+
+    #[test]
+    fn plan_returns_images_and_all_preimage_witnesses_by_id() {
+        let program = json!({
+            "columns":[
+                {"name":"id","dtype":"str","values":["t3","t1","t2"]},
+                {"name":"word","dtype":"str","values":["judgment","concept","judgment"]},
+                {"name":"score","dtype":"i64","values":[0,1,2]}
+            ],
+            "model":{"id":"readings","pos":"noun"},
+            "features":[{"name":"a","expr":{"column":"score","ops":[{"op":"ge","value":2}]}}],
+            "plan":{"project":["id","word","a"],"image":{"input":"id","output":"word","predicates":["a"]}}
+        });
+        let output = collect(Program::deserialize(&program).unwrap()).unwrap();
+        assert_eq!(
+            output["images"],
+            json!([{"predicate":"a","values":["judgment"],"preimage":["t2","t3"]}])
+        );
+        let mut invalid = program;
+        invalid["columns"][0]["values"][1] = json!("t3");
+        assert!(collect(Program::deserialize(&invalid).unwrap()).is_err());
+    }
 }

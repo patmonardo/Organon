@@ -40,3 +40,16 @@ pub struct ModelSpec {
     pub output: ModelView,
     pub description: Option<String>,
 }
+
+impl ModelSpec {
+    /// A Model over record Features, with the same representation on return.
+    pub fn features(id: impl Into<String>) -> Self {
+        Self {
+            id: ModelId(id.into()),
+            kind: ModelKind::FeatureModel,
+            input: ModelView::Features,
+            output: ModelView::Features,
+            description: None,
+        }
+    }
+}

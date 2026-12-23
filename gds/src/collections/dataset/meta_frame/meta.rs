@@ -1,6 +1,6 @@
 //! MetaFrame is the Learning view of Model, Feature, and Plan.
 //!
-//! A MetaFrame rationalizes the Polars DataFrame. Its Model is a prepared
+//! A MetaFrame determines a BaseFrame. Its Model is a prepared
 //! [`ModelEssence`] (the Model and its marked Features, resolved by unification),
 //! its Features are additive columns, and its Plan is a relational composition
 //! over the frame the Features expand. It is deferred: nothing runs until
@@ -13,12 +13,23 @@
 //! image, and the lowered Polars plan. Nonappearance is kept with its reasons,
 //! queryable as a DataFrame, and is never dropped silently.
 //!
+//! In the BF:MF Chakra, [`MetaFrame::fit`] returns a revised MetaFrame and
+//! [`MetaFrame::predict`] returns a realized BaseFrame. [`MetaFrame::process`]
+//! exposes the underlying stage, including the grounds of admission.
+//!
+//! ```ignore
+//! let fitted = model.fit(&observations)?;
+//! let predicted = fitted.predict(&new_cases)?;
+//! ```
+//!
 //! A Plan is closed over MetaFrames: [`MetaFrameMaterialization::then`] takes the
 //! expanded result as the source of the next MetaFrame, so
 //! `Plan(MetaFrame) -> MetaFrame'`. Each stage's record is carried forward in
 //! [`MetaFrameMaterialization::history`]. Stage boundaries are deliberately
 //! eager: an admitted appearance is a persistent Frame, a realized determination,
 //! and the next stage reads it as such rather than as a deferred plan.
+
+use std::sync::Arc;
 
 use crate::collections::dataframe::pl::PolarsResult;
 
@@ -48,11 +59,24 @@ use crate::collections::dataframe::GDSIrPlan;
 use crate::collections::dataset::plan::{
     Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport,
     JudgmentWarrant, Plan,
-    PlanEnv, PlanError, PlanPreparation, PlanPreparationError, PlannerError,
+    PlanEnv, PlanError, PlanPreparation, PlanPreparationError, PlannerError, RefusalReason,
 };
 
 #[derive(Debug, thiserror::Error)]
 pub enum MetaFrameError {
+    #[error("Model `{model}` cannot supply a predicate: {reason}")]
+    InvalidPredicate { model: String, reason: String },
+
+    #[error("Feature `{feature}` refused ({reason:?}): {ground}")]
+    RefusedPrediction {
+        feature: String,
+        reason: RefusalReason,
+        ground: String,
+    },
+
+    #[error("cannot derive Feature `{feature}`: {reason}")]
+    InvalidDerivation { feature: String, reason: String },
+
     #[error("MetaFrame requires a Model anchor")]
     MissingModel,
 
@@ -122,6 +146,11 @@ pub struct MetaFrame {
     essence: ModelEssence,
     plan: Plan,
     lineage: Vec<StageRecord>,
+    // A fit informs the Model. Its output need not be the next input.
+    last_fit: Option<Arc<StageRecord>>,
+    // An explicit prediction requires its own admission and all its providers.
+    // A same-named input cannot substitute for a refused Feature.
+    required_prediction: Option<String>,
     schema: Option<MeaningSchema>,
     dependencies: FeatureDependencies,
 }
@@ -142,6 +171,11 @@ impl MetaFrame {
         Ok(Self::from_preparation(plan.prepare(marks, spec, seed)?))
     }
 
+    pub(crate) fn require_prediction(mut self, feature: &str) -> Self {
+        self.required_prediction = Some(feature.to_owned());
+        self
+    }
+
     /// Observe an already-prepared Model and its Features under this Plan.
     pub fn from_essence(essence: ModelEssence, plan: Plan) -> Result<Self, MetaFrameError> {
         Ok(Self::from_preparation(plan.bind_prepared(essence)?))
@@ -152,6 +186,7 @@ impl MetaFrame {
         let mut trial = Self::from_essence(essence, self.plan.clone())?;
         trial.schema = self.schema.clone();
         trial.lineage = self.lineage.clone();
+        trial.last_fit = self.last_fit.clone();
         Ok(trial)
     }
 
@@ -160,6 +195,8 @@ impl MetaFrame {
             essence: prepared.essence,
             plan: prepared.plan,
             lineage: Vec::new(),
+            last_fit: None,
+            required_prediction: None,
             schema: None,
             dependencies: prepared.dependencies,
         }
@@ -249,6 +286,78 @@ impl MetaFrame {
         &self.lineage
     }
 
+    /// Run the complete Model–Feature–Plan stage on an explicit BaseFrame.
+    /// The input replaces the Plan's source for this call only. A new population
+    /// starts a fresh appearance history, even when the Model came from `then`.
+    pub fn process(&self, base: &BaseFrame) -> Result<MetaFrameMaterialization, MetaFrameError> {
+        let mut bound = self.clone();
+        bound.plan.bind_base(base);
+        if let Some(previous) = bound.lineage.last() {
+            if previous.end != base.fingerprint() {
+                bound.lineage.clear();
+            }
+        }
+        bound.materialize(&PlanEnv::new(), EvalMode::Fit)
+    }
+
+    fn check_prediction(&self, admission: &Admission) -> Result<(), MetaFrameError> {
+        let Some(name) = &self.required_prediction else {
+            return Ok(());
+        };
+        if admission.refused().is_empty() {
+            return Ok(());
+        }
+        let providers = self.dependencies.upstream(name);
+        if let Some(refusal) = admission.refused().iter()
+            .find(|r| &r.feature == name || providers.contains(&r.feature))
+        {
+            return Err(MetaFrameError::RefusedPrediction {
+                feature: refusal.feature.clone(),
+                reason: refusal.reason,
+                ground: refusal.ground.clone(),
+            });
+        }
+        Ok(())
+    }
+
+    /// BF → MF. Use the stage's evidenced essence as the next seed of this
+    /// same Model and reconsider its original Features under the same Form.
+    /// Only executed Model marks extend the seed. A row judgment stays local
+    /// to its rows. Execution alone does not prove a mark true of every row.
+    ///
+    /// This is structural fitting. It preserves the authored Plan and its
+    /// source, so one can apply the fitted Model to a different BaseFrame.
+    /// An optional mark entailed by the new seed becomes necessary and can
+    /// constrain subsequent predictions. Unmarked Features add no new seed.
+    pub fn fit(&self, base: &BaseFrame) -> Result<Self, MetaFrameError> {
+        let mut stage = self.process(base)?;
+        let record = stage
+            .history
+            .pop()
+            .expect("a materialization records its stage");
+        let mut fitted = self.clone();
+        fitted.essence.seed = record.essence.clone();
+        fitted.essence = fitted
+            .plan
+            .reprepare_essence(&fitted.essence, fitted.schema(), fitted.seed_force())
+            .map_err(MetaFrameError::Preparation)?;
+        fitted.last_fit = Some(Arc::new(record));
+        Ok(fitted)
+    }
+
+    /// The most recent fit's in-memory evidence, including refused Features.
+    /// This is separate from the contiguous source history in [`Self::lineage`].
+    pub fn last_fit(&self) -> Option<&StageRecord> {
+        self.last_fit.as_deref()
+    }
+
+    /// MF → BF. Apply the current Model without revising it. The returned
+    /// BaseFrame retains Node, Link and Path. Use [`Self::process`] instead
+    /// when the caller also needs the admission and judgment reports.
+    pub fn predict(&self, base: &BaseFrame) -> Result<BaseFrame, MetaFrameError> {
+        Ok(self.process(base)?.base)
+    }
+
     /// Names offered to this stage, including Features later refused. These
     /// Plan anchors are not a Model's established Marks or its admitted terms.
     pub fn feature_anchors(&self) -> &[String] {
@@ -295,6 +404,7 @@ impl MetaFrame {
                 }
                 PlannerError::Plan(error) => MetaFrameError::Plan(error),
             })?;
+        self.check_prediction(&stage.admission)?;
         let mut history = self.lineage.clone();
         history.push(StageRecord {
             model: self.model_anchor().to_string(),
@@ -1203,6 +1313,157 @@ mod tests {
 
     fn parsed(text: &str) -> FeatStruct {
         parse_featstruct(text).expect("featstruct")
+    }
+
+    #[test]
+    fn process_preserves_the_bound_path_and_only_contiguous_history() {
+        let first = first_stage(&["value"]);
+        let next = first
+            .then(spec("model:second"), vec![double()], |plan| plan)
+            .unwrap();
+        let continued = next.process(&first.base()).unwrap();
+        assert_eq!(continued.history().len(), 2);
+        assert!(continued.history_is_continuous());
+        assert!(continued.lowered().kinds().contains(&"Filter"));
+
+        let other = first.base().filter(col("value").gt(lit(2_i64))).unwrap();
+        let independent = next.process(&other).unwrap();
+        assert_eq!(independent.history().len(), 1);
+        assert_eq!(independent.history()[0].beginning, other.fingerprint());
+        assert_eq!(independent.base().row_count(), 1);
+        assert_eq!(next.lineage().len(), 1);
+    }
+
+    #[test]
+    fn fit_revises_the_model_and_prediction_uses_the_new_base() {
+        use crate::collections::dataset::core::table::{Rows, Table};
+        use crate::collections::dataset::plan::{Modality, PlanSource};
+
+        let training = Table::new("training")
+            .text("pos", ["noun"])
+            .opt_i64("value", vec![Some(4)])
+            .build_base()
+            .unwrap();
+        let unseen = Table::new("unseen")
+            .text("pos", ["noun", "verb", "noun"])
+            .opt_i64("value", vec![Some(5), Some(8), Some(9)])
+            .build_base()
+            .unwrap()
+            .filter(col("value").gt(lit(5_i64)))
+            .unwrap();
+
+        let model = MetaFrame::build(
+            spec("model:words"),
+            None,
+            vec![JudgmentInput::optional(
+                additive("double", col("value") * lit(2_i64)),
+                parsed("[pos='noun']"),
+            )],
+            Plan::from_var("tokens").named("scores").project(["double"]),
+        )
+        .unwrap()
+        .with_schema(tagger())
+        .with_seed_force(SeedForce::Focus);
+
+        let fitted = model.fit(&training).unwrap();
+        let receipt = fitted.last_fit().unwrap();
+        assert_eq!(receipt.beginning, training.fingerprint());
+        assert_eq!(receipt.plan.as_deref(), Some("scores"));
+        assert_eq!(receipt.admission.admitted(), ["double"]);
+        assert_eq!(fitted.essence().seed, Some(parsed("[pos='noun']")));
+        assert_eq!(fitted.seed_force(), SeedForce::Focus);
+        assert_eq!(fitted.schema(), model.schema());
+        assert!(matches!(fitted.plan().source(), PlanSource::Var(v) if v == "tokens"));
+        assert_eq!(
+            fitted.judgment("double").unwrap().modality,
+            Modality::Necessary
+        );
+        assert_eq!(
+            model.judgment("double").unwrap().modality,
+            Modality::Contingent
+        );
+        assert!(model.last_fit().is_none());
+        assert!(model.essence().seed.is_none());
+
+        // Only the fitted Model enforces the mark. Neither prediction learns.
+        assert_eq!(model.predict(&unseen).unwrap().row_count(), 2);
+        let predicted = fitted.predict(&unseen).unwrap();
+        assert_eq!(predicted.column_names(), ["double"]);
+        assert_eq!(
+            Rows::of_base("words", "scores", &predicted)
+                .opt_i64("double")
+                .unwrap(),
+            [Some(18)]
+        );
+        assert_eq!(
+            predicted.path().collect().unwrap().fingerprint(),
+            predicted.fingerprint()
+        );
+        assert_eq!(unseen.row_count(), 2);
+        assert_eq!(fitted.last_fit().unwrap().beginning, training.fingerprint());
+        let inspection = fitted.process(&unseen).unwrap();
+        assert_eq!(inspection.base().fingerprint(), predicted.fingerprint());
+        assert_eq!(inspection.history().len(), 1);
+        assert_eq!(inspection.history()[0].beginning, unseen.fingerprint());
+    }
+
+    #[test]
+    fn fit_records_refusals_and_never_promotes_row_judgments() {
+        use crate::collections::dataset::core::table::Table;
+
+        let base = Table::new("values")
+            .opt_i64("value", vec![Some(7)])
+            .build_base()
+            .unwrap();
+        let model = MetaFrame::build(
+            spec("model:observations"),
+            None,
+            vec![
+                JudgmentInput::required(
+                    additive("absent", col("missing") + lit(1_i64)),
+                    parsed("[pos='verb']"),
+                ),
+                JudgmentInput::optional(
+                    additive("positive", col("value").gt(lit(0_i64))),
+                    parsed("[number='sg']"),
+                )
+                .of_each_row(),
+            ],
+            Plan::from_var("observations"),
+        )
+        .unwrap();
+        let fitted = model.fit(&base).unwrap();
+        let admission = &fitted.last_fit().unwrap().admission;
+        assert!(admission.is_admitted("positive"));
+        assert_eq!(admission.refused()[0].feature, "absent");
+        assert_eq!(admission.refused()[0].reason, RefusalReason::Unrealizable);
+        assert!(fitted.essence().seed.is_none());
+        assert_eq!(fitted.feature_anchors(), model.feature_anchors());
+    }
+
+    #[test]
+    fn both_directions_refuse_an_unavailable_projection_without_falling_back_to_the_old_base() {
+        use crate::collections::dataset::core::table::Table;
+
+        let other = Table::new("other")
+            .text("word", ["concept"])
+            .build_base()
+            .unwrap();
+        let model = MetaFrame::build(
+            spec("model:required"),
+            None,
+            vec![double()],
+            Plan::from_dataset(numbers()).project(["double"]),
+        )
+        .unwrap();
+        for error in [
+            model.fit(&other).unwrap_err(),
+            model.predict(&other).unwrap_err(),
+        ] {
+            assert!(matches!(error, MetaFrameError::Unresolved { .. }));
+            assert!(error.to_string().contains("Feature `double` was refused"));
+        }
+        assert!(model.materialize(&PlanEnv::new(), EvalMode::Fit).is_ok());
     }
 
     #[test]

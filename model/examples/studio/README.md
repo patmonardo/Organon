@@ -365,6 +365,128 @@ call. The [Collections adapter](../../../gds/src/applications/collections/direct
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
 
+### Typed sets and functions
+
+[Typed sets](http://localhost:3001/metaframe?study=sets) asks when two readers
+agree. Each reader scores six Tokens from 0 to 2. Click a score to change it.
+The [Model](app/model/metaframe-sets.ts) defines a small experiment independently
+of those observations. The [TSX study](app/graphics/metaframe/typed-sets.tsx)
+applies it with `metaFrame(design).process(base)`.
+
+1. Start with **Token ID** and **Both**. A marks “judgment” at t2 and B at t3.
+   Only t1 belongs to both sets. Change t1's A score to 0 for an empty intersection.
+2. **Reset** and choose **Word**. Mapping each set to spellings before
+   intersecting adds “judgment”. Switch to **Either** to see why the two
+   orders agree for union.
+3. Choose **A by Token · B by Word**. The proposed Plan requires both operands
+   to have the same element type. Studio withholds the result and shows
+   two ways to satisfy the requirement.
+
+The RSX tab sketches the proposed notation. **Check with Kernel** runs the
+`baseframe.collect` node match and passes the observations to `metaframe.collect`.
+MetaFrame computes A, B and their composition with a third Boolean Feature,
+for example `feature("selected", set_op("intersection", "a", "b"))`.
+Studio checks all three values by Token ID, including excluded Tokens.
+The Plan then runs `image("id", "word", "a", "b", "selected")` on the
+projected rows. Each ID must occur once and have one Word. Studio compares
+the Kernel's Word sets and Token preimages with its own computation.
+The mixed-type refusal stays local to Studio. Inspect GQL, TSJSON and
+Kernel results or follow both calls in Monitor.
+
+Under **Which Tokens come back?**, select **A**. Token t2 puts “judgment”
+in the Word image. Both t2 and t3 come back because they share that spelling.
+Select **B** to see the other direction. Selecting the combined set traces
+the operation on Tokens, even when viewing the Word-first comparison.
+
+The Kernel's [Plan](../../../gds/src/collections/dataset/plan/prediction.rs)
+owns each fit and prediction pair. A [two-round example](../../../gds/examples/dataset_mf_functions.rs)
+maps Token to Word and then Word to Class. Each round fits its complete
+lookup table and predicts on the preceding BaseFrame. The first round
+uses the supplied cases. The run retains each fitted MetaFrame and its
+prediction evidence separately. The classifications are explicit examples.
+Run `cargo run -p gds --example dataset_mf_functions` from the repository root.
+
+### Model and Feature in one Plan
+
+The Kernel's [Determination](../../../gds/src/collections/dataset/plan/determination.rs)
+lets `Plan::fit_predict(&component, &observations, &cases)` take a Model,
+a Feature, a derived Feature or a prepared MetaFrame. Fit returns a MetaFrame with the observation
+record in `last_fit()`. Predict returns a BaseFrame. The paired call keeps the
+prediction report too. This API is available in Rust.
+
+Run `cargo run -p gds --example dataset_mf_determination` from the repository
+root. The [example](../../../gds/examples/dataset_mf_determination.rs) runs
+two rounds and checks that one combined Plan produces the same records.
+
+- `Model::of_sort("is_cat", form, "kind", "cat")` uses the Form's hierarchy.
+  A kitten qualifies, a dog falls outside the focus, and a null kind stays
+  unknown. `cat.as_feature("is_cat")?` carries that test and its mark into
+  the encounter Model. The mark applies to each row.
+- `Feature::as_model` gives a named operation its own Model and Plan.
+  Running a Feature directly uses its own name for the Model. A refusal in
+  either half of the round returns an error with the ground. The example's
+  `may_claw` rule is authored. Fit checks that it can run on the observations.
+
+### Features of Features
+
+The [derived Feature API](../../../gds/src/collections/dataset/feature/derived.rs)
+lets one Feature use another's answer. In the encounter example, the first
+derivation predicts and the second checks the prediction against a recorded event.
+
+```rust
+let forecast = cat.derive("may_claw", |is_cat| is_cat.and(col_exact("startled")))?;
+let agreement = forecast.derive("agrees", |answer| answer.eq(col_exact("clawed")))?;
+```
+
+Run `forecast` on new encounters. Run `agreement` later on records that include
+`clawed`. This evaluates the rule again, so the example checks that the forecast
+stays the same. A null forecast or outcome leaves agreement unknown. A missing
+outcome column prevents review and leaves the original forecast usable.
+
+Each derivation reads its provider's single output. The Plan retains every
+Feature and its admission separately. Inspect the order and dependency links
+with `agreement.as_model("review", Plan::from_var("cases"))?.review()`.
+If the BaseFrame already contains a provider's output column, the Plan refuses
+the prediction and reports the collision.
+
+The [HOL Light laws](../../../gds/examples/dataset_mf_determination.ml)
+describe substitution under pure row tests. Applying the same function to the
+same row and equal answers preserves equality. The converse can fail. Two
+classifiers can disagree about a calm animal and both predict false because
+`startled` is false. The Rust tests check all eight combinations of the three
+Boolean inputs and separately exercise missing values, refusal and Path replay.
+
+### Supplier coverage with typed relations
+
+Open [MetaFrame → Relations](http://localhost:3001/metaframe?study=relations).
+The six seed suppliers have illustrative product offers. The study leaves
+saved records unchanged. Start with five products covered, add Fir Packaging
+for Boxes, then remove Birch Bindery to see who can supply Notebooks and Folders.
+
+**Check coverage with Kernel** runs two Plans. The first takes the image of
+available suppliers in the offer relation. Studio subtracts that set from the
+sample catalog and runs the relation in reverse on the missing products.
+A candidate must cover at least one gap. Inspect both requests and their
+results beneath the check. Changing the selection clears the previous check.
+
+The workspace accepts the same relation syntax.
+
+```ts
+const offers = tbl_def({
+  supplier: str(["alder", "alder", "cedar"]),
+  product: str(["Paper", "Envelopes", "Envelopes"]),
+});
+meta_frame(offers, model("offers"), [
+  feature("active", col("supplier").eq("alder")),
+], plan().relation("supplier", "product", "active")
+  .project("supplier", "product", "active"));
+```
+
+A relation permits several products per supplier. Each occurrence of the
+same supplier must agree on its active flag. The inline Plan takes its two
+sets of IDs from the projected rows. Rust's [Plan::relation](../../../gds/src/collections/dataset/plan/relation.rs)
+also accepts separate directories that include IDs with no links.
+
 ### Recorded studies
 
 **Studies** starts with BaseFrame's recorded

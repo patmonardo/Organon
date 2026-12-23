@@ -1,6 +1,6 @@
 import { frameScript } from '../frame-script';
 import { Expr, Operator, name, type Expression } from '../dataframe';
-import { Pos, feature, len_chars, meta_frame, plan, tagger } from './functions';
+import { Pos, SetOperation, feature, len_chars, meta_frame, model, plan, set_op, tagger } from './functions';
 
 export { Script } from '../frame-script';
 
@@ -28,6 +28,16 @@ export function parseScript(text: string) {
   const field = () => name.parse(scalar());
   const pos = () => Pos.parse(scalar());
   function calculation() {
+    if (peek() === 'set_op') {
+      take(); take('(');
+      const op = SetOperation.parse(scalar());
+      take(',');
+      const left = field();
+      take(',');
+      const right = field();
+      take(')');
+      return set_op(op, left, right);
+    }
     if (peek() === 'len_chars') {
       take(); take('(');
       const column = field();
@@ -73,25 +83,37 @@ export function parseScript(text: string) {
     take('=');
   }
   take('meta_frame'); take('('); take(source); take(',');
-  take('tagger'); take('(');
+  const plain = peek() === 'model';
+  take(plain ? 'model' : 'tagger'); take('(');
   const id = field();
-  take(',');
-  const model = tagger(id, pos());
+  if (!plain) take(',');
+  const spec = plain ? model(id) : tagger(id, pos());
   take(')'); take(','); take('[');
   const features = list(']', mark);
   take(','); take('plan'); take('('); take(')'); take('.');
   const builder = plan();
-  let query: Pick<typeof builder, 'project'> = builder;
+  let query: Pick<typeof builder, 'project' | 'image' | 'relation'> = builder;
   if (peek() === 'select_where') {
     take(); take('(');
     query = builder.select_where(field());
     take(')'); take('.');
   }
+  let projection: Pick<typeof builder, 'project'> = query;
+  if (peek() === 'image' || peek() === 'relation') {
+    const map = peek() === 'image' ? query.image : query.relation;
+    take(); take('(');
+    const input = field();
+    take(',');
+    const output = field();
+    take(',');
+    projection = map(input, output, ...list(')', field));
+    take('.');
+  }
   take('project'); take('(');
-  const output = query.project(...list(')', field));
+  const output = projection.project(...list(')', field));
   if (peek() === ',') take();
   take(')');
   if (peek() === ';') take();
   if (peek()) fail('Unexpected statement after meta_frame');
-  return meta_frame(frame, model, features, output);
+  return meta_frame(frame, spec, features, output);
 }

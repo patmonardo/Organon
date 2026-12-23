@@ -11,6 +11,8 @@ import { H1, Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
 import { lessons } from '../baseframe/graph';
 import { Workspace } from './workspace';
+import { SupplierCoverage } from './supplier-coverage';
+import { TypedSets } from './typed-sets';
 import { Part, Triad } from './design';
 import { Return } from './return';
 
@@ -100,7 +102,7 @@ function MeasureStudy({ rows, selected, select }: Selection & { rows: Estimates 
 }
 
 export default function MetaFrame({ model, route }: { model: MetaFrameModel; route: string }) {
-  const [showStudies, show] = useState(model.showStudies);
+  const [mode, show] = useState(model.mode);
   const [{ study, index }, setSelection] = useState(model.initial);
   function choose(next: typeof study, row: number) {
     setSelection({ study: next, index: row });
@@ -111,15 +113,17 @@ export default function MetaFrame({ model, route }: { model: MetaFrameModel; rou
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
-      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', studies: 'Studies' }}
-        value={showStudies ? 'studies' : 'workspace'} select={mode => {
-          const studies = mode === 'studies';
-          show(studies);
-          window.history.replaceState(null, '', studies ? route + '?study=' + study + '&row=' + index : route);
+      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', sets: 'Typed sets', relations: 'Relations', studies: 'Studies' }}
+        value={mode} select={next => {
+          show(next);
+          const query = next === 'sets' || next === 'relations' ? '?study=' + next : next === 'studies' ? '?study=' + study + '&row=' + index : '';
+          window.history.replaceState(null, '', route + query);
         }} />
     </header>
-    <div hidden={showStudies}><Workspace model={model} /></div>
-    {showStudies && <>
+    <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
+    <div hidden={mode !== 'sets'}><TypedSets model={model} /></div>
+    {mode === 'relations' && <SupplierCoverage model={model} />}
+    {mode === 'studies' && <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm leading-6 text-slate-600">What must a Form mean before it can return as a typed set?</p>
         <Link href={'/baseframe?study=' + study + '&row=' + index}
