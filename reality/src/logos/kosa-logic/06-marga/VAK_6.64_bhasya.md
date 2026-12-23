@@ -5,9 +5,14 @@
 > nirodhalābhy ubhayatovimuktaḥ prajñayetaraḥ |
 > samāpattīndriyaphalaiḥ pūrṇaḥ śaikṣo ’bhidhīyate || 6.64 ||
 
-> One who has gained cessation-attainment is liberated in both respects; the other arhat is liberated through discriminative comprehension. A trainee is called complete by reference to attainment, faculty, and fruit.
+> The arhat who has gained the attainment of cessation is
+> liberated in both respects. The other arhat is liberated
+> through Prajñā. A trainee is called complete according to
+> which of three respects are fulfilled — Samāpatti, faculty
+> and fruit.
 
-The first half defines two arhat liberations; the second gives the respects in which a trainee may be complete.
+The arhat's mode of liberation and the trainee's completeness
+are two different judgments about attainment.
 
 ## 2. Continuous Sanskrit
 
@@ -46,33 +51,198 @@ phalendriyasamāpattito dṛṣṭiprāptasya kāyasākṣiṇaḥ /
 samāpattita eva samāpattīndriyaśca paripūrṇatvaṃ nāsti vina phalena /
 ```
 
-This is the complete running unit [381|01]–[381|13] in `Vasubandhu/Sources/kosabhasya.txt`, with source labels removed. The opening question asks about the last two person designations of 6.63. At [381|14], the next verse begins its account of completeness beyond training. The quoted scriptural line at [381|06–07] is retained in the witness; its compressed wording makes a fully literal rendering uncertain.
+The block preserves `kosabhasya.txt` [381|01]–[381|13]
+with line labels removed. Its first question resumes the
+last two names of [6.63](VAK_6.63_bhasya.md). The final
+*vinā phalena* closes the discussion of trainees. At
+[381|14] the subject changes to those beyond training.
 
 ## 3. Continuous Translation
 
-The commentary asks who is called liberated in both respects and who is called liberated by Prajñā. One who has gained the attainment of cessation is liberated in both respects, because the powers of Prajñā and samādhi free that person from the obstruction of afflictions and from the obstruction to meditative releases. The other is liberated through Prajñā, because that power alone frees the person from afflictive obstruction.
+Who is called Liberated in Both Respects, and who Liberated
+by Prajñā?
 
-A damaged saying attributed to the Blessed One mentions abandoning five afflictions, qualities not subject to removal, and the “complete trainee”; the exact relation among these phrases is uncertain in this witness. The commentary asks what makes a trainee complete. It gives three respects: fruit, faculty, and meditative attainment. A faith-resolved non-returner who is not a body-witness is complete with respect to fruit alone. A seeing-attained practitioner not yet free of passion is complete with respect to faculty alone. It next lists a seeing-attained, body-witness non-returner under fruit and faculty; a faith-resolved body-witness under fruit and attainment; and a seeing-attained body-witness under all three. Completion through attainment alone, or through attainment and faculty without fruit, does not occur.
+“One who has gained cessation is liberated in both respects,
+the other through Prajñā.”
+
+The one who has gained the attainment of cessation is Liberated
+in Both Respects. Through the powers of Prajñā and Samādhi
+that person is free of the obstruction constituted by the
+afflictions and of the obstruction to the releases.
+
+The other is Liberated by Prajñā. Through the power of Prajñā
+that person is free of the afflictive obstruction alone.
+
+The Blessed One said,
+
+“One who has abandoned the five afflictions here
+and is no longer liable to fall away is a complete trainee.”
+
+In what respect is a trainee complete?
+
+“A trainee is called complete with respect to Samāpatti,
+faculty and fruit.”
+
+A trainee's completeness is threefold, according to fruit,
+faculty and Samāpatti.
+
+- In fruit alone, the Faith-Resolved non-returner who is
+  not a Bodily Witness.
+- In faculty alone, the one Attained through Seeing who
+  is still subject to desire.
+- In fruit and faculty, the non-returner Attained through
+  Seeing who is [not] a Bodily Witness.
+- In fruit and Samāpatti, the Faith-Resolved Bodily Witness.
+- In fruit, faculty and Samāpatti, the Bodily Witness
+  Attained through Seeing.
+
+Without the fruit, there is no completeness in Samāpatti
+alone or in Samāpatti and faculty together.
 
 ## 4. Movement of the Commentary
 
-The passage distinguishes liberation from affliction through Prajñā from the additional meditative freedom present with cessation-attainment. It then changes subject to the trainee, where “complete” is specified relative to fruit, faculty, or attainment. The examples articulate allowed cases, and the final exclusion makes fruit a condition wherever attainment counts toward completeness.
+**[381|01–05].** The question concerns two names of arhats.
+A possession distinguishes them, the attainment of cessation.
+Two powers then explain what freedom in both respects means.
+The single instrumental *prajñābalena* in the second explanation
+repeats the first of those powers.
+
+**[381|06–09].** A saying attributed to the Blessed One changes
+the subject to someone still in training. *Kiyatā* asks by what
+measure that person is complete. The reply uses a single
+instrumental plural, then unpacks it into three respects.
+
+**[381|09–13].** The prose first isolates fruit and faculty,
+then combines them and introduces Samāpatti. The last sentence
+explains why the other two combinations are missing. The
+reason is the relation between attaining cessation and the
+fruit of non-return.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Itaraḥ` refers to the other arhat, the one liberated by Prajñā without cessation-attainment; it does not imply incomplete liberation from affliction. `Samāpatti`, `indriya`, and `phala` are three respects of trainee completeness. The source's fruit-and-faculty example explicitly includes `kāyasākṣin`, although body-witness elsewhere depends on cessation-attainment. That tension is preserved rather than silently converted into a mutually exclusive five-combination chart. The scriptural quotation is rendered only to the extent its damaged syntax permits; [Xuanzang's Chinese parallel](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/) reads it as saying that cutting off five afflictions does not yet make a complete trainee. This does not settle the missing relation in the local Sanskrit.
+### 5.1 The two powers
 
-**Organon determination.** The verse's two clauses distinguish completed liberation by its operative powers and trainee completeness by its specified respect. Completion is therefore relational: “complete in faculty” does not mean “beyond training.” This is a project interpretation grounded in the commentary's explicit distributions and exclusions.
+With [Pradhan, p. 381](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=200)
+read *ko ’yam ubhayatobhāgavimukta ity ucyate* for the
+damaged opening *koyim…*. The prose restores *bhāga* in
+the longer name and *samāpatti* in *nirodhasamāpattilābhī*.
+The shorter forms of the verse are intelligible from this
+question and answer.
+
+The instrumental dual *prajñā-samādhi-balābhyām* belongs
+with the causal ablative *kleśa-vimokṣa-āvaraṇa-vimuktatvāt*.
+The shared final members of the compounds conceal two
+distinct constructions. [Yaśomitra, VI.66cd, p. 597](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+makes each relation explicit.
+
+- *Kleśā evāvaraṇam*. The afflictions themselves obstruct.
+  Prajñā frees the arhat from them.
+- *Vimokṣāṇām āvaraṇam*. Here the releases are what is
+  obstructed. Samādhi frees the arhat from that impediment.
+
+Yaśomitra identifies the impediment as *kāyacittayor
+akarmaṇyatā*, a lack of fitness in body and mind that
+prevents the releases from being brought forth. He refers
+to the eight releases of [8.32](../08-samapatti/VAK_8.32_bhasya.md).
+This explains why “obstruction to the releases” is preferable
+to the ambiguous “obstruction of liberation.” In the second
+arhat's case *kevalam* limits the scope of the claim. Freedom
+from the afflictions is complete.
+
+### 5.2 The saying about the complete trainee
+
+Read *prahāya + iha* in *prahāyeha*. The numeral *pañca*
+belongs with the preceding accusative plural *kleśān*. The
+masculine nominative *ahāryadharmā* describes the person.
+[Yaśomitra, VI.67, p. 597](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+identifies the five as the five lower fetters and interprets
+*ahāryadharmā* as *aparihāṇidharmā*, one not liable to fall
+away. In *śaikṣa iti* restore nominative *śaikṣaḥ* before
+the quotation marker. I supply the copula in English.
+
+I follow the affirmative *paripūrṇaḥ* printed by Pradhan
+and supported by [Paramārtha, fascicle 18](https://hermit.place/zh-TW/canon/t/t29n1559/juan-18/),
+whose citation ends with *不壞法具學*.
+[Xuanzang, fascicle 25](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/)
+has *未名滿學*, “not yet called a complete trainee.”
+There is a possible Sanskrit ambiguity at this precise point.
+In continuous sandhi *ahāryadharmā + aparipūrṇaḥ* would
+give the same sequence of sounds as *ahāryadharmā +
+paripūrṇaḥ*. That possibility alone cannot establish the
+reading behind Xuanzang. The two translations differ on
+the citation even though they agree on the third example
+below.
+
+### 5.3 The third example and its missing negative
+
+At [381|11] the local Sanskrit and Pradhan read
+*dṛṣṭiprāptasya kāyasākṣiṇo ’nāgāminaḥ*, “of the
+non-returner Attained through Seeing who is a Bodily
+Witness.” That describes the person named again in the
+fifth case. The third heading gives fruit and faculty.
+The fifth adds Samāpatti.
+
+Two readings of the list are possible.
+
+1. Keep the received Sanskrit. The third heading names two
+   respects without denying a third. The first two headings
+   alone explicitly say *eva*, “only.” The third and fifth
+   descriptions can therefore overlap.
+2. Read the examples as five distinct combinations. In the
+   third case supply *dṛṣṭiprāptasyākāyasākṣiṇo ’nāgāminaḥ*,
+   resolving *-asya + akāya-* as *-asyākāya-*. Compare the
+   negative in *śraddhādhimuktasyākāyasākṣiṇaḥ* in the first
+   case. This requires a change in vowel length in the joined
+   Sanskrit.
+
+For the translation and table I adopt the second reading.
+Paramārtha says *未得身證*, “has not gained bodily witness.”
+Xuanzang says *未得滅盡定*, “has not gained the attainment of
+cessation.” Both specify the negative for the non-returner
+Attained through Seeing. The brackets in §3 mark the supplied
+word. Yaśomitra explains the first two examples and asks
+the reader to apply the distinctions as appropriate to the
+rest. His gloss does not independently attest the supplied
+negative in the third.
+
+### 5.4 What the final exclusion establishes
+
+Follow Pradhan in reading *samāpattīndriyaphalaiḥ* with
+long *ī* and *paripūriḥ* for local *parīpūriḥ*. At the end
+read *samāpattīndriyataś ca* with the print and Yaśomitra
+for *samāpattīndriyaśca*, and *vinā phalena* for *vina
+phalena*. The restored *-tas* parallels *samāpattitaḥ*.
+The negative *nāsti* governs both expressions.
+
+Yaśomitra's reason is that a trainee who has yet to attain
+the fruit of non-return cannot have the attainment of
+cessation. The first example establishes the failure of the
+converse. A non-returner can lack that attainment. Both
+points stand even if we retain the positive Sanskrit in
+the third example.
 
 ## 6. Relations of Liberation and Completeness
 
-| Case | Source criterion | Consequence |
-|---|---|---|
-| Wisdom-liberated arhat | Prajñā frees from afflictive obstruction | Liberation from affliction is complete |
-| Doubly liberated arhat | Cessation-attainment with Prajñā and samādhi | Freedom also from obstruction to meditative releases |
-| Complete trainee | Fruit, faculty, or attainment as specified | Completeness is relative to a respect |
-| Attainment without fruit | Explicitly excluded | No trainee completeness on attainment alone |
+| Question | What decides it here |
+|---|---|
+| Which arhat is called Liberated in Both Respects? | The one who has gained cessation-attainment |
+| What frees either arhat from the afflictions? | The power of Prajñā |
+| What overcomes the obstruction to the eight releases? | The power of Samādhi |
+| What counts as complete fruit for a trainee? | Non-return |
+| What counts as complete faculty? | Sharpness, indicated by Attained through Seeing |
+| What counts as complete Samāpatti? | Cessation-attainment, indicated by Bodily Witness |
+
+**Organon reading.** The two uses of “through” matter.
+One specifies the power by which a person is freed. The
+other specifies the respect in which a predicate is true.
+A trainee may possess the attainment used to distinguish
+the two arhats. That possession alone cannot determine
+which Path the person occupies.
 
 ## 7. Review Status
 
-The full source unit [381|01]–[381|13] is present, including the quoted line, five example clauses, and final exclusion. The kārikā anchor copies the study's Bhāṣya-informed translation exactly. Next: 6.65.
+The continuous Sanskrit preserves the local readings. The
+quotation follows the affirmative Sanskrit text. The third
+example carries a bracketed negative on the evidence of
+both Chinese translations. The final exclusion closes this
+study at [381|13].

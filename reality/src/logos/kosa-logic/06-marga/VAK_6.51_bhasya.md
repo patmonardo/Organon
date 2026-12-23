@@ -3,11 +3,14 @@
 ## 1. Kārikā Anchor
 
 > śrāmaṇyam amalo mārgaḥ saṃskṛtāsaṃskṛtaṃ phalam |
-> ekānnavatis tāni muktimārgāḥ saha kṣayaiḥ || 6.51 ||
+> ekānnanavatis tāni muktimārgāḥ saha kṣayaiḥ || 6.51 ||
 
-> Śrāmaṇya is the stainless Path. Its fruit is conditioned and unconditioned, in eighty-nine cases: liberation Paths together with their corresponding abandonments.
+> Śrāmaṇya is the stainless Path. Its fruit is conditioned and
+> unconditioned. The fruits are reckoned in eighty-nine cases, each
+> comprising a liberation Path together with the corresponding
+> abandonment of afflictions.
 
-The uninterrupted Path is the work of śrāmaṇya; conditioned liberation
+The uninterrupted Path is the work of śrāmaṇya. Conditioned liberation
 Paths and unconditioned abandonments are its paired fruits.
 
 ## 2. Continuous Sanskrit
@@ -52,78 +55,93 @@ teṣāṃ kleśānāṃ prahāṇānyasaṃskṛtāni śrāmaṇyaphalāni /
 evamekānnanavatirbhavanti /
 ```
 
-This is the complete running unit from [369|08] through the first
-statement at [370|02] in `Vasubandhu/Sources/kosabhasya.txt`.
-The following question at [370|02] introduces 6.52. Source labels are
-removed and line breaks editorial. The running verse's
-`śrāvaṇyamamalo mārgaṃḥ` remains as transmitted, distinct from the
-study's `śrāmaṇyam amalo mārgaḥ`.
+The local unit in `Vasubandhu/Sources/kosabhasya.txt` runs from
+[369|08] through *evam ekānnanavatir bhavanti* at [370|02].
+The question beginning *evaṃ tarhi* on that same line starts
+[6.52](VAK_6.52_bhasya.md). Source labels are removed and line
+breaks editorial.
+
+- At [369|10–11] compare [Pradhan, p. 369](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=194)
+  and `vakobhau.txt` line 1106. Read *śrāmaṇyam amalo mārgaḥ*
+  for the running *śrāvaṇyamamalo mārgaṃḥ*. The gloss has
+  *anāsravo mārgaḥ*. Pradhan also gives *tena hi* for *tena hhi*.
+- At [369|12–13] Pradhan's *pāpakā akuśalā dharmā* supports
+  “harmful, unwholesome dharmas” for local *ṣāpakā akuśalā dharmā*.
+- At [369|17] and [370|02] the full form *ekānnanavati-* occurs
+  in the local running text and in Pradhan, pp. 369–370. His note 1
+  records the division *ekā na navati°* in Gokhale.
+- At [369|20–22] read *ānantaryamārgāḥ* for the first contracted
+  *ānantrya-* in the transcription. The same paragraph repeats the
+  term in full.
 
 ## 3. Continuous Translation
 
-The four previously stated fruits are fruits of śrāmaṇya. What is
-śrāmaṇya? It is the stainless Path: the uncontaminated Path. By that
-Path one becomes a śramaṇa, because afflictions are pacified. The
-quoted sūtra says that many harmful, unwholesome dharmas are stilled
-by it, continuing through those leading to aging and death. An
-ordinary person is not a śramaṇa in the strict sense because the
-pacification is not complete.
+Those four fruits mentioned above, of what are they the fruits?
+They are fruits of śrāmaṇya. What is this śrāmaṇya?
 
-The fruit of this śrāmaṇya is conditioned and unconditioned. Although
-the sūtra states four śrāmaṇya fruits, the detailed reckoning gives
-eighty-nine cases. They are liberation Paths together with their
-corresponding exhaustions. Eight uninterrupted Paths and eight
-liberation Paths concern what must be abandoned by seeing. For what
-must be abandoned by cultivation, nine grounds each contain nine
-grades of affliction; there are as many uninterrupted and liberation
-Paths for them, eighty-one of each. The uninterrupted Paths are
-śrāmaṇya itself. The liberation Paths are its conditioned fruits,
-as outflow and result of activity. The abandonments of those
-afflictions are its unconditioned fruits. Thus the paired cases
-number eighty-nine.
+Śrāmaṇya is the stainless Path. The uncontaminated Path is
+śrāmaṇya. Through it one becomes a śramaṇa, because it stills the
+afflictions. The sūtra says that one has stilled many kinds of harmful,
+unwholesome dharmas. The quotation is abbreviated down to those
+conducive to aging and death. For this reason one is called a śramaṇa.
+An ordinary person is no śramaṇa in the strict sense, because the
+stilling is incomplete.
+
+The fruit of that śrāmaṇya is conditioned and unconditioned.
+The fruits of śrāmaṇya, conditioned and unconditioned, are given
+as four in the sūtra. Yet they number eighty-nine. Which are they?
+The liberation Paths together with the exhaustions.
+
+For the abandonment of what Seeing removes there are eight
+uninterrupted Paths and eight liberation Paths. For what Cultivation
+removes there are nine grades of afflictions on each of nine grounds,
+with a corresponding number of uninterrupted and liberation Paths.
+
+Here the uninterrupted Paths are śrāmaṇya. The liberation Paths are
+conditioned fruits of śrāmaṇya because they are fruits of homogeneous
+outflow and of the activity of those uninterrupted Paths. The
+abandonments of those afflictions are the unconditioned fruits of
+śrāmaṇya. Thus there are eighty-nine.
 
 ## 4. Movement of the Commentary
 
-The commentary defines śrāmaṇya by the uncontaminated Path, explains
-why ordinary practice is not the strict case, and divides its fruit
-into conditioned liberation Paths and unconditioned abandonments.
-It derives the eighty-nine paired cases from eight by seeing and
-eighty-one by cultivation, distinguishing the uninterrupted work
-from both kinds of fruit.
+Two questions organize the passage. *Kasya* asks whose fruits the
+four are and leads to the definition of śrāmaṇya. *Kāni* asks which
+fruits the numeral counts and leads to the two series of abandonments.
+The last sentences distribute the predicates “conditioned” and
+“unconditioned.” The problem of selecting four fruits remains for 6.52.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** The running verse's `śrāvaṇyam` and
-`mārgaṃḥ` are preserved in §2; the study uses the prose's śrāmaṇya
-and grammatical `mārgaḥ`. `Amala` is glossed `anāsrava`,
-uncontaminated. `Kṣaya` denotes an unconditioned abandonment, not a
-second conditioned cognition. Eighty-nine counts paired cases, each
-with a conditioned liberation Path and an unconditioned abandonment.
-The quoted sūtra's `ṣāpakā` is retained in §2; “harmful” is a
-contextual rendering of this uncertain transmitted form.
+**Translation decisions.** The verse's *amala* is glossed by
+*anāsrava*. Its *muktimārgāḥ* are the prose's *vimuktimārgāḥ*.
+The decisive gloss for *kṣayaiḥ* is *teṣāṃ kleśānāṃ prahāṇāni*,
+“the abandonments of those afflictions.” The causal ablative
+*tanniṣyandapuruṣakāraphalatvāt* explains why the liberation Paths
+count as conditioned fruit. The following sentence names a different
+bearer of the predicate “unconditioned.”
 
-**Organon determination.** The operative uninterrupted Path, its
-conditioned successor, and the unconditioned abandonment are distinct.
-Treating their articulation as one course of action and fruit is
-project synthesis; the source supplies their specific classifications.
-The liberation Path is also within the uncontaminated Path under the
-opening definition of *śrāmaṇya*; it is called fruit here in relation
-to the preceding uninterrupted Path.
+**Organon determination.** The moment after an uninterrupted Path
+is a liberation Path. The abandonment counted with it answers the
+question of fruit. Reading *saha* as a relation in the reckoning
+keeps the unconditioned from becoming one more event in the sequence.
 
 ## 6. Path and Fruit Reckoning
 
-| Source category | Count | Role |
-|---|---:|---|
-| Abandonment by seeing | 8 | Uninterrupted Paths with corresponding liberation Paths |
-| Abandonment by cultivation | 9 × 9 = 81 | Nine grades across nine grounds, each with the same Path pairing |
-| Paired cases | 89 | Each liberation Path with corresponding unconditioned abandonment |
+| Work of abandonment | Conditioned fruit | Unconditioned fruit | Cases |
+|---|---|---|---:|
+| Eight uninterrupted Paths for what Seeing removes | Eight liberation Paths | Corresponding abandonments | 8 |
+| Nine grades on each of nine grounds for what Cultivation removes | Eighty-one liberation Paths | Corresponding abandonments | 81 |
+| Total | Liberation Paths | Abandonments counted with them | 89 |
 
-The Path of uninterrupted counteraction is śrāmaṇya; the liberation
-Path is its conditioned fruit, and affliction-abandonment is its
-unconditioned fruit.
+The eight concern what is abandoned by Seeing. The boundary of
+the Path of Seeing within the sixteen moments of realization is
+treated in [6.28](VAK_6.28.md).
 
 ## 7. Review Status
 
-The running unit [369|08]–[370|02] is present, ending before 6.52's
-question. The kārikā anchor copies the study's Bhāṣya-informed
-translation exactly. Next: 6.52.
+The local text preserves the readings discussed in §2. The first
+statement of [370|02] closes the count. The following objection
+belongs to 6.52.
+
+Next: 6.52.

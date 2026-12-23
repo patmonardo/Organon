@@ -68,9 +68,9 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
     return createAgentApi(kernel).form;
   }
   const api: StudioApi = createStudioApi({
-    'form-catalog': {
+    catalog: {
       async read({ saved }) {
-        const { load } = await import('./form-catalog');
+        const { load } = await import('./catalog');
         const { source, entries } = await load({ host, query: saved ? { view: 'saved' } : {} });
         return { source, entries };
       },

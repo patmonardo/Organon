@@ -4,211 +4,254 @@
 
 ```sanskrit
 श्रामण्यममलो मार्गः संस्कृतासंस्कृतं फलम् ।
-एकोननवतिस्तानि मुक्तिमार्गाः सह क्षयैः ॥ ६.५१ ॥
+एकान्ननवतिस्तानि मुक्तिमार्गाः सह क्षयैः ॥ ६.५१ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 śrāmaṇyam amalo mārgaḥ saṃskṛtāsaṃskṛtaṃ phalam |
-ekānnavatis tāni muktimārgāḥ saha kṣayaiḥ || 6.51 ||
+ekānnanavatis tāni muktimārgāḥ saha kṣayaiḥ || 6.51 ||
 ```
 
-The uncontaminated Path is the strict sense of śrāmaṇya. Its fruits
-are conditioned liberation Paths and unconditioned abandonments,
-paired across eighty-nine cases.
+The question changes. [6.50](VAK_6.50.md) asked what arises next.
+Here the Bhāṣya asks *kasyaitāni phalāni*, “Of what are these fruits?”
+The first question orders moments. The second asks what makes
+something a fruit of the Path.
+
+For *śrāmaṇyam amalo mārgaḥ* follow `vakobhau.txt` line 1106 and
+[Pradhan, p. 369](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=194).
+For *ekānnanavatis tāni* follow Pradhan and the running text
+[369|17], repeated in the reckoning at [370|02]. The standalone
+*ekānnavatis tāni* at line 1107 gives seven syllables in that pāda.
+The adopted reading gives eight, *e-kān-na-na-va-tis tā-ni*.
+[Gokhale, p. 95, VI.52](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+prints *ekā na navatis tāni*. See the [Bhāṣya collation](VAK_6.51_bhasya.md#2-continuous-sanskrit).
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **śrāmaṇyam** | neuter nominative singular abstract noun | the defining efficacy or practice of a śramaṇa |
-| **amalaḥ** | masculine nominative singular | stainless; glossed by the Bhāṣya as uncontaminated, *anāsrava* |
+| **śrāmaṇyam** | neuter nominative singular abstract noun | what constitutes being a śramaṇa |
+| **amalaḥ** | masculine nominative singular adjective | stainless, glossed *anāsrava* |
 | **mārgaḥ** | masculine nominative singular | Path |
-| **saṃskṛta-asaṃskṛtam** | neuter nominative singular coordinative compound | conditioned and unconditioned |
-| **phalam** | neuter nominative singular | fruit, result |
-| **ekānnavatiḥ** | numeral | eighty-nine |
-| **tāni** | neuter nominative plural pronoun | those [fruits] |
-| **mukti-mārgāḥ** | masculine nominative plural compound | liberation-paths; the Bhāṣya uses *vimukti-mārga* |
-| **saha kṣayaiḥ** | indeclinable plus masculine instrumental plural | together with the corresponding exhaustions or cessations |
+| **saṃskṛta-asaṃskṛtam** | neuter nominative singular, coordinated members | conditioned and unconditioned |
+| **phalam** | neuter nominative singular | fruit of śrāmaṇya |
+| **ekānna-navatiḥ** | feminine numeral, nominative singular | one short of ninety |
+| **tāni** | neuter nominative plural demonstrative | those [fruits] |
+| **mukti-mārgāḥ** | masculine nominative plural compound | liberation Paths |
+| **saha** | indeclinable with instrumental | together with |
+| **kṣayaiḥ** | masculine instrumental plural | with the exhaustions, glossed as abandonments of afflictions |
 
 ```text
-śrāmaṇyam | amalaḥ | mārgaḥ | saṃskṛta-asaṃskṛtam | phalam |
-ekānnavatiḥ | tāni | mukti-mārgāḥ | saha | kṣayaiḥ
+# tokens: śrāmaṇyam amalaḥ mārgaḥ saṃskṛta-asaṃskṛtam phalam ekānna-navatiḥ tāni mukti-mārgāḥ saha kṣayaiḥ
 ```
-
-The running verse reads `śrāvaṇyamamalo mārgaṃḥ` where the study
-uses `śrāmaṇyam amalo mārgaḥ`, in keeping with the prose
-`śramaṇyam` and the chapter's question about `śrāmaṇya`. The kārikā states the paired total but does not display its arithmetic. The Bhāṣya derives eighty-nine from eight abandonments by seeing plus eighty-one abandonments by cultivation.
 
 ## 4. Grammar
 
-The opening is an equational definition: **śrāmaṇyam** is identified with **amalaḥ mārgaḥ**, the stainless Path. The difference in grammatical gender reflects the predication of the masculine noun **mārgaḥ** of the neuter abstract **śrāmaṇyam**.
+**What is śrāmaṇya?** The opening nominatives form an equation.
+*Amalaḥ* agrees with *mārgaḥ* and becomes *amalo* before *m*.
+The abstract noun *śrāmaṇyam* retains its own gender. The prose
+reverses the terms in its gloss, *anāsravo mārgaḥ śrāmaṇyam*.
 
-The next sentence predicates a coordinated character of **phalam**: it is both **saṃskṛta** and **asaṃskṛta**. The singular does not erase the distinction; it states that śrāmaṇya-fruit has conditioned and unconditioned determinations.
+**Whose fruit?** The commentary supplies *tasya punaḥ śrāmaṇyasya*,
+“of that śrāmaṇya, in turn.” In *saṃskṛtāsaṃskṛtam*, final *a* and
+initial *a* coalesce. The privative *a-* of *asaṃskṛta* is essential.
+The whole compound agrees with *phalam*. The prose restates the
+predication in the plural and assigns its members separately.
 
-In the final statement, **tāni** resumes the fruits collectively and **ekānnavatiḥ** gives their enumeration. **mukti-mārgāḥ saha kṣayaiḥ** explains the pairing: the liberation-paths together with their corresponding cessations. The Bhāṣya counts eighty-nine paired cases, not 178 unrelated kinds of fruit.
+**What is counted?** The singular *phalam* names fruit generally.
+*Tāni* resumes the plural *phalāni* made explicit by the prose.
+The numeral in *-navatiḥ* takes singular form and becomes *-navatis*
+before *tāni*. The commentary asks *kāni punas tāni*, “Which are
+they?” The answer puts *muktimārgāḥ* in the nominative and *kṣayaiḥ*
+in the instrumental governed by *saha*. The instrumental accompanies
+the counted Paths. It supplies no temporal “after.”
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-UNCONTAMINATED-PATH[ROLE=śrāmaṇya]
-  → FRUIT[TYPE=conditioned, INSTANCE=liberation-Path]
-  → FRUIT[TYPE=unconditioned, INSTANCE=affliction-abandonment]
-PAIRING[SEEING=8, CULTIVATION=9×9]
-  → CASES[COUNT=89]
+```nltk-fcfg
+% start S
+# tokens: śrāmaṇyam amalaḥ mārgaḥ saṃskṛta-asaṃskṛtam phalam ekānna-navatiḥ tāni mukti-mārgāḥ saha kṣayaiḥ
+S[SEM=<(?definition & ?kinds & ?count & ?pair)>] -> DEFINITION[SEM=?definition] FRUIT[REF=?ref,SEM=?kinds] COUNT[REF=?ref,SEM=?count] PAIR[SEM=?pair]
+DEFINITION[SEM=<(DefinedAs(?term,?path) & ?pure(?path))>] -> TERM[CASE=nom,GEN=n,NUM=sg,SEM=?term] PURE[CASE=nom,GEN=?g,NUM=?n,SEM=?pure] PATH[CASE=nom,GEN=?g,NUM=?n,SEM=?path]
+FRUIT[REF=?fruit,SEM=<?both(?fruit)>] -> BOTH[CASE=nom,NUM=?n,GEN=?g,SEM=?both] RESULT[CASE=nom,NUM=?n,GEN=?g,SEM=?fruit]
+COUNT[REF=?ref,SEM=<?number(?ref)>] -> NUMBER[CASE=nom,GEN=f,NUM=sg,SEM=?number] THOSE[CASE=nom,NUM=pl,GEN=n,REF=?ref]
+PAIR[SEM=<?with(?paths)(?ends)>] -> RELEASE[CASE=nom,NUM=pl,SEM=?paths] WITH[SEM=?with] ENDS[CASE=ins,NUM=pl,SEM=?ends]
+TERM[CASE=nom,GEN=n,NUM=sg,SEM=<sramanya>] -> 'śrāmaṇyam'
+PURE[CASE=nom,GEN=m,NUM=sg,SEM=<\x.Stainless(x)>] -> 'amalaḥ'
+PATH[CASE=nom,GEN=m,NUM=sg,SEM=<path>] -> 'mārgaḥ'
+BOTH[CASE=nom,GEN=n,NUM=sg,SEM=<\x.(Kind(x,conditioned) & Kind(x,unconditioned))>] -> 'saṃskṛta-asaṃskṛtam'
+RESULT[CASE=nom,GEN=n,NUM=sg,SEM=<fruit>] -> 'phalam'
+NUMBER[CASE=nom,GEN=f,NUM=sg,SEM=<\x.Count(x,eightynine)>] -> 'ekānna-navatiḥ'
+THOSE[CASE=nom,NUM=pl,GEN=n,REF=<fruit>] -> 'tāni'
+RELEASE[CASE=nom,GEN=m,NUM=pl,SEM=<release>] -> 'mukti-mārgāḥ'
+WITH[SEM=<\x y.Paired(x,y)>] -> 'saha'
+ENDS[CASE=ins,GEN=m,NUM=pl,SEM=<abandonment>] -> 'kṣayaiḥ'
 ```
 
-The source distinguishes the uninterrupted Path as śrāmaṇya from
-the liberation Path and abandonment as its fruits.
+```nltk-dep
+'mārgaḥ' -> 'śrāmaṇyam' | 'amalaḥ' | 'phalam'
+'phalam' -> 'saṃskṛta-asaṃskṛtam' | 'tāni'
+'tāni' -> 'ekānna-navatiḥ' | 'mukti-mārgāḥ'
+'mukti-mārgāḥ' -> 'saha'
+'saha' -> 'kṣayaiḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Śrāmaṇya is the stainless Path. Its fruit is conditioned and
-> unconditioned. The cases number eighty-nine: liberation Paths
-> together with their corresponding exhaustions.
+> Śrāmaṇya [is] the stainless Path. [Its] fruit [is] conditioned
+> and unconditioned. Those [fruits number] eighty-nine, the liberation
+> Paths together with the exhaustions.
 
 ### Bhāṣya-informed study translation
 
-> Śrāmaṇya is the stainless Path. Its fruit is conditioned and unconditioned, in eighty-nine cases: liberation Paths together with their corresponding abandonments.
+> Śrāmaṇya is the stainless Path. Its fruit is conditioned and
+> unconditioned. The fruits are reckoned in eighty-nine cases, each
+> comprising a liberation Path together with the corresponding
+> abandonment of afflictions.
 
 ## 6. Philosophical Translation
 
-Authentic śramaṇa-practice is defined by the uncontaminated Path's effective pacification of affliction, not merely by an external status. Its operation and its fruit must then be distinguished. The uninterrupted Path is the abandoning activity; its fruit is actual both as conditioned liberation-cognition and as unconditioned cessation.
-
-The conditioned does not manufacture the unconditioned. Rather, one liberating course has two irreducible fruit-determinations: an arisen path-moment in which separation is possessed, and the cessation or abandonment possessed through it.
+We can ask when the liberation Path arose. Can we ask at what later
+moment the abandonment arose? The verse gives us a reason to stop
+before asking that second question. It counts the cessation with the
+liberation Path, and the commentary calls the cessation unconditioned.
+The relation we have to understand is how the Path brings one to
+something it does not produce.
 
 ## 7. Technical Vocabulary
 
-**`Śrāmaṇya / amala-mārga` — the stainless Path**
+**`Śrāmaṇya / śramaṇa` — the Path and the person**
 
-The Bhāṣya gives the exact equivalence:
+The commentary explains the name of the person through the pacification
+of afflictions, *kleśasaṃśamana*. An ordinary person's pacification
+remains incomplete. This is why the designation *śramaṇa* in the strict
+sense depends on the uncontaminated Path.
 
-```text
-śrāmaṇya
-    = amala-mārga
-    = anāsrava-mārga
-```
+**`Ānantaryamārga / vimuktimārga / kṣaya` — the work and its fruit**
 
-The term does not primarily designate social membership in a renunciant order. The Path is *śrāmaṇya* because afflictive and unwholesome dharmas are pacified through it. The Bhāṣya therefore says that an ordinary person is not a **paramārtha-śramaṇa**, a śramaṇa in the ultimate or strict sense, because the pacification is not complete.
+| What is distinguished | Role in the reckoning |
+|---|---|
+| Uninterrupted Path | Śrāmaṇya in the act of abandonment |
+| Liberation Path | Conditioned fruit of the preceding uninterrupted Path |
+| Abandonment of the afflictions | Unconditioned fruit of that same Path |
 
-**`Ānantarya / vimukti / kṣaya` — Path work and two fruits**
+The opening definition includes the whole stainless Path. When the
+commentary asks what counts as fruit **of the preceding operation**,
+a liberation Path can itself be fruit. It calls this Path both a
+homogeneous outflow (*niṣyandaphala*) and a fruit of activity
+(*puruṣakāraphala*). See [2.56](../02-indriya/VAK_2.56_bhasya.md).
 
-The Bhāṣya makes a distinction more exact than the compressed kārikā alone:
+**`Ekānnanavati` — eighty-nine**
 
-```text
-ānantarya-mārga
-    = śrāmaṇya itself
-    = effective abandoning operation
+| What must be abandoned | Basis of the count | Corresponding liberation Paths |
+|---|---|---:|
+| By Seeing | Eight uninterrupted Paths | 8 |
+| By Cultivation | Nine grades on each of nine grounds | 81 |
+| Total | Each liberation Path with the corresponding abandonment | 89 |
 
-vimukti-mārga
-    = conditioned śrāmaṇya-fruit
+The first eight concern *darśanaheya*, what Seeing abandons.
+[6.28](VAK_6.28.md) counts fifteen moments on the Path of Seeing.
+The last Knowing of the sixteen belongs to Cultivation even though
+it completes the eighth pair. [6.52](VAK_6.52.md) asks why the sūtra
+selects four fruits from this more detailed reckoning.
 
-kṣaya / kleśa-prahāṇa
-    = unconditioned śrāmaṇya-fruit
-```
+**`Prāpti / visaṃyoga` — acquisition and separation**
 
-The liberation-path is fruit as both **niṣyanda-phala**, an outflow-result, and **puruṣakāra-phala**, a result of the preceding activity. The corresponding abandonment is unconditioned and must not be identified with the cognition that possesses it.
-
-This is a relative Path–fruit classification. The liberation Path remains
-part of the uncontaminated Path under the opening definition of
-*śrāmaṇya*; in relation to the preceding uninterrupted Path, it is
-classified as conditioned fruit.
-
-**`Ekānnavati` — eighty-nine paired cases**
-
-The Bhāṣya supplies the enumeration:
-
-```text
-abandonment by seeing
-    8 uninterrupted paths
-    → 8 liberation-paths
-
-abandonment by cultivation
-    9 grounds × 9 grades
-    = 81 uninterrupted paths
-    → 81 liberation-paths
-
-8 + 81 = 89
-```
-
-Each liberation-path corresponds to one abandonment or cessation. The number eighty-nine therefore indexes one complete series under two fruit-aspects; it does not collapse the aspects or count them as 178 independent fruit-types.
-
-**`Saṃskṛta / asaṃskṛta` — conditioned and unconditioned fruit**
-
-The liberation-path is an arisen cognition and is therefore conditioned. The affliction's abandonment is unconditioned. Their relation is not identity:
-
-```text
-conditioned vimukti-mārga
-    possesses the result
-
-unconditioned kṣaya
-    is the cessation possessed
-```
-
-This also clarifies 6.50: *kṣaya*, *kṣayajñāna*, and *anutpādajñāna* are respectively cessation, Knowing of its accomplishment, and—in the immovable case—Knowing of its non-recurrence.
+[2.55](../02-indriya/VAK_2.55_bhasya.md#3-continuous-translation)
+asks how separation can be the Path's fruit. The answer distinguishes
+the power by which the Path produces acquisition from the power by
+which it brings one to separation. This explains why calling something
+a fruit need not make it a produced event. The later dispute there
+over the status of the unconditioned remains open here.
 
 ## 8. Logical Determination
 
-The Path–fruit architecture is:
+The grammar attributes two kinds to the category *fruit*. The Bhāṣya
+assigns one to each member of the pair. The model represents the
+roles in a single case. The test suite checks the number separately
+by enumerating the eight Seeing pairs and the nine grades on each of
+nine grounds. The succession check restricts the next moment to what can arise.
+The last two checks draw on the distinction in 2.55.
 
-```text
-UninterruptedPath(x)
-    → directlyAbandons(x, AfflictionGrade)
-    → instanceOf(x, Sramanya)
-
-LiberationPath(y)
-    → immediatelyFollows(y, x)
-    → Conditioned(y)
-    → fruitOf(y, x)
-
-Cessation(z)
-    → correspondsTo(z, AfflictionGrade)
-    → Unconditioned(z)
-    → fruitOf(z, x)
+```nltk-sem
+definition : (DefinedAs(sramanya,path) & Stainless(path))
+kinds : (Kind(fruit,conditioned) & Kind(fruit,unconditioned))
+count : Count(fruit,eightynine)
+accompaniment : Paired(release,abandonment)
 ```
 
-Thus one operative Path yields a paired fruit:
-
-```text
-śrāmaṇya as action
-    ānantarya-mārga
-        ↓
-conditioned fruit
-    vimukti-mārga
-        +
-unconditioned fruit
-    kṣaya / prahāṇa
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(DefinedAs(sramanya,path) & Stainless(path) & Kind(fruit,conditioned) & Kind(fruit,unconditioned) & Count(fruit,eightynine) & Paired(release,abandonment))
+# THEORY work
+# EXPECT work T
+(InstanceOf(uninterrupted,sramanya) & ImmediatelyAfter(release,uninterrupted) & FruitOf(release,uninterrupted) & FruitOf(abandonment,uninterrupted))
+# THEORY assignment
+# EXPECT assignment T
+(Conditioned(release) & Unconditioned(abandonment) & OutflowOf(release,uninterrupted) & ActivityFruitOf(release,uninterrupted))
+# THEORY distinct
+# EXPECT distinct T
+(all x.(Conditioned(x) -> -Unconditioned(x)))
+# THEORY succession
+# EXPECT succession T
+(all x y.(ImmediatelyAfter(x,y) -> Conditioned(x)))
+# THEORY acquisition
+# EXPECT acquisition T
+(Produces(uninterrupted,acquisition) & -Produces(uninterrupted,abandonment))
+# THEORY production
+# EXPECT production F
+(all x y.(FruitOf(x,y) -> Produces(y,x)))
 ```
 
-Two reductions are excluded:
-
-```text
-fruit ≠ cognition alone
-fruit ≠ cessation abstracted from attained Path-relation
+```nltk-valuation
+sramanya => sramanya
+path => path
+fruit => fruit
+conditioned => conditioned
+unconditioned => unconditioned
+eightynine => eightynine
+release => release
+abandonment => abandonment
+uninterrupted => uninterrupted
+acquisition => acquisition
+DefinedAs => {(sramanya,path)}
+Stainless => {path}
+Kind => {(fruit,conditioned),(fruit,unconditioned)}
+Count => {(fruit,eightynine)}
+Paired => {(release,abandonment)}
+InstanceOf => {(uninterrupted,sramanya)}
+ImmediatelyAfter => {(release,uninterrupted)}
+FruitOf => {(release,uninterrupted),(abandonment,uninterrupted)}
+Conditioned => {release,uninterrupted,acquisition}
+Unconditioned => {abandonment}
+OutflowOf => {(release,uninterrupted)}
+ActivityFruitOf => {(release,uninterrupted)}
+Produces => {(uninterrupted,release),(uninterrupted,acquisition)}
 ```
-
-The two sides are functionally united as fruit while remaining ontologically distinct.
 
 ## 9. Interpretive Note
 
-**Translation note.** The running verse has `śrāvaṇyamamalo mārgaṃḥ`; the study follows the commentary's explicit definition of `śramaṇya` by the uncontaminated Path. `Kṣaya` here is the unconditioned abandonment corresponding to a conditioned liberation Path. The Bhāṣya counts eight cases of abandonment by seeing and nine grades in each of nine grounds of abandonment by cultivation: 8 + 81 = 89 paired cases.
+**The moment beyond the End.** In [6.50](VAK_6.50.md) we can go on
+asking what follows Knowing of non-arising. Each answer names a
+cognition that can arise. In 6.51 *saha*, “together with,” changes
+the relation we are considering. The abandonment belongs in the
+reckoning of the fruit even though it can never be the next cognition.
 
+For the Organon inquiry into *brahma-nirvāṇa*, compare
+[Bhagavad Gītā 5.24 and Śaṅkara's gloss](https://heritage.iitk.ac.in/SBG/5.24/read).
+The verse says *brahmabhūto 'dhigacchati*. The yogin, having become
+Brahman, attains *brahma-nirvāṇa*. Śaṅkara adds *iha jīvann eva*,
+“here, while still living.” What does it mean to **attain** when
+the course of life and Knowing can continue?
 
-VAK 6.51 makes action and fruit maximally precise. The action is not retrospectively called a fruit: the uninterrupted Path is *śrāmaṇya* itself, the effective course of abandonment. The following liberation-path is the conditioned result of that action, while cessation is its unconditioned result.
-
-In the Organon reconstruction, this is a concrete articulation of Beginning, operation, and End. The End does not hover in advance as a merely imagined goal. Through the Path-operation it becomes actual in two inseparable but non-identical senses: as the practitioner's conditioned possession of freedom and as freedom-from the obstruction itself.
-
-This is not a conversion of the unconditioned into a produced object. The Bhāṣya preserves the category boundary: causal Path-cognition is conditioned, abandonment is unconditioned, and their unity is the structured meaning of **śrāmaṇya-phala**. The Organon formulation names that relation; it does not replace the source's ontology.
-
-As an Organon question, the Path's relation of effective work and its
-twofold fruit may provide one site where theoretical determination
-becomes practical: a Law articulated in Knowing, enacted as Doing,
-and specified through *cetanā*. The passage establishes the Path and
-fruit relations; it does not name *cetanā* or identify this structure
-with Pure Concept. Those identifications require a wider comparison.
+That is the point of comparison. The Gītā predicates *brahmabhūta*
+of the yogin. The Kośa distributes conditioned and unconditioned
+fruit between the liberation Path and abandonment. The comparison
+leaves their relation an open question. It supplies no identification
+of Brahman with *kṣaya*.
 
 ## 10. OWL++ Seed
 
@@ -216,38 +259,29 @@ with Pure Concept. Those identifications require a wider comparison.
 Class: Sramanya
   SanskritLabel: śrāmaṇya
 Class: UncontaminatedPath
-  SanskritLabel: anāsrava-mārga
+  SanskritLabel: anāsravamārga
 Class: UninterruptedPath
-  SanskritLabel: ānantarya-mārga
 Class: LiberationPath
-  SanskritLabel: vimukti-mārga
-Class: ConditionedSramanyaFruit
-Class: UnconditionedSramanyaFruit
-Class: AfflictionAbandonment
-  SanskritLabel: kleśa-prahāṇa
-Class: Cessation
-  SanskritLabel: kṣaya
-Class: AbandonmentBySeeing
-Class: AbandonmentByCultivation
+Class: AbandonmentOfAfflictions
+  SanskritLabel: kleśaprahāṇa
+Class: Acquisition
+  SanskritLabel: prāpti
 
 ObjectProperty: equivalentInDefinitionTo
-ObjectProperty: directlyAbandons
-ObjectProperty: isConditionedFruitOf
-ObjectProperty: isUnconditionedFruitOf
-ObjectProperty: correspondsTo
-ObjectProperty: possesses
+ObjectProperty: immediatelyFollows
+ObjectProperty: conditionedFruitOf
+ObjectProperty: unconditionedFruitOf
+ObjectProperty: countedWith
+ObjectProperty: produces
 
 Sramanya equivalentInDefinitionTo UncontaminatedPath
-UninterruptedPath instanceOf Sramanya
-UninterruptedPath directlyAbandons AfflictionGrade
-LiberationPath instanceOf ConditionedSramanyaFruit
-LiberationPath isConditionedFruitOf UninterruptedPath
-Cessation instanceOf UnconditionedSramanyaFruit
-Cessation isUnconditionedFruitOf UninterruptedPath
-LiberationPath possesses CorrespondingCessation
+LiberationPath immediatelyFollows UninterruptedPath
+LiberationPath conditionedFruitOf UninterruptedPath
+AbandonmentOfAfflictions unconditionedFruitOf UninterruptedPath
+LiberationPath countedWith AbandonmentOfAfflictions
+UninterruptedPath produces Acquisition
 
-KārikāRule: Śrāmaṇya is the stainless Path, whose fruit is conditioned and unconditioned.
-BhāṣyaRule: Eight seeing-path liberation moments plus eighty-one cultivation-path liberation moments yield eighty-nine paired fruits.
-BhāṣyaRule: The uninterrupted Path is śrāmaṇya itself; liberation-path and cessation are its conditioned and unconditioned fruits.
-ProjectRule: One liberating operation has distinct conditioned-possession and unconditioned-cessation determinations of fruit.
+KārikāRule: The eighty-nine liberation Paths are counted with the corresponding exhaustions.
+BhāṣyaRule: The liberation Paths are conditioned fruits and the abandonments unconditioned fruits.
+ProjectRule: Distinguish the temporal successor from what is attained through the Path.
 ```

@@ -10,277 +10,329 @@
 ## 2. Sanskrit (IAST)
 
 ```text
-ato ’samayamukto ’sau dṛṣṭiprāptānvayaś ca saḥ |
+ato 'samayamukto 'sau dṛṣṭiprāptānvayaś ca saḥ |
 tadgotrā āditaḥ kecit kecid uttāpanāgatāḥ || 6.57 ||
 ```
 
-The Bhāṣya makes two decisive clarifications. **uttāpana** is specifically the sharpening of the faculties, and **tadgotrāḥ** concerns the respective dispositions of all six Arhat-types rather than only the *akopyadharman*.
+[6.56](VAK_6.56.md) ended with the sixth arhat. The first
+half of this verse still speaks of that one person. The second
+half asks how **any of the six** came to be of that disposition.
+
+Follow `vakobhau.txt` lines 1118–1119 and [Pradhan, p. 373](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=196)
+for *ato 'samayamukto 'sau* and the long *ā* in *prāpta*.
+[Gokhale, p. 95, VI.58](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+reads *ato 'samayamuktaḥ so*. Both readings resume the same
+arhat. The [Bhāṣya](VAK_6.57_bhasya.md) supplies the question
+that changes the subject at the half-verse.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| **ataḥ** | ablatival adverb | therefore; from the non-dependence established in 6.56 |
-| **asamaya-muktaḥ** | masculine nominative singular compound | liberated without dependence upon a suitable occasion |
-| **asau / saḥ** | masculine nominative singular pronouns | this one; the *akopyadharman* |
-| **dṛṣṭi-prāpta-anvayaḥ** | masculine nominative singular compound | belonging to the developmental succession of the seeing-attained person |
-| **tat-gotrāḥ** | masculine nominative plural compound | of their respective dispositions or capacities |
+| **ataḥ** | ablatival adverb | therefore, referring to the close of 6.56 |
+| **asamaya-muktaḥ** | masculine nominative singular | liberated independently of a suitable occasion |
+| **asau** | masculine nominative singular of *adas* | that one, the immovable arhat |
+| **dṛṣṭi-prāpta-anvayaḥ** | masculine nominative singular compound | belonging to the succession of the *dṛṣṭiprāpta* |
+| **ca** | coordinating particle | adds the second predicate |
+| **saḥ** | masculine nominative singular of *tad* | the same arhat |
+| **tat-gotrāḥ** | masculine nominative plural possessive compound | having that disposition, in each case the one under discussion |
 | **āditaḥ** | ablatival adverb | from the beginning |
-| **kecit ... kecit** | paired indefinite pronouns | some ... others |
-| **uttāpana-āgatāḥ** | masculine nominative plural compound | arrived [at that disposition] through sharpening |
+| **kecit … kecit** | twice masculine nominative plural indefinite | some … others |
+| **uttāpanā-āgatāḥ** | masculine nominative plural compound ending in the participle of *ā-√gam* | arrived [at that disposition] by sharpening |
 
 ```text
-ataḥ | asamaya-muktaḥ | asau | dṛṣṭi-prāpta-anvayaḥ | ca | saḥ |
-tat-gotrāḥ | āditaḥ | kecit | kecit | uttāpana-āgatāḥ
+# tokens: ataḥ asamaya-muktaḥ asau dṛṣṭi-prāpta-anvayaḥ ca saḥ tat-gotrāḥ āditaḥ kecit₁ kecit₂ uttāpanā-āgatāḥ
 ```
-
-The running source presents the verse in three separate lines, with
-`dṛṣṭipraptānvayaśca` and a compressed second half. The study
-normalizes spacing without changing the expressed relations.
-The Bhāṣya supplies the full phrase **indriyāṇām uttāpanā**,
-sharpening of the faculties, and interprets the six type-names
-through **saṃbhava**, capacity or possibility.
 
 ## 4. Grammar
 
-**ataḥ** draws an inference from the preceding distinction: because the unshakeable Arhat does not depend upon suitable conditions for bringing concentration into presence, **asau** is **asamaya-muktaḥ**. The same subject is then predicated as **dṛṣṭiprāptānvayaḥ**, belonging to the developmental line of one formerly seeing-attained.
+**One subject, two predicates.** Resolve *ato 'samayamukto 'sau*
+as *ataḥ + asamayamuktaḥ + asau*. Each *-aḥ* before short *a*
+gives *-o '*. The first elided vowel is the negative prefix of
+*asamaya-*. The second begins the pronoun. In *dṛṣṭiprāptānvayaś
+ca saḥ*, *prāpta + anvaya* gives *prāptānvaya*, and *-ḥ* becomes
+*ś* before *c*. Both *asau* and *saḥ* point to the *akopyadharman*.
 
-The paired construction **kecit ... kecit** divides the six Arhat dispositions by genesis. Some are **tadgotrāḥ āditaḥ**, of their respective type from the beginning; others are **uttāpanāgatāḥ**, having arrived at a stronger type through sharpening.
+**What comes at will?** In the Bhāṣya, *icchātaḥ* is an adverb
+formed from *icchā* with *-tas*. It qualifies *samādhi-saṃmukhībhāva*,
+the coming to presence of Samādhi. The ablative *-bhāvāt* makes
+this the reason for the designation *asamayamukta*. The grammar
+locates the exercise of will quite precisely. The arhat can enter
+Samādhi at will. The passage gives no corresponding power to
+choose the Knowing that follows exhaustion.
 
-The second half does not assert that every Arhat begins weak and traverses all six types. It allows two routes:
+**From one to six.** The commentary asks whether *ete ṣaḍ arhantaḥ*,
+“these six arhats,” have their respective dispositions from the
+outset or only later. This supplies the antecedent for the plural
+*tadgotrāḥ*. The final stop of *tat* voices before *g*, and *-āḥ*
+loses its visarga before the vowel of *āditaḥ*. The distributive
+force of *tat* matters. The verse is no longer asking about the
+sixth disposition alone.
 
-```text
-original disposition
-    or
-acquired stronger disposition through faculty-sharpening
+**Two ways to arrive.** In the second clause supply the disposition
+at which the others have arrived. The commentary gives an
+instrumental of means, *indriyāṇām uttāpanayā*, and an accusative
+of destination, *cetanādharmatāṃ gataḥ*. The instrumental supports
+the feminine stem *uttāpanā* in the analysis above. The long vowel
+at the compound boundary alone would also permit *uttāpana + āgata*.
+The second *kecit* becomes *kecid* before *u*. The indices distinguish
+the two occurrences for the parser.
+
+The grammar unifies the two singular subjects. The plural predicates
+share a disposition supplied distributively. Each *kecit* introduces
+its own existential claim. The commentary supplies an example in
+which two different people have the very same disposition.
+
+```nltk-fcfg
+% start S
+# tokens: ataḥ asamaya-muktaḥ asau dṛṣṭi-prāpta-anvayaḥ ca saḥ tat-gotrāḥ āditaḥ kecit₁ kecit₂ uttāpanā-āgatāḥ
+S[SEM=<(?one & ?many)>] -> SINGLE[SEM=?one] ROUTES[SEM=?many]
+SINGLE[SEM=<(?free(?who) & ?line(?who))>] -> THUS[ROLE=inference] FREE[CASE=nom,NUM=sg,GEN=?g,SEM=?free] THAT[CASE=nom,NUM=sg,GEN=?g,REF=?who] LINE[CASE=nom,NUM=sg,GEN=?g,SEM=?line] AND[ROLE=addition] SAME[CASE=nom,NUM=sg,GEN=?g,REF=?who]
+ROUTES[SEM=<(?some(?type)(?start) & ?others(?type)(?gain))>] -> TYPE[CASE=nom,NUM=pl,GEN=?g,SEM=?type] FIRST[ROLE=time,SEM=?start] SOME[CASE=nom,NUM=pl,GEN=?g,POS=first,SEM=?some] SOME[CASE=nom,NUM=pl,GEN=?g,POS=second,SEM=?others] ARRIVED[CASE=nom,NUM=pl,GEN=?g,SEM=?gain]
+THUS[ROLE=inference] -> 'ataḥ'
+FREE[CASE=nom,NUM=sg,GEN=m,SEM=<\x.IndependentOf(x,occasion)>] -> 'asamaya-muktaḥ'
+THAT[CASE=nom,NUM=sg,GEN=m,REF=<fixed>] -> 'asau'
+LINE[CASE=nom,NUM=sg,GEN=m,SEM=<\x.Line(x,throughseeing)>] -> 'dṛṣṭi-prāpta-anvayaḥ'
+AND[ROLE=addition] -> 'ca'
+SAME[CASE=nom,NUM=sg,GEN=m,REF=<fixed>] -> 'saḥ'
+TYPE[CASE=nom,NUM=pl,GEN=m,SEM=<\x y.OfType(x,y)>] -> 'tat-gotrāḥ'
+FIRST[ROLE=time,SEM=<\x y.Original(x,y)>] -> 'āditaḥ'
+SOME[CASE=nom,NUM=pl,GEN=m,POS=first,SEM=<\P Q.exists x y.(P(x,y) & Q(x,y))>] -> 'kecit₁'
+SOME[CASE=nom,NUM=pl,GEN=m,POS=second,SEM=<\P Q.exists x y.(P(x,y) & Q(x,y))>] -> 'kecit₂'
+ARRIVED[CASE=nom,NUM=pl,GEN=m,SEM=<\x y.BySharpening(x,y)>] -> 'uttāpanā-āgatāḥ'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-IMMOVABLE-ARHAT[PRIOR=seeing-attained]
-  → LIBERATION[OCCASION-INDEPENDENT]
-  → CONCENTRATION[MANIFESTABLE-AT-WILL]
-ARHAT-DISPOSITION[ORIGIN=initial]
-  OR ARHAT-DISPOSITION[ORIGIN=faculty-sharpening]
-TYPE-NAME[MODE=capacity]
-  → EVENT[NECESSARY=false]
+```nltk-dep
+'asamaya-muktaḥ' -> 'ataḥ' | 'asau' | 'dṛṣṭi-prāpta-anvayaḥ' | 'tat-gotrāḥ'
+'dṛṣṭi-prāpta-anvayaḥ' -> 'ca' | 'saḥ'
+'tat-gotrāḥ' -> 'āditaḥ' | 'kecit₁' | 'uttāpanā-āgatāḥ'
+'uttāpanā-āgatāḥ' -> 'kecit₂'
 ```
-
-The source's later realm comparison turns on this capacity reading;
-it is not a claim that all six histories occur in one person.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Therefore this one is liberated without dependence on occasion
-> and belongs to the line of the seeing-attained. Some have their
-> respective disposition from the beginning; others reach it through
-> sharpening.
+> Therefore that one is liberated independently of occasion,
+> and he is of the line of the one attained through Seeing.
+> Some are of that disposition from the beginning, others
+> have arrived at it through sharpening.
 
 ### Bhāṣya-informed study translation
 
-> Therefore this one is liberated without dependence on occasion and belongs to the line of those who have attained Seeing. Some have their disposition from the beginning; others reach it through sharpening of the faculties.
+> The immovable arhat is therefore liberated without having to
+> await a suitable occasion and belongs to the line of those
+> who attained through Seeing. Some arhats have their respective
+> disposition from the outset. Others reach it by sharpening
+> their faculties.
 
 ## 6. Philosophical Translation
 
-The completed person bears both a lineage and a capacity. The unshakeable Arhat continues the seeing-attained line and can actualize concentration without waiting upon favorable conditions. Yet this stronger disposition need not have been fixed at the outset: the Path can sharpen the faculties and transform the very morphology through which liberation is possessed.
-
-Classification therefore records a real modal power, not an immutable essence or a predetermined event. A person may be capable of regression without regressing, or capable of further penetration without making that advance.
+For the immovable arhat, Samādhi can become present when wished.
+How did that freedom become possible? A person already established
+in the final fruit can still sharpen the faculties. What changes
+in that case is what the person can do while holding that fruit.
 
 ## 7. Technical Vocabulary
 
-**`Asamaya-vimukta` — liberated without occasion-dependence**
+**Occasion and duration.** The *samaya* of [6.56](VAK_6.56.md)
+is the conjunction of requisites, health and place. For the
+sixth arhat Samādhi can become present without awaiting that
+conjunction. *Vā* introduces a second account of the pair of
+names. On that account the distinction is between liberation
+for a time and definitive liberation, according as falling away
+is possible or impossible. The second account answers a question
+about duration. The first answers a question about availability.
 
-The term is the contrary of *samayavimukta*:
+**Dṛṣṭiprāptānvaya.** The Bhāṣya expands this as having previously
+been a *dṛṣṭiprāpta*. [Yaśomitra, p. 583](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+asks **when** the faculties became sharp.
 
-```text
-samayavimukta
-    concentration's presence depends
-    upon suitable conditions
+| When the faculties are sharp | Prior status of the immovable arhat |
+|---|---|
+| Sharp by nature | *Dṛṣṭiprāpta* at the sixteenth moment in [6.31](VAK_6.31.md) |
+| Sharpened as a trainee | Becomes *dṛṣṭiprāpta* during training |
+| Sharpened only after attaining arhatship | No prior *dṛṣṭiprāpta* stage in this case |
 
-asamayavimukta
-    no such occasion-dependence
-    concentration becomes present at will
-```
+The last row is Yaśomitra's explicit qualification of the prose.
+The later [6.62](VAK_6.62_bhasya.md) counts two forms of the
+immovable disposition within one type.
 
-The Bhāṣya also records an alternative explanation in terms of temporary versus definitive liberation, keyed to the possibility or impossibility of regression. Its first explanation is independence from a suitable *samaya*, not an abstract timelessness.
+**Gotra and uttāpanā.** The example begins with the second
+disposition, *cetanādharman*. One person has it from the start.
+Another begins as *parihāṇadharman* and reaches the second by
+sharpening. Why start with the second? Yaśomitra observes that
+the first is never a result of sharpening. The example extends
+up to immovability without requiring a passage through every type.
 
-**`Śraddhādhimukta / dṛṣṭiprāpta` — two prior trainee lines**
-
-VAK 6.56–6.57 align the trainee-types and Arhat-types genetically:
-
-```text
-śraddhādhimukta
-    → first five Arhat-types
-    → condition-dependent liberation
-
-dṛṣṭiprāpta
-    → akopyadharman
-    → liberation independent of occasion
-```
-
-This is a developmental derivation, not a claim that the final type is reducible to its earlier name.
-
-**`Gotra` — transformable disposition**
-
-Here **gotra** indicates a determinate spiritual disposition or capacity. Because the Bhāṣya explicitly permits movement among types through cultivation, it cannot be treated in this passage as an immutable personal essence:
-
-```text
-gotra
-    = actual organization of Path-capacity
-
-gotra
-    ≠ necessarily fixed essence
-```
-
-**`Indriyāṇām uttāpana` — sharpening the faculties**
-
-The mechanism of transformation is sharpening of the faculties. Vasubandhu gives the example of a *parihāṇadharman* becoming a *cetanādharman* and generalizes the possibility through the sequence up to *akopyadharmatā*.
-
-```text
-initial capacity
-    → faculty-sharpening
-    → stronger capacity
-```
-
-The six types are not six mandatory chronological stages. Some persons possess a stronger disposition originally.
-
-**`Saṃbhava` — six type-names as capacities**
-
-The Bhāṣya now defines the list introduced in 6.56:
-
-- **parihāṇadharman** — one for whom regression is possible.
-- **cetanādharman** — one capable of the operation expressed by *cetayitum*; the passage itself does not warrant a broader gloss.
-- **anurakṣaṇādharman** — one capable of guarding the attainment.
-- **sthitākampya** — one capable of remaining stable without active guarding unless a powerful regressive condition intervenes; without exertion, neither loss nor advance occurs. The local witness's `anurakṣannapi` is syntactically difficult for “without guarding”; [Xuanzang's T1558 parallel](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/) has `雖不自防` (“even without guarding”). The Sanskrit reading remains marked rather than silently corrected.
-- **prativedhanābhavya** — one capable of penetrating through to the unshakeable condition.
-- **akopyadharman** — one for whom regression is impossible.
-
-**`Sātatya / satkṛtya / indriya` — application and faculty**
-
-The Bhāṣya traces these outcomes to continuous and careful application and to faculty-quality during training:
-
-```text
-first two
-    deficient in continuous and intensive application
-
-third
-    continuous application
-
-fourth
-    intensive application
-
-fifth
-    both applications + dull faculties
-
-sixth
-    both applications + sharp faculties
-```
-
-The completed disposition thus retains the determinate history of how the Path was practiced.
-
-**`Saṃbhava / avaśya` — possibility and necessity**
-
-Vasubandhu explicitly says that the regression-susceptible person need not regress and the penetration-capable person need not advance. The names concern **saṃbhava**:
-
-```text
-type-name
-    → what can occur
-
-not
-    → what must occur
-```
-
-On this modal interpretation, all six types can be admitted across all three existential domains.
+**Bhavya and saṃbhava.** The prose repeatedly joins *bhavyaḥ*
+to an infinitive. It asks what a person is capable of doing.
+The final *na … avaśyam* denies necessity even in the two cases
+at opposite ends of the discussion, falling away and penetrating
+to immovability. The [six definitions](VAK_6.57_bhasya.md#6-six-capacities-and-their-formation)
+also distinguish the quality of application during training from
+the strength of the faculties.
 
 ## 8. Logical Determination
 
-The verse joins origin, transformation, and modal classification:
+`Line` records the verse's classification of the sixth type.
+`Former` records the history of a particular person. The three
+cases in §7 test the inference from one to the other. `AtWill`
+records the availability of Samādhi. A possible moment at which
+the arhat has yet to exercise that capacity tests the inference
+to uninterrupted presence. This moment is a model assumption.
 
-```text
-ImmovableArhat(x)
-    → formerly(x, SeeingAttained)
-    → independentOf(x, SuitableOccasion)
-    → canActualizeAtWill(x, Concentration)
+`OfType` describes the resulting disposition in each example.
+`Original` and `BySharpening` separate the routes. The two
+witnesses for *cetanādharman* are required independently of the
+more general existential claims. `Can` lists the two examples
+chosen for the denial of necessity. `Occurs` is empty in a
+possible case where neither event happens.
+
+The final comparison counts **admissible types** by Realm.
+`Allows` keeps the reading by possibility separate from the
+view attributed to those who require the event. The tests
+enumerate the two distributions using the Realms of 6.55 and
+the six types of 6.56.
+
+```nltk-sem
+sixth : (IndependentOf(fixed,occasion) & Line(fixed,throughseeing))
+initial : exists x y.(OfType(x,y) & Original(x,y))
+later : exists x y.(OfType(x,y) & BySharpening(x,y))
 ```
 
-Disposition has alternative genetic sources:
-
-```text
-Disposition(x, d)
-    ← OriginalCapacity(x, d)
-
-or
-
-Disposition(x, d2)
-    ← Disposition(x, d1)
-      + Sharpens(x, Faculties)
-      + StrongerThan(d2, d1)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(IndependentOf(fixed,occasion) & Line(fixed,throughseeing) & (exists x y.(OfType(x,y) & Original(x,y))) & (exists x y.(OfType(x,y) & BySharpening(x,y))))
+# THEORY occasion
+# EXPECT occasion T
+(AtWill(fixed,samadhi) & IndependentOf(fixed,occasion))
+# THEORY continuous
+# EXPECT continuous F
+all x.(AtWill(x,samadhi) -> PresentNow(x,samadhi))
+# THEORY two_routes
+# EXPECT two_routes T
+(Original(first,volition) & OfType(first,volition) & Earlier(second,fallible) & BySharpening(second,volition) & OfType(second,volition) & -(first = second))
+# THEORY lowest
+# EXPECT lowest T
+-exists x.BySharpening(x,fallible)
+# THEORY timing
+# EXPECT timing T
+(Former(natural,throughseeing) & Former(traineechange,throughseeing) & BySharpening(late,fixed) & OfType(late,fixed) & -Former(late,throughseeing))
+# THEORY universal_history
+# EXPECT universal_history F
+all x.(OfType(x,fixed) -> Former(x,throughseeing))
+# THEORY capacities
+# EXPECT capacities T
+(Can(fallible,regress) & Can(penetration,advance) & -Can(fixed,regress))
+# THEORY inevitable
+# EXPECT inevitable F
+all x y.(Can(x,y) -> Occurs(x,y))
+# THEORY applications
+# EXPECT applications T
+(Practice(penetration,both) & Practice(fixed,both) & Faculty(penetration,gentle) & Faculty(fixed,sharp))
+# THEORY possibility
+# EXPECT possibility T
+all x y.((Realm(x) & Disposition(y)) -> Allows(possible,x,y))
+# THEORY necessity
+# EXPECT necessity T
+all x y.((Realm(x) & Disposition(y)) -> (Allows(necessary,x,y) <-> ((x = desire) | (y = steady) | (y = fixed))))
 ```
 
-But modality must be preserved:
-
-```text
-CanRegress(x)
-    does not entail
-ActuallyRegresses(x)
-
-CanPenetrateFurther(y)
-    does not entail
-ActuallyPenetratesFurther(y)
+```nltk-valuation
+fixed => fixed
+occasion => occasion
+throughseeing => throughseeing
+samadhi => samadhi
+first => first
+second => second
+volition => volition
+fallible => fallible
+natural => natural
+traineechange => traineechange
+late => late
+regress => regress
+advance => advance
+penetration => penetration
+both => both
+gentle => gentle
+sharp => sharp
+possible => possible
+necessary => necessary
+desire => desire
+steady => steady
+IndependentOf => {(fixed,occasion)}
+Line => {(fixed,throughseeing)}
+AtWill => {(fixed,samadhi)}
+PresentNow => {}
+OfType => {(first,volition),(second,volition),(natural,fixed),(traineechange,fixed),(late,fixed)}
+Original => {(first,volition),(natural,fixed)}
+Earlier => {(second,fallible)}
+BySharpening => {(second,volition),(traineechange,fixed),(late,fixed)}
+Former => {(natural,throughseeing),(traineechange,throughseeing)}
+Can => {(fallible,regress),(penetration,advance)}
+Occurs => {}
+Practice => {(fallible,deficient),(volition,deficient),(guarding,continuous),(steady,careful),(penetration,both),(fixed,both)}
+Faculty => {(penetration,gentle),(fixed,sharp)}
+Realm => {desire,form,formless}
+Disposition => {fallible,volition,guarding,steady,penetration,fixed}
+Allows => {(possible,desire,fallible),(possible,desire,volition),(possible,desire,guarding),(possible,desire,steady),(possible,desire,penetration),(possible,desire,fixed),(possible,form,fallible),(possible,form,volition),(possible,form,guarding),(possible,form,steady),(possible,form,penetration),(possible,form,fixed),(possible,formless,fallible),(possible,formless,volition),(possible,formless,guarding),(possible,formless,steady),(possible,formless,penetration),(possible,formless,fixed),(necessary,desire,fallible),(necessary,desire,volition),(necessary,desire,guarding),(necessary,desire,steady),(necessary,desire,penetration),(necessary,desire,fixed),(necessary,form,steady),(necessary,form,fixed),(necessary,formless,steady),(necessary,formless,fixed)}
 ```
-
-Therefore the typology is neither an immutable ontology nor a deterministic event-sequence. It classifies the presently actual powers of a Path-formed continuum.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya explains `asamaya-mukta` by concentration becoming manifest at will and `dṛṣṭiprāptānvaya` by prior seeing-attained training. It glosses `uttāpana` as sharpening the faculties. The later prose specifies six capacities and insists that a regression-susceptible arhat need not regress and a penetration-capable one need not advance. This modal reading admits all six types across the three realms.
+**The Bhāṣya's comparison.** The fifth and sixth arhats both
+practised continuously and with care. The difference that remains
+is *indriya*. The fifth can attain immovability. The sixth has
+attained it. This is the precise point at which the sharpening
+of a faculty can change the answer to a question about freedom.
 
+**Organon reading.** Return to the moment after the End. What
+remains for Practical Reason if the work of the Four Truths
+has been done? Yaśomitra allows a case in which the practitioner
+is already an arhat when the faculties change. Completion itself
+therefore leaves room for a further history of the power to act.
 
-VAK 6.57 makes *indriya* visibly morphological: faculty is not merely an instrument used by an otherwise finished subject. The organization and sharpening of faculties determine which Path-transformations are possible and how completed liberation can be actualized.
-
-In the Organon reconstruction, the Path does not merely move an individual through externally fixed classes. It transforms the individual's capacity for movement itself. A stronger *gotra* is a new morphology of possible action, produced through prior continuous and careful application and faculty-sharpening.
-
-This synthesis remains controlled by Vasubandhu's modal caution. A capacity opens a course without necessitating its execution. The completed Path-person is therefore an actual determination of possibility: genetically formed, genuinely transformable, but never reducible to a prediction that the possible event must occur.
+There are two distinct judgments here. “I need never perform
+that task again” concerns the necessity of repeating the work.
+“I can enter Samādhi when I wish” concerns the freedom to exercise
+a power. The second would lose its sense if *at will* meant that
+the act was perpetually under way. The passage gives us a way
+to think about the activity of mind beyond the End while leaving
+the identification of *manas* with intellectual intuition open.
 
 ## 10. OWL++ Seed
 
 ```text
+Class: ImmovableArhat
+  SanskritLabel: akopyadharman
 Class: OccasionIndependentLiberatedPerson
-  SanskritLabel: asamaya-vimukta
+  SanskritLabel: asamayamukta
 Class: SeeingAttainedTrainee
   SanskritLabel: dṛṣṭiprāpta
-Class: SpiritualDisposition
+Class: Disposition
   SanskritLabel: gotra
-Class: OriginalDisposition
-Class: AcquiredStrongerDisposition
 Class: FacultySharpening
-  SanskritLabel: indriyāṇām-uttāpana
-Class: ContinuousApplication
-  SanskritLabel: sātatya-prayoga
-Class: IntensiveApplication
-  SanskritLabel: satkṛtya-prayoga
-Class: RegressionCapacity
-Class: FurtherPenetrationCapacity
+  SanskritLabel: indriyāṇām uttāpanā
+Class: SamadhiManifestation
+  SanskritLabel: samādhisaṃmukhībhāva
+Class: OriginalDisposition
+Class: AcquiredDisposition
 
-ObjectProperty: developsFrom
-ObjectProperty: independentOf
-ObjectProperty: actualizesAtWill
-ObjectProperty: transformsThrough
-ObjectProperty: hasCapacity
-ObjectProperty: doesNotNecessitate
+ObjectProperty: canBringToPresenceAtWill
+ObjectProperty: canBeAcquiredThrough
+ObjectProperty: canOccurAfter
+ObjectProperty: belongsToLine
 
-OccasionIndependentLiberatedPerson developsFrom SeeingAttainedTrainee
-OccasionIndependentLiberatedPerson independentOf SuitableOccasion
-OccasionIndependentLiberatedPerson actualizesAtWill Concentration
-AcquiredStrongerDisposition transformsThrough FacultySharpening
-RegressionCapacity doesNotNecessitate ActualRegression
-FurtherPenetrationCapacity doesNotNecessitate ActualFurtherPenetration
+ImmovableArhat belongsToLine SeeingAttainedTrainee
+OccasionIndependentLiberatedPerson canBringToPresenceAtWill SamadhiManifestation
+AcquiredDisposition canBeAcquiredThrough FacultySharpening
+FacultySharpening canOccurAfter Arhatship
 
-KārikāRule: Some Arhat dispositions are original; others are reached through sharpening.
-BhāṣyaRule: The unshakeable Arhat develops from the seeing-attained trainee and can bring concentration into presence at will.
-BhāṣyaRule: The six names express capacities and possibilities rather than necessary events.
-ProjectRule: Faculty-sharpening transforms the morphology of possible Path-action.
+KārikāRule: Some have the disposition from the start and others gain it by sharpening.
+BhāṣyaRule: Samādhi becomes present at will for the immovable arhat.
+BhāṣyaRule: The six names express capacities and do not require the events to occur.
+YaśomitraRule: Sharpening after arhatship limits the inference to a prior trainee status.
+ProjectRule: The freedom to exercise a power differs from the necessity of repeating a task.
 ```

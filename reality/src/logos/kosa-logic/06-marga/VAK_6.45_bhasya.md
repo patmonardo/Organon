@@ -5,7 +5,11 @@
 > tat-kṣayāptyā kṣaya-jñānam aśaikṣo 'rhann asau tadā |
 > lokottareṇa vairāgyaṃ bhavāgrād anyato dvidhā || 6.45 ||
 
-> With attainment of exhaustion, Knowing of exhaustion arises; then one is an arhat, beyond training. Dispassion from the summit of existence is through the supramundane Path; from other grounds, it is twofold.
+> With attainment of the exhaustion of that ninth grade, Knowing of
+> exhaustion arises. That same practitioner is then beyond training, an
+> arhat. Dispassion from the summit of existence is gained only by the
+> supramundane Path. From every other ground either Path is available,
+> mundane or supramundane.
 
 The candidate of 6.44 becomes an arhat with the last liberation Path.
 The second half distinguishes the summit from all lower grounds in
@@ -107,25 +111,36 @@ bhavāgrādanyataḥ sarvato bhūmelaukikenāopi vairāgyaṃ lokottareṇāpi /
 This is the running unit [365|10]–[366|16] in
 `Vasubandhu/Sources/kosabhasya.txt`; source labels are removed and line
 breaks editorial. The final `tatra punaḥ` introduces the next unit and
-is excluded. Uneven spellings and sandhi remain as transmitted. The
-source has `svabhūmikasya vā pratipakṣatvāt`, apparently lacking the
-negative required by the following question `kasmānna pratipakṣaḥ`
-and its answer. The arhat-etymology phrase `paramārtaṃ
-karaṇārthatvāt` is also uneven. Both remain open for collation.
+is excluded. Uneven spellings and sandhi remain as transmitted.
+Two readings matter for the translation.
+
+- At [365|17–19] the local text has *paramārtaṃ karaṇārthatvāt*.
+  [Pradhan, p. 365, n. 4](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=192)
+  prints *paramārthakaraṇārthatvāt* and records *parārtha°* for Y.
+  The former gives “to accomplish the supreme purpose,” the latter
+  “to act for the benefit of others.” The translation follows the former.
+- At [366|11–12] both the local text and
+  [Pradhan, p. 366](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=193)
+  separate *vā pratipakṣatvāt*. Read the sound sequence as
+  *vā + apratipakṣatvāt*, where *ā + a* yields *ā*. This recovers
+  “or because [the Path] of the same ground is no counteragent.”
+  The next question, *kasmān na pratipakṣaḥ*, motivates this division.
+  It is an interpretive segmentation of the transmitted syllables.
 
 ## 3. Continuous Translation
 
-The ninth grade at the summit of existence is the one abandoned by
-diamond-like concentration. With attainment of its destruction, Knowing
-of exhaustion arises. This is the last liberation Path immediately
-after diamond-like concentration; it is the first Knowing of exhaustion
-because it arises together with attainment of the exhaustion of all
-influxes. When it arises, the former candidate attains the arhat fruit
-and becomes an arhat beyond training. Beyond training means there is
-no further fruit for which to train. The arhat is described as fit to
-accomplish a supreme purpose and worthy of veneration by all who are
-still subject to attachment. The transmitted phrase about that
-purpose, `paramārtaṃ karaṇārthatvāt`, remains uncertain.
+Diamond-like concentration abandons the ninth grade at the summit of
+existence mentioned above. Together with attainment of the exhaustion
+of that grade, Knowing of exhaustion arises. This is the last liberation Path,
+immediately following diamond-like concentration. It is called Knowing
+of exhaustion because for the first time it arises together with
+attainment of the exhaustion of all influxes.
+
+When that Knowing arises, the candidate for arhatship becomes one
+beyond training and an arhat who has attained the fruit of arhatship.
+There is nothing further to train for with respect to another fruit.
+The arhat is fit to accomplish the supreme purpose and worthy of
+veneration by all who are still subject to attachment.
 
 The other seven Noble persons are trainees. They continually train for
 exhaustion of the influxes in the three higher trainings: higher
@@ -134,8 +149,8 @@ natures are discipline, collectedness, and Prajñā. An ordinary
 person may practice the same three, but is not thereby a Noble trainee:
 that person has not understood the Truths as they are and can abandon
 the training. The sūtra's repeated expression about training marks
-one who trains and does not abandon that course. A Noble person
-resting without manifest Path activity remains a trainee through
+one who trains and does not abandon that course. A Noble trainee
+resting without manifest Path activity retains that status through
 orientation, like a traveler who stops yet remains a traveler, and
 through the continuing acquisition of the three trainings.
 The uncontaminated dharmas of a trainee are trainee dharmas; those of
@@ -157,8 +172,8 @@ non-returner fruit without being a once-returner.
 
 The cultivation Path is either mundane or supramundane. By which does
 a trainee gain dispassion from which ground? From the summit of existence,
-only by the supramundane Path. There is no higher mundane Path; a Path
-on the same ground cannot counteract its own latent affliction. A
+only by the supramundane Path. There is no higher mundane Path. A mundane
+Path on that same ground cannot counteract the affliction latent in it. A
 thing in which an affliction lies latent cannot serve to abandon it;
 conversely, an affliction cannot lie latent in its own counteragent.
 From every other ground, dispassion can be gained by either a mundane or a
@@ -180,9 +195,8 @@ to 6.44, while the liberation Path and fruit belong here. `Adhicitta`
 retains Consciousness in the three trainings, whose corresponding
 nature the commentary calls collectedness (*samādhi*). `Adhiprajñā`
 remains higher Prajñā, distinct from `jñāna` as Knowing. The eight
-names and five distinct
-positions describe the sequential course; the commentary gives an
-exception for prior detachment.
+names and five distinct positions describe the sequential course.
+The commentary gives an exception for prior detachment.
 
 **Organon determination.** Final counteraction, attained release,
 Knowing, and changed person-status form an ordered transition. The
@@ -202,8 +216,8 @@ mediation is project synthesis.
 
 ## 7. Review Status
 
-The running source [365|10]–[366|16] is present, excluding the closing
-`tatra punaḥ` that opens 6.46. The disputed negative and arhat phrase remain
-marked for collation, and the kārikā anchor copies the study's
-Bhāṣya-informed translation exactly.
+The running source [365|10]–[366|16] ends before *tatra punaḥ*, which
+opens 6.46. The apparatus above distinguishes the local transcription,
+printed readings and the proposed division after *vā*.
+
 Next: 6.46.

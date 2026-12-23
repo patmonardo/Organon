@@ -1,5 +1,8 @@
 # @organon/model
 
+The [Organon Platform Manager design](OPM.md) proposes a common way to
+inspect and check Studio and Workbench.
+
 Start in the [Workbench](workbench/README.md). Its Relation Study and Suppliers
 use the same [TypeScript Application Generator](src/generator/application/idea.ts).
 The [Workbench Idea](workbench/idea.ts) defines the Application. Run

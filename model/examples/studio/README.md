@@ -71,10 +71,10 @@ database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack
 ## Catalog
 
 [Catalog](http://localhost:3001/catalog) is a read-only System Plugin.
-Its [declaration](form-catalog.ts) generates the [Next page](app/(controller)/catalog/page.ts),
-[Controller](app/controller/form-catalog.ts) and [View](app/view/form-catalog.ts).
-Studio owns the [Model](app/model/form-catalog.ts), [Zod schema](app/schema/form-catalog.ts)
-and [React components](app/graphics/form-catalog). Search and filtering operate
+Its [declaration](catalog.ts) generates the [Next page](app/(controller)/catalog/page.ts),
+[Controller](app/controller/catalog.ts) and [View](app/view/catalog.ts).
+Studio owns the [Model](app/model/catalog.ts), [Zod schema](app/schema/catalog.ts)
+and [React components](app/graphics/catalog). Search and filtering operate
 on the current result. Expand an entry to inspect the JSON.
 
 - **Recorded Shell** uses the repository's Shell registry and descriptions
@@ -118,7 +118,7 @@ DataFrame, BaseFrame and MetaFrame also read recorded studies.
 The [Collections Application](../../../gds/src/applications/collections/README.md) describes
 how the Agent and Rust routes are generated from the same Logic declarations.
 The five Form operations under
-`api.formCatalog` that use Absolute Logic require an explicit
+`api.catalog` that use Absolute Logic require an explicit
 `studioApi({ kernel })`. They validate the original TSJSON, preserve
 omitted fields for the Kernel and return the Agent projection with its
 source. Pass a connected Monitor as `studioApi({ monitor })` to inspect or

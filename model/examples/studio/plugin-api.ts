@@ -79,7 +79,7 @@ export const operations = registerPlugins({
         z.object({ valid: z.literal(false), issues: z.array(z.object({ path: z.string(), message: name })) }),
       ]), { ...sample, payload: { name: 'pagerank' } }),
   },
-  'form-catalog': {
+  catalog: {
     read: inspectorRead('Studio', 'Read the current or saved Catalog with its actual source.',
       z.strictObject({ saved: z.boolean().optional() }), catalog, { saved: false }),
     catalog: wireOperation('Kernel', 'Request the Form operators and resources available in a scope.',

@@ -1,6 +1,6 @@
 import { cn } from '@sdk/ui/lib/utils';
 import { MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline';
-import type { CatalogEntry } from '@/schema/form-catalog';
+import type { CatalogEntry } from '@/schema/catalog';
 import { group, groups } from './entries';
 
 type Group = typeof groups[number];

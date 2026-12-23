@@ -5,7 +5,11 @@
 > dhyānāt sāmantakād vāntyo muktimārgas tribhūjaye |
 > nordhvaṃ sāmantakād āryair aṣṭābhiḥ svordhvabhūjayaḥ || 6.48 ||
 
-> In conquering three grounds, the final liberation Path arises from either a dhyāna or preliminary concentration; above these, it does not arise from preliminary concentration. Through eight noble meditative grounds, dispassion is attained from their own and higher grounds.
+> In gaining dispassion from the Desire Realm, the first dhyāna or
+> the second, the last liberation Path can arise from the fundamental
+> dhyāna or its access concentration. Above these three it cannot arise
+> from access. Each of the eight noble meditative grounds enables
+> dispassion from its own and higher grounds.
 
 The first claim concerns the support of the final liberation Path;
 the second concerns the counteractive range of eight noble meditative grounds.
@@ -42,71 +46,92 @@ anāsravairaṣṭābhirdhyānadhyānāntarārupyaiḥ svasyā ūrdhvāyāśca b
 tatra lokottarā ānantaryavimuktimārgāḥ satyālambanatvātsatyākārapravṛttā iti siddham /
 ```
 
-This is the complete running unit [367|15]–[368|07] in
-`Vasubandhu/Sources/kosabhasya.txt`; source labels are removed and
-line breaks editorial. The next verse begins at [368|08]. Uneven
-spacing and compounds remain as transmitted.
+The local span [367|15]–[368|07] in
+`Vasubandhu/Sources/kosabhasya.txt` runs from the answer to 6.47's
+last question through the statement about the supramundane Paths.
+Source labels are removed and line breaks editorial.
+
+- At [367|15] read *muktimārga* with
+  [Gokhale, p. 94, VI.49](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+  [Pradhan, p. 367, n. 5](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=193)
+  records *vimukti* in the manuscript. The prose uses *vimuktimārga*.
+- At [367|16] the local *hyapapattibhūmayaḥ* corresponds to Pradhan's
+  *hy upapattibhūmayaḥ*, “for there are grounds of rebirth.”
+- At [368|01–02] the local *apyanyo* would give “also another.”
+  [Pradhan, p. 368](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=194)
+  reads *apy antyo*, “also the last,” in agreement with *antyaḥ*
+  in the verse and *paścimaḥ* in the opening gloss.
+- The reprise at [368|03] has *anāgamyena*. See the
+  [variants in 6.47](VAK_6.47_bhasya.md#2-continuous-sanskrit).
 
 ## 3. Continuous Translation
 
-In conquering three grounds, the last liberation Path can arise from
-a fundamental dhyāna or from its preliminary concentration. There
-are nine rebirth grounds: the whole desire realm and eight dhyāna and
-formless grounds. Dispassion through the second dhyāna is the conquest
-of three grounds. The last liberation Path in that conquest can arise
-from the preliminary concentration or from the fundamental dhyāna.
-Above the three-ground conquest it arises only from the fundamental
-concentration, not from a preliminary concentration, because the
-faculty of equanimity is shared there. In the first three dhyānas,
-preliminary and fundamental concentrations differ in faculty; some
-practitioners cannot enter the fundamental dhyāna, since a change of
-faculty is difficult. Thus, within the conquest of three grounds, the
-last liberation Path can arise from the preliminary concentration as
-well as the dhyāna.
+In the conquest of three grounds the last liberation Path arises
+from a dhyāna or from access. For there are nine grounds of rebirth,
+the whole Desire Realm and the eight grounds of dhyāna and formless
+attainment. Conquest of the three extends through dispassion from the
+second dhyāna. In that conquest the last liberation Path arises from
+access or from the fundamental dhyāna.
 
-The preceding verse said that an uncontaminated Path based on
-*anāgamya* can produce dispassion from every ground, but had not
-yet stated what the other meditative grounds can do. Eight noble uncontaminated
-meditative grounds—the four dhyānas, the intermediate dhyāna, and three formless
-attainments—produce dispassion from their own and higher grounds,
-not lower ones, since those have already been abandoned. Supramundane
-uninterrupted and liberation Paths take the Truths as their cognitive
-Condition, and so proceed in the forms of the Truths.
+Above these three it does not arise from access. Beyond the conquest
+of the three it arises from the fundamental attainment alone, because
+both share the faculty of equanimity. In the first three dhyānas the
+faculty differs between access and the fundamental attainment. Some
+cannot enter the fundamental dhyāna because the change of faculty is
+difficult. Thus in gaining dispassion from the three grounds the last
+liberation Path can also arise from access to the dhyāna.
+
+It was said that by the uncontaminated Path of *anāgamya* dispassion
+is gained from every ground. What can be done by the others has yet
+to be stated. Hence the verse says that by the eight noble attainments
+there is conquest of their own and higher grounds. By the eight
+uncontaminated attainments comprising the dhyānas, the intermediate
+dhyāna and the formless attainments, dispassion is gained from the
+ground proper to each and from higher grounds. Dispassion from lower
+grounds has already been gained.
+
+It is therefore established that the supramundane uninterrupted and
+liberation Paths proceed under the aspects of the Truths because they
+take the Truths as Support.
 
 ## 4. Movement of the Commentary
 
-The commentary first fixes the three-ground scope and explains why
-the last liberation Path can sometimes use a preliminary support.
-It then excludes that support above the three-ground conquest. A new
-question extends the preceding verse's *anāgamya* claim to eight
-noble meditative grounds, fixes their own-and-higher range, and identifies Truths
-as the cognitive Condition of supramundane Paths.
+*Paścimaḥ* narrows the question about all liberation Paths to the
+last in the series. Two causal ablatives explain the difference in
+possible origins. Above the three, equanimity is common to access and
+the fundamental attainment. Within the three, changing faculties can
+be difficult. The quotation of 6.47 then reopens the question of
+range. The closing sentence prepares [6.49](VAK_6.49.md) by identifying
+what the two supramundane Path functions have in common.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Antyaḥ` limits the support alternative
-to the final liberation Path. `Tribhūjaya` counts desire realm, first
-dhyāna, and second dhyāna. `Āryair aṣṭābhiḥ` is unpacked as four
-dhyānas, intermediate dhyāna, and three formless attainments.
-`Satyālambanatva` is Truths as cognitive Condition, not a spatial
-object; `satyākāra-pravṛtti` names operation in Truth-forms.
+**Translation decisions.** *Tribhūmijaya* counts grounds relinquished.
+*Triṣu dhyāneṣu* counts the dhyānas approached. Hence dispassion from
+the second dhyāna belongs to the comparison of access to the third
+with the third dhyāna proper. *Āryaiḥ* is glossed by *anāsravaiḥ*.
+The eight here include the intermediate dhyāna, while the earlier
+eight counted above the Desire Realm include the summit instead.
 
-**Organon determination.** Meditative support, Path function, and
-counteractive range form distinct determinations. Their integration
-as one Path operation is project synthesis; the specific constraints
-on each come from the verse and commentary.
+**Organon determination.** The first dhyāna can answer “from which
+concentration does this Path arise?” in one conquest and “from which
+ground is dispassion gained?” in the next. The distinction matters
+again at the close. The meditative ground on which Knowing occurs
+and the Support it takes answer different questions.
 
-## 6. Support, Range, and Truth-Form
+## 6. Origin, Range, and Support
 
-| Determination | Source ground | Consequence |
+| Question | Textual ground | Determination |
 |---|---|---|
-| Three-ground conquest | Desire realm through second dhyāna | Last liberation Path from preliminary or fundamental support |
-| Above three grounds | Equanimity faculty shared | Last liberation Path from fundamental concentration only |
-| Eight noble meditative grounds | Four dhyānas, intermediate dhyāna, three formless attainments | Own and higher grounds counteracted |
-| Lower grounds | Already abandoned | No renewed conquest |
-| Supramundane Path | Truths as cognitive Condition | Uninterrupted and liberation Paths proceed in Truth-forms |
+| Which liberation Path? | *antyaḥ*, *paścimaḥ* | Last in the series |
+| Why can it arise from access? | *indriyasaṃcārasya duṣkaratvāt* | Changing faculty can prevent entry into the fundamental dhyāna |
+| Why only from the fundamental attainment above the three? | *upekṣendriyasāmānyāt* | Faculty of equanimity common to both |
+| Why exclude lower grounds? | *vītarāgatvāt* | Dispassion already gained |
+| Why the aspects of the Truths? | *satyālambanatvāt* | Both supramundane Paths take the Truths as Support |
 
 ## 7. Review Status
 
-The full running unit [367|15]–[368|07] is present. The kārikā anchor
-copies the study's Bhāṣya-informed translation exactly. Next: 6.49.
+The transcription retains *apyanyo*. The translation follows *apy antyo*
+on the evidence above. The change to mundane Paths begins at [368|08].
+
+Next: 6.49.

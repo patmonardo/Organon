@@ -2,13 +2,18 @@
 
 ## 1. Kārikā Anchor
 
-> ato ’samayamukto ’sau dṛṣṭiprāptānvayaś ca saḥ |
+> ato 'samayamukto 'sau dṛṣṭiprāptānvayaś ca saḥ |
 > tadgotrā āditaḥ kecit kecid uttāpanāgatāḥ || 6.57 ||
 
-> Therefore this one is liberated without dependence on occasion and belongs to the line of those who have attained Seeing. Some have their disposition from the beginning; others reach it through sharpening of the faculties.
+> The immovable arhat is therefore liberated without having to
+> await a suitable occasion and belongs to the line of those
+> who attained through Seeing. Some arhats have their respective
+> disposition from the outset. Others reach it by sharpening
+> their faculties.
 
-The commentary treats the six type-names as capacities. An arhat may
-have a disposition from the start or reach it by sharpening faculties.
+The first explanation concerns Samādhi becoming present at will.
+The second half of the verse asks when each arhat acquired the
+disposition now attributed to that person.
 
 ## 2. Continuous Sanskrit
 
@@ -67,97 +72,175 @@ yeṣāṃ tvavaśyaṃ parihīyate yāvat pratividhyati teṣāṃ kāmadhātau
 tayoḥparihāṇicetanendriyasaṃcārābhāvāt /
 ```
 
-This is the complete running unit [373|09]–[374|08] in
-`Vasubandhu/Sources/kosabhasya.txt`; source labels are removed and
-line breaks editorial. The question at [374|09] begins 6.58.
-Source irregularities such as `akoopyadharmatāṃ` and `varihāṇadharmā`
-remain as transmitted. In the steady Arhat definition, the witness
-reads `anurakṣannapi`; [Xuanzang's T1558 parallel](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/)
-has `雖不自防` (“even without guarding”), but the local syntax remains uncertain.
+The block preserves `Vasubandhu/Sources/kosabhasya.txt` from
+[373|09] through [374|08] with labels removed and line breaks
+adjusted. At [374|09] the question changes from what can happen
+to what can be lost, the fruit or the disposition. That question
+opens [6.58](VAK_6.58_bhasya.md).
 
 ## 3. Continuous Translation
 
-Therefore the immovable arhat is called liberated independently of
-occasion. Liberation does not depend on a suitable occasion, since
-concentration can become manifest at will. Alternatively, the names
-occasion-dependent and occasion-independent liberation distinguish
-temporary from definitive liberation for those whose liberation can
-and cannot be shaken, according to the possibility or impossibility
-of falling away. The immovable arhat belongs to the seeing-attained
-line: that arhat was formerly a seeing-attained trainee.
+“Therefore that one is liberated independently of occasion.”
+That is why the arhat is called one liberated independently of
+occasion. This person both dispenses with waiting for an occasion
+and is liberated, since Samādhi becomes present at will.
 
-Are these six arhats of their respective dispositions from the
-beginning, or do they reach them later? Some have their type from the
-start. Others reach a type by sharpening their faculties: someone may
-begin as liable to fall away and become of the volition-characterized
-type, and so on up to immovable nature.
+Alternatively, for those of shakeable and unshakeable disposition,
+the distinction between being liberated with and without a time
+limit rests on liberation for a time and definitive liberation
+respectively, since falling away is possible for the one and
+impossible for the other.
 
-The names specify capacities. One liable to fall away is capable of
-regression; one characterized by volition is capable of the relevant
-act of willing; one characterized by guarding can guard. One who can
-remain steady can do so without continual guarding unless a powerful
-condition for regression intervenes; without exertion, that person
-neither declines nor advances. One capable of penetration can reach
-immovability. One of immovable nature cannot regress.
+“And he belongs to the line of those who attained through Seeing.”
+The arhat of immovable disposition is to be understood as having
+previously been one who attained through Seeing.
 
-In the trainee stage, the first two lacked both continuous and
-careful application. The third had continuous application; the
-fourth, careful application; the fifth, both, but mild faculties;
-the sixth, both and sharp faculties. A person capable of regression
-does not necessarily regress, and one capable of penetration does
-not necessarily penetrate. The names refer to possibility. On this
-reading, all six arhat types can exist in all three realms. If one
-instead takes the named events as necessary, one admits six in the
-desire realm but only the steady and immovable types in the form and
-formless realms, where the relevant regression, volitional action,
-and faculty-change are absent.
+Do these six arhats have their respective dispositions from the
+very beginning or only later? “Some have that disposition from
+the beginning. Others arrive at it through sharpening.”
+
+One person has the disposition characterized by intention from
+the outset. Another, having been liable to fall away, reaches
+the disposition characterized by intention through sharpening
+the faculties. Understand the same process as extending all the
+way to the attainment of immovable disposition.
+
+Here the one called liable to fall away is capable of falling
+away and lacks the distinctive capacities of the types beginning
+with the one characterized by intention. The latter is capable
+of forming the intention in question. The guardian is capable of
+guarding the attainment.
+
+In the absence of a powerful condition for falling away, the
+steady one can remain in the fruit even without guarding it.
+This person does not lose it under those circumstances and
+cannot advance without exertion. One capable of penetration
+can break through to immovability. One of immovable disposition
+is altogether incapable of falling away.
+
+Already during training the first two were deficient in continuous
+and careful application. The third applied himself continuously,
+the fourth with care. The fifth applied himself in both ways but
+had gentle faculties. The sixth applied himself in both ways and
+had sharp faculties.
+
+There is no necessity that the one liable to fall away should
+fall away, nor, at the other end of the series, that one capable
+of penetration should break through. These names are given with
+reference to possibility. On this understanding all six kinds
+of arhat are admissible in all three Realms.
+
+Those who hold that the one liable to fall away necessarily
+falls away, and so on up to the one who necessarily breaks
+through, admit six in the Desire Realm. In the Form and Formless
+Realms they admit the steady and the immovable alone, since in
+those two Realms there is no falling away, forming of the
+intention in question or transformation of the faculties.
 
 ## 4. Movement of the Commentary
 
-The Bhāṣya first completes the contrast with 6.56: the immovable
-arhat is independent of occasion and belongs to the seeing-attained
-line. It then distinguishes original from faculty-sharpened
-`gotra`, defines each arhat name by capacity, traces these capacities
-to trainee application and faculty quality, and contrasts possible
-with necessary events in the three-realm distribution.
+The first question is implicit in *ataḥ*, “therefore.” Why
+does the sixth arhat in [6.56](VAK_6.56_bhasya.md) receive the
+opposite designation to the other five? The prose first gives
+the example of Samādhi, then uses *vā* to offer an alternative
+explanation concerning how long liberation lasts.
+
+A second question interrupts the verse between *saḥ* and
+*tadgotrāḥ*. It changes the subject from one arhat to all six
+and asks about the origin of their dispositions. The answer
+holds the destination constant and varies the route. Two people
+are now *cetanādharman*. Only one had to sharpen the faculties
+to get there.
+
+The definitions then move from *bhavyaḥ*, “capable,” to
+*saṃbhavaṃ tu prati*, “with reference to possibility.”
+The concluding *yeṣām … teṣām*, “for those who … for them,”
+assigns the rival distribution to its proponents.
+
+| Reading of the names | Desire | Form | Formless |
+|---|---|---|---|
+| The named event is possible | All six | All six | All six |
+| The named event must occur | All six | Steady and immovable | Steady and immovable |
+
+Admission of a type in a Realm leaves open where that person's
+faculties changed. Compare the distinction between acquiring a
+fruit and being born with it in [6.55](VAK_6.55_bhasya.md).
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Asamaya-vimukta` is independence from
-suitable occasion, with concentration manifest at will.
-`Dṛṣṭiprāptānvaya` is the seeing-attained trainee line.
-`Uttāpana` is explicitly `indriyāṇām uttāpanā`, sharpening faculties.
-The alternative explanation of the two liberation names contrasts
-temporary and definitive liberation; it does not introduce death here.
-`Cetayitum` is kept as the relevant act of willing because this unit
-does not specify a broader operation. The last realm contrast is
-attributed to those who take the events as necessary; the commentary's
-capacity reading permits all six types in all three realms.
-The reading “without guarding” for the steady Arhat follows the
-parallel Chinese against the awkward local `anurakṣannapi`; the
-Sanskrit witness is retained without emendation.
+Compare [Pradhan, p. 373](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=196)
+and [p. 374](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=197),
+[Yaśomitra, VI.59, pp. 583–584](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+and [Xuanzang, fascicle 25](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/).
 
-**Organon determination.** A type-name denotes an available capacity,
-which may be original or cultivated. Reading the sharpening of
-faculties as transformation of Path-capacity is project synthesis;
-it does not turn possibility into inevitability.
+| Passage | Local transcription | Reading used |
+|---|---|---|
+| [373\|10] | *asamayavimukti ucyate … vimuktiś ca* | Pradhan has *asamayavimukta ucyate* and *-vimuktaś ca*. Both refer to the person. |
+| [373\|13] | *dṛṣṭipraptānvayaś* | *dṛṣṭiprāptānvayaś* with the print, standalone verse and following *dṛṣṭiprāptapūrvakaḥ* |
+| [373\|18–19] | *akoopyadharmatāṃ* | *akopyadharmatāṃ*, the destination of the change |
+| [373\|21–374\|01] | *antareṇānurakṣann api* | Read *antareṇa ananurakṣann api* with Yaśomitra's explicit negative. The print also has the shorter reading. |
+| [374\|01] | *prativeddhaṃ* | Printed *prativeddhuṃ*, infinitive with *bhavyaḥ* |
+| [374\|04–05] | *varihāṇadharmā* | Printed *parihāṇadharmā* |
+| [374\|06–08] | *rūpārupyadhātvoḥ* | *rūpārūpyadhātvoḥ*, locative dual, resumed by *tayoḥ* |
+
+**Waiting for an occasion.** The compressed *asamayāpekṣāvimuktaś ca*
+is read in light of the two predicates supplied for the first five
+in 6.56. The agent is free of the need to await the occasion and
+is liberated. *Icchātaḥ* specifies when Samādhi becomes present.
+Xuanzang likewise has 隨欲現前, “present as one wishes.” The
+alternative introduced by *vā* concerns the possibility of a
+subsequent fall.
+
+**Who was a dṛṣṭiprāpta?** The translation retains the Bhāṣya's
+unqualified *dṛṣṭiprāptapūrvakaḥ*. Yaśomitra limits it to those
+already sharp by nature or sharpened while still in training.
+If the faculties change in the state of arhatship itself, he
+expressly denies the inference to this former trainee status.
+The [kārikā study](VAK_6.57.md#7-technical-vocabulary) distinguishes
+the three histories.
+
+**The second type.** The Sanskrit *cetayitum* leaves the object
+of the intention implicit. Yaśomitra specifies taking one's own
+life. Xuanzang connects the thought with fear of losing the
+attainment. This explains the narrow use of *cetanā* here and
+keeps it distinct from *icchā* in the opening sentence.
+
+**The fourth type.** The transmitted *anurakṣann api* would
+mean “even while guarding.” Yaśomitra twice contrasts the
+guardian, who needs to guard the attainment, with the steady
+one, *ananurakṣann api*, “even when not guarding.” Xuanzang's
+雖不自防 confirms the contrast. The translation adopts the
+longer reading. The qualification about a powerful adverse
+condition still applies. Yaśomitra attaches *vinābhiyogena*,
+“without exertion,” to advancement.
+
+**The fifth type.** The transmitted *yo 'kopyaḥ* is difficult
+if taken to say that the fifth is already immovable. Pradhan
+p. 374 n. 1 records a divergent manuscript reading. The translation
+takes immovability as the goal in light of the preceding example,
+Yaśomitra's gloss on changing faculties and Xuanzang's description
+of reaching immovability. This is an interpretation of the clause.
 
 ## 6. Six Capacities and Their Formation
 
-| Arhat type | Capacity named | Training or faculty note |
+| Disposition | What distinguishes it | Application during training |
 |---|---|---|
-| Liable to fall away | Can regress | Lacked continuous and careful application |
-| Volition-characterized | Can perform the relevant willing | Lacked both applications |
-| Guarding-characterized | Can guard | Continuous application |
-| Steady | Can remain without constant guarding absent strong adverse condition | Careful application |
-| Penetration-capable | Can reach immovability | Both applications, mild faculties |
-| Immovable | Cannot regress | Both applications, sharp faculties |
+| *parihāṇadharman* | Can fall away, without the further marks of the next four | Deficient in continuity and care |
+| *cetanādharman* | Can form the particular intention explained in §5 | Deficient in continuity and care |
+| *anurakṣaṇādharman* | Can preserve the attainment by guarding it | Continuous |
+| *sthitākampya* | Can remain steady without guarding under the stated conditions | Careful |
+| *prativedhanābhavya* | Can advance to immovability | Both, with gentle faculties |
+| *akopyadharman* | Cannot fall away | Both, with sharp faculties |
 
-These are possibilities and capacities; their named events do not
-necessarily occur in every eligible person.
+The exclusion *na cetanādidharmā* matters. As Yaśomitra points
+out, the mere possibility of falling away would include the next
+four as well. At the other end, the fifth and sixth share both
+kinds of application. The difference there lies in the faculties.
 
 ## 7. Review Status
 
-The full running unit [373|09]–[374|08] is present, including the
-three-realm contrast. The kārikā anchor copies the study's
-Bhāṣya-informed translation exactly. Next: 6.58.
+The local witness is preserved in §2. Section 5 marks the reading
+adopted for the fourth type and the interpretation of the fifth.
+The [paired study](VAK_6.57.md) tests the two routes, the timing
+of sharpening and both distributions across the Realms.
+[6.58](VAK_6.58.md) asks what can be lost after a change of type.

@@ -1,6 +1,6 @@
 import { cn } from '@sdk/ui/lib/utils';
-import type { CatalogEntry } from '@/schema/form-catalog';
-import type { Catalog } from '@/model/form-catalog';
+import type { CatalogEntry } from '@/schema/catalog';
+import type { Catalog } from '@/model/catalog';
 import { badges, category, datasetStatus, eyebrow, group } from './entries';
 
 export function Definition({ row, purposes, source, datasetSource }: Pick<Catalog, 'purposes' | 'source' | 'datasetSource'> & { row: CatalogEntry }) {

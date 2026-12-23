@@ -42,8 +42,8 @@ it('links a Monitor model to the map and registered contracts without guessing i
   for (const [model, topic, related] of [
     ['gds.collections.baseframeCollect', 'baseframe', ['baseframe.collect']],
     ['gds.algorithms.degree_centrality', 'algorithms', ['algorithms.degreeCentrality']],
-    ['gds.form_eval.preview', 'form', ['formCatalog.preview', 'analytics.preview', 'analytics.query']],
-    ['gds.form_eval.evaluate', 'form', ['formCatalog.evaluate', 'analytics.query']],
+    ['gds.form_eval.preview', 'form', ['catalog.preview', 'analytics.preview', 'analytics.query']],
+    ['gds.form_eval.evaluate', 'form', ['catalog.evaluate', 'analytics.query']],
   ] as const) {
     expect(runtimeContract(model)).toEqual({ model, topic, methods: related });
     expect(topics.some(t => t.id === topic)).toBe(true);

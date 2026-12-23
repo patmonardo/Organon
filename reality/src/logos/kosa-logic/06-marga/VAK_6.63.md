@@ -14,298 +14,346 @@ prayogākṣasamāpattivimuktyubhayataḥ kṛtāḥ |
 pudgalāḥ sapta ṣaṭ tv ete dvau dvau mārgatraye yataḥ || 6.63 ||
 ```
 
-The verse does not present seven serial stages. The Bhāṣya derives seven designations from several classificatory principles, then distinguishes seven **by name** from six **in actual non-duplicated classification** because the same two developmental continuities traverse each of the three Paths.
+The seven disciples in [6.62](VAK_6.62.md) were all beyond
+training. The opening *sarva eva tv āryapudgalāḥ* now takes
+in **all noble persons**. Seven names again, but an entirely
+different seven. Why can the same persons also be counted as six?
+
+The text follows `vakobhau.txt`, lines 1130–1131, and
+[Pradhan, p. 380, lines 6–7, 13, 15](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=200).
+[Gokhale, p. 95, VI.64](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+ends with *ṣaḍ v aita evaṃ mārgatraye dviśaḥ*. His *dviśaḥ*,
+“two at a time,” confirms the force of *dvau dvau* here.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| **prayoga** | masculine compound member | application or mode of undertaking the Path |
-| **akṣa** | masculine compound member | faculty; interpreted by the Bhāṣya as *indriya* |
-| **samāpatti** | feminine compound member | meditative attainment |
-| **vimukti** | feminine compound member | liberation |
-| **ubhayataḥ** | indeclinable | from both; through attainment and liberation together |
-| **kṛtāḥ** | masculine nominative plural past passive participle | constituted, established, or distinguished |
-| **pudgalāḥ** | masculine nominative plural | persons classified through Path-relations |
-| **sapta** | numeral | seven [by designation] |
-| **ṣaṭ tu ete** | numeral with adversative particle and pronoun | but these are six [in actual distinctness] |
-| **dvau dvau** | distributive dual | two in each case |
-| **mārga-traye** | masculine locative singular compound | in the three Paths |
-| **yataḥ** | causal relative/adverb | because |
+| *prayoga-* | noun stem in compound | application, how one first approached Meaning |
+| *akṣa-* | noun stem in compound | faculty, glossed by *indriya* |
+| *samāpatti-* | feminine stem in compound | attainment, here attainment of cessation |
+| *vimukti-* | feminine stem in compound | liberation |
+| *ubhayataḥ* | *ubhaya* with adverbial *-tas* | on both grounds, attainment and liberation |
+| *kṛtāḥ* | past passive participle of √kṛ, masculine nominative plural | distinguished, designated |
+| *pudgalāḥ* | masculine nominative plural | persons |
+| *sapta* | cardinal, nominative plural | seven by name |
+| *ṣaṭ* | cardinal, nominative plural | six by the Path reckoning |
+| *tu* | adversative particle | marks the change of reckoning |
+| *ete* | masculine nominative plural demonstrative | these same persons |
+| *dvau dvau* | masculine nominative dual repeated distributively | two in each |
+| *mārga-traye* | locative singular of neuter *mārgatraya* | in the triad of Paths |
+| *yataḥ* | causal adverb | because |
 
-Pada sequence: `prayoga-akṣa-samāpatti-vimukti-ubhayataḥ · kṛtāḥ · pudgalāḥ · sapta · ṣaṭ · tu · ete · dvau · dvau · mārga-traye · yataḥ`.
-
-The three Paths are Seeing, cultivation, and beyond-training. The Bhāṣya's local contrast **nāmataḥ / dravyataḥ** concerns designation versus non-duplicated actual classification; it does not posit substantial selves.
+```text
+# tokens: prayoga- akṣa- samāpatti- vimukti- ubhayataḥ kṛtāḥ pudgalāḥ sapta ṣaṭ tu ete dvau₁ dvau₂ mārga-traye yataḥ
+```
 
 ## 4. Grammar
 
-The long first compound is governed by adverbial **-taḥ** and supplies the respects according to which **pudgalāḥ** are **kṛtāḥ**: by application, faculty, meditative attainment, liberation, or both attainment and liberation.
+**Five ways of making a designation.** *Prayoga + akṣa*
+gives *prayogākṣa-*. In *vimukti + ubhayataḥ*, final *i*
+becomes *y*. The one ending *-tas* serves the list. The
+commentary repeats it for each member, substituting *indriya*
+for *akṣa*. It then expands the last into *samāpatti-vimuktitaḥ*.
+This controls the reference of “both.” The last member takes
+the preceding two together.
 
-The second line first predicates **sapta**, then corrects or qualifies it with **ṣaṭ tu ete**. The causal clause **dvau dvau mārgatraye yataḥ** explains the difference: because there are two persons in each of three Paths, the non-duplicated structure is six.
+**Where the sentence turns.** *Kṛtāḥ* agrees across the
+line break with *pudgalāḥ*. Read *pudgalāḥ sapta* together.
+The question answered by the opening compound is on what
+grounds these persons have been distinguished. *Ṣaṭ tu ete*
+gives *ṣaṭ tv ete*. The demonstrative resumes the persons.
+The prose supplies *bhavanti* and makes the two respects
+explicit with *nāmataḥ*, “by name,” and *dravyataḥ*, “in
+actuality.” Both expressions use the same suffix as the
+grounds of designation.
 
-The sentence therefore distinguishes two counts under different relations:
+**Two each.** The dual *dvau* agrees with supplied *pudgalau*.
+Its repetition distributes a pair over each member of the
+singular collective *mārgatraye*. The indices below mark
+two occurrences of one numeral. The prose expands the locative
+three times. Here *yataḥ* closes the reason already given.
+In [6.61](VAK_6.61.md) it opened a reason across a verse break.
 
-```text
-seven
-    count of valid technical designations
+**Those very two.** *Tau + eva* gives *tāv eva*. The prose
+uses the dual verb *bhavataḥ* as it follows the pair into
+cultivation, then *tau punar* and the dual again for the
+Path beyond training. Look closely at the two predicates
+it supplies for that last Path. They differ from the last
+two names of the opening list.
 
-six
-    count of paired Path-positions
-    across three Path-stages
+The grammar shares the third and fourth terms with the
+interpretation of *ubhaya*. It also shares the reference
+of *pudgalāḥ* and *ete*. The two counts differ only once
+their respective grounds have been specified.
+
+```nltk-fcfg
+% start S
+# tokens: prayoga- akṣa- samāpatti- vimukti- ubhayataḥ kṛtāḥ pudgalāḥ sapta ṣaṭ tu ete dvau₁ dvau₂ mārga-traye yataḥ
+S[SEM=<(?names & ?actual & ?reason)>] -> NAMES[REF=?who,GEN=?g,NUM=?n,SEM=?names] ACTUAL[REF=?who,GEN=?g,NUM=?n,SEM=?actual] REASON[GEN=?g,SEM=?reason]
+NAMES[REF=?who,GEN=?g,NUM=?n,SEM=<(?by(?who,?p,?i,?s,?v,?b) & Joint(?b,?s,?v) & Count(?who,names,?seven))>] -> BASIS[APP=?p,FAC=?i,ATT=?s,LIB=?v,BOTH=?b] MADE[CASE=nom,GEN=?g,NUM=?n,SEM=?by] PERSON[CASE=nom,GEN=?g,NUM=?n,REF=?who] SEVEN[CASE=nom,NUM=?n,SEM=?seven]
+BASIS[APP=?p,FAC=?i,ATT=?s,LIB=?v,BOTH=?b] -> APPLICATION[FORM=stem,SEM=?p] FACULTY[FORM=stem,SEM=?i] ATTAIN[FORM=stem,SEM=?s] LIBERATION[FORM=stem,SEM=?v] BOTH[ENDING=tas,SEM=?b]
+ACTUAL[REF=?who,GEN=?g,NUM=?n,SEM=<Count(?who,positions,?six)>] -> SIX[CASE=nom,NUM=?n,SEM=?six] BUT[ROLE=contrast] THESE[CASE=nom,GEN=?g,NUM=?n,REF=?who]
+REASON[GEN=?g,SEM=<all x.(?paths(x) -> Count(x,positions,?k))>] -> TWO[CASE=nom,GEN=?g,NUM=du,ROLE=base,SEM=?k] TWO[CASE=nom,GEN=?g,NUM=du,ROLE=repeat,SEM=?k] TRIAD[CASE=loc,NUM=sg,GEN=neut,SEM=?paths] BECAUSE[ROLE=cause]
+APPLICATION[FORM=stem,SEM=<application>] -> 'prayoga-'
+FACULTY[FORM=stem,SEM=<faculty>] -> 'akṣa-'
+ATTAIN[FORM=stem,SEM=<attainment>] -> 'samāpatti-'
+LIBERATION[FORM=stem,SEM=<liberation>] -> 'vimukti-'
+BOTH[ENDING=tas,SEM=<both>] -> 'ubhayataḥ'
+MADE[CASE=nom,GEN=m,NUM=pl,SEM=<Bases>] -> 'kṛtāḥ'
+PERSON[CASE=nom,GEN=m,NUM=pl,REF=<noble>] -> 'pudgalāḥ'
+SEVEN[CASE=nom,NUM=pl,SEM=<seven>] -> 'sapta'
+SIX[CASE=nom,NUM=pl,SEM=<six>] -> 'ṣaṭ'
+BUT[ROLE=contrast] -> 'tu'
+THESE[CASE=nom,GEN=m,NUM=pl,REF=<noble>] -> 'ete'
+TWO[CASE=nom,GEN=m,NUM=du,ROLE=base,SEM=<two>] -> 'dvau₁'
+TWO[CASE=nom,GEN=m,NUM=du,ROLE=repeat,SEM=<two>] -> 'dvau₂'
+TRIAD[CASE=loc,NUM=sg,GEN=neut,SEM=<Path>] -> 'mārga-traye'
+BECAUSE[ROLE=cause] -> 'yataḥ'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-NOBLE-PERSON[DESIGNATIONS=7]
-  → CLASSIFIED-BY[APPLICATION | FACULTY | ATTAINMENT | LIBERATION | BOTH]
-PATH-POSITION[COUNT=6]
-  → SEEING[PAIR=faith-follower+dhārma-follower]
-  → CULTIVATION[PAIR=faith-resolved+seeing-attained]
-  → BEYOND-TRAINING[PAIR=occasion-dependent+occasion-independent]
-NAME-COUNT[7] ≠ PATH-POSITION-COUNT[6]
+```nltk-dep
+'kṛtāḥ' -> 'ubhayataḥ' | 'pudgalāḥ' | 'ṣaṭ'
+'ubhayataḥ' -> 'prayoga-' | 'akṣa-' | 'samāpatti-' | 'vimukti-'
+'pudgalāḥ' -> 'sapta'
+'ṣaṭ' -> 'tu' | 'ete' | 'dvau₁'
+'dvau₁' -> 'dvau₂' | 'mārga-traye' | 'yataḥ'
 ```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Seven persons are constituted according to application, faculty, meditative attainment, liberation, and both. But these are six, because there are two and two in the three Paths.
+> Seven persons are distinguished according to application,
+> faculty, attainment, liberation and both. Yet these are six,
+> because there are two apiece in the three Paths.
 
 ### Bhāṣya-informed study translation
 
-> Seven persons are designated by application, faculty, meditative attainment, liberation, or attainment and liberation together; yet these are six, because there are two in each of the three Paths.
+> Seven noble persons are distinguished by name according to
+> application, faculty, Samāpatti, liberation, or Samāpatti and
+> liberation together. In actuality these same persons count
+> as six, since each of the three Paths has two.
 
 ## 6. Philosophical Translation
 
-A Path-person is not a fixed substance standing behind changing labels. One developmental continuum receives a new valid name when its mode of application, faculty, attainment, liberation, or Path-stage is redetermined. The name expresses an objective Path-relation without creating another entity.
-
-The sevenfold list is therefore a structured crossing of longitudinal development and transverse attainment. Two continuities pass through the three Paths; cessation-attainment introduces an additional designation across that movement. Numerical plurality belongs to articulated determination, not necessarily to numerical multiplication of subjects.
+Ask what someone has directly realized and you can call that
+person a bodily witness. Ask which faculty predominates and
+you can call the same person Faith-Resolved or Attained through
+Seeing. The attainment warrants a judgment that the faculty
+alone could never warrant. It adds a name without adding a
+third place in the Path of cultivation.
 
 ## 7. Technical Vocabulary
 
-**`Sapta āryapudgalāḥ` — seven noble-person names**
+**The seven names, *nāmataḥ*.** The commentary distributes
+the names across the opening compound.
 
-The Bhāṣya enumerates:
+| Ground of designation | Sanskrit | Name |
+|---|---|---|
+| Application | *śraddhānusārin* | Faith-Follower |
+| Application | *dharmānusārin* | Dharma-Follower |
+| Faculty | *śraddhādhimukta* | Faith-Resolved |
+| Faculty | *dṛṣṭiprāpta* | Attained through Seeing |
+| Samāpatti | *kāyasākṣin* | Bodily Witness |
+| Liberation | *prajñāvimukta* | Liberated by Prajñā |
+| Samāpatti and liberation | *ubhayatobhāgavimukta* | Liberated in Both Respects |
 
-```text
-1. śraddhānusārin
-2. dharmānusārin
-3. śraddhādhimukta
-4. dṛṣṭiprāpta
-5. kāyasākṣin
-6. prajñāvimukta
-7. ubhayatovimukta
-```
+**The six, *dravyataḥ*.** Vasubandhu counts two on each Path.
 
-This is not the “seven Śrāvakas” of 6.62, which arose from five condition-dependent Arhat-types plus two subdivisions of the unshakeable Arhat. The present seven are generated by another principle of division.
+| Path | First | Second |
+|---|---|---|
+| Seeing | Faith-Follower | Dharma-Follower |
+| Cultivation | Faith-Resolved | Attained through Seeing |
+| Beyond training | *samayavimukta*, liberated on occasion | *asamayavimukta*, liberated independently of occasion |
 
-**`Prayoga` — the two followers**
+The first four names recur. The last row introduces a different
+pair. It asks about dependence on an occasion, the question of
+[6.56–57](VAK_6.57.md). The last two of the seven ask about
+Prajñā and the attainment of cessation, the question taken up
+in [6.64](VAK_6.64_bhasya.md). One cannot get the second table
+simply by deleting the Bodily Witness from the first.
 
-The Bhāṣya differentiates the two Seeing persons by how they previously applied themselves to meanings:
+**Where Samāpatti enters twice.** In [6.43](VAK_6.43_bhasya.md)
+the non-returner who has attained cessation is a *kāyasākṣin*.
+Here that realization supplies a name in its own right. Then
+*ubhaya* brings Samāpatti back together with liberation.
+[Yaśomitra, VI.65cd–66ab, p. 594](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+explicitly includes both Buddhas of [6.62](VAK_6.62.md) in the
+last designation. The change from nine to seven leaves room
+for both.
 
-```text
-dependence upon another
-    → śraddhānusārin
-
-following Dharma
-    → dharmānusārin
-```
-
-Their names preserve the genetic mode by which application approached noble Seeing.
-
-**`Akṣa / indriya` — cultivation faculties**
-
-The Bhāṣya interprets **akṣa** through faculty:
-
-```text
-mild faculties
-    + predominance of faith/resolution
-    → śraddhādhimukta
-
-sharp faculties
-    + predominance of discriminative comprehension
-    → dṛṣṭiprāpta
-```
-
-The distinction is not one of different Truths but of operative capacity within the cultivation Path.
-
-**`Samāpatti / kāyasākṣin` — cessation-attainment**
-
-The designation **kāyasākṣin** is generated by direct realization of the attainment of cessation (**nirodha-samāpatti-sākṣātkaraṇa**). It must not be generalized into a merely metaphorical “embodied knowing.”
-
-Because this designation arises from an attainment-axis, it cross-cuts the paired developmental lines rather than forming a third independent line.
-
-**`Vimukti / ubhaya` — liberation in one or both respects**
-
-```text
-liberation
-    → prajñāvimukta
-      liberated through discriminative comprehension
-
-samāpatti + liberation
-    → ubhayatobhāgavimukta
-      liberated in both respects
-```
-
-The latter is distinguished jointly through meditative attainment and liberation.
-
-**`Dvau dvau mārgatraye` — two across each Path**
-
-The Bhāṣya gives the longitudinal identity:
-
-```text
-DARŚANA-MĀRGA
-śraddhānusārin        dharmānusārin
-       ↓                     ↓
-
-BHĀVANĀ-MĀRGA
-śraddhādhimukta       dṛṣṭiprāpta
-       ↓                     ↓
-
-AŚAIKṢA-MĀRGA
-samayavimukta         asamayavimukta
-```
-
-“Those very same two” become the corresponding two in each later Path. The changed names register real changes in Path-relation while preserving developmental continuity.
-
-**`Nāmataḥ / dravyataḥ` — seven names and six Path positions**
-
-The Bhāṣya states:
-
-```text
-nāmataḥ
-    seven designations
-
-dravyataḥ
-    six non-duplicated Path-positions
-```
-
-Here **dravyataḥ** is classificatory. Reading it as seven or six permanent personal substances would directly miss the argument, which is about overlap among valid names.
-
-**`Indriya / gotra / mārga / vairāgya / āśraya` — intersecting classifications**
-
-The prose immediately demonstrates that a named type can be further differentiated by faculty, disposition, Path-position, degree of dispassion, and Basis of birth. For the faith-follower it gives the exact count **3 × 5 × 15 × 73 × 9 = 147,825**. Other names may likewise be differentiated; attainment and liberation enter the wider classification but are not extra factors in this particular multiplication.
-
-```text
-pudgala determination
-    = prayoga, indriya, gotra, mārga-position,
-      vairāgya, Basis of birth, samāpatti, vimukti
-
-faith-follower subtypes
-    = 3 faculties × 5 dispositions × 15 Path positions
-      × 73 degrees of dispassion × 9 birth Bases
-    = 147,825
-```
-
-These are systematic coordinates of a continuum, not newly invented selves.
+**How far does the identity extend?** *Tāv eva* tracks the
+two followers across the change of names. The account of
+sharpening in [6.61](VAK_6.61.md) permits a Faith-Resolved
+trainee to become one Attained through Seeing. The two columns
+therefore describe the paired reckoning. Treating them as
+two irrevocable personal destinies would conflict with that
+earlier account.
 
 ## 8. Logical Determination
 
-The naming functions are:
+`NamedBy` assigns a ground to each of seven names. `Position`
+lists the pairs that explain six. `Joint` expands “both.”
+`DirectlyRealizes` gives the content of the name Bodily Witness.
+The examples in `Included` are Yaśomitra's. His further
+explanation on pp. 596–597 supplies a positive test. `Compatible`
+allows either faculty designation in cultivation to coexist
+with Bodily Witness. Each of the two liberation names can
+also occur with either predicate of dependence on an occasion.
+The negative tests reject substituting one pair for the other
+and obtaining six simply by deleting one name.
 
-```text
-classifyBy(Prayoga)
-    → FaithFollower / DharmaFollower
+For the Faith-Follower the commentary changes the question
+once again. How many cases can fall under **one** name?
+The factors below belong to the calculation in the
+[Bhāṣya](VAK_6.63_bhasya.md#6-counting-the-faith-follower).
+The tests reconstruct the factors and check their product
+against the Sanskrit numeral. No multiplication by Samāpatti
+or liberation occurs in this calculation.
 
-classifyBy(Faculty)
-    → FaithResolved / SeeingAttained
-
-classifyBy(CessationAttainment)
-    → BodyWitness
-
-classifyBy(Liberation)
-    → DiscriminativeComprehensionLiberated
-
-classifyBy(AttainmentAndLiberation)
-    → DoublyLiberated
+```nltk-sem
+names : Count(noble,names,seven)
+positions : Count(noble,positions,six)
+distribution : all x.(Path(x) -> Count(x,positions,two))
 ```
 
-Development preserves continuity under changed predicates:
-
-```text
-ContinuumA
-    → FaithFollower during Seeing
-    → FaithResolved during Cultivation
-    → ConditionDependentLiberated beyond Training
-
-ContinuumB
-    → DharmaFollower during Seeing
-    → SeeingAttained during Cultivation
-    → OccasionIndependentLiberated beyond Training
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Bases(noble,application,faculty,attainment,liberation,both) & Joint(both,attainment,liberation) & Count(noble,names,seven)) & Count(noble,positions,six) & (all x.(Path(x) -> Count(x,positions,two))))
+# THEORY application
+# EXPECT application T
+all x.(NamedBy(x,application) <-> ((x = faithfollower) | (x = dharmafollower)))
+# THEORY faculty
+# EXPECT faculty T
+all x.(NamedBy(x,faculty) <-> ((x = faithresolved) | (x = throughseeing)))
+# THEORY witness
+# EXPECT witness T
+(NamedBy(witness,attainment) & DirectlyRealizes(witness,cessation) & -Position(cultivation,witness))
+# THEORY liberation
+# EXPECT liberation T
+(NamedBy(wisefree,liberation) & NamedBy(bothfree,both) & Included(pratyeka,bothfree) & Included(buddha,bothfree))
+# THEORY pairs
+# EXPECT pairs T
+(Position(seeing,faithfollower) & Position(seeing,dharmafollower) & Position(cultivation,faithresolved) & Position(cultivation,throughseeing) & Position(beyond,timed) & Position(beyond,independent))
+# THEORY witness_placement
+# EXPECT witness_placement T
+all x.(Compatible(witness,x) <-> Position(cultivation,x))
+# THEORY liberated_pairs
+# EXPECT liberated_pairs T
+all x.((Compatible(wisefree,x) & Compatible(bothfree,x)) <-> Position(beyond,x))
+# THEORY drop_witness
+# EXPECT drop_witness F
+all x y.((NamedBy(x,y) & -(x = witness)) -> (exists z.Position(z,x)))
+# THEORY final_pair
+# EXPECT final_pair F
+(Position(beyond,wisefree) | Position(beyond,bothfree))
+# THEORY refinements
+# EXPECT refinements T
+(Factor(faculty,three) & Factor(disposition,five) & Factor(moment,fifteen) & Factor(dispassion,seventythree) & Factor(birth,nine) & Total(faithfollower,combined))
 ```
 
-Thus:
-
-```text
-ChangeOfTechnicalName
-    does not entail
-NewSubstantialPerson
-
-SameDevelopmentalContinuum
-    does not entail
-UnchangedPathDetermination
+```nltk-valuation
+noble => noble
+application => application
+faculty => faculty
+attainment => attainment
+liberation => liberation
+both => both
+names => names
+positions => positions
+two => two
+six => six
+seven => seven
+faithfollower => faithfollower
+dharmafollower => dharmafollower
+faithresolved => faithresolved
+throughseeing => throughseeing
+witness => witness
+cessation => cessation
+wisefree => wisefree
+bothfree => bothfree
+pratyeka => pratyeka
+buddha => buddha
+seeing => seeing
+cultivation => cultivation
+beyond => beyond
+timed => timed
+independent => independent
+disposition => disposition
+moment => moment
+dispassion => dispassion
+birth => birth
+three => 3
+five => 5
+fifteen => 15
+seventythree => 73
+nine => 9
+combined => 147825
+Bases => {(noble,application,faculty,attainment,liberation,both)}
+Joint => {(both,attainment,liberation)}
+Count => {(noble,names,seven),(noble,positions,six),(seeing,positions,two),(cultivation,positions,two),(beyond,positions,two)}
+NamedBy => {(faithfollower,application),(dharmafollower,application),(faithresolved,faculty),(throughseeing,faculty),(witness,attainment),(wisefree,liberation),(bothfree,both)}
+DirectlyRealizes => {(witness,cessation)}
+Compatible => {(witness,faithresolved),(witness,throughseeing),(wisefree,timed),(wisefree,independent),(bothfree,timed),(bothfree,independent)}
+Included => {(pratyeka,bothfree),(buddha,bothfree)}
+Path => {seeing,cultivation,beyond}
+Position => {(seeing,faithfollower),(seeing,dharmafollower),(cultivation,faithresolved),(cultivation,throughseeing),(beyond,timed),(beyond,independent)}
+Factor => {(faculty,3),(disposition,5),(moment,15),(dispassion,73),(birth,9)}
+Total => {(faithfollower,147825)}
 ```
-
-The *kāyasākṣin* adds a cross-cutting predicate based on attainment, explaining how the nominal count can exceed the non-duplicated longitudinal count.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya glosses **akṣa** by **indriya**, faculty. Its contrast **nāmataḥ / dravyataḥ** gives seven names but six in a Path-based reckoning; “actual” need not posit a substantial self. The final prose extends this reckoning into much larger counts. `Kāyasākṣin` is grounded in direct realization of cessation-attainment, while the closing pair beyond training is `samayavimukta / asamayavimukta`.
+**Organon reading.** The most interesting word for our
+question about the unity of the person is *eva* in *tāv eva*,
+“those very two.” What entitles us to say “the same” when
+the grounds of our judgments change? One name remembers
+how someone approached Meaning before Seeing. Another
+expresses which faculty now predominates. A third records
+what that person has directly realized.
 
-VAK 6.63 gives exact form to the claim that the individuals are the Path “in appearances.” They are not accidental illustrations appended to an already completed universal. Each person-name is the Path itself under a determinate relation: how Meaning was followed, which faculty predominates, which attainment is realized, and how liberation is possessed.
-
-In the Organon reconstruction, the two continuities are the longitudinal movement of the Path, while *kāyasākṣin* supplies a transverse determination. The resulting structure is not a simple wheel or ladder but a multidimensional morphology in which one continuum can truthfully bear different names under different relations.
-
-The Bhāṣya distinguishes the number of designations from the number of distinct person-types, then combines the classifications. What remains one across the changes of designation? A determinate Path-position answers the question of how to count a *pudgala* here. The unity of the person across these positions calls for its own account.
+Samāpatti has a precise logical function here. It suffices
+for the designation Bodily Witness in the case of the
+non-returner. It enters a second judgment as one of two
+grounds for the designation Liberated in Both Respects.
+The commentary can thus count the same realization in
+different relations. Whether this amounts to a genetic
+account of Samāpatti itself remains a further question.
 
 ## 10. OWL++ Seed
 
 ```text
 Class: NoblePerson
-  SanskritLabel: ārya-pudgala
-Class: FaithFollower
-  SanskritLabel: śraddhānusārin
-Class: DharmaFollower
-  SanskritLabel: dharmānusārin
-Class: FaithResolved
-  SanskritLabel: śraddhādhimukta
-Class: SeeingAttained
-  SanskritLabel: dṛṣṭiprāpta
-Class: BodyWitness
+  SanskritLabel: āryapudgala
+Class: BodilyWitness
   SanskritLabel: kāyasākṣin
-Class: DiscriminativeComprehensionLiberated
-  SanskritLabel: prajñāvimukta
-Class: DoublyLiberated
-  SanskritLabel: ubhayatobhāgavimukta
-Class: PathOfSeeing
-Class: PathOfCultivation
-Class: PathBeyondTraining
 Class: CessationAttainment
-  SanskritLabel: nirodha-samāpatti
-Class: DevelopmentalContinuum
+  SanskritLabel: nirodhasamāpatti
+Class: LiberatedByPrajna
+  SanskritLabel: prajñāvimukta
+Class: LiberatedInBothRespects
+  SanskritLabel: ubhayatobhāgavimukta
 
-ObjectProperty: classifiedBy
-ObjectProperty: becomesDuring
+ObjectProperty: designatedBy
 ObjectProperty: directlyRealizes
-ObjectProperty: continuesAs
-ObjectProperty: crossClassifies
+ObjectProperty: countedOn
+ObjectProperty: includedIn
 
-FaithFollower classifiedBy FaithDependentApplication
-DharmaFollower classifiedBy DharmaFollowingApplication
-FaithResolved classifiedBy MildFaculty
-SeeingAttained classifiedBy SharpFaculty
-BodyWitness directlyRealizes CessationAttainment
-DiscriminativeComprehensionLiberated classifiedBy Liberation
-DoublyLiberated classifiedBy AttainmentAndLiberation
-FaithFollower continuesAs FaithResolved
-FaithResolved continuesAs ConditionDependentLiberated
-DharmaFollower continuesAs SeeingAttained
-SeeingAttained continuesAs OccasionIndependentLiberated
-BodyWitness crossClassifies CultivationContinuum
+FaithFollower designatedBy Application
+DharmaFollower designatedBy Application
+FaithResolved designatedBy Faculty
+AttainedThroughSeeing designatedBy Faculty
+BodilyWitness directlyRealizes CessationAttainment
+LiberatedByPrajna designatedBy Liberation
+LiberatedInBothRespects designatedBy AttainmentAndLiberation
+OccasionDependentLiberated countedOn PathBeyondTraining
+OccasionIndependentLiberated countedOn PathBeyondTraining
+Pratyekabuddha includedIn LiberatedInBothRespects
+FullyAwakenedBuddha includedIn LiberatedInBothRespects
 
-KārikāRule: Seven person-designations are generated by application, faculty, attainment, liberation, and both.
-BhāṣyaRule: Seven names resolve into six non-duplicated positions because two continuities traverse each of three Paths.
-BhāṣyaRule: Body-witness is technically determined by direct realization of cessation-attainment.
-ProjectRule: Person-names express relational Path-configurations rather than multiplying substantial subjects.
+KārikāRule: Five grounds distinguish seven persons. A pair on each of three Paths gives six.
+BhāṣyaRule: The last Path pair differs from the last pair of names.
+ProjectRule: Identity across changes of designation coexists with a change in the grounds of judgment.
 ```

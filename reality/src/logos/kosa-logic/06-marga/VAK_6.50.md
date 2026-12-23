@@ -3,201 +3,233 @@
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
-यद्यकोप्यः क्षयज्ञानादनुत्पादमतिः न चेत् ।
+यद्यकोप्यः क्षयज्ञानादनुत्पादमतिर्न चेत् ।
 क्षयज्ञानमशैक्षी वा दृष्टिः सर्वस्य सार्हतः ॥ ६.५० ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
-yady akopyaḥ kṣayajñānād anutpādamatiḥ na cet |
+yady akopyaḥ kṣayajñānād anutpādamatir na cet |
 kṣayajñānam aśaikṣī vā dṛṣṭiḥ sarvasya sā 'rhataḥ || 6.50 ||
 ```
 
-The running verse gives `anutpādamatiḥ`; its prose specifies
-`anutpādajñāna`, Knowing of non-arising. The study retains the verse
-form and uses the prose to identify the cognition. The closing
-`sā 'rhataḥ` is resolved by the prose as right view beyond training
-that can arise for every arhat.
+The Bhāṣya returns to [6.45](VAK_6.45.md). What arises immediately
+after the first Knowing of exhaustion? The answer turns on *akopyaḥ*.
+A second question, whether an immovable arhat ever has right View,
+accounts for the final three words.
+
+The standalone `vakobhau.txt`, lines 1104–1105, has *anutpādamatiḥ na*
+and *aśaikṣo*. The study follows the continuous *anutpādamatir na* of
+[Gokhale, p. 94, VI.51](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+For feminine *aśaikṣī* compare Gokhale, [Pradhan, p. 369](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=194)
+and the running quotation [369|01]. The [prose](VAK_6.50_bhasya.md#2-continuous-sanskrit)
+twice supplies *aśaikṣī samyagdṛṣṭiḥ*.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
 | **yadi** | conditional particle | if |
-| **akopyaḥ** | masculine nominative singular | immovable; incapable of falling away |
-| **kṣaya-jñānāt** | neuter ablative singular compound | after Knowing of exhaustion |
-| **anutpāda-matiḥ** | feminine nominative singular compound | cognition of non-arising; explained by the Bhāṣya as *anutpādajñāna* |
-| **na cet** | conditional negative phrase | if not; if the Arhat is not immovable |
-| **kṣaya-jñānam** | neuter nominative singular | Knowing of exhaustion |
-| **aśaikṣī dṛṣṭiḥ** | feminine nominative singular | right view belonging to one beyond training |
-| **vā** | disjunctive particle | or; marks alternative subsequent cognitions |
-| **sarvasya arhataḥ** | masculine genitive singular phrase | of every Arhat |
-| **sā** | feminine nominative singular pronoun | that; referring to *aśaikṣī dṛṣṭiḥ* |
+| **akopyaḥ** | masculine nominative singular | immovable, predicated of the arhat |
+| **kṣaya-jñānāt** | neuter ablative singular | immediately after Knowing of exhaustion |
+| **anutpāda-matiḥ** | feminine nominative singular | cognition of non-arising, glossed *anutpādajñāna* |
+| **na cet** | negation and conditional particle | if [the arhat is] not [immovable] |
+| **kṣaya-jñānam** | neuter nominative singular | another occurrence of Knowing of exhaustion |
+| **aśaikṣī** | feminine nominative singular adjective | beyond training, qualifying View |
+| **vā** | disjunctive particle | or |
+| **dṛṣṭiḥ** | feminine nominative singular | View, specified as right View |
+| **sarvasya** | masculine genitive singular determiner | of every |
+| **sā** | feminine nominative singular demonstrative | that [View] |
+| **arhataḥ** | masculine genitive singular of *arhant-* | of an arhat |
 
 ```text
-yadi | akopyaḥ | kṣaya-jñānāt | anutpāda-matiḥ | na | cet |
-kṣaya-jñānam | aśaikṣī | vā | dṛṣṭiḥ | sarvasya | sā | arhataḥ
+# tokens: yadi akopyaḥ kṣaya-jñānāt anutpāda-matiḥ na cet kṣaya-jñānam aśaikṣī vā dṛṣṭiḥ sarvasya sā arhataḥ
 ```
-
-The Bhāṣya uses the fuller designation **akopyadharman**, “one whose nature is immovable,” and identifies the opposing condition as **parihāṇi-saṃbhava**, the possibility of falling away.
 
 ## 4. Grammar
 
-The conditional **yadi akopyaḥ** governs the first sequence. The ablative **kṣayajñānāt** has a temporal-successive force: immediately after Knowing of exhaustion, Knowing of non-arising arises for an immovable Arhat. The verb “arises” is supplied by the Bhāṣya.
+**What is supplied twice?** *Yadi + akopyaḥ* gives *yady akopyaḥ*.
+The prose expands the condition as *akopyadharmā ced arhan bhavati*.
+The ablative *kṣayajñānāt* becomes *kṣayajñānād* before the following
+vowel. Its temporal force comes from *samanantaram* and the supplied
+verb *utpadyate*, “arises.” Recover that same ablative and verb after
+*na cet*. The new nominative *kṣayajñānam* names the successor.
+The recurrence is of a kind of Knowing, with two distinct occurrences.
 
-**na cet** introduces the contrary case. If the Arhat is not immovable, the ellipsed succession from **kṣayajñānāt** instead yields either **kṣayajñānam** again or **aśaikṣī dṛṣṭiḥ**. The final **sā** resumes the feminine **dṛṣṭiḥ**, while **sarvasya arhataḥ** gives its universal scope: this right view can arise for every Arhat, not only for the non-immovable type.
+**Where does the negation fall?** *Anutpādamatiḥ* becomes
+*anutpādamatir* before *na*. The Bhāṣya quotes *na cet* separately
+and restores *na ced akopyadharmā bhavati*. The negation belongs to
+the condition. *Vā* presents two possible answers in this second case.
+It intervenes between *aśaikṣī* and the noun *dṛṣṭiḥ* it qualifies.
 
-The syntax therefore combines a conditional distinction with a universal correction:
+**What does “that” resume?** Both *matiḥ* and *dṛṣṭiḥ* are feminine.
+Agreement alone leaves two candidates. In the prose the question
+*kiṃ … sā naivotpadyate* asks whether that cognition never arises
+for the immovable arhat. The reply names *samyagdṛṣṭiḥ* after Knowing
+of non-arising. This fixes *sā* as View. *Sarvasya … arhataḥ* encloses
+the pronoun and extends the answer to every arhat.
 
-```text
-if immovable
-    → anutpādajñāna follows
-
-if not immovable
-    → kṣayajñāna or aśaikṣī samyagdṛṣṭi follows
-
-in every Arhat
-    → aśaikṣī samyagdṛṣṭi occurs
+```nltk-fcfg
+% start S
+# tokens: yadi akopyaḥ kṣaya-jñānāt anutpāda-matiḥ na cet kṣaya-jñānam aśaikṣī vā dṛṣṭiḥ sarvasya sā arhataḥ
+S[SEM=<((all x.(?arhat(x) -> ((?stable(x) -> CanFollow(x,?from,?next)) & (?neg(?stable)(x) -> ?choices(x)(?from))))) & ?all(?arhat)(?view))>] -> IF TEST[CASE=nom,GEN=m,NUM=sg,SEM=?stable] AFTER[CASE=abl,NUM=sg,SEM=?from] FIRST[CASE=nom,NUM=sg,SEM=?next] ELSE[SEM=?neg] OPTIONS[SEM=?choices,VIEW=?view,GEN=?g,NUM=?n] EVERY[CASE=gen,GEN=?a,NUM=?b,SEM=?all] THAT[CASE=nom,GEN=?g,NUM=?n,REF=?view] ARHAT[CASE=gen,GEN=?a,NUM=?b,SEM=?arhat]
+ELSE[SEM=?neg] -> NEG[SEM=?neg] IFAGAIN
+OPTIONS[SEM=<?or(?repeat)(?view)>,VIEW=?view,GEN=?g,NUM=?n] -> REPEAT[CASE=nom,GEN=n,NUM=sg,SEM=?repeat] BEYOND[CASE=nom,GEN=?g,NUM=?n] OR[SEM=?or] VIEW[CASE=nom,GEN=?g,NUM=?n,SEM=?view]
+IF -> 'yadi'
+TEST[CASE=nom,GEN=m,NUM=sg,SEM=<\x.Immovable(x)>] -> 'akopyaḥ'
+AFTER[CASE=abl,GEN=n,NUM=sg,SEM=<exhaustion>] -> 'kṣaya-jñānāt'
+FIRST[CASE=nom,GEN=f,NUM=sg,SEM=<nonarising>] -> 'anutpāda-matiḥ'
+NEG[SEM=<\P x.-P(x)>] -> 'na'
+IFAGAIN -> 'cet'
+REPEAT[CASE=nom,GEN=n,NUM=sg,SEM=<exhaustion>] -> 'kṣaya-jñānam'
+BEYOND[CASE=nom,GEN=f,NUM=sg] -> 'aśaikṣī'
+OR[SEM=<\a b x y.(CanFollow(x,y,a) & CanFollow(x,y,b))>] -> 'vā'
+VIEW[CASE=nom,GEN=f,NUM=sg,SEM=<rightview>] -> 'dṛṣṭiḥ'
+EVERY[CASE=gen,GEN=m,NUM=sg,SEM=<\P y.all x.(P(x) -> Available(x,y))>] -> 'sarvasya'
+THAT[CASE=nom,GEN=f,NUM=sg,REF=<rightview>] -> 'sā'
+ARHAT[CASE=gen,GEN=m,NUM=sg,SEM=<\x.Arhat(x)>] -> 'arhataḥ'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-ARHAT[TYPE=immovable, AFTER=knowing-of-exhaustion]
-  → NEXT[knowing-of-non-arising]
-ARHAT[TYPE=capable-of-falling-away, AFTER=knowing-of-exhaustion]
-  → NEXT[knowing-of-exhaustion-or-right-view]
-ARHAT[TYPE=any]
-  → CAPACITY[right-view-beyond-training]
+```nltk-dep
+'anutpāda-matiḥ' -> 'akopyaḥ' | 'kṣaya-jñānāt' | 'kṣaya-jñānam'
+'akopyaḥ' -> 'yadi'
+'kṣaya-jñānam' -> 'cet' | 'dṛṣṭiḥ'
+'cet' -> 'na'
+'dṛṣṭiḥ' -> 'aśaikṣī' | 'vā' | 'sā'
+'sā' -> 'sarvasya' | 'arhataḥ'
 ```
 
-The final relation is universal; it does not assign right view as the
-immediate successor in every case.
+The dependency tree places both genitives under *sā* to keep their
+surface order. The feature grammar unifies them and links *sā* to
+View using the reference resolved by the commentary.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> If the arhat is immovable, Knowing of non-arising follows knowledge
-> of exhaustion. If not, Knowing of exhaustion or right view beyond
-> training follows. That right view belongs to every arhat.
+> If [the arhat is] immovable, after Knowing of exhaustion [arises]
+> cognition of non-arising. If not, [there arises] Knowing of
+> exhaustion or View beyond training. That [View is] every arhat's.
 
 ### Bhāṣya-informed study translation
 
-> For an immovable arhat, Knowing of non-arising follows Knowing of exhaustion. Otherwise, Knowing of exhaustion or right view beyond training follows; that right view can arise for every arhat.
+> For an immovable arhat, Knowing of non-arising immediately follows
+> Knowing of exhaustion. Otherwise, either Knowing of exhaustion arises
+> again or right View beyond training arises. That View can arise for
+> every arhat.
 
 ## 6. Philosophical Translation
 
-Completion and irreversibility are distinct determinations. Knowing of exhaustion knows that the afflictive task has been completed. Knowing of non-arising knows, in addition, that what has been exhausted cannot arise again. The latter cognition is possible only where the liberated continuum itself has become immovable.
-
-This knowledge does not manufacture stability by subjective assurance. It expresses the Path-status already achieved. Where falling away remains possible, exhaustion may be known as accomplished, but its permanent non-recurrence cannot yet be known.
+“I have done what was to be done.” What would warrant adding,
+“I shall never have to do it again”? The first judgment already
+expresses completion. The possibility of falling away bears on
+the second. The distinction concerns what the completed course
+entitles the practitioner to know.
 
 ## 7. Technical Vocabulary
 
-**`Kṣayajñānānantara` — what follows Knowing of exhaustion**
+**`Kṣayajñāna / anutpādamati` — completion and non-arising**
 
-After the analysis of mundane and supramundane paths in 6.47–6.49, the Bhāṣya returns to the sequence opened in 6.45:
+In [6.45](VAK_6.45.md) the first Knowing of exhaustion is the last
+liberation Path. Here *anutpādamati* is glossed as *anutpādajñāna*.
+[7.07](../07-jnana/VAK_7.07_bhasya.md#2-continuous-sanskrit) gives
+the content in terms of the four tasks. Suffering has been fully
+known, origin abandoned, cessation realized and the Path cultivated.
+Knowing of non-arising adds that none of these tasks has to be
+performed again. That later formulation informs §6 above.
 
-```text
-vajropama-samādhi
-    final uninterrupted path
-        → first kṣayajñāna
-          final liberation-path
-        → what follows?
-```
+**`Akopyadharman / parihāṇisaṃbhava` — immovability and possible falling away**
 
-VAK 6.50 differentiates the subsequent cognition according to the kind of Arhat produced.
+The prose gives a reason in the ablative, *parihāṇisaṃbhavāt*.
+The possibility of falling away excludes Knowing of non-arising in
+the second case. No actual fall is asserted. The scope of falling
+away from arhatship becomes a matter of dispute in
+[6.58](VAK_6.58_bhasya.md).
 
-**`Kṣayajñāna` — Knowing of exhaustion**
+**`Aśaikṣī samyagdṛṣṭi` — right View beyond training**
 
-Knowing of exhaustion cognizes the completed exhaustion of the relevant influxes and defilements. Its first occurrence is the liberation Path immediately following the final diamond-like uninterrupted Path. A subsequent *kṣayajñāna* may arise again for a non-immovable arhat.
+[7.01](../07-jnana/VAK_7.01_bhasya.md#2-continuous-sanskrit)
+distinguishes both Knowings from View. The commentary here gives
+two ways right View can enter the sequence.
 
-**`Anutpādajñāna` — Knowing of non-arising**
-
-Knowing of non-arising cognizes that the exhausted afflictions will not arise again:
-
-```text
-exhaustion accomplished
-    + irreversibility objectively established
-    → anutpādajñāna
-```
-
-It is not merely expectation, resolve, or confidence. The Bhāṣya excludes it when falling away remains possible.
-
-**`Akopyadharman / parihāṇi` — immovability and possible falling away**
-
-An **akopyadharman Arhat** is immovable: falling away cannot disturb the achieved liberation. A non-immovable Arhat is nevertheless genuinely an Arhat, but **parihāṇi-saṃbhava**, the possibility of falling away, prevents Knowing of non-arising.
-
-Thus:
-
-```text
-aśaikṣa
-    completion of liberating training
-
-akopya
-    impossibility of falling away
-
-aśaikṣa ≠ necessarily akopya
-```
-
-**`Aśaikṣī samyagdṛṣṭi` — right view beyond training**
-
-Right view beyond training can arise for every Arhat. The verse's alternatives do not confine it to the movable type. The Bhāṣya further explains that, for an immovable Arhat, either another Knowing of non-arising or this right view may follow a Knowing of non-arising.
+| Arhat | Immediately after Knowing of exhaustion | After Knowing of non-arising |
+|---|---|---|
+| Immovable | Knowing of non-arising | Knowing of non-arising again or right View |
+| Falling away possible | Knowing of exhaustion again or right View | This case does not reach Knowing of non-arising |
 
 ## 8. Logical Determination
 
-The principal distinction is modal rather than merely chronological:
+`CanFollow(x,y,z)` means that for arhat x a cognition of kind z can
+immediately follow one of kind y. Each alternative licensed by *vā*
+is possible. The conjunction joins permissions for different courses.
+An individual next moment has one cognition. `Available` leaves the
+position in the course open.
 
-```text
-Kṣayajñāna
-    → knows ExhaustionAsAccomplished
+The finite model represents both cases. The extra checks constrain
+the first successor for the immovable arhat, exclude Knowing of
+non-arising when falling away is possible and test the two *kadācit*
+alternatives supplied by the Bhāṣya. The last test deliberately moves
+“every” into the question about the immediately following moment.
 
-Anutpādajñāna
-    → knows ExhaustionAsIrreversible
+```nltk-sem
+immovable : (all x.((Arhat(x) & Immovable(x)) -> CanFollow(x,exhaustion,nonarising)))
+otherwise : (all x.((Arhat(x) & -Immovable(x)) -> (CanFollow(x,exhaustion,exhaustion) & CanFollow(x,exhaustion,rightview))))
+scope : (all x.(Arhat(x) -> Available(x,rightview)))
 ```
 
-Eligibility for the second cognition is constrained by the actual Path-continuum:
-
-```text
-Possible(FallingAway)
-    → not Established(NonArising)
-    → excludes(Anutpādajñāna)
-
-Immovable(LiberatedContinuum)
-    → Established(NonArising)
-    → enables(Anutpādajñāna)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((all x.(Arhat(x) -> ((Immovable(x) -> CanFollow(x,exhaustion,nonarising)) & (-Immovable(x) -> (CanFollow(x,exhaustion,exhaustion) & CanFollow(x,exhaustion,rightview)))))) & (all x.(Arhat(x) -> Available(x,rightview))))
+# THEORY first
+# EXPECT first T
+(all x y.((Arhat(x) & Immovable(x) & CanFollow(x,exhaustion,y)) -> (y=nonarising)))
+# THEORY exclusion
+# EXPECT exclusion T
+(all x.(Arhat(x) -> ((-Immovable(x) <-> MayFall(x)) & (MayFall(x) -> -Available(x,nonarising)))))
+# THEORY later
+# EXPECT later T
+(all x.((Arhat(x) & Immovable(x)) -> (CanFollow(x,nonarising,nonarising) & CanFollow(x,nonarising,rightview))))
+# THEORY access
+# EXPECT access T
+(all x y z.(CanFollow(x,y,z) -> (Available(x,y) & Available(x,z))))
+# THEORY immediate
+# EXPECT immediate F
+(all x.(Arhat(x) -> CanFollow(x,exhaustion,rightview)))
 ```
 
-The distribution is therefore:
-
-```text
-FirstKṣayajñāna
-    + ImmovableArhat
-        → Anutpādajñāna
-
-FirstKṣayajñāna
-    + NonImmovableArhat
-        → KṣayajñānaAgain
-          or AśaikṣaRightView
-
-EveryArhat
-    → canProduce AśaikṣaRightView
+```nltk-valuation
+exhaustion => exhaustion
+nonarising => nonarising
+rightview => rightview
+Arhat => {fixed,other}
+Immovable => {fixed}
+MayFall => {other}
+CanFollow => {(fixed,exhaustion,nonarising),(fixed,nonarising,nonarising),(fixed,nonarising,rightview),(other,exhaustion,exhaustion),(other,exhaustion,rightview)}
+Available => {(fixed,exhaustion),(fixed,nonarising),(fixed,rightview),(other,exhaustion),(other,rightview)}
 ```
-
-This knowledge expresses the stability of the attained Path-status; it
-does not make a result irreversible merely by reflecting upon it.
 
 ## 9. Interpretive Note
 
-**Translation note.** The verse uses `anutpādamatiḥ`, while the Bhāṣya explains the successor as `anutpādajñāna`. `Parihāṇi-saṃbhava`, the possibility of falling away, blocks this knowledge for the non-immovable arhat. The phrase `sarvasya sā 'rhataḥ` gives right view beyond training a universal scope of possible arising; it does not say that right view immediately follows in every case.
+**The Copular Middle — Sat / Asat.** In [6.49](VAK_6.49.md#9-interpretive-note)
+the question was “an exit from what?” Here put the negative in three
+different places.
 
+1. Right View does **not immediately follow** Knowing of exhaustion for
+   the immovable arhat.
+2. Right View **never arises** for the immovable arhat.
+3. The work already accomplished **need not be done again**.
 
-This verse prevents “the End” from becoming an undifferentiated terminal state. The Path's result has internal articulation: the affliction is exhausted; this exhaustion is known; and, in the immovable case, it is known as incapable of reversal. Completion and the necessity of completion are distinct moments.
+The Bhāṣya invites the second judgment as a question and answers it
+with *sarvasya*, “of every [arhat].” The first judgment stands. The
+third belongs to the account of non-arising in 7.07. The work need
+never be repeated, yet the Knowing that it need never be repeated
+can itself arise again. The two occurrences of *kadācit* make room
+for precisely that recurrence.
 
-In Organon terms, the result becomes self-related only to the degree that its own objective constitution warrants. *Anutpādajñāna* is not a second action imposed upon liberation from outside, nor a subjective promise about the future. It is the cognition in which an actually irreversible result is present as irreversible.
-
-This is project synthesis. Textually, the stricter point is that cognition follows Path-status: **parihāṇi-saṃbhava** blocks Knowing of non-arising, while immovability makes that knowledge possible. The verse thereby preserves the distinction between attained fruit and the determinate cognition appropriate to that fruit.
+This is the Organon reading of the End. What is finished is a task.
+Knowing and View still have a course.
 
 ## 10. OWL++ Seed
 
@@ -205,32 +237,28 @@ This is project synthesis. Textually, the stricter point is that cognition follo
 Class: Arhat
 Class: ImmovableArhat
   SanskritLabel: akopyadharman
-Class: NonImmovableArhat
-Class: KnowledgeOfExhaustion
+Class: ArhatCapableOfFallingAway
+Class: KnowingOfExhaustion
   SanskritLabel: kṣayajñāna
-Class: FirstExhaustionKnowingForImmovableArhat
-Class: KnowledgeOfNonArising
+Class: KnowingOfNonArising
   SanskritLabel: anutpādajñāna
 Class: RightViewBeyondTraining
-  SanskritLabel: aśaikṣī-samyagdṛṣṭi
-Class: PossibilityOfFallingAway
-  SanskritLabel: parihāṇi-saṃbhava
-Class: IrreversibleLiberation
+  SanskritLabel: aśaikṣī samyagdṛṣṭi
 
-ObjectProperty: immediatelyPrecedes
-ObjectProperty: eligibleFor
-ObjectProperty: knows
+ObjectProperty: immediatelyFollowedBy
+ObjectProperty: mayBeFollowedBy
+ObjectProperty: availableTo
 ObjectProperty: excludes
-ObjectProperty: canProduce
 
-FirstExhaustionKnowingForImmovableArhat immediatelyPrecedes KnowledgeOfNonArising
-ImmovableArhat eligibleFor KnowledgeOfNonArising
-KnowledgeOfNonArising knows IrreversibleLiberation
-PossibilityOfFallingAway excludes KnowledgeOfNonArising
-Arhat canProduce RightViewBeyondTraining
+ExhaustionKnowingOfImmovableArhat immediatelyFollowedBy KnowingOfNonArising
+ExhaustionKnowingOfOtherArhat mayBeFollowedBy KnowingOfExhaustion
+ExhaustionKnowingOfOtherArhat mayBeFollowedBy RightViewBeyondTraining
+KnowingOfNonArising mayBeFollowedBy KnowingOfNonArising
+KnowingOfNonArising mayBeFollowedBy RightViewBeyondTraining
+RightViewBeyondTraining availableTo EveryArhat
+PossibilityOfFallingAway excludes KnowingOfNonArising
 
-BhāṣyaRule: An immovable Arhat produces Knowing of non-arising immediately after the first Knowing of exhaustion.
-BhāṣyaRule: Possibility of falling away prevents Knowing of non-arising.
-KārikāRule: Right view beyond training can arise for every Arhat.
-ProjectRule: Cognition of irreversibility requires an objectively irreversible Path-result.
+KārikāRule: Right View beyond training is available to every arhat.
+BhāṣyaRule: After Knowing of non-arising either that Knowing or right View may arise.
+ProjectRule: Distinguish repetition of Knowing from repetition of the task known as complete.
 ```

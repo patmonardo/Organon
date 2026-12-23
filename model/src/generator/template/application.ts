@@ -9,7 +9,7 @@ export function applicationSources(directory: string, id: string) {
   return {
     'package.json': json({
       name: id, private: true,
-      scripts: { dev: 'next dev --hostname 127.0.0.1', build: 'next build', typecheck: 'tsc --noEmit' },
+      scripts: { dev: 'next dev --hostname 127.0.0.1', build: 'next build', typecheck: 'next typegen && tsc --noEmit' },
       dependencies: { next: '16.5.3', react: '19.3.1', 'react-dom': '19.3.1' },
       devDependencies: {
         typescript: '6.0.3', '@types/node': '^22', '@types/react': '^19', '@types/react-dom': '^19',

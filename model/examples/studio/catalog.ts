@@ -1,9 +1,9 @@
 import type { Idea } from '../../src/sdsl/idea';
 
-export const formCatalog = {
+export const catalog = {
   kind: 'specialized',
   section: 'System',
-  id: 'form-catalog',
+  id: 'catalog',
   name: 'Catalog',
   route: '/catalog',
 } satisfies Idea['components'][number];

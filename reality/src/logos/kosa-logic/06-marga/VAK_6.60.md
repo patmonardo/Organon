@@ -14,231 +14,272 @@ mriyate na phalabhraṣṭas tadakāryaṃ karoti na |
 vimuktyānantaryapathā navākopye ’tisevanāt || 6.60 ||
 ```
 
-The first half continues the Vaibhāṣika account permitting regression from Arhat-fruit. The second half concerns transformation into the unshakeable disposition. The Bhāṣya clarifies **atisevanā** as the deep habituation of the former weak-faculty disposition, explaining why nine pairs of Paths are required.
+The question left by [6.58](VAK_6.58_bhasya.md) is acute.
+Grant for the moment that an arhat can lose the fruit. Could
+the arhat die in that interval and be born again? A second
+question begins at *vimukti*. How much work does it take for
+someone **already beyond training** to sharpen the faculties?
+
+The text follows [Pradhan, p. 378, VI.60 and nn. 2–4](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=199).
+The local `vakobhau.txt`, lines 1124–1125, lacks the final nasal
+of *tadakāryam* before *karoti*. Pradhan flags *atisevanāt*
+as a restoration. [Gokhale, p. 95, VI.61](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+also has that ending, with *na cā ’kāryaṃ karoti saḥ* in the
+second quarter and *-mārgā* for *-pathā* in the third.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| **mriyate** | third-person singular present middle | dies |
-| **na** | negative particle | not |
-| **phala-bhraṣṭaḥ** | masculine nominative singular compound | one fallen from the fruit |
-| **tat-akāryam** | neuter accusative singular compound | what ought not be done in relation to that fruit; an incompatible action |
-| **karoti** | third-person singular present active | performs |
-| **vimukti-ānantarya-pathāḥ** | masculine nominative plural coordinative compound | liberation-paths and uninterrupted paths |
-| **nava** | numeral | nine [of each, according to the Bhāṣya] |
-| **akopye** | neuter locative singular | in the transition to the unshakeable disposition |
-| **ati-sevanāt** | neuter ablative singular compound | because of deep or repeated habituation |
+| *mriyate* | √mṛ, present middle, third singular | dies |
+| *na* | negative particle | negates dying in that condition |
+| *phala-bhraṣṭaḥ* | masculine nominative singular, participle of √bhraṃś with ablative relation | one fallen from the fruit |
+| *tad akāryam* | neuter accusative singular, demonstrative and negated gerundive of √kṛ | that which ought not to be done |
+| *karoti* | √kṛ, present active, third singular | does |
+| *na* | negative particle | negates doing it |
+| *vimukti-ānantarya-pathāḥ* | masculine nominative plural, shared final member | Paths of liberation and uninterrupted Paths |
+| *nava* | cardinal, nominative plural | nine of each |
+| *akopye* | locative singular agreeing with supplied *gotre* | on entering the immovable disposition |
+| *ati-sevanāt* | neuter ablative singular of *atisevana* | because of long habituation |
 
 ```text
-mriyate | na | phala-bhraṣṭaḥ | tat-akāryam | karoti | na |
-vimukti-ānantarya-pathāḥ | nava | akopye | ati-sevanāt
+# tokens: mriyate na₁ phala-bhraṣṭaḥ tat akāryam karoti na₂ vimukti- ānantarya- pathāḥ nava akopye ati-sevanāt
 ```
-
-The Bhāṣya specifies the transforming practitioner as the *prativedhanābhavya* entering **akopya-gotra**, and the entrenched disposition as **mṛdvindriya-gotra**, a weak-faculty configuration.
 
 ## 4. Grammar
 
-The first two clauses share **phala-bhraṣṭaḥ** as subject. The negations frame two prohibited outcomes: the one fallen from the fruit neither **mriyate**, dies while fallen, nor **tadakāryaṃ karoti**, performs an action opposed to that fruit.
+**The two negatives.** *Phalabhraṣṭaḥ* becomes *phalabhraṣṭas*
+before *t*. It supplies the subject of both finite verbs. Each
+*na* follows its verb. The indices distinguish the occurrences.
+The prose makes the restriction on time explicit with *parihīṇo
+’pi san*, “even while fallen.”
 
-In the second half, **nava** distributes over both members of **vimuktyānantaryapathāḥ** under the Bhāṣya's construe: nine liberation-paths and nine uninterrupted paths. Locative **akopye** expresses the target disposition, while ablative **atisevanāt** gives the reason for the full series—the previous weak-faculty disposition has been deeply practiced and firmly established.
+**The third negative is inside the object.** The prose first
+asks us to supply *tatphalasthena yad akāryam*, “what ought
+not to be done by someone established in that fruit.” The
+instrumental marks the agent of the gerundive. Read *tat +
+akāryam* as *tad akāryam*, resuming *yad* with *tad*.
+Before *k* final *m* becomes anusvāra. The one established in
+the fruit supplies the standard of conduct. The one now fallen
+is the subject of *karoti*. The two negations in this clause
+operate on different things, obligation and performance.
 
-The line does not say merely that repetition produces immovability. It explains why entrenched prior formation requires a graded counter-transformation.
+**How many of each?** *Vimukti + ānantarya* gives *vimuktyānantarya-*.
+The ending of *pathāḥ* loses visarga before *nava*. The prose
+unpacks the shared noun in reverse order, *navānantaryamārgā
+vimuktimārgāś ca bhavanti*. Supply *nava* with both and
+*bhavanti* as the verb. The order of the nouns in the verse
+does not prescribe which Path comes first.
 
-**Future Feature Grammar sketch (not executable):**
+**What is being entered?** *Nava + akopye + atisevanāt* gives
+*navākopye ’tisevanāt*. The prose expands the locative to
+*akopyagotre pratividhyamāne*, “as the immovable disposition
+is being penetrated.” The following ablative answers *kiṃ
+kāraṇam*. The commentary identifies what has been practised
+so long. It is the disposition with gentle faculties.
 
-```text
-FALLEN-ARHAT[FRUIT=arhat, SCHOOL=Vaibhāṣika]
-  → DEATH-WHILE-FALLEN[ALLOWED=false]
-  → FRUIT-OPPOSED-ACTION[ALLOWED=false]
-FACULTY-CHANGE[TARGET=akopya-gotra, PRIOR=mṛdvindriya-gotra]
-  → PATH-PAIR[ĀNANTARYA=9, VIMUKTI=9]
-  → CAUSE[deep-habituation-of-prior-disposition]
+```nltk-fcfg
+% start S
+# tokens: mriyate na₁ phala-bhraṣṭaḥ tat akāryam karoti na₂ vimukti- ānantarya- pathāḥ nava akopye ati-sevanāt
+S[SEM=<(?limit & ?count)>] -> LIMIT[SEM=?limit] COUNT[SEM=?count]
+LIMIT[SEM=<all x.(?fallen(x) -> (-?die(x) & -?do(x,?object)))>] -> DIE[NUM=?n,PER=?p,SEM=?die] NEG[SCOPE=death] SUBJECT[CASE=nom,NUM=?n,SEM=?fallen] OBJECT[CASE=acc,SEM=?object] DO[NUM=?n,PER=?p,SEM=?do] NEG[SCOPE=act]
+OBJECT[CASE=?c,SEM=?a] -> THAT[CASE=?c,GEN=?g,NUM=?n] GERUNDIVE[CASE=?c,GEN=?g,NUM=?n,SEM=?a]
+COUNT[SEM=<(Count(?target,?v,?k) & Count(?target,?a,?k) & Reason(?target,?cause))>] -> PATHS[CASE=?c,NUM=?n,LIB=?v,INT=?a] NINE[CASE=?c,NUM=?n,SEM=?k] TARGET[CASE=loc,SEM=?target] CAUSE[CASE=abl,SEM=?cause]
+PATHS[CASE=?c,NUM=?n,LIB=?v,INT=?a] -> LIBERATION[FORM=stem,SEM=?v] UNINTERRUPTED[FORM=stem,SEM=?a] HEAD[CASE=?c,NUM=?n]
+DIE[NUM=sg,PER=third,SEM=<Dies>] -> 'mriyate'
+NEG[SCOPE=death] -> 'na₁'
+SUBJECT[CASE=nom,NUM=sg,SEM=<Fallen>] -> 'phala-bhraṣṭaḥ'
+THAT[CASE=acc,GEN=neut,NUM=sg] -> 'tat'
+GERUNDIVE[CASE=acc,GEN=neut,NUM=sg,SEM=<contrary>] -> 'akāryam'
+DO[NUM=sg,PER=third,SEM=<Does>] -> 'karoti'
+NEG[SCOPE=act] -> 'na₂'
+LIBERATION[FORM=stem,SEM=<release>] -> 'vimukti-'
+UNINTERRUPTED[FORM=stem,SEM=<uninterrupted>] -> 'ānantarya-'
+HEAD[CASE=nom,NUM=pl] -> 'pathāḥ'
+NINE[CASE=nom,NUM=pl,SEM=<nine>] -> 'nava'
+TARGET[CASE=loc,SEM=<fixed>] -> 'akopye'
+CAUSE[CASE=abl,SEM=<habituation>] -> 'ati-sevanāt'
+```
+
+```nltk-dep
+'mriyate' -> 'na₁' | 'phala-bhraṣṭaḥ' | 'karoti' | 'pathāḥ'
+'karoti' -> 'akāryam' | 'na₂'
+'akāryam' -> 'tat'
+'pathāḥ' -> 'vimukti-' | 'ānantarya-' | 'nava' | 'akopye' | 'ati-sevanāt'
 ```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One fallen from the fruit does not die [while fallen], nor does he perform what is incompatible with it. In [the transition to] the unshakeable [disposition], there are nine liberation-paths and uninterrupted paths because of deep habituation.
+> One fallen from the fruit does not die, nor does one do
+> that which ought not to be done. For the immovable there
+> are nine Paths of liberation and uninterrupted Paths owing
+> to long habituation.
 
 ### Bhāṣya-informed study translation
 
-> While fallen from the fruit, one neither dies nor performs an act opposed to it. For the unshakeable disposition, there are nine liberation Paths and nine uninterrupted Paths because the former mild-faculty disposition has been deeply habituated.
+> One who falls from a fruit does not die while fallen and
+> does nothing that someone established in that fruit ought
+> not to do. To enter the immovable disposition takes nine
+> Paths of liberation and nine uninterrupted Paths, because
+> the gentler faculties have been exercised so long.
 
 ## 6. Philosophical Translation
 
-Regression interrupts the highest present possession without restoring the old field of possibilities. The prior Path remains operative in the fallen person: death cannot seal the regression, and conduct fundamentally contrary to the fruit cannot arise. The loss is real within its school framework, but it is bounded by a constitution already transformed.
-
-That same persistence explains the labor of further transformation. A faculty-morphology repeatedly enacted throughout the Path has acquired stability; it cannot be displaced by a slight effort. Yet it is not immutable. A complete graded sequence can reorganize it into unshakeability.
+What the practitioner ought to do is still determined by
+the fruit from which the practitioner has fallen. And the
+very faculties with which one reached the end of training
+have acquired such strength through use that it takes a
+whole series of Paths to change them.
 
 ## 7. Technical Vocabulary
 
-**`Phala-parihāṇi / phalabhraṣṭa` — scope of fruit-regression**
+**The stumble, *praskhalana*.** The Sanskrit simile in the
+[Bhāṣya](VAK_6.60_bhasya.md#5-translation-and-interpretation)
+turns on a vowel. Read *praskhalana + apatana*, a stumble
+without a fall. The hero has the strength to hold himself up.
+In the disputed account one can fall **from a fruit**, yet
+the lapse cannot carry one through death into another birth.
+[Yaśomitra, VI.62, p. 593](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+makes recovery before death explicit.
 
-The first half develops the Vaibhāṣika position described in 6.58. The Sautrāntikas deny that Arhatship itself can be lost. VAK 6.60 should therefore not be reported as an uncontested assertion that every tradition accepts regression from Arhat-fruit.
+**Changing faculties, *indriyasaṃcāra*.** In [6.57](VAK_6.57.md)
+the fifth arhat, *prativedhanābhavya*, was defined by the
+capacity to reach the sixth disposition. Here the comparison
+*yathārhattvaṃ prāpnuvataḥ*, “as for one attaining arhatship,”
+tells us how much work that change requires. The comparison
+concerns the count. The fifth arhat already has the fruit.
 
-Internally to the Vaibhāṣika account, the limitations are strict:
-
-```text
-fall from Arhat-fruit
-    → no death while fallen
-    → no fruit-opposed action
-    → the fallen state does not extend to death
-```
-
-**`Mriyate na phalabhraṣṭaḥ` — no death while fallen**
-
-The Bhāṣya asks whether one who falls from Arhatship is born again and answers no. A sūtra citation indicates that a noble disciple's lapse of mindfulness is rapidly brought to an end. Otherwise, Vasubandhu argues, the holy life would provide no assurance (**anāśvāsika**).
-
-```text
-possible lapse
-    ≠ indefinite loss
-
-possible regression
-    ≠ renewed saṃsāric destiny
-```
-
-The cited wording is textually difficult in the working prose witness, so only its argumentative force is stabilized here.
-
-**`Tadakārya / phala-viruddhā kriyā` — no fruit-opposed act**
-
-The Bhāṣya glosses **tadakāryam** as **tatphala-viruddhā kriyā**, action opposed to the fruit. Even while fallen, the practitioner does not perform it.
-
-Vasubandhu's simile is a hero who stumbles and falls:
-
-```text
-fall is actual
-    but
-the hero's formed constitution is not erased
-```
-
-The prior fruit has changed the person's practical possibilities more deeply than its present loss can undo.
-
-**`Ānantarya-mārga / vimukti-mārga` — nine paired Paths**
-
-The transition of faculties reproduces the paired structure familiar from abandonment:
-
-```text
-9 ānantarya-mārgas
-    + 9 vimukti-mārgas
-    → the paired sequence for this faculty change
-```
-
-The Bhāṣya compares this sequence to attaining Arhatship itself. Becoming unshakeable is not an instantaneous change of label.
-
-**`Atisevanā` — deep habituation of the former disposition**
-
-The reason nine pairs are needed is the former disposition's deep habituation:
-
-```text
-mṛdvindriya-gotra
-    exercised during Śaikṣa Path
-    + exercised during Aśaikṣa Path
-    → made firm
-    → not transformed by slight cultivation
-```
-
-Thus **atisevanā** primarily characterizes the entrenched weak-faculty configuration whose transformation demands intensive counter-cultivation.
-
-**`Prativedhanābhavya / akopya-gotra` — capacity for unshakeable disposition**
-
-The practitioner is the fifth Arhat-type, capable of penetrating to the unshakeable condition:
-
-```text
-prativedhanābhavya
-    + nine graded counteractions
-    + nine achieved liberations
-    → akopya-gotra
-```
-
-This confirms that *gotra* is a formed capacity-profile rather than an unalterable personal essence.
+**Made firm, *dṛḍhīkṛta*.** Compare [6.58](VAK_6.58.md).
+There the two Paths explain why the original disposition
+is secure against loss. Here the same two Paths explain
+why a slight effort cannot turn the disposition around.
+The word *mṛdu*, “gentle,” describes the faculties. The word
+*dṛḍha*, “firm,” describes how securely they are established.
+Both predicates can hold together.
 
 ## 8. Logical Determination
 
-The bounded character of regression is:
+The first half tests the Vaibhāṣika supposition. Each value
+of `x` is a moment in one illustrative history. The fruit is
+regained between lapse and death. No duration is assigned.
+`contrary` denotes the class of acts excluded for someone
+established in this fruit. The two prohibitions are independent.
 
-```text
-FallsFrom(x, ArhatFruit)
-    → not DiesWhileFallen(x)
-    → not Performs(x, FruitOpposedAction)
+The second half has a different subject. `late` is the case
+from [6.57](VAK_6.57.md) of faculties sharpened after arhatship.
+The model records the same fruit at both ends of this change.
+The two counts share one numeral. The two Paths that made
+the earlier disposition firm supply the reason for the count.
+No rule makes a lapse a prerequisite for sharpening.
+
+```nltk-sem
+interval : all x.(Fallen(x) -> (-Dies(x) & -Does(x,contrary)))
+paths : (Count(fixed,release,nine) & Count(fixed,uninterrupted,nine))
+cause : Reason(fixed,habituation)
 ```
 
-The inference rejected is:
-
-```text
-LossOfPresentFruit
-    → ReturnToPrePathConstitution
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((all x.(Fallen(x) -> (-Dies(x) & -Does(x,contrary)))) & (Count(fixed,release,nine) & Count(fixed,uninterrupted,nine) & Reason(fixed,habituation)))
+# THEORY recovery
+# EXPECT recovery T
+(Fallen(lapse) & Before(lapse,returning) & Regained(returning,arhatship) & Before(returning,death) & Dies(death))
+# THEORY immortality
+# EXPECT immortality F
+all x.-Dies(x)
+# THEORY standard
+# EXPECT standard T
+all x.(Fallen(x) -> (all y.(Forbidden(arhatship,y) -> -Does(x,y))))
+# THEORY change
+# EXPECT change T
+(Change(late,penetration,fixed) & HasFruit(penetration,arhatship) & HasFruit(fixed,arhatship))
+# THEORY formation
+# EXPECT formation T
+(Practised(habituation,gentle) & Strengthens(training,gentle) & Strengthens(beyond,gentle) & -SlightEffortSuffices(gentle))
+# THEORY new_disposition_already_habituated
+# EXPECT new_disposition_already_habituated F
+(Reason(fixed,habituation) & Practised(habituation,fixed))
 ```
 
-The transformation rule is:
-
-```text
-DeeplyHabituated(x, WeakFacultyDisposition)
-    → ResistantTo(x, SlightCultivation)
-
-NineUninterruptedPaths
-    + NineLiberationPaths
-    → transforms(WeakFacultyDisposition,
-                  UnshakeableDisposition)
+```nltk-valuation
+contrary => contrary
+fixed => fixed
+release => release
+uninterrupted => uninterrupted
+nine => nine
+habituation => habituation
+lapse => lapse
+returning => returning
+death => death
+arhatship => arhatship
+late => late
+penetration => penetration
+gentle => gentle
+training => training
+beyond => beyond
+Fallen => {lapse}
+Dies => {death}
+Does => {(lapse,permitted)}
+Forbidden => {(arhatship,contrary)}
+Before => {(lapse,returning),(returning,death),(lapse,death)}
+Regained => {(returning,arhatship)}
+Change => {(late,penetration,fixed)}
+HasFruit => {(penetration,arhatship),(fixed,arhatship)}
+Count => {(fixed,release,nine),(fixed,uninterrupted,nine)}
+Reason => {(fixed,habituation)}
+Practised => {(habituation,gentle)}
+Strengthens => {(training,gentle),(beyond,gentle)}
+SlightEffortSuffices => {}
 ```
-
-The same Path-history produces both effects:
-
-```text
-past mediation
-    → persists as constraint through regression
-    → persists as resistance to transformation
-
-higher mediation
-    → reorganizes that persistence
-```
-
-Path-memory is therefore neither indestructibility of every attained state nor passive residue. It is a formed rule of what can happen next.
 
 ## 9. Interpretive Note
 
-**Translation note.** The first half continues the Vaibhāṣika account of possible fruit-regression, contested by the non-regression speaker in 6.58–59. The Bhāṣya distributes **nava** to each Path type and explains **atisevanāt** by the firmness acquired through trainee and beyond-training practice. The running witness reads `navokopye`, while the study normalizes `navākopye` in the continuous verse.
+**Organon reading.** What can still be generated beyond
+the End? In [6.50](VAK_6.50.md) we asked which Knowing can
+follow Knowing of exhaustion. Here we can ask how the
+practitioner acquires the very disposition by which that
+succession is determined. The Path beyond training has
+itself helped form the faculties on which it operates.
 
-
-VAK 6.60 makes the earlier claim that *indriya* is a morphology fully concrete. Repeated Path-action forms a stable configuration of possible action. Even when the highest fruit is lost in the Vaibhāṣika scheme, the practitioner cannot act as though the Path had never occurred; and because the existing morphology is deeply established, changing it requires an equally articulated Path-process.
-
-In the Organon reconstruction, this is structural memory. The past is not preserved as a detached representation but as the present constraint and capacity of the continuum. It governs both the boundary of regression and the resistance encountered by further development.
-
-The source-layer distinctions remain primary: the regression claims belong to the Vaibhāṣika framework, while the ninefold sequence concerns technical *indriyasaṃcāra*. The synthesis names their common genetic form without dissolving the doctrinal controversy.
+There is a precise limit to this reading. The comparison
+with attaining arhatship licenses the count of Paths.
+It does not give the arhat another fruit, identify a new
+*manas*, or put the nine pairs into the instant immediately
+following Knowing of exhaustion.
 
 ## 10. OWL++ Seed
 
 ```text
-Class: FallenFromFruitArhat
-  SanskritLabel: phala-bhraṣṭa
-Class: FruitOpposedAction
-  SanskritLabel: phala-viruddha-kriyā
-Class: FacultyTransition
-  SanskritLabel: indriya-saṃcāra
-Class: WeakFacultyDisposition
-  SanskritLabel: mṛdvindriya-gotra
-Class: UnshakeableDisposition
-  SanskritLabel: akopya-gotra
-Class: DeepHabituation
-  SanskritLabel: atisevanā
-Class: NineUninterruptedPaths
-Class: NineLiberationPaths
+Class: FallenFromFruit
+  SanskritLabel: phalabhraṣṭa
+Class: IncompatibleAction
+  SanskritLabel: phalaviruddhā kriyā
+Class: ChangeOfFaculties
+  SanskritLabel: indriyasaṃcāra
+Class: GentleDisposition
+  SanskritLabel: mṛdvindriyagotra
+Class: ImmovableDisposition
+  SanskritLabel: akopyagotra
+Class: LongHabituation
+  SanskritLabel: atisevana
 
-ObjectProperty: cannotDieDuring
-ObjectProperty: cannotPerform
-ObjectProperty: deeplyHabituates
-ObjectProperty: transformedBy
-ObjectProperty: produces
+ObjectProperty: excludesDuringLapse
+ObjectProperty: madeFirmBy
+ObjectProperty: enters
+ObjectProperty: requires
 
-FallenFromFruitArhat cannotDieDuring FallenCondition
-FallenFromFruitArhat cannotPerform FruitOpposedAction
-DeepHabituation deeplyHabituates WeakFacultyDisposition
-WeakFacultyDisposition transformedBy NineUninterruptedPaths
-WeakFacultyDisposition transformedBy NineLiberationPaths
-FacultyTransition produces UnshakeableDisposition
+FallenFromFruit excludesDuringLapse Death
+FallenFromFruit excludesDuringLapse IncompatibleAction
+GentleDisposition madeFirmBy PathOfTraining
+GentleDisposition madeFirmBy PathBeyondTraining
+FifthArhatChangingFaculties enters ImmovableDisposition
+EntryIntoImmovability requires NineUninterruptedPaths
+EntryIntoImmovability requires NineLiberationPaths
 
-KārikāRule: One fallen from the fruit neither dies while fallen nor performs action contrary to that fruit.
-BhāṣyaRule: Deep habituation of the weak-faculty disposition necessitates nine uninterrupted and nine liberation paths for transformation.
-ProjectRule: Prior Path-mediation persists as both a constraint on regression and resistance transformed by higher mediation.
+KārikāRule: On the supposition of a fall, neither death nor incompatible conduct occurs during it.
+BhāṣyaRule: Both Paths have made the gentle disposition firm, so a slight effort cannot change it.
+ProjectRule: The fruit can remain the same while the faculties of its possessor change.
 ```

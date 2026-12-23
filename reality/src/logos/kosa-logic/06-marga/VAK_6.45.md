@@ -14,136 +14,148 @@ tat-kṣayāptyā kṣaya-jñānam aśaikṣo 'rhann asau tadā |
 lokottareṇa vairāgyaṃ bhavāgrād anyato dvidhā || 6.45 ||
 ```
 
-The final liberation Path brings the candidate of 6.44 to arhatship.
-The verse then distinguishes the way dispassion from the summit is gained
-from the two ways available for lower grounds.
+*Tat-* looks back to the ninth grade in 6.44. *Asau* picks up the person
+who was still a candidate while abandoning it. *Tadā* tells us when that
+description changes.
+
+The standalone `Vasubandhu/Sources/vakobhau.txt`, lines 1094–1095, reads
+*āśaikṣo* and separates *bhavāgrāt anyato*. For the short initial *a-* we
+follow the running quotation [365|15], the gloss *aśaikṣaḥ* [365|17] and
+[Pradhan, p. 365](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=192).
+[Gokhale, p. 94, VI.46](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+also reads *aśaikṣo* and prints the joined *bhavāgrād anyato*.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **tat-kṣaya-āptyā** | feminine instrumental singular compound | with or through attainment of the destruction of that final grade |
+| **tat-kṣaya-āptyā** | feminine instrumental singular compound | with attainment of the exhaustion of that ninth grade |
 | **kṣaya-jñānam** | neuter nominative singular compound | Knowing of exhaustion |
 | **aśaikṣaḥ** | masculine nominative singular | one beyond further training toward another fruit |
-| **arhan** | masculine nominative singular | arhat; one whose required liberating work is accomplished |
+| **arhan** | masculine nominative singular of *arhant-* | arhat, one worthy of veneration |
 | **asau** | masculine nominative singular pronoun | that same practitioner |
 | **tadā** | indeclinable | then, at that moment |
 | **lokottareṇa** | masculine instrumental singular | by the supramundane Path |
-| **vairāgyam** | neuter nominative/accusative singular | dispassion, detachment |
+| **vairāgyam** | neuter singular, nominative or accusative | dispassion from a ground |
 | **bhavāgrāt** | neuter ablative singular | from the summit of existence |
 | **anyataḥ** | ablatival adverb | from elsewhere, from another level |
 | **dvidhā** | indeclinable | in two ways |
 
 ```text
-tat-kṣaya-āptyā | kṣaya-jñānam | aśaikṣaḥ | arhan | asau | tadā |
-lokottareṇa | vairāgyam | bhava-agrāt | anyataḥ | dvidhā
+# tokens: tat-kṣaya-āptyā kṣaya-jñānam aśaikṣaḥ arhan asau tadā lokottareṇa vairāgyam bhava-agrāt anyataḥ dvidhā
 ```
-
-The first line completes the final fruit-transition. The second begins a retrospective analysis of the mundane and supramundane means by which dispassion from different levels is attained.
 
 ## 4. Grammar
 
-The instrumental **tat-kṣayāptyā** gives the condition simultaneous with the arising of **kṣayajñānam**. The Bhāṣya makes this temporal relation exact: Knowing of exhaustion arises together with attainment of the destruction of the ninth grade, as the final liberation Path immediately following diamond-like concentration.
+**Two instrumentals.** *Kṣaya + āpti* gives *kṣayāpti*, instrumental
+*kṣayāptyā*. The commentary expands the first instrumental with *saha*
+and supplies *utpadyate*. Knowing arises **together with** the attainment.
+The second instrumental, *lokottareṇa*, answers *kena* (“by which
+[Path]?”). It gives the means. The commentary's *vairāgyaṃ prāpnoti*
+licenses the accusative reading used here. A nominal rendering allows
+the identical neuter nominative.
 
-**asau tadā** resumes the arhatship-candidate and fixes the change of status: that practitioner is **then** an **`Aśaikṣa` — beyond training for another fruit** and **`Arhat` — possessor of the completed fruit**.
+**One subject, two predicates.** *Aśaikṣaḥ + arhan* gives *aśaikṣo 'rhan*,
+and final *-n* after short *a* doubles before the vowel of *asau*.
+Both predicates agree with *asau*. The locative absolute *utpanne …
+kṣayajñāne* (“when Knowing of exhaustion has arisen”) supplies the
+reference of *tadā*. The grammar passes that time to both clauses.
 
-In the second line, **lokottareṇa vairāgyam bhavāgrāt** states that dispassion from the summit of existence is obtained supramundanely. **anyataḥ dvidhā** contrasts all other levels, from which dispassion can be obtained in two ways. The Bhāṣya identifies these as mundane and supramundane.
+**From which ground?** *Bhavāgrāt* becomes *bhavāgrād* before
+*anyataḥ*, which becomes *anyato* before *dvidhā*. Both answer *kutaḥ*
+(“from where?”). The second clause carries forward *vairāgyam*.
+*Dvidhā* counts ways of gaining it from each other ground.
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-FINAL-LIBERATION-PATH[AFTER=diamond-like-concentration]
-  → KNOWING[TYPE=exhaustion, WITH=attainment-of-total-influx-exhaustion]
-PRACTITIONER[AT=arhat-fruit]
-  → STATUS[beyond-training]
-DISPASSION[GROUND=summit-of-existence]
-  → PATH[TYPE=supramundane]
-DISPASSION[GROUND=lower]
-  → PATH[TYPE=mundane-or-supramundane]
+```nltk-fcfg
+% start S
+# tokens: tat-kṣaya-āptyā kṣaya-jñānam aśaikṣaḥ arhan asau tadā lokottareṇa vairāgyam bhava-agrāt anyataḥ dvidhā
+S[SEM=<(?rise(?time) & ?status(?time) & ?summit & ?other)>] -> RISE[SEM=?rise] STATUS[SEM=?status] THEN[SEM=?time] SUMMIT[SEM=?summit] OTHER[SEM=?other]
+RISE[SEM=<\t.(?with(t) & ?knowing(t))>] -> WITH[CASE=ins,GEN=f,NUM=sg,SEM=?with] KNOWING[CASE=nom,GEN=n,NUM=sg,SEM=?knowing]
+STATUS[SEM=<\t.(?beyond(?person)(t) & ?arhat(?person)(t))>] -> BEYOND[CASE=nom,GEN=?g,NUM=?n,SEM=?beyond] ARHAT[CASE=nom,GEN=?g,NUM=?n,SEM=?arhat] THAT[CASE=nom,GEN=?g,NUM=?n,SEM=?person]
+SUMMIT[SEM=<?gain(?ground)(?means)>] -> MEANS[CASE=ins,GEN=m,NUM=sg,SEM=?means] GAIN[CASE=acc,GEN=n,NUM=sg,SEM=?gain] GROUND[CASE=abl,NUM=sg,SEM=?ground]
+OTHER[SEM=<?twice(?elsewhere)>] -> ELSEWHERE[SEM=?elsewhere] TWOFOLD[SEM=?twice]
+WITH[CASE=ins,GEN=f,NUM=sg,SEM=<\t.AttainedAt(ninth,t)>] -> 'tat-kṣaya-āptyā'
+KNOWING[CASE=nom,GEN=n,NUM=sg,SEM=<\t.ArisesAt(knowing,t)>] -> 'kṣaya-jñānam'
+BEYOND[CASE=nom,GEN=m,NUM=sg,SEM=<\x t.BeyondAt(x,t)>] -> 'aśaikṣaḥ'
+ARHAT[CASE=nom,GEN=m,NUM=sg,SEM=<\x t.ArhatAt(x,t)>] -> 'arhan'
+THAT[CASE=nom,GEN=m,NUM=sg,SEM=<practitioner>] -> 'asau'
+THEN[SEM=<release>] -> 'tadā'
+MEANS[CASE=ins,GEN=m,NUM=sg,SEM=<supramundane>] -> 'lokottareṇa'
+GAIN[CASE=acc,GEN=n,NUM=sg,SEM=<\x y.By(x,y)>] -> 'vairāgyam'
+GROUND[CASE=abl,NUM=sg,SEM=<summit>] -> 'bhava-agrāt'
+ELSEWHERE[SEM=<\x.Lower(x)>] -> 'anyataḥ'
+TWOFOLD[SEM=<\P.all x.(P(x) -> (exists y z.(By(x,y) & By(x,z) & -(y=z) & (all w.(By(x,w) -> ((w=y) | (w=z)))))))>] -> 'dvidhā'
 ```
 
-This sketch expresses the Bhāṣya's temporal and causal specifications;
-it is not a parsing rule licensed by the verse alone.
+```nltk-dep
+'kṣaya-jñānam' -> 'tat-kṣaya-āptyā' | 'arhan' | 'vairāgyam'
+'arhan' -> 'aśaikṣaḥ' | 'asau' | 'tadā'
+'vairāgyam' -> 'lokottareṇa' | 'bhava-agrāt' | 'dvidhā'
+'dvidhā' -> 'anyataḥ'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> With attainment of its destruction, Knowing of exhaustion arises;
-> that one is then beyond training, an arhat. Dispassion from the
-> summit of existence is by the supramundane Path; from elsewhere it is twofold.
+> With attainment of its exhaustion, Knowing of exhaustion [arises].
+> That one is then beyond training, an arhat. From the summit of existence
+> dispassion [is gained] by the supramundane [Path], from elsewhere in two ways.
 
 ### Bhāṣya-informed study translation
 
-> With attainment of exhaustion, Knowing of exhaustion arises; then one is an arhat, beyond training. Dispassion from the summit of existence is through the supramundane Path; from other grounds, it is twofold.
+> With attainment of the exhaustion of that ninth grade, Knowing of
+> exhaustion arises. That same practitioner is then beyond training, an
+> arhat. Dispassion from the summit of existence is gained only by the
+> supramundane Path. From every other ground either Path is available,
+> mundane or supramundane.
 
 ## 6. Philosophical Translation
 
-The final obstruction is first destroyed; its destruction is then attained, known as the completion of the entire afflictive field, and possessed as a new Path-status. No member can substitute for the others. Negation becomes completed liberation through the Knowing adequate to its accomplished result.
-
-At the highest conditioned level, the Path must also exceed the field it negates. No higher mundane Path exists, and a same-ground Path in which the summit's own affliction can remain latent cannot be its counteragent. Only the supramundane Path can complete that dispassion.
+What remains to be abandoned is one grade. What is now known as exhausted
+is the whole field of influxes. The difference in scope is the point of
+the repeated *kṣaya*. The candidate performs the last act of abandonment.
+When its result is attained, the same person bears a new determination.
+There is no further fruit for which to train.
 
 ## 7. Technical Vocabulary
 
 **`Kṣaya / kṣaya-prāpti / kṣaya-jñāna` — exhaustion, its attainment, and Knowing**
 
-The Bhāṣya articulates the final event without collapsing its moments:
+The Bhāṣya gives two temporal relations. *Anantaram* orders the Paths.
+*Saha* and *sahaja* place attainment and Knowing together.
 
-```text
-vajropama-samādhi
-    final uninterrupted Path
-    → final grade destroyed
-
-kṣaya-prāpti
-    attainment of the accomplished destruction
-
-kṣaya-jñāna
-    Knowing arising with complete attainment of exhaustion
-    → final liberation Path
-```
-
-**Kṣaya-jñāna** arises together with attainment of the destruction of all *āsravas*, on the final liberation Path immediately after diamond-like concentration.
+| Path | What happens | Practitioner |
+|---|---|---|
+| Final uninterrupted Path (6.44) | Diamond-like concentration abandons the ninth grade | Candidate for arhatship |
+| Immediately following liberation Path (6.45) | Knowing of exhaustion arises with attainment of the exhaustion of all influxes | Arhat, beyond training |
 
 **`Aśaikṣa` — beyond training for another fruit**
 
-The practitioner becomes **`Aśaikṣa` — beyond training for another fruit** because nothing further remains to be trained for with respect to another liberating fruit:
-
-```text
-śaikṣa
-    another liberating fruit remains
-    → training continues
-
-aśaikṣa
-    no further liberating fruit remains
-    → training-course complete
-```
-
-The term does not mean that cognition, action, meditation, or development of every kind has ceased. It gives the functional status of completed liberating training.
+The limit is *phalāntaraṃ prati*, “with respect to another fruit.”
+This leaves open further acts of Knowing and meditation.
 
 **`Arhat` — possessor of the completed fruit**
 
-The Bhāṣya explains the Arhat as fit to accomplish a supreme purpose and worthy of veneration. The transmitted purpose phrase `paramārtaṃ karaṇārthatvāt` is uneven; Lodrö Sangpo's English rendering (*Abhidharmakośa-Bhāṣya*, vol. 3, p. 1967) takes it as fitness to benefit others. Arhatship is a fruit-position possessed through the final liberation Path and its Knowing.
+The commentary connects *arhan* with worthiness. Its two grounds are
+fitness to accomplish the supreme purpose and worthiness of veneration
+by all still subject to attachment. For the alternative “to benefit
+others,” see the [Bhāṣya textual note](VAK_6.45_bhasya.md#2-continuous-sanskrit).
 
 **`Adhiśīla / adhicitta / adhiprajñā` — the three higher trainings**
 
-The other seven Noble persons are trainees because they continually train for exhaustion of the influxes in:
-
-```text
-adhiśīla
-    higher discipline
-
-adhicitta
-    higher Consciousness, whose nature here is samādhi
-
-adhiprajñā
-    higher Prajñā
-```
-
-An ordinary person may practice discipline, concentration, and Prajñā but is not thereby technically a **śaikṣa**: the Truths have not been understood as they are, and the training can be abandoned. The Noble trainee knows the Truths as they are and does not abandon the liberating course.
+The other seven Noble persons train continually for the exhaustion of
+the influxes. The commentary pairs higher discipline with *śīla*, higher
+Consciousness with *samādhi*, and higher Prajñā with *prajñā*. An ordinary
+person can undertake the same practices without having understood the
+Truths as they are and can give up the training.
 
 **`Āśaya / prāpti` — orientation and continuing acquisition**
 
-A Noble person remains a trainee even while no explicit Path-cognition is manifest, through underlying orientation (*āśaya*) and continuing acquisition of the trainings. The Bhāṣya compares such a person to a traveler who has stopped yet remains a traveler. Path-status therefore determines the continuum, not merely isolated mental episodes.
+A traveler who stops to rest is still a traveler. In the same way,
+a Noble trainee retains that status even when no Path-cognition is
+manifest. The Bhāṣya gives two grounds, the person's orientation
+(*āśaya*) and continuing possession of the three trainings.
 
 **`Nirvāṇa` — neither trainee nor beyond-training**
 
@@ -151,78 +163,95 @@ These predicates classify the uncontaminated dharmas of trainee and beyond-train
 
 **`Aṣṭāv āryapudgalāḥ / pañca dravyataḥ` — eight names, five distinct positions**
 
-The Bhāṣya gathers four candidates and four fruit-holders as eight named Noble persons. On the sequential course they are five in real distinction: the initial candidate plus the four fruit-positions. The three later candidates are persons already established in earlier fruits functioning toward later ones. It also states the exception: prior detachment from most Desire Realm attachment can make one a once-returner candidate during Seeing without being a stream-enterer; complete prior detachment can make one a non-returner candidate without being a once-returner.
-
-```text
-functional Path-designations = 8
-distinct continuum-positions = 5
-```
-
-This is a difference of relational role, not a multiplication of substantial persons.
+Count candidates and fruit-holders separately and there are four of each.
+On the sequential course the stream-enterer proceeding toward the next
+fruit already occupies the first fruit-position. The same holds for the
+next two transitions. Counting each position once leaves the first
+candidate and four fruit-holders. Prior dispassion can change where a
+person enters this sequence, as the commentary explains.
 
 **`Bhavāgra / lokottara-vairāgya` — summit and supramundane dispassion**
 
-Dispassion from the summit of existence can arise only through the supramundane Path:
-
-```text
-no higher mundane Path exists
-    + same-ground Path admits latency of its own kleśa
-    → same field cannot be its final counteragent
-    → supramundane Path required
-```
-
-From every lower ground, a higher mundane Path is available; dispassion may therefore be obtained either mundanely or supramundanely.
+A mundane Path on a higher ground can counteract affliction on a lower
+one. At the summit there is no higher ground. The mundane Path of the
+summit itself admits the latency of the very affliction in question,
+which disqualifies it as counteragent.
 
 ## 8. Logical Determination
 
-The final transition is a structured unity:
+The reading of *tadā* supplies one time, `release`, to the attainment,
+Knowing and both predicates of the practitioner. `ninth` and `total`
+name the exhaustion of the last grade and of all influxes respectively.
+The model contrasts two adjacent Path moments.
 
-```text
-FinalUninterruptedPath
-    → destroys(FinalObstruction)
+`By(x,y)` means that dispassion **from** ground x can be gained **by**
+Path type y. Two representative lower grounds test the scope of *anyataḥ*.
+The grammar counts exactly two ways for each. The commentary names them
+and explicitly excludes the mundane way at the summit.
 
-FinalLiberationPath
-    co-arises-with AttainmentOfTotalExhaustion
-    has-knowing KnowingOfExhaustion
-    establishes ArhatFruit
-    establishes BeyondTrainingStatus
+```nltk-sem
+arising : (AttainedAt(ninth,release) & ArisesAt(knowing,release))
+status : (BeyondAt(practitioner,release) & ArhatAt(practitioner,release))
+summit : By(summit,supramundane)
+elsewhere : (all x.(Lower(x) -> (exists y z.(By(x,y) & By(x,z) & -(y=z) & (all w.(By(x,w) -> ((w=y) | (w=z))))))))
 ```
 
-The sequence must preserve both distinction and inseparability:
-
-```text
-destruction
-    ≠ attainment of destruction
-    ≠ Knowing of exhaustion
-    ≠ completed person-status
-
-yet:
-    each is a necessary determination
-    of the one completed Path-transition
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(AttainedAt(ninth,release) & ArisesAt(knowing,release) & BeyondAt(practitioner,release) & ArhatAt(practitioner,release) & By(summit,supramundane) & (all x.(Lower(x) -> (exists y z.(By(x,y) & By(x,z) & -(y=z) & (all w.(By(x,w) -> ((w=y) | (w=z)))))))))
+# THEORY transition
+# EXPECT transition T
+(ImmediatelyAfter(release,diamond) & CandidateAt(practitioner,diamond) & -ArhatAt(practitioner,diamond) & -CandidateAt(practitioner,release))
+# THEORY together
+# EXPECT together T
+(AttainedAt(total,release) & -AttainedAt(ninth,diamond) & -AttainedAt(total,diamond) & -ArisesAt(knowing,diamond))
+# THEORY means
+# EXPECT means T
+(all x.(Lower(x) -> (By(x,mundane) & By(x,supramundane))))
+# THEORY summit_only
+# EXPECT summit_only T
+(all y.(By(summit,y) -> (y=supramundane)))
+# THEORY counteragent
+# EXPECT counteragent T
+(all x y.(LatentIn(x,y) -> -Counteracts(y,x)))
 ```
 
-The counteraction rule is:
-
-```text
-if Affliction can remain latent in SameGroundMundanePath:
-    SameGroundMundanePath cannot counteract that Affliction
-
-Bhavagra has no HigherMundanePath
-    → only SupramundanePath yields its dispassion
+```nltk-valuation
+practitioner => practitioner
+diamond => diamond
+release => release
+ninth => ninth
+total => total
+knowing => knowing
+summit => summit
+mundane => mundane
+supramundane => supramundane
+ImmediatelyAfter => {(release,diamond)}
+CandidateAt => {(practitioner,diamond)}
+AttainedAt => {(ninth,release),(total,release)}
+ArisesAt => {(knowing,release)}
+BeyondAt => {(practitioner,release)}
+ArhatAt => {(practitioner,release)}
+Lower => {desire,firstdhyana}
+By => {(summit,supramundane),(desire,mundane),(desire,supramundane),(firstdhyana,mundane),(firstdhyana,supramundane)}
+LatentIn => {(lastaffliction,summitmundanepath)}
+Counteracts => {(diamond,lastaffliction)}
 ```
-
-In Organon terms, explicitly as project synthesis, the Middle is not a third item placed between action and fruit. It is the articulated mediation through which destruction becomes attained destruction, known exhaustion, and completed Path-subject. The extremes exist only as moments of this internally differentiated whole.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya identifies Knowing of exhaustion with the last liberation Path after diamond-like concentration. Its arising is simultaneous with attainment of complete influx-exhaustion; the preceding uninterrupted Path performs the final severance. The two ways below the summit are mundane and supramundane. `Jñāna` is Knowing, `citta` is Consciousness, and `prajñā` is Prajñā. The commentary distinguishes five person-positions on the sequential course and notes an exception for prior dispassion. The running source's `svabhūmikasya vā pratipakṣatvāt` appears to lack a negative; the next question and answer require that a same-ground Path is *not* its own counteragent. The Sanskrit remains open for collation.
+In the Organon reading of the DharmaChakra, *asau tadā* gives the
+Copular Middle a precise task. How can we say of **that very candidate**
+that **then** the training is complete? The final act belongs to the
+candidate. Its result is possessed and known together on the immediately
+following Path. Counting attainment, Knowing and status as three further
+moments would lose the force of *saha*.
 
-
-VAK 6.45 shows why the earlier wheel-diagram was misleadingly simple. The return from action to fruit is not one curved arrow. It contains a sequence of irreducible determinations: the counteractive act, actual destruction, acquisition of that destruction, Knowing of universal exhaustion, and the changed status of the continuum.
-
-The decisive Middle is this mediation itself. It neither stands outside the extremes nor merely reconciles them after they have been independently formed. It projects action and fruit as distinguishable, carries the accomplished content from one into the other, and exists concretely as their lawful transition.
-
-The verse's Knowing of exhaustion, Aśaikṣa/Arhat transition, and twofold dispassion statement belong to the kārikā. The final-liberation-Path identification, three trainings, person counts, latent-affliction counteraction rule, and exact scope of mundane and supramundane dispassion belong to the Bhāṣya. The articulated Copular Middle is Organon synthesis.
+The second half changes the question. The Bhāṣya asks how a **trainee**
+gains dispassion. In [6.46](VAK_6.46.md) *dvidhā* recurs, this time
+qualifying the attainments of separation. Keep the number of means here
+distinct from the number of attainments there.
 
 ## 10. OWL++ Seed
 
@@ -230,37 +259,46 @@ The verse's Knowing of exhaustion, Aśaikṣa/Arhat transition, and twofold disp
 Class: FinalUninterruptedPath
 Class: FinalLiberationPath
 Class: FinalObstruction
+Class: ExhaustionOfFinalGrade
 Class: AttainmentOfExhaustion
   SanskritLabel: kṣayaprāpti
+Class: AttainmentOfTotalInfluxExhaustion
 Class: KnowingOfExhaustion
   SanskritLabel: kṣayajñāna
 Class: BeyondTraining
   SanskritLabel: aśaikṣa
 Class: Arhat
 Class: MundanePath
+Class: SameGroundMundanePath
 Class: SupramundanePath
 Class: SummitOfExistence
   SanskritLabel: bhavāgra
+Class: LowerGround
 Class: LatentAffliction
 
 ObjectProperty: destroys
-ObjectProperty: attainedAs
-ObjectProperty: knownThrough
+ObjectProperty: immediatelyPrecedes
+ObjectProperty: attainmentOf
+ObjectProperty: arisesOn
 ObjectProperty: arisesTogetherWith
 ObjectProperty: establishes
 ObjectProperty: qualifiesAs
-ObjectProperty: trainsToward
 ObjectProperty: canLieLatentIn
 ObjectProperty: counteracts
-ObjectProperty: producesDispassionFrom
+ObjectProperty: canProduceDispassionFrom
 
 FinalUninterruptedPath destroys FinalObstruction
-FinalObstruction attainedAs AttainmentOfExhaustion
-AttainmentOfExhaustion knownThrough KnowingOfExhaustion
+FinalUninterruptedPath counteracts FinalObstruction
+FinalUninterruptedPath immediatelyPrecedes FinalLiberationPath
+AttainmentOfExhaustion attainmentOf ExhaustionOfFinalGrade
+KnowingOfExhaustion arisesOn FinalLiberationPath
+KnowingOfExhaustion arisesTogetherWith AttainmentOfExhaustion
 KnowingOfExhaustion arisesTogetherWith AttainmentOfTotalInfluxExhaustion
 FinalLiberationPath establishes Arhat
 Arhat qualifiesAs BeyondTraining
-SupramundanePath producesDispassionFrom SummitOfExistence
+SupramundanePath canProduceDispassionFrom SummitOfExistence
+SupramundanePath canProduceDispassionFrom LowerGround
+MundanePath canProduceDispassionFrom LowerGround
 LatentAffliction canLieLatentIn SameGroundMundanePath
 
 KārikāRule: Knowing of exhaustion arises with attainment of the final destruction.

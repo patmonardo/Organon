@@ -1,208 +1,264 @@
-# VAK_6.53 — Eight Knowings and Mixed Fruit
+# VAK_6.53 — Eight Knowings and the Two Mixed Fruits
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
 ज्ञानाष्टकस्य लाभोऽथ षोडशाकारभावना ।
-लौकिकाप्तं तु मिश्रत्वादनास्रवाप्तिर्धृतेः फलम् ॥ ६.५३ ॥
+लौकिकाप्तं तु मिश्रत्वानास्रवाप्तिः धृतेः फलम् ॥ ६.५३ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 jñānāṣṭakasya lābho ’tha ṣoḍaśākārabhāvanā |
-laukikāptaṃ tu miśratvād anāsravāptir dhṛteḥ phalam || 6.53 ||
+laukikāptaṃ tu miśratvānāsravāptiḥ dhṛteḥ phalam || 6.53 ||
 ```
 
-The second half is syntactically compressed in the working witness. The Bhāṣya controls its sense: what was attained by a mundane Path can belong to śrāmaṇya-fruit because it is combined with Seeing-path abandonments and maintained by an uncontaminated attainment of separation. This construe is not presented as a silent emendation of the kārikā.
+The first line completes the five grounds in [6.52](VAK_6.52.md).
+Between the two lines the Bhāṣya explains all five and raises a new
+objection. If *śrāmaṇya* is the uncontaminated Path, how can what
+one has attained by a mundane Path count as its fruit?
+
+Follow [Pradhan, p. 370](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=195)
+and `vakobhau.txt` lines 1110–1111, retaining the difficult reading
+*miśratvānāsravāptiḥ dhṛteḥ*. The earlier study's *miśratvād
+anāsravāptir dhṛteḥ* adds a syllable. The printed second line has
+eight syllables in each pāda, *lau-ki-kāp-taṃ tu mi-śra-tvā |
+nā-sra-vāp-tiḥ dhṛ-teḥ pha-lam*. Metre alone cannot settle its syntax.
+
+[Gokhale, p. 95, VI.54](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+has a different second line, *laukikāptaṃ phalaṃ miśrā’nāsravaprāptidhāraṇāt*.
+It places *phalam* earlier and makes sustaining explicit in *-dhāraṇāt*.
+The [paired study](VAK_6.53_bhasya.md#2-continuous-sanskrit) records
+the running witness and the grounds for translation.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **jñāna-aṣṭakasya** | neuter genitive singular compound | of the group of eight Knowings |
-| **lābhaḥ** | masculine nominative singular | acquisition |
-| **atha** | connective particle | and; introduces the fifth criterion |
-| **ṣoḍaśa-ākāra-bhāvanā** | feminine nominative singular compound | cultivation of the sixteen Truth-aspects |
-| **laukika-āptam** | neuter nominative/accusative singular compound | what was attained through a mundane Path |
-| **tu** | adversative particle | nevertheless; introduces the answer to an objection |
-| **miśratvāt** | neuter ablative singular abstract noun | because of mixture or combination |
-| **anāsrava-āptiḥ** | feminine nominative singular compound | uncontaminated attainment; explained as an attainment of separation |
-| **dhṛteḥ** | feminine ablative/genitive singular | because of maintenance or sustaining; clarified by the Bhāṣya's *sadhāryate* |
-| **phalam** | neuter nominative singular | fruit |
+| **jñāna-aṣṭakasya** | neuter genitive singular | of the set of eight Knowings |
+| **lābhaḥ** | masculine nominative singular | acquisition of that set |
+| **atha** | connective particle | then, introducing the fifth ground |
+| **ṣoḍaśa-ākāra-bhāvanā** | feminine nominative singular | cultivation of the sixteen aspects |
+| **laukika-āptam** | neuter singular past participle in a compound, read as nominative | what was attained by a mundane [Path] |
+| **tu** | adversative particle | yet, in answer to the objection |
+| **miśratva-** | neuter abstract stem | the state of being mixed |
+| **anāsrava-āptiḥ** | feminine nominative singular as printed | uncontaminated acquisition |
+| **dhṛteḥ** | feminine ablative or genitive singular of *dhṛti* | read causally, because of sustaining |
+| **phalam** | neuter nominative singular | fruit [of śrāmaṇya] |
+
+For the last line the tokens below give the explanatory construction
+of §4. The ablative *miśratvāt* and the instrumental phrase are
+editorial expansions. The transmitted forms are recorded above.
 
 ```text
-jñāna-aṣṭakasya | lābhaḥ | atha | ṣoḍaśa-ākāra-bhāvanā |
-laukika-āptam | tu | miśratvāt | anāsrava-āptiḥ | dhṛteḥ | phalam
+# tokens: jñāna-aṣṭakasya lābhaḥ atha ṣoḍaśa-ākāra-bhāvanā laukika-āptam tu miśratvāt anāsravayā visaṃyoga-prāptyā dhṛteḥ phalam
 ```
-
-The running verse reads `laukikāoptaṃ` and `phalalm` in its second
-half, where this study has `laukikāptaṃ` and `phalam`. Its prose
-provides the mixed-fruit and sustaining-attainment sense. The first
-half completes the five reasons announced in 6.52. In the second,
-the exact surface relation among **anāsravāptiḥ**, **dhṛteḥ**, and
-**phalam** remains compressed; the Bhāṣya's prose determines their
-doctrinal relation.
 
 ## 4. Grammar
 
-**jñānāṣṭakasya lābhaḥ** and **ṣoḍaśākārabhāvanā** are coordinated nominative expressions completing the list of fruit-criteria: acquisition of the eight Knowings and cultivation of the sixteen aspects.
+**Two different operations.** In *jñānāṣṭakasya lābhaḥ* the genitive
+depends on the noun of acquisition. The singular *aṣṭaka* counts a set.
+*Lābhaḥ + atha* gives *lābho ’tha*. The second nominative, *bhāvanā*,
+has its own object inside the compound. It is the aspects that are
+cultivated. Both nominatives answer the earlier *katamāni pañca*,
+“which five?” The distributive *phale phale* of the prose governs both.
 
-In the second half, **laukikāptam** designates an abandonment originally attained by a mundane Path. **miśratvāt** gives one reason it can count within śrāmaṇya-fruit: it is mixed with abandonments produced by the uncontaminated Path of Seeing. The Bhāṣya supplies a second determination: an uncontaminated attainment of separation maintains the whole abandonment included in the fruit.
+**What is predicated of what?** In *laukikāptam* the final *a* of
+*laukika* meets the initial *ā* of *āptam*. The objection supplies
+*laukikamārgaprāptaṃ phaladvayam*, the pair of fruits reached by a
+mundane Path. The answer isolates the constituent at issue with
+*tat prahāṇam*, that abandonment. Both possible supplements are
+neuter singular. *Phalam* is the predicate of the nominal sentence.
 
-The grammatical compression should therefore be unfolded doctrinally as:
+**Two grounds for one judgment.** The printed *-āptiḥ* does not
+give the instrumental required by the English “by an acquisition.”
+Nor does *miśratvāt + anāsrava-* regularly yield *miśratvānāsrava-*.
+The following expansion makes the two grounds separately testable.
 
-```text
-mundanely attained abandonment
-    belongs to the fruit
-because it is integrated with noble abandonments
-and sustained by uncontaminated attainment
+> *laukikāptaṃ tu [prahāṇaṃ] miśratvāt [anāsravayā
+> visaṃyogaprāptyā] dhṛteḥ [śrāmaṇya]phalam*
+
+The first ground comes from *miśrīkriyate*, “is mixed in.”
+The second uses the commentary's instrumental with *saṃdhāryate*,
+“is sustained.” The grammar tests this explanatory reading. Its
+successful parse leaves the transmitted junction unresolved.
+
+```nltk-fcfg
+% start S
+# tokens: jñāna-aṣṭakasya lābhaḥ atha ṣoḍaśa-ākāra-bhāvanā laukika-āptam tu miśratvāt anāsravayā visaṃyoga-prāptyā dhṛteḥ phalam
+S[SEM=<(?criteria & ?answer)>] -> CRITERIA[SEM=?criteria] ANSWER[SEM=?answer]
+CRITERIA[SEM=<all x.(Principal(x) -> (?gain(?set)(x) & ?practice(x)))>] -> SET[CASE=gen,NUM=sg,SEM=?set] GAIN[CASE=nom,NUM=sg,SEM=?gain] THEN[FORCE=addition] PRACTICE[CASE=nom,NUM=sg,SEM=?practice]
+ANSWER[SEM=<all x.(?case(x) -> (?mixed(x) & ?support(x) & ?fruit(x)))>] -> CASEWORD[CASE=nom,GEN=?g,NUM=?n,SEM=?case] BUT[FORCE=contrast] MIX[CASE=abl,SEM=?mixed] SUPPORT[SEM=?support] FRUIT[CASE=nom,GEN=?g,NUM=?n,SEM=?fruit]
+SUPPORT[SEM=<?holding(?pure)(?acq)>] -> PURE[CASE=ins,GEN=?g,NUM=?n,SEM=?pure] ACQ[CASE=ins,GEN=?g,NUM=?n,SEM=?acq] HOLD[CASE=abl,NUM=sg,SEM=?holding]
+SET[CASE=gen,GEN=n,NUM=sg,SEM=<eight>] -> 'jñāna-aṣṭakasya'
+GAIN[CASE=nom,GEN=m,NUM=sg,SEM=<\y x.GainsTogether(x,y)>] -> 'lābhaḥ'
+THEN[FORCE=addition] -> 'atha'
+PRACTICE[CASE=nom,GEN=f,NUM=sg,SEM=<\x.Cultivates(x,sixteen)>] -> 'ṣoḍaśa-ākāra-bhāvanā'
+CASEWORD[CASE=nom,GEN=n,NUM=sg,SEM=<\x.MundaneCase(x)>] -> 'laukika-āptam'
+BUT[FORCE=contrast] -> 'tu'
+MIX[CASE=abl,GEN=n,NUM=sg,SEM=<\x.Mixed(x)>] -> 'miśratvāt'
+PURE[CASE=ins,GEN=f,NUM=sg,SEM=<\y.Pure(y)>] -> 'anāsravayā'
+ACQ[CASE=ins,GEN=f,NUM=sg,SEM=<\y.SeparationAcquisition(y)>] -> 'visaṃyoga-prāptyā'
+HOLD[CASE=abl,GEN=f,NUM=sg,SEM=<\P Q x.exists y.(P(y) & Q(y) & Sustains(y,x))>] -> 'dhṛteḥ'
+FRUIT[CASE=nom,GEN=n,NUM=sg,SEM=<\x.CountsAsFruit(x)>] -> 'phalam'
 ```
 
-This does not say that its original mundane cause is retroactively changed.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PRINCIPAL-FRUIT
-  → ACQUISITION[eight-knowings]
-  → CULTIVATION[sixteen-Truth-aspects]
-MUNDANELY-ATTAINED-ABANDONMENT[IN=once-or-non-returner-fruit]
-  → MIXED-WITH[Seeing-Path-abandonment]
-  → GATHERED-BY[one-separation-attainment]
-  → MAINTAINED-BY[uncontaminated-separation-attainment]
+```nltk-dep
+'phalam' -> 'lābhaḥ' | 'laukika-āptam' | 'tu' | 'miśratvāt' | 'dhṛteḥ'
+'lābhaḥ' -> 'jñāna-aṣṭakasya' | 'ṣoḍaśa-ākāra-bhāvanā'
+'ṣoḍaśa-ākāra-bhāvanā' -> 'atha'
+'dhṛteḥ' -> 'visaṃyoga-prāptyā'
+'visaṃyoga-prāptyā' -> 'anāsravayā'
 ```
-
-The first relations complete the criteria from 6.52; the latter
-relations answer the new objection about mundane attainments.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> There is also acquisition of the eight Knowings and cultivation
-> of the sixteen aspects. What was attained by a mundane Path is fruit
-> because it is mixed in and sustained by an uncontaminated attainment.
+> Acquisition of the set of eight Knowings, then cultivation of
+> the sixteen aspects. Yet what is mundanely attained [is] fruit
+> because of mixture and because of sustaining [by an uncontaminated
+> acquisition].
 
 ### Bhāṣya-informed study translation
 
-> There is also acquisition of eight Knowings and cultivation of sixteen aspects. A mundanely attained abandonment counts as fruit because it is mixed with Seeing-path abandonments and sustained by an uncontaminated attainment.
+> At each fruit the eight Knowings are acquired together and
+> the sixteen aspects are cultivated. Yet even an abandonment
+> attained by a mundane Path counts toward the fruit of Once-Return
+> or Non-Return. It is joined with abandonment through Seeing and
+> sustained by an uncontaminated acquisition of separation.
 
 ## 6. Philosophical Translation
 
-The principal fruit is not only an integrated possession of abandonments; it is an articulated truth-cognition. Eight Knowings are acquired together, and the sixteen forms under which the four Truths are known are cultivated. Fruit is therefore a determinate organization of Knowing, not an indeterminate terminal awareness.
-
-Its unity can contain results with different histories. An abandonment initially achieved through mundane comparison remains mundanely produced, yet is preserved within a whole whose integration and maintenance are uncontaminated. Unity does not erase genesis; it gives differently generated results a new common Path-status.
+The practitioner has already given up six grades of attachment by
+a mundane Path. What can Seeing contribute to work already done?
+It contributes its own abandonments. At Once-Return a single
+acquisition of separation embraces both. To say how a practitioner
+came to be free of one obstruction still leaves open what that
+freedom belongs to now.
 
 ## 7. Technical Vocabulary
 
-**`Jñānāṣṭaka` — eight Knowings**
+**Eight Knowings, sixteen aspects.** [6.26](VAK_6.26.md) distinguishes
+Dharma-Knowing and Anvaya-Knowing for each Truth. [6.17](VAK_6.17.md)
+gives four aspects of each Truth, beginning with impermanence.
+These are two different enumerations. *Yugapat* qualifies the
+acquisition of the eight. Reading it as eight simultaneous acts
+of Consciousness would confuse acquisition with manifestation.
+Compare the account of what is present at the sixteenth moment
+in [7.22](../07-jnana/VAK_7.22_bhasya.md).
 
-The Bhāṣya identifies **jñānāṣṭaka** as four *dharma-jñānas* and four *anvaya-jñānas*:
+**Miśratva.** The sūtra quoted in the commentary identifies the
+contribution of Seeing within the two fruits. For Once-Return it
+distinguishes the abandonment of three fetters from the attenuation
+of passion, aversion and delusion. For Non-Return it gives the
+abandonment of the five lower fetters. The first three are included
+in those five. The distinction between abandonment and attenuation
+matters particularly in the first case.
 
-```text
-four Truths
-    × dharma-jñāna and anvaya-jñāna
-    = eight Knowings
-```
-
-Their simultaneous acquisition at each principal fruit means that the fruit includes possession of the articulated noble system of Knowing.
-
-**`Ṣoḍaśākāra-bhāvanā` — cultivation of sixteen Truth-aspects**
-
-**ṣoḍaśākāra-bhāvanā** is cultivation of the four aspects belonging to each of the four Truths, beginning with impermanence:
-
-```text
-four Truths × four aspects
-    = sixteen Truth-aspects
-```
-
-Together with the three reasons stated in 6.52, these complete the fivefold criterion:
-
-```text
-1. previous Path relinquished
-2. previously unattained Path acquired
-3. abandonments integrated
-4. eight Knowings acquired
-5. sixteen Truth-aspects cultivated
-    → principal fruit-position
-```
-
-**`Laukika-āpta-phala` — fruit with mundane attainments**
-
-If **śrāmaṇya** is the uncontaminated Path, the once-returner and non-returner fruits pose a problem: some abandonments included in them may have been gained through mundane cultivation. The Bhāṣya does not deny this historical origin.
-
-**`Miśratva` — mixture of abandonment histories**
-
-The fruit is “mixed” because it gathers results of more than one Path-history:
-
-```text
-abandonments from Darśana-mārga
-    +
-abandonments possibly attained through laukika-mārga
-    → integrated fruit
-```
-
-Thus a mundanely caused abandonment can be a constituent of śrāmaṇya-fruit without the mundane Path itself being reclassified as uncontaminated.
-
-**`Eka-visaṃyoga-prāpti / anāsravāpti` — gathering and sustaining**
-
-The Bhāṣya explains that one **visaṃyoga-prāpti**, attainment of separation, embraces everything included in the fruit. Moreover, an uncontaminated attainment maintains the abandonment:
-
-```text
-plural abandonments with distinct origins
-    → one attainment of separation
-    → one sustained noble fruit-position
-```
-
-Unity lies in present integrated possession, not in identity of historical production.
+**Visaṃyogaprāpti.** [6.46](VAK_6.46_bhasya.md) allows an Ārya
+who gains dispassion by a mundane Path both mundane and supramundane
+acquisitions of separation. Here the question is which acquisition
+sustains the abandonment. The instrumental *anāsravayā* singles out
+the uncontaminated one. [6.51](VAK_6.51.md) classifies abandonment
+itself as unconditioned. “Attained by” therefore records a means of
+attainment without asserting production of a cessation.
 
 ## 8. Logical Determination
 
-The fivefold criterion is completed as follows:
+The first half ranges over all four principal fruits. For the
+second half *MundaneCase* selects examples of Once-Return and
+Non-Return in which a mundane Path contributed to the result.
+*CountsAsFruit* says that the mixed result qualifies as a fruit of
+śrāmaṇya. *Sustains(y,x)* refers to the mundane contribution in
+case *x*. Each case has its own acquisition of separation.
 
-```text
-PrincipalFruit(f)
-    → acquires(f, EightKnowledges)
-    → cultivates(f, SixteenTruthAspects)
-    → satisfies(f, FivefoldFruitCriterion)
+*Via* relates an abandonment to the Path by which it was attained.
+The mixture test requires contributions from both Paths within
+the **same** fruit. The scope of *exists y* in the gathering test
+requires one acquisition covering every contribution to that fruit.
+The weaker test *individually* permits a different acquisition for
+each contribution. *Exclusively_seen* tests the mistaken inference
+that everything included in a fruit of śrāmaṇya was attained through
+Seeing. The last test concerns death while fallen. It makes no claim
+about the impossibility of falling away.
+
+```nltk-sem
+criteria : all x.(Principal(x) -> (GainsTogether(x,eight) & Cultivates(x,sixteen)))
+holding : \x.exists y.(Pure(y) & SeparationAcquisition(y) & Sustains(y,x))
 ```
 
-The second half distinguishes origin from present inclusion:
-
-```text
-producedBy(a, MundanePath)
-    does not entail
-excludedFrom(a, SramanyaFruit)
-
-if
-    combinedWith(a, SeeingPathAbandonments)
-    and gatheredBy(a, OneSeparationAttainment)
-    and maintainedBy(a, UncontaminatedAttainment)
-then
-    constituentOf(a, SramanyaFruit)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(all x.(Principal(x) -> (GainsTogether(x,eight) & Cultivates(x,sixteen))) & all x.(MundaneCase(x) -> (Mixed(x) & exists y.(Pure(y) & SeparationAcquisition(y) & Sustains(y,x)) & CountsAsFruit(x))))
+# THEORY scope
+# EXPECT scope T
+all x.(MundaneCase(x) <-> ((x = once) | (x = nonreturn)))
+# THEORY mixture
+# EXPECT mixture T
+all x.(Mixed(x) <-> ((exists y.(Includes(x,y) & Via(y,mundane))) & (exists z.(Includes(x,z) & Via(z,seeing)))))
+# THEORY individually
+# EXPECT individually T
+all x z.((MundaneCase(x) & Includes(x,z)) -> exists y.(Pure(y) & SeparationAcquisition(y) & Covers(y,z)))
+# THEORY gathering
+# EXPECT gathering T
+all x.(MundaneCase(x) -> exists y.(Pure(y) & SeparationAcquisition(y) & Sustains(y,x) & all z.(Includes(x,z) -> Covers(y,z))))
+# THEORY exclusively_seen
+# EXPECT exclusively_seen F
+all x y.((CountsAsFruit(x) & Includes(x,y)) -> Via(y,seeing))
+# THEORY death
+# EXPECT death T
+all x.(MundaneCase(x) -> -DiesWhileFallen(x))
 ```
 
-But the converse reclassification is blocked:
-
-```text
-constituentOf(MundaneAbandonment, NobleFruit)
-    does not entail
-producedBy(MundaneAbandonment, UncontaminatedPath)
+```nltk-valuation
+eight => eight
+sixteen => sixteen
+once => once
+nonreturn => nonreturn
+mundane => mundane
+seeing => seeing
+Principal => {stream,once,nonreturn,arhat}
+GainsTogether => {(stream,eight),(once,eight),(nonreturn,eight),(arhat,eight)}
+Cultivates => {(stream,sixteen),(once,sixteen),(nonreturn,sixteen),(arhat,sixteen)}
+MundaneCase => {once,nonreturn}
+Mixed => {once,nonreturn}
+CountsAsFruit => {once,nonreturn}
+Includes => {(once,firstsix),(once,firstseen),(nonreturn,allnine),(nonreturn,secondseen)}
+Via => {(firstsix,mundane),(firstseen,seeing),(allnine,mundane),(secondseen,seeing)}
+SeparationAcquisition => {acqone,acqtwo}
+Pure => {acqone,acqtwo}
+Sustains => {(acqone,once),(acqtwo,nonreturn)}
+Covers => {(acqone,firstsix),(acqone,firstseen),(acqtwo,allnine),(acqtwo,secondseen)}
+DiesWhileFallen => {}
 ```
-
-The fruit is therefore genetically differentiated and presently unified. Its components retain the determination of how they arose while acquiring a new relation of common possession.
 
 ## 9. Interpretive Note
 
-**Translation note.** The opening half completes 6.52's five criteria. The second half answers how a fruit partly reached by mundane means can count as śrāmaṇya-fruit. The commentary says the fruit includes Seeing-path abandonments and is held by an uncontaminated attainment of separation. The running source's `laukikāoptaṃ` and `phalalm` are retained in the Bhāṣya witness rather than silently regularized there. The closing `parihīṇāmaraṇāt` can be read with [Xuanzang's Chinese parallel](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-024/) as non-death in a fallen-away state; the following `maraṇaṃ` remains uncertain.
+**When does “one” enter the judgment?** Compare two people who
+approach the sixteenth moment in [6.30](VAK_6.30_bhasya.md) and
+[6.31](VAK_6.31_bhasya.md). One has already abandoned six grades
+of Desire Realm afflictions by a mundane Path, the other all nine.
+They stand respectively in Once-Return and Non-Return. In each
+case the abandonments through Seeing enter the reckoning of the
+very fruit now attained.
 
+The distinction turns on the small word *eva*. The objection would
+succeed if what the mundane Path attained **alone** constituted the
+fruit. The answer places *api*, “also,” beside the result of Seeing.
+That gets both contributions into the account. What warrants calling
+them one fruit? The sentence that follows supplies *eka*, one
+acquisition of separation for the whole.
 
-VAK 6.53 supplies a powerful account of preservation without falsification of origin. The later uncontaminated Path does not rewrite its mundane prehistory. It recollects the real fruits of that history together with the abandonments of Seeing, and maintains them through one noble attainment.
-
-In the Organon reconstruction, the new whole is not a heap and not a homogenization. Its unity is an active rule of possession: each prior result remains what it genetically was, yet now functions as a moment of a more comprehensive Path-position. This is why the End can preserve the course that led to it without reducing every earlier action to the End's own kind.
-
-The source determination remains stricter than this synthesis. Vasubandhu's point is that mundanely obtained abandonments can belong to śrāmaṇya-fruit because the fruit also includes Seeing-path abandonments and because one uncontaminated attainment of separation gathers and sustains the whole. Mundane and uncontaminated Paths remain distinct.
+For our inquiry into Reflective Judgment, *api* lets us add another
+item to a list. *Eka* requires us to say what holds for the items
+together. We could assign each abandonment its own acquisition and
+still leave the decisive claim unproved. The test in §8 makes that
+difference visible. The text supplies a common acquisition as the
+ground here. The larger question of how this bears on the Concept
+of Samāpatti remains open.
 
 ## 10. OWL++ Seed
 
@@ -223,7 +279,7 @@ Class: UncontaminatedAttainment
 
 ObjectProperty: acquires
 ObjectProperty: cultivates
-ObjectProperty: producedBy
+ObjectProperty: attainedThrough
 ObjectProperty: combinedWith
 ObjectProperty: gatheredBy
 ObjectProperty: maintainedBy
@@ -231,15 +287,15 @@ ObjectProperty: constituentOf
 
 PrincipalSramanyaFruit acquires EightKnowledges
 PrincipalSramanyaFruit cultivates SixteenTruthAspects
-MundanelyAttainedAbandonment producedBy MundanePath
+MundanelyAttainedAbandonment attainedThrough MundanePath
 MundanelyAttainedAbandonment combinedWith SeeingPathAbandonment
 MundanelyAttainedAbandonment constituentOf MixedFruit
 MixedFruit gatheredBy OneSeparationAttainment
-MixedFruit maintainedBy UncontaminatedAttainment
-MixedFruit instanceOf PrincipalSramanyaFruit
+MundanelyAttainedAbandonment maintainedBy UncontaminatedAttainment
+MixedFruit subClassOf PrincipalSramanyaFruit
 
 KārikāRule: Acquisition of eight Knowings and cultivation of sixteen aspects complete the fivefold fruit-criterion.
 BhāṣyaRule: Mundanely attained abandonments may be constituents of a fruit integrated with Seeing-path abandonments.
-BhāṣyaRule: One uncontaminated attainment of separation gathers and sustains the whole fruit.
-ProjectRule: Integrated Path-unity preserves distinct genesis while establishing a new common status.
+BhāṣyaRule: One acquisition of separation covers the whole. An uncontaminated acquisition sustains the mundane contribution.
+ProjectRule: Distinguish the Path of attainment from the acquisition shared at the fruit.
 ```

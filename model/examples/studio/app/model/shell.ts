@@ -2,7 +2,7 @@ import { z } from 'zod';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
 import comparisons from '@gds/Doctrine/DATASET/shell-pairs.json';
-import { load as loadCatalog } from './form-catalog';
+import { load as loadCatalog } from './catalog';
 
 const examples = z.array(z.object({
   id: z.enum(['cluster', 'referrals', 'classify', 'documents', 'gql']),

@@ -1,8 +1,8 @@
 import {
   CircleStackIcon, CommandLineIcon, CubeTransparentIcon, ShareIcon, Square3Stack3DIcon,
 } from '@heroicons/react/24/outline';
-import type { CatalogEntry } from '@/schema/form-catalog';
-import type { Catalog } from '@/model/form-catalog';
+import type { CatalogEntry } from '@/schema/catalog';
+import type { Catalog } from '@/model/catalog';
 
 export const groups = ['All', 'Algorithms', 'Analytic', 'Synthetic', 'Frame Components', 'Resources'] as const;
 export const badges = {

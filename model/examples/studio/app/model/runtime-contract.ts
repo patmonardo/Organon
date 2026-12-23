@@ -18,7 +18,7 @@ export function runtimeContract(model: unknown) {
   }
   for (const [method, call] of Object.entries(GdsFormOperations)) {
     if (model !== 'gds.form_eval.' + call.shape.op.value) continue;
-    const methods = ['formCatalog.' + method];
+    const methods = ['catalog.' + method];
     if (method === 'preview') methods.push('analytics.preview');
     if (method === 'preview' || method === 'evaluate') methods.push('analytics.query');
     return { model, topic: 'form', methods };

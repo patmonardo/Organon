@@ -11,231 +11,243 @@
 
 ```text
 vimuktyānantaryapathā laukikās tu yathākramam |
-śāntādyudārādyākārā uttarādharagocarāḥ || 6.49 ||
+śāntādyudārādyākārāḥ uttarādharagocarāḥ || 6.49 ||
 ```
 
-The running verse compresses the two aspect series as
-`śāntādyudārādyākārāḥ`; its prose supplies `audārikādi-ākāra` for
-the second. The running verse also reads `uktarādharagocarāḥ` where
-the study has `uttarādharagocarāḥ`; the prose names higher and lower
-grounds. Both source forms remain visible in the Bhāṣya.
+The verse names liberation first. Its order governs how to read the
+three pairs. The uninterrupted Path still precedes the liberation Path
+in the course of abandonment.
+
+The study follows `vakobhau.txt`, lines 1102–1103, retaining the pause
+after *-ākārāḥ* as in [Pradhan, p. 368](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=194).
+The running quotation at [368|12] has *uktara-*. Read *uttara-* with
+the standalone verse, Pradhan, [Gokhale, p. 94, VI.50](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+and the prose *uttarāṃ bhūmim*. The [Bhāṣya study](VAK_6.49_bhasya.md#2-continuous-sanskrit)
+retains the transcription.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **vimukti-pathāḥ** | masculine nominative plural compound | liberation-paths; moments possessing the separation just produced |
-| **ānantarya-pathāḥ** | masculine nominative plural compound | uninterrupted paths; moments directly abandoning the relevant defilement-grade |
-| **laukikāḥ** | masculine nominative plural | mundane; belonging to conditioned comparative cultivation |
-| **tu** | adversative particle | but; contrasts these paths with the supramundane paths of 6.48 |
-| **yathākramam** | indeclinable | respectively; maps the two path-types onto two aspect-series and cognitive fields |
-| **śānta-ādi-ākārāḥ** | masculine nominative plural compound | having aspects beginning with peacefulness |
-| **audārika-ādi-ākārāḥ** | Bhāṣya-controlled masculine nominative plural compound | having aspects beginning with coarseness |
-| **uttara-adhara-gocarāḥ** | masculine nominative plural compound | having respectively the higher and lower grounds as cognitive fields |
+| **vimukti-ānantarya-pathāḥ** | masculine nominative plural compound | Paths of liberation and uninterrupted Paths, in that order |
+| **laukikāḥ** | masculine nominative plural adjective | mundane, qualifying both |
+| **tu** | adversative particle | shifts from the supramundane Paths of 6.48 |
+| **yathā-kramam** | indeclinable | respectively, in the order given |
+| **śānta-ādi-udāra-ādi-ākārāḥ** | masculine nominative plural possessive compound | having aspects beginning with peaceful and coarse respectively |
+| **uttara-adhara-gocarāḥ** | masculine nominative plural possessive compound | having the higher and lower grounds respectively as fields |
 
 ```text
-vimukti-pathāḥ | ānantarya-pathāḥ | laukikāḥ | tu | yathā-kramam |
-śānta-ādi-ākārāḥ | audārika-ādi-ākārāḥ | uttara-adhara-gocarāḥ
+# tokens: vimukti-ānantarya-pathāḥ laukikāḥ tu yathā-kramam śānta-ādi-udāra-ādi-ākārāḥ uttara-adhara-gocarāḥ
 ```
-
-The Bhāṣya supplies each triad. The higher ground is cognized as **śānta**, **praṇīta**, and **niḥsaraṇa**—peaceful, excellent, and an exit. The lower is cognized as **audārika**, **duḥkhila**, and **sthūlabhittika**—coarse, defective or painful, and like a thick obstructing wall.
 
 ## 4. Grammar
 
-The verse coordinates two plural subjects, **vimukti-pathāḥ** and **ānantarya-pathāḥ**, qualified by **laukikāḥ**. The distributive adverb **yathākramam** establishes a respective correspondence across both remaining pairs:
+**One compound names both Paths.** *Vimukti + ānantarya* gives
+*vimuktyānantarya-*. *-Pathāḥ* loses the visarga before *l* in
+*laukikāḥ*. Before *tu*, *laukikāḥ* becomes *laukikās*. The two
+compounds in the second line agree with the plural subject. No finite
+verb is expressed. The prose supplies *ākārayanti*, “they regard
+[the ground] under an aspect.”
 
-```text
-vimukti-pathāḥ
-    → śānta-ādi-ākārāḥ
-    → uttara-gocarāḥ
+**Two occurrences of ādi.** Read *śānta + ādi* and *udāra + ādi*.
+The first *-i* becomes *-y-* before *u*, the second before the *ā*
+of *ākāra*. The verse reads *udāra* here. The prose gives
+*audārika* for the head of the second series. That gloss warrants
+“coarse” in this passage. The grammar keeps the form of the verse.
 
-ānantarya-pathāḥ
-    → audārika-ādi-ākārāḥ
-    → adhara-gocarāḥ
+**One distribution across three pairs.** *Yathākramam* pairs the first
+Path with the first series and the first field, the second Path with
+the second of each. After explaining the aspects, the prose says
+*te punar yathākramam* before quoting the fields. The second use
+makes the scope of the first explicit.
+
+```nltk-fcfg
+% start S
+# tokens: vimukti-ānantarya-pathāḥ laukikāḥ tu yathā-kramam śānta-ādi-udāra-ādi-ākārāḥ uttara-adhara-gocarāḥ
+S[SEM=<(?mundane(?p) & ?mundane(?q) & ?order(?p)(?q)(?a)(?b)(?x)(?y))>] -> PATHS[CASE=nom,NUM=?n,GEN=?g,FIRST=?p,SECOND=?q] MUNDANE[CASE=nom,NUM=?n,GEN=?g,SEM=?mundane] BUT[FORCE=contrast] ORDER[SEM=?order] ASPECTS[CASE=nom,NUM=?n,GEN=?g,FIRST=?a,SECOND=?b] FIELDS[CASE=nom,NUM=?n,GEN=?g,FIRST=?x,SECOND=?y]
+PATHS[CASE=nom,NUM=pl,GEN=m,FIRST=<liberation>,SECOND=<uninterrupted>] -> 'vimukti-ānantarya-pathāḥ'
+MUNDANE[CASE=nom,NUM=pl,GEN=m,SEM=<\p.Mundane(p)>] -> 'laukikāḥ'
+BUT[FORCE=contrast] -> 'tu'
+ORDER[SEM=<\p q a b x y.(Regards(p,x,a) & Regards(q,y,b))>] -> 'yathā-kramam'
+ASPECTS[CASE=nom,NUM=pl,GEN=m,FIRST=<peaceful>,SECOND=<coarse>] -> 'śānta-ādi-udāra-ādi-ākārāḥ'
+FIELDS[CASE=nom,NUM=pl,GEN=m,FIRST=<higher>,SECOND=<lower>] -> 'uttara-adhara-gocarāḥ'
 ```
 
-The compounds ending in **-ākāra** describe the cognitive forms under which each path apprehends its ground. Those ending in **-gocara** specify the cognitive field. The verse therefore differentiates the two paths not merely by succession, but by the distinct relational judgments they make concerning the two grounds.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-MUNDANE-LIBERATION-PATH[FIELD=higher-ground]
-  → ASPECTS[peaceful, excellent, exit]
-MUNDANE-UNINTERRUPTED-PATH[FIELD=lower-ground]
-  → ASPECTS[coarse, painful, wall-like]
+```nltk-dep
+'vimukti-ānantarya-pathāḥ' -> 'laukikāḥ' | 'tu' | 'yathā-kramam'
+'yathā-kramam' -> 'śānta-ādi-udāra-ādi-ākārāḥ' | 'uttara-adhara-gocarāḥ'
 ```
 
-`Yathākramam` licenses the respective mapping of Path type, cognitive
-field, and aspect series; the Bhāṣya supplies the full triads.
+The dependency tree gives the distributive adverb both series as
+dependents. The feature grammar opens the compounds internally and
+uses their ordered members to construct the two judgments.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Mundane liberation and uninterrupted Paths have, respectively,
-> aspects beginning with peacefulness and with coarseness; their
-> cognitive fields are respectively higher and lower grounds.
+> But the mundane Paths of liberation and uninterrupted [action] have,
+> respectively, aspects beginning with the peaceful and the coarse,
+> and the higher and lower [grounds] as their fields.
 
 ### Bhāṣya-informed study translation
 
-> Mundane liberation Paths have aspects beginning with peacefulness and take the higher ground as their cognitive field; uninterrupted Paths have aspects beginning with coarseness and take the lower ground as their cognitive field.
+> Mundane liberation Paths take the higher ground as their field and
+> regard it under aspects beginning with peacefulness. Mundane
+> uninterrupted Paths take the lower ground as their field and regard
+> it under aspects beginning with coarseness.
 
 ## 6. Philosophical Translation
 
-Mundane dispassion proceeds by a practical comparison. The uninterrupted path determines the present lower field as unpeaceful, heavily constructed, burdensome, and unable to provide its own exit. The liberation-path determines a higher conditioned field as its relative contrary: peaceful, excellent, and an escape.
-
-The two path-moments are thus one articulated movement of rejection and adoption. Yet their result remains internal to conditioned existence. The higher ground resolves the limitations of the lower only relatively; it is not thereby unconditioned liberation.
+Can this ground itself provide a way out of it? The uninterrupted
+Path regards the lower ground as a thick wall. The liberation Path
+regards the higher ground as an exit. An exit always answers a further
+question. From what does it afford release?
 
 ## 7. Technical Vocabulary
 
-**`Laukika / lokottara` — mundane and supramundane Path forms**
+**`Gocara / ākāra` — field and aspect**
 
-VAK 6.48 closed by explaining that supramundane uninterrupted and liberation paths have the Truths as cognitive Condition and therefore operate in truth-forms. The adversative **tu** now marks a different constitution:
+*Gocara* names the ground considered. *Ākāra* gives the respect in
+which it is considered. The Bhāṣya's accusatives *uttarāṃ bhūmim*
+and *adharāṃ bhūmim* name the fields. The forms in *-taḥ*, such as
+*śāntataḥ*, express “as peaceful” and so on. Compare the Truths as
+Support (*ālambana*) and their aspects at the close of [6.48](VAK_6.48_bhasya.md).
 
-```text
-supramundane Path
-    cognitive Condition = Truths
-    form = truth-aspects
+**`Viparyaya` — reversal**
 
-mundane Path
-    cognitive fields = lower and higher conditioned grounds
-    form = comparative evaluative aspects
-```
+| Uninterrupted Path, lower ground | Reason given for the lower aspect | Liberation Path, higher ground |
+|---|---|---|
+| *audārika*, coarse | Unpeaceful, requiring greater formative activity | *śānta*, peaceful |
+| *duḥkhila*, painful | Lacking excellence, adverse through greater *dauṣṭhulya* or rigidity | *praṇīta*, excellent |
+| *sthūlabhittika*, like a thick wall | One cannot get out of the ground by means of that very ground | *niḥsaraṇa*, an exit |
 
-The two Path types differ in cognitive Condition or field and in form;
-contemplative intensity alone does not describe the distinction.
+The verse lists the positive series first. The explanation starts
+from the difficulties on the lower ground and obtains the positive
+series by reversal. *Saṃbhavataḥ* qualifies the higher aspects as
+applicable. The list gives the available aspects without requiring
+one act of cognition to exhibit all three.
 
-**`Audārika / duḥkhila / sthūlabhittika` — lower-ground aspects**
+**`Tayaiva` — by that very [ground]**
 
-The Bhāṣya explains the negative aspects as follows:
-
-- **audārika** — coarse: the lower ground is less peaceful and involves greater formative activity (*mahābhisaṃskāratara*).
-- **duḥkhila** — painful or defective: it is less excellent and opposed to the practitioner through its greater *dauṣṭhulya*, heaviness or rigidity.
-- **sthūlabhittika** — like a thick wall: the lower ground cannot itself furnish escape from its own level.
-
-These are relational determinations. The lower ground is not called coarse in isolation; it is cognized as coarse relative to the higher ground sought.
-
-**`Śānta / praṇīta / niḥsaraṇa` — higher-ground aspects**
-
-The positive aspects are the contraries of the lower triad:
-
-```text
-audārika       ↔ śānta
-duḥkhila       ↔ praṇīta
-sthūlabhittika ↔ niḥsaraṇa
-```
-
-Thus **śānta** determines comparative peacefulness, **praṇīta** comparative excellence, and **niḥsaraṇa** an exit from the lower ground. The Bhāṣya adds **saṃbhavataḥ**: these aspects apply as appropriate to the particular transition.
-
-**`Ānantarya / vimukti` — counteraction and attained separation**
-
-The uninterrupted path performs the immediate counteraction against the lower ground's affliction-grade. The following liberation-path possesses the separation thereby achieved. Their distinct cognitive fields in the mundane case sharpen, rather than erase, the distinction:
-
-```text
-ānantarya-mārga
-    lower ground as what is to be abandoned
-
-vimukti-mārga
-    higher ground as the relative field of release
-```
+The instrumental *tayā* resumes *bhūmi*, and *eva* singles it out.
+The wall comparison turns on the means of escape. What one must
+leave cannot, in this comparison, itself serve as the way out.
 
 ## 8. Logical Determination
 
-The mundane Path is a correlated double judgment:
+`Regards(p,g,a)` gives a Path, its relative field and an available
+aspect. The grammar derives the two leading aspects. The commentary
+adds the other four and pairs the contraries. `Before` records the
+order of the Path functions from the preceding discussion.
 
-```text
-LowerGround(x)
-    → apprehendedAs(x, Coarse)
-    → apprehendedAs(x, Defective)
-    → apprehendedAs(x, Obstructive)
-    → cognitiveFieldOf(x, UninterruptedPath)
+The final two tests are an Organon application to the adjacent
+conquests of [6.48](VAK_6.48.md#7-technical-vocabulary). `ExitFrom(x,y)`
+means that x affords an exit from y in the comparison. Hold x fixed
+at the first dhyāna and change y. The generalization that an exit
+from one ground must provide an exit from itself fails.
 
-HigherGround(y)
-    → apprehendedAs(y, Peaceful)
-    → apprehendedAs(y, Excellent)
-    → apprehendedAs(y, Exit)
-    → cognitiveFieldOf(y, LiberationPath)
+```nltk-sem
+scope : (Mundane(liberation) & Mundane(uninterrupted))
+order : (Regards(liberation,higher,peaceful) & Regards(uninterrupted,lower,coarse))
 ```
 
-The opposing determinations are reciprocal:
-
-```text
-lower-as-inadequate
-    ↔
-higher-as-relative-resolution
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Mundane(liberation) & Mundane(uninterrupted) & Regards(liberation,higher,peaceful) & Regards(uninterrupted,lower,coarse))
+# THEORY sequence
+# EXPECT sequence T
+(Before(uninterrupted,liberation) & -Before(liberation,uninterrupted))
+# THEORY triads
+# EXPECT triads T
+(Regards(liberation,higher,excellent) & Regards(liberation,higher,exit) & Regards(uninterrupted,lower,painful) & Regards(uninterrupted,lower,wall))
+# THEORY reversal
+# EXPECT reversal T
+(all x y.(Contrary(x,y) -> (Regards(uninterrupted,lower,x) & Regards(liberation,higher,y))))
+# THEORY distribution
+# EXPECT distribution T
+(all p g a.(Regards(p,g,a) -> (((p=liberation) & (g=higher)) | ((p=uninterrupted) & (g=lower)))))
+# THEORY adjacent
+# EXPECT adjacent T
+(ExitFrom(first,desire) & -ExitFrom(first,first) & ExitFrom(second,first))
+# THEORY absolute
+# EXPECT absolute F
+(all x y.(ExitFrom(x,y) -> ExitFrom(x,x)))
 ```
 
-This produces a real practical transition:
-
-```text
-negative determination of lower
-    → dispassion from lower
-    → positive determination of higher
+```nltk-valuation
+liberation => liberation
+uninterrupted => uninterrupted
+higher => higher
+lower => lower
+peaceful => peaceful
+coarse => coarse
+excellent => excellent
+painful => painful
+exit => exit
+wall => wall
+first => first
+second => second
+desire => desire
+Mundane => {liberation,uninterrupted}
+Before => {(uninterrupted,liberation)}
+Regards => {(liberation,higher,peaceful),(liberation,higher,excellent),(liberation,higher,exit),(uninterrupted,lower,coarse),(uninterrupted,lower,painful),(uninterrupted,lower,wall)}
+Contrary => {(coarse,peaceful),(painful,excellent),(wall,exit)}
+ExitFrom => {(first,desire),(second,first)}
 ```
-
-But its scope is bounded:
-
-```text
-higher conditioned ground
-    ≠
-unconditioned liberation
-```
-
-Mundane Path-action changes the practitioner's ground by comparative valuation; supramundane Path-action is determined by the Truths themselves.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya expands each `-ādi` into three aspects. `Duḥkhila` is rendered “painful” here, with the commentary explaining greater `dauṣṭhulya`; `sthūlabhittika` is wall-like because the lower ground provides no exit from itself. The source verse's `uktarādhara` is preserved in the continuous witness; `uttarādhara` follows the prose's higher/lower opposition in the study.
+**The Copular Middle — Sat / Asat.** In the Organon reading, keep
+the first dhyāna before us through two judgments.
 
+- The first dhyāna **is** an exit from the Desire Realm.
+- The first dhyāna **is not** an exit from the first dhyāna.
 
-VAK 6.49 displays a more precise “Middle and extremes” than a static diagram permits. The extremes—lower and higher—do not first stand complete and then acquire an external connection. The mundane Path generates their practical opposition through two coordinated cognitive acts: the lower is made determinate as what must be left, while the higher is made determinate as the available exit.
+The subject remains the same. Even the word “exit” remains. What
+changes is the ground from which release is sought. The second judgment
+leaves intact the release attained in the first conquest.
+Precisely because the first dhyāna has become available, it can now
+be considered as the ground to be left behind. In this sense the End
+of one movement of the DharmaChakra becomes the beginning of another.
 
-In the Organon reconstruction, this is an objective genesis of a course of action. An End operates within the movement as the positive determination of the higher ground, while the beginning is retrospectively determined as coarse and obstructive. The *ānantarya-mārga* and *vimukti-mārga* are distinct moments of that one course: counteractive action and attained relative release.
-
-This reconstruction must retain the limit stated by the text and Bhāṣya. The movement is **laukika**. Its End is another conditioned ground, whereas the supramundane Path takes the Truths as its cognitive Condition.
+*Sat / Asat* names the project's question about the copula. Neither
+word occurs in this verse. The textual basis for this reading is
+*tayaiva* together with the reversal of wall and exit. Compare
+[6.40](VAK_6.40_bhasya.md#5-translation-and-interpretation), where the
+prose explicitly relates *sat* and *asat* to wholesome and unwholesome
+action. The comparison here remains within the mundane Path.
 
 ## 10. OWL++ Seed
 
 ```text
-Class: MundanePath
-Class: MundaneUninterruptedPath
-  SanskritLabel: laukika-ānantarya-mārga
 Class: MundaneLiberationPath
-  SanskritLabel: laukika-vimukti-mārga
-Class: LowerGround
-Class: HigherGround
-Class: CoarseAspect
-  SanskritLabel: audārika-ākāra
-Class: DefectiveAspect
-  SanskritLabel: duḥkhila-ākāra
-Class: BarrierAspect
-  SanskritLabel: sthūlabhittika-ākāra
-Class: PeacefulAspect
-  SanskritLabel: śānta-ākāra
-Class: ExcellentAspect
-  SanskritLabel: praṇīta-ākāra
-Class: ExitAspect
-  SanskritLabel: niḥsaraṇa-ākāra
+Class: MundaneUninterruptedPath
+Class: RelativeGround
+Class: Aspect
+  SanskritLabel: ākāra
+Class: CognitiveField
+  SanskritLabel: gocara
 
 ObjectProperty: hasCognitiveField
 ObjectProperty: apprehendsUnderAspect
 ObjectProperty: isContraryOf
-ObjectProperty: immediatelyAbandons
-ObjectProperty: possessesRelativeReleaseInto
+ObjectProperty: precedes
+ObjectProperty: affordsExitFrom
 
-MundaneUninterruptedPath hasCognitiveField LowerGround
-MundaneUninterruptedPath apprehendsUnderAspect CoarseAspect
-MundaneUninterruptedPath apprehendsUnderAspect DefectiveAspect
-MundaneUninterruptedPath apprehendsUnderAspect BarrierAspect
+MundaneUninterruptedPath precedes MundaneLiberationPath
 MundaneLiberationPath hasCognitiveField HigherGround
+MundaneUninterruptedPath hasCognitiveField LowerGround
 MundaneLiberationPath apprehendsUnderAspect PeacefulAspect
-MundaneLiberationPath apprehendsUnderAspect ExcellentAspect
-MundaneLiberationPath apprehendsUnderAspect ExitAspect
+MundaneUninterruptedPath apprehendsUnderAspect CoarseAspect
 CoarseAspect isContraryOf PeacefulAspect
-DefectiveAspect isContraryOf ExcellentAspect
-BarrierAspect isContraryOf ExitAspect
+PainfulAspect isContraryOf ExcellentAspect
+WallAspect isContraryOf ExitAspect
+FirstDhyana affordsExitFrom DesireRealm
+SecondDhyana affordsExitFrom FirstDhyana
 
-BhāṣyaRule: The mundane uninterrupted path negatively determines the lower ground.
-BhāṣyaRule: The mundane liberation-path positively determines the higher ground.
-ProjectRule: A conditioned End and its rejected beginning are reciprocally constituted within one practical course.
+KārikāRule: Yathākramam aligns Path, aspect series and cognitive field.
+BhāṣyaRule: The higher aspects are given by reversal of the lower ones.
+ProjectRule: An exit from a ground is relative to the ground from which release is sought.
 ```

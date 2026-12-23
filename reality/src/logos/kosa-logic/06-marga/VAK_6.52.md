@@ -14,192 +14,208 @@ catuṣphalavyavasthā tu pañcakāraṇasaṃbhavāt |
 pūrvatyāgo ’nyamārgāptiḥ kṣayasaṃkalanaṃ phale || 6.52 ||
 ```
 
-The verse announces five reasons but states three. The remaining two appear in the opening of 6.53. They are registered here only insofar as the Bhāṣya requires them to explain the announced fivefold criterion; their proper textual analysis belongs to the next kārikā.
+[6.51](VAK_6.51.md) counts eighty-nine liberation Paths together
+with their respective abandonments. Does the Buddha's list of four
+fruits need supplementing? *Tu* marks the turn in the answer.
+
+Read *pañcakāraṇasaṃbhavāt* with `vakobhau.txt` lines 1108–1109
+and [Pradhan, p. 370](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=195).
+The running e-text at [370|04] drops *c*. [Gokhale, p. 95, VI.53](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+prints *catuḥphalavyavasthā* and also gives *pañca*. We retain
+Pradhan's *catuṣphala-* and numbering. Both editions place the verse
+boundary after *phale*. The enumeration crosses that boundary.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **catuḥ-phala-vyavasthā** | feminine nominative singular compound | establishment or systematic determination of four principal fruits |
-| **tu** | adversative particle | but; contrasts the fourfold organization with the numerous fruits of 6.51 |
-| **pañca-kāraṇa-saṃbhavāt** | masculine ablative singular compound | because of the occurrence of five reasons |
-| **pūrva-tyāgaḥ** | masculine nominative singular compound | relinquishment of the preceding [Path] |
+| **catuḥ-phala-vyavasthā** | feminine nominative singular compound | establishment of a fourfold division of fruits |
+| **tu** | adversative particle | yet, despite the larger reckoning |
+| **pañca-kāraṇa-saṃbhavāt** | masculine ablative singular compound | because five grounds are present together |
+| **pūrva-tyāgaḥ** | masculine nominative singular compound | relinquishment of the previous [Path] |
 | **anya-mārga-āptiḥ** | feminine nominative singular compound | attainment of another Path |
-| **kṣaya-saṃkalanam** | neuter nominative singular compound | gathering together of cessations or abandonments |
-| **phale** | neuter locative singular | in or at the fruit |
+| **kṣaya-saṃkalanam** | neuter nominative singular compound | gathering of exhaustions |
+| **phale** | neuter locative singular | at the fruit, distributively at each fruit |
 
 ```text
-catuḥ-phala-vyavasthā | tu | pañca-kāraṇa-saṃbhavāt |
-pūrva-tyāgaḥ | anya-mārga-āptiḥ | kṣaya-saṃkalanam | phale
+# tokens: catuḥ-phala-vyavasthā tu pañca-kāraṇa-saṃbhavāt pūrva-tyāgaḥ anya-mārga-āptiḥ kṣaya-saṃkalanam phale
 ```
-
-The running verse has `pañakāraṇasaṃbhavāt` where the study uses
-`pañcakāraṇasaṃbhavāt`; its prose explicitly speaks of five reasons.
-The Bhāṣya sharpens **pūrva** to the previous candidate-for-fruit Path,
-**anya-mārga** to a previously unattained Path, and
-**kṣaya-saṃkalana** to the integration of abandonments through one
-acquisition of the whole.
 
 ## 4. Grammar
 
-The abstract compound **catuṣphalavyavasthā** is the subject. The ablative **pañcakāraṇasaṃbhavāt** supplies its ground: the fourfold establishment occurs because five conditions concur.
+**What does the ablative explain?** *Vyavasthā* names the act of
+distinguishing four fruits. The commentary supplies the concession
+*yady api bhūyāṃsi phalāni*, “although there are more fruits.”
+The ablative in *-saṃbhavāt* gives the reason for this distinction.
+The prose unpacks the compound as *pañca kāraṇāni saṃbhavanti*.
+Five counts the grounds for recognizing a fruit. Four counts the
+fruits so recognized.
 
-The second line begins an appositional enumeration of those conditions. **pūrvatyāgaḥ**, **anyamārgāptiḥ**, and **kṣayasaṃkalanam** are coordinated nominatives, while **phale** indicates their occurrence at each principal fruit-position.
+**What is relinquished?** Restore *pūrvatyāgaḥ + anyamārgāptiḥ*
+from *pūrvatyāgo ’nyamārgāptiḥ*. The avagraha marks the elided
+*a* of *anya*. The long *ā* in *mārgāptiḥ* comes from *mārga + āptiḥ*.
+The commentary repeats the construction with a small but decisive
+change, *pūrvamārgatyāgo ’pūrvamārgāptiḥ*. It supplies *mārga*
+in the first compound and replaces “another” with “previously
+unattained” in the second.
 
-The Bhāṣya construes the first two relationally:
+**Where do the conditions coincide?** The three event nouns are
+coordinate nominatives. Each keeps its own gender. The question
+*katamāni pañca*, “which five?”, supplies their common heading.
+The final locative *phale* applies to the list. The prose repeats
+it distributively, *phale phale*, after the other two members in
+[6.53ab](VAK_6.53.md). The dependency tree attaches the locative
+to the first conjunct as head of the list. The feature grammar
+applies it to the whole conjunction expressed here.
 
-```text
-relinquishment of candidate-path
-    ↔
-attainment of fruit-path
+```nltk-fcfg
+% start S
+# tokens: catuḥ-phala-vyavasthā tu pañca-kāraṇa-saṃbhavāt pūrva-tyāgaḥ anya-mārga-āptiḥ kṣaya-saṃkalanam phale
+S[SEM=<(?claim & ?scope(?items))>] -> CLAIM[SEM=?claim] LIST[SEM=?items] AT[CASE=loc,NUM=sg,SEM=?scope]
+CLAIM[SEM=<(?count & ?why(?ref))>] -> DIVISION[CASE=nom,NUM=sg,REF=?ref,SEM=?count] BUT[FORCE=contrast] GROUND[CASE=abl,NUM=sg,SEM=?why]
+LIST[SEM=<\x.(?loss(x) & ?gain(x) & ?group(x))>] -> ITEM[ROLE=loss,CASE=nom,NUM=sg,SEM=?loss] ITEM[ROLE=gain,CASE=nom,NUM=sg,SEM=?gain] ITEM[ROLE=group,CASE=nom,NUM=sg,SEM=?group]
+DIVISION[CASE=nom,GEN=f,NUM=sg,REF=<fruits>,SEM=<Count(fruits,four)>] -> 'catuḥ-phala-vyavasthā'
+BUT[FORCE=contrast] -> 'tu'
+GROUND[CASE=abl,GEN=m,NUM=sg,SEM=<\x.GroundCount(x,five)>] -> 'pañca-kāraṇa-saṃbhavāt'
+ITEM[ROLE=loss,CASE=nom,GEN=m,NUM=sg,SEM=<\x.RelinquishesPrior(x)>] -> 'pūrva-tyāgaḥ'
+ITEM[ROLE=gain,CASE=nom,GEN=f,NUM=sg,SEM=<\x.AttainsAnother(x)>] -> 'anya-mārga-āptiḥ'
+ITEM[ROLE=group,CASE=nom,GEN=n,NUM=sg,SEM=<\x.Gathers(x)>] -> 'kṣaya-saṃkalanam'
+AT[CASE=loc,GEN=n,NUM=sg,SEM=<\P.all x.(Principal(x) -> P(x))>] -> 'phale'
 ```
 
-The third is not another transition alongside them, but the integration of relevant abandonments within the newly attained fruit. The remaining two members of the announced fivefold list are syntactically continued in 6.53.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-PRINCIPAL-FRUIT[COUNT=four]
-  → CRITERIA[COUNT=five, ALL-AT-EACH-FRUIT]
-CRITERION[1=previous-Path-relinquished]
-CRITERION[2=new-Path-attained]
-CRITERION[3=abandonments-gathered-by-one-attainment]
-CRITERION[4=eight-knowledges-acquired]
-CRITERION[5=sixteen-Truth-aspects-cultivated]
+```nltk-dep
+'catuḥ-phala-vyavasthā' -> 'tu' | 'pañca-kāraṇa-saṃbhavāt'
+'pañca-kāraṇa-saṃbhavāt' -> 'pūrva-tyāgaḥ'
+'pūrva-tyāgaḥ' -> 'anya-mārga-āptiḥ' | 'kṣaya-saṃkalanam' | 'phale'
 ```
-
-The current verse names the first three; the shared source passage
-continues the list in 6.53's opening line.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Four fruits are established because five reasons occur: relinquishing
-> the preceding Path, attaining another Path, and gathering the
-> abandonments at the fruit.
+> Yet the fourfold division of fruits [holds] because five grounds
+> occur. At the fruit [there are] relinquishment of the previous
+> [Path], attainment of another Path, gathering of exhaustions …
 
 ### Bhāṣya-informed study translation
 
-> Four śrāmaṇya fruits are established because of five criteria: relinquishment of the preceding Path, attainment of another Path, and gathering of abandonments at the fruit.
+> Yet the Buddha distinguishes four fruits because five conditions
+> concur at each. The practitioner relinquishes the candidate's Path,
+> attains a previously unattained fruit Path and gathers the
+> abandonments through a single acquisition.
 
 ## 6. Philosophical Translation
 
-A principal fruit is not one more isolated result added to an inventory. It is a qualitative reorganization of the practitioner's attained Path. The preceding Path-form is relinquished, a genuinely new Path-form becomes actual, and the plurality of accomplished abandonments is possessed together as one fruit-position.
-
-What came before is therefore neither simply retained nor simply erased. It is relinquished as the present governing form but preserved as accomplished content within the integrated result.
+What can one give up at the fruit without losing what one has
+accomplished? One gives up the Path of proceeding toward that fruit.
+One acquisition now covers all the abandonments already accomplished.
+The change of Path and the unity of acquisition answer different
+parts of the question.
 
 ## 7. Technical Vocabulary
 
-**`Ekānnavati / catuṣphala` — many Path fruits and four principal fruits**
+**Ekānnanavati and catuṣphala.** The eighty-nine count the paired
+results of the work of abandonment. The four are Stream-Entry,
+Once-Return, Non-Return and arhatship. The fourfold division selects
+the stages at which all five grounds concur. Adding the two counts
+would count the same work twice.
 
-VAK 6.51 enumerated eighty-nine liberation-paths and their corresponding cessations. VAK 6.52 answers why the canonical organization nevertheless has only four fruits:
+**Pratipannaka and phala.** In [6.31](VAK_6.31_bhasya.md) the
+sixteenth moment finds the practitioner standing in the very fruit
+toward which that person had been proceeding. Depending on prior
+dispassion this can be any of the first three fruits. The fruit Path
+is new to the practitioner even when some abandonments precede it.
 
-```text
-eighty-nine
-    analytical enumeration of determinate Path-fruits
-
-four
-    major reorganizations of attained Path-status
-```
-
-These counts answer different questions. A fruit in the broad technical sense need not constitute a new principal fruit-position.
-
-**`Pūrva-mārga-tyāga` — relinquishing the previous Path**
-
-The Bhāṣya expands this as **pūrva-mārga-tyāga**, relinquishment of the previous Path. More exactly, the Path belonging to the candidate-for-fruit (*pratipannaka*) is relinquished when the fruit-Path is acquired.
-
-This is not loss of the abandonments already accomplished. What is relinquished is the previous Path's status as the practitioner's presently governing determination.
-
-**`Apūrva-mārga-āpti` — attaining a new Path**
-
-The Bhāṣya glosses “another Path” as **apūrva-mārga**, a Path not previously attained. A principal fruit therefore requires more than continuation within an unchanged series:
-
-```text
-previous candidate-status
-    → relinquished
-
-previously unattained fruit-status
-    → acquired
-```
-
-**`Prahāṇa-saṃkalana / eka-prāpti` — gathering abandonments**
-
-The Bhāṣya gives **prahāṇa-saṃkalana**, integration of abandonments, and explains it through **eka-prāpti**, one attainment of the whole. Multiple accomplished cessations are not left as externally juxtaposed items:
-
-```text
-many relevant abandonments
-    → gathered through one acquisition
-    → one principal fruit-position
-```
-
-The fruit does not create those cessations anew. It unifies their possession under a newly attained Path-status.
-
-**`Pañca-kāraṇa` — five jointly occurring criteria**
-
-The Bhāṣya necessarily reads 6.52 with the opening of 6.53. The five conditions occurring at each principal fruit are:
-
-```text
-1. relinquishment of the previous Path
-2. attainment of a previously unattained Path
-3. integration of abandonments in one attainment
-4. acquisition of the eight knowledges
-5. cultivation of the sixteen Truth-aspects
-```
-
-Only the first three are kārikā-text in 6.52; the final two will be analyzed with 6.53.
+**Saṃkalana and prāpti.** The Bhāṣya restates *kṣaya* as *prahāṇa*,
+abandonment. Divide *sarvasyaikaprāptilābhāt* into *sarvasya*
+“of the whole” and *eka-prāpti-lābhāt* “because a single acquisition
+is gained.” The genitive gives the range of the acquisition.
+The numeral *eka* qualifies *prāpti*. The several abandonments
+remain distinguishable.
 
 ## 8. Logical Determination
 
-Let an individual Path-fruit be distinguished from a principal fruit-position:
+The grammar gives the two counts and distributes the first three
+grounds over each principal fruit. The commentary completes the
+test with the opening of 6.53. Here *AttainsAnother* takes the
+gloss *apūrva*, and *Gathers* means that one acquisition covers
+the relevant abandonments. The variable *x* stands for a stage
+in the test of concurrence. The four named stages instantiate the
+traditional list. Their number cannot be deduced from the number
+of conditions alone.
 
-```text
-IndividualFruit(x)
-    → one determinate liberation-path / cessation pair
+The last two checks compare the different count of *parijñās* in
+[5.69](../05-anusaya/VAK_5.69_bhasya.md) and
+[5.70](../05-anusaya/VAK_5.70_bhasya.md). The stages are taken at
+attainment. Stream-Entry supplies a counterexample to the inference
+from a single acquisition to a single *parijñā*.
 
-PrincipalFruit(y)
-    → satisfies(y, FivefoldCriterion)
+```nltk-sem
+division : (Count(fruits,four) & GroundCount(fruits,five))
+at_each : all x.(Principal(x) -> (RelinquishesPrior(x) & AttainsAnother(x) & Gathers(x)))
 ```
 
-The three conditions stated here form a genetic structure:
-
-```text
-PreviousCandidatePath(p)
-    → relinquishedAsCurrentForm(p)
-
-NewFruitPath(q)
-    → previouslyUnattained(q)
-    → acquired(q)
-
-RelevantAbandonments(a1 ... an)
-    → gatheredBy(EkaPrapti)
-    → possessedTogetherIn(q)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Count(fruits,four) & GroundCount(fruits,five) & all x.(Principal(x) -> (RelinquishesPrior(x) & AttainsAnother(x) & Gathers(x))))
+# THEORY concurrence
+# EXPECT concurrence T
+all x.(Principal(x) <-> (RelinquishesPrior(x) & AttainsAnother(x) & Gathers(x) & GainsEightTogether(x) & CultivatesSixteen(x)))
+# THEORY designation
+# EXPECT designation T
+(Gathers(stream) & ParijnaCount(stream,six) & ParijnaCount(nonreturn,one) & ParijnaCount(arhat,one))
+# THEORY collapse
+# EXPECT collapse F
+all x.(Gathers(x) -> ParijnaCount(x,one))
 ```
 
-Accordingly:
-
-```text
-principal fruit
-    ≠ numerical addition of another result
-
-principal fruit
-    = transformed Path-position
-      preserving prior accomplishments
-      under a new integrated attainment
+```nltk-valuation
+fruits => fruits
+four => four
+five => five
+stream => stream
+once => once
+nonreturn => nonreturn
+arhat => arhat
+one => one
+six => six
+Count => {(fruits,four)}
+GroundCount => {(fruits,five)}
+Principal => {stream,once,nonreturn,arhat}
+RelinquishesPrior => {stream,once,nonreturn,arhat}
+AttainsAnother => {stream,once,nonreturn,arhat}
+Gathers => {stream,once,nonreturn,arhat}
+GainsEightTogether => {stream,once,nonreturn,arhat}
+CultivatesSixteen => {stream,once,nonreturn,arhat}
+ParijnaCount => {(stream,six),(once,six),(nonreturn,one),(arhat,one)}
 ```
-
-The preceding form is negated as present status, its achieved content is retained, and the new form organizes that content as a whole.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya reads `pūrvatyāga` as relinquishment of the candidate's previous Path and `anyamārgāpti` as acquisition of a previously unattained fruit Path. `Kṣayasaṃkalana` is the gathering of abandonments through one attainment. The source verse's `pañakāraṇa` is retained in the Bhāṣya; the prose confirms five criteria and continues the final two in 6.53's opening line.
+**What becomes one at Stream-Entry?** Take a practitioner who
+reaches the sixteenth moment without prior dispassion. In 6.31
+that person stands in the fruit of Stream-Entry. In 5.69 that
+same person possesses six *parijñās*. In 6.52 one *prāpti*
+gathers the abandonments. All three judgments can hold of one
+practitioner at one moment.
 
+The word *saṃkalana* occurs in both 5.70 and 6.52. In 5.70 the
+question is when the several abandonments receive the designation
+of **one parijñā**. That requires dispassion toward a Realm together
+with attainment of a fruit. In 6.52 the question is what has been
+**acquired together** at each fruit. Stream-Entry already exhibits
+this unity while the six remain six.
 
-VAK 6.52 shows why the Path cannot be represented adequately as a flat list of moments. Its many determinate results are organized into qualitative thresholds. At such a threshold, the prior course ceases to be the current form, a new course becomes actual, and the accomplished cessations are recollected into one possession.
-
-In the Organon reconstruction, this is the Path's genuine self-articulation into moments. The new fruit is not externally imposed upon the earlier movement; it is the whole that results when that movement relinquishes its candidate-form and gathers its determinate achievements under a new rule. The End reorganizes the meaning of the path already traversed.
-
-This is project synthesis. The source-layer claim is exact and narrower: the four principal fruits are selected from the many fruits by five jointly occurring criteria, of which this verse states Path-relinquishment, new Path-attainment, and integration of abandonments through one acquisition.
+For the Organon reading of Reflective Judgment, the significant
+step is the objection that the Buddha's list must be enlarged.
+It assumes that counting further results gives grounds for naming
+further principal fruits. Vasubandhu makes us specify what warrants
+the judgment “this is one fruit.” A common acquisition supplies
+one of five grounds. The [Kantian question of unity](../../kant-logic/deduction-trans-b.md)
+helps us ask what is united and on what ground. Here the Sanskrit
+names the acquisition of abandonments. An identification of
+*prāpti* with apperception would go beyond the argument.
 
 ## 10. OWL++ Seed
 
@@ -209,7 +225,7 @@ Class: PrincipalSramanyaFruit
 Class: FourfoldFruitSystem
 Class: FivefoldFruitCriterion
 Class: CandidateForFruitPath
-  SanskritLabel: pratipannaka-phala-mārga
+  SanskritLabel: pratipannaka-mārga
 Class: PreviouslyUnattainedPath
   SanskritLabel: apūrva-mārga
 Class: PreviousPathRelinquishment
@@ -219,6 +235,9 @@ Class: AbandonmentIntegration
 Class: SingleAcquisition
   SanskritLabel: eka-prāpti
 Class: AcquiredCessation
+Class: NewPathAttainment
+Class: SimultaneousAcquisitionOfEightKnowings
+Class: CultivationOfSixteenAspects
 
 ObjectProperty: relinquishes
 ObjectProperty: attains
@@ -235,6 +254,8 @@ AbandonmentIntegration gatheredBy SingleAcquisition
 PrincipalSramanyaFruit satisfiesCriterion PreviousPathRelinquishment
 PrincipalSramanyaFruit satisfiesCriterion NewPathAttainment
 PrincipalSramanyaFruit satisfiesCriterion AbandonmentIntegration
+PrincipalSramanyaFruit satisfiesCriterion SimultaneousAcquisitionOfEightKnowings
+PrincipalSramanyaFruit satisfiesCriterion CultivationOfSixteenAspects
 
 KārikāRule: A principal fruit includes relinquishment of the previous Path, acquisition of another Path, and gathering of cessations.
 BhāṣyaRule: Gathering means possession of the relevant abandonments through one attainment.

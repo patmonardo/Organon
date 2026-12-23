@@ -1,6 +1,7 @@
-"""Check Mārga through diamond-like concentration in 6.01–44."""
+"""Check Mārga through the two liberations and trainee completeness in 6.01–64."""
 
 from itertools import pairwise, permutations, product
+from math import prod
 from pathlib import Path
 import re
 import unittest
@@ -19,6 +20,12 @@ class MargaStudy(unittest.TestCase):
         cls.study = path.read_text(encoding="utf-8")
         cls.grammar = dict(BLOCK.findall(section(cls.study, 4)))
         cls.tokens = re.search(r"^# tokens: (.*)$", section(cls.study, 3), re.M)[1].split()
+
+    @staticmethod
+    def verse_valuation(number):
+        study = Path(__file__).resolve().parents[1] / "06-marga" / f"VAK_6.{number:02}.md"
+        blocks = dict(BLOCK.findall(section(study.read_text(encoding="utf-8"), 8)))
+        return load_valuation(blocks["nltk-valuation"])
 
     def check_study(self):
         self.assertEqual(check_grammar(self.study, strict=True)[1], [])
@@ -2082,6 +2089,1594 @@ class CultivationTests(unittest.TestCase):
         self.assertEqual(errors, ["theory power: expected T, got F"])
         _, errors = verse.change_valuation("FruitAt => {}", "FruitAt => {ninth}")
         self.assertEqual(errors, ["theory last: expected T, got F"])
+
+
+class KnowingOfExhaustionTests(MargaStudy):
+    filename = "VAK_6.45.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_instrumentals_agreement_and_ground(self):
+        self.check_features([
+            ("tat-kṣaya-āptyā", "CASE=ins", "CASE=abl"),
+            ("kṣaya-jñānam", "CASE=nom", "CASE=acc"),
+            ("aśaikṣaḥ", "NUM=sg", "NUM=du"),
+            ("arhan", "GEN=m", "GEN=n"),
+            ("asau", "NUM=sg", "NUM=pl"),
+            ("lokottareṇa", "CASE=ins", "CASE=loc"),
+            ("bhava-agrāt", "CASE=abl", "CASE=gen"),
+        ])
+
+    def test_status_and_ellipsis(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "kṣaya-jñānam")
+        self.assertEqual(tree[1].label(), "arhan")
+        self.assertEqual(tree[1].leaves(), ["aśaikṣaḥ", "asau", "tadā"])
+        self.assertEqual(tree[2].label(), "vairāgyam")
+        self.assertEqual(tree[2][-1].label(), "dvidhā")
+        self.assertEqual(tree[2][-1].leaves(), ["anyataḥ"])
+
+    def test_two_path_moments(self):
+        for old, new, theory in [
+            ("ArhatAt => {", "ArhatAt => {(practitioner,diamond),", "transition"),
+            ("(total,release)", "(total,diamond)", "together"),
+            ("(knowing,release)", "(knowing,later)", "verse"),
+            ("BeyondAt => {(practitioner,release)}", "BeyondAt => {}", "verse"),
+        ]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_two_ways_per_lower_ground(self):
+        # Counting ways and naming them impose different constraints.
+        for replacement, failures in [
+            ("", ["verse", "means"]),
+            (",(firstdhyana,third)", ["means"]),
+            (",(firstdhyana,mundane),(firstdhyana,third)", ["verse"]),
+        ]:
+            with self.subTest(change=replacement):
+                _, errors = self.change_valuation(",(firstdhyana,mundane)", replacement)
+                self.assertEqual(errors, [
+                    f"theory {name}: expected T, got F" for name in failures
+                ])
+
+    def test_summit_exclusion_and_latency(self):
+        for old, new, theory in [
+            ("By => {", "By => {(summit,mundane),", "summit_only"),
+            ("Counteracts => {", "Counteracts => {(summitmundanepath,lastaffliction),",
+             "counteragent"),
+        ]:
+            with self.subTest(change=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class SeparationAttainmentTests(MargaStudy):
+    filename = "VAK_6.46.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_case_and_plural(self):
+        self.check_features([
+            ("laukikena", "CASE=ins", "CASE=loc"),
+            ("ārya-vairāgye", "CASE=loc", "CASE=gen"),
+            ("visaṃyoga-āptayaḥ", "NUM=pl", "NUM=du"),
+            ("lokottareṇa", "CASE=ins", "CASE=abl"),
+            ("eke", "NUM=pl", "NUM=sg"),
+            ("tyakte", "CASE=loc", "CASE=acc"),
+            ("kleśa-asamanvayāt", "CASE=abl", "CASE=gen"),
+        ])
+
+    def test_quote_and_reason(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "visaṃyoga-āptayaḥ")
+        self.assertEqual(tree[1], "dvidhā")
+        speakers = tree[2]
+        self.assertEqual(speakers.label(), "eke")
+        self.assertEqual(speakers[0].label(), "iti")
+        self.assertEqual(speakers[0][0].label(), "lokottareṇa")
+        self.assertEqual(speakers[1].label(), "kleśa-asamanvayāt")
+        self.assertEqual(speakers[1].leaves(), ["tyakte"])
+
+    def test_two_kinds_and_two_voices(self):
+        for old, new in [
+            (",(text,arya,mundane,supramundane)", ""),
+            (",(others,arya,supramundane,mundane)", ""),
+            ("(others,relinquishment,nonpossession)", "(others,relinquishment,return)"),
+        ]:
+            with self.subTest(removed=old):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+        results, errors = self.change_valuation(
+            "Teaches => {", "Teaches => {(text,arya,supramundane,mundane),"
+        )
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory attribution: expected T, got F"])
+
+    def test_only_summit_tests_the_specific_conditional(self):
+        for restored, failures in [
+            ("(summit,upper)", ["proposed", "summit"]),
+            ("(reborn,desire)", ["rebirth"]),
+            ("(summit,upper),(reborn,desire)", ["proposed", "loss_alone", "summit", "rebirth"]),
+            ("(summit,desire),(reborn,upper)", []),
+        ]:
+            with self.subTest(restored=restored):
+                results, errors = self.change_valuation(
+                    "Regains => {}", "Regains => {" + restored + "}"
+                )
+                self.assertIn("verse=T", results)
+                self.assertEqual([error.split()[1].rstrip(":") for error in errors], failures)
+
+
+class FirstAccessTests(MargaStudy):
+    filename = "VAK_6.47.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_comparative_and_instrumentals(self):
+        self.check_features([
+            ("-vat", "FORM=indecl", "FORM=nom"),
+            ("tu", "FORCE=reply", "FORCE=addition"),
+            ("asamanvayaḥ", "CASE=nom", "CASE=acc"),
+            ("anāsraveṇa", "CASE=ins", "CASE=abl"),
+            ("anāgāmyena", "NUM=sg", "NUM=du"),
+            ("sarvataḥ", "FORM=ablative", "FORM=locative"),
+        ])
+
+    def test_one_comparison_covers_both_examples(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "asamanvayaḥ")
+        self.assertEqual(tree[0].label(), "-vat")
+        self.assertEqual(tree[0].leaves(), ["bhavāgra-ardha-vimukta", "ūrdhva-jāta"])
+        self.assertEqual(tree[2].label(), "vairāgyam")
+        self.assertEqual(tree[2].leaves(), ["anāsraveṇa", "anāgāmyena", "sarvataḥ"])
+
+    def test_disputed_case_and_comparisons(self):
+        for case, theory in [
+            ("disputed", "verse"),
+            ("partial", "summit_example"),
+            ("reborn", "rebirth_example"),
+        ]:
+            with self.subTest(case=case):
+                results, errors = self.change_valuation("Regains => {}", "Regains => {" + case + "}")
+                self.assertIn("inference=F", results)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+        _, errors = self.change_valuation("(disputed,reborn)", "(partial,reborn)")
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_first_access_and_nine_grounds(self):
+        blocks = dict(BLOCK.findall(section(self.study, 8)))
+        valuation = load_valuation(blocks["nltk-valuation"])
+        grounds = {"desire", "first", "second", "third", "fourth", "space",
+                   "consciousness", "nothingness", "summit"}
+        self.assertEqual(valuation["Ground"], {(g,) for g in grounds})
+        self.assertEqual(valuation["CanDetachFrom"], {("path", g) for g in grounds})
+        self.assertEqual(valuation["BasedOn"], {("path", "access")})
+        results, errors = self.change_valuation(",(path,summit)", "")
+        self.assertIn("substitution=F", results)
+        self.assertEqual(errors, ["theory verse: expected T, got F",
+                                  "theory limit: expected T, got F"])
+        results, errors = self.change_valuation("(path,access)", "(path,summit)")
+        self.assertIn("limit=T", results)
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+
+class LastLiberationPathTests(MargaStudy):
+    filename = "VAK_6.48.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_case_and_agreement(self):
+        self.check_features([
+            ("dhyānāt", "CASE=abl", "CASE=loc"),
+            ("sāmantakāt", "CASE=abl", "CASE=gen"),
+            ("antyaḥ", "NUM=sg", "NUM=pl"),
+            ("mukti-mārgaḥ", "GEN=m", "GEN=n"),
+            ("tri-bhū-jaye", "CASE=loc", "CASE=ins"),
+            ("āryaiḥ", "CASE=ins", "CASE=abl"),
+            ("aṣṭābhiḥ", "NUM=pl", "NUM=sg"),
+        ])
+
+    def test_repeated_ablative_and_scope_of_negation(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "mukti-mārgaḥ")
+        self.assertEqual(tree[0].label(), "dhyānāt")
+        self.assertEqual(tree[0].leaves(), ["sāmantakāt", "vā"])
+        self.assertEqual(tree[3].label(), "na")
+        self.assertEqual(tree[3].leaves(), ["ūrdhvam", "sāmantakāt"])
+        self.assertEqual(tree[4].label(), "sva-ūrdhva-bhū-jayaḥ")
+
+    def test_possible_origins_of_the_last_path(self):
+        for old, new, theory in [
+            ("(liberation,last,three,fundamental),", "", "verse"),
+            ("(liberation,last,three,access)", "(liberation,earlier,three,access)", "verse"),
+            ("CanArise => {", "CanArise => {(liberation,last,above,access),", "verse"),
+            (",(liberation,last,above,fundamental)", "", "above_three"),
+        ]:
+            with self.subTest(change=(old, new)):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_two_eights(self):
+        blocks = dict(BLOCK.findall(section(self.study, 8)))
+        valuation = load_valuation(blocks["nltk-valuation"])
+        shared = {"first", "second", "third", "fourth", "space", "consciousness", "nothingness"}
+        for group, eighth in [("noble", "intermediate"), ("rebirth", "summit")]:
+            members = {x for x, g in valuation["Member"] if g == group}
+            self.assertEqual(members, shared | {eighth})
+            self.assertIn((group, "eight"), valuation["Count"])
+        _, errors = self.change_valuation("(summit,rebirth)", "(intermediate,rebirth)")
+        self.assertEqual(errors, ["theory same_eight: expected F, got T"])
+
+    def test_range_and_support_are_distinct(self):
+        for old, new, theory in [
+            (",(intermediate,higher)", "", "verse"),
+            ("Range => {", "Range => {(second,lower),", "lower"),
+            ("(liberation,truths)", "(liberation,first)", "truths"),
+        ]:
+            with self.subTest(change=(old, new)):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class ComparativeAspectsTests(MargaStudy):
+    filename = "VAK_6.49.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_plural_agreement_and_contrast(self):
+        self.check_features([
+            ("vimukti-ānantarya-pathāḥ", "NUM=pl", "NUM=du"),
+            ("laukikāḥ", "GEN=m", "GEN=n"),
+            ("tu", "FORCE=contrast", "FORCE=addition"),
+            ("śānta-ādi-udāra-ādi-ākārāḥ", "CASE=nom", "CASE=acc"),
+            ("uttara-adhara-gocarāḥ", "NUM=pl", "NUM=sg"),
+        ])
+
+    def test_distributive_scope(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "vimukti-ānantarya-pathāḥ")
+        self.assertEqual(tree[-1].label(), "yathā-kramam")
+        self.assertEqual(tree[-1].leaves(), self.tokens[-2:])
+
+    def test_only_the_respective_pairing_is_true(self):
+        blocks = dict(BLOCK.findall(section(self.study, 8)))
+        valuation = load_valuation(blocks["nltk-valuation"])
+        model = Model(valuation.domain, valuation)
+        # Vary the readings of the compounds without changing the Path order.
+        for a, b in permutations(("peaceful", "coarse")):
+            for x, y in permutations(("higher", "lower")):
+                with self.subTest(aspects=(a, b), fields=(x, y)):
+                    grammar = self.grammar["nltk-fcfg"].replace(
+                        "FIRST=<peaceful>,SECOND=<coarse>", f"FIRST=<{a}>,SECOND=<{b}>"
+                    ).replace(
+                        "FIRST=<higher>,SECOND=<lower>", f"FIRST=<{x}>,SECOND=<{y}>"
+                    )
+                    (tree,) = FeatureChartParser(FeatureGrammar.fromstring(grammar)).parse(self.tokens)
+                    reading = tree.label()["SEM"].simplify()
+                    self.assertEqual(model.satisfy(reading, Assignment(valuation.domain)),
+                                     (a, x) == ("peaceful", "higher"))
+
+    def test_text_order_is_independent_of_sequence(self):
+        results, errors = self.change_valuation(
+            "(uninterrupted,liberation)", "(liberation,uninterrupted)"
+        )
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory sequence: expected T, got F"])
+
+    def test_reversal_and_field(self):
+        blocks = dict(BLOCK.findall(section(self.study, 8)))
+        valuation = load_valuation(blocks["nltk-valuation"])
+        self.assertEqual(valuation["Contrary"], {
+            ("coarse", "peaceful"), ("painful", "excellent"), ("wall", "exit"),
+        })
+        _, errors = self.change_valuation("Regards => {", "Regards => {(liberation,lower,exit),")
+        self.assertEqual(errors, ["theory distribution: expected T, got F"])
+        _, errors = self.change_valuation(",(uninterrupted,lower,wall)", "")
+        self.assertEqual(errors, ["theory triads: expected T, got F",
+                                  "theory reversal: expected T, got F"])
+
+    def test_exit_relative_to_the_ground_left(self):
+        results, errors = self.change_valuation("ExitFrom => {", "ExitFrom => {(first,first),")
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory adjacent: expected T, got F"])
+        results, errors = self.change_valuation(
+            "ExitFrom => {", "ExitFrom => {(first,first),(second,second),"
+        )
+        self.assertIn("verse=T", results)
+        self.assertIn("theory absolute: expected F, got T", errors)
+
+
+class KnowingAfterExhaustionTests(MargaStudy):
+    filename = "VAK_6.50.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_two_cases_and_resumption(self):
+        self.check_features([
+            ("kṣaya-jñānāt", "CASE=abl", "CASE=nom"),
+            ("kṣaya-jñānam", "CASE=nom", "CASE=abl"),
+            ("aśaikṣī", "GEN=f", "GEN=m"),
+            ("sā", "REF=<rightview>", "REF=<nonarising>"),
+            ("sā", "NUM=sg", "NUM=pl"),
+            ("sarvasya", "CASE=gen", "CASE=nom"),
+            ("arhataḥ", "NUM=sg", "NUM=pl"),
+        ])
+
+    def test_negative_condition_and_final_pronoun(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "anutpāda-matiḥ")
+        self.assertEqual(tree[1], "kṣaya-jñānāt")
+        other = tree[2]
+        self.assertEqual(other.label(), "kṣaya-jñānam")
+        self.assertEqual(other[0].label(), "cet")
+        self.assertEqual(other[0].leaves(), ["na"])
+        self.assertEqual(other[1].label(), "dṛṣṭiḥ")
+        self.assertEqual(other[1][-1].label(), "sā")
+        self.assertEqual(other[1][-1].leaves(), ["sarvasya", "arhataḥ"])
+
+    def test_each_alternative_has_its_own_starting_cognition(self):
+        for edge, theory in [
+            ("(fixed,exhaustion,nonarising),", "verse"),
+            (",(other,exhaustion,exhaustion)", "verse"),
+            (",(other,exhaustion,rightview)", "verse"),
+            (",(fixed,nonarising,nonarising)", "later"),
+            (",(fixed,nonarising,rightview)", "later"),
+        ]:
+            with self.subTest(removed=edge):
+                _, errors = self.change_valuation(edge, "")
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_possible_fall_excludes_nonarising(self):
+        results, errors = self.change_valuation("Available => {", "Available => {(other,nonarising),")
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory exclusion: expected T, got F"])
+
+    def test_universal_view_and_immediate_view(self):
+        results, errors = self.change_valuation(
+            "CanFollow => {", "CanFollow => {(fixed,exhaustion,rightview),"
+        )
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory first: expected T, got F",
+                                  "theory immediate: expected F, got T"])
+        for case in ("fixed", "other"):
+            with self.subTest(case=case):
+                _, errors = self.change_valuation(f",({case},rightview)", "")
+                self.assertEqual(errors, ["theory verse: expected T, got F",
+                                          "theory access: expected T, got F"])
+
+
+class TwofoldFruitTests(MargaStudy):
+    filename = "VAK_6.51.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_agreement_and_accompaniment(self):
+        self.check_features([
+            ("amalaḥ", "GEN=m", "GEN=n"),
+            ("saṃskṛta-asaṃskṛtam", "NUM=sg", "NUM=du"),
+            ("ekānna-navatiḥ", "NUM=sg", "NUM=pl"),
+            ("tāni", "NUM=pl", "NUM=sg"),
+            ("tāni", "REF=<fruit>", "REF=<path>"),
+            ("mukti-mārgāḥ", "CASE=nom", "CASE=ins"),
+            ("kṣayaiḥ", "CASE=ins", "CASE=nom"),
+        ])
+
+    def test_saha_governs_the_exhaustions(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "mārgaḥ")
+        fruits = tree[-1]
+        self.assertEqual(fruits.label(), "phalam")
+        self.assertEqual(fruits[-1].label(), "tāni")
+        paths = fruits[-1][-1]
+        self.assertEqual(paths.label(), "mukti-mārgāḥ")
+        self.assertEqual(paths[0].label(), "saha")
+        self.assertEqual(paths[0].leaves(), ["kṣayaiḥ"])
+
+    def test_eighty_nine_from_preceding_studies(self):
+        realization = self.verse_valuation(28)
+        pairs = realization["Paired"]
+        # Count by what is removed. The eighth Knowing is already in Cultivation.
+        self.assertEqual(len(pairs), 8)
+        self.assertEqual({(x,) for x, _ in pairs}, realization["Acceptance"])
+        self.assertEqual({(y,) for _, y in pairs}, realization["Knowing"])
+        self.assertEqual(realization["Knowing"] & realization["Cultivation"], {("pv",)})
+        faults = {fault for fault, _ in self.verse_valuation(33)["Opposes"]}
+        grounds = {ground for (ground,) in self.verse_valuation(47)["Ground"]}
+        self.assertEqual((len(faults), len(grounds)), (9, 9))
+        cultivated = set(product(grounds, faults))
+        self.assertEqual(len(pairs) + len(cultivated), 89)
+        self.assertEqual(self.verse_valuation(51)["Count"], {("fruit", "eightynine")})
+
+    def test_fruit_does_not_imply_production(self):
+        results, errors = self.change_valuation(
+            "Produces => {", "Produces => {(uninterrupted,abandonment),"
+        )
+        self.assertIn("work=T", results)
+        self.assertEqual(errors, ["theory acquisition: expected T, got F",
+                                  "theory production: expected F, got T"])
+
+    def test_pairing_is_not_succession_or_identity(self):
+        for old, new, theory in [
+            ("ImmediatelyAfter => {", "ImmediatelyAfter => {(abandonment,release),", "succession"),
+            ("Conditioned => {release,", "Conditioned => {abandonment,release,", "distinct"),
+            ("(release,abandonment)", "(release,acquisition)", "verse"),
+            ("(release,uninterrupted),(abandonment,uninterrupted)",
+             "(release,uninterrupted),(abandonment,release)", "work"),
+        ]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class FourFruitTests(MargaStudy):
+    filename = "VAK_6.52.md"
+    grounds = ("RelinquishesPrior", "AttainsAnother", "Gathers",
+               "GainsEightTogether", "CultivatesSixteen")
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_ground_and_enumeration(self):
+        self.check_features([
+            ("catuḥ-phala-vyavasthā", "CASE=nom", "CASE=loc"),
+            ("tu", "FORCE=contrast", "FORCE=addition"),
+            ("pañca-kāraṇa-saṃbhavāt", "CASE=abl", "CASE=gen"),
+            ("pūrva-tyāgaḥ", "CASE=nom", "CASE=abl"),
+            ("anya-mārga-āptiḥ", "NUM=sg", "NUM=pl"),
+            ("kṣaya-saṃkalanam", "CASE=nom", "CASE=acc"),
+            ("phale", "CASE=loc", "CASE=nom"),
+            ("phale", "NUM=sg", "NUM=du"),
+        ])
+
+    def test_one_locative_for_the_list(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "catuḥ-phala-vyavasthā")
+        self.assertEqual(tree[0], "tu")
+        self.assertEqual(tree[1].label(), "pañca-kāraṇa-saṃbhavāt")
+        head = tree[1][0]
+        self.assertEqual(head.label(), "pūrva-tyāgaḥ")
+        self.assertEqual(head.leaves(), ["anya-mārga-āptiḥ", "kṣaya-saṃkalanam", "phale"])
+
+    def test_every_ground_at_every_fruit(self):
+        blocks = dict(BLOCK.findall(section(self.study, 8)))
+        valuation = load_valuation(blocks["nltk-valuation"])
+        fruits = ("stream", "once", "nonreturn", "arhat")
+        self.assertEqual(valuation["Principal"], {(fruit,) for fruit in fruits})
+        for ground, fruit in product(self.grounds, fruits):
+            with self.subTest(ground=ground, fruit=fruit):
+                # Leave the ground in place at the other three fruits.
+                prefix = ground + " => {"
+                _, errors = self.change_valuation(
+                    prefix + ",".join(fruits),
+                    prefix + ",".join(f for f in fruits if f != fruit),
+                )
+                expected = ["concurrence"]
+                if ground in self.grounds[:3]:
+                    expected.insert(0, "verse")
+                if (ground, fruit) == ("Gathers", "stream"):
+                    expected.append("designation")
+                self.assertEqual(errors, [
+                    f"theory {name}: expected T, got F" for name in expected
+                ])
+
+    def test_when_an_addition_would_be_required(self):
+        # A hypothetical unlisted stage tests the opening objection.
+        # Its possible combinations of grounds are logical probes only.
+        blocks = dict(BLOCK.findall(section(self.study, 8)))
+        original = blocks["nltk-valuation"]
+        for present in product((False, True), repeat=len(self.grounds)):
+            with self.subTest(present=present):
+                changed = original
+                for ground, include in zip(self.grounds, present):
+                    if include:
+                        prefix = ground + " => {"
+                        changed = changed.replace(prefix, prefix + "probe,")
+                _, errors = check_logic(self.study.replace(original, changed), strict=True)
+                self.assertEqual(errors, [
+                    "theory concurrence: expected T, got F"
+                ] if all(present) else [])
+
+    def test_one_acquisition_leaves_six_completions_at_stream_entry(self):
+        results, errors = self.change_valuation("(stream,six)", "(stream,one)")
+        self.assertIn("verse=T", results)
+        self.assertIn("concurrence=T", results)
+        self.assertEqual(errors, ["theory designation: expected T, got F"])
+        _, errors = self.change_valuation(
+            "(stream,six),(once,six)", "(stream,one),(once,one)"
+        )
+        self.assertIn("theory collapse: expected F, got T", errors)
+
+
+class MixedFruitTests(MargaStudy):
+    filename = "VAK_6.53.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_explanatory_construction(self):
+        self.check_features([
+            ("jñāna-aṣṭakasya", "CASE=gen", "CASE=nom"),
+            ("lābhaḥ", "NUM=sg", "NUM=pl"),
+            ("atha", "FORCE=addition", "FORCE=contrast"),
+            ("ṣoḍaśa-ākāra-bhāvanā", "CASE=nom", "CASE=gen"),
+            ("laukika-āptam", "CASE=nom", "CASE=acc"),
+            ("tu", "FORCE=contrast", "FORCE=addition"),
+            ("miśratvāt", "CASE=abl", "CASE=nom"),
+            ("anāsravayā", "GEN=f", "GEN=m"),
+            ("visaṃyoga-prāptyā", "CASE=ins", "CASE=nom"),
+            ("dhṛteḥ", "CASE=abl", "CASE=gen"),
+            ("phalam", "NUM=sg", "NUM=du"),
+        ])
+
+    def test_genitive_and_instrumental_are_local(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "phalam")
+        self.assertEqual(tree[0].label(), "lābhaḥ")
+        self.assertEqual(tree[0][0], "jñāna-aṣṭakasya")
+        self.assertEqual(tree[0][1].label(), "ṣoḍaśa-ākāra-bhāvanā")
+        self.assertEqual(tree[-1].label(), "dhṛteḥ")
+        self.assertEqual(tree[-1][0].label(), "visaṃyoga-prāptyā")
+        self.assertEqual(tree[-1][0].leaves(), ["anāsravayā"])
+
+    def test_counts_and_scope_from_earlier_studies(self):
+        aspects = self.verse_valuation(17)["AspectOf"]
+        self.assertEqual(len(aspects), 16)
+        self.assertEqual({t for t, _ in aspects}, {"duhkha", "samudaya", "nirodha", "marga"})
+        for truth in {t for t, _ in aspects}:
+            self.assertEqual(sum(t == truth for t, _ in aspects), 4)
+        seeing = self.verse_valuation(26)
+        self.assertEqual(len(seeing["Knowing"]), 8)
+        supports = dict(seeing["Support"])
+        upper = {k for k, in seeing["Knowing"] if (supports[k],) in seeing["Upper"]}
+        self.assertEqual(len(upper), 4)
+        prior, current = self.verse_valuation(52), self.verse_valuation(53)
+        for label, action, count in [
+            ("GainsEightTogether", "GainsTogether", "eight"),
+            ("CultivatesSixteen", "Cultivates", "sixteen"),
+        ]:
+            self.assertEqual(current[action], {(f, count) for f, in prior[label]})
+        self.assertEqual(current["Principal"], prior["Principal"])
+        self.assertEqual(current["MundaneCase"], {("once",), ("nonreturn",)})
+
+    def test_two_paths_must_contribute_to_each_mixed_fruit(self):
+        for entry in ("firstsix,mundane", "firstseen,seeing",
+                      "allnine,mundane", "secondseen,seeing"):
+            with self.subTest(entry=entry):
+                results, errors = self.change_valuation(f"({entry})", "(other,seeing)")
+                self.assertIn("gathering=T", results)
+                self.assertEqual(errors, ["theory mixture: expected T, got F"])
+
+    def test_individual_acquisitions_do_not_establish_one_shared_acquisition(self):
+        for acquisition, portion in [("acqone", "firstseen"), ("acqtwo", "secondseen")]:
+            with self.subTest(portion=portion):
+                # Give the Seeing contribution a separate pure acquisition.
+                changed = self.study.replace("{acqone,acqtwo}", "{acqone,acqtwo,separate}")
+                changed = changed.replace(f"({acquisition},{portion})", f"(separate,{portion})")
+                results, errors = check_logic(changed, strict=True)
+                self.assertIn("individually=T", results)
+                self.assertIn("mixture=T", results)
+                self.assertEqual(errors, ["theory gathering: expected T, got F"])
+
+    def test_sustaining_each_mundane_contribution(self):
+        for old, new in [
+            ("Pure => {acqone,acqtwo}", "Pure => {acqone}"),
+            ("(acqone,once)", "(acqtwo,once)"),
+            ("(acqtwo,nonreturn)", "(acqone,once)"),
+        ]:
+            with self.subTest(change=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("mixture=T", results)
+                self.assertIn("theory gathering: expected T, got F", errors)
+                if old == "(acqone,once)":
+                    # A pure acquisition still sustains it, but covers the other fruit.
+                    self.assertIn("verse=T", results)
+                else:
+                    self.assertIn("theory verse: expected T, got F", errors)
+
+    def test_death_while_fallen_is_a_separate_claim(self):
+        for fruit in ("once", "nonreturn"):
+            with self.subTest(fruit=fruit):
+                _, errors = self.change_valuation(
+                    "DiesWhileFallen => {}", "DiesWhileFallen => {" + fruit + "}"
+                )
+                self.assertEqual(errors, ["theory death: expected T, got F"])
+
+
+class DharmaWheelTests(MargaStudy):
+    filename = "VAK_6.54.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_two_predicates_and_shared_instrumental(self):
+        self.check_features([
+            ("brāhmaṇyam", "GEN=n", "GEN=m"),
+            ("brahma-cakram", "NUM=sg", "NUM=pl"),
+            ("ca", "ROLE=coord", "ROLE=contrast"),
+            ("tat", "CASE=nom", "CASE=acc"),
+            ("eva", "FOCUS=identity", "FOCUS=number"),
+            ("brahma-vartanāt", "CASE=abl", "CASE=ins"),
+            ("dharma-cakram", "CASE=nom", "CASE=acc"),
+            ("tu", "ROLE=contrast", "ROLE=coord"),
+            ("dṛk-mārgaḥ", "NUM=sg", "NUM=pl"),
+            ("āśugatva-ādi", "FORM=stem", "FORM=abl"),
+            ("ara-ādibhiḥ", "CASE=ins", "CASE=abl"),
+            ("ara-ādibhiḥ", "NUM=pl", "NUM=sg"),
+        ])
+
+    def test_ablative_attaches_to_brahma_wheel(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "brahma-cakram")
+        self.assertEqual(tree[2].label(), "tat")
+        self.assertEqual(tree[2].leaves(), ["eva"])
+        self.assertEqual(tree[3], "brahma-vartanāt")
+        self.assertEqual(tree[-1].label(), "dṛk-mārgaḥ")
+        self.assertEqual(tree[-1][-1].label(), "ara-ādibhiḥ")
+        self.assertEqual(tree[-1][-1].leaves(), ["āśugatva-ādi"])
+
+    def test_antecedent_and_agent(self):
+        wheel = self.verse_valuation(54)
+        self.assertEqual(wheel["DefinedAs"], self.verse_valuation(51)["DefinedAs"])
+        self.assertEqual(wheel["Named"], {("sramanya", "brahmanya"),
+                                           ("sramanya", "brahmawheel")})
+        self.assertEqual(wheel["Turns"], {(wheel["buddha"], "brahmawheel")})
+        for old, new in [("(sramanya,brahmanya)", "(seeing,brahmanya)"),
+                         ("(buddha,brahmawheel)", "(buddha,brahmanya)"),
+                         ("(verse,seeing)", "(verse,whole)")]:
+            with self.subTest(change=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("accounts=T", results)
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_ghosakas_eight_factors(self):
+        wheel = self.verse_valuation(54)
+        self.assertEqual(len(wheel["Part"]), 8)
+        for part, factors in [
+            ("spoke", {"view", "intention", "effort", "recollection"}),
+            ("hub", {"speech", "action", "livelihood"}),
+            ("rim", {"samadhi"}),
+        ]:
+            self.assertEqual({f for f, p in wheel["Part"] if p == part}, factors)
+
+    def test_twelve_for_each_truth_and_twelve_for_the_exposition(self):
+        wheel = self.verse_valuation(54)
+        truths = {t for t, in wheel["Truth"]}
+        turns = {t for t, in wheel["Turn"]}
+        arising = {a for a, in wheel["ArisingTerm"]}
+        self.assertEqual(turns, {"statement", "task", "completion"})
+        self.assertEqual(arising, {"eye", "knowing", "illumination", "understanding"})
+        self.assertEqual(truths, {"suffering", "origin", "cessation", "path"})
+        per_truth = set(product(turns, arising))
+        exposition = set(product(turns, truths))
+        self.assertEqual((len(per_truth), len(exposition)), (12, 12))
+        self.assertTrue(per_truth.isdisjoint(exposition))
+        order = self.verse_valuation(2)["Next"]
+        self.assertEqual(wheel["NextTruth"], {(a, b) for seq, a, b in order if seq == "truths"})
+        self.assertEqual(wheel["Work"], {
+            ("suffering", "parijneyam", "parijnatam"),
+            ("origin", "praheyam", "prahinam"),
+            ("cessation", "saksatkartavyam", "saksatkrtam"),
+            ("path", "bhavayitavyam", "bhavitam"),
+        })
+
+    def test_seeing_alone_cannot_carry_the_three_turns(self):
+        results, errors = self.change_valuation(
+            "(task,cultivation),(completion,beyond)", "(task,seeing),(completion,seeing)"
+        )
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory stages: expected T, got F",
+                                  "theory seeing_alone: expected F, got T"])
+        for stage in ("seeing", "cultivation", "beyond"):
+            with self.subTest(stage=stage):
+                parts = "(whole,seeing),(whole,cultivation),(whole,beyond)"
+                changed = parts.replace(f"(whole,{stage})", f"(other,{stage})")
+                _, errors = self.change_valuation(parts, changed)
+                self.assertEqual(errors, ["theory full_path: expected T, got F"])
+
+    def test_exposition_and_whole_path_have_distinct_grounds(self):
+        for old, new, claim in [
+            ("(exposition,meaning,kaundinya)", "(exposition,meaning,buddha)", "exposition_turning"),
+            ("(exposition,kaundinya)", "(exposition,buddha)", "exposition_turning"),
+            ("SeeingArisesIn => {kaundinya}", "SeeingArisesIn => {buddha}", "beginning"),
+            ("BeginsWith => {(whole,seeing)}", "BeginsWith => {(whole,beyond)}", "beginning"),
+        ]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {claim}: expected T, got F"])
+
+    def test_setting_in_motion_does_not_transfer_completion(self):
+        results, errors = self.change_valuation(
+            "TasksCompleteIn => {buddha}", "TasksCompleteIn => {buddha,kaundinya}"
+        )
+        self.assertIn("beginning=T", results)
+        self.assertEqual(errors, ["theory completed_at_inception: expected F, got T"])
+
+
+class FruitRealmTests(MargaStudy):
+    filename = "VAK_6.55.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_counts_and_warrants(self):
+        self.check_features([
+            ("kāme", "NUM=sg", "NUM=pl"),
+            ("traya-āptiḥ", "CASE=nom", "CASE=gen"),
+            ("antyasya", "CASE=gen", "CASE=nom"),
+            ("triṣu", "NUM=pl", "NUM=sg"),
+            ("hi", "ROLE=reason", "ROLE=quote"),
+            ("asaṃvegāt", "CASE=abl", "CASE=loc"),
+            ("iti", "ROLE=quote", "ROLE=addition"),
+            ("ca", "ROLE=addition", "ROLE=reason"),
+            ("āgamāt", "CASE=abl", "CASE=loc"),
+        ])
+
+    def test_scope_of_negation_and_quote(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "traya-āptiḥ")
+        self.assertEqual((tree[1].label(), tree[1].leaves()), ("antyasya", ["triṣu"]))
+        seeing = tree[2]
+        self.assertEqual(seeing.label(), "dṛk-pathaḥ")
+        self.assertEqual(seeing[:4], ["na", "ūrdhvam", "hi", "asaṃvegāt"])
+        citation = seeing[-1]
+        self.assertEqual((citation.label(), citation[1]), ("āgamāt", "ca"))
+        self.assertEqual(citation[0].label(), "iti")
+        self.assertEqual([(term.label(), term.leaves()) for term in citation[0]],
+                         [("vidhā", ["iha"]), ("niṣṭhā", ["tatra"])])
+
+    def test_each_fruit_in_each_realm(self):
+        study = self.verse_valuation(55)
+        first = {fruit for _, _, fruit in self.verse_valuation(30)["Approaches"]}
+        realms = {"desire", "form", "formless"}
+        self.assertEqual(study["FirstThree"], {(fruit,) for fruit in first})
+        self.assertEqual(study["Realm"], {(realm,) for realm in realms})
+        self.assertEqual(study["Higher"], {("form",), ("formless",)})
+        self.assertEqual(study["Attainable"],
+                         {(fruit, "desire") for fruit in first} | {("arhat", r) for r in realms})
+        for fruit, realm in product(first | {"arhat"}, realms):
+            with self.subTest(fruit=fruit, realm=realm):
+                cell = f"({fruit},{realm})"
+                if (fruit, realm) in study["Attainable"]:
+                    _, errors = self.change_valuation(cell, f"({fruit},elsewhere)")
+                else:
+                    _, errors = self.change_valuation("Attainable => {", "Attainable => {" + cell + ",")
+                self.assertIn("theory verse: expected T, got F", errors)
+
+    def test_prior_dispassion_does_not_supply_seeing(self):
+        self.assertIn(("persontwo", "nonreturn", "sixteenth"),
+                      self.verse_valuation(31)["Established"])
+        for higher in ("form", "formless"):
+            with self.subTest(realm=higher):
+                results, errors = self.change_valuation(
+                    "DirectNonreturn => {desire}", f"DirectNonreturn => {{desire,{higher}}}"
+                )
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, ["theory direct: expected T, got F"])
+
+    def test_two_different_obstacles(self):
+        for old, new, theory in [
+            ("(ordinaryform,urgency)", "(formless,urgency)", "verse"),
+            ("(ordinaryform,pleasure)", "(ordinaryform,entry)", "form"),
+            ("(ordinaryform,painfulfeeling)", "(formless,painfulfeeling)", "form"),
+            ("(formless,hearing)", "(ordinaryform,hearing)", "formless"),
+            ("(formless,lowersupport)", "(ordinaryform,lowersupport)", "formless"),
+        ]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_here_and_there_are_scoped_to_the_five(self):
+        for old, new in [("(five,desire)", "(five,above)"), ("(five,above)", "(five,desire)")]:
+            with self.subTest(change=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("must_finish_above=F", results)
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_completion_does_not_locate_first_entry(self):
+        _, errors = self.change_valuation(
+            "(seeing,desire)", "(seeing,desire),(seeing,form),(seeing,formless)"
+        )
+        self.assertEqual(errors, ["theory verse: expected T, got F",
+                                  "theory completion_implies_entry: expected F, got T"])
+
+
+class SixArhatTests(MargaStudy):
+    filename = "VAK_6.56.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_partitive_possessors_and_agreement(self):
+        self.check_features([
+            ("matāḥ", "NUM=pl", "NUM=sg"),
+            ("teṣām", "REF=<six>", "REF=<five>"),
+            ("teṣām", "ROLE=partitive", "ROLE=possessor"),
+            ("śraddhā-adhimukti-jāḥ", "NUM=pl", "NUM=sg"),
+            ("sāmayikī", "GEN=f", "GEN=m"),
+            ("eṣām", "REF=<five>", "REF=<six>"),
+            ("akopyā", "GEN=f", "GEN=m"),
+            ("akopya-dharmaṇaḥ", "CASE=gen", "CASE=nom"),
+            ("akopya-dharmaṇaḥ", "NUM=sg", "NUM=pl"),
+        ])
+
+    def test_liberation_supplied_for_the_second_predicate(self):
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "matāḥ")
+        self.assertEqual((tree[1][0].label(), tree[1][0].leaves()), ("pañca", ["teṣām"]))
+        modes = tree[2]
+        self.assertEqual(modes.label(), "sāmayikī")
+        self.assertEqual(modes[:2], ["vimuktiḥ", "eṣām"])
+        self.assertEqual((modes[2].label(), modes[2].leaves()), ("akopyā", ["akopya-dharmaṇaḥ"]))
+
+    def test_five_of_six_share_prior_training(self):
+        study = self.verse_valuation(56)
+        six = {person for person, group in study["Member"] if group == "six"}
+        five = {person for person, group in study["Member"] if group == "five"}
+        self.assertEqual(five, {"fallible", "volition", "guarding", "steady", "penetration"})
+        self.assertEqual(six, five | {"fixed"})
+        self.assertEqual(study["HasFruit"], {(person, "arhatship") for person in six})
+        self.assertIn(("gentle", "faithresolved", "sixteenth"), self.verse_valuation(31)["Named"])
+        for person in five:
+            with self.subTest(person=person):
+                _, errors = self.change_valuation(
+                    f"({person},faithresolved)", f"({person},throughseeing)"
+                )
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+        # The affirmative statement about five leaves the history of the sixth open.
+        _, errors = self.change_valuation("Prior => {", "Prior => {(fixed,faithresolved),")
+        self.assertEqual(errors, [])
+
+    def test_steadiness_is_distinct_from_immovability(self):
+        results, errors = self.change_valuation(
+            "(steady,liberation,occasion)", "(steady,liberation,unshakeable)"
+        )
+        self.assertIn("same_fruit=T", results)
+        self.assertEqual(errors, [f"theory {name}: expected T, got F"
+                                  for name in ("verse", "modes", "stability")])
+
+    def test_what_depends_on_the_occasion(self):
+        for condition in ("requisites", "health", "place"):
+            with self.subTest(condition=condition):
+                results, errors = self.change_valuation(
+                    f"(five,manifestation,{condition})", f"(five,arhatship,{condition})"
+                )
+                self.assertIn("same_fruit=T", results)
+                self.assertIn("care=T", results)
+                self.assertEqual(errors, ["theory circumstances: expected T, got F"])
+
+    def test_immediate_successors_recover_both_cases_of_verse_50(self):
+        earlier = self.verse_valuation(50)
+        study = self.verse_valuation(56)
+        for person, group in study["Member"]:
+            if group != "six":
+                continue
+            with self.subTest(person=person):
+                case = "fixed" if person == "fixed" else "other"
+                self.assertEqual((person,) in study["MayFall"], (case,) in earlier["MayFall"])
+                self.assertEqual(
+                    {after for who, before, after in study["CanFollow"]
+                     if who == person and before == "exhaustion"},
+                    {after for who, before, after in earlier["CanFollow"]
+                     if who == case and before == "exhaustion"},
+                )
+
+    def test_possibility_of_falling_is_not_an_actual_fall(self):
+        results, errors = self.change_valuation(
+            "Falls => {}", "Falls => {fallible,volition,guarding,steady,penetration}"
+        )
+        self.assertIn("successor=T", results)
+        self.assertEqual(errors, ["theory inevitable: expected F, got T"])
+
+
+class ArhatDispositionTests(MargaStudy):
+    filename = "VAK_6.57.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_one_subject_and_two_plural_clauses(self):
+        self.check_features([
+            ("ataḥ", "ROLE=inference", "ROLE=time"),
+            ("asau", "NUM=sg", "NUM=pl"),
+            ("saḥ", "REF=<fixed>", "REF=<steady>"),
+            ("dṛṣṭi-prāpta-anvayaḥ", "CASE=nom", "CASE=gen"),
+            ("tat-gotrāḥ", "NUM=pl", "NUM=sg"),
+            ("kecit₁", "POS=first", "POS=second"),
+            ("kecit₂", "POS=second", "POS=first"),
+            ("uttāpanā-āgatāḥ", "NUM=pl", "NUM=sg"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "asamaya-muktaḥ")
+        self.assertEqual(tree[2].leaves(), ["ca", "saḥ"])
+        routes = tree[3]
+        self.assertEqual(routes.label(), "tat-gotrāḥ")
+        self.assertEqual(routes[:2], ["āditaḥ", "kecit₁"])
+        self.assertEqual((routes[2].label(), routes[2].leaves()), ("uttāpanā-āgatāḥ", ["kecit₂"]))
+
+    def test_at_will_does_not_require_continuous_presence(self):
+        results, errors = self.change_valuation("PresentNow => {}", "PresentNow => {(fixed,samadhi)}")
+        self.assertIn("occasion=T", results)
+        self.assertEqual(errors, ["theory continuous: expected F, got T"])
+
+    def test_two_routes_to_the_same_disposition(self):
+        for old, new in [
+            ("(first,volition),(natural,fixed)", "(first,guarding),(natural,fixed)"),
+            ("(second,fallible)", "(second,steady)"),
+            ("(second,volition),(traineechange,fixed)", "(second,guarding),(traineechange,fixed)"),
+        ]:
+            with self.subTest(change=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, ["theory two_routes: expected T, got F"])
+        _, errors = self.change_valuation("BySharpening => {", "BySharpening => {(first,fallible),")
+        self.assertEqual(errors, ["theory lowest: expected T, got F"])
+
+    def test_sharpening_after_arhatship_limits_the_lineage_claim(self):
+        self.assertIn(("sharp", "throughseeing", "sixteenth"), self.verse_valuation(31)["Named"])
+        results, errors = self.change_valuation("Former => {", "Former => {(late,throughseeing),")
+        self.assertIn("verse=T", results)
+        self.assertEqual(errors, ["theory timing: expected T, got F",
+                                  "theory universal_history: expected F, got T"])
+
+    def test_capacity_and_necessary_occurrence(self):
+        study = self.verse_valuation(57)
+        self.assertEqual(study["Can"] - study["Occurs"],
+                         {("fallible", "regress"), ("penetration", "advance")})
+        results, errors = self.change_valuation(
+            "Occurs => {}", "Occurs => {(fallible,regress),(penetration,advance)}"
+        )
+        self.assertIn("capacities=T", results)
+        self.assertEqual(errors, ["theory inevitable: expected F, got T"])
+
+    def test_same_application_different_faculties(self):
+        study = self.verse_valuation(57)
+        self.assertEqual(dict(study["Practice"]), {
+            "fallible": "deficient", "volition": "deficient", "guarding": "continuous",
+            "steady": "careful", "penetration": "both", "fixed": "both",
+        })
+        self.assertEqual(dict(study["Faculty"]), {"penetration": "gentle", "fixed": "sharp"})
+
+    def test_realm_distribution_depends_on_the_reading(self):
+        study = self.verse_valuation(57)
+        self.assertEqual(study["Realm"], self.verse_valuation(55)["Realm"])
+        types = {person for person, group in self.verse_valuation(56)["Member"] if group == "six"}
+        self.assertEqual(study["Disposition"], {(person,) for person in types})
+        for reading, (realm,) in product(("possible", "necessary"), study["Realm"]):
+            with self.subTest(reading=reading, realm=realm):
+                allowed = {t for mode, r, t in study["Allows"] if (mode, r) == (reading, realm)}
+                expected = types if reading == "possible" or realm == "desire" else {"steady", "fixed"}
+                self.assertEqual(allowed, expected)
+
+
+class RegressionTests(MargaStudy):
+    filename = "VAK_6.58.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_two_ablatives_and_scopes_of_negation(self):
+        self.check_features([
+            ("gotrāt", "CASE=abl", "CASE=gen"),
+            ("caturṇām", "CASE=gen", "CASE=abl"),
+            ("pañcānām", "NUM=pl", "NUM=sg"),
+            ("phalāt", "CASE=abl", "CASE=nom"),
+            ("na₁", "SCOPE=original", "SCOPE=verb"),
+            ("pūrvakāt", "GEN=n", "GEN=m"),
+            ("śaikṣa-", "FORM=stem", "FORM=plural"),
+            ("ṣaṭ-gotrāḥ", "NUM=pl", "NUM=sg"),
+            ("na₂", "SCOPE=verb", "SCOPE=original"),
+            ("darśane", "CASE=loc", "CASE=ins"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "hāniḥ")
+        self.assertEqual([(t.label(), t.leaves()) for t in tree[:3]], [
+            ("gotrāt", ["caturṇām"]), ("phalāt", ["pañcānām"]), ("pūrvakāt", ["na₁"]),
+        ])
+        self.assertEqual(tree[-1].label(), "asti")
+        self.assertEqual(tree[-1].leaves(), ["saṃcāraḥ", "na₂", "darśane"])
+
+    def test_four_and_five_recover_the_received_account(self):
+        study = self.verse_valuation(58)
+        five = {t for t, in self.verse_valuation(56)["MayFall"]}
+        self.assertEqual({t for t, group in study["Member"] if group == "five"}, five)
+        self.assertEqual({t for t, group in study["Member"] if group == "four"},
+                         five - {"fallible"})
+        for obj in ("disposition", "fruit"):
+            with self.subTest(target=obj):
+                _, errors = self.change_valuation(
+                    f"(vaibhasika,volition,{obj})", f"(vaibhasika,fixed,{obj})"
+                )
+                self.assertEqual(errors, ["theory counts: expected T, got F"])
+
+    def test_three_through_seven_possible_courses(self):
+        study = self.verse_valuation(58)
+        order = ["fallible", "volition", "guarding", "steady", "penetration"]
+        for index, kind in enumerate(order):
+            with self.subTest(kind=kind):
+                courses = {course for t, course in study["Course"] if t == kind}
+                self.assertEqual(courses, {"final", "change", "training"} | set(order[:index]))
+                self.assertEqual(len(courses), 3 + index)
+
+    def test_first_disposition_and_first_fruit_are_both_protected(self):
+        for obj in ("disposition", "fruit"):
+            with self.subTest(target=obj):
+                _, errors = self.change_valuation("LoseFrom => {", f"LoseFrom => {{(first,{obj}),")
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_nonreturn_can_itself_be_first(self):
+        self.assertIn(("persontwo", "nonreturn", "sixteenth"),
+                      self.verse_valuation(31)["Established"])
+        for fruit in ("nonreturn", "streamentry"):
+            person = "direct" if fruit == "nonreturn" else "gradual"
+            with self.subTest(first=fruit):
+                results, errors = self.change_valuation(
+                    "MayLoseFruit => {", f"MayLoseFruit => {{({person},{fruit}),"
+                )
+                self.assertIn("two_histories=T", results)
+                self.assertEqual(errors, ["theory first_personal: expected T, got F"])
+
+    def test_false_predication_preserves_the_support(self):
+        for old, new in [("(selfview,truths)", "(selfview,self)"),
+                         ("(agreeable,form)", "(agreeable,form),(self,form)")]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, ["theory false_view: expected T, got F"])
+
+    def test_conceding_loss_of_abiding_does_not_concede_loss_of_fruit(self):
+        results, errors = self.change_valuation(
+            "(sautrantika,fallible,abiding)",
+            "(sautrantika,fallible,abiding),(sautrantika,fallible,fruit)",
+        )
+        self.assertIn("counts=T", results)
+        self.assertEqual(errors, ["theory concession: expected T, got F",
+                                  "theory substitution: expected F, got T"])
+
+    def test_dasottara_distinguishes_production_and_realization(self):
+        _, errors = self.change_valuation("(occasion,produce)", "(occasion,realize)")
+        self.assertEqual(errors, ["theory two_tasks: expected T, got F"])
+
+    def test_both_horns_of_the_antidote_argument(self):
+        for old, new in [("CanRecur => {residual}", "CanRecur => {residual,effective}"),
+                         ("Arhat => {effective}", "Arhat => {effective,residual}")]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, ["theory antidote: expected T, got F",
+                                          "theory recurrence: expected F, got T"])
+
+    def test_transition_requires_room_for_preparation(self):
+        for event, theory in [("application", "transition"), ("transition", "verse")]:
+            with self.subTest(event=event):
+                _, errors = self.change_valuation("OccursIn => {", f"OccursIn => {{({event},seeing),")
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class ThreeSensesOfLossTests(MargaStudy):
+    filename = "VAK_6.59.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_roles_of_the_two_adverbs_and_the_ordinals(self):
+        self.check_features([
+            ("tridhā₁", "ROLE=division", "ROLE=distribution"),
+            ("jñeyā", "GEN=f", "GEN=m"),
+            ("antyā", "NUM=sg", "NUM=pl"),
+            ("śāstuḥ", "CASE=gen", "CASE=nom"),
+            ("madhyā", "GEN=f", "GEN=m"),
+            ("ca", "ROLE=addition", "ROLE=contrast"),
+            ("anyasya", "CASE=gen", "CASE=nom"),
+            ("tridhā₂", "ROLE=distribution", "ROLE=division"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "jñeyā")
+        self.assertEqual(tree[2].leaves(), ["prāpta-", "aprāpta-"])
+        distribution = tree[3]
+        self.assertEqual((distribution.label(), distribution[0]), ("antyā", "śāstuḥ"))
+        self.assertEqual(distribution[1].leaves(), ["akopyasya", "ca"])
+        self.assertEqual(distribution[2].leaves(), ["anyasya", "tu"])
+
+    def test_all_nine_cells_and_their_order(self):
+        study = self.verse_valuation(59)
+        senses = ("loss", "shortfall", "nonuse")
+        self.assertEqual(study["Order"], {("decline", *senses)})
+        for n, person in enumerate(("buddha", "fixed", "other"), start=1):
+            expected = set(senses[-n:])
+            self.assertEqual({k for who, k in study["Applies"] if who == person}, expected)
+            for sense in senses:
+                with self.subTest(person=person, sense=sense):
+                    cell = f"({person},{sense})"
+                    if sense in expected:
+                        _, errors = self.change_valuation(cell, f"(elsewhere,{sense})")
+                    else:
+                        _, errors = self.change_valuation("Applies => {", "Applies => {" + cell + ",")
+                    self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_three_definitions_and_active_exercise(self):
+        study = self.verse_valuation(59)
+        self.assertEqual(study["Kind"], {
+            ("lostgain", "loss"), ("excellence", "shortfall"), ("teaching", "nonuse"),
+        })
+        self.assertEqual(study["HeldNow"] & study["Manifest"], {("using",)})
+        for old, new, theory in [
+            ("HeldBefore => {lostgain,", "HeldBefore => {", "attained"),
+            ("WithinReach => {excellence}", "WithinReach => {}", "unattained"),
+            ("Manifest => {using}", "Manifest => {}", "exercise"),
+        ]:
+            with self.subTest(change=new):
+                _, errors = self.change_valuation(old, new)
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_teaching_preserves_possession_without_present_exercise(self):
+        results, errors = self.change_valuation("Manifest => {using}", "Manifest => {using,teaching}")
+        self.assertIn("attained=T", results)
+        self.assertEqual(errors, ["theory exercise: expected T, got F",
+                                  "theory constant_presence: expected F, got T"])
+
+    def test_security_for_six_does_not_make_six_immovable_types(self):
+        study = self.verse_valuation(59)
+        types = {person for person, group in self.verse_valuation(56)["Member"] if group == "six"}
+        self.assertEqual(study["Arhat"], {(person,) for person in types})
+        self.assertEqual(study["SecureFor"], {
+            ("opponentofloss", person, "liberation") for person in types
+        })
+        _, errors = self.change_valuation(
+            "ImmovableType => {fixed}", "ImmovableType => {" + ",".join(sorted(types)) + "}"
+        )
+        self.assertEqual(errors, ["theory reply: expected T, got F",
+                                  "theory same_designation: expected F, got T"])
+
+
+class MargaChangeToImmovabilityTests(MargaStudy):
+    filename = "VAK_6.60.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_negations_object_and_count(self):
+        self.check_features([
+            ("na₁", "SCOPE=death", "SCOPE=act"),
+            ("phala-bhraṣṭaḥ", "NUM=sg", "NUM=pl"),
+            ("tat", "CASE=acc", "CASE=nom"),
+            ("akāryam", "GEN=neut", "GEN=m"),
+            ("karoti", "PER=third", "PER=first"),
+            ("na₂", "SCOPE=act", "SCOPE=death"),
+            ("pathāḥ", "NUM=pl", "NUM=sg"),
+            ("nava", "CASE=nom", "CASE=acc"),
+            ("akopye", "CASE=loc", "CASE=abl"),
+            ("ati-sevanāt", "CASE=abl", "CASE=loc"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual((tree.label(), tree[0], tree[1]), ("mriyate", "na₁", "phala-bhraṣṭaḥ"))
+        self.assertEqual((tree[2].label(), tree[2][1]), ("karoti", "na₂"))
+        self.assertEqual((tree[2][0].label(), tree[2][0][0]), ("akāryam", "tat"))
+        self.assertEqual(tree[3].leaves(), ["vimukti-", "ānantarya-", "nava", "akopye", "ati-sevanāt"])
+
+    def test_death_and_conduct_are_independent(self):
+        results, errors = self.change_valuation("Dies => {death}", "Dies => {death,lapse}")
+        self.assertIn("standard=T", results)
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+        results, errors = self.change_valuation("(lapse,permitted)", "(lapse,contrary)")
+        self.assertIn("recovery=T", results)
+        self.assertEqual(errors, ["theory verse: expected T, got F",
+                                  "theory standard: expected T, got F"])
+
+    def test_recovery_before_death_is_explicit_in_the_gloss(self):
+        for step in ("(lapse,returning)", "(returning,death)", "(returning,arhatship)"):
+            with self.subTest(step=step):
+                results, errors = self.change_valuation(step, "(elsewhere,elsewhere)")
+                self.assertIn("verse=T", results)
+                self.assertEqual(errors, ["theory recovery: expected T, got F"])
+        _, errors = self.change_valuation("Fallen => {lapse}", "Fallen => {}")
+        self.assertIn("theory recovery: expected T, got F", errors)
+
+    def test_late_change_of_faculties_preserves_the_fruit(self):
+        study = self.verse_valuation(60)
+        self.assertEqual(study["Change"], {("late", "penetration", "fixed")})
+        self.assertIn(("late", "fixed"), self.verse_valuation(57)["BySharpening"])
+        self.assertEqual(study["HasFruit"], {
+            pair for pair in self.verse_valuation(56)["HasFruit"]
+            if pair[0] in {"penetration", "fixed"}
+        })
+        _, errors = self.change_valuation("(fixed,arhatship)", "(fixed,newfruit)")
+        self.assertEqual(errors, ["theory change: expected T, got F"])
+
+    def test_nine_of_each(self):
+        self.assertEqual(self.verse_valuation(60)["Count"], {
+            ("fixed", kind, "nine") for kind in ("release", "uninterrupted")
+        })
+        for kind in ("release", "uninterrupted"):
+            with self.subTest(kind=kind):
+                _, errors = self.change_valuation(f"(fixed,{kind},nine)", f"(fixed,{kind},one)")
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_both_paths_have_strengthened_the_prior_disposition(self):
+        for path in ("training", "beyond"):
+            with self.subTest(path=path):
+                _, errors = self.change_valuation(f"({path},gentle)", f"({path},fixed)")
+                self.assertEqual(errors, ["theory formation: expected T, got F"])
+        _, errors = self.change_valuation("(habituation,gentle)", "(habituation,fixed)")
+        self.assertEqual(errors, ["theory formation: expected T, got F",
+                                  "theory new_disposition_already_habituated: expected F, got T"])
+
+
+class MargaFacultyGroundTests(MargaStudy):
+    filename = "VAK_6.61.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_singular_each_plural_quality_and_accusative_grounds(self):
+        self.check_features([
+            ("dṛṣṭyāptatāyām", "CASE=loc", "CASE=gen"),
+            ("ekaikaḥ", "NUM=sg", "NUM=pl"),
+            ("anāsravāḥ", "NUM=pl", "NUM=sg"),
+            ("nṛṣu", "CASE=loc", "CASE=acc"),
+            ("vardhanam", "NUM=sg", "NUM=pl"),
+            ("aśaikṣaḥ", "CASE=nom", "CASE=acc"),
+            ("nava", "CASE=acc", "CASE=nom"),
+            ("niśritya", "OBJ=acc", "OBJ=loc"),
+            ("bhūmīḥ", "CASE=acc", "CASE=loc"),
+            ("śaikṣaḥ", "CASE=nom", "CASE=acc"),
+            ("ṣaṭ", "NUM=pl", "NUM=sg"),
+            ("yataḥ", "ROLE=cause", "ROLE=contrast"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual((tree.label(), tree[2]), ("vardhanam", "nṛṣu"))
+        self.assertEqual(tree[3].label(), "niśritya")
+        self.assertEqual(tree[3][3].leaves(), ["śaikṣaḥ", "tu", "yataḥ"])
+
+    def test_counts_for_both_changes_with_common_preparation(self):
+        study = self.verse_valuation(61)
+        pairs = {"uninterrupted", "release"}
+        self.assertEqual(study["Count"], self.verse_valuation(60)["Count"] | {
+            ("throughseeing", kind, "one") for kind in pairs
+        } | {(target, "preparation", "one") for target in ("throughseeing", "fixed")})
+        for kind in pairs | {"preparation"}:
+            with self.subTest(kind=kind):
+                _, errors = self.change_valuation(
+                    f"(throughseeing,{kind},one)", f"(throughseeing,{kind},nine)"
+                )
+                theory = "preparation" if kind == "preparation" else "verse"
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_scope_of_uncontaminated_in_both_changes(self):
+        study = self.verse_valuation(61)
+        self.assertEqual(study["Direct"], set(product(
+            ("throughseeing", "fixed"), ("uninterrupted", "release")
+        )))
+        line = next(row for row in self.study.splitlines() if row.startswith("Uncontaminated =>"))
+        for target, kind in study["Direct"]:
+            cell = f"({target},{kind})"
+            with self.subTest(cell=cell):
+                _, errors = self.change_valuation(line, line.replace(cell, "(elsewhere,other)"))
+                self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_ground_counts_against_six_and_eight_earlier_grounds(self):
+        study = self.verse_valuation(61)
+        six = {ground for ground, in self.verse_valuation(20)["CommonGround"]}
+        eight = {g for g, group in self.verse_valuation(48)["Member"] if group == "noble"}
+        nine = eight | {"access"}
+        self.assertEqual(nine - six, {"space", "consciousness", "nothingness"})
+        self.assertEqual(study["GroundCount"], {("training", "six"), ("beyond", "nine")})
+        self.assertEqual(study["MayUse"], {
+            (status, ground)
+            for status, grounds in [("training", six), ("beyond", nine)] for ground in grounds
+        })
+        for status, number, theory in [("training", 6, "six_grounds"), ("beyond", 9, "nine_grounds")]:
+            self.assertEqual(sum(who == status for who, _ in study["MayUse"]), number)
+            _, errors = self.change_valuation(f"({status},intermediate)", f"({status},summit)")
+            self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_formless_ground_does_not_license_formless_birth(self):
+        results, errors = self.change_valuation(
+            "(strengthening,human)", "(strengthening,human),(strengthening,formless)"
+        )
+        self.assertIn("human_arhat=T", results)
+        self.assertIn("nine_grounds=T", results)
+        self.assertEqual(errors, ["theory verse: expected T, got F",
+                                  "theory birth_from_ground: expected F, got T"])
+
+    def test_reason_continues_with_the_trainee(self):
+        results, errors = self.change_valuation("(training,nextverse)", "(beyond,nextverse)")
+        self.assertIn("six_grounds=T", results)
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+
+class MargaFruitPathAndNinePersonsTests(MargaStudy):
+    filename = "VAK_6.62.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_two_objects_and_masculine_possessive_compound(self):
+        self.check_features([
+            ("sa-viśeṣam", "GEN=neut", "GEN=m"),
+            ("phalam₁", "CASE=acc", "CASE=nom"),
+            ("tyaktvā", "OBJ=acc", "OBJ=gen"),
+            ("phalam₂", "ROLE=result", "ROLE=prior"),
+            ("āpnoti", "NUM=sg", "NUM=pl"),
+            ("vardhayan", "CASE=nom", "CASE=acc"),
+            ("dvau", "NUM=du", "NUM=pl"),
+            ("śrāvakāḥ", "NUM=pl", "NUM=du"),
+            ("nava", "CASE=nom", "CASE=acc"),
+            ("ete", "GEN=m", "GEN=neut"),
+            ("navadhā-indriyāḥ", "GEN=m", "GEN=neut"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual((tree.label(), tree[1], tree[2]), ("āpnoti", "phalam₂", "vardhayan"))
+        self.assertEqual((tree[0].label(), tree[0][0].label()), ("tyaktvā", "phalam₁"))
+        self.assertEqual(tree[0].leaves(), ["sa-viśeṣam"])
+        these = tree[3][0]
+        self.assertEqual((these.label(), these[2]), ("ete", "nava"))
+        self.assertEqual([group.label() for group in these[:2]], ["buddhau", "śrāvakāḥ"])
+
+    def test_only_the_fruit_path_is_gained(self):
+        study = self.verse_valuation(62)
+        self.assertEqual(study["Counterpart"], {
+            ("priorfruit", "fruitpath"), ("furtherpath", "sharpadvance")
+        })
+        results, errors = self.change_valuation(
+            "(practitioner,fruitpath)", "(practitioner,fruitpath),(practitioner,sharpadvance)"
+        )
+        self.assertIn("verse=T", results)
+        self.assertIn("same_rank=T", results)
+        self.assertEqual(errors, ["theory only_fruit_path: expected T, got F",
+                                  "theory parallel_gain: expected F, got T"])
+
+    def test_change_of_faculties_and_change_of_fruit_rank_are_distinct(self):
+        for old, new in [
+            ("(fruitpath,oncereturn)", "(fruitpath,nonreturn)"),
+            ("(fruitpath,sharp)", "(fruitpath,gentle)"),
+        ]:
+            with self.subTest(change=new):
+                results, errors = self.change_valuation(old, new)
+                self.assertIn("only_fruit_path=T", results)
+                self.assertEqual(errors, ["theory same_rank: expected T, got F"])
+
+    def test_ground_reason_completes_previous_question(self):
+        previous = self.verse_valuation(61)
+        study = self.verse_valuation(62)
+        self.assertEqual(previous["OpensReason"], {("training", "nextverse")})
+        self.assertEqual(study["LowerFormless"], previous["LowerFormless"])
+        self.assertEqual(study["MayUse"], {p for p in previous["MayUse"] if p[0] == "training"})
+        for ground, in study["LowerFormless"]:
+            with self.subTest(ground=ground):
+                _, errors = self.change_valuation(
+                    f"({ground},arhatship)", f"({ground},nonreturn)"
+                )
+                self.assertEqual(errors, ["theory six_ground_reason: expected T, got F"])
+
+    def test_the_six_dispositions_account_for_all_nine(self):
+        study = self.verse_valuation(62)
+        previous = self.verse_valuation(56)["Member"]
+        five = {x for x, group in previous if group == "five"}
+        six = {x for x, group in previous if group == "six"}
+        groups = {group: {x for x, g in study["Member"] if g == group}
+                  for group in ("persons", "disciples", "buddhas")}
+        self.assertEqual(groups["disciples"], five | {"natural", "sharpened"})
+        self.assertEqual(groups["buddhas"], {"pratyeka", "buddha"})
+        for group, size in (("persons", 9), ("disciples", 7), ("buddhas", 2)):
+            self.assertEqual(len(groups[group]), size)
+        self.assertEqual({d for _, d in study["Disposition"]}, six)
+        self.assertEqual(study["Disposition"], {(p, p if p in five else "fixed")
+                                                for p in groups["persons"]})
+
+    def test_immovable_includes_both_histories_and_both_buddhas(self):
+        for person in ("natural", "sharpened", "pratyeka", "buddha"):
+            with self.subTest(person=person):
+                _, errors = self.change_valuation(f"({person},fixed)", f"({person},steady)")
+                theory = "histories" if person in {"natural", "sharpened"} else "buddhas"
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+
+class MargaSevenNamesTests(MargaStudy):
+    filename = "VAK_6.63.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_shared_reference_and_distributive_dual(self):
+        self.check_features([
+            ("ubhayataḥ", "ENDING=tas", "ENDING=other"),
+            ("kṛtāḥ", "GEN=m", "GEN=neut"),
+            ("pudgalāḥ", "CASE=nom", "CASE=acc"),
+            ("sapta", "NUM=pl", "NUM=du"),
+            ("ṣaṭ", "NUM=pl", "NUM=du"),
+            ("ete", "REF=<noble>", "REF=<other>"),
+            ("dvau₁", "NUM=du", "NUM=pl"),
+            ("dvau₂", "SEM=<two>", "SEM=<three>"),
+            ("mārga-traye", "GEN=neut", "GEN=m"),
+            ("yataḥ", "ROLE=cause", "ROLE=contrast"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual((tree.label(), tree[0].label()), ("kṛtāḥ", "ubhayataḥ"))
+        self.assertEqual(tree[0].leaves(), ["prayoga-", "akṣa-", "samāpatti-", "vimukti-"])
+        self.assertEqual((tree[1].label(), tree[1][0]), ("pudgalāḥ", "sapta"))
+        self.assertEqual(tree[2][2].leaves(), ["dvau₂", "mārga-traye", "yataḥ"])
+
+    def test_five_grounds_and_seven_designations(self):
+        study = self.verse_valuation(63)
+        self.assertEqual(study["NamedBy"], {
+            ("faithfollower", "application"), ("dharmafollower", "application"),
+            ("faithresolved", "faculty"), ("throughseeing", "faculty"),
+            ("witness", "attainment"), ("wisefree", "liberation"), ("bothfree", "both"),
+        })
+        self.assertEqual(study["Joint"], {("both", "attainment", "liberation")})
+        _, errors = self.change_valuation("Joint => {(both,attainment", "Joint => {(both,faculty")
+        self.assertEqual(errors, ["theory verse: expected T, got F"])
+
+    def test_two_on_each_path_with_changed_final_pair(self):
+        study = self.verse_valuation(63)
+        seeing = {name for name, in self.verse_valuation(30)["Follower"]}
+        cultivation = {name for _, name, _ in self.verse_valuation(31)["Named"]}
+        groups = {"seeing": seeing, "cultivation": cultivation, "beyond": {"timed", "independent"}}
+        self.assertEqual(study["Path"], {(path,) for path in groups})
+        self.assertEqual(len(study["Position"]), 6)
+        for path, expected in groups.items():
+            self.assertEqual(len(expected), 2)
+            self.assertEqual({name for p, name in study["Position"] if p == path}, expected)
+        names = {name for name, _ in study["NamedBy"]}
+        positions = {name for _, name in study["Position"]}
+        self.assertEqual(names - positions, {"witness", "wisefree", "bothfree"})
+        self.assertEqual(positions - names, {"timed", "independent"})
+
+    def test_samapatti_and_liberation_cross_the_path_pairs(self):
+        study = self.verse_valuation(63)
+        self.assertEqual(study["DirectlyRealizes"], {("witness", "cessation")})
+        cases = set(product(("wisefree", "bothfree"), ("timed", "independent")))
+        cases.update({("witness", "faithresolved"), ("witness", "throughseeing")})
+        self.assertEqual(study["Compatible"], cases)
+        for name, position in cases:
+            with self.subTest(name=name, position=position):
+                _, errors = self.change_valuation(f"({name},{position})", f"({name},other)")
+                theory = "witness_placement" if name == "witness" else "liberated_pairs"
+                self.assertEqual(errors, [f"theory {theory}: expected T, got F"])
+
+    def test_both_buddhas_remain_in_the_seven(self):
+        buddhas = {name for name, group in self.verse_valuation(62)["Member"] if group == "buddhas"}
+        self.assertEqual(self.verse_valuation(63)["Included"], {(b, "bothfree") for b in buddhas})
+
+    def test_faith_follower_factors_against_the_sanskrit_sum(self):
+        study = self.verse_valuation(63)
+        moments = self.verse_valuation(28)
+        seeing = moments["Seeing"]
+        self.assertEqual(len(seeing & moments["Acceptance"]), 8)
+        self.assertEqual(len(seeing & moments["Knowing"]), 7)
+        self.assertFalse(seeing & moments["Cultivation"])
+        dispositions = {x for x, group in self.verse_valuation(56)["Member"] if group == "five"}
+        grounds = self.verse_valuation(47)["Ground"] - {("summit",)}
+        factors = {kind: int(n) for kind, n in study["Factor"]}
+        self.assertEqual(factors, {
+            "faculty": 3, "disposition": len(dispositions), "moment": len(seeing),
+            "dispassion": 1 + 9 * len(grounds), "birth": 3 + 6,
+        })
+        combined = prod(factors.values())
+        self.assertEqual(combined, 100_000 + 47_000 + 800 + 25)
+        self.assertEqual(study["Total"], {("faithfollower", str(combined))})
+        self.assertEqual(combined // len(dispositions), 29_565)
+
+
+class MargaLiberationAndTraineeTests(MargaStudy):
+    filename = "VAK_6.64.md"
+
+    def test_verse_and_commentary(self):
+        self.check_study()
+
+    def test_ellipsis_instrumentals_and_passive(self):
+        self.check_features([
+            ("nirodha-lābhī", "CASE=nom", "CASE=acc"),
+            ("ubhayataḥ", "SCOPE=first", "SCOPE=both"),
+            ("vimuktaḥ", "NUM=sg", "NUM=pl"),
+            ("prajñayā", "CASE=ins", "CASE=nom"),
+            ("itaraḥ", "GEN=m", "GEN=neut"),
+            ("phalaiḥ", "NUM=pl", "NUM=sg"),
+            ("phalaiḥ", "CASE=ins", "CASE=loc"),
+            ("pūrṇaḥ", "CASE=nom", "CASE=acc"),
+            ("śaikṣaḥ", "NUM=sg", "NUM=pl"),
+            ("abhidhīyate", "VOICE=pass", "VOICE=active"),
+        ])
+        grammar = DependencyGrammar.fromstring(self.grammar["nltk-dep"])
+        (tree,) = ProjectiveDependencyParser(grammar).parse(self.tokens)
+        self.assertEqual(tree.label(), "abhidhīyate")
+        self.assertEqual(tree[0].label(), "vimuktaḥ")
+        self.assertEqual(tree[0][2].label(), "itaraḥ")
+        self.assertEqual(tree[0][2].leaves(), ["prajñayā"])
+        self.assertEqual(tree[1].leaves(), ["samāpatti-", "indriya-"])
+        self.assertEqual(tree[2:], ["pūrṇaḥ", "śaikṣaḥ"])
+
+    def test_both_arhats_share_the_power_but_only_one_has_the_title(self):
+        study = self.verse_valuation(64)
+        titles = {name for name, basis in self.verse_valuation(63)["NamedBy"]
+                  if basis in {"liberation", "both"}}
+        self.assertEqual({name for _, name in study["Named"]}, titles)
+        self.assertEqual(study["Arhat"], {("dual",), ("other",)})
+        self.assertEqual(study["Named"], {("dual", "bothfree"), ("other", "wisefree")})
+        self.assertEqual(study["By"], {("dual", "prajna"), ("other", "prajna"), ("dual", "samadhi")})
+        for person, in study["Arhat"]:
+            _, errors = self.change_valuation(
+                f"({person},prajna,afflictions)", f"({person},samadhi,afflictions)"
+            )
+            self.assertEqual(errors, ["theory shared_power: expected T, got F"])
+
+    def test_samadhi_frees_from_the_obstruction_to_releases(self):
+        results, errors = self.change_valuation(
+            "(dual,samadhi,releasebarrier)", "(other,samadhi,releasebarrier)"
+        )
+        self.assertIn("shared_power=T", results)
+        self.assertEqual(errors, ["theory second_power: expected T, got F"])
+
+    def test_possession_of_cessation_can_belong_to_a_trainee(self):
+        study = self.verse_valuation(64)
+        holders = {(who,) for who, what in study["Has"] if what == "cessation"}
+        self.assertEqual(holders & study["Arhat"], {("dual",)})
+        self.assertEqual(holders & study["Trainee"], study["Witness"])
+        self.assertTrue(study["Arhat"].isdisjoint(study["Trainee"]))
+        self.assertIn(("fifth",), study["Witness"])
+        _, errors = self.change_valuation("Arhat => {dual,other}", "Arhat => {dual,other,fifth}")
+        self.assertIn("theory verse: expected T, got F", errors)
+        self.assertIn("theory still_training: expected T, got F", errors)
+
+    def test_all_seven_nonempty_combinations(self):
+        study = self.verse_valuation(64)
+        respects = ("fruit", "faculty", "attainment")
+        observed = {frozenset(r for person, r in study["InRespect"] if person == who)
+                    for who, in study["Trainee"]}
+        self.assertEqual(len(observed), 5)
+        for bits in product((False, True), repeat=3):
+            if not any(bits):
+                continue
+            combination = frozenset(r for r, present in zip(respects, bits) if present)
+            with self.subTest(respects=combination):
+                self.assertEqual(combination in observed,
+                                 "attainment" not in combination or "fruit" in combination)
+
+    def test_each_excluded_combination_violates_the_fruit_condition(self):
+        for who in ("fourth", "fifth"):
+            with self.subTest(case=who):
+                _, errors = self.change_valuation(f"({who},fruit)", f"({who},other)")
+                self.assertIn("theory without_fruit: expected T, got F", errors)
+
+    def test_positive_sanskrit_reading_preserves_the_final_exclusion(self):
+        study = self.verse_valuation(64)
+        self.assertEqual(study["ReportedWitness"], {
+            ("sanskrit", "third", "yes"), ("paramartha", "third", "no"),
+            ("xuanzang", "third", "no"),
+        })
+        alternate = self.study.replace("Witness => {fourth,fifth}", "Witness => {third,fourth,fifth}")
+        alternate = alternate.replace("Has => {", "Has => {(third,cessation),")
+        alternate = alternate.replace("InRespect => {", "InRespect => {(third,attainment),")
+        results, errors = check_logic(alternate, strict=True)
+        self.assertIn("without_fruit=T", results)
+        self.assertIn("attainment=T", results)
+        self.assertEqual(errors, ["theory third_reading: expected T, got F"])
 
 
 if __name__ == "__main__":

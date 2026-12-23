@@ -14,261 +14,319 @@ saviśeṣaṃ phalaṃ tyaktvā phalam āpnoti vardhayan |
 dvau buddhau śrāvakāḥ sapta navaite navadhendriyāḥ || 6.62 ||
 ```
 
-The Bhāṣya prevents two conflations. Faculty-strengthening replaces the weak-faculty fruit-and-Path complex with its sharp-faculty counterpart; it is not merely an unchanged fruit receiving an added quality. Also, the seven Śrāvakas counted here are not the separate sevenfold enumeration of all noble persons introduced after this verse.
+Read the first half straight on from *yataḥ*, “because,”
+at the end of [6.61](VAK_6.61.md). The word *phalam* occurs
+twice. Only the first occurrence has *saviśeṣam*. What does
+the practitioner give up that is missing from what is gained?
+
+The text agrees with `vakobhau.txt`, lines 1128–1129, and
+[Pradhan, p. 379, lines 13 and 18](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=199).
+[Gokhale, p. 95, VI.63](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+has *sapta caite navavidhendriyāḥ*. His *navavidha-* makes
+particularly clear how to construe the last word here.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| **sa-viśeṣam** | neuter accusative singular possessive compound | together with its specific determination |
-| **phalam** | neuter accusative singular | fruit |
-| **tyaktvā** | absolutive from √*tyaj* | having relinquished |
-| **āpnoti** | third-person singular present active | attains |
-| **vardhayan** | masculine nominative singular present participle | one strengthening [the faculties] |
-| **dvau buddhau** | masculine nominative dual | two Buddhas |
-| **śrāvakāḥ sapta** | masculine nominative plural with numeral | seven Śrāvakas |
-| **nava ete** | masculine nominative plural | these nine |
-| **navadhā** | indeclinable numeral-adverb | ninefold |
-| **indriyāḥ** | masculine nominative plural | faculties; the Bhāṣya relates their ninefold differentiation to nine persons |
+| *sa-viśeṣam* | adjective, neuter accusative singular | together with the advance beyond it |
+| *phalam* | neuter accusative singular | fruit relinquished |
+| *tyaktvā* | absolutive of √tyaj | having given up |
+| *phalam* | neuter accusative singular | fruit attained |
+| *āpnoti* | present active, third singular of √āp | attains |
+| *vardhayan* | present active participle of the causative of √vṛdh, masculine nominative singular | one strengthening [the faculties] |
+| *dvau* | masculine nominative dual | two |
+| *buddhau* | masculine nominative dual | Buddhas |
+| *śrāvakāḥ* | masculine nominative plural | disciples |
+| *sapta* | cardinal, nominative plural | seven |
+| *nava* | cardinal, nominative plural | nine [persons] |
+| *ete* | demonstrative, masculine nominative plural | these, resuming both groups |
+| *navadhā-indriyāḥ* | possessive compound, masculine nominative plural | whose faculties are graded nine ways |
 
-Pada sequence: `sa-viśeṣam · phalam · tyaktvā · phalam · āpnoti · vardhayan · dvau · buddhau · śrāvakāḥ · sapta · nava · ete · navadhā · indriyāḥ`.
-
-The Bhāṣya makes **viśeṣa** concrete as the weak-faculty Path qualifying the fruit and identifies what is newly acquired as the corresponding fruit-and-Path of the sharp-faculty disposition.
+```text
+# tokens: sa-viśeṣam phalam₁ tyaktvā phalam₂ āpnoti vardhayan dvau buddhau śrāvakāḥ sapta nava ete navadhā-indriyāḥ
+```
 
 ## 4. Grammar
 
-The participle **vardhayan** supplies the subject of **āpnoti**: one strengthening the faculties attains a fruit. The absolutive **tyaktvā** marks the prior operation, while **saviśeṣaṃ phalam** is its object: the fruit together with its former specification is relinquished.
+**One agent, two objects.** Restore *indriyāṇi* with
+*vardhayan* from the question of 6.61. The prose substitutes
+*indriyāṇi … saṃcaran*, “changing the faculties.” The participle
+names the agent of both *tyaktvā* and *āpnoti*. The absolutive
+orders the relinquishment before the acquisition. It says
+nothing about the length of an interval between them.
 
-The second half contains an enumerative equation:
+Read *saviśeṣam phalam* with *tyaktvā*. Both final nasals
+appear as anusvāra before consonants. The second *phalam*
+keeps its *m* before *āpnoti*. The subscripts in the grammar
+mark syntactic positions. They make no decision about whether
+the practitioner has advanced to a higher fruit.
 
-```text
-two Buddhas
-    + seven Śrāvakas
-    = nine persons
+**The missing adjective.** The commentary opens out the
+first object into *phalaṃ phalaviśiṣṭaṃ ca … mārgam*,
+“the fruit and the Path surpassing the fruit.” Compare the
+same adjective in [6.32](VAK_6.32.md). On the other side
+it has *phalamārgam eva*, “only the Path of the fruit.”
+Here *eva* tells us just how far to carry the parallel.
+The grammar represents the expanded first object and the
+bare second object separately.
+
+**Who are the nine?** The numeral precedes the dual *buddhau*
+and follows the plural *śrāvakāḥ*. In *nava + ete* the vowels
+*a + e* give *ai*. Supply *pudgalāḥ* with *ete* from the
+closing sentence of the commentary. The second half has
+no expressed finite verb. The prose supplies *bhavanti*.
+
+**Why masculine?** In *navadhā + indriyāḥ* the vowels *ā + i*
+give *e*. The ending belongs to the whole possessive compound.
+An independent plural of neuter *indriya* would be *indriyāṇi*,
+the very form we saw in the prose above. Expand the adjective
+as *navadhā indriyāṇi yeṣāṃ te*, “those whose faculties are
+ninefold.” The cardinal *nava* counts persons. The adverb
+*navadhā* inside the compound gives the manner of division.
+
+```nltk-fcfg
+% start S
+# tokens: sa-viśeṣam phalam₁ tyaktvā phalam₂ āpnoti vardhayan dvau buddhau śrāvakāḥ sapta nava ete navadhā-indriyāḥ
+S[SEM=<(?change & ?list)>] -> CHANGE[SEM=?change] LIST[SEM=?list]
+CHANGE[SEM=<(?give(?who,?old) & ?give(?who,?extra) & ?gain(?who,?new))>] -> PRIOR[FRUIT=?old,PLUS=?extra,SEM=?give] FRUIT[CASE=acc,NUM=sg,ROLE=result,SEM=?new] GAIN[NUM=?n,PER=third,SEM=?gain] AGENT[CASE=nom,NUM=?n,SEM=?who]
+PRIOR[FRUIT=?old,PLUS=?extra,SEM=?give] -> WITH[CASE=?c,NUM=?n,GEN=?g,SEM=?extra] FRUIT[CASE=?c,NUM=?n,GEN=?g,ROLE=prior,SEM=?old] GIVE[FORM=abs,OBJ=?c,SEM=?give]
+LIST[SEM=<(Size(?b,?two) & Size(?s,?seven) & Size(?all,?nine) & GradedBy(?all,?division))>] -> TWO[CASE=nom,NUM=?d,GEN=?g,SEM=?two] BUDDHA[CASE=nom,NUM=?d,GEN=?g,SEM=?b] DISCIPLE[CASE=nom,NUM=?n,GEN=?g,SEM=?s] SEVEN[CASE=nom,NUM=?n,SEM=?seven] NINE[CASE=nom,NUM=?n,SEM=?nine] THESE[CASE=nom,NUM=?n,GEN=?g,SEM=?all] GRADED[CASE=nom,NUM=?n,GEN=?g,SEM=?division]
+WITH[CASE=acc,NUM=sg,GEN=neut,SEM=<furtherpath>] -> 'sa-viśeṣam'
+FRUIT[CASE=acc,NUM=sg,GEN=neut,ROLE=prior,SEM=<priorfruit>] -> 'phalam₁'
+GIVE[FORM=abs,OBJ=acc,SEM=<Relinquishes>] -> 'tyaktvā'
+FRUIT[CASE=acc,NUM=sg,GEN=neut,ROLE=result,SEM=<fruitpath>] -> 'phalam₂'
+GAIN[NUM=sg,PER=third,SEM=<Gains>] -> 'āpnoti'
+AGENT[CASE=nom,NUM=sg,SEM=<practitioner>] -> 'vardhayan'
+TWO[CASE=nom,NUM=du,GEN=m,SEM=<two>] -> 'dvau'
+BUDDHA[CASE=nom,NUM=du,GEN=m,SEM=<buddhas>] -> 'buddhau'
+DISCIPLE[CASE=nom,NUM=pl,GEN=m,SEM=<disciples>] -> 'śrāvakāḥ'
+SEVEN[CASE=nom,NUM=pl,SEM=<seven>] -> 'sapta'
+NINE[CASE=nom,NUM=pl,SEM=<nine>] -> 'nava'
+THESE[CASE=nom,NUM=pl,GEN=m,SEM=<persons>] -> 'ete'
+GRADED[CASE=nom,NUM=pl,GEN=m,SEM=<facultygrades>] -> 'navadhā-indriyāḥ'
 ```
 
-**navadhā indriyāḥ** gives the principle of division: these persons are nine because the faculties are graded ninefold. The plural **indriyāḥ** functions metonymically in the compressed verse; the Bhāṣya explicitly speaks of nine *pudgalas* generated through differences of faculty.
-
-**Future Feature Grammar sketch (not executable):**
-
-```text
-FACULTY-STRENGTHENING[OLD=weak-faculty-fruit-and-path]
-  → RELINQUISH[OLD]
-  → ACQUIRE[NEW=sharp-faculty-fruit-and-path]
-NINE-PERSON-COUNT[PRINCIPLE=faculty-grade]
-  → ŚRĀVAKA[COUNT=7, IMMUTABLE-SUBTYPES=2]
-  → BUDDHA[COUNT=2, TYPES=pratyekabuddha+fully-awakened]
-NEXT-CLASSIFICATION[SEVEN-NOBLE-PERSONS, BEGINS=6.63]
+```nltk-dep
+'āpnoti' -> 'tyaktvā' | 'phalam₂' | 'vardhayan' | 'navadhā-indriyāḥ'
+'tyaktvā' -> 'phalam₁'
+'phalam₁' -> 'sa-viśeṣam'
+'navadhā-indriyāḥ' -> 'ete'
+'ete' -> 'buddhau' | 'śrāvakāḥ' | 'nava'
+'buddhau' -> 'dvau'
+'śrāvakāḥ' -> 'sapta'
 ```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> One strengthening [the faculties], having relinquished the fruit together with its specific determination, attains [the] fruit. There are two Buddhas and seven Śrāvakas; these nine are [distinguished] through the ninefold faculties.
+> … because one strengthening [the faculties], having given
+> up the fruit together with the advance beyond it, attains
+> the fruit. Two Buddhas and seven disciples. These nine
+> have faculties graded nine ways.
 
 ### Bhāṣya-informed study translation
 
-> One who strengthens the faculties relinquishes the fruit together with its weak-faculty Path and attains the fruit with a sharp-faculty Path. There are two Buddhas and seven disciples; these nine are distinguished by nine grades of faculty.
+> … because one who strengthens the faculties gives up the
+> fruit and any progress beyond it made with gentle faculties,
+> and gains only the Path of the fruit with sharp faculties.
+> Two Buddhas and seven disciples make nine persons,
+> distinguished by nine grades of faculty.
 
 ## 6. Philosophical Translation
 
-Faculty-development is a replacement of concrete Path-form, not an attribute added to an inert result. The fruit as qualified by one operative capacity is relinquished, and the corresponding fruit is newly actualized through another. Continuity lies at the level of principal fruit; transformation reaches the Path-and-fruit complex through which that fruit is possessed.
-
-The resulting persons are not independent substances ranked from outside. They are determinate forms of one Path-field, distinguished here by nine grades of faculty. Change the principle of division, and the same field yields a different valid enumeration.
+Two things can be true of a trainee at once. The trainee
+stands in a fruit and has gone some way beyond it. In the
+change of faculties the fruit is gained anew. To say how
+far the practitioner has now gone beyond it requires a
+second judgment.
 
 ## 7. Technical Vocabulary
 
-**`Yataḥ / anāgāmi-phala / ārūpya-bhūmi` — the six-ground reason**
+**The further Path, *phalaviśiṣṭa mārga*.** In [6.32](VAK_6.32_bhasya.md)
+Vasubandhu gave a rule. At the moment one acquires a fruit
+one does not also acquire the Path beyond it. Here he applies
+the same distinction to someone who has already done further
+work. The result of sharpening can be stated exactly.
 
-The first half resolves the causal **yataḥ** at the end of 6.61. A Śaikṣa cannot strengthen the faculties on a formless ground because the Anāgāmin fruit is not included there:
+| What may be relinquished | What is acquired in this change |
+|---|---|
+| The fruit held with gentle faculties | The Path of that fruit with sharp faculties |
+| The Path already cultivated beyond the fruit | No corresponding further Path at this acquisition |
 
-```text
-faculty-transition
-    requires an existing fruit/Path complex
-    that can be relinquished and replaced
+The *eva* in *phalamārgam eva* limits the acquisition. A
+person can subsequently undertake further work. Nor does
+relinquishing a Path by itself demonstrate the return of
+abandoned afflictions. [6.46–47](VAK_6.46_bhasya.md) already
+tested precisely that inference.
 
-Anāgāmin fruit
-    not included in ārūpya ground
+**The reason for six grounds.** A trainee may have progressed
+beyond the fruit on a higher ground. What must be possible on
+the ground used for sharpening is the acquisition of the
+**fruit Path itself**. The fruit of non-return has no place
+on a formless ground. This closes the question in [6.61](VAK_6.61.md).
+The restriction concerns this operation. It gives no general
+prohibition on a trainee entering a formless attainment.
 
-therefore
-    no Śaikṣa faculty-transition
-    from those formless grounds
-```
+**How six become nine.** Keep the five beginning with
+*parihāṇadharman* from [6.56](VAK_6.56.md). The remaining
+designation, *akopyadharman*, now requires four entries.
 
-The limitation is relational and doctrinal, not merely a claim that the trainee possesses less contemplative power.
+| Within the immovable type | What determines the entry |
+|---|---|
+| Disciple who arrived by sharpening | *uttāpanāgata* |
+| Disciple originally of that disposition | *āditaś ca tadgotraḥ* |
+| Pratyekabuddha | First of the two Buddhas |
+| Fully awakened Buddha | Second of the two Buddhas |
 
-**`Saviśeṣaṃ phalam` — fruit with its Path specification**
-
-The Bhāṣya explains the specific determination as **phala-viśiṣṭa mṛdvindriya-mārga**, the fruit together with its weak-faculty Path. What is given up is therefore a concrete complex:
-
-```text
-weak-faculty fruit
-    + weak-faculty Path
-    → relinquished
-
-corresponding sharp-faculty fruit
-    + sharp-faculty Path
-    → acquired
-```
-
-The practitioner does not necessarily advance from one of the four principal fruits to the next. The same fruit-level is reconstituted under another faculty-disposition.
-
-**`Ṣaḍ arhantaḥ / sapta śrāvakāḥ` — the Arhat subdivision**
-
-The five condition-dependent Arhat-types remain five. The *akopyadharman* is subdivided by genesis:
-
-```text
-five types beginning with parihāṇadharman
-    5
-
-akopyadharman reached through sharpening
-    1
-
-akopyadharman original from the beginning
-    1
-    —
-seven Śrāvakas
-```
-
-This subdivision does not add a seventh liberation-mode. It differentiates the sixth mode according to whether its disposition is original or acquired.
-
-**`Dvau buddhau` — two Buddha types**
-
-The Bhāṣya identifies:
-
-```text
-Pratyekabuddha
-    + Buddha / Samyaksaṃbuddha
-    = two Buddhas
-```
-
-Adding these to the seven Śrāvakas yields nine persons.
-
-**`Navadhā indriyāḥ` — nine faculty grades**
-
-The Bhāṣya grounds the enumeration in a ninefold scale beginning with mild-mild. The following grid unfolds that series; the source here gives its starting term and total, rather than listing all nine grades:
-
-```text
-mild-mild
-mild-medium
-mild-strong
-
-medium-mild
-medium-medium
-medium-strong
-
-strong-mild
-strong-medium
-strong-strong
-```
-
-The structural claim is that **indriya-bheda**, differentiation of faculties, generates the nine-person classification. The passage need not be forced into a simplistic one-label-to-one-grade table beyond what the Bhāṣya states.
-
-**`Sapta āryapudgalāḥ` — the next classification**
-
-Immediately after explaining this verse, Vasubandhu introduces seven noble persons—from *śraddhānusārin* through *ubhayatovimukta*. That is a new classification by mode and stage of noble realization, not the seven Śrāvakas inside the present faculty-based ninefold scheme. Its analysis belongs to 6.63.
-
-The lesson is methodological:
-
-```text
-six Arhats
-    principle: mode/disposition of liberation
-
-nine persons
-    principle: grade of faculty
-
-seven noble persons
-    principle: mode/stage of noble realization
-```
-
-Numerical difference is not contradiction when the basis of division differs.
+The first two complete the seven disciples. The last two
+complete the nine. The [Bhāṣya notes](VAK_6.62_bhasya.md#5-translation-and-interpretation)
+explain why *akopyabheda eva* reaches forward to the Buddhas.
+The nine grades begin with *mṛdumṛdu*, gentle within gentle.
+Compare the repeated division into three in [6.33](VAK_6.33.md).
+Here the object of division is the faculty.
 
 ## 8. Logical Determination
 
-Faculty-transition is determinate replacement:
+The first model takes the case in which the trainee has already
+cultivated a further Path. `Gains` refers to this acquisition
+alone. `Only` is expressed by the biconditional in the theory
+`only_fruit_path`. A separate counterexample tests the tempting
+inference that the sharper counterpart of every relinquished
+Path has been gained. The grade of faculty and the rank of
+the fruit are different predicates.
 
-```text
-Possesses(x, WeakFacultyFruitPath(fw))
-    + Strengthens(x, Faculty)
-    → Relinquishes(x, fw)
-    → Acquires(x, SharpFacultyFruitPath(fs))
+The ground test uses the three lower formless grounds of 6.61.
+It checks the particular exclusion given in the commentary.
+The second model projects each of the nine persons onto one
+of the six dispositions. The tests count the members of each
+group and the four entries under `fixed`. No complete assignment
+of named persons to the nine grades is assumed.
 
-CorrespondingFruitLevel(fw, fs)
-    = same principal fruit
+```nltk-sem
+relinquishment : (Relinquishes(practitioner,priorfruit) & Relinquishes(practitioner,furtherpath))
+acquisition : Gains(practitioner,fruitpath)
+division : GradedBy(persons,facultygrades)
 ```
 
-Thus:
-
-```text
-identity of principal fruit-level
-    does not entail
-identity of determinate fruit/Path complex
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+((Relinquishes(practitioner,priorfruit) & Relinquishes(practitioner,furtherpath) & Gains(practitioner,fruitpath)) & (Size(buddhas,two) & Size(disciples,seven) & Size(persons,nine) & GradedBy(persons,facultygrades)))
+# THEORY only_fruit_path
+# EXPECT only_fruit_path T
+all x.(Gains(practitioner,x) <-> (x = fruitpath))
+# THEORY same_rank
+# EXPECT same_rank T
+(Rank(priorfruit,oncereturn) & Rank(fruitpath,oncereturn) & Faculty(priorfruit,gentle) & Faculty(furtherpath,gentle) & Faculty(fruitpath,sharp))
+# THEORY parallel_gain
+# EXPECT parallel_gain F
+all x y.((Relinquishes(practitioner,x) & Counterpart(x,y)) -> Gains(practitioner,y))
+# THEORY six_ground_reason
+# EXPECT six_ground_reason T
+all x.(LowerFormless(x) -> (-Includes(x,nonreturn) & -MayUse(training,x)))
+# THEORY division
+# EXPECT division T
+all x.(Member(x,persons) <-> (Member(x,disciples) | Member(x,buddhas)))
+# THEORY disjoint
+# EXPECT disjoint T
+all x.(Member(x,disciples) -> -Member(x,buddhas))
+# THEORY histories
+# EXPECT histories T
+all x.((Member(x,disciples) & Disposition(x,fixed)) <-> ((x = sharpened) | (x = natural)))
+# THEORY buddhas
+# EXPECT buddhas T
+all x.(Member(x,buddhas) -> Disposition(x,fixed))
+# THEORY only_disciples_immovable
+# EXPECT only_disciples_immovable F
+all x.(Disposition(x,fixed) -> Member(x,disciples))
 ```
 
-The ninefold classification is generated as:
-
-```text
-FiveConditionDependentSravakas
-    + TwoImmovableSravakaSubtypes
-    + Pratyekabuddha
-    + Samyaksambuddha
-    = NineFacultyBasedPersons
+```nltk-valuation
+practitioner => practitioner
+priorfruit => priorfruit
+furtherpath => furtherpath
+fruitpath => fruitpath
+oncereturn => oncereturn
+gentle => gentle
+sharp => sharp
+nonreturn => nonreturn
+training => training
+two => two
+seven => seven
+nine => nine
+buddhas => buddhas
+disciples => disciples
+persons => persons
+facultygrades => facultygrades
+fixed => fixed
+sharpened => sharpened
+natural => natural
+Relinquishes => {(practitioner,priorfruit),(practitioner,furtherpath)}
+Gains => {(practitioner,fruitpath)}
+Rank => {(priorfruit,oncereturn),(fruitpath,oncereturn)}
+Faculty => {(priorfruit,gentle),(furtherpath,gentle),(fruitpath,sharp),(sharpadvance,sharp)}
+Counterpart => {(priorfruit,fruitpath),(furtherpath,sharpadvance)}
+LowerFormless => {space,consciousness,nothingness}
+Includes => {(first,nonreturn),(space,arhatship),(consciousness,arhatship),(nothingness,arhatship)}
+MayUse => {(training,access),(training,intermediate),(training,first),(training,second),(training,third),(training,fourth)}
+Size => {(buddhas,two),(disciples,seven),(persons,nine)}
+GradedBy => {(persons,facultygrades)}
+Member => {(fallible,disciples),(volition,disciples),(guarding,disciples),(steady,disciples),(penetration,disciples),(sharpened,disciples),(natural,disciples),(pratyeka,buddhas),(buddha,buddhas),(fallible,persons),(volition,persons),(guarding,persons),(steady,persons),(penetration,persons),(sharpened,persons),(natural,persons),(pratyeka,persons),(buddha,persons)}
+Disposition => {(fallible,fallible),(volition,volition),(guarding,guarding),(steady,steady),(penetration,penetration),(sharpened,fixed),(natural,fixed),(pratyeka,fixed),(buddha,fixed)}
 ```
-
-More generally:
-
-```text
-same Path-person
-    consideredBy(LiberationMode) → sixfold scheme
-    consideredBy(FacultyGrade)   → ninefold scheme
-    consideredBy(RealizationMode)→ sevenfold scheme
-```
-
-Classification is an explicit relation between a field and a principle of division, not a flat inventory of person-substances.
 
 ## 9. Interpretive Note
 
-**Translation note.** The opening answers the `yataḥ` of 6.61. The Bhāṣya glosses **saviśeṣaṃ phalam** through the fruit and weak-faculty Path that are relinquished, and the sharp-faculty fruit and Path then acquired. The same principal fruit rank need not be exchanged for a higher one. The seven Śrāvakas here are Arhat subtypes within a faculty-based ninefold count; the different sevenfold classification of all noble persons starts after this unit.
+**Organon reading.** Consider the judgment “This person is
+a Once-Returner.” Its predicate can remain true across a
+change of faculties. What warranted the further judgment
+“This person is proceeding beyond that fruit” was the
+exercise of another Path. Has that Path been acquired in
+the change? The force of *eva* is to say no.
 
-VAK 6.62 shows the Path altering not merely what a person has, but the concrete relation in which person, Path, and fruit stand. When *indriya* changes, the former fruit is not simply left untouched behind a stronger subject. The fruit-as-qualified and the Path that possesses it are replaced together.
-
-In the Organon reconstruction, this is a Copular transformation. The relata do not remain externally fixed while only their connector changes: a new faculty-morphology redetermines the person as possessor and the fruit as possessed within one Path-relation. Yet the principal fruit-level supplies continuity across the conversion.
-
-The second half provides an equally important discipline for systematic Meaning. Six, nine, and seven are not competing counts until their principles of division are shown to be identical. The Kośa's person-types are appearances of Path under determinate relations—liberation-mode, faculty-grade, or realization-mode—not isolated essences.
+This gives the Copular Middle a precise task. We have to
+say **in what respect** the determination persists. The
+rank answers one question, the faculty with which the
+fruit is held another, and the further act a third.
+The second half of the verse asks a related question about
+the predicate “immovable.” It can be true of four entries
+in the present division. The predicate alone will never
+tell us how a disciple came to be immovable.
 
 ## 10. OWL++ Seed
 
 ```text
-Class: WeakFacultyFruitPath
-  SanskritLabel: mṛdvindriya-phala-mārga
-Class: SharpFacultyFruitPath
-  SanskritLabel: tīkṣṇendriya-phala-mārga
 Class: FacultyStrengthening
-Class: FacultyBasedPerson
-Class: ConditionDependentSravaka
-Class: AcquiredImmovableSravaka
-Class: OriginalImmovableSravaka
+Class: FruitPath
+  SanskritLabel: phalamārga
+Class: PathBeyondFruit
+  SanskritLabel: phalaviśiṣṭa mārga
+Class: ImmovableArhat
+  SanskritLabel: akopyadharman
+Class: Disciple
+  SanskritLabel: śrāvaka
 Class: Pratyekabuddha
-Class: Samyaksambuddha
-Class: NinefoldFacultyScale
-Class: PrincipleOfDivision
+Class: FullyAwakenedBuddha
 
 ObjectProperty: relinquishes
-ObjectProperty: acquires
-ObjectProperty: correspondsAtFruitLevelTo
-ObjectProperty: classifiedBy
-ObjectProperty: subdivides
+ObjectProperty: mayRelinquish
+ObjectProperty: acquiresOnly
+ObjectProperty: distinguishedBy
+ObjectProperty: fallsUnder
 
-FacultyStrengthening relinquishes WeakFacultyFruitPath
-FacultyStrengthening acquires SharpFacultyFruitPath
-WeakFacultyFruitPath correspondsAtFruitLevelTo SharpFacultyFruitPath
-NineFacultyBasedPersons classifiedBy NinefoldFacultyScale
-ImmovableSravaka subdivides AcquiredImmovableSravaka
-ImmovableSravaka subdivides OriginalImmovableSravaka
+FacultyStrengthening relinquishes PriorFruit
+FacultyStrengthening mayRelinquish PathBeyondFruit
+FacultyStrengthening acquiresOnly SharpFacultyFruitPath
+NinePersons distinguishedBy NineFacultyGrades
+SharpenedImmovableDisciple fallsUnder ImmovableArhat
+OriginallyImmovableDisciple fallsUnder ImmovableArhat
+Pratyekabuddha fallsUnder ImmovableArhat
+FullyAwakenedBuddha fallsUnder ImmovableArhat
 
-KārikāRule: Faculty-strengthening relinquishes the fruit under its former specification and acquires its sharper determination.
-BhāṣyaRule: Five condition-dependent Śrāvakas plus two unshakeable subtypes and two Buddhas form nine faculty-based persons.
-BhāṣyaRule: The Anāgāmin fruit's absence from formless grounds explains the Śaikṣa's six-ground limit.
-ProjectRule: A classification is generated by its principle of division; differing counts need not conflict.
+KārikāRule: Only the relinquished fruit bears the qualification sa-viśeṣa.
+BhāṣyaRule: The newly acquired Path is restricted to the fruit itself.
+BhāṣyaRule: The first five disciples and two immovable disciples together with the two Buddhas make nine.
+ProjectRule: Distinguish continuity of fruit rank from acquisition of a further Path.
 ```

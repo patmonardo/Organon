@@ -5,7 +5,10 @@
 > laukikenārya-vairāgye visaṃyogāptayo dvidhā |
 > lokottareṇa cety eke tyakte kleśāsamanvayāt || 6.46 ||
 
-> When a Noble gains dispassion through a mundane Path, the attainments of separation are twofold. Some say the same holds through a supramundane Path, to account for non-possession of the afflictions when its attainment is relinquished.
+> When an Ārya gains dispassion by a mundane Path, two kinds of
+> attainment of separation arise, mundane and supramundane. “By a
+> supramundane Path as well,” say some. Their reason is that even when
+> [that separation] is relinquished, the afflictions are not possessed again.
 
 The first twofold acquisition is asserted. `Eke` introduces a
 reported extension, and the Bhāṣya tests the argument for it.
@@ -39,83 +42,88 @@ tadyathā bhavāgrādardha prakāravimuktasyāsatyāmapi tu laukikyāṃ tadvisa
 yathā ca pṛthagjanasya prathamadhyānabhūmerurdhvaṃ jātasya kāmāvacarakleśavisaṃyogaprāptityāgānna punastaiḥ samanvāgamo bhavatītyajñāpakametat /
 ```
 
-This is the complete running unit from the transition `tatra punaḥ`
-at [366|16] through [367|10] in `Vasubandhu/Sources/kosabhasya.txt`.
-Source labels are removed and line breaks editorial. The running
-verse reads `tyavate` where the study uses `tyakte`; the witness is
-preserved pending collation. The answer at [367|05]–[367|10] is also
-included in the adjacent 6.47 study because its first half restates
-these counterexamples; the new question begins at [367|11].
+The local unit in `Vasubandhu/Sources/kosabhasya.txt` begins with
+*tatra punaḥ* at [366|16]. The question and argument run through
+[367|04]. The response [367|05]–[367|10] quotes 6.47ab and is also
+preserved in [the next study](VAK_6.47_bhasya.md). The question at
+[367|11] opens a different inquiry. Source labels are removed and line
+breaks editorial.
+
+[Pradhan, pp. 366–367](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=193)
+prints *tyakte* in the verse against the local *tyavate*. Compare
+the standalone *tyakte* in `vakobhau.txt` line 1097 and
+[Gokhale, p. 94, VI.47](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+In the argument Pradhan separates *sa kṛtsnapūrvamārgatyāgāt* where
+the local transcription runs *sakṛtsnapūrvamārgatyāgāt*. The *sa*
+resumes *yaḥ*. *Kṛtsna* qualifies the whole former Path. The printed
+*punar api* at [367|04] makes renewed possession explicit.
 
 ## 3. Continuous Translation
 
-Now, when an Ārya obtains dispassion by a mundane Path, two kinds of
-attainment of separation arise: mundane and supramundane. Some say that
-the same is true when dispassion is obtained by a supramundane Path.
-Why? If a mundane attainment of separation did not arise for someone
-who became dispassionate by the Noble Path, then consider a person
-who has become dispassionate from the Essence of nothingness by that
-Path. Relying on a dhyāna, that person changes faculties. Because
-the previous Path is relinquished all at once and only the fruit Path
-is acquired, the defender argues that the person would lack separation
-from higher-ground afflictions. If that too were relinquished, the
-person would again possess those afflictions, according to the defender.
+Now when an Ārya gains dispassion by a mundane Path, two kinds of
+attainment of separation arise, mundane and supramundane.
 
-The answer denies this inference. Even without a mundane attainment
-of separation, renewed possession of those afflictions need not
-follow. Consider one partly freed from the summit of existence:
-there is no mundane attainment of that separation, and even if the
-supramundane attainment is relinquished in a change of faculties,
-that person does not again possess the corresponding afflictions.
-Likewise an ordinary person reborn above the first dhyāna may lose a
-mundane attainment of separation from Desire Realm afflictions without
-again possessing those afflictions. Hence the proposed reason is
-non-probative (`ajñāpaka`).
+“By a supramundane Path as well.” Others say the same holds also for
+that Path. Why? Because when [that separation] is relinquished, the
+afflictions are not possessed again.
+
+Suppose that no mundane attainment of separation arose for one who
+gains dispassion by the Noble Path. Consider someone who by that Path
+has gained dispassion from the Essence of nothingness and who changes
+faculties in reliance on a dhyāna. Having relinquished the entire
+former Path and acquired only the Path of the fruit, that person
+would no longer possess separation from the afflictions of the higher
+grounds. With that [separation] relinquished, the person would once
+again possess those afflictions. So runs their argument.
+
+But there need be no possession of those afflictions even in the
+absence of that mundane attainment of separation. Take someone partly
+freed from the summit of existence. There is no mundane attainment
+of that separation. Even when the supramundane one is relinquished
+through a change of faculties, that person does not again possess
+those afflictions. Likewise an ordinary person born above the first
+dhyāna relinquishes the attainment of separation from Desire Realm
+afflictions without again possessing them. Thus this reason proves
+nothing about the point at issue.
 
 ## 4. Movement of the Commentary
 
-The commentary affirms two attainments after mundane dispassion by an
-Ārya. It then reports another view that extends the same result to a
-supramundane Path. The reason offered for that view equates loss of a
-separation-attainment with renewed affliction-possession; two
-counterexamples show that the inference fails.
+The question *kiṃ kāraṇam* asks why some extend the twofold result.
+The two occurrences of *syāt* give the consequences they predict if
+there were no mundane attainment. The *iti* in *syād iti* ends their
+argument. The adversative *tu* of 6.47ab introduces the reply. Its
+last words, *ajñāpakam etat*, judge the reason they offered.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Visaṃyogaprāpti` denotes an attainment of
-separation, not the abandoning act itself. `Eke` and `apare` mark the
-reported position. `Kleśāsamanvayāt` gives non-possession, while the
-defender's prose argues that possession would return without a second
-attainment. The referent of `tasmin` in `tyakte ca tasmin` is left
-unresolved in English. `Tyavate` is retained in the Sanskrit witness,
-while the normalized study reading `tyakte` follows the prose's
-relinquishment scenario. The verdict `ajñāpaka` says this reason does
-not establish the proposed extension; it does not by itself
-settle whether the extension is false in every case.
+**Translation decisions.** The masculine *visaṃyoga* provides a
+plausible antecedent for *tyakte ca tasmin*, “when that [separation]
+has been relinquished.” The brackets mark the supplied noun. The
+preceding *mārga* is also grammatically possible. The reply explicitly
+switches to the feminine *prāpti* in *tyaktāyām … lokottarāyām*.
+It specifies the kind of attainment lost at the summit. In the
+higher rebirth example it names the afflictions and leaves the kind
+of attainment unstated.
 
-**Organon determination.** Abandonment, attainment of separation, and
-non-possession of an affliction must remain distinct. The project's
-account of a Path result preserved through a change in its acquisition
-form is an interpretation of the counterexamples, not a separate
-claim made by the verse.
+**Organon determination.** The first judgment withdraws possession
+of a separation. The next would restore possession of the affliction.
+The change of object explains why the second judgment needs its own
+warrant. This is the project's reading of the failed inference.
 
 ## 6. The Twofold Claim and Its Test
 
 | Determination | Voice | Status |
 |---|---|---|
-| Mundane Path yields mundane and supramundane attainments | Commentary's initial assertion | Established case |
-| Supramundane Path also yields both | `eke / apare` | Reported extension |
-| Loss of one attainment would restore affliction | Defender's reason | Rejected as non-probative |
-| Partly freed from the summit | Commentary's counterexample | No return of affliction |
-| Ordinary person reborn above first dhyāna | Commentary's counterexample | No return of Desire Realm affliction |
-
-The counterexamples defeat the proposed inference from a lost
-attainment to renewed possession; they do not erase the distinction
-between the established case and the reported extension.
+| Mundane Path yields both kinds of attainment for an Ārya | Opening statement | Asserted |
+| Supramundane Path also yields both | *Eke / apare* | Reported |
+| Without a mundane attainment the loss would restore possession of the afflictions | Defenders of the extension | Predicted consequence |
+| Partial freedom from the summit | Reply in 6.47ab | No return despite loss of the supramundane attainment |
+| Ordinary person born above the first dhyāna | Same reply | No return of the Desire Realm afflictions |
 
 ## 7. Review Status
 
-The full running unit [366|16]–[367|10] is present, including the
-variant `tyavate`. Its [367|05]–[367|10] answer overlaps the 6.47
-study. The kārikā anchor copies the study's
-Bhāṣya-informed translation exactly. Next: 6.47.
+The running transcription retains *tyavate*. The study adopts *tyakte*
+on the evidence above. The two examples shared with 6.47 show why
+this reason fails. The extension itself remains a reported position.
+
+Next: 6.47.

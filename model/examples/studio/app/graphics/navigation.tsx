@@ -33,7 +33,7 @@ function PluginIcon({ className }: { className?: string }) {
 
 const icons: Record<string, ComponentType<{ className?: string }>> = {
   monitor: SignalIcon,
-  'form-catalog': RectangleGroupIcon,
+  catalog: RectangleGroupIcon,
   shell: CommandLineIcon,
   generator: CodeBracketIcon,
   dataframe: TableCellsIcon,

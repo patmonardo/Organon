@@ -5,11 +5,15 @@
 > kāme trayāptir antyasya triṣu nordhvaṃ hi dṛkpathaḥ |
 > asaṃvegād iha vidhā tatra niṣṭheti cāgamāt || 6.55 ||
 
-> The first three fruits are attained in the desire realm; the final fruit is attained in all three realms. The Path of Seeing does not arise above the desire realm; in the form realm, this is due to lack of *saṃvega*. Scripture says, ‘Here is the beginning; there is the completion.’
+> The first three fruits can be attained only in the Desire Realm,
+> arhatship in any of the three Realms. For the Path of Seeing
+> does not arise above the Desire Realm. In the Form Realm ordinary
+> beings lack urgency. Scripture also says of five non-returners,
+> “Here is the beginning of the Path, there its completion.”
 
-The first three fruits require attainment in the desire realm; the
-last can be attained in any of the three realms. The commentary then
-explains why Seeing begins below even when the Path completes above.
+The test case is the third fruit. Someone already free of passion
+for Desire can approach it directly. Can someone born above
+enter the Path there and do the same?
 
 ## 2. Continuous Sanskrit
 
@@ -52,72 +56,126 @@ iyaṃ tāvadyuktiḥ /
 vidhā hi mārgarambho nirvāṇopāyatvāt /
 ```
 
-This is the complete running unit [372|01]–[372|15] in
-`Vasubandhu/Sources/kosabhasya.txt`; source labels are removed and line
-breaks editorial. The next discussion begins at [372|16]. The prose
-form `saṃgenā` remains as transmitted beside the explicit `asaṃvega`
-and `saṃvijante` context.
+The running unit in `Vasubandhu/Sources/kosabhasya.txt` extends
+from [372|01] through [372|15]. Only labels and layout have been
+changed. The return to Knowing of non-arising begins at [372|16].
+See §5 for the readings used in the translation.
 
 ## 3. Continuous Translation
 
-In which realm are how many fruits of śrāmaṇya attained? The first
-three are attained in the desire realm alone. The final fruit,
-arhatship, can be attained in all three realms. The first two cannot
-be attained higher up, since they are attained by those who have not
-yet become dispassionate from desire. Why cannot the third fruit be
-attained there? The Path of Seeing does not arise above the desire
-realm, and a person already dispassionate from desire cannot attain
-the non-returner fruit without it.
+Now how many fruits of *śrāmaṇya* are attained in which Realm?
 
-Why does Seeing not arise there? In the formless realm, there is no
-hearing of Dharma, and lower realms are not taken as cognitive
-Conditions. In the form realm, ordinary beings cling to entrances
-into meditative attainment and do not feel painful feeling; they do
-not experience *saṃvega*. Without that urgency, the noble Path cannot
-be acquired. This is the argument by reasoning (*yukti*).
+“In Desire, attainment of the three.” The three fruits are attained
+in the Desire Realm alone, nowhere else. “Of the last, in the
+three.” The last fruit of *śrāmaṇya* is arhatship. It can be
+attained in all three Realms.
 
-There is also scriptural witness (*āgama*): of five persons, from the
-one who attains final Nirvāṇa in an intermediate state through the
-upstream practitioner, it says, “Here is commencement; there is
-completion.” `Vidhā` means the beginning of the Path, since the Path
-is the means to Nirvāṇa.
+We can see why the first two fruits cannot be attained above,
+since they are attained by someone who has yet to become free of
+passion for Desire. But why cannot the third be attained there?
+
+“For there is no Path of Seeing above.” Above the Desire Realm
+there is no Path of Seeing. Even one who has become free of
+passion for Desire cannot attain the fruit of non-return without
+that Path. This is the reason.
+
+Why, in turn, is there no Path of Seeing there? In the Formless
+Realm there is no hearing of the teaching, and the lower Realm
+is not taken as Support. In the Form Realm, however, it is
+“for lack of urgency.” The verse adds, “and on the authority
+of scripture, ‘Here the undertaking, there the completion.’”
+
+Ordinary beings in the Form Realm cling to the pleasure of
+meditative attainment. For this reason, and because painful
+feeling is absent, they feel no urgency. Without urgency the
+noble Path cannot be acquired. So much for the reasoning.
+
+There is also this scriptural testimony. “For five persons the
+undertaking is here and the completion there, from the one who
+attains final Nirvāṇa in the intermediate state up to the
+upward-streamer.” The undertaking is the beginning of the
+Path, since it serves as a means to Nirvāṇa.
 
 ## 4. Movement of the Commentary
 
-The commentary distributes the fruits across the three realms,
-explains why the third requires the Path of Seeing, and gives
-different reasons for Seeing's absence in formless and form realms.
-It then adds a scriptural here/there formulation and glosses `vidhā`
-as commencement of the Path.
+The first question asks where fruits can be acquired. The second
+asks why the third fruit follows the first two in this respect
+when the state of the practitioner has changed. Divide
+*avītarāgaprāpyatvāt* as *a-vīta-rāga-prāpyatvāt*. The reason
+given for the first pair fails as soon as the text turns to
+*vītarāgasya*, “for one already free of passion.”
+
+[Yaśomitra, VI.57, p. 582](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+supplies the missing conditional. Suppose a person born in Form
+could enter certainty (*niyāma*) there. Why would that person
+fail to gain non-return at the sixteenth moment? The reply
+denies the supposition. *Tena* in *na ca tena vinā* refers
+to the Path of Seeing. Its fifteen moments must precede the
+sixteenth, which already belongs to Cultivation. Compare
+[6.28](VAK_6.28.md) and [6.30–31](VAK_6.31.md).
+
+The third question asks what prevents entry itself. The prose
+answers for the Formless Realm first and only then quotes
+*asaṃvegāt* for Form. *Iyaṃ tāvad yuktiḥ* closes both
+explanations. *Āgamo 'py ayam* takes up the verse's final
+*ca* and gives the citation in full.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Dhātu` here is the three existential
-realms. `Adhodhātvanālambana` concerns lower realms as cognitive
-Conditions, not spatial objects. `Asaṃvega` is applied to Form Realm
-ordinary beings; the Formless Realm explanation concerns hearing and
-cognitive Condition. The source's `saṃgenā` is preserved in §2;
-the English follows the surrounding *saṃvega* argument. `Vidhā` is
-explicitly glossed `mārgārambha`.
+**Readings.** Compare [Pradhan, p. 372, lines 10–15](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=196)
+with the end of [Xuanzang, fascicle 24](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-024/).
 
-**Organon determination.** A Path may complete in a realm where its
-Seeing cannot first arise. The account of a determinate beginning
-carried toward completion is project synthesis; the source gives
-the concrete constraints and the cited scriptural formulation.
+| Local transcription in §2 | Reading used | Grounds |
+|---|---|---|
+| *ārupyeṣu* | *ārūpyeṣu* | Long *ū* in print and in Yaśomitra |
+| *samāpattimukhasaṅgā* | *samāpatti-sukha-saṅgāḥ* | Print has *sukha*. Chinese 著勝定樂 confirms attachment to the pleasure of concentration. Final visarga drops before *d*. |
+| *saṃgenāryamārgaḥ* | *saṃ[ve]gena āryamārgaḥ* | Conjectural restoration. The print also lacks *ve*. The verse, preceding verb and Chinese support the sense. |
+| *mārgarambho* | *mārgārambho* | Printed *mārga + ārambhaḥ*, with *-o* before *nirvāṇa-* |
+
+**Two different words.** In *samāpattisukhasaṅgāḥ* the
+attachment belongs to the ordinary beings, *pṛthagjanāḥ*.
+Taking the following *vinā saṃgena* literally would then make
+attachment a requirement for acquiring the noble Path. The verse
+gives *asaṃvegāt* and the prose *na saṃvijante*, “they feel no
+urgency.” Xuanzang likewise denies that one can attain Seeing
+without 厭, disillusionment. These are the grounds for supplying
+*ve*. The Chinese confirms the argument, leaving the exact
+Sanskrit restoration an editorial judgment.
+
+**Hearing and Support.** Yaśomitra explains that a listener's
+realization requires another's voice (*parato ghoṣa*). He
+then divides *adho-dhātu-an-ālambana* by explaining what Seeing
+must take as Support. Its range extends to all three Realms.
+The rule he cites from [8.21](../08-samapatti/VAK_8.21_bhasya.md)
+concerns principal wholesome formless attainments and the
+contaminated Things of lower grounds. The distinction matters
+because that passage expressly allows other Supports.
+
+**Undertaking.** Yaśomitra glosses *vidhā* through *vidhāna*
+and *upāya*, a means. The Bhāṣya identifies what serves that
+purpose here. Beginning the Path is already a means to Nirvāṇa.
+Xuanzang's 通達 makes the reference to penetration explicit.
+The five persons are those of [6.37](VAK_6.37.md). The citation
+does not cancel the possibility of completion here in [6.38](VAK_6.38.md).
 
 ## 6. Realm, Fruit, and Path-Entry
 
-| Realm | Seeing first arises? | Fruit attainment |
-|---|---|---|
-| Desire | Yes | First three fruits and arhatship |
-| Form | No: ordinary beings lack *saṃvega* | Arhatship can complete |
-| Formless | No: no hearing and no lower-realm cognitive Condition | Arhatship can complete |
+| Realm of birth | Can Seeing first arise here? | Stream-entry | Once-return | Non-return | Arhatship |
+|---|---|---|---|---|---|
+| Desire | Yes | Yes | Yes | Yes | Yes |
+| Form | No | No | No | No | Yes |
+| Formless | No | No | No | No | Yes |
 
-The first two fruits require a practitioner not yet free of desire;
-the third requires Seeing. Completion of arhatship is possible
-throughout the three realms.
+Each fruit column asks where one can **acquire** that fruit.
+Read the Form row twice. The ordinary being born there cannot
+begin Seeing there. The non-returner born there can finish the
+Path already begun in Desire. The same location permits different
+conclusions because the two histories differ.
 
 ## 7. Review Status
 
-The full running unit [372|01]–[372|15] is present. The kārikā anchor
-copies the study's Bhāṣya-informed translation exactly. Next: 6.56.
+The paired [kārikā study](VAK_6.55.md) tests the twelve cases
+and the distinction between first entry and completion. The
+conjectural *saṃ[ve]gena* remains marked in §5.
+[6.56](VAK_6.56_bhasya.md) resumes [6.50](VAK_6.50.md) by
+asking whether arhats themselves differ.

@@ -5,11 +5,13 @@
 > catuṣphalavyavasthā tu pañcakāraṇasaṃbhavāt |
 > pūrvatyāgo ’nyamārgāptiḥ kṣayasaṃkalanaṃ phale || 6.52 ||
 
-> Four śrāmaṇya fruits are established because of five criteria: relinquishment of the preceding Path, attainment of another Path, and gathering of abandonments at the fruit.
+> Yet the Buddha distinguishes four fruits because five conditions
+> concur at each. The practitioner relinquishes the candidate's Path,
+> attains a previously unattained fruit Path and gathers the
+> abandonments through a single acquisition.
 
-The four principal fruits are positions where five criteria concur.
-This kārikā names the first three; the source immediately continues
-with the final two.
+The first three grounds appear here. The next half-verse finishes
+the list before the commentary takes up any of its members.
 
 ## 2. Continuous Sanskrit
 
@@ -40,74 +42,101 @@ yugapadaṣṭajñānalābhaścaturvidhanāṃ dharmānvayajñānānām /
 imāni hi pañca kāraṇāni phale phale bhavanti /
 ```
 
-This is the complete discussion from the question at [370|02–03]
-through [370|12] in `Vasubandhu/Sources/kosabhasya.txt`. The line at
-[370|08] is the opening of 6.53 and is intentionally included because
-its two criteria complete the five explained here. Source labels are
-removed and line breaks editorial. The running verse reads
-`pañakāraṇasaṃbhavāt`; the study follows the prose's explicit five.
-The prose's `kia` remains uncertain and is not resolved in the
-translation.
+The transcription follows `Vasubandhu/Sources/kosabhasya.txt`
+from *evaṃ tarhi* at [370|02–03] through *phale phale bhavanti*
+at [370|11–12]. The count just before the objection closes
+[6.51](VAK_6.51_bhasya.md). The overlap with [6.53](VAK_6.53_bhasya.md)
+from [370|08] is deliberate. Its opening half-verse supplies the
+last two grounds, and the prose explains all five in order. The
+question at [370|13–14] begins the new argument about the mundane
+Path. Source labels are removed and line breaks editorial.
+
+Readings for translation follow [Pradhan, p. 370](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=195).
+
+- [370|04] Read *pañcakāraṇasaṃbhavāt* for *pañakāraṇasaṃbhavāt*.
+  Compare `vakobhau.txt` line 1108 and the prose *katamāni pañca*.
+- [370|05–06] Read *tasyāṃ kila* for *tasyāṃ kia*. The print
+  has किल. “We are told” preserves the report without supplying
+  a named school.
+- [370|10] Read *caturvidhānāṃ* for *caturvidhanāṃ*. The long *ā*
+  restores the genitive plural agreeing with *dharmānvayajñānānām*.
 
 ## 3. Continuous Translation
 
-An objection follows the eighty-nine paired cases: must the Buddha's
-list of four fruits be expanded? No. Though fruits are numerous, the
-Blessed One established a fruit at an abandonment-Path stage in which
-five reasons occur together. Which five? Relinquishment of the previous
-Path, attainment of another Path, and gathering of abandonments at
-the fruit. The next line adds acquisition of the eight Knowings and
-cultivation of the sixteen aspects beginning with impermanence.
+**Objection.** In that case, must we add to the Buddha's enumeration?
 
-The commentary explains: the previous Path is relinquished and a
-previously unattained Path acquired because the candidate's Path is
-relinquished and the fruit Path attained. The abandonments are
-gathered because the whole is acquired through one attainment. Eight
-Knowings are acquired simultaneously, comprising four kinds each of
-Dharma-Knowing and Anvaya-Knowing. The sixteen Truth-aspects beginning
-with impermanence are cultivated. All five reasons occur at each of
-the four principal fruits.
+**Reply.** No addition is required. Although there are more fruits,
+the fourfold division of fruits rests on the concurrence of five
+grounds. At whatever stage of abandonment and Path these five
+grounds occur, there, we are told, the Blessed One designated a fruit.
+
+**Question.** Which five?
+
+**Reply.** At the fruit there are relinquishment of the previous
+[Path], attainment of another Path and gathering of the exhaustions.
+Then come acquisition of the eight Knowings and cultivation of the
+sixteen aspects.
+
+The previous Path is relinquished and a previously unattained Path
+attained, because one gives up the candidate's Path and gains the
+fruit Path. The abandonments are gathered because one gains a single
+acquisition of the whole. The eight Knowings are acquired together,
+Dharma-Knowing and Anvaya-Knowing each being fourfold. Cultivation
+of the sixteen aspects is cultivation of the aspects beginning with
+impermanence. These five grounds occur at each and every fruit.
 
 ## 4. Movement of the Commentary
 
-The objection contrasts the many fruits counted in 6.51 with the
-four named in the sūtra. The answer identifies five jointly present
-criteria at each principal fruit, then explains the three in 6.52
-and the two named in 6.53's first line. Relinquishment, new Path
-attainment, and unified acquisition of abandonments define the
-transition of Path status.
+*Evaṃ tarhi* draws a consequence from the preceding count of
+eighty-nine. *Na kartavyam* rejects the proposed addition.
+*Yady api* concedes the count, and the verse's *tu* introduces the
+reason for keeping four. The reply therefore joins prose and verse
+in one concessive sentence.
+
+The paired locatives *yasyāṃ … tasyām* locate the grounds and
+the designation at the same stage. The closing *phale phale* makes
+the distribution explicit. Each fruit has all five grounds.
+*Yugapat*, “simultaneously,” occurs specifically in the gloss on
+acquiring the eight Knowings.
 
 ## 5. Translation and Interpretation
 
-**Translation decisions.** `Pūrva` is the previous candidate Path;
-`anya` is glossed `apūrva`, previously unattained. `Kṣayasaṃkalana`
-is explained as `prahāṇasaṃkalana` through one acquisition of the
-whole. The source's `pañakāraṇa` is retained in §2, while the five
-are explicitly enumerated in the prose and shared opening of 6.53.
-The prose's `kia` is uncertain; it does not alter the stated fivefold
-condition.
-`Jñāna` is Knowing; the eight are four Dharma-Knowings and four
-Anvaya-Knowings.
+**Abandonment and Path.** Read *prahāṇa-mārga-avasthā* here as
+“stage of abandonment and Path.” The preceding count pairs an
+abandonment with a liberation Path. The punctuation of 斷、道 in
+[this annotated edition of Xuanzang, fascicle 24](https://s3.amazonaws.com/media.lwdh.org.tw/pdf/lwdh/jsl/jsl24%28033%29.pdf#page=48)
+supports the coordinated reading. There is a real alternative.
+In [4.87](../04-karma/VAK_4.87_bhasya.md) the commentary defines
+*prahāṇamārga* as the uninterrupted Path by which one abandons
+afflictions. Applying that definition here would locate the fruit
+on the very Path to which 6.51 assigns the work of abandonment.
 
-**Organon determination.** A principal fruit is an attained Path
-position where previous candidate status is relinquished, a new Path
-attained, and abandonments gathered. Reading this transition as a
-reorganization of accomplished content is project synthesis.
+**Two Paths and two operations.** The compressed
+*pratipannaka-phala-mārga-tyāga-lābhāt* must be distributed in
+order. Supply *mārga* with each of the first two members. Read
+*tyāga* with the candidate's Path and *lābha* with the fruit Path.
+The commentary itself has already given both expanded terms,
+*pūrvamārgatyāgaḥ* and *apūrvamārgāptiḥ*.
 
-## 6. The Five Criteria
+**One acquisition.** The singular *sarvasya* resumes the
+abandonment taken as a whole. The next argument in 6.53 asks
+whether this acquisition can include abandonments reached by
+different Paths. That question tests the range of “the whole.”
 
-| Criterion | Source gloss | Location |
+## 6. The Five Grounds
+
+| Kārikā expression | Explanation in the prose | Verse |
 |---|---|---|
-| Previous Path relinquished | Candidate Path relinquished | 6.52 |
-| New Path attained | Previously unattained fruit Path | 6.52 |
-| Abandonments gathered | Whole held by one acquisition | 6.52 |
-| Eight Knowings acquired | Four Dharma- and four Anvaya-Knowings | 6.53 opening |
-| Sixteen aspects cultivated | Truth-aspects beginning with impermanence | 6.53 opening |
-
-The source states that all five occur at each principal fruit.
+| *pūrvatyāgaḥ* | The candidate's Path is relinquished | 6.52c |
+| *anyamārgāptiḥ* | The previously unattained fruit Path is gained | 6.52c |
+| *kṣayasaṃkalanam* | One acquisition covers the relevant abandonments | 6.52d |
+| *jñānāṣṭakasya lābhaḥ* | Four Dharma-Knowings and four Anvaya-Knowings are gained together | 6.53a |
+| *ṣoḍaśākārabhāvanā* | The sixteen aspects beginning with impermanence are cultivated | 6.53b |
 
 ## 7. Review Status
 
-The running explanation [370|02–03]–[370|12] is present, including
-the two criteria shared with 6.53. The kārikā anchor copies the
-study's Bhāṣya-informed translation exactly. Next: 6.53.
+The Sanskrit block preserves the three damaged readings discussed
+in §2. The interpretation of *prahāṇamārgāvasthā* is a decision
+about compound structure. It requires no change to the letters.
+
+Next: 6.53.

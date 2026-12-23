@@ -1,277 +1,319 @@
-# VAK_6.54 — Brāhmaṇya, Brahma-Wheel, and Dharma-Wheel
+# VAK_6.54 — What Sets the Dharma-Wheel in Motion?
 
 ## 1. Sanskrit (Devanāgarī)
 
 ```sanskrit
 ब्राह्मण्यं ब्रह्मचक्रं च तदेव ब्रह्मवर्तनात् ।
-धर्मचक्रं तु दृङ्मार्ग आशुगत्वादरादिभिः ॥ ६.५४ ॥
+धर्मचक्रं तु दृङ्मार्ग आशुगत्वाद्यरादिभिः ॥ ६.५४ ॥
 ```
 
 ## 2. Sanskrit (IAST)
 
 ```text
 brāhmaṇyaṃ brahmacakraṃ ca tad eva brahmavartanāt |
-dharmacakraṃ tu dṛṅmārga āśugatvād arādibhiḥ || 6.54 ||
+dharmacakraṃ tu dṛṅmārga āśugatvādyarādibhiḥ || 6.54 ||
 ```
 
-The Bhāṣya does not reduce **dharmacakra** to one uncontested identification. It records the Path of Seeing, Bhadanta Ghoṣaka's eightfold-Path wheel, the three-turning Dharma exposition, and the whole noble Path entering another continuum. These attributed determinations are kept distinct below.
+After the fruits in [6.51–53](VAK_6.51.md), *tad eva* returns to
+what bears fruit, *śrāmaṇya*. The first line gives two names for
+that same Path. The second singles out Seeing. The [Bhāṣya](VAK_6.54_bhasya.md)
+then asks whether Seeing alone can account for everything said
+of the Dharma-wheel.
+
+Read *brahmavartanāt* and *āśugatvādyarādibhiḥ* with
+`vakobhau.txt` lines 1112–1113 and [Pradhan, pp. 370–371](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=195).
+The standalone text leaves *dṛṅmārgaḥ* before the vowel. The
+continuous verse above applies external sandhi. [Gokhale, p. 95,
+VI.55](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+has *brāhmaṇyam eva tad brahmacakraṃ tu brahmavartanāt* and
+agrees on the final *-ādyarādibhiḥ*. The earlier study's
+*āśugatvād arādibhiḥ* loses the first *ādi*. The commentary's
+two expansions settle the division.
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **brāhmaṇyam** | neuter nominative singular abstract noun | brāhmaṇa-efficacy; the uncontaminated Path as remover of affliction |
-| **brahma-cakram** | neuter nominative singular compound | Brahma-wheel; the Path as set in motion by the Buddha |
-| **tat eva** | neuter pronoun plus emphatic particle | that very same [śrāmaṇya] |
-| **brahma-vartanāt** | ablative singular compound | because of being set in motion by Brahmā; Bhāṣya-controlled construe |
-| **dharma-cakram** | neuter nominative singular compound | Dharma-wheel |
-| **tu** | adversative or specifying particle | but; introduces the more particular wheel determination |
-| **dṛk-mārgaḥ** | masculine nominative singular compound | Path of Seeing, *darśana-mārga* |
-| **āśu-gatvāt** | neuter ablative singular abstract compound | because of swift movement |
-| **ara-ādibhiḥ** | masculine instrumental plural compound | through resemblance to spokes and the other wheel-parts |
+| **brāhmaṇyam** | neuter nominative singular abstract noun | the quality of being a brāhmaṇa |
+| **brahma-cakram** | neuter nominative singular compound | the wheel of Brahmā |
+| **ca** | coordinating particle | joins two predicates |
+| **tat** | neuter nominative singular demonstrative | that *śrāmaṇya* already defined |
+| **eva** | restrictive or emphatic particle | that very same |
+| **brahma-vartanāt** | neuter ablative singular compound | because Brahmā set it in motion |
+| **dharma-cakram** | neuter nominative singular compound | the Dharma-wheel |
+| **tu** | adversative particle | however, introducing a more specific predication |
+| **dṛk-mārgaḥ** | masculine nominative singular compound | Path of Seeing, glossed *darśanamārgaḥ* |
+| **āśugatva-ādi** | first member of a coordinated compound | swift movement and the other ways a wheel moves |
+| **ara-ādibhiḥ** | final member bearing the instrumental plural ending | spokes and the other parts of the wheel |
 
 ```text
-brāhmaṇyam | brahma-cakram | ca | tat | eva | brahma-vartanāt |
-dharma-cakram | tu | dṛk-mārgaḥ | āśu-gatvāt | ara-ādibhiḥ
+# tokens: brāhmaṇyam brahma-cakram ca tat eva brahma-vartanāt dharma-cakram tu dṛk-mārgaḥ āśugatva-ādi ara-ādibhiḥ
 ```
-
-The running source divides the kārikā across several prose lines;
-its opening reads `brāhmaṇyaṃ brahmacakraṃ ca tadeva`. The Bhāṣya
-derives **brāhmaṇya** from the carrying away of afflictions and calls
-the Buddha “Brahmā” through his unsurpassed relation to that liberating
-efficacy. The wheel is his because he sets it in motion.
 
 ## 4. Grammar
 
-**tat eva** refers back to the uncontaminated Path defined as **śrāmaṇya** in 6.51. Two further predicates are applied to that same Path: **brāhmaṇyam** and **brahmacakram**. The ablative **brahmavartanāt** gives the reason for the second designation.
+**Which “that”?** *Tat + eva* gives *tad eva*. The pronoun takes
+up neuter *śrāmaṇyam* in [6.51](VAK_6.51_bhasya.md). The four
+fruits and the two mixed fruits have intervened. The commentary
+resumes the earlier subject explicitly before quoting the verse.
+*Ca* joins *brāhmaṇyam* and *brahmacakram*. The prose gives each
+its own reason and quotes *brahmavartanāt* only after reintroducing
+*brahmacakraṃ tu*. This fixes the scope of the ablative.
 
-In the second half, **dharma-cakram** and **dṛk-mārgaḥ** stand in apposition: “the Dharma-wheel, however, is the Path of Seeing.” The ablative **āśugatvāt** expresses wheel-likeness by reason of rapid motion, while instrumental **arādibhiḥ** indicates comparison through spokes and other constituent parts.
+**A new subject.** In *dṛṅmārgaḥ* the final stop of *dṛk* takes
+the corresponding nasal before *m*. Final *-aḥ* becomes *-a*
+before *āśu-*. The two nominatives keep their respective genders.
+The commentary reverses their order, *darśanamārgo dharmacakram*.
+Its question *kuta etat*, “How do we know this?”, now challenges
+the grounds for that predication.
 
-The Bhāṣya subjects this compact identification to analysis. It first unfolds several senses of wheel-like motion, then records alternative explanations, and finally questions whether the Path of Seeing alone can account for the traditional three turnings and twelve aspects.
+**Two beginnings in one instrumental.** Read the end of the verse as
+*āśugatva-ādi + ara-ādibhiḥ*. The *i* of the first *ādi* becomes
+*y* before the *a* of *ara*. The final *-bhiḥ* serves both members.
+[Yaśomitra, VI.55–56, pp. 578–579](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+expands this as *āśugatvādibhir arādibhiś ca*. The ablative
+*āśugatvāt* does occur in the **prose**, where it introduces
+the first particular resemblance. It cannot account for the
+*y* in the **verse**.
 
-**Future Feature Grammar sketch (not executable):**
+The grammar keeps the two comparisons at the level of the name
+“Dharma-wheel.” The prose applies motion to Seeing and attributes
+the account of the parts to Ghoṣaka. The dependency tree uses the second
+coordinated predicate as head to keep its causal ablative local.
+The particle *tu* marks the change of subject. It supplies no “only.”
 
-```text
-UNCONTAMINATED-PATH[AS=brāhmaṇya]
-  → FUNCTION[carries-away-afflictions]
-UNCONTAMINATED-PATH[AS=brahma-wheel]
-  → AGENT[Buddha-sets-in-motion]
-PATH-OF-SEEING[AS=Dharma-wheel]
-  → ANALOGY[swift-wheel-motion]
-DHARMA-EXPOSITION[AS=Dharma-wheel]
-  → STRUCTURE[three-turnings, twelve-aspects]
-DHARMA[ENTERING=other-continuum]
-  → MEDIATION[Meaning-made-known, Seeing-arises]
+```nltk-fcfg
+% start S
+# tokens: brāhmaṇyam brahma-cakram ca tat eva brahma-vartanāt dharma-cakram tu dṛk-mārgaḥ āśugatva-ādi ara-ādibhiḥ
+S[SEM=<(?first & ?second)>] -> NAMES[SEM=?first] WHEEL[SEM=?second]
+NAMES[SEM=<(Named(?ref,?quality) & Named(?ref,?wheel) & ?reason(?wheel))>] -> QUALITY[CASE=nom,GEN=?g,NUM=?n,SEM=?quality] BRAHMA[CASE=nom,GEN=?g,NUM=?n,SEM=?wheel] AND[ROLE=coord] SAME[GEN=?g,NUM=?n,SEM=?ref] TURN[CASE=abl,NUM=sg,SEM=?reason]
+SAME[GEN=?g,NUM=?n,SEM=?ref] -> THAT[CASE=nom,GEN=?g,NUM=?n,SEM=?ref] EMPH[FOCUS=identity]
+WHEEL[SEM=<(WheelIn(verse,?path) & ?compare(?name))>] -> DHARMA[CASE=nom,NUM=?n,SEM=?name] BUT[ROLE=contrast] SEEING[CASE=nom,GEN=m,NUM=?n,SEM=?path] ANALOGIES[CASE=ins,NUM=pl,SEM=?compare]
+ANALOGIES[CASE=?c,NUM=?n,SEM=<\x.(ComparedBy(x,?motion) & ComparedBy(x,?parts))>] -> MOTION[FORM=stem,SEM=?motion] PARTS[CASE=?c,NUM=?n,SEM=?parts]
+QUALITY[CASE=nom,GEN=n,NUM=sg,SEM=<brahmanya>] -> 'brāhmaṇyam'
+BRAHMA[CASE=nom,GEN=n,NUM=sg,SEM=<brahmawheel>] -> 'brahma-cakram'
+AND[ROLE=coord] -> 'ca'
+THAT[CASE=nom,GEN=n,NUM=sg,SEM=<sramanya>] -> 'tat'
+EMPH[FOCUS=identity] -> 'eva'
+TURN[CASE=abl,NUM=sg,SEM=<\x.Turns(brahma,x)>] -> 'brahma-vartanāt'
+DHARMA[CASE=nom,GEN=n,NUM=sg,SEM=<dharmawheel>] -> 'dharma-cakram'
+BUT[ROLE=contrast] -> 'tu'
+SEEING[CASE=nom,GEN=m,NUM=sg,SEM=<seeing>] -> 'dṛk-mārgaḥ'
+MOTION[FORM=stem,SEM=<motion>] -> 'āśugatva-ādi'
+PARTS[CASE=ins,NUM=pl,SEM=<parts>] -> 'ara-ādibhiḥ'
 ```
 
-The first three relations explain the verse; the latter two reflect
-the commentary's debate and further account of turning.
+```nltk-dep
+'brahma-cakram' -> 'brāhmaṇyam' | 'ca' | 'tat' | 'brahma-vartanāt' | 'dṛk-mārgaḥ'
+'tat' -> 'eva'
+'dṛk-mārgaḥ' -> 'dharma-cakram' | 'tu' | 'ara-ādibhiḥ'
+'ara-ādibhiḥ' -> 'āśugatva-ādi'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> That same śrāmaṇya is brāhmaṇya and the Brahma-wheel, because
-> Brahmā sets it in motion. The Dharma-wheel is the Path of Seeing,
-> through swift movement and likeness to spokes and other wheel-parts.
+> That very [śrāmaṇya] is brāhmaṇya and the Brahma-wheel, because
+> of Brahmā's turning [it]. The Dharma-wheel, however, is the Path
+> of Seeing, by [resemblance in] swiftness and the like, and spokes
+> and the like.
 
 ### Bhāṣya-informed study translation
 
-> That same śrāmaṇya is brāhmaṇya and the Brahma-wheel because Brahmā set it in motion. The Dharma-wheel, however, is the Path of Seeing, through its swift movement and likeness to a wheel's parts.
+> That very stainless Path is called brāhmaṇya because it carries
+> away afflictions, and the Brahma-wheel because the Buddha, here
+> called Brahmā, set it in motion. The Dharma-wheel, however, is
+> the Path of Seeing. The comparisons begin with swift movement
+> and with the spokes of a wheel.
 
 ## 6. Philosophical Translation
 
-The uncontaminated Path is not complete as a merely private possession. It carries affliction away; it is articulated by the awakened teacher; its meaning is made known; and the same noble determination becomes actual within another continuum. This successful passage from realized meaning to another's Seeing is the turning of the Dharma-wheel.
-
-The wheel is therefore neither a static emblem nor a bare repetition of words. It is a differentiated practical whole in motion: truth, task, accomplishment, teaching, reception, and renewed Path-realization belong to one transmissible order.
+When Seeing arose in Kauṇḍinya, the Buddha was said to have set
+the wheel in motion. How much of the wheel had turned? If Seeing
+is the first turn, the work of Cultivation and its completion
+still lie ahead. The report can be true of the whole Path precisely
+because it tells us when the turning began.
 
 ## 7. Technical Vocabulary
 
-**`Brāhmaṇya / brahmacakra` — Path efficacy and Buddha-set wheel**
+**Brāhmaṇya and brahmacakra.** The Bhāṣya explains *brāhmaṇya*
+by the carrying away of afflictions. It calls the Blessed One
+*Brahmā* because he possesses unsurpassed *brāhmaṇya*.
+*Brahmaṇā* in Yaśomitra's gloss gives the agent of the turning.
+The question here is who set the wheel in motion. The passage
+does not decide the earlier question of *brahma-nirvāṇa* in
+[6.51 §9](VAK_6.51.md#9-interpretive-note).
 
-The Bhāṣya explains the three names functionally:
+**Motion and parts.** The first analogy follows what a wheel
+does. It travels swiftly, leaves one place for another, conquers
+new territory, holds what it has conquered, and rises and falls.
+Yaśomitra compares conquering and holding with the uninterrupted
+Path and the liberation Path in [6.28](VAK_6.28.md). Ghoṣaka's
+analogy asks what the wheel is made of.
 
-```text
-śrāmaṇya
-    uncontaminated Path
+| Part | Factors of the noble eightfold Path |
+|---|---|
+| Spokes, *ara* | Right View, intention, effort and recollection |
+| Hub, *nābhi* | Right speech, action and livelihood |
+| Rim, *nemi* | Right Samādhi |
 
-brāhmaṇya
-    the same Path as carrying away kleśas
+Yaśomitra explains the rim by *tenetareṣām upagrahāt*, because
+Samādhi holds the others together. His gloss helps distinguish
+the role of one factor within the eight from the question of
+what constitutes the whole wheel.
 
-brahmacakra
-    the same Path as set in motion by the Buddha
-```
+**Three turns and two ways to count twelve.** In the first account
+take one Truth, for example suffering. At each turn the text names
+eye (*cakṣus*), Knowing (*jñāna*), illumination (*vidyā*) and
+understanding (*buddhi*). Three turns give twelve aspects **for
+that Truth**. The same pattern recurs for each of the other Truths.
 
-The Buddha is called **Brahmā** here because of his unsurpassed *brāhmaṇya*, not through identification with a cosmological creator.
+In the exposition account the four columns below are the Four
+Truths themselves. Read each row across before proceeding to the
+next. The twelve positions now cover **the entire exposition**.
 
-**`Āśugatva / ara` — swift motion and wheel-parts**
+| Turn | Suffering | Origin | Cessation | Path |
+|---|---|---|---|---|
+| What it is | *duḥkham* | *samudayaḥ* | *nirodhaḥ* | *mārgaḥ* |
+| What is to be done | *parijñeyam* | *praheyam* | *sākṣātkartavyam* | *bhāvayitavyam* |
+| What has been done | *parijñātam* | *prahīṇam* | *sākṣātkṛtam* | *bhāvitam* |
 
-The Bhāṣya unpacks the Path of Seeing's resemblance to a moving wheel through:
-
-```text
-swift motion
-leaving one position and proceeding to another
-conquering what is unconquered
-holding fast what has been conquered
-rising and descending
-```
-
-The analogy concerns an ordered and effective operation, not visual circularity alone.
-
-**`Āryāṣṭāṅga-mārga` — Ghoṣaka’s eightfold wheel**
-
-Bhadanta Ghoṣaka identifies the wheel with the noble eightfold Path and assigns its members to wheel-parts:
-
-```text
-spokes
-    right view
-    right intention
-    right effort
-    right recollection
-
-hub
-    right speech
-    right action
-    right livelihood
-
-rim
-    right concentration
-```
-
-This is an attributed explanation. Its value lies in functional articulation: the factors operate as one wheel rather than as a heap.
-
-**`Triparivarta / dvādaśākāra` — three turnings and two twelvefold accounts**
-
-The first account gives each Truth three turnings:
-
-```text
-Truth stated
-    this is the noble Truth of suffering
-
-task prescribed
-    this suffering is to be fully known
-
-task completed
-    this suffering has been fully known
-```
-
-At each turning, four terms are said to arise: eye, Knowing,
-illumination, and understanding. Thus the first twelvefold count is
-local to each Truth:
-
-```text
-three turnings × four arising terms
-    = twelve aspects for each Truth
-```
-
-The Vaibhāṣikas associate these three turnings with Seeing,
-cultivation, and beyond-training. The commentary objects that this
-cannot make the Path of Seeing **alone** three-turning and twelve-aspect.
-It then assigns the complete formula to the Dharma exposition and
-gives a second twelvefold reckoning. Three rounds pass through the
-four Truths, stating each Truth, prescribing its task, and declaring
-that task accomplished:
-
-```text
-four Truths × three rounds
-    = twelve positions in the exposition
-```
-
-The same twelvefold designation is explained through two different
-counts; they should not be collapsed into one arithmetic statement.
-
-Across the four Truths, the tasks are:
-
-```text
-fully know suffering / abandon origin /
-directly realize cessation / cultivate Path
-```
-
-**`Artha-jñāpana / para-saṃtāna-gamana` — Meaning entering another continuum**
-
-The Bhāṣya's strongest definition is:
-
-```text
-arthajñāpana
-    making the meaning known
-        ↓
-gamana in parasaṃtāna
-    Dharma goes into another continuum
-        ↓
-darśana-mārga arises there
-        ↓
-Dharma-wheel is turned
-```
-
-An alternative broad formulation identifies the whole noble Path as the Dharma-wheel insofar as it proceeds through the continuums of those to be trained. Its inaugural turning is marked when the Path of Seeing first arises in another continuum.
+The second row assigns four different tasks. Fully know suffering,
+abandon its origin, directly realize cessation and cultivate the
+Path. The third row declares those very tasks accomplished. Compare
+[Knowing of exhaustion in 7.07](../07-jnana/VAK_7.07_bhasya.md).
 
 ## 8. Logical Determination
 
-The passage distinguishes related but non-identical functions:
+*WheelIn(account, bearer)* keeps the verse, Ghoṣaka, the reply
+and the final alternative distinct. The model can therefore test the
+verse's predication without assuming that every account chooses
+the same bearer. *Shows* records the Vaibhāṣika assignment. If
+each turn indicates a different Path, Seeing alone cannot stand
+for all three. The alternative includes Seeing as the beginning
+of the whole noble Path.
 
-```text
-UncontaminatedPath
-    as removes(Affliction)
-        → Brāhmaṇya
+*Turn* is the shared axis of both counts. The other axis is
+*ArisingTerm* for each Truth separately and *Truth* for the entire
+exposition. The tests enumerate both products, check the order
+against [6.02](VAK_6.02.md) and keep the four tasks paired with
+their completions. The two accounts of turning are indexed to their
+respective bearers. They formalize the explanations given for
+this case, without a general law that hearing a discourse produces
+Seeing in every listener. The final counterexample represents
+the moment of inception. It tests the inference from “has been
+set in motion” to “all the tasks are complete in the listener.”
 
-UncontaminatedPath
-    as inauguratedBy(Buddha)
-        → BrahmaWheel
-
-NoblePathOrTeaching
-    as transmits(Meaning, OtherContinuum)
-        → DharmaWheel
+```nltk-sem
+same : (Named(sramanya,brahmanya) & Named(sramanya,brahmawheel) & Turns(brahma,brahmawheel))
+seeing : (WheelIn(verse,seeing) & ComparedBy(dharmawheel,motion) & ComparedBy(dharmawheel,parts))
 ```
 
-Successful transmission has a determinate sequence:
-
-```text
-RealizedPath(p)
-    → articulatedAs(DharmaExposition)
-    → meaningMadeKnownTo(OtherContinuum)
-    → produces(PathOfSeeing, OtherContinuum)
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Named(sramanya,brahmanya) & Named(sramanya,brahmawheel) & Turns(brahma,brahmawheel) & WheelIn(verse,seeing) & ComparedBy(dharmawheel,motion) & ComparedBy(dharmawheel,parts))
+# THEORY names
+# EXPECT names T
+(DefinedAs(sramanya,path) & Removes(path,afflictions) & (brahma = buddha))
+# THEORY accounts
+# EXPECT accounts T
+(WheelIn(ghosaka,eightfold) & WheelIn(reply,exposition) & WheelIn(alternative,whole))
+# THEORY stages
+# EXPECT stages T
+(Shows(statement,seeing) & Shows(task,cultivation) & Shows(completion,beyond))
+# THEORY seeing_alone
+# EXPECT seeing_alone F
+all x.(Turn(x) -> Shows(x,seeing))
+# THEORY full_path
+# EXPECT full_path T
+all x y.(Shows(x,y) -> Includes(whole,y))
+# THEORY exposition_turning
+# EXPECT exposition_turning T
+(WheelIn(reply,exposition) & MakesKnown(exposition,meaning,listener) & Enters(exposition,listener))
+# THEORY beginning
+# EXPECT beginning T
+(WheelIn(alternative,whole) & SeeingArisesIn(listener) & BeginsWith(whole,seeing) & SetInMotion(whole,listener))
+# THEORY completed_at_inception
+# EXPECT completed_at_inception F
+all x.(SetInMotion(whole,x) -> TasksCompleteIn(x))
 ```
 
-Consequently:
-
-```text
-verbal utterance alone
-    ≠ complete turning
-
-meaning transmitted
-    + noble Seeing actualized in another
-    → wheel set in motion
+```nltk-valuation
+sramanya => sramanya
+brahmanya => brahmanya
+brahmawheel => brahmawheel
+brahma => buddha
+buddha => buddha
+dharmawheel => dharmawheel
+motion => motion
+parts => parts
+path => path
+afflictions => afflictions
+verse => verse
+ghosaka => ghosaka
+reply => reply
+alternative => alternative
+seeing => seeing
+eightfold => eightfold
+exposition => exposition
+whole => whole
+statement => statement
+task => task
+completion => completion
+cultivation => cultivation
+beyond => beyond
+meaning => meaning
+listener => kaundinya
+Named => {(sramanya,brahmanya),(sramanya,brahmawheel)}
+Turns => {(buddha,brahmawheel)}
+DefinedAs => {(sramanya,path)}
+Removes => {(path,afflictions)}
+ComparedBy => {(dharmawheel,motion),(dharmawheel,parts)}
+WheelIn => {(verse,seeing),(ghosaka,eightfold),(reply,exposition),(alternative,whole)}
+Part => {(view,spoke),(intention,spoke),(effort,spoke),(recollection,spoke),(speech,hub),(action,hub),(livelihood,hub),(samadhi,rim)}
+Turn => {statement,task,completion}
+Shows => {(statement,seeing),(task,cultivation),(completion,beyond)}
+Includes => {(whole,seeing),(whole,cultivation),(whole,beyond)}
+Truth => {suffering,origin,cessation,path}
+ArisingTerm => {eye,knowing,illumination,understanding}
+NextTruth => {(suffering,origin),(origin,cessation),(cessation,path)}
+Work => {(suffering,parijneyam,parijnatam),(origin,praheyam,prahinam),(cessation,saksatkartavyam,saksatkrtam),(path,bhavayitavyam,bhavitam)}
+MakesKnown => {(exposition,meaning,kaundinya)}
+Enters => {(exposition,kaundinya)}
+SeeingArisesIn => {kaundinya}
+BeginsWith => {(whole,seeing)}
+SetInMotion => {(whole,kaundinya)}
+TasksCompleteIn => {buddha}
 ```
-
-In the exposition account, the three-turning structure also joins
-Truth and practical demand:
-
-```text
-Truth
-    → determines Task
-    → verified in Completion
-```
-
-The wheel's unity is therefore dynamic and semantic-practical: differentiated determinations hold together by producing the Path's operation anew.
 
 ## 9. Interpretive Note
 
-**Translation note.** The kārikā names brāhmaṇya, Brahma-wheel, and the Path of Seeing as Dharma-wheel. Ghoṣaka's wheel-part analysis, the Vaibhāṣika mapping of three turnings, the objection to restricting all three to Seeing, and the Dharma exposition or whole-Path accounts are Bhāṣya voices. The first twelvefold count is three turnings times four arising terms for each Truth; the later exposition count is three rounds through four Truths. `Artha-jñāpana` is making Meaning known; its success is the Dharma's going into another continuum, with Seeing arising there.
+**Where the End becomes a beginning.** In the discourse quoted by
+[Yaśomitra, pp. 579–580](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm),
+the Buddha can say *bhāvitam*, “the Path has been cultivated.”
+When the wheel is first said to have turned, what has happened in
+Kauṇḍinya? Seeing has arisen. If the report required the disciple
+to have completed the Path, it would be premature.
 
+The Bhāṣya makes two distinct moves. In the first, the Dharma
+exposition goes into another continuum through making Meaning
+known. In the second, introduced by *athavā*, the whole noble Path
+is the wheel. It has **begun** to turn when Seeing arises in
+another continuum. Yaśomitra locates the force of beginning in
+the prefix *pra-* of *pravartita*. The same event that first
+supported the identification with Seeing can thus support a
+more comprehensive account of the wheel.
 
-VAK 6.54 is a textual anchor for the LogoGenesis of the Path. The Path first exists as realized liberating order, but its “wheel” determination appears when that order is made communicable and becomes effective beyond its initial continuum. Meaning is not a representation inserted between realization and action; it is the mediation through which realization generates Path in another.
-
-For the Organon NLP Pipeline of Practical Meaning, the sequence is exact and unusually powerful:
-
-```text
-realized Truth
-    → articulated task-structure
-    → meaning made known
-    → reception in another continuum
-    → renewed Seeing and Path-action
-```
-
-This is not merely information transfer. The transmitted meaning succeeds when it reorganizes another continuum into the practical form of the Path. Nor should this synthesis erase the Bhāṣya's debate: Path of Seeing, eightfold Path, Dharma exposition, and whole noble Path are distinct proposed determinations of the wheel, not interchangeable labels flattened into one diagram.
+For the Organon reading of Practical Reason, the critical words
+are *bhāvayitavyam* and *bhāvitam*. A listener can understand the
+teacher's declaration “the Path has been cultivated” and still
+have the task “the Path is to be cultivated.” The Meaning can be
+made known to another. Each practitioner must accomplish the
+task. In this reading of Reflective Judgment, the
+decisive distinction is between knowing **what counts as the
+beginning** and knowing **what the whole requires**.
 
 ## 10. OWL++ Seed
 
@@ -293,28 +335,30 @@ Class: ThreeTurnings
 Class: PerTruthTwelveAspects
   SanskritLabel: dvādaśa-ākāra
 Class: ExpositionTwelvePositions
+Class: WholeNoblePath
 
 ObjectProperty: removes
 ObjectProperty: setInMotionBy
 ObjectProperty: hasWheelPart
 ObjectProperty: makesMeaningKnownTo
 ObjectProperty: entersContinuum
-ObjectProperty: producesSeeingIn
+ObjectProperty: beginsWith
 ObjectProperty: hasTwelvefoldReckoning
 
 Brahmanya removes Affliction
 BrahmaWheel setInMotionBy Buddha
 NobleEightfoldPath hasWheelPart RightPathFactor
 DharmaExposition makesMeaningKnownTo OtherContinuum
-DharmaWheel entersContinuum OtherContinuum
-DharmaWheel producesSeeingIn OtherContinuum
+DharmaExposition entersContinuum OtherContinuum
+WholeNoblePath beginsWith PathOfSeeing
 DharmaExposition structuredBy ThreeTurnings
 ThreeTurnings hasTwelvefoldReckoning PerTruthTwelveAspects
 DharmaExposition hasTwelvefoldReckoning ExpositionTwelvePositions
 
-KārikāRule: The Path of Seeing is called the Dharma-wheel through swift wheel-like movement.
-GhoṣakaRule: The noble eightfold Path corresponds functionally to spokes, hub, and rim.
-VasubandhuRule: The three-turning twelve-aspect formula fits the Dharma exposition more coherently than the Path of Seeing alone.
-BhāṣyaRule: Turning is the Dharma's going into another continuum through making meaning known.
-ProjectRule: Path-meaning is transmitted completely when it generates Seeing and practical Path-form in another continuum.
+KārikāRule: The Path of Seeing is called the Dharma-wheel.
+GhoṣakaRule: The noble eightfold Path corresponds to spokes, hub and rim.
+VaibhasikaRule: The three turns indicate Seeing, Cultivation and the Path beyond training in order.
+VasubandhuRule: The Dharma exposition accommodates all three turns and twelve aspects.
+AlternativeRule: The whole noble Path begins to turn when Seeing arises in another continuum.
+ProjectRule: The teacher's declaration of completion can give the listener a task.
 ```

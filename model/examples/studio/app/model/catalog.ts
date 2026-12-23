@@ -7,7 +7,7 @@ import { ShellComponentSchema } from '@sdk/sdsl/shell-component';
 import registry from '@gds/fixtures/collections/shell/shell_components.json';
 import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
-import { formCatalogSchema } from '@/schema/form-catalog';
+import { formCatalogSchema } from '@/schema/catalog';
 
 // The recorded Shell supplies operation names and modes, never live Config or resources.
 const purposes: Record<string, string> = { ...descriptions };

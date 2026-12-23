@@ -14,9 +14,9 @@ A trusted caller can construct `studioApi({ kernel: connectApplicationServer() }
 
 ### 2. Medium · Direct Form API calls can pass a paused Monitor
 
-[Studio API construction](app/model/plugin-api.ts#L62) wraps Collections with the supplied Monitor. Its Form helper binds the raw Kernel port. This affects the five [explicit Form methods](app/model/plugin-api.ts#L77), including saving a catalog. The normal [Catalog page](app/model/form-catalog.ts#L23) separately obtains the active session.
+[Studio API construction](app/model/plugin-api.ts#L62) wraps Collections with the supplied Monitor. Its Form helper binds the raw Kernel port. This affects the five [explicit Form methods](app/model/plugin-api.ts#L77), including saving a catalog. The normal [Catalog page](app/model/catalog.ts#L23) separately obtains the active session.
 
-**Reproduction.** Pause a new StudioMonitor. Supply it and a counting mock port to `studioApi`, then call `formCatalog.catalog` with the registry example. The mock received `gds.form_eval.catalog` while the Monitor remained paused with zero exchanges.
+**Reproduction.** Pause a new StudioMonitor. Supply it and a counting mock port to `studioApi`, then call `catalog.catalog` with the registry example. The mock received `gds.form_eval.catalog` while the Monitor remained paused with zero exchanges.
 
 **Remedy.** Apply the same admission wrapper to injected Form calls. A regression test should establish a held request, zero invocations before Step, one invocation after Step, and a replayable result.
 

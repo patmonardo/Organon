@@ -93,7 +93,7 @@ const summaries: Record<Plugin['id'], string> = {
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
   automation: 'Generate a degree check, compare two observations of a graph and compile the comparison into a new DataFrame.',
   monitor: 'Observe and control calls admitted through a Studio session. Replay returns recorded evidence without running the Kernel again.',
-  'form-catalog': 'Read the live or saved Catalog. The offline Shell inventory supplies operation descriptions when browsing without a connection.',
+  catalog: 'Read the live or saved Catalog. The offline Shell inventory supplies operation descriptions when browsing without a connection.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
   generator: 'Inspect a method’s contract, validate TSJSON and try permitted reads. The Automation generator derives a plan from a Task.',
   suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
@@ -176,11 +176,11 @@ function trace(id: Plugin['id']): Section {
       step(app + 'model/monitor.ts', 'class StudioMonitor', 'Hold the session’s exchanges and apply controls to connected ports.'),
       step('logic/src/absolute/core/kernel-monitor.ts', 'class KernelMonitor', 'Record the lifecycle of each Kernel request.'),
       step(app + 'model/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Generator methods.'));
-    case 'form-catalog': return section('Resolve the source',
-      step(app + 'model/form-catalog.ts', 'function inspect', 'Select the saved, live or recorded source and report availability.'),
+    case 'catalog': return section('Resolve the source',
+      step(app + 'model/catalog.ts', 'function inspect', 'Select the saved, live or recorded source and report availability.'),
       agent, form, dispatch);
     case 'shell': return section('Build the manual',
-      step(app + 'model/form-catalog.ts', 'function inspect', 'Read the Catalog and retain its source.'),
+      step(app + 'model/catalog.ts', 'function inspect', 'Read the Catalog and retain its source.'),
       step(app + 'model/shell.ts', 'const operations =', 'Select operation entries and match examples to supported modes.'),
       step('gds/Doctrine/DATASET/shell.json', '"calls"', 'Read the curated workflow examples.'));
     case 'generator': return section('Inspect and generate', registry, bindings,

@@ -5,11 +5,14 @@
 > parihāṇis tridhā jñeyā prāptāprāptopabhogataḥ |
 > antyā śāstur akopyasya madhyā cānyasya tu tridhā || 6.59 ||
 
-> Falling away is to be understood in three ways: from what has been attained, from what remains unattained but attainable, and from the use of what is attained. The Teacher has the last; the immovable arhat has the middle as well; another arhat has all three.
+> “Falling away” has three senses. One loses a quality already
+> attained, fails to attain a quality within reach, or leaves an
+> attained quality unexercised. Only the last applies to the Buddha.
+> The middle sense also applies to the immovable arhat. All three
+> can apply to an arhat of another kind.
 
-The three meanings concern possession, further attainment, and the
-present use of a quality. The closing response continues the dispute
-about whether uncontaminated liberation itself can be lost.
+The question concerns a pleasant abiding one has already attained.
+Does every interruption count as losing the attainment?
 
 ## 2. Continuous Sanskrit
 
@@ -44,84 +47,140 @@ akopyadharmavyavasthānaṃ tu yathā tathoktam /
 ata etadcodyamityaparihāṇivādī /
 ```
 
-This is the complete running unit [377|13–16]–[378|04] in
-`Vasubandhu/Sources/kosabhasya.txt`; source labels are removed and
-line breaks editorial. The next question begins at [378|05].
-The closing `aparihāṇivādī` explicitly marks the non-regression
-speaker. The local `sūtravirodhaḥ` at [378|02–03] lacks a negation;
-[Xuanzang's T1558 parallel](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/)
-has `無相違過` (“there is no contradiction”). The Sanskrit remains
-unchanged, and the contextual English reading is marked below.
+The block preserves `Vasubandhu/Sources/kosabhasya.txt` from
+[377|13–16] through [378|04], with source labels removed and
+editorial line breaks. The question about renewed birth at
+[378|05] opens [6.60](VAK_6.60_bhasya.md).
 
 ## 3. Continuous Translation
 
-The cited sūtra says that, of four higher pleasant abidings attained
-in this life, a practitioner may fall away from one or another;
-but it denies falling away in any way from unshakeable liberation of
-consciousness directly realized. How, then, can the immovable arhat
-fall away from the pleasant abidings? Falling away is to be understood
-in three senses. First, there is loss of an attained quality if one
-falls from a quality already acquired. Second, there is failure with
-respect to an unattained quality if one does not acquire a quality
-that could be acquired. Third, there is loss of present use if one
-does not bring a quality already attained into immediate presence.
+Consider what was said in the sūtra. “Of the four pleasant
+abidings of the higher mind in this very life that this person
+has attained, I say that the person can fall away from one
+or another. But as for the unshakeable liberation of mind
+directly realized in the body by this person dwelling alone
+… I declare no falling away from that in any respect.”
 
-Among these, the Teacher has only the last kind: the Buddha may not
-make an attained quality presently manifest, but does not lose it or
-fail to gain a further one in this classification. The immovable
-arhat may also have the middle kind, because a special quality of a
-distinctive person-type may remain unattained. An arhat of another
-type may also have the first kind, actual loss of an attained quality.
+How can an arhat of immovable disposition fall away from
+pleasant abidings in this life?
 
-Thus the reference to loss of present use explains how the immovable
-arhat can be described as falling from a pleasant abiding without
-contradicting the sūtra's denial of loss from unshakeable liberation.
-The local Sanskrit has `sūtravirodhaḥ` (“sūtra contradiction”) here;
-the negated sense follows the argument and Xuanzang's parallel, not
-an emendation of that witness. The advocate of non-regression then
-says that every uncontaminated liberation is unshakeable; the
-distinct establishment of an immovable arhat has already been
-explained. This is that speaker's objection, not an unqualified
-agreement that arhatship can be lost.
+“Falling away is to be understood in three ways, with respect
+to the attained, the unattained and use.”
+
+There is falling away from the attained if one loses a quality
+one had acquired. There is falling short of the unattained if
+one does not acquire a quality within reach. There is falling
+away from use if one does not bring a quality already attained
+to presence.
+
+Of these kinds of falling away, “for the Teacher the last, for
+the immovable the middle also, but for another all three.”
+
+For the Buddha there is only falling away from use. For the
+immovable arhat there is both that and falling short of the
+unattained, since such an arhat does not attain certain qualities
+distinctive of exceptional persons. For another arhat there is
+also falling away from a quality already attained.
+
+Thus, in the case of the immovable arhat, taking “falling away”
+to mean falling away from use leaves no conflict with the sūtra.
+
+**The advocate of non-regression replies.** The uncontaminated
+liberation of every arhat is unshakeable. We have already explained
+on what grounds the arhat of immovable disposition is distinguished
+as a separate type. Hence this objection does not hold.
 
 ## 4. Movement of the Commentary
 
-The unit starts from the contrast in a sūtra between pleasant abiding
-and unshakeable liberation, defines three senses of falling away,
-and distributes them across Buddha, immovable arhat, and other arhat.
-The final response marks a non-regression voice that keeps
-uncontaminated liberation secure while allowing loss of present use.
+**The renewed citation [377|13–17].** In [6.58](VAK_6.58_bhasya.md)
+the discourse to Ānanda limited what gain and honour could obstruct.
+The new question starts from the other end. An immovable arhat
+can bring Samādhi to presence at will. How could even the loss
+of a pleasant abiding apply to such a person?
 
-## 5. Translation and Interpretation
+**Three definitions [377|18–21].** Follow the change of verb and
+case. The first clause has an ablative of separation, *pratilabdhād
+guṇāt*, “from a quality acquired.” The second has the accusative
+*prāpyaṃ guṇam* with *na prāpnoti*, “does not attain.” The third
+keeps the quality attained and negates *saṃmukhīkaroti*, “brings
+to presence.” Only the first clause requires a prior possession
+which has ceased.
 
-**Translation decisions.** `Prāpta-parihāṇi` is loss of a possessed
-quality; `aprāpta-parihāṇi` is failure to gain a further attainable
-quality; `upabhoga-parihāṇi` is non-manifestation of a possessed
-quality. `Antyā` is the third, `madhyā` the second. The last
-non-regression claim is attributed to its speaker and does not erase
-the received threefold distribution. The witness's unnegated
-`sūtravirodhaḥ` remains uncertain beside the negated Chinese parallel.
+**The distribution [377|22–378|02].** The prose adds one sense
+at a time. The Teacher has only the last. The immovable arhat
+has that same one and the middle. For the remaining kinds of
+arhat the first is added as well. The opening question can
+already be answered from the last sense alone.
 
-**Organon determination.** Possession, possible advance, and present
-exercise are different relations to a Path-quality. This is project
-synthesis grounded in the commentary's three definitions, not an
-independent resolution of the arhat-regression dispute.
+**The concluding reply [378|02–04].** The advocate of
+non-regression addresses a further difficulty. If uncontaminated
+liberation is unshakeable for all six, why reserve the name
+*akopyadharman* for one? The distinction drawn in 6.58 concerns
+mastery of meditative attainments. The predicate *akopyā* in
+*anāsravā vimuktir akopyā* is feminine and qualifies liberation.
+The designation *akopyadharman* classifies a person.
+
+## 5. Sanskrit Reconstruction and Translation Decisions
+
+Compare [Pradhan, p. 377](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=198)
+and [p. 378](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=199),
+[Yaśomitra, VI.61, pp. 592–593](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+and [Xuanzang, fascicle 25](https://www.ruyimeditation.org/abhidharma/abhidharmakosa/fascicle-025/).
+
+**The abbreviated quotation.** In *ekākinā yāvad akopyā*,
+*yāvat* marks omitted material. The ellipsis in §3 retains
+that signal. In the following question restore *dṛṣṭadharma-*
+from the citation and print for the local *dṛṣṭdharma-*.
+The four abidings belong to the sūtra's example. The three
+senses belong to the analysis of its wording.
+
+**The middle sense.** Divide *pudgalaviśeṣadharmāprāpaṇāt*
+as *pudgala-viśeṣa-dharma-aprāpaṇāt*. The negative is audible
+only in the interpretation of the long *ā*. The definition
+*na prāpnoti* and Yaśomitra's examples establish the sense.
+An immovable arhat may lack some of the attainments of the
+great disciples. Even these disciples lack some distinctive
+qualities of those awakened by themselves.
+
+**Two negatives at the close.** The two readings call for
+different editorial decisions.
+
+| Local text | Reading for §3 | Evidence |
+|---|---|---|
+| [378\|02–03] *sūtravirodhaḥ* | *sūtra-avirodhaḥ*, agreement with the sūtra | The same written form can also be divided *sūtra-virodhaḥ*. Yaśomitra expands it as *tasya sūtrasyāvirodhaḥ*. Xuanzang has 無相違過. No letter needs changing. |
+| [378\|04] *ata etadcodyam* | *ata etad acodyam*, hence no valid objection | Pradhan prints *etad acodyam* in continuous form. Yaśomitra repeats *acodyam* in both explanations. Xuanzang has 不應為難. Here the local transcription has lost the privative *a-*. |
+
+**Whose objection?** *Ity aparihāṇivādī* identifies the final
+speaker. Yaśomitra gives two ways to connect the reply. In one
+he supplies a Vaibhāṣika question about reserving the title for
+the sixth arhat. In the other he relates the reply directly to
+the objection from the sūtra. On both readings, possession of
+unshakeable liberation alone cannot identify the sixth type.
 
 ## 6. Distribution of the Three Senses
 
-| Person | Loss of attained quality | Failure of further attainment | Failure of present use |
+| Person | Loses a gained quality | Falls short of a further quality | Leaves a held quality unexercised |
 |---|---|---|---|
-| Buddha | No | No | Possible |
+| Teacher | No | No | Possible |
 | Immovable arhat | No | Possible | Possible |
-| Other arhat | Possible in received classification | Possible | Possible |
+| Another arhat | Possible | Possible | Possible |
 
-The closing non-regression speaker denies that the uncontaminated
-liberation itself is a quality liable to loss.
+**The Teacher's case.** Yaśomitra explains *vineyakāryavyāpṛtatvāt*
+as the Teacher's being occupied with the work of guiding pupils.
+At such a time he does not bring the pleasant abidings to presence.
+Xuanzang gives the complementary explanation that all the Buddha's
+qualities cannot become present at once. Both illuminate the force
+of *upabhoga*. No incapacity to enter Samādhi follows.
+
+**The other arhat's case.** The first column concerns a *guṇa*.
+To infer loss of arhatship from this cell one would have to
+identify the particular quality lost with the fruit. That is the
+very inference under dispute in 6.58.
 
 ## 7. Review Status
 
-The full running unit [377|13–16]–[378|04] is present, including
-the attributed closing response. The local `sūtravirodhaḥ` remains
-uncertain against the negated parallel; it has not been emended.
-The kārikā anchor copies the
-study's Bhāṣya-informed translation exactly. Next: 6.60.
+The local witness is preserved above. Section 5 distinguishes a
+choice of compound division from the restoration of a missing vowel.
+The [kārikā study](VAK_6.59.md) tests all nine cells and the closing
+speaker's distinction. [6.60](VAK_6.60_bhasya.md) takes up the
+case of one who, on the account allowing it, falls from the fruit.

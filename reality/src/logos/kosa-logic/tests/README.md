@@ -39,10 +39,10 @@ theories and valuations in §8. The audit counts require both sections to pass.
 | Loka | 102 | 44 | 44 | 44 |
 | Karma | 127 | 127 | 127 | 127 |
 | Anuśaya | 70 | 70 | 70 | 70 |
-| Mārga | 79 | 44 | 44 | 44 |
+| Mārga | 79 | 64 | 64 | 64 |
 | Jñāna | 56 | 0 | — | — |
 | Samāpatti | 43 | 43 | 43 | 0 |
-| **Total** | **598** | **449** | **427** | **381** |
+| **Total** | **598** | **469** | **447** | **401** |
 
 The Anuśaya and Mārga checks used Python 3.12.10 and NLTK 3.9.4. The earlier
 2026-12-16 comparison with Python 3.13.5 and NLTK 3.10.3 covered the 208
@@ -244,6 +244,80 @@ symbol declarations and an expectation for each theory.
   Tests cover the inverse grades, birth limits, candidate and fruit,
   seven and nine courses, the two accounts of intermingling, recognition
   on emergence and the final Path’s capacity versus its present act.
+  [6.45](../06-marga/VAK_6.45.md#4-grammar) passes both audits.
+  Tests check the timing of Knowing and arhatship, the two means of
+  dispassion from each lower ground and the exclusion at the summit.
+  [6.46](../06-marga/VAK_6.46.md#4-grammar) passes both audits.
+  Tests distinguish the speakers, the two kinds of attainment and
+  which inference each counterexample from 6.47ab bears on.
+  [6.47](../06-marga/VAK_6.47.md#4-grammar) passes both audits.
+  Tests distinguish the disputed case from both comparisons and
+  the first access concentration from the nine grounds in range.
+  [6.48](../06-marga/VAK_6.48.md#4-grammar) passes both audits.
+  Tests check the scope of the repeated ablative, the origins of the
+  last liberation Path, the two groups of eight and the Truths as Support.
+  [6.49](../06-marga/VAK_6.49.md#4-grammar) passes both audits.
+  Tests vary the aspect and field order independently, distinguish
+  sequence from exposition and check the relative sense of an exit.
+  [6.50](../06-marga/VAK_6.50.md#4-grammar) passes both audits.
+  Tests check the two occurrences of Knowing of exhaustion, the
+  reference of *sā*, the successors to Knowing of non-arising and
+  the availability of right View for every arhat.
+  [6.51](../06-marga/VAK_6.51.md#4-grammar) passes both audits.
+  Tests reconstruct the eighty-nine cases from 6.28, 6.33 and 6.47
+  and distinguish accompaniment, temporal succession and production.
+  [6.52](../06-marga/VAK_6.52.md#4-grammar) passes both audits.
+  Tests vary the five grounds at each fruit, check the objection about
+  adding a fruit and distinguish a single acquisition from one *parijñā*.
+  [6.53](../06-marga/VAK_6.53.md#4-grammar) passes both audits using
+  an explicit Bhāṣya-based expansion of the difficult second half.
+  Tests check the two counts, the scope of the two middle fruits,
+  common acquisition, sustaining and death while fallen.
+  [6.54](../06-marga/VAK_6.54.md#4-grammar) passes both audits.
+  Tests check the two comparisons, the eight factors, the two counts
+  of twelve, the objection to Seeing alone and the distinction between
+  beginning to turn and completing the Path.
+  [6.55](../06-marga/VAK_6.55.md#4-grammar) passes both audits.
+  Tests vary all twelve fruit and Realm combinations, distinguish
+  the obstacles in Form and the Formless Realm and check the scope
+  of the citation about five non-returners.
+  [6.56](../06-marga/VAK_6.56.md#4-grammar) passes both audits.
+  Tests distinguish the two genitive plurals, count the five and six,
+  locate the dependence on circumstances and compare all six cases
+  with the immediate successors of Knowing of exhaustion in 6.50.
+  [6.57](../06-marga/VAK_6.57.md#4-grammar) passes both audits.
+  Tests check Samādhi at will, the timing of faculty change, the
+  two histories of one disposition and the distributions across
+  Realms under the two readings of the six names.
+  [6.58](../06-marga/VAK_6.58.md#4-grammar) passes both audits.
+  Tests check the four and five types, the three through seven
+  courses, the two senses of first attainment, false predication,
+  the dispute over what can be lost, the *Daśottara* predicates,
+  both alternatives in the antidote argument and change during Seeing.
+  [6.59](../06-marga/VAK_6.59.md#4-grammar) passes both audits.
+  Tests check the three definitions, all nine cases in the distribution,
+  the Teacher's example and the distinction between unshakeable
+  liberation and the sixth type of arhat.
+  [6.60](../06-marga/VAK_6.60.md#4-grammar) passes both audits.
+  Tests distinguish the two negations and recovery before death,
+  check nine Paths of each kind and trace the earlier disposition
+  through training and beyond it while the fruit stays the same.
+  [6.61](../06-marga/VAK_6.61.md#4-grammar) passes both audits.
+  Tests check one preparation in both cases, the scope of
+  *anāsravāḥ*, the human basis, the six and nine grounds against
+  6.20 and 6.48, and the reason carried forward by *yataḥ*.
+  [6.62](../06-marga/VAK_6.62.md#4-grammar) passes both audits.
+  Tests check both occurrences of *phalam*, the restriction to the
+  fruit Path, the trainee's six grounds, and the division of six
+  dispositions into seven disciples and two Buddhas.
+  [6.63](../06-marga/VAK_6.63.md#4-grammar) passes both audits.
+  Tests check seven names, two on each Path, the combinations of
+  Samāpatti and liberation with those pairs, inclusion of both
+  Buddhas and the 147,825 cases of the Faith-Follower.
+  [6.64](../06-marga/VAK_6.64.md#4-grammar) passes both audits.
+  Tests check the two powers and obstructions, the arhat restriction,
+  all seven nonempty combinations of trainee completeness, and the
+  final exclusion under both readings of the third example.
 - **Jñāna.** See [7.01](../07-jnana/VAK_7.01.md#8-logical-determination)
   for the distinction between Knowledge and View in tabular and symbolic form.
 - **Samāpatti.** All 43 run under the standard audit. They lack the
@@ -266,7 +340,7 @@ python tests/audit_nltk_blocks.py --chapter 4 --strict
 python -B -m unittest discover -s tests -p test_karma_nltk.py
 python tests/audit_nltk_blocks.py --chapter 5 --start 1 --end 70 --strict
 python -B -m unittest discover -s tests -p 'test_anusaya*.py'
-python tests/audit_nltk_blocks.py --chapter 6 --start 1 --end 44 --strict
+python tests/audit_nltk_blocks.py --chapter 6 --start 1 --end 64 --strict
 python -B -m unittest discover -s tests -p test_marga_nltk.py
 python tests/audit_nltk_blocks.py --chapter 8
 python tests/audit_bhasya_nltk_blocks.py --study 02-indriya/VAK_2.53_bhasya.md

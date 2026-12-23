@@ -14,233 +14,258 @@ laukikenārya-vairāgye visaṃyogāptayo dvidhā |
 lokottareṇa cety eke tyakte kleśāsamanvayāt || 6.46 ||
 ```
 
-The verse distinguishes an established twofold acquisition after mundane
-dispassion from a reported extension to supramundane dispassion. The
-Bhāṣya tests the proposed reason for that extension.
+What does *dvidhā* count? In [6.45](VAK_6.45.md) there were two ways
+to gain dispassion from a lower ground. Here the first line fixes **one**
+way, *laukikena*, and distinguishes **two kinds of attainment**.
+
+For *tyakte* see `Vasubandhu/Sources/vakobhau.txt`, lines 1096–1097,
+[Pradhan, p. 366, VI.46](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=193)
+and [Gokhale, p. 94, VI.47](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13).
+The [running transcription](VAK_6.46_bhasya.md#2-continuous-sanskrit)
+has *tyavate* at [366|22]. Its own prose has *tyakte ca tasmin* at [367|04].
 
 ## 3. Lexical Analysis
 
 | Pada | Morphology | Force in this passage |
 |---|---|---|
-| **laukikena** | masculine instrumental singular | by the mundane Path |
-| **ārya-vairāgye** | neuter locative singular compound | when an Ārya attains dispassion |
-| **visaṃyoga-āptayaḥ** | feminine nominative plural compound | attainments or acquisitions of separation |
-| **dvidhā** | indeclinable | twofold |
-| **lokottareṇa ca** | masculine instrumental singular plus conjunction | also by the supramundane Path |
-| **iti eke** | quotative plus pronoun | so some hold; marks a reported position |
-| **tyakte** | locative absolute or compact conditional form | when the relevant attainment is relinquished |
-| **kleśa-asamanvayāt** | masculine ablative singular compound | because the afflictions are not possessed |
+| **laukikena** | masculine instrumental singular, with *mārgeṇa* understood | by a mundane Path |
+| **ārya-vairāgye** | neuter locative singular | on an Ārya's gaining dispassion |
+| **visaṃyoga-āptayaḥ** | feminine nominative plural of *visaṃyogāpti* | attainments of separation |
+| **dvidhā** | adverb | in two kinds |
+| **lokottareṇa** | masculine instrumental singular | by a supramundane Path |
+| **ca** | additive particle | also |
+| **iti** | quotative particle | closes the reported extension |
+| **eke** | masculine nominative plural of *eka* | some [say] |
+| **tyakte** | past passive participle of √*tyaj*, locative singular masculine or neuter here | when [it] has been relinquished |
+| **kleśa-asamanvayāt** | masculine ablative singular, causal | because of non-possession of the afflictions |
 
 ```text
-laukikena | ārya-vairāgye | visaṃyoga-āptayaḥ | dvidhā |
-lokottareṇa | ca | iti | eke | tyakte | kleśa-asamanvayāt
+# tokens: laukikena ārya-vairāgye visaṃyoga-āptayaḥ dvidhā lokottareṇa ca iti eke tyakte kleśa-asamanvayāt
 ```
-
-The running verse reads `tyavate` where the study gives the normalized
-`tyakte`; this needs collation. The last phrase belongs to the reason advanced for the position marked **eke**. It must not be translated as Vasubandhu's unqualified conclusion. The Bhāṣya makes the argument's function clear.
 
 ## 4. Grammar
 
-The stable first statement is **laukikena ... āryavairāgye visaṃyogāptayo dvidhā**: when an Ārya gains dispassion by a mundane Path, two attainments of separation arise.
+*Laukikena + ārya-* gives *laukikenārya-*. The Bhāṣya supplies
+*mārgeṇa* and expands the circumstance expressed by the locative as
+someone **gaining** dispassion (*vairāgyaṃ gacchataḥ*). The subject of
+the main predication is feminine plural. The prose replaces *āptayaḥ*
+with *prāptayaḥ* and supplies *utpadyante*, “arise.” Its *laukikyaḥ*
+and *lokottarāḥ* agree with those attainments. *Dvidhā* classifies
+them by kind. There is no dual ending here.
 
-**lokottareṇa ca iti eke** introduces a reported extension: some say the same twofold acquisition also arises when dispassion is gained supramundanely. **tyakte kleśāsamanvayāt** gives their stated reason in terms of continued non-possession when an attainment is relinquished. The Bhāṣya expands the feared contrary consequence: without a parallel mundane attainment, loss of the supramundane one would allegedly restore possession of the affliction.
+*Ca + iti + eke* gives *cety eke*. Only the instrumental changes in
+the reported clause. *Ca* adds the second means, *iti* closes the words
+reported, and *eke* supplies the speakers. The commentary then asks
+*kiṃ kāraṇam* before quoting the final pāda. The causal ablative gives
+the speakers' reason even though it stands outside the quotation.
 
-The Bhāṣya rejects the probative force of that reason. Translation must therefore preserve thesis, reported extension, argument, and Vasubandhu's later counterexample as distinct voices.
+*Tyakte* forms a locative absolute with an understood noun. The prose
+resumes it with *tasmin*. We supply *visaṃyoge* from the preceding
+*visaṃyogena*. *Mārge* would also fit the form. A feminine *prāptau*
+would take *tyaktāyām*, precisely the form used in the reply at
+[367|07–09]. In *kleśa + asamanvayāt* the final *a* of *kleśa*
+and initial *a* of *asamanvaya* coalesce to *ā*. The privative *a-* survives in the sense.
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-ĀRYA[DISPASSION-PATH=mundane]
-  → SEPARATION-ATTAINMENT[TYPE=mundane-and-supramundane]
-SOME[THESIS=supramundane-path-also-yields-both]
-  → REASON[LOSS-OF-ATTAINMENT-implies-RETURN-OF-AFFLICTION]
-COMMENTATOR[COUNTEREXAMPLES=two]
-  → VERDICT[reason=non-probative]
+```nltk-fcfg
+% start S
+# tokens: laukikena ārya-vairāgye visaṃyoga-āptayaḥ dvidhā lokottareṇa ca iti eke tyakte kleśa-asamanvayāt
+S[SEM=<(?both(text)(?who)(?first) & ?both(?speaker)(?who)(?second) & ?reason(?speaker))>] -> SETTING[WHO=?who,MEANS=?first] RESULT[SEM=?both] REPORT[SPEAKER=?speaker,MEANS=?second] REASON[SEM=?reason]
+SETTING[WHO=?who,MEANS=?first] -> PATH[CASE=ins,GEN=m,NUM=sg,KIND=mundane,SEM=?first] DISPASSION[CASE=loc,GEN=n,NUM=sg,SEM=?who]
+RESULT[SEM=<?two(?attain)>] -> ATTAIN[CASE=nom,GEN=f,NUM=pl,SEM=?attain] TWOFOLD[SEM=?two]
+REPORT[SPEAKER=?speaker,MEANS=?second] -> PATH[CASE=ins,GEN=m,NUM=sg,KIND=supramundane,SEM=?second] ALSO QUOTE SOME[CASE=nom,GEN=m,NUM=pl,SEM=?speaker]
+REASON[SEM=<?because(?loss)>] -> LOST[CASE=loc,NUM=sg,SEM=?loss] CAUSE[CASE=abl,NUM=sg,SEM=?because]
+PATH[CASE=ins,GEN=m,NUM=sg,KIND=mundane,SEM=<mundane>] -> 'laukikena'
+DISPASSION[CASE=loc,GEN=n,NUM=sg,SEM=<arya>] -> 'ārya-vairāgye'
+ATTAIN[CASE=nom,GEN=f,NUM=pl,SEM=<\s x y z.Teaches(s,x,y,z)>] -> 'visaṃyoga-āptayaḥ'
+TWOFOLD[SEM=<\P s x y.(P(s,x,y,mundane) & P(s,x,y,supramundane))>] -> 'dvidhā'
+PATH[CASE=ins,GEN=m,NUM=sg,KIND=supramundane,SEM=<supramundane>] -> 'lokottareṇa'
+ALSO -> 'ca'
+QUOTE -> 'iti'
+SOME[CASE=nom,GEN=m,NUM=pl,SEM=<others>] -> 'eke'
+LOST[CASE=loc,NUM=sg,SEM=<relinquishment>] -> 'tyakte'
+CAUSE[CASE=abl,NUM=sg,SEM=<\x s.Cites(s,x,nonpossession)>] -> 'kleśa-asamanvayāt'
 ```
 
-The reported thesis and its reason are attributed; the counterexamples
-belong to the Bhāṣya's response.
+```nltk-dep
+'visaṃyoga-āptayaḥ' -> 'ārya-vairāgye' | 'dvidhā' | 'eke'
+'ārya-vairāgye' -> 'laukikena'
+'eke' -> 'iti' | 'kleśa-asamanvayāt'
+'iti' -> 'lokottareṇa'
+'lokottareṇa' -> 'ca'
+'kleśa-asamanvayāt' -> 'tyakte'
+```
 
 ## 5. Translation
 
 ### Literal Translation
 
-> When an Ārya gains dispassion by the mundane Path, the attainments
-> of separation are twofold. Some say they are twofold also by the
-> supramundane Path, because the afflictions remain unpossessed when
-> its attainment is relinquished.
+> On an Ārya's dispassion by the mundane [Path], the attainments of
+> separation are twofold. “Also by the supramundane,” [say] some,
+> because of non-possession of the afflictions when [it] is relinquished.
 
 ### Bhāṣya-informed study translation
 
-> When a Noble gains dispassion through a mundane Path, the attainments of separation are twofold. Some say the same holds through a supramundane Path, to account for non-possession of the afflictions when its attainment is relinquished.
+> When an Ārya gains dispassion by a mundane Path, two kinds of
+> attainment of separation arise, mundane and supramundane. “By a
+> supramundane Path as well,” say some. Their reason is that even when
+> [that separation] is relinquished, the afflictions are not possessed again.
 
 ## 6. Philosophical Translation
 
-One accomplished separation may be possessed under more than one Path-determination. But the result achieved through the Path is not reducible to whichever acquisition-form is presently retained. A later transformation can relinquish one such form without recreating the affliction whose hold was already broken.
-
-The continuum therefore preserves its genesis. Its present inventory of acquisitions cannot be read atomistically, as though removal of one marker erased the practical history that made the practitioner what it now is.
+What does the practitioner cease to possess? In the first judgment the
+object is separation from an affliction. In the second it is the
+affliction itself. To pass from “no longer possesses the separation” to
+“once again possesses the affliction” requires a further premise. The
+reply tests that premise against the history of two practitioners.
 
 ## 7. Technical Vocabulary
 
-**`Laukika āryavairāgya` — mundane dispassion of an Ārya**
+**`Visaṃyogāpti / visaṃyogaprāpti` — attainment of separation**
 
-When an Ārya attains dispassion through a mundane Path, two attainments of separation arise:
+The verse uses *āpti*, the commentary *prāpti*. The distinction of
+mundane and supramundane belongs to the acquisitions. The same
+affliction need only be abandoned once in the case under discussion.
 
-```text
-one abandonment
-    → mundane visaṃyoga-prāpti
-    + supramundane visaṃyoga-prāpti
-```
+| Path by which the Ārya gains dispassion | Kinds of attainment of separation | Who says so? |
+|---|---|---|
+| Mundane | Mundane and supramundane | Opening assertion |
+| Supramundane | Mundane and supramundane | *Eke*, glossed by *apare* |
 
-The affliction is not destroyed twice. One achieved separation is possessed under two distinct Path-registers.
+**`Indriyasaṃcāra` — change of faculties**
 
-**`Lokottareṇa cety eke` — some extend the rule supramundanely**
+The speakers consider an Ārya who has gained dispassion from the
+Essence of nothingness (*ākiñcanyāyatana*) by the Noble Path and then
+changes faculties in reliance on a dhyāna. The entire former Path is
+relinquished and only the Path of the fruit acquired. Suppose no
+mundane attainment of separation had arisen. What would preserve
+separation from the afflictions of the higher grounds?
 
-Some hold that dispassion produced by a supramundane Path must likewise generate both acquisition-types:
+**`Asamanvaya / samanvāgama` — non-possession and possession**
 
-```text
-mundane dispassion
-    → mundane + supramundane separation-acquisition
+The speakers start from continued non-possession of the afflictions.
+Their argument supposes that without a mundane attainment to fall back
+on, the practitioner **would** possess them again. The repeated *syāt*
+marks the consequence they seek to avoid.
 
-supramundane dispassion
-    → mundane + supramundane separation-acquisition
-```
+**`Ajñāpaka` — insufficient to establish the claim**
 
-The second rule is reported under **eke** and is not simply Vasubandhu's own assertion.
-
-**`Indriyasaṃcāra / mārgatyāga` — faculty change and Path relinquishment**
-
-The proposed reason considers an Ārya who gained supramundane dispassion from the Essence of nothingness and later changes faculties while relying upon dhyāna. The former Path-acquisition is relinquished during this transition.
-
-The defender infers:
-
-```text
-if no parallel mundane separation-acquisition exists:
-    supramundane acquisition relinquished
-        → no separation-acquisition remains
-        → abandoned kleśa becomes possessed again
-```
-
-**`Bhavāgra-vimukti` — the summit counterexample**
-
-Dispassion from *bhavāgra* can arise only supramundanely, so no mundane separation-acquisition is available there. Yet relinquishing a supramundane acquisition in the technical context of faculty transformation does not restore the abandoned *bhavāgra* afflictions.
-
-Therefore:
-
-```text
-no mundane visaṃyoga-prāpti
-    + supramundane acquisition relinquished
-    ⇏ renewed kleśa-possession
-```
-
-**`Ūrdhvajāta / kāmāvacarakleśa` — higher rebirth and lower affliction**
-
-An ordinary person reborn above the first dhyāna may relinquish a previous mundane attainment of separation from Desire Realm afflictions without thereby reacquiring those afflictions. Again, loss of the acquisition does not prove restoration of the abandoned determination.
-
-**`Ajñāpaka` — a non-probative reason**
-
-Vasubandhu concludes that the proposed reason is **`Ajñāpaka` — a non-probative reason**, non-indicative or non-probative. He does not need to prove the reported thesis false in every formulation; the counterexamples establish that this particular inference fails.
-
-**`Prahāṇa / prāpti / asamanvāgama` — abandonment, attainment, non-possession**
-
-The passage requires strict discrimination among:
-
-```text
-kleśa-prahāṇa
-    abandonment of the affliction
-
-visaṃyoga-prāpti
-    acquisition of separation from it
-
-kleśa-asamanvāgama
-    non-possession of the affliction
-```
-
-These are systematically related, but none can be substituted without argument for either of the others.
+The reply begins in [6.47ab](VAK_6.47.md). Someone partly freed from
+the summit lacks a mundane attainment and relinquishes the supramundane
+one during a change of faculties. The abandoned afflictions do not
+return to the person's possession. The second example changes both
+the person and the occasion. An ordinary person born above the first
+dhyāna loses the attainment of separation from Desire Realm afflictions
+without possessing those afflictions again.
 
 ## 8. Logical Determination
 
-The reported proof has the form:
+`Teaches(s,x,y,z)` records that speaker *s* assigns an attainment of
+kind *z* to dispassion gained by *x* through Path *y*. The grammar
+applies the same predicate twice, changing speaker and Path together.
+`Cites` records the reason offered. None of these predicates decides
+the truth of the reported extension.
 
-```text
-Thesis:
-    SupramundaneDispassion → TwofoldSeparationAcquisition
+In the reply, `Loses(x,y)` concerns the attainment of separation and
+`Regains(x,z)` the afflictions. `From(y,z)` links each attainment
+to the afflictions from which the person gained separation. The summit
+case tests the defender's specific conditional. Both cases test the
+broader inference from loss alone. The ordinary person is outside
+the scope of the rule about an Ārya. Only the first example specifies
+the kind of attainment lost. The second test leaves its kind unrestricted.
 
-Reason:
-    otherwise LossOfSupramundaneAcquisition
-        → RenewedPossessionOfAffliction
+```nltk-sem
+opening : (Teaches(text,arya,mundane,mundane) & Teaches(text,arya,mundane,supramundane))
+extension : (Teaches(others,arya,supramundane,mundane) & Teaches(others,arya,supramundane,supramundane))
+reason : Cites(others,relinquishment,nonpossession)
 ```
 
-Vasubandhu supplies countermodels:
-
-```text
-BhavagraCase:
-    no MundaneSeparationAcquisition
-    + SupramundaneAcquisition relinquished
-    + no RenewedAfflictionPossession
-
-HigherRebirthCase:
-    MundaneSeparationAcquisition relinquished
-    + no RenewedDesireRealmAfflictionPossession
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Teaches(text,arya,mundane,mundane) & Teaches(text,arya,mundane,supramundane) & Teaches(others,arya,supramundane,mundane) & Teaches(others,arya,supramundane,supramundane) & Cites(others,relinquishment,nonpossession))
+# THEORY attribution
+# EXPECT attribution T
+(-Teaches(text,arya,supramundane,mundane) & -Cites(text,relinquishment,nonpossession))
+# THEORY proposed
+# EXPECT proposed F
+(all x y z.((ChangesFaculties(x) & -HasMundane(x,z) & Loses(x,y) & Supramundane(y) & From(y,z)) -> Regains(x,z)))
+# THEORY loss_alone
+# EXPECT loss_alone F
+(all x y z.((Loses(x,y) & From(y,z)) -> Regains(x,z)))
+# THEORY summit
+# EXPECT summit T
+(ChangesFaculties(summit) & -HasMundane(summit,upper) & Loses(summit,first) & Supramundane(first) & From(first,upper) & -Regains(summit,upper))
+# THEORY rebirth
+# EXPECT rebirth T
+(Ordinary(reborn) & BornAboveFirst(reborn) & Loses(reborn,second) & From(second,desire) & -Regains(reborn,desire))
 ```
 
-Therefore:
-
-```text
-LossOf(SeparationAcquisition)
-    ⇏ LossOf(AccomplishedAbandonment)
-    ⇏ RenewedPossessionOf(Affliction)
+```nltk-valuation
+text => text
+others => others
+arya => arya
+mundane => mundane
+supramundane => supramundane
+relinquishment => relinquishment
+nonpossession => nonpossession
+summit => summit
+reborn => reborn
+first => first
+second => second
+upper => upper
+desire => desire
+Teaches => {(text,arya,mundane,mundane),(text,arya,mundane,supramundane),(others,arya,supramundane,mundane),(others,arya,supramundane,supramundane)}
+Cites => {(others,relinquishment,nonpossession)}
+ChangesFaculties => {summit}
+HasMundane => {}
+Loses => {(summit,first),(reborn,second)}
+Supramundane => {first}
+From => {(first,upper),(second,desire)}
+Ordinary => {reborn}
+BornAboveFirst => {reborn}
+Regains => {}
 ```
-
-In Organon terms, explicitly as project synthesis, the fruit is genetically mediated actuality, not a detachable state-token. Its present acquisition-form may change while the determination accomplished by the preceding Path remains effective through the transformed continuum.
 
 ## 9. Interpretive Note
 
-**Translation note.** The first twofold result is asserted; `eke` attributes the extension to some interlocutors. The final clause says **non-possession** of afflictions when an attainment is relinquished; the prose develops the defender's fear that possession would otherwise return. The Bhāṣya judges that reason `ajñāpaka`, non-probative, through two counterexamples. The witness reads `tyavate`, while this study uses `tyakte` to follow the prose's relinquishment scenario; the textual difference remains open. The verdict does not settle every possible version of the reported extension.
-
-
-VAK 6.46 gives the precise correction to a simple action–fruit wheel. The result is neither independent of the action that produced it nor identical with a present representation or acquisition of that result. It is the achieved determination preserved through the continuum's genesis.
-
-This means that recollection is not mere retention of an unchanged token. The Path may transform its own acquisition-forms while preserving what their history accomplished. To infer renewed bondage from the disappearance of one *prāpti* would mistake the current syntax of possession for the full semantic determination of liberation.
-
-The twofold mundane case, reported supramundane extension, and its proposed reason belong to the kārikā. The faculty-transformation scenario, two counterexamples, threefold distinction, and **`Ajñāpaka` — a non-probative reason** verdict belong to the Bhāṣya. The interpretation of fruit as genetically preserved actuality rather than a detachable state-token is Organon synthesis.
+For Organon the crucial change in the copula is audible in the prose.
+First *visaṃyogena asamanvāgataḥ*, “not possessed of separation.”
+Then *taiḥ kleśaiḥ samanvāgataḥ*, “possessed of those afflictions.”
+Both predicates concern the same person. Changing the object while
+reversing the polarity makes the second judgment look like a simple
+restatement of the first. The counterexamples show exactly what that
+move costs. We have to know what the course of the Path has accomplished
+before we can judge what the person now possesses.
 
 ## 10. OWL++ Seed
 
 ```text
-Class: AbandonmentOfAffliction
-  SanskritLabel: kleśaprahāṇa
 Class: AttainmentOfSeparation
   SanskritLabel: visaṃyogaprāpti
 Class: MundaneAttainmentOfSeparation
 Class: SupramundaneAttainmentOfSeparation
-Class: NonPossessionOfAffliction
-  SanskritLabel: kleśāsamanvāgama
 Class: FacultyTransformation
   SanskritLabel: indriyasaṃcāra
-Class: AccomplishedPathResult
+Class: ReportedExtension
+Class: ProposedReason
 Class: NonProbativeReason
   SanskritLabel: ajñāpaka
 
-ObjectProperty: producedBy
-ObjectProperty: possessesUnder
-ObjectProperty: relinquishedDuring
-ObjectProperty: preservesThrough
-ObjectProperty: doesNotEntail
+ObjectProperty: attributedTo
+ObjectProperty: supportedByProposal
 ObjectProperty: testedBy
 ObjectProperty: qualifiesAs
+ObjectProperty: doesNotEntail
 
-AttainmentOfSeparation producedBy Dispassion
-AccomplishedPathResult possessesUnder AttainmentOfSeparation
-SupramundaneAttainmentOfSeparation relinquishedDuring FacultyTransformation
-PathContinuum preservesThrough FacultyTransformation
-LossOfSeparationAcquisition doesNotEntail RenewedPossessionOfAffliction
-ReportedReason testedBy BhavagraCounterexample
-ReportedReason testedBy HigherRebirthCounterexample
-ReportedReason qualifiesAs NonProbativeReason
+ReportedExtension attributedTo Eke
+ReportedExtension supportedByProposal ProposedReason
+ProposedReason testedBy PartialSummitRelease
+ProposedReason testedBy HigherRebirth
+ProposedReason qualifiesAs NonProbativeReason
+LossOfSeparationAttainment doesNotEntail RenewedPossessionOfAffliction
 
-KārikāRule: Mundane dispassion of an Ārya produces mundane and supramundane separation-attainments.
-ReportedRule: Some extend the same twofold acquisition to supramundane dispassion.
-BhāṣyaRule: Relinquishing a separation-acquisition does not necessarily restore possession of the abandoned affliction.
-ProjectRule: AccomplishedPathResult is genetically preserved beyond change of its present acquisition-form.
+KārikāRule: For an Ārya the mundane Path yields two kinds of attainment of separation.
+ReportedRule: Some extend the same two kinds to the supramundane Path.
+BhāṣyaRule: Continued non-possession after relinquishment does not establish that extension.
+ProjectRule: A judgment of possession must preserve the distinction between the two objects.
 ```

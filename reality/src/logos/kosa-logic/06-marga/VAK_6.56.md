@@ -14,249 +14,312 @@
 vimuktiḥ sāmayiky eṣām akopyākopyadharmaṇaḥ || 6.56 ||
 ```
 
-The Bhāṣya names all six Arhat-types, but this verse establishes principally their five-plus-one division. Because the precise functions of the first five are developed in following verses, their English labels remain provisional here.
+The [Bhāṣya](VAK_6.56_bhasya.md) opens by quoting [6.50](VAK_6.50.md).
+“If the arhat is immovable” was the condition under which Knowing
+of non-arising immediately followed Knowing of exhaustion. Who
+satisfies that condition?
+
+Follow `vakobhau.txt` lines 1116–1117 and [Pradhan, pp. 372–373](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_bhasya_1967.pdf#page=196)
+for *ṣaḍ arhanto* and *śraddhādhimuktijāḥ*. The standalone text
+leaves *matāḥ* before *teṣām*. The text above applies external
+sandhi. [Gokhale, p. 95, VI.57](https://theosnet.net/dzyan/sanskrit/abhidharmakosa_1946.pdf#page=13)
+reverses the opening noun and numeral and reads *śraddhādhimuktajāḥ*.
+Both forms of the compound deserve attention.
 
 ## 3. Lexical Analysis
 
-| Pada | Morphology | Force in this passage |
+| Pada | Morphology | Force here |
 |---|---|---|
-| **ṣaṭ arhantaḥ** | masculine nominative plural with numeral | six kinds of Arhats |
-| **matāḥ** | masculine nominative plural past passive participle | are recognized or held to be |
-| **teṣām** | masculine genitive plural pronoun | of them |
-| **pañca** | numeral | five |
-| **śraddhādhimukti-jāḥ** | masculine nominative plural compound | arisen from one formerly faith-resolved |
+| **ṣaṭ** | numeral, nominative plural here | six |
+| **arhantaḥ** | masculine nominative plural | arhats, counted by kind |
+| **matāḥ** | past passive participle of √man, masculine nominative plural | are recognized |
+| **teṣām** | masculine genitive plural of *tad* | of those six, partitive |
+| **pañca** | numeral, nominative plural here | five [arhats] |
+| **śraddhā-adhimukti-jāḥ** | masculine nominative plural, compound in *-ja* | arisen from prior resolve through faith |
 | **vimuktiḥ** | feminine nominative singular | liberation |
-| **sāmayikī** | feminine nominative singular | dependent upon suitable occasion or conditions |
-| **eṣām** | masculine genitive plural pronoun | of these [five] |
-| **akopyā** | feminine nominative singular | unshakeable, incapable of disturbance |
-| **akopya-dharmaṇaḥ** | masculine genitive singular compound | of the one whose disposition is unshakeable |
+| **sāmayikī** | feminine nominative singular adjective from *samaya* | dependent on a suitable occasion |
+| **eṣām** | masculine genitive plural of *etad* | of these five, possessive |
+| **akopyā** | feminine nominative singular adjective | incapable of being shaken |
+| **akopya-dharmaṇaḥ** | masculine genitive singular of *akopyadharman* | of the one of immovable disposition |
 
 ```text
-ṣaṭ | arhantaḥ | matāḥ | teṣām | pañca | śraddhādhimukti-jāḥ |
-vimuktiḥ | sāmayikī | eṣām | akopyā | akopya-dharmaṇaḥ
+# tokens: ṣaṭ arhantaḥ matāḥ teṣām pañca śraddhā-adhimukti-jāḥ vimuktiḥ sāmayikī eṣām akopyā akopya-dharmaṇaḥ
 ```
-
-The running verse reads `śraddhādhhimuktijāḥ` and `sāmayikyeṣām`
-where the study uses the grammatical separation above. Its prose
-explicitly gives the former faith-resolved status and `sāmayikī`
-liberation. The Bhāṣya relates **sāmayikī** to **samayāpekṣā**,
-dependence upon suitable conditions, and defines **akopyā** through
-the impossibility of regression.
 
 ## 4. Grammar
 
-The opening sentence has **ṣaṭ arhantaḥ** as subject and **matāḥ** as predicate: six Arhat-types are recognized. **teṣāṃ pañca** selects five from this total, and **śraddhādhimuktijāḥ** predicates their developmental origin.
+**Six, then five.** Before the vowel of *arhantaḥ*, *ṣaṭ* gives
+*ṣaḍ*. Read *arhantaḥ + matāḥ* as *arhanto matāḥ* and *matāḥ +
+teṣām* as *matās teṣām*. The participle agrees with *arhantaḥ*.
+In the next predication the noun is understood. *Teṣāṃ pañca*
+selects five out of the six. *Śraddhādhimuktijāḥ* agrees with
+those five.
 
-The next sentence distributes two predicates of **vimuktiḥ**. **eṣām** refers to the first five: their liberation is **sāmayikī**. The ellipsed repetition of *vimuktiḥ* is supplied with **akopyā**, while genitive **akopyadharmaṇaḥ** identifies its possessor: the liberation of the immovable Arhat is unshakeable.
+**What has arisen?** The *i* in *-mukti-ja* refers to the
+resolve, *adhimukti*. The variant *-mukta-ja* names the person,
+*śraddhādhimukta*. Pradhan records the latter in the apparatus
+at p. 372 n. 2 and the corresponding *-mukta-* in the prose at
+p. 373 n. 1. [Yaśomitra, VI.58, p. 583](https://gretil.sub.uni-goettingen.de/gretil/corpustei/transformations/html/sa_yazomitra-sphuTArthA-abhidharmakozavyAkhyA.htm)
+explains that the five themselves formerly held the status named
+in [6.31](VAK_6.31.md). The compound speaks of an earlier stage
+in the same person's training.
 
-The syntax therefore classifies one attained fruit by two modes of possession:
+**Whose liberation?** In *sāmayiky eṣām*, final *ī* becomes
+*y* before *e*. The Bhāṣya expands *eṣām* to *eṣāṃ pañcānām*.
+The two genitive plurals thus have different referents and
+different functions. *Teṣām* supplies the whole from which five
+are selected. *Eṣām* tells us whose liberation is in question.
 
-```text
-five Arhat-types
-    → sāmayikī vimukti
+**One noun, twice predicated.** Divide the last pāda as
+*akopyā + akopyadharmaṇaḥ*. The two adjacent vowels coalesce.
+Supply *vimuktiḥ* again, as the prose does in reverse order,
+*akopyadharmaṇas tv akopyā vimuktiḥ*. The feminine nominative
+describes the liberation. The masculine genitive names its bearer.
+The two occurrences of *akopya-* perform different grammatical work.
 
-one akopyadharman
-    → akopyā vimukti
+The grammar carries the two groups forward in the features
+`WHOLE` and `PART`. The genitives recover those antecedents.
+The two adjectives share the gender and number of *vimuktiḥ*.
+The dependency tree attaches the second predicate to the first
+and gives each its own possessor.
+
+```nltk-fcfg
+% start S
+# tokens: ṣaṭ arhantaḥ matāḥ teṣām pañca śraddhā-adhimukti-jāḥ vimuktiḥ sāmayikī eṣām akopyā akopya-dharmaṇaḥ
+S[SEM=<(?count & ?origin & ?modes)>] -> COUNT[WHOLE=?w,SEM=?count] ORIGIN[WHOLE=?w,PART=?p,SEM=?origin] MODES[PART=?p,SEM=?modes]
+COUNT[WHOLE=?w,SEM=<?recognized(?kind,?w)>] -> SIX[CASE=nom,NUM=?n,REF=?w] ARHATS[CASE=nom,NUM=?n,GEN=?g,SEM=?kind] HELD[CASE=nom,NUM=?n,GEN=?g,SEM=?recognized]
+ORIGIN[WHOLE=?w,PART=?p,SEM=<(Selected(?p,?w) & all x.(Member(x,?p) -> ?prior(x)))>] -> OFTHOSE[CASE=gen,NUM=pl,ROLE=partitive,REF=?w] FIVE[CASE=nom,NUM=?n,REF=?p] BORN[CASE=nom,GEN=m,NUM=?n,SEM=?prior]
+MODES[PART=?p,SEM=<((all x.(Member(x,?p) -> Mode(x,?thing,?timely))) & Mode(?who,?thing,?steady))>] -> RELEASE[CASE=nom,GEN=?g,NUM=?n,SEM=?thing] TIMELY[CASE=nom,GEN=?g,NUM=?n,SEM=?timely] OFTHESE[CASE=gen,NUM=pl,ROLE=possessor,REF=?p] STEADY[CASE=nom,GEN=?g,NUM=?n,SEM=?steady] OWNER[CASE=gen,NUM=sg,GEN=m,SEM=?who]
+SIX[CASE=nom,NUM=pl,REF=<six>] -> 'ṣaṭ'
+ARHATS[CASE=nom,GEN=m,NUM=pl,SEM=<arhats>] -> 'arhantaḥ'
+HELD[CASE=nom,GEN=m,NUM=pl,SEM=<\x y.Recognized(x,y)>] -> 'matāḥ'
+OFTHOSE[CASE=gen,NUM=pl,ROLE=partitive,REF=<six>] -> 'teṣām'
+FIVE[CASE=nom,NUM=pl,REF=<five>] -> 'pañca'
+BORN[CASE=nom,GEN=m,NUM=pl,SEM=<\x.Prior(x,faithresolved)>] -> 'śraddhā-adhimukti-jāḥ'
+RELEASE[CASE=nom,GEN=f,NUM=sg,SEM=<liberation>] -> 'vimuktiḥ'
+TIMELY[CASE=nom,GEN=f,NUM=sg,SEM=<occasion>] -> 'sāmayikī'
+OFTHESE[CASE=gen,NUM=pl,ROLE=possessor,REF=<five>] -> 'eṣām'
+STEADY[CASE=nom,GEN=f,NUM=sg,SEM=<unshakeable>] -> 'akopyā'
+OWNER[CASE=gen,GEN=m,NUM=sg,SEM=<fixed>] -> 'akopya-dharmaṇaḥ'
 ```
 
-**Future Feature Grammar sketch (not executable):**
-
-```text
-ARHAT[CLASS=first-five, PRIOR=faith-resolved]
-  → LIBERATION[MODE=condition-dependent]
-  → CONCENTRATION-MANIFESTATION[REQUIRES=requisites-health-place]
-ARHAT[CLASS=sixth, TYPE=immovable]
-  → LIBERATION[MODE=unshakeable]
-  → REGRESSION[POSSIBLE=false]
+```nltk-dep
+'matāḥ' -> 'arhantaḥ' | 'śraddhā-adhimukti-jāḥ' | 'sāmayikī'
+'arhantaḥ' -> 'ṣaṭ'
+'śraddhā-adhimukti-jāḥ' -> 'pañca'
+'pañca' -> 'teṣām'
+'sāmayikī' -> 'vimuktiḥ' | 'eṣām' | 'akopyā'
+'akopyā' -> 'akopya-dharmaṇaḥ'
 ```
-
-The concrete requisites explain the Bhāṣya's `samayāpekṣā`;
-classification by modality does not change the fruit rank.
 
 ## 5. Translation
 
 ### Literal Translation
 
-> Six arhats are recognized. Five arise from the faith-resolved
-> type, and their liberation depends on suitable conditions. The
-> liberation of the one with immovable nature is unshakeable.
+> Six arhats are recognized. Of them five are born of resolve
+> through faith. The liberation of these depends on the occasion.
+> That of the one of immovable disposition is unshakeable.
 
 ### Bhāṣya-informed study translation
 
-> Six types of Arhat are recognized; five come from the faith-resolved line. Their liberation is occasion-dependent, while the immovable one's liberation is unshakeable.
+> Six kinds of arhat are recognized. Five were formerly trainees
+> resolved through faith. Their liberation of mind depends on a
+> suitable occasion. The liberation of the arhat of immovable
+> disposition cannot be shaken.
 
 ## 6. Philosophical Translation
 
-Completion does not erase the Path-history through which it was reached. All six have attained Arhatship, yet the attained liberation has different modalities. In five, its contemplative manifestation remains related to guarding and concrete supporting conditions; in the sixth, liberation has become objectively incapable of regression.
-
-The distinction concerns how the same final fruit is held. For the
-first five, concentration's manifestation requires suitable conditions;
-for the sixth, the attained liberation cannot be displaced.
+All six can say that the work has been done. Which of them
+can also know that it will never have to be done again?
+The difference appears in the very next moment of Knowing.
 
 ## 7. Technical Vocabulary
 
-**`Ṣaḍ arhantaḥ` — six recognized arhat types**
+**The six names.** The Bhāṣya supplies the list from a sūtra.
+The stems below identify the six in their transmitted order.
+[6.57](VAK_6.57_bhasya.md) takes up what each is capable of.
 
-The Bhāṣya cites a sūtra naming:
+| Order | Stem | Term in the model | Liberation |
+|---|---|---|---|
+| 1 | *parihāṇadharman* | `fallible` | *sāmayikī* |
+| 2 | *cetanādharman* | `volition` | *sāmayikī* |
+| 3 | *anurakṣaṇādharman* | `guarding` | *sāmayikī* |
+| 4 | *sthitākampya* | `steady` | *sāmayikī* |
+| 5 | *prativedhanābhavya* | `penetration` | *sāmayikī* |
+| 6 | *akopyadharman* | `fixed` | *akopyā* |
 
-```text
-1. parihāṇadharman
-2. cetanādharman
-3. anurakṣaṇādharman
-4. sthitākampya
-5. prativedhanābhavya
-6. akopyadharman
-```
+**Sāmayikī and kāntā.** Two adjectives qualify *cetovimuktiḥ*,
+liberation of mind. The Bhāṣya explains why it is cherished
+(*kāntā*) by the care taken to guard it. It explains dependence
+on an occasion (*sāmayikī*) by the circumstances in which
+Samādhi becomes present. The duty of care is continual.
+The occasion may have to be awaited.
 
-Provisionally, these indicate a regression-susceptible type, a volition-characterized type, a guarding-dependent type, a stably abiding type, one capable of further penetration, and the unshakeable type. Their exact functional definitions belong to the following analysis and should not be imported prematurely into this verse.
+**Samayavimukta.** What is the relation between *samaya* and
+*vimukta*? The commentary supplies a missing middle member,
+*apekṣa*, “depending on.” Its example is a ghee pot. The
+[Bhāṣya study](VAK_6.56_bhasya.md#5-translation-and-interpretation)
+examines the two expansions of that example. In this explanation
+the conditions are suitable requisites, health and place.
+[6.57](VAK_6.57_bhasya.md) will also consider a reading in terms
+of duration, introduced by *vā*.
 
-**`Śraddhādhimukti-jāḥ` — arising from faith-resolved trainees**
-
-The Bhāṣya explains **śraddhādhimuktijāḥ** as **śraddhādhimukti-pūrvakāḥ**: excluding the *akopyadharman*, the five were formerly faith-resolved trainees.
-
-```text
-mode of training
-    → mode of maturation
-    → mode of completed attainment
-```
-
-The Arhat classification is therefore a differentiation of Path-results by their developmental histories, not an external taxonomy added after the Path is complete.
-
-**`Sāmayikī cetovimukti` — occasion-dependent liberation of consciousness**
-
-The Bhāṣya characterizes the liberation of the five as **sāmayikī kāntā cetovimukti** and calls them **samayavimukta**. Its decisive gloss is **samayāpekṣā**, dependence upon a suitable occasion or conjunction of conditions.
-
-This should not be flattened into “temporary liberation.” The relevant point is that concentration's immediate manifestation (**samādhi-saṃmukhībhāva**) depends upon:
-
-```text
-upakaraṇa
-    suitable requisites or supports
-
-ārogya
-    health
-
-deśaviśeṣa
-    suitable place
-```
-
-Because this liberation must be continually guarded (**nityānurakṣyatva**), regression remains doctrinally possible. Yet the five remain genuine Arhats.
-
-**`Akopyā vimukti` — unshakeable liberation**
-
-The *akopyadharman* possesses liberation that cannot be disturbed:
-
-```text
-akopyā vimukti
-    → cannot be shaken
-    → parihāṇi impossible
-```
-
-This is the objective Path-condition required for the knowledge of non-arising distinguished in 6.50. It is not merely stronger confidence in an otherwise identical modal situation.
-
-**`Samādhi-saṃmukhībhāva` — concentration becoming manifest**
-
-The Bhāṣya's concrete conditions require a careful distinction:
-
-```text
-attainment of Arhatship
-    possessed by all six
-
-accessibility or manifestation of concentration
-    condition-dependent in the first five
-
-impossibility of regression
-    proper to the sixth
-```
-
-The verse does not introduce a fruit beyond Arhatship; it discriminates Arhatship internally.
+**Akopyā.** The Bhāṣya explains *kopayitum aśakyatvāt*,
+“because it cannot be shaken,” by *aparihāṇitaḥ*, “because
+there is no falling away.” This supplies the link to the
+conditional at [6.50](VAK_6.50_bhasya.md). Even the fourth
+type, whose name suggests steadiness, belongs to the five.
 
 ## 8. Logical Determination
 
-The common status and differing modality can be represented as:
+The valuation uses one representative for each disposition.
+`Member` enumerates the two groups denoted by the numerals.
+The tests count the members and check the five against the six.
+`Prior` records what is affirmed of the five. The text leaves
+open the history of the sixth here, so the implication runs in
+one direction only.
 
-```text
-Arhat(x)
-    → possesses(x, FinalFruit)
+`Mode` distinguishes the liberation of each representative from
+`DependsOn`, which records the circumstances for Samādhi to
+become present for the five. `Guard` records what calls for care.
+The model distinguishes the possibility of falling from an actual
+fall. The last case is a counterexample to the inference that
+vulnerability makes regression inevitable.
 
-FaithResolvedDerivedArhat(x)
-    → Arhat(x)
-    → requiresGuarding(x)
-    → manifestationDependsOn(x, SuitableConditions)
-    → possible(Regression(x))
+`CanFollow` concerns the immediate successor of Knowing of
+exhaustion. The tests compare each row with the two cases already
+specified by 6.50. This is the account recalled at the opening of
+the Bhāṣya. The later debate over falling away has its own grounds.
 
-ImmovableArhat(y)
-    → Arhat(y)
-    → possesses(y, UnshakeableLiberation)
-    → impossible(Regression(y))
+```nltk-sem
+earlier : all x.(Member(x,five) -> Prior(x,faithresolved))
+occasion : all x.(Member(x,five) -> Mode(x,liberation,occasion))
+sixth : Mode(fixed,liberation,unshakeable)
 ```
 
-The inference rejected is:
-
-```text
-ConditionDependentManifestation
-    → NotLiberated
+```nltk-fol
+# THEORY verse
+# EXPECT verse T
+(Recognized(arhats,six) & Selected(five,six) & (all x.(Member(x,five) -> Prior(x,faithresolved))) & (all x.(Member(x,five) -> Mode(x,liberation,occasion))) & Mode(fixed,liberation,unshakeable))
+# THEORY division
+# EXPECT division T
+all x.(Member(x,six) <-> (Member(x,five) | (x = fixed)))
+# THEORY modes
+# EXPECT modes T
+all x.(Member(x,six) -> ((Mode(x,liberation,occasion) <-> Member(x,five)) & (Mode(x,liberation,unshakeable) <-> (x = fixed)) & -((x = fixed) & Member(x,five))))
+# THEORY same_fruit
+# EXPECT same_fruit T
+all x.(Member(x,six) -> HasFruit(x,arhatship))
+# THEORY care
+# EXPECT care T
+(Guard(five,liberation) & Cherished(five,liberation))
+# THEORY circumstances
+# EXPECT circumstances T
+(DependsOn(five,manifestation,requisites) & DependsOn(five,manifestation,health) & DependsOn(five,manifestation,place))
+# THEORY stability
+# EXPECT stability T
+all x.(Member(x,six) -> (Mode(x,liberation,unshakeable) <-> -MayFall(x)))
+# THEORY successor
+# EXPECT successor T
+all x.(Member(x,six) -> (CanFollow(x,exhaustion,nonarising) <-> -MayFall(x)))
+# THEORY fruit_suffices
+# EXPECT fruit_suffices F
+all x.(HasFruit(x,arhatship) -> CanFollow(x,exhaustion,nonarising))
+# THEORY inevitable
+# EXPECT inevitable F
+all x.(MayFall(x) -> Falls(x))
 ```
 
-The five are liberated; their distinction concerns the modal stability and supported manifestation of liberation. Conversely:
-
-```text
-FinalFruit
-    does not by itself entail
-ImmovableFinalFruit
+```nltk-valuation
+arhats => arhats
+six => six
+five => five
+faithresolved => faithresolved
+fixed => fixed
+liberation => liberation
+occasion => occasion
+unshakeable => unshakeable
+arhatship => arhatship
+manifestation => manifestation
+requisites => requisites
+health => health
+place => place
+exhaustion => exhaustion
+nonarising => nonarising
+Recognized => {(arhats,six)}
+Selected => {(five,six)}
+Member => {(fallible,six),(volition,six),(guarding,six),(steady,six),(penetration,six),(fixed,six),(fallible,five),(volition,five),(guarding,five),(steady,five),(penetration,five)}
+Prior => {(fallible,faithresolved),(volition,faithresolved),(guarding,faithresolved),(steady,faithresolved),(penetration,faithresolved)}
+Mode => {(fallible,liberation,occasion),(volition,liberation,occasion),(guarding,liberation,occasion),(steady,liberation,occasion),(penetration,liberation,occasion),(fixed,liberation,unshakeable)}
+HasFruit => {(fallible,arhatship),(volition,arhatship),(guarding,arhatship),(steady,arhatship),(penetration,arhatship),(fixed,arhatship)}
+Guard => {(five,liberation)}
+Cherished => {(five,liberation)}
+DependsOn => {(five,manifestation,requisites),(five,manifestation,health),(five,manifestation,place)}
+MayFall => {fallible,volition,guarding,steady,penetration}
+Falls => {}
+CanFollow => {(fallible,exhaustion,exhaustion),(fallible,exhaustion,rightview),(volition,exhaustion,exhaustion),(volition,exhaustion,rightview),(guarding,exhaustion,exhaustion),(guarding,exhaustion,rightview),(steady,exhaustion,exhaustion),(steady,exhaustion,rightview),(penetration,exhaustion,exhaustion),(penetration,exhaustion,rightview),(fixed,exhaustion,nonarising)}
 ```
-
-Path-history remains a determinant within completed status.
 
 ## 9. Interpretive Note
 
-**Translation note.** The Bhāṣya names six arhat types, then groups the first five by their prior faith-resolved training. `Sāmayikī` denotes dependence on a suitable occasion; the prose specifies continual guarding and conditions for concentration's manifestation. It does not mean that these five lack arhat fruit between occasions. `Cetovimukti` is liberation of consciousness. `Akopyā` names the sixth type's impossibility of falling away. The running verse's irregular forms remain in the Bhāṣya witness.
+**The question Vasubandhu reopens.** The Bhāṣya quotes only the
+first conditional from 6.50. Between that question and this answer
+we have considered the fruits, the turning of the Dharma-wheel and
+the Realms in which the Path can end. We now learn how much the
+word *yadi*, “if,” was carrying.
 
+**Organon reading.** Consider the judgment “I have fully known
+suffering.” [7.07](../07-jnana/VAK_7.07_bhasya.md) gives Knowing
+of non-arising a further determination, “I need never fully know
+it again.” What could warrant that second judgment? Repeating
+the first one, however often, would still say only what has been
+accomplished. In the account recalled here the warrant concerns
+the impossibility of falling away.
 
-VAK 6.56 shifts from the Path's objective movement across domains to the mode in which that movement exists in the completed person. The fruit is the same in rank—Arhatship—but it bears a morphology inherited from the course by which it became actual.
-
-In the Organon reconstruction, this is the Path “in appearances” without being merely external appearance. The persons are the actual modes in which the completed Path subsists: guarded and support-relative in five forms, non-regressive in the sixth. The universal fruit is concrete only through these differentiated modalities.
-
-That synthesis must not depreciate the first five as merely relatively free. The Bhāṣya's point is exact: all six are Arhats, while condition-dependence, continual guarding, and possibility of regression distinguish five from the *akopyadharman*. The classification concerns the form of possession, not the reality of the attained fruit.
+This gives our question about the moment beyond the End a
+precise test. Two practitioners can reach the same fruit and
+differ in what they can know next. The distinction concerns the
+necessity of ever undertaking the work again. Whether a particular
+Samādhi is present now is a different question.
 
 ## 10. OWL++ Seed
 
 ```text
 Class: Arhat
-Class: FaithResolvedDerivedArhat
+Class: FirstFiveArhatTypes
 Class: FaithResolvedTrainee
-Class: ConditionDependentLiberation
-  SanskritLabel: sāmayikī-vimukti
-Class: ConditionDependentLiberatedPerson
-  SanskritLabel: samayavimukta
+  SanskritLabel: śraddhādhimukta
+Class: OccasionDependentLiberation
+  SanskritLabel: sāmayikī vimuktiḥ
 Class: ImmovableArhat
   SanskritLabel: akopyadharman
 Class: UnshakeableLiberation
-  SanskritLabel: akopyā-vimukti
-Class: ConcentrationManifestation
-  SanskritLabel: samādhi-saṃmukhībhāva
-Class: SuitableRequisites
-Class: Health
-Class: SuitablePlace
+  SanskritLabel: akopyā vimuktiḥ
+Class: SamadhiManifestationForFive
+  SanskritLabel: samādhisaṃmukhībhāva
 Class: PossibilityOfRegression
-Class: ContinualGuarding
+Class: KnowingOfExhaustion
+Class: KnowingOfNonArising
 
-ObjectProperty: arisesFrom
+ObjectProperty: formerly
 ObjectProperty: possesses
-ObjectProperty: manifestationDependsOn
-ObjectProperty: requiresGuarding
+ObjectProperty: dependsOn
+ObjectProperty: requires
 ObjectProperty: excludes
+ObjectProperty: immediatelyFollowedByForImmovable
 
-FaithResolvedDerivedArhat arisesFrom FaithResolvedTrainee
-FaithResolvedDerivedArhat possesses ConditionDependentLiberation
-ConcentrationManifestation manifestationDependsOn SuitableRequisites
-ConcentrationManifestation manifestationDependsOn Health
-ConcentrationManifestation manifestationDependsOn SuitablePlace
-ConditionDependentLiberation requiresGuarding ContinualGuarding
+FirstFiveArhatTypes formerly FaithResolvedTrainee
+FirstFiveArhatTypes possesses OccasionDependentLiberation
+OccasionDependentLiberation requires ContinualGuarding
+SamadhiManifestationForFive dependsOn SuitableRequisites
+SamadhiManifestationForFive dependsOn Health
+SamadhiManifestationForFive dependsOn SuitablePlace
 ImmovableArhat possesses UnshakeableLiberation
 UnshakeableLiberation excludes PossibilityOfRegression
+KnowingOfExhaustion immediatelyFollowedByForImmovable KnowingOfNonArising
 
-KārikāRule: Five Arhat-types arise from the faith-resolved line and possess condition-dependent liberation; the sixth possesses unshakeable liberation.
-BhāṣyaRule: Condition-dependence concerns continual guarding and concentration's dependence upon requisites, health, and place.
-BhāṣyaRule: Unshakeable liberation is defined by impossibility of regression.
-ProjectRule: Completed Path-status remains internally differentiated by its mode of possession and developmental history.
+KārikāRule: Of six kinds of arhat the first five share a former status and one mode of liberation.
+BhāṣyaRule: The five await suitable circumstances for Samādhi to become present.
+BhāṣyaRule: The sixth has unshakeable liberation because falling away is impossible.
+ProjectRule: The judgment of completion alone cannot warrant the judgment that the work need never recur.
 ```

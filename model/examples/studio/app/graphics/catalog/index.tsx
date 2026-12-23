@@ -6,15 +6,15 @@ import { H1 } from '@/runtime/ui';
 import Link from 'next/link';
 import { cn } from '@sdk/ui/lib/utils';
 import { ArrowPathIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
-import { entryKey } from '@/schema/form-catalog';
-import type { Catalog } from '@/model/form-catalog';
+import { entryKey } from '@/schema/catalog';
+import type { Catalog as CatalogModel } from '@/model/catalog';
 import { action, badges, category, eyebrow, group, groups, searchText } from './entries';
 import { Definition } from './definition';
 import { CatalogFilters } from './filters';
 
-type Props = { model: Catalog; route: string };
+type Props = { model: CatalogModel; route: string };
 
-export default function FormCatalog({ model, route }: Props) {
+export default function Catalog({ model, route }: Props) {
   return <CatalogBrowser key={[model.source, model.initialGroup].join('/')} model={model} route={route} />;
 }
 

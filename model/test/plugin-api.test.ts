@@ -53,7 +53,7 @@ it('keeps browser reads explicit and validates without sending writes or control
   const reads = inspectorReads(api);
   expect(reads.has('shell.operations')).toBe(true);
   expect(reads.has('dataframe.selection')).toBe(true);
-  for (const name of ['suppliers.remove', 'formCatalog.saveCatalog', 'formCatalog.evaluate', 'monitor.control']) {
+  for (const name of ['suppliers.remove', 'catalog.saveCatalog', 'catalog.evaluate', 'monitor.control']) {
     expect(reads.has(name)).toBe(false);
   }
   expect(await api.generator.validate({ operation: 'monitor.control', payload: { command: 'pause' } }))
@@ -79,15 +79,15 @@ it('uses the Record declaration for Supplier validation without opening a databa
 it('routes the GDSL request through the Agent and preserves its source and projection on replay', async () => {
   const port = recordKernel(mockKernel(() => ({ ok: true, output: response.data })));
   const api = studioApi({ kernel: port });
-  const example = { ...operations['form-catalog'].evaluate.example, metadata: { source: 'test' } };
-  expect(await api.generator.validate({ operation: 'formCatalog.evaluate', payload: example }))
+  const example = { ...operations.catalog.evaluate.example, metadata: { source: 'test' } };
+  expect(await api.generator.validate({ operation: 'catalog.evaluate', payload: example }))
     .toEqual({ valid: true, value: example });
-  await expect(api.formCatalog.evaluate.fromJson({ ...example, graphName: null })).rejects.toThrow();
+  await expect(api.catalog.evaluate.fromJson({ ...example, graphName: null })).rejects.toThrow();
   expect(port.history()).toEqual([]);
-  const result = await api.formCatalog.evaluate(example);
+  const result = await api.catalog.evaluate(example);
   expect(result).toMatchObject({ source: { mode: 'mock' }, ok: true, output: { run_report: { returnJudgment: null } } });
   expect(port.history()[0].request.input).toEqual(example);
   const replay = studioApi({ kernel: replayKernel(port.trace()) });
-  expect(await replay.formCatalog.evaluate(example)).toEqual({ ...result, source: { port: 'replay', mode: 'replay' } });
-  await expect(studioApi().formCatalog.evaluate(example)).rejects.toThrow(/Kernel port/);
+  expect(await replay.catalog.evaluate(example)).toEqual({ ...result, source: { port: 'replay', mode: 'replay' } });
+  await expect(studioApi().catalog.evaluate(example)).rejects.toThrow(/Kernel port/);
 });
