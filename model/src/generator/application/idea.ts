@@ -60,6 +60,9 @@ export function installComponents(
   const root = resolve(directory);
   const files = componentSources(input, typeof options === 'boolean' ? {} : options);
   for (const component of input.components) {
+    if (component.kind !== 'relation' && component.controller) {
+      requireApplicationSource(root, `app/controller/${component.id}.ts`);
+    }
     if (component.kind !== 'specialized') continue;
     requireApplicationSource(root, `app/model/${component.id}.ts`);
     requireApplicationSource(root, `app/graphics/${component.id}/index.tsx`);
@@ -82,6 +85,9 @@ export function generateApplication(input: Idea, directory: string) {
   const files = componentSources(input);
   if (input.components.some(c => c.kind === 'specialized')) {
     throw new Error('Install specialized Plugins after adding their Model and React sources to the Application');
+  }
+  if (input.components.some(c => c.kind === 'record' && c.controller)) {
+    throw new Error('Install record Plugins with named Controllers after adding their Controller sources');
   }
   const shell = applicationSources(root, input.id);
   for (const [path, source] of Object.entries(shell)) write(root, path, source);

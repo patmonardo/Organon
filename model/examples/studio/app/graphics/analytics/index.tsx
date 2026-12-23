@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { AnalyticsModel } from '@/model/analytics';
+import type { AnalyticsModel } from '@/controller/analytics';
 import type { Measurement } from '@sdk/sdsl/analytics-sml';
 import { FrameInspector } from '../dataframe/frame';
 import { inspectRows } from '../dataframe/workspace';

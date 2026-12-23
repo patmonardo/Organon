@@ -24,3 +24,7 @@ export function framePort(host: string | null) {
   if (!localHost(host)) throw new Error('Open Studio on localhost to collect a Frame.');
   return process.env.ORGANON_APP_TOKEN ? livePort : cli;
 }
+
+export function frameTransport() {
+  return process.env.ORGANON_APP_TOKEN ? 'Application Server' : 'tsjson_cli';
+}

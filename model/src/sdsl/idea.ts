@@ -5,6 +5,8 @@ import { RecordSpecSchema } from './record-model';
 
 const route = z.string().regex(/^\/[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)*$/, 'Expected an application path');
 const slug = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
+// An Application-owned Controller is a named class exported by app/controller/<id>.ts.
+const controller = z.string().regex(/^[A-Z][A-Za-z0-9]*Controller$/).optional();
 const edge = z.tuple([z.string().regex(/^[A-Z]$/), z.string().regex(/^[A-Z]$/)]);
 
 export const BusinessFormSchema = z.strictObject({
@@ -26,6 +28,7 @@ export const BusinessFormSchema = z.strictObject({
 const initial = z.array(z.record(z.string(), z.string()).and(z.object({ id: z.string() }))).default([]);
 const RecordComponentSchema = BusinessFormSchema.safeExtend({
   kind: z.literal('record'),
+  controller,
   id: slug,
   store: z.union([
     z.strictObject({ directory: slug, initial }),
@@ -52,9 +55,10 @@ const RelationSchema = z.strictObject({
   }
 });
 
-// Specialized Plugins supply their own server Model and React component.
+// A named Controller belongs to the Application. The installer only writes its Next page and View.
 const SpecializedSchema = z.strictObject({
   kind: z.literal('specialized'),
+  controller,
   section: z.string().trim().min(1).optional(),
   id: slug,
   name: z.string().trim().min(1),

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ClipboardDocumentIcon, PlayIcon } from '@heroicons/react/24/outline';
-import type { AutomationModel } from '@/model/automation';
+import type { AutomationModel } from '@/controller/automation';
 import type { Plan, Task } from '../../../automation';
 import { H1 } from '@/runtime/ui';
 import { FrameInspector } from '../dataframe/frame';

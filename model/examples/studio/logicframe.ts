@@ -7,6 +7,7 @@ export const logicframe = {
   kind: 'specialized',
   section: 'Design',
   id: 'logicframe',
+  controller: 'LogicFrameController',
   name: 'LogicFrame',
   route: '/logicframe',
 } satisfies Idea['components'][number];

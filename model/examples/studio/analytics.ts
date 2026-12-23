@@ -8,7 +8,12 @@ import { FormPreviewSchema } from '../../src/sdsl/form-preview';
 import { exampleGraph as graph } from './operation-graph';
 
 export const analytics = {
-  kind: 'specialized', section: 'Operations', id: 'analytics', name: 'Analytics', route: '/analytics',
+  kind: 'specialized',
+  section: 'Operations',
+  id: 'analytics',
+  controller: 'AnalyticsController',
+  name: 'Analytics',
+  route: '/analytics',
 } satisfies Idea['components'][number];
 
 export const Analysis = z.strictObject({

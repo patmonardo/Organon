@@ -9,6 +9,7 @@ export const metaframe = {
   kind: 'specialized',
   section: 'Design',
   id: 'metaframe',
+  controller: 'MetaFrameController',
   name: 'MetaFrame',
   route: '/metaframe',
 } satisfies Idea['components'][number];

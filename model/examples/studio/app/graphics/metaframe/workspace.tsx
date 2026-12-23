@@ -2,7 +2,7 @@
 
 import { parseScript, schemaOf, type Program, type Result } from '@sdk/sdsl/metaframe';
 import { initialScript } from '@sdk/sdsl/metaframe/script';
-import type { MetaFrameModel } from '@/model/metaframe';
+import type { MetaFrameModel } from '@/controller/metaframe';
 import { FrameInspector } from '../dataframe/frame';
 import { FrameWorkspace, preview } from '../dataframe/workspace';
 

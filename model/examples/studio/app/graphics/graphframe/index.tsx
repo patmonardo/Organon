@@ -2,7 +2,7 @@
 
 import { Topology } from './topology';
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/graphframe';
-import type { GraphFrameModel } from '@/model/graphframe';
+import type { GraphFrameModel } from '@/controller/graphframe';
 import { H1 } from '@/runtime/ui';
 import { FrameInspector } from '../dataframe/frame';
 import { FrameWorkspace, inspectRows } from '../dataframe/workspace';

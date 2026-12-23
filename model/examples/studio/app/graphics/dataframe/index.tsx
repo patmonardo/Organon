@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { H1 } from '@/runtime/ui';
 import { Workspace } from './workspace';
-import type { DataFrameModel } from '@/model/dataframe';
+import type { DataFrameModel } from '@/controller/dataframe';
 import { ArithmeticLesson } from './arithmetic';
 import { SelectionLesson } from './selection';
 import { LabelLesson } from './labels';

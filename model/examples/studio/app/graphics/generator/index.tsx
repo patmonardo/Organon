@@ -6,9 +6,8 @@ import {
   CheckCircleIcon, ChevronRightIcon, CodeBracketIcon, MagnifyingGlassIcon,
   PlayIcon, ArrowPathIcon, ClipboardDocumentIcon,
 } from '@heroicons/react/24/outline';
-import type { load } from '@/model/generator';
+import type { GeneratorModel as Model } from '@/controller/generator';
 
-type Model = Awaited<ReturnType<typeof load>>;
 type Entry = Model['items'][number];
 const tabs = ['TSJSON', 'Schemas', 'TypeScript'] as const;
 const button = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50';

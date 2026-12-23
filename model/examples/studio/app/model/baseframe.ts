@@ -1,4 +1,4 @@
-import { collectFrame, frameTransport } from './frame-action';
+import { frameTransport } from './frame-port';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { PluginRequest } from '@sdk/sdsl/idea';
@@ -27,12 +27,5 @@ export function selection(study: unknown, row: unknown): { study: Study; index: 
 export function load({ query }: PluginRequest) {
   const initial = selection(query.study ?? 'walks', query.row ?? '0') ?? { study: 'walks' as const, index: 0 };
   return { ...lesson, initial, showStudies: query.study !== undefined || query.row !== undefined,
-    collect, transport: frameTransport() };
-}
-
-export type BaseFrameModel = ReturnType<typeof load>;
-
-export async function collect(program: import('@sdk/sdsl/baseframe').Program) {
-  'use server';
-  return collectFrame(api => api.baseframe.collect(program));
+    transport: frameTransport() };
 }

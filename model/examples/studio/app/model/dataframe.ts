@@ -1,4 +1,4 @@
-import { collectFrame, frameTransport } from './frame-action';
+import { frameTransport } from './frame-port';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import arithmetic from '@gds/fixtures/collections/dataframe/dataframe_arithmetic.json';
 import selection from '@gds/fixtures/collections/dataframe/dataframe_selection.json';
@@ -23,12 +23,5 @@ const recordings = {
 };
 
 export function load({ query }: PluginRequest) {
-  return { ...recordings, collect, transport: frameTransport(), initial: typeof query.lesson === 'string' ? query.lesson : '' };
-}
-
-export type DataFrameModel = ReturnType<typeof load>;
-
-export async function collect(program: import('@sdk/sdsl/dataframe').Program) {
-  'use server';
-  return collectFrame(api => api.dataframe.collect(program));
+  return { ...recordings, transport: frameTransport(), initial: typeof query.lesson === 'string' ? query.lesson : '' };
 }

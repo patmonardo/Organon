@@ -7,6 +7,7 @@ export const graphframe = {
   kind: 'specialized',
   section: 'Design',
   id: 'graphframe',
+  controller: 'GraphFrameController',
   name: 'GraphFrame',
   route: '/graphframe',
 } satisfies Idea['components'][number];

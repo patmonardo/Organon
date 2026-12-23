@@ -9,7 +9,12 @@ import { algorithmsOperations } from './algorithms';
 import { analyticsOperations } from './analytics';
 
 export const automation = {
-  kind: 'specialized', section: 'Operations', id: 'automation', name: 'Automation', route: '/automation',
+  kind: 'specialized',
+  section: 'Operations',
+  id: 'automation',
+  controller: 'AutomationController',
+  name: 'Automation',
+  route: '/automation',
 } satisfies Idea['components'][number];
 
 export const Task = z.strictObject({

@@ -1,8 +1,10 @@
+import Link from 'next/link';
 import Image from 'next/image';
 import type { Overview } from '@/model/supplier-dashboard';
 import { H1, LinkRenderer, StatCardRenderer, TableRenderer } from '@/runtime/ui';
 import { StatCardSchema, TableShapeSchema } from '@/runtime/schema';
-import { Locations, Coverage } from './locations';
+import { Locations, Concentration, dashboardLink } from './locations';
+import { Experiment } from './experiment';
 
 function Metric({ name, title, value }: { name: string; title: string; value: number }) {
   const shape = StatCardSchema.parse({
@@ -17,15 +19,22 @@ function Metric({ name, title, value }: { name: string; title: string; value: nu
   </div>;
 }
 
-function Directory({ model }: { model: Overview }) {
+function Directory({ model, route }: { model: Overview; route: string }) {
+  const { group, matches, totalPages } = model;
   const shape = TableShapeSchema.parse({
-    layout: { title: 'Supplier directory', searchable: false, paginated: false, hoverable: true },
+    layout: { title: 'Supplier directory', searchable: false, paginated: true, hoverable: true },
     columns: [
       { key: 'name', label: 'Supplier' }, { key: 'email', label: 'Order email' }, { key: 'address', label: 'Address' },
     ],
-    state: { status: 'success' },
+    state: { status: 'success', totalPages },
   });
   return <section className="space-y-4">
+    {group && <div className="flex flex-wrap items-center gap-3 text-sm" role="status">
+      <strong className="rounded-lg bg-blue-50 px-3 py-2 text-action [overflow-wrap:anywhere]">
+        {group === 'unmatched' ? 'Unmatched addresses' : group} · {matches} {matches === 1 ? 'supplier' : 'suppliers'}
+      </strong>
+      <Link className="font-medium text-action hover:underline" href={dashboardLink(route, model.by)} scroll={false}>Show all suppliers</Link>
+    </div>}
     {model.total === 0 ? (
       <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">
         Add your first supplier to start the directory.
@@ -35,7 +44,7 @@ function Directory({ model }: { model: Overview }) {
         ? <LinkRenderer link={{ href: model.directory + '/' + row.id, label: String(row.name) }} />
         : <span className="block max-w-xs whitespace-pre-line [overflow-wrap:anywhere]">{String(row[key] || '—')}</span>} />}
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
-      <span>Showing {model.rows.length} of {model.total}</span>
+      <span>Showing {model.rows.length} of {matches}</span>
       <LinkRenderer link={{ href: model.directory, label: 'Manage suppliers', icon: 'arrow' }} />
     </div>
   </section>;
@@ -52,10 +61,11 @@ export default function SupplierDashboard({ model, route }: { model: Overview; r
       <Metric name="states" title="States" value={model.states} />
       <Metric name="cities" title="Cities" value={model.cities} />
     </div>
-    <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1.8fr)_minmax(16rem,1fr)]">
+    <div className="grid gap-4 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(19rem,1fr)]">
       <Locations model={model} route={route} />
-      <Coverage model={model} />
+      <Concentration model={model} />
     </div>
-    <Directory model={model} />
+    <Experiment model={model} route={route} />
+    <Directory model={model} route={route} />
   </main>;
 }

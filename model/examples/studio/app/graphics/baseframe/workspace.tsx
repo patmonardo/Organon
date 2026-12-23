@@ -3,7 +3,7 @@
 import { Fragment, useState } from 'react';
 import { notation, parseScript, schemaOf, type Path, type Program } from '@sdk/sdsl/baseframe';
 import { initialScript } from '@sdk/sdsl/baseframe/script';
-import type { BaseFrameModel } from '@/model/baseframe';
+import type { BaseFrameModel } from '@/controller/baseframe';
 import { FrameWorkspace, preview } from '../dataframe/workspace';
 import { FrameInspector } from '../dataframe/frame';
 import { Choices } from './choices';

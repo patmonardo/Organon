@@ -41,15 +41,14 @@ import { RecordPage, type RecordActions } from '@sdk/ui/record/page';`,
   context: '@sdk/sdsl/record-context',
 };
 
-export function recordSources({ id, route, record, view, store }: RecordComponent, runtime = false) {
+export function recordSources({ id, route, record, view, store, controller: named }: RecordComponent, runtime = false) {
   const imports = runtime ? runtimeImports : sdkImports;
   const base = 'app/(controller)' + route;
   const prisma = 'provider' in store;
   const controller = prisma ? 'repositoryController' : 'recordController';
   const form = literal({ route, record, view });
   const initial = storedRecords(record, store.initial);
-  return {
-    [`app/model/${id}.ts`]: prisma ? prismaRecordModel(record, form, runtime) : `import { homedir } from 'node:os';
+  const model = prisma ? prismaRecordModel(record, form, runtime) : `import { homedir } from 'node:os';
 import { join } from 'node:path';
 ${imports.model}
 
@@ -64,7 +63,13 @@ const root = process.env.XDG_DATA_HOME || join(homedir(), '.local', 'share');
 const initial: Row[] = ${literal(initial)};
 export const store = jsonStore(join(root, 'organon', '${store.directory}', '${id}.json'), initial);
 export const model = recordModel(form.record, store);
-`,
+`;
+  if (named) return {
+    [`app/model/${id}.ts`]: model,
+    ...recordPages(id, base, named, record.title, imports, prisma),
+  };
+  return {
+    [`app/model/${id}.ts`]: model,
     [`app/view/${id}.ts`]: `import { createElement } from 'react';
 ${imports.view}
 import { form${prisma ? '' : ', store'} } from '../model/${id}';
@@ -133,6 +138,82 @@ export function GET() {
   };
 }
 
+// Next adapts route parameters and form submissions. The Application Controller
+// decides which records, actions and Views are available.
+function recordPages(
+  id: string, base: string, controller: string, title: string,
+  imports: typeof sdkImports, prisma: boolean,
+) {
+  const view = controller.replace(/Controller$/, 'View');
+  const binding = `import { ${controller} } from '@/controller/${id}';`;
+  const page = `${binding}
+
+export const metadata = { title: ${literal(title)} };
+`;
+  const detail = (method: string) => `${page}
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  return ${controller}.${method}((await params).id);
+}
+`;
+  return {
+    [`app/view/${id}.ts`]: `import { createElement } from 'react';
+${imports.view}
+import { form${prisma ? '' : ', store'} } from '../model/${id}';
+
+export class ${view} {
+  static readonly design = recordDesign(form);
+
+  constructor(private readonly page: RecordScreen) {}
+
+  display(handlers: RecordActions) {
+    return createElement(RecordPage, {
+      design: ${view}.design, storeLabel: ${prisma ? "'PostgreSQL'" : 'store.label'}, page: this.page, handlers,
+    });
+  }
+}
+`,
+    [base + '/page.ts']: `${page}
+export default async function Page({ searchParams }: {
+  searchParams: Promise<{ query?: string | string[]; page?: string | string[] }>;
+}) {
+  const { query, page } = await searchParams;
+  return ${controller}.list(Array.isArray(query) ? query[0] : query, Array.isArray(page) ? page[0] : page);
+}
+`,
+    [base + '/create/page.ts']: `${page}
+export default function Page() {
+  return ${controller}.createForm();
+}
+`,
+    [base + '/[id]/page.ts']: detail('details'),
+    [base + '/[id]/edit/page.ts']: detail('editForm'),
+    [base + '/[id]/delete/page.ts']: detail('deleteForm'),
+    [base + '/actions.ts']: `'use server';
+
+import type { RecordDraft } from '${imports.draft}';
+${binding}
+
+export async function save(id: string | null, _draft: RecordDraft, data: FormData) {
+  return ${controller}.save(id, data);
+}
+
+export async function remove(id: string) {
+  return ${controller}.remove(id);
+}
+
+export async function cancel() {
+  return ${controller}.cancel();
+}
+`,
+    [base + '/context/route.ts']: `${binding}
+
+export function GET() {
+  return ${controller}.context();
+}
+`,
+  };
+}
+
 export function relationSources(component: RelationComponent) {
   const { id, sections, route } = component;
   const elements = {
@@ -194,7 +275,35 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
 }
 
 // The host stays on the server. Only the Model result and public route go to React.
-export function specializedSources({ id, route, name, title }: SpecializedPlugin) {
+export function specializedSources({ id, route, name, title, controller }: SpecializedPlugin) {
+  const page = `import { headers } from 'next/headers';
+import type { PluginRequest } from '@sdk/sdsl/idea';
+import { ${controller ?? 'render'} } from '@/controller/${id}';
+
+export const metadata = { title: ${literal(title ?? name)} };
+
+export default async function Page({ searchParams }: { searchParams: Promise<PluginRequest['query']> }) {
+  const host = (await headers()).get('host');
+  return ${controller ? controller + '.display' : 'render'}({ host, query: await searchParams });
+}
+`;
+  if (controller) {
+    const view = controller.replace(/Controller$/, 'View');
+    return {
+      [`app/(controller)${route}/page.ts`]: page,
+      [`app/view/${id}.ts`]: `import { createElement, type ComponentProps } from 'react';
+import Component from '@/graphics/${id}';
+
+export class ${view} {
+  constructor(private readonly model: ComponentProps<typeof Component>['model']) {}
+
+  display() {
+    return createElement(Component, { model: this.model, route: ${literal(route)} });
+  }
+}
+`,
+    };
+  }
   return {
     [`app/view/${id}.ts`]: `import { createElement } from 'react';
 import Component from '@/graphics/${id}';
@@ -212,16 +321,6 @@ export async function render(request: PluginRequest) {
   return View(await load(request));
 }
 `,
-    [`app/(controller)${route}/page.ts`]: `import { headers } from 'next/headers';
-import type { PluginRequest } from '@sdk/sdsl/idea';
-import { render } from '@/controller/${id}';
-
-export const metadata = { title: ${literal(title ?? name)} };
-
-export default async function Page({ searchParams }: { searchParams: Promise<PluginRequest['query']> }) {
-  const host = (await headers()).get('host');
-  return render({ host, query: await searchParams });
-}
-`,
+    [`app/(controller)${route}/page.ts`]: page,
   };
 }

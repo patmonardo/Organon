@@ -21,7 +21,7 @@ const bindings = step(app + 'api.generated.ts', 'function createStudioApi', 'Bin
 const handlers = step(app + 'model/plugin-api.ts', 'function studioApi', 'Choose the handler and execution port for each method.');
 const agent = step(sdk + 'sdsl/agent.generated.ts', 'function createAgentApi', 'Bind Form and Collections methods to a Kernel port.');
 const router = step(direct + 'mod.rs', 'fn dispatch', 'Select the Rust collector by the operation name declared in Logic.');
-const action = step(app + 'model/frame-action.ts', 'function studioAction', 'Recover the current Monitor session and create the server API.');
+const action = step(app + 'controller/studio.ts', 'static async withApi', 'Recover the current Monitor session and create the server API.');
 const graph = step(studio + 'operation-graph.ts', 'function selectedGraph', 'Filter relationship types while retaining every node and parallel edge.');
 const port = step(app + 'model/operation-port.ts', 'function operationPort', 'Studio batches graph installation and the operation in a fresh local CLI process.');
 const form = step('logic/src/absolute/form/service.ts', 'function createFormService', 'Construct the Form calls sent to the Kernel.');
@@ -46,12 +46,12 @@ const system: Topic[] = [
   },
   {
     id: 'generation', name: 'Generation', group: 'Concerns',
-    summary: 'The Application Idea selects Plugins. The installer generates their routes and bindings. Specialized Plugins supply their own Models and React components.',
+    summary: 'Studio owns its Controllers. The installer connects Next pages to those Controllers and generates Views for the selected Plugins.',
     sections: [
       section('Application and Runtime',
         step('model/examples/studio.ts', 'const installed', 'Select the Plugins and their navigation order.'),
         step(sdk + 'generator/application/idea.ts', 'function componentSources', 'Match installed Plugin IDs to the API registry and plan the files.'),
-        step(sdk + 'generator/template/typescript.ts', 'function specializedSources', 'Generate the route, controller and View for a specialized Plugin.'),
+        step(sdk + 'generator/template/typescript.ts', 'function specializedSources', 'Generate a Next page that calls the declared Controller and a View that renders the Plugin graphics.'),
         step(sdk + 'generator/template/typescript.ts', 'function recordSources', 'The record template also generates a Model and actions.'),
         step(sdk + 'generator/template/runtime.ts', 'function runtimeSources', 'A separate pass supplies the runtime modules listed in Runtime.'),
         step(sdk + 'generator/application/files.ts', 'function installSources', 'Check the installed sources or write the generated files.')),
@@ -97,7 +97,7 @@ const summaries: Record<Plugin['id'], string> = {
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
   generator: 'Inspect a method’s contract, validate TSJSON and try permitted reads. The Automation generator derives a plan from a Task.',
   suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
-  'supplier-dashboard': 'Read the same Supplier repository and summarize recognizable city and state endings in free-text addresses.',
+  'supplier-dashboard': 'Compare pairs of Suppliers by city or state and see what changes when you exclude a group.',
 };
 
 const checks = {
@@ -172,7 +172,7 @@ function trace(id: Plugin['id']): Section {
   switch (id) {
     case 'monitor': return section('Observe a session',
       step(app + 'graphics/monitor/panel.tsx', 'function MonitorPanel', 'Keep the session available while navigating between tools.'),
-      step(app + '(controller)/monitor/wire/route.ts', 'function GET', 'Stream events to the browser and receive controls by POST.'),
+      step(app + 'controller/monitor.ts', 'static stream', 'Stream events to the browser and receive controls by POST.'),
       step(app + 'model/monitor.ts', 'class StudioMonitor', 'Hold the session’s exchanges and apply controls to connected ports.'),
       step('logic/src/absolute/core/kernel-monitor.ts', 'class KernelMonitor', 'Record the lifecycle of each Kernel request.'),
       step(app + 'model/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Generator methods.'));
@@ -184,7 +184,7 @@ function trace(id: Plugin['id']): Section {
       step(app + 'model/shell.ts', 'const operations =', 'Select operation entries and match examples to supported modes.'),
       step('gds/Doctrine/DATASET/shell.json', '"calls"', 'Read the curated workflow examples.'));
     case 'generator': return section('Inspect and generate', registry, bindings,
-      step(app + 'model/generator.ts', 'function inspect', 'Validate the input and limit execution to approved reads.'),
+      step(app + 'controller/generator.ts', 'static async inspect', 'Validate the input and limit execution to approved reads.'),
       step(studio + 'automation.ts', 'function generateAutomation', 'Derive the degree-check steps from the graph and direction.'));
     case 'algorithms': return section('Run an algorithm', action, graph, port,
       step(app + 'model/algorithms.ts', 'function compute', 'Submit a stream operation and check the number of node results.'),
@@ -207,9 +207,13 @@ function trace(id: Plugin['id']): Section {
       step(sdk + 'ui/record/page.tsx', 'function RecordPage', 'Render the list or edit screen with the supplied handlers.'),
       step(app + '(controller)/suppliers/actions.ts', 'function save', 'Send changes through the record controller.'),
       step(studio + 'prisma/schema.prisma', 'model Supplier', 'Define the PostgreSQL record and unique fields.'));
-    case 'supplier-dashboard': return section('Build the chart',
-      step(app + 'model/suppliers.ts', 'function repository', 'Reuse the Suppliers Prisma client.'),
-      step(app + 'model/supplier-dashboard.ts', 'function summarize', 'Count locations and construct a chart from the transaction results.'));
+    case 'supplier-dashboard': return section('Compare supplier locations',
+      step(studio + 'plugin-api.ts', 'overview: operation', 'Validate the grouping, directory and pair counts.'),
+      step(app + 'model/supplier-dashboard.ts', 'function load', 'Read addresses and the selected records in one Prisma transaction.'),
+      step(app + 'model/supplier-dashboard.ts', 'function summarize', 'Group recognized locations and select the directory page.'),
+      step(app + 'model/supplier-dashboard.ts', 'function comparePairs', 'Compare same-location pairs with all possible pairs, then repeat without the selected group.'),
+      step(app + 'model/supplier-experiment.ts', 'function checkPartners', 'Ask SML for the partners Feature and use it to check the TypeScript pair counts.'),
+      step(app + 'model/sml.ts', 'function smlApi', 'Preview and evaluate a count Model through the handwritten Studio API.'));
     default: return frame(id);
   }
 }
@@ -217,13 +221,13 @@ function trace(id: Plugin['id']): Section {
 function pluginTopic(plugin: Plugin): Topic {
   const { id, href, name } = plugin;
   const record = plugin.kind === 'record';
-  const route = app + '(controller)' + href + (record ? '/[[...path]]' : '') + '/page.ts';
+  const route = app + '(controller)' + href + '/page.ts';
   const page = section('How the page opens',
-    step(studio + id + '.ts', 'export const ', 'Declare the Plugin and its route in the Application Idea.'),
+    step(studio + id + '.ts', 'export const ', 'Name the Plugin, its route and its Controller class.'),
     step(route, 'function Page', 'Receive the page request and pass it to the controller.'),
-    step(app + 'controller/' + id + '.ts', record ? 'const controller' : 'function render', 'Connect the Model to the View.'),
-    step(app + 'model/' + id + '.ts', record ? 'const model' : 'function load', 'Supply the page data and actions.'),
-    step(app + 'view/' + id + '.ts', 'function View', 'Create the React element from the Model.'));
+    step(app + 'controller/' + id + '.ts', record ? 'static async list' : 'static ', 'The Studio Controller selects the Model and View and handles actions.'),
+    step(app + 'model/' + id + '.ts', record ? 'const model' : id === 'analytics' ? 'function prepare' : 'function load', 'Supply data and operations for this Plugin.'),
+    step(app + 'view/' + id + '.ts', 'export class ', 'Render the selected graphics with the data supplied by the Controller.'));
   if (!record) page.steps.push(step(app + 'graphics/' + id + '/index.tsx', 'export default', 'Render the specialized Studio tool.'));
   return {
     id, href, name, group: 'section' in plugin ? plugin.section : 'Examples',

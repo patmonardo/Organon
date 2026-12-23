@@ -9,6 +9,7 @@ export const baseframe = {
   kind: 'specialized',
   section: 'Design',
   id: 'baseframe',
+  controller: 'BaseFrameController',
   name: 'BaseFrame',
   route: '/baseframe',
 } satisfies Idea['components'][number];

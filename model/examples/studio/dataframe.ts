@@ -11,6 +11,7 @@ export const dataframe = {
   kind: 'specialized',
   section: 'Design',
   id: 'dataframe',
+  controller: 'DataFrameController',
   name: 'DataFrame',
   route: '/dataframe',
 } satisfies Idea['components'][number];

@@ -117,3 +117,29 @@ it('installs, relocates and removes a specialized Plugin while preserving author
   expect(read(model)).toContain('count: 42');
   expect(read(graphic)).toContain('function Study');
 });
+
+it('regenerates a Plugin page without taking ownership of its Controller', () => {
+  const empty = { id: 'studio', name: 'Studio', components: [] };
+  const plugin = {
+    kind: 'specialized' as const, id: 'study', name: 'Study', route: '/study', controller: 'StudyController',
+  };
+  const installed = { ...empty, components: [plugin] };
+  generateApplication(empty, root);
+  for (const dir of ['model', 'graphics/study', 'controller']) {
+    mkdirSync(join(root, 'app', dir), { recursive: true });
+  }
+  writeFileSync(join(root, 'app/model/study.ts'), 'export const data = [];');
+  writeFileSync(join(root, 'app/graphics/study/index.tsx'), 'export default function Study() { return null; }');
+  const path = 'app/controller/study.ts';
+  expect(() => installComponents(installed, root)).toThrow(/controller\/study/);
+  writeFileSync(join(root, path), 'export class StudyController {}');
+  installComponents(installed, root);
+  const edit = 'export class StudyController { static display() { return null; } }';
+  writeFileSync(join(root, path), edit);
+  installComponents({ ...empty, components: [{ ...plugin, route: '/lesson' }] }, root);
+  expect(read('app/(controller)/lesson/page.ts')).toContain('return StudyController.display(');
+  expect(read('app/view/study.ts')).toContain('export class StudyView');
+  expect(read(path)).toBe(edit);
+  installComponents(empty, root);
+  expect(read(path)).toBe(edit);
+});

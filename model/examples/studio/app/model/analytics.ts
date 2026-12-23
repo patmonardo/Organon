@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { createFormService, type KernelPort } from '@organon/logic';
-import type { PluginRequest } from '@sdk/sdsl/idea';
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
 import { agentOperation } from '@sdk/sdsl/agent-operation';
 import { gqlComponent, gqlForm, GqlReceiptSchema } from '@sdk/sdsl/analytics-gql';
@@ -8,9 +7,8 @@ import { smlComponent, SmlReceiptSchema } from '@sdk/sdsl/analytics-sml';
 import type { Analysis } from '../../analytics';
 import { selectedGraph } from '../../operation-graph';
 import { scope } from './operation-port';
-import { studioAction } from './frame-action';
 
-const evaluation = z.object({
+export const evaluation = z.object({
   graphName: z.literal(scope.graphName),
   proof: z.object({ programForm: z.object({
     run_report: z.object({ linkedFormId: z.string(), terminalDisposition: z.string() }),
@@ -63,18 +61,4 @@ export async function analyze(port: KernelPort, input: Analysis) {
     }
     return { preview, jobId: job.jobId, receipt, ...(stage && { stage }) };
   })({ ...scope, ...form });
-}
-
-export function load(_request: PluginRequest) {
-  return { preview, query };
-}
-export type AnalyticsModel = ReturnType<typeof load>;
-
-async function preview(input: Analysis) {
-  'use server';
-  return studioAction(api => api.analytics.preview(input));
-}
-async function query(input: Analysis) {
-  'use server';
-  return studioAction(api => api.analytics.query(input));
 }

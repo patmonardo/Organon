@@ -20,6 +20,7 @@ import { generateAutomation } from '../../automation';
 import { execute } from './automation';
 import { compute } from './algorithms';
 import { prepare, analyze } from './analytics';
+import { smlApi } from './sml';
 import { framePort } from './frame-port';
 
 const contracts = new Map<string, PluginOperation>();
@@ -59,6 +60,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
   const repository = async () => (await import('./suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
   const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel);
+  const sml = smlApi(inline);
   function collections() {
     const port = kernel ?? framePort(host);
     return createAgentApi(monitor?.liveKernel(port) ?? port).collections;
@@ -176,8 +178,9 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       remove: async ({ id }) => (await repository()).remove(id),
     },
     'supplier-dashboard': {
-      overview: async ({ by }) => (await import('./supplier-dashboard')).load({ host, query: { by } }),
+      overview: async input => (await import('./supplier-dashboard')).load(input, sml),
     },
   });
-  return api;
+  // The handwritten server API can evolve independently of the generated Plugin inventory.
+  return { ...api, analytics: { ...api.analytics, sml } };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/logicframe';
-import type { LogicFrameModel } from '@/model/logicframe';
+import type { LogicFrameModel } from '@/controller/logicframe';
 import { H1 } from '@/runtime/ui';
 import { FrameWorkspace, inspectRows } from '../dataframe/workspace';
 

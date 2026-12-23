@@ -1,8 +1,7 @@
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import type { StudioApi } from '../api.generated';
-import { automationGenerator, type Plan, type Task } from '../../automation';
+import { automationGenerator, type Plan } from '../../automation';
 import { selectedGraph } from '../../operation-graph';
-import { studioAction } from './frame-action';
 
 type Components = Pick<StudioApi, 'algorithms' | 'analytics' | 'graphframe' | 'dataframe'>;
 
@@ -72,15 +71,5 @@ export async function execute(api: Components, { task, steps }: Plan) {
 export async function load(_request: PluginRequest) {
   const { studioApi } = await import('./plugin-api');
   const initial = await studioApi().generator.automation(automationGenerator.example);
-  return { initial, generate, run };
-}
-export type AutomationModel = Awaited<ReturnType<typeof load>>;
-
-async function generate(task: Task) {
-  'use server';
-  return studioAction(async api => ({ ok: true as const, plan: await api.generator.automation(task) }));
-}
-async function run(plan: Plan) {
-  'use server';
-  return studioAction(api => api.automation.run(plan));
+  return { initial };
 }

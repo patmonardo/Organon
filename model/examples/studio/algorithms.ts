@@ -5,7 +5,12 @@ import { agentResult, inspectorRead } from '../../src/sdsl/plugin-api';
 import { exampleGraph as graph } from './operation-graph';
 
 export const algorithms = {
-  kind: 'specialized', section: 'Operations', id: 'algorithms', name: 'Algorithms', route: '/algorithms',
+  kind: 'specialized',
+  section: 'Operations',
+  id: 'algorithms',
+  controller: 'AlgorithmsController',
+  name: 'Algorithms',
+  route: '/algorithms',
 } satisfies Idea['components'][number];
 
 const input = z.strictObject({ graph: Program });

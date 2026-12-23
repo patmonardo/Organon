@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { ArrowPathIcon, CodeBracketIcon, PlayIcon } from '@heroicons/react/24/outline';
 import { schemaOf, type Cell, type Program, type Result } from '@sdk/sdsl/dataframe';
 import { initialScript, parseScript } from '@sdk/sdsl/dataframe/script';
-import type { DataFrameModel } from '@/model/dataframe';
+import type { DataFrameModel } from '@/controller/dataframe';
 import { FrameInspector } from './frame';
 
 

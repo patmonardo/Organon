@@ -5,7 +5,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { ArrowRightIcon, CodeBracketIcon } from '@heroicons/react/24/outline';
 import { projectEstimate, type Profile, type Studies, type Study } from '@/schema/baseframe';
-import type { BaseFrameModel } from '@/model/baseframe';
+import type { BaseFrameModel } from '@/controller/baseframe';
 import { H1, Small } from '@/runtime/ui';
 import { Workspace } from './workspace';
 import { Choices } from './choices';

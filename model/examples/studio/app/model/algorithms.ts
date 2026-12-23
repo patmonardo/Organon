@@ -5,7 +5,6 @@ import { agentOperation } from '@sdk/sdsl/agent-operation';
 import type { StudioApi } from '../api.generated';
 import type { algorithmResults } from '../../algorithms';
 import { scope } from './operation-port';
-import { studioAction } from './frame-action';
 
 type Method = keyof StudioApi['algorithms'];
 type Input<M extends Method> = Parameters<StudioApi['algorithms'][M]>[0];
@@ -33,19 +32,5 @@ export function compute<T extends Output>(
 }
 
 export function load({ query }: PluginRequest) {
-  return { initial: query.algorithm, pageRank, degreeCentrality, wcc };
-}
-export type AlgorithmsModel = ReturnType<typeof load>;
-
-async function pageRank(input: Input<'pageRank'>) {
-  'use server';
-  return studioAction(api => api.algorithms.pageRank(input));
-}
-async function degreeCentrality(input: Input<'degreeCentrality'>) {
-  'use server';
-  return studioAction(api => api.algorithms.degreeCentrality(input));
-}
-async function wcc(input: Input<'wcc'>) {
-  'use server';
-  return studioAction(api => api.algorithms.wcc(input));
+  return { initial: query.algorithm };
 }

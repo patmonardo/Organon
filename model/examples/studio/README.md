@@ -3,6 +3,30 @@
 Studio is the Application. Suppliers is its first Plugin. The Dashboard
 and sidebar both read the generated [Plugin catalog](app/components.ts).
 
+## Where to change a Plugin
+
+Start in [app/controller](app/controller). Studio owns those classes. Regenerating
+Plugins preserves your edits. Next pages and server actions pass their arguments
+to the Controller. The Controller decides which Model to use and which View
+to display. The View renders the Plugin's [graphics](app/graphics).
+
+For example, to change what happens when someone edits a supplier, open
+[SupplierController.editForm](app/controller/suppliers.ts). The
+[Next edit page](app/(controller)/suppliers/%5Bid%5D/edit/page.ts) passes it the
+supplier ID. The Controller checks the Plan, loads the record and displays
+the [SupplierView](app/view/suppliers.ts). The [save action](app/(controller)/suppliers/actions.ts)
+calls `SupplierController.save`, which handles validation errors and redirects.
+
+For DataFrame, [DataFrameController.display](app/controller/dataframe.ts)
+selects the lesson data and attaches the [Collect action](app/(controller)/dataframe/actions.ts).
+`DataFrameController.collect` dispatches the operation using the current session.
+Edit the [workspace](app/graphics/dataframe/workspace.tsx) to change its presentation.
+
+The Plugin declaration names the Controller class. Its file is
+`app/controller/<plugin-id>.ts`. The installer checks that this file exists
+and belongs to Studio. TypeScript checks the named export and its methods.
+The generated Plugin pages and Views carry a header identifying their owner.
+
 ## Start Studio
 
 Install the workspace dependencies first. Studio has its own lockfile.
@@ -71,8 +95,9 @@ database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack
 ## Catalog
 
 [Catalog](http://localhost:3001/catalog) is a read-only System Plugin.
-Its [declaration](catalog.ts) generates the [Next page](app/(controller)/catalog/page.ts),
-[Controller](app/controller/catalog.ts) and [View](app/view/catalog.ts).
+The [Next page](app/(controller)/catalog/page.ts) calls the
+[Controller](app/controller/catalog.ts) named in the [declaration](catalog.ts).
+The Controller displays the [View](app/view/catalog.ts).
 Studio owns the [Model](app/model/catalog.ts), [Zod schema](app/schema/catalog.ts)
 and [React components](app/graphics/catalog). Search and filtering operate
 on the current result. Expand an entry to inspect the JSON.
@@ -126,7 +151,7 @@ control that session. Supplier methods use Studio's Prisma Repository.
 
 ### Register a Plugin API
 
-1. Add the Plugin to the [Application Idea](../studio.ts). Register its
+1. Add the Plugin to [Studio](../studio.ts) and name its Controller in the Plugin declaration. Register its
    methods under the same id in [plugin-api.ts](plugin-api.ts). Each method
    declares a source, description, request schema, response schema and example.
 2. Use `operation` for a normal Model method, `wireOperation` to preserve the
@@ -179,9 +204,9 @@ settings come from the Doctrine examples. Selecting a step opens its
 manual entry. It does not run a job.
 
 Try [PageRank](http://localhost:3001/shell?component=pagerank) and follow
-the second step to WCC. The [declaration](shell.ts) generates the
-[route](app/(controller)/shell/page.ts), [Controller](app/controller/shell.ts)
-and [View](app/view/shell.ts).
+the second step to WCC. The [declaration](shell.ts) names the
+[Controller](app/controller/shell.ts) that connects the generated
+[route](app/(controller)/shell/page.ts) to the [View](app/view/shell.ts).
 
 ## DataFrame
 
@@ -237,9 +262,9 @@ and `bool` values. Arithmetic produces `f64`. A filter retains true rows.
 Profiles count null as a distinct value.
 
 **Studies** retains four bakery lessons and five Doctrine studies.
-The [declaration](dataframe.ts) generates the
-[route](app/(controller)/dataframe/page.ts), [Controller](app/controller/dataframe.ts)
-and [View](app/view/dataframe.ts). The [Model](app/model/dataframe.ts) validates
+The [declaration](dataframe.ts) names the
+[Controller](app/controller/dataframe.ts) that connects the generated
+[route](app/(controller)/dataframe/page.ts) to the [View](app/view/dataframe.ts). The [Model](app/model/dataframe.ts) validates
 recorded GDS results with [Zod](app/schema/dataframe.ts). Selecting a lesson
 or cell does not run a new Kernel calculation.
 
@@ -295,8 +320,9 @@ matches use the DataFrame limit of 1,000 rows per table.
 
 **Studies** opens two recorded Kernel studies
 from [Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
-The [declaration](baseframe.ts) generates the [route](app/(controller)/baseframe/page.ts),
-[Controller](app/controller/baseframe.ts) and [View](app/view/baseframe.ts).
+The [declaration](baseframe.ts) names the
+[Controller](app/controller/baseframe.ts) that connects the generated
+[route](app/(controller)/baseframe/page.ts) to the [View](app/view/baseframe.ts).
 Studio's [Model](app/model/baseframe.ts) reads the GQL notation from the lesson
 and validates the recorded graph bindings, results and plans with [Zod](app/schema/baseframe.ts).
 
@@ -354,8 +380,9 @@ recording stays unchanged.
   surprisal of 2 bits. Choose **As given** to see why returning a probability
   fails the Surprisal Model. **Read bits directly** repairs the design.
 
-The [declaration](metaframe.ts) generates the [route](app/(controller)/metaframe/page.ts),
-[Controller](app/controller/metaframe.ts) and [View](app/view/metaframe.ts).
+The [declaration](metaframe.ts) names the
+[Controller](app/controller/metaframe.ts) that connects the generated
+[route](app/(controller)/metaframe/page.ts) to the [View](app/view/metaframe.ts).
 The [Model](app/model/metaframe.ts) loads the rows. The
 [simulation rules](app/model/metaframe-design.ts) are plain TypeScript.
 The [React component](app/graphics/metaframe/index.tsx) connects the
@@ -474,22 +501,66 @@ available for review and runs only on request.
 
 ## Inspect the Supplier dashboard
 
-Open [Supplier dashboard](http://localhost:3001/supplier-dashboard) to
-see the same records as cards, charts and a directory. Switch between
-State and City to change the chart. The counts cover all suppliers. The
-directory previews the first six in alphabetical order.
+Open [Supplier dashboard](http://localhost:3001/supplier-dashboard) and switch
+between **State** and **City**. Pick two different suppliers uniformly from
+those with a recognized location. How likely are they to share a state or
+city? Expand **How are pairs counted?** to see the arithmetic. With three
+suppliers in Oregon and two in Washington, four of ten pairs share a state.
 
-[The declaration](supplier-dashboard.ts) installs a specialized Plugin.
-The Generator writes the [Next route](app/(controller)/supplier-dashboard/page.ts),
-[Controller](app/controller/supplier-dashboard.ts) and [View](app/view/supplier-dashboard.ts).
-Studio supplies two parts.
+Select a bar to see its records in the directory. The comparison shows
+what would happen if you set that group aside. This leaves the database
+unchanged. **Review unmatched** lists addresses excluded from both counts.
+The parser recognizes a city followed by a comma, a two-letter code and
+an optional ZIP code. Coverage measures this format only.
 
-- [The Model](app/model/supplier-dashboard.ts) reads addresses and the directory
-  from the Supplier Repository in one transaction. It groups addresses ending in a city, comma and two-letter code,
-  optionally followed by a ZIP code. Coverage measures this format only.
-- [The React components](app/graphics/supplier-dashboard) compose the
-  shared stat cards, chart and table with Studio's coverage ring and
-  [illustrations](public/supplier-dashboard).
+Under **Experimental Design**, choose **Compare state and city**. Both
+measurements use the same snapshot of all located suppliers, including
+when you filter the directory. The [experiment](app/model/supplier-experiment.ts)
+sends one count per group to the local SML Kernel. Each supplier in a group
+of size n has n − 1 partners. Studio sums n × partners and divides by two,
+then checks each total against the direct Record calculation. Expand
+**SML Feature** to inspect the submitted Model and returned values. The SML check
+accepts at most 100 groups across both measurements. The direct comparison
+remains available when the Kernel is offline or the check exceeds that limit.
+
+The [Controller](app/controller/supplier-dashboard.ts) calls
+`supplierDashboard.overview` through its [Contract](plugin-api.ts).
+The [Model](app/model/supplier-dashboard.ts) reads addresses and one page
+of matching records in the same Prisma transaction. The [View](app/view/supplier-dashboard.ts)
+renders the [dashboard graphics](app/graphics/supplier-dashboard).
+
+## Preview and evaluate an SML count Model
+
+The [handwritten Studio API](app/model/sml.ts) accepts the existing
+[Feature proposal](../../src/sdsl/analytics-sml.ts) on the server.
+From Studio, a local TypeScript caller can run the following example.
+
+```ts
+import { studioApi } from './app/model/plugin-api';
+import type { FeatureModel } from './app/model/sml';
+
+const { sml } = studioApi({ host: 'localhost:3001' }).analytics;
+const model: FeatureModel = {
+  kind: 'features',
+  values: [3, 1],
+  schema: { units: ['count'], sorts: [] },
+  features: [
+    { name: 'bothWays', unit: 'count', left: 'partners', right: 'partners' },
+    { name: 'partners', unit: 'count', left: 'value', right: -1 },
+  ],
+};
+
+const preview = await sml.preview(model);
+const { stage } = await sml.evaluate(model);
+console.log(preview.task.modelReview.order, stage.result.columns, stage.result.refusals);
+```
+
+The Kernel schedules `partners` before `bothWays` and returns `[2, 0]`
+and `[4, 0]`. Try changing the unit of `partners` to `weight` while
+keeping the schema fixed. The Kernel explains the refusal of that Feature
+and its dependent. Preview starts no job. Evaluation prepares the supplied
+Model again, checks the linked Form and verifies the returned input and
+Feature order. These methods are outside the generated Plugin inventory.
 
 ## Follow the Suppliers CRUD Plugin
 
@@ -504,9 +575,10 @@ Studio supplies two parts.
    The [View](app/view/suppliers.ts) builds the design and
    calls the shared React RecordPage. The [Controller](app/controller/suppliers.ts)
    joins the Model and View.
-4. The [Next route](app/(controller)/suppliers/%5B%5B...path%5D%5D/page.ts)
-   passes the path and search parameters to the Controller. [Server actions](app/(controller)/suppliers/actions.ts)
-   handle saves, deletion and cancellation.
+4. The [list page](app/(controller)/suppliers/page.ts) passes the search and page
+   parameters to `SupplierController.list`. Creation, detail, edit and deletion
+   have separate pages. The [server actions](app/(controller)/suppliers/actions.ts)
+   delegate saves, deletion and cancellation to the same Controller.
 
 The Repository accepts Model, Feature and Plan declarations as JSON. The
 [schema](../../src/sdsl/record-model.ts) validates identities, scalar types,

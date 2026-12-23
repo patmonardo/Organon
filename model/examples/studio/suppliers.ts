@@ -4,6 +4,7 @@ import type { Idea } from '../../src/sdsl/idea';
 export const suppliers = {
   kind: 'record',
   id: 'suppliers',
+  controller: 'SupplierController',
   route: '/suppliers',
   record: {
     id: 'studio.suppliers',

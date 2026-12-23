@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { GdsFormOperations } from '@organon/logic/dist/schema/program.js';
 import { agentResult, inspectorRead, operation, registerPlugins, wireOperation } from '../../src/sdsl/plugin-api';
+import { FeatureProposal } from '../../src/sdsl/analytics-sml';
 import { formCatalogSchema, savedCatalogSchema, saveCatalogSchema } from '../../src/sdsl/form-catalog';
 import { FormPreviewSchema } from '../../src/sdsl/form-preview';
 import { RecordedFormSchema } from '../../src/sdsl/form-reflection';
@@ -39,7 +40,25 @@ const wire = z.object({
   })),
 });
 const values = recordValues<'name' | 'email' | 'address'>(RecordSpecSchema.parse(suppliers.record));
-const id = z.uuid();
+// Seeded Suppliers have stable names. Prisma assigns UUIDs to new records.
+const id = z.union([z.uuid(), z.enum(suppliers.store.initial.map(supplier => supplier.id))]);
+const grouping = z.enum(['city', 'state']);
+const locationChart = ChartShapeSchema.extend({
+  series: z.array(ChartShapeSchema.shape.series.element.extend({ value: count, pairs: count })).min(1),
+});
+const pairs = z.object({
+  same: count, total: count, probability: z.number().min(0).max(1).nullable(),
+});
+const comparison = z.object({
+  state: pairs, city: pairs,
+  check: z.discriminatedUnion('ok', [
+    z.object({
+      ok: z.literal(true), model: name, order: z.array(name), jobId: name,
+      proposal: FeatureProposal, partners: z.array(count), stateGroups: count,
+    }),
+    z.object({ ok: z.literal(false), reason: name }),
+  ]),
+});
 const row = values.extend({ id });
 const saved = z.discriminatedUnion('ok', [
   z.object({ ok: z.literal(true), id }),
@@ -119,11 +138,14 @@ export const operations = registerPlugins({
       z.strictObject({ id }), z.boolean(), { id: key }),
   },
   'supplier-dashboard': {
-    overview: operation('Repository', 'Group Supplier Records by city or state in one database snapshot.',
-      z.strictObject({ by: z.enum(['city', 'state']) }),
+    overview: operation('Repository', 'Compare Supplier locations and optionally check the state and city pair counts with SML.',
+      z.strictObject({ by: grouping, group: name.max(500).optional(), page: z.int().positive().optional(),
+        experiment: z.literal('locations').optional() }),
       z.object({
-        total: count, located: count, states: count, cities: count, by: z.enum(['city', 'state']),
-        chart: ChartShapeSchema.nullable(), directory: name, rows: z.array(row.extend({ address: z.string().nullable() })),
-      }), { by: 'state' }),
+        total: count, located: count, states: count, cities: count, by: grouping,
+        chart: locationChart.nullable(), pairs, withoutGroup: pairs.nullable(), comparison: comparison.optional(),
+        group: name.nullable(), matches: count, page: z.int().positive(), totalPages: count,
+        directory: name, rows: z.array(row.extend({ address: z.string().nullable() })),
+      }), { by: 'state', group: 'OR' }),
   },
 });

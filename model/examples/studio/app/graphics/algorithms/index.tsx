@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { AlgorithmsModel } from '@/model/algorithms';
+import type { AlgorithmsModel } from '@/controller/algorithms';
 import { field, Operations, primary, secondary, useOperation } from '../operations';
 
 const methods = [

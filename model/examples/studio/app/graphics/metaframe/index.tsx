@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
-import type { MetaFrameModel } from '@/model/metaframe';
+import type { MetaFrameModel } from '@/controller/metaframe';
 import {
   countWalks, measureWords, type Estimates, type MeasureDesign, type WalkDesign, type Walks,
 } from '@/model/metaframe-design';
