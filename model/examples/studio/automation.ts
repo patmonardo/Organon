@@ -75,9 +75,9 @@ const report = z.discriminatedUnion('ok', [
 ]);
 
 const example: Task = { graph: exampleGraph, direction: 'incoming', evidence: 'auto' };
-export const automationGenerator = inspectorRead('Studio', 'Generate a degree check from a GraphFrame and a direction.',
-  Task, Plan, example);
 export const automationOperations = {
+  generate: inspectorRead('Studio', 'Generate a degree check from a GraphFrame and a direction.',
+    Task, Plan, example),
   run: inspectorRead('Studio', 'Compare degree with observed link counts and compile the comparison as a DataFrame.',
     Plan, report, generateAutomation(example)),
 };

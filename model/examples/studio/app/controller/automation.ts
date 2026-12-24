@@ -17,7 +17,7 @@ export class AutomationController extends StudioController {
   }
 
   static generate(task: Task) {
-    return this.withApi(async api => ({ ok: true as const, plan: await api.generator.automation(task) }));
+    return this.withApi(async api => ({ ok: true as const, plan: await api.automation.generate(task) }));
   }
 
   static run(plan: Plan) {

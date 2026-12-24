@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { coverage, directory, initial } from '../examples/studio/app/model/supplier-coverage';
+import { coverage, directory, initial } from '../examples/studio/app/data/metaframe/supplier-coverage';
 import * as MF from '../src/sdsl/metaframe';
 
 it('recommends precisely the suppliers that strictly increase coverage for every selection', () => {

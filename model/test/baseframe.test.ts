@@ -31,7 +31,7 @@ const output = {
 };
 
 describe('BaseFrame Plugin', () => {
-  it('shares DataFrame tables across the TypeScript DSL, editor and Generator', async () => {
+  it('shares DataFrame tables across the TypeScript DSL, editor and Plugin API', async () => {
     const api = studioApi();
     const reads = inspectorReads(api);
     expect(reads.has('baseframe.collect')).toBe(true);

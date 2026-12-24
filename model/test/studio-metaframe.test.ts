@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import recording from '../../gds/fixtures/collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json';
 import { BaseFrameStudies } from '../examples/studio/app/schema/baseframe';
-import { countWalks, measureWords } from '../examples/studio/app/model/metaframe-design';
+import { countWalks, measureWords } from '../examples/studio/app/data/metaframe/design';
 
 const { walks, surprisal } = BaseFrameStudies.parse(recording);
 

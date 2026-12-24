@@ -90,7 +90,7 @@ for the Application as a whole.
 - **Application.** A person can explain the work it supports, which Models
   it uses, which operations it offers and how its parts work together.
   The current [Idea schema](../src/sdsl/idea.ts) records a selection for the
-  generator. Thirteen of [Studio's fourteen entries](../examples/studio/app/components.ts)
+  generator. Twelve of [Studio's thirteen entries](../examples/studio/app/components.ts)
   are specialized Plugins whose behavior lives elsewhere.
 - **Component.** Describe one reusable part by what it does, what it needs
   and how a consumer invokes it. For example, a location summary takes

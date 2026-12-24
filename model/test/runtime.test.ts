@@ -18,7 +18,6 @@ import { analytics } from '../examples/studio/analytics';
 import { graphframe } from '../examples/studio/graphframe';
 import { catalog } from '../examples/studio/catalog';
 import { monitor } from '../examples/studio/monitor';
-import { generator } from '../examples/studio/generator';
 import { operations } from '../examples/studio/plugin-api';
 import { supplierDashboard } from '../examples/studio/supplier-dashboard';
 import { application } from '../examples/studio/app/components';
@@ -144,11 +143,10 @@ it('protects an edited Prisma schema before updating or removing its application
 });
 
 it('links to each installed Plugin from Studio', () => {
-  const installed = { ...studio, components: [monitor, generator, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers, supplierDashboard] };
+  const installed = { ...studio, components: [monitor, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers, supplierDashboard] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'monitor', kind: 'specialized', name: 'Monitor', href: '/monitor', section: 'System' },
-    { id: 'generator', kind: 'specialized', name: 'Generator', href: '/generator', section: 'System' },
     { id: 'catalog', kind: 'specialized', name: 'Catalog', href: '/catalog', section: 'System' },
     { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
     { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
@@ -163,9 +161,9 @@ it('links to each installed Plugin from Studio', () => {
     { id: 'supplier-dashboard', kind: 'specialized', name: 'Supplier dashboard', href: '/supplier-dashboard' },
   ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('14 plugins installed');
+  expect(html).toContain('13 plugins installed');
   expect(html).toContain('href="/monitor"');
-  expect(html).toContain('href="/generator"');
+  expect(html).not.toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');
   expect(html).toContain('href="/baseframe"');
   expect(html).toContain('href="/metaframe"');

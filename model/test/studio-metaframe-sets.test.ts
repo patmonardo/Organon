@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import {
   baseFrame, checkReadings, initialDesign, markTokens, matchTokens, metaFrame, readings,
-} from '../examples/studio/app/model/metaframe-sets';
+} from '../examples/studio/app/data/metaframe/sets';
 
 it('uses Token identity for observations and spelling for their image', () => {
   expect(() => baseFrame.parse([readings[0], readings[0]])).toThrow(/unique/);

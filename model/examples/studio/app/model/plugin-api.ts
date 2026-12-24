@@ -2,10 +2,7 @@ import { z } from 'zod';
 import type { KernelPort } from '@organon/logic';
 import type { AgentResult } from '@sdk/sdsl/agent-operation';
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
-import { apiName, type PluginOperation } from '@sdk/sdsl/plugin-api';
-import { pluginApiSource } from '@sdk/generator/plugin-api';
 import { resolveRecordList } from '@sdk/sdsl/record-plan';
-import { operations } from '../../plugin-api';
 import { createStudioApi, type StudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
 import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
@@ -23,27 +20,6 @@ import { prepare, analyze } from './analytics';
 import { smlApi } from './sml';
 import { framePort } from './frame-port';
 
-const contracts = new Map<string, PluginOperation>();
-const inventory = Object.entries(operations).flatMap(([plugin, methods]) =>
-  Object.entries(methods).map(([method, contract]) => {
-    const id = apiName(plugin) + '.' + method;
-    contracts.set(id, contract);
-    const { description, source, example } = contract;
-    return { id, plugin, method, description, source, example };
-  }),
-);
-
-function lookup(id: string) {
-  const contract = contracts.get(id);
-  if (!contract) throw new Error('Unknown Plugin operation ' + id);
-  return contract;
-}
-
-function document(schema: z.ZodType) {
-  // Describe the JSON accepted by the parser, including transformed schemas.
-  return z.json().parse(z.toJSONSchema(schema, { io: 'input' }));
-}
-
 async function reply<T>(pending: Promise<AgentResult<T>>) {
   const result = await pending;
   return result.ok ? result : { ...result, error: z.json().parse(result.error) };
@@ -51,8 +27,7 @@ async function reply<T>(pending: Promise<AgentResult<T>>) {
 
 type Context = { host?: string | null; monitor?: StudioMonitor; kernel?: KernelPort };
 
-// Only a trusted caller supplies an execution port. The browser inspector
-// never supplies credentials, a database connection or a live dispatch port.
+// Only a trusted caller supplies an execution port.
 export function studioApi({ host = null, monitor, kernel }: Context = {}) {
   const request = { host, query: {} };
   const frame = async () => (await import('./dataframe')).load(request);
@@ -96,24 +71,6 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
         if (!monitor) throw new Error('Connect the Monitor before sending controls.');
         monitor.control(input.command, 'key' in input ? input.key : undefined);
         return state();
-      },
-    },
-    generator: {
-      automation: generateAutomation,
-      list: () => inventory,
-      describe({ operation }) {
-        const { request, response } = lookup(operation);
-        return { request: document(request), response: document(response) };
-      },
-      source: () => pluginApiSource(operations),
-      validate({ operation, payload }) {
-        const contract = lookup(operation);
-        const parsed = contract.request.safeParse(payload);
-        if (parsed.success) return { valid: true, value: contract.preserveInput ? payload : z.json().parse(parsed.data) };
-        return {
-          valid: false,
-          issues: parsed.error.issues.map(issue => ({ path: issue.path.join('.'), message: issue.message })),
-        };
       },
     },
     dataframe: {
@@ -166,7 +123,7 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       preview: input => reply(prepare(inline(input.graph), input)),
       query: input => reply(analyze(inline(input.graph), input)),
     },
-    automation: { run: plan => execute(api, plan) },
+    automation: { generate: generateAutomation, run: plan => execute(api, plan) },
     suppliers: {
       async list({ search, page }) {
         const model = await repository();

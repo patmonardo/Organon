@@ -111,9 +111,7 @@ export function Operations({ title, description, state, operations, request, com
         <section className={card}>
           <fieldset className="min-w-0 space-y-4" disabled={busy || !!graphError}>{controls}</fieldset>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-4 text-xs">
-            {operations.map(operation => <Link key={operation} className={link} href={'/generator?operation=' + operation}>
-              <code>{operation}</code>
-            </Link>)}
+            {operations.map(operation => <code key={operation}>{operation}</code>)}
             <Link className={link} href={'/shell?component=' + component}>Shell manual</Link>
           </div>
           {!graphError && <Json title="API request" value={request} />}

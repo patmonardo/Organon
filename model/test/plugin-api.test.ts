@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { mockKernel, recordKernel, replayKernel } from '@organon/logic';
 import { componentSources } from '../src/generator/application/idea';
 import { apiName, bindOperation, operation, registerPlugins } from '../src/sdsl/plugin-api';
-import { generator } from '../examples/studio/generator';
+import { pluginApiSource } from '../src/generator/plugin-api';
+import { shell } from '../examples/studio/shell';
 import { operations } from '../examples/studio/plugin-api';
 import { inspectorReads } from '../examples/studio/app/api.generated';
 import { application } from '../examples/studio/app/components';
@@ -12,24 +13,25 @@ import { StudioMonitor } from '../examples/studio/app/model/monitor';
 import { studioApi } from '../examples/studio/app/model/plugin-api';
 import response from '../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json';
 
-it('describes and validates every registered operation from the same API that Studio displays', async () => {
+it('keeps registered contracts, examples and generated methods aligned with installed Plugins', () => {
   const api = studioApi();
-  const items = await api.generator.list({});
   expect(Object.keys(operations)).toEqual(application.components.map(c => c.id));
   expect(Object.keys(api)).toEqual(Object.keys(operations).map(apiName));
-  expect(items.length).toBe(Object.values(operations).flatMap(Object.keys).length);
-  for (const item of items) {
-    const schemas = await api.generator.describe({ operation: item.id });
-    expect(schemas.request).toHaveProperty('$schema');
-    expect(schemas.response).toHaveProperty('$schema');
-    expect(await api.generator.validate({ operation: item.id, payload: item.example })).toMatchObject({ valid: true });
+  expect(api).not.toHaveProperty('generator');
+  for (const [plugin, methods] of Object.entries(operations)) {
+    for (const [name, contract] of Object.entries(methods)) {
+      expect(api).toHaveProperty([apiName(plugin), name, 'fromJson'], expect.any(Function));
+      expect(z.toJSONSchema(contract.request, { io: 'input' })).toHaveProperty('$schema');
+      expect(z.toJSONSchema(contract.response, { io: 'input' })).toHaveProperty('$schema');
+      expect(contract.request.safeParse(contract.example).success).toBe(true);
+    }
   }
   const source = readFileSync(new URL('../examples/studio/app/api.generated.ts', import.meta.url), 'utf8');
-  expect(source.slice(source.indexOf('\n') + 1)).toBe(await api.generator.source({}));
+  expect(source.slice(source.indexOf('\n') + 1)).toBe(pluginApiSource(operations));
 });
 
 it('rejects incomplete inventories, invalid examples and ambiguous TypeScript names', () => {
-  const idea = { id: 'studio', name: 'Studio', components: [generator] };
+  const idea = { id: 'studio', name: 'Studio', components: [shell] };
   expect(() => componentSources(idea, { api: {} })).toThrow(/Missing Plugin API/);
   expect(() => componentSources(idea, { api: operations })).toThrow(/Uninstalled Plugin API/);
   expect(() => registerPlugins({ 'frame-1': operations.shell, frame1: operations.shell })).toThrow(/duplicate/);
@@ -47,7 +49,7 @@ it('runs Zod checks before dispatch and rejects malformed responses', async () =
   expect(handle).toHaveBeenCalledOnce();
 });
 
-it('keeps browser reads explicit and validates without sending writes or controls', async () => {
+it('keeps inspector reads explicit and validates without sending writes or controls', async () => {
   const monitor = new StudioMonitor();
   const api = studioApi({ monitor });
   const reads = inspectorReads(api);
@@ -56,32 +58,24 @@ it('keeps browser reads explicit and validates without sending writes or control
   for (const name of ['suppliers.remove', 'catalog.saveCatalog', 'catalog.evaluate', 'monitor.control']) {
     expect(reads.has(name)).toBe(false);
   }
-  expect(await api.generator.validate({ operation: 'monitor.control', payload: { command: 'pause' } }))
-    .toMatchObject({ valid: true });
+  expect(operations.monitor.control.request.safeParse({ command: 'pause' }).success).toBe(true);
   expect(await api.monitor.state({})).toMatchObject({ paused: false });
   expect(await api.monitor.control({ command: 'pause' })).toMatchObject({ paused: true });
   expect(await reads.get('monitor.state')!({})).toMatchObject({ paused: true });
-  expect(await api.generator.validate({ operation: 'shell.operations', payload: { name: 3 } }))
-    .toMatchObject({ valid: false, issues: [{ path: 'name' }] });
-  await expect(api.generator.describe({ operation: '__proto__' })).rejects.toThrow(/Unknown/);
+  await expect(api.shell.operations.fromJson({ name: 3 })).rejects.toMatchObject({ issues: [{ path: ['name'] }] });
 });
 
-it('uses the Record declaration for Supplier validation without opening a database', async () => {
-  const { generator } = studioApi();
+it('uses the Record declaration for Supplier validation without opening a database', () => {
+  const { request } = operations.suppliers.create;
   const payload = { name: '  Acme ', email: 'A@example.org', address: '' };
-  expect(await generator.validate({ operation: 'suppliers.create', payload })).toEqual({
-    valid: true, value: { ...payload, name: 'Acme', email: 'a@example.org' },
-  });
-  expect(await generator.validate({ operation: 'suppliers.create', payload: { ...payload, id: 'injected' } }))
-    .toMatchObject({ valid: false });
+  expect(request.parse(payload)).toEqual({ ...payload, name: 'Acme', email: 'a@example.org' });
+  expect(request.safeParse({ ...payload, id: 'injected' }).success).toBe(false);
 });
 
 it('routes the GDSL request through the Agent and preserves its source and projection on replay', async () => {
   const port = recordKernel(mockKernel(() => ({ ok: true, output: response.data })));
   const api = studioApi({ kernel: port });
   const example = { ...operations.catalog.evaluate.example, metadata: { source: 'test' } };
-  expect(await api.generator.validate({ operation: 'catalog.evaluate', payload: example }))
-    .toEqual({ valid: true, value: example });
   await expect(api.catalog.evaluate.fromJson({ ...example, graphName: null })).rejects.toThrow();
   expect(port.history()).toEqual([]);
   const result = await api.catalog.evaluate(example);

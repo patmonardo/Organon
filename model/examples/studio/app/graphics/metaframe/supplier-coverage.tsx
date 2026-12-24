@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { MetaFrameModel } from '@/controller/metaframe';
-import { checkCoverage, coverage, directory, initial } from '@/model/supplier-coverage';
+import { checkCoverage, coverage, directory, initial } from '@/data/metaframe/supplier-coverage';
 import { message } from '../operations';
 
 type Evidence = Awaited<ReturnType<typeof checkCoverage>>;

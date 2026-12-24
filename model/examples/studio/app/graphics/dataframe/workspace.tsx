@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { z } from 'zod';
 import { ArrowPathIcon, CodeBracketIcon, PlayIcon } from '@heroicons/react/24/outline';
 import { schemaOf, type Cell, type Program, type Result } from '@sdk/sdsl/dataframe';
@@ -96,7 +95,6 @@ type WorkspaceProps<P, R> = {
 };
 
 export function FrameWorkspace<P extends object, R extends object>({ name, language, example, model, compile, input, table, report, trace, children }: WorkspaceProps<P, R>) {
-  const operation = name.toLowerCase() + '.collect';
   const scriptKey = 'studio.' + name.toLowerCase() + '.script';
   const editorHeight = example.split('\n').length > 14 ? 'h-80 @4xl/studio:h-[35rem]' : 'h-80';
   const [script, setScript] = useState(example);
@@ -162,7 +160,6 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
         </div>
       </div>
       <div className="flex items-center gap-4">
-        <Link href={'/generator?operation=' + operation} prefetch={false} className="text-xs text-teal-200 hover:underline">View API</Link>
         <button onClick={collect} disabled={!draft.program || busy}
           className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">
           <PlayIcon className="size-4" />{busy ? 'Collecting…' : 'Collect'}

@@ -95,7 +95,6 @@ const summaries: Record<Plugin['id'], string> = {
   monitor: 'Observe and control calls admitted through a Studio session. Replay returns recorded evidence without running the Kernel again.',
   catalog: 'Read the live or saved Catalog. The offline Shell inventory supplies operation descriptions when browsing without a connection.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
-  generator: 'Inspect a method’s contract, validate TSJSON and try permitted reads. The Automation generator derives a plan from a Task.',
   suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
   'supplier-dashboard': 'Compare pairs of Suppliers by city or state and see what changes when you exclude a group.',
 };
@@ -143,9 +142,14 @@ const concerns: Topic[] = [
     summary: 'Where did a value come from? The same Studio page can present recordings, local calculations and live Kernel results.',
     sections: [
       section('Recorded and local',
-        step(app + 'model/dataframe.ts', 'const recordings', 'Load reviewed fixture data for the DataFrame lessons.'),
-        step(app + 'model/baseframe.ts', 'const studies', 'Read the recorded Token walks and surprisal study.'),
-        step(app + 'model/metaframe-design.ts', 'function countWalks', 'Apply browser study rules to the recorded walks.')),
+        step(app + 'data/dataframe/index.ts', 'const recordings', 'Load reviewed fixture data for the DataFrame lessons.'),
+        step(app + 'data/baseframe/index.ts', 'const studies', 'Read the recorded Token walks and surprisal study.'),
+        step(app + 'data/metaframe/design.ts', 'function countWalks', 'Apply browser study rules to the recorded walks.')),
+      section('Run a local design',
+        step(app + 'data/metaframe/index.ts', 'function functionExample', 'Write the SML function and compare its two applications.'),
+        step(app + 'model/metaframe.ts', 'const exampleSource', 'Choose the requested example for the Designer.'),
+        step(app + 'graphics/metaframe/rsx-designer.tsx', 'function RsxDesigner', 'Edit the source or change the observations.'),
+        step(app + 'data/metaframe/rsx.ts', 'function evaluateStudy', 'Type-check the study and evaluate both definitions locally.')),
       section('Dispatched and observed',
         step(app + 'model/frame-port.ts', 'function framePort', 'Select the live Collections transport.'), port,
         step(sdk + 'sdsl/agent-operation.ts', 'const source', 'Capture the port name and mode on the Agent result.'),
@@ -175,7 +179,7 @@ function trace(id: Plugin['id']): Section {
       step(app + 'controller/monitor.ts', 'static stream', 'Stream events to the browser and receive controls by POST.'),
       step(app + 'model/monitor.ts', 'class StudioMonitor', 'Hold the session’s exchanges and apply controls to connected ports.'),
       step('logic/src/absolute/core/kernel-monitor.ts', 'class KernelMonitor', 'Record the lifecycle of each Kernel request.'),
-      step(app + 'model/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Generator methods.'));
+      step(app + 'model/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Plugin methods.'));
     case 'catalog': return section('Resolve the source',
       step(app + 'model/catalog.ts', 'function inspect', 'Select the saved, live or recorded source and report availability.'),
       agent, form, dispatch);
@@ -183,9 +187,6 @@ function trace(id: Plugin['id']): Section {
       step(app + 'model/catalog.ts', 'function inspect', 'Read the Catalog and retain its source.'),
       step(app + 'model/shell.ts', 'const operations =', 'Select operation entries and match examples to supported modes.'),
       step('gds/Doctrine/DATASET/shell.json', '"calls"', 'Read the curated workflow examples.'));
-    case 'generator': return section('Inspect and generate', registry, bindings,
-      step(app + 'controller/generator.ts', 'static async inspect', 'Validate the input and limit execution to approved reads.'),
-      step(studio + 'automation.ts', 'function generateAutomation', 'Derive the degree-check steps from the graph and direction.'));
     case 'algorithms': return section('Run an algorithm', action, graph, port,
       step(app + 'model/algorithms.ts', 'function compute', 'Submit a stream operation and check the number of node results.'),
       step('gds/src/applications/algorithms/service.rs', 'fn handle_algorithms', 'Resolve the algorithm and execute against the catalog graph.'));

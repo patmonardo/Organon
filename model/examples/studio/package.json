@@ -2,6 +2,7 @@
   "name": "studio",
   "private": true,
   "scripts": {
+    "pinakes": "tsx app/data/pinakes/cli.ts",
     "db:generate": "prisma generate --no-hints",
     "db:seed": "prisma db seed",
     "db:push": "prisma db push",

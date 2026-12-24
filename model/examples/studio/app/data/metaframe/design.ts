@@ -11,6 +11,8 @@ export type WalkDesign = {
   plan: 'group' | 'keep';
 };
 
+export const initialWalk: WalkDesign = { unit: 'token', minimum: 2, plan: 'group' };
+
 export function countWalks(rows: Walks, { unit, minimum, plan }: WalkDesign) {
   const keys = rows.map(r => unit === 'token' ? r.token : `${r.token} · ${r.first} → ${r.lemma} ← ${r.second}`);
   const groups = new Map<string, number[]>();
@@ -37,6 +39,8 @@ export type MeasureDesign = {
   field: 'bits' | 'p';
   plan: 'read' | 'log';
 };
+
+export const initialMeasure: MeasureDesign = { measure: 'bits', field: 'p', plan: 'log' };
 
 export function measureWords(rows: Estimates, { measure, field, plan }: MeasureDesign) {
   const outputUnit = plan === 'log' ? 'bits' : field;

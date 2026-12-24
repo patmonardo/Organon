@@ -4,17 +4,20 @@ import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
 import { topics } from '../examples/studio/app/model/code-map';
 import { locate, workspace } from '../examples/studio/app/model/source';
 import { application } from '../examples/studio/app/components';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { apiName } from '../src/sdsl/plugin-api';
+import { operations } from '../examples/studio/plugin-api';
 
 const studio = resolve(__dirname, '../examples/studio');
 
-it('maps each installed Plugin and its actual Generator methods', async () => {
+const methods = Object.entries(operations).flatMap(([plugin, calls]) =>
+  Object.keys(calls).map(method => apiName(plugin) + '.' + method));
+
+it('maps each installed Plugin and its registered methods', () => {
   const plugins = topics.filter(t => t.href);
   expect(new Set(topics.map(t => t.id)).size).toBe(topics.length);
   expect(plugins.map(t => t.href)).toEqual(application.components.map(p => p.href));
-  const methods = await studioApi().generator.list({});
   for (const topic of plugins) {
-    expect(topic.methods).toEqual(methods.filter(m => m.plugin === topic.id).map(m => m.id));
+    expect(topic.methods).toEqual(methods.filter(id => id.startsWith(apiName(topic.id) + '.')));
   }
 });
 
@@ -37,8 +40,7 @@ it('only reads exact source paths from the workspace index', async () => {
   }
 });
 
-it('links a Monitor model to the map and registered contracts without guessing its caller', async () => {
-  const methods = (await studioApi().generator.list({})).map(m => m.id);
+it('links a Monitor model to the map and registered contracts without guessing its caller', () => {
   for (const [model, topic, related] of [
     ['gds.collections.baseframeCollect', 'baseframe', ['baseframe.collect']],
     ['gds.algorithms.degree_centrality', 'algorithms', ['algorithms.degreeCentrality']],

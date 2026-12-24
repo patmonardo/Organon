@@ -15,6 +15,10 @@ of the platform.
 4. [METHOD-HIERARCHY.md](METHOD-HIERARCHY.md) — Canonical Doctrine -> References -> Exemplars -> Examples -> Fixtures hierarchy
 5. [WORKBENCH-SERVER.md](WORKBENCH-SERVER.md) — Server-side app direction for the Workbench
 
+For a speculative visit to an Organon classroom, read
+[The apostrophe survives](OCULUS/the-apostrophe-survives.md), an essay on
+SML, RSX, RustScript and the Logic of Experience.
+
 Then study the exemplars in order (see section below).
 
 ---

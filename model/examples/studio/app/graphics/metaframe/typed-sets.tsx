@@ -6,7 +6,7 @@ import { notation } from '@sdk/sdsl/baseframe';
 import type { MetaFrameModel } from '@/controller/metaframe';
 import {
   checkReadings, initialDesign, markTokens, matchTokens, metaFrame, operations, readings, type Design,
-} from '@/model/metaframe-sets';
+} from '@/data/metaframe/sets';
 import { Choices } from '../baseframe/choices';
 import { message } from '../operations';
 import { Part, Triad } from './design';

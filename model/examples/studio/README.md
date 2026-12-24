@@ -10,6 +10,21 @@ Plugins preserves your edits. Next pages and server actions pass their arguments
 to the Controller. The Controller decides which Model to use and which View
 to display. The View renders the Plugin's [graphics](app/graphics).
 
+For DataFrame, BaseFrame and MetaFrame, follow the Plugin ID in both directions.
+The Model selects inputs from `app/data/<plugin>/` for the request. The View
+opens `app/graphics/<plugin>/`. Interactive graphics can call the local
+study functions directly. Server-side recording loaders stay in the Model's
+import path.
+
+To write a MetaFrame experiment, start with [the SML examples](app/data/metaframe/index.ts).
+The [Model](app/model/metaframe.ts) selects `functionExample()` for
+[`?study=rsx&example=functions`](http://localhost:3001/metaframe?study=rsx&example=functions).
+In the Designer, replace `(x ∪ y) ∖ (x ∩ y)` with `x & y`. The number of
+marking patterns where the two definitions disagree falls from 6 to 2 out of 16.
+The [reader](app/data/metaframe/rsx.ts) evaluates the source against the
+[observations](app/data/metaframe/sets.ts). Edit the [graphics](app/graphics/metaframe/rsx-designer.tsx)
+to change how the results appear.
+
 For example, to change what happens when someone edits a supplier, open
 [SupplierController.editForm](app/controller/suppliers.ts). The
 [Next edit page](app/(controller)/suppliers/%5Bid%5D/edit/page.ts) passes it the
@@ -61,10 +76,8 @@ Open [Runtime](http://localhost:3001/runtime) for the installed modules or
 choose **Code map** to follow a Plugin or a concern across packages.
 The [Studio review](CODE-REVIEW.md) gives a guided reading and the open findings.
 From a selected Monitor exchange, **Browse code** opens the matching contract
-in a separate tab. **Inspect in Generator** opens the related schemas.
-Both links carry only the model ID. Shared Form operations can appear in
-several Plugin methods. Generator shows their registered examples and
-does not submit the observed request.
+in a separate tab. The link carries only the model ID. Shared Form operations
+can appear in several Plugin methods.
 
 **Source** searches paths in the local Organon Git checkout. It includes
 uncommitted source files in the project directories. Open a file, select
@@ -92,6 +105,38 @@ explore the Visualizer or use the SQL console. The command connects to
 It overrides `DATABASE_URL` for Prisma Studio only. Edits affect the local
 database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack pnpm db:studio`.
 
+## Pinakes · Organon Directory
+
+[Pinakes](app/data/pinakes/index.ts) compares Studio declarations with a
+Catalog observation. The Registry identifies each installed Plugin and its
+registered API methods. The first coverage study asks which operation and
+mode each Shell workflow step and each Algorithms method requires.
+The CLI uses the recorded Shell inventory. A match establishes that the
+recording lists that mode. It says nothing about permission or success at runtime.
+
+From `model/examples/studio`:
+
+```sh
+corepack pnpm pinakes --registry
+corepack pnpm pinakes
+corepack pnpm pinakes --without pagerank@mutate --check
+```
+
+The last command removes one listing in memory. The referrals workflow
+loses its first requirement while `algorithms.pageRank` still finds
+`pagerank@stream`. Try `--without wcc@stream` to see two affected consumers.
+Neither experiment executes a workflow or edits the recording.
+
+Use `--check` on either study to compare the TypeScript result with the
+paths returned by the [BaseFrame Kernel](app/data/pinakes/baseframe.ts).
+The check uses the same Collections transport as Studio. To inspect the
+graph yourself, run `corepack pnpm --silent pinakes --script` or
+`corepack pnpm --silent pinakes --registry --script` and paste the output into
+[BaseFrame](http://localhost:3000/baseframe). Select **GQL** to inspect the
+pattern and **Collect** to see the matching paths. The coverage graph
+includes only the capabilities required by the study. A missing listing
+leaves its requirement in the input graph but removes its matching path.
+
 ## Catalog
 
 [Catalog](http://localhost:3001/catalog) is a read-only System Plugin.
@@ -112,20 +157,10 @@ on the current result. Expand an entry to inspect the JSON.
 - **Last snapshot** reads `form_eval.savedCatalog` for that scope.
   A missing snapshot and an unavailable snapshot have separate displays.
 
-## Generator
+## Plugin API
 
-Open [Generator](http://localhost:3001/generator) to explore the TypeScript
-API for every installed Plugin. Select `shell.operations` and **Run read**
-to look up PageRank. The response identifies the catalog source. Change
-`name` to a number and choose **Validate** to see the failing field.
-
-- **TSJSON** validates an editable request against its registered Zod schema.
-  Operations marked `inspectorRead` also allow local, read-only execution.
-  The browser cannot dispatch arbitrary Kernel calls or Repository writes.
-- **Schemas** shows JSON Schema representations of the request and response.
-  Zod runs the refinements and transformations that JSON Schema cannot express.
-- **TypeScript** shows a call example and the generated API source. The
-  [CLI](#preview-and-regenerate) writes the files and checks for stale output.
+The [external CLI](#preview-and-regenerate) installs the selected Plugins
+and checks the generated files. Studio runs from those files.
 
 For a server-side caller in Studio, the [Model bindings](app/model/plugin-api.ts)
 create the [generated API](app/api.generated.ts).
@@ -212,8 +247,8 @@ the second step to WCC. The [declaration](shell.ts) names the
 
 [DataFrame](http://localhost:3001/dataframe) opens the [DF workspace](app/graphics/dataframe/workspace.tsx).
 The [Plugin declaration](dataframe.ts) supplies the contracts for
-[`dataframe.compile`](http://localhost:3001/generator?operation=dataframe.compile)
-and [`dataframe.collect`](http://localhost:3001/generator?operation=dataframe.collect).
+`dataframe.compile`
+and `dataframe.collect`.
 The first compiles a script to TSJSON locally. The second takes that program
 through the Logic port to [Rust Collections](../../../gds/src/applications/collections/direct/dataframe.rs).
 The Kernel prepares a lazy GDS DataFrame and returns the authored and optimized
@@ -264,8 +299,9 @@ Profiles count null as a distinct value.
 **Studies** retains four bakery lessons and five Doctrine studies.
 The [declaration](dataframe.ts) names the
 [Controller](app/controller/dataframe.ts) that connects the generated
-[route](app/(controller)/dataframe/page.ts) to the [View](app/view/dataframe.ts). The [Model](app/model/dataframe.ts) validates
-recorded GDS results with [Zod](app/schema/dataframe.ts). Selecting a lesson
+[route](app/(controller)/dataframe/page.ts) to the [View](app/view/dataframe.ts).
+The [Model](app/model/dataframe.ts) selects a lesson from the
+[recordings](app/data/dataframe/index.ts) validated with [Zod](app/schema/dataframe.ts). Selecting a lesson
 or cell does not run a new Kernel calculation.
 
 Start with the [React component](app/graphics/dataframe/index.tsx). Follow
@@ -309,8 +345,8 @@ const result = gql_return(graph, path,
 ```
 
 The [Plugin](baseframe.ts) registers
-[`baseframe.compile`](http://localhost:3001/generator?operation=baseframe.compile)
-and [`baseframe.collect`](http://localhost:3001/generator?operation=baseframe.collect).
+`baseframe.compile`
+and `baseframe.collect`.
 The latter sends `gds.collections.baseframeCollect` to the
 [BaseFrame runner](../../../gds/src/applications/collections/direct/baseframe.rs).
 Each collection builds a temporary KnowledgeGraph. The inline DSL accepts
@@ -323,8 +359,9 @@ from [Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md
 The [declaration](baseframe.ts) names the
 [Controller](app/controller/baseframe.ts) that connects the generated
 [route](app/(controller)/baseframe/page.ts) to the [View](app/view/baseframe.ts).
-Studio's [Model](app/model/baseframe.ts) reads the GQL notation from the lesson
-and validates the recorded graph bindings, results and plans with [Zod](app/schema/baseframe.ts).
+The [Model](app/model/baseframe.ts) selects a study and row. The
+[lesson loader](app/data/baseframe/index.ts) reads the GQL notation and
+validates the recorded graph bindings, results and plans with [Zod](app/schema/baseframe.ts).
 
 Open [the row for sing](http://localhost:3001/baseframe?study=surprisal&row=1).
 The [graph](app/graphics/baseframe/graph.tsx) highlights Tokens t2 and t6.
@@ -357,19 +394,74 @@ a part of speech for the experiment. It does no automatic tagging.
    its values. A Plan that reads a refused Feature fails to materialize.
 
 The [Plugin](metaframe.ts) declares
-[`metaframe.compile`](http://localhost:3001/generator?operation=metaframe.compile)
-and [`metaframe.collect`](http://localhost:3001/generator?operation=metaframe.collect).
+`metaframe.compile`
+and `metaframe.collect`.
 The editor parses a restricted call grammar into [validated TSJSON](../../../logic/src/schema/metaframe.ts).
 Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
 call. The [Collections adapter](../../../gds/src/applications/collections/direct/metaframe.rs)
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
 
+### RSX Designer
+
+Open [RSX Designer](http://localhost:3000/metaframe?study=rsx) to edit a
+small TypeScript experiment in your browser. Each token is one occurrence
+of a word. Two readers, A and B, score each token from 0 to 2. By default
+only a 2 counts as a mark. A marks “judgment” at t2 and B marks it at t3.
+Click **B 1** under t2 to increase B’s score there to 2. Both readers
+now mark the same occurrence. Reset, then try **Either**.
+
+The [Standard Modeling Language reader](app/data/metaframe/rsx.ts) accepts one study
+name, a score threshold of 1 or 2, an optional function and two named
+definitions, each on its own line. Write
+`w[A ∩ B]` to combine tokens first or `w[A] ∩ w[B]` to combine words first.
+The keyboard shortcuts `&`, `|`, `-` and `^` stand for ∩, ∪, ∖ and △.
+Intersection binds first. Use parentheses to group operations. The second
+definition can use the first. Try `(define extra := (w[A] & w[B]) - together)`
+as the last definition to isolate “judgment” with the original scores.
+
+**Pure RSX** shows the nested expressions that Studio evaluates.
+**Copy RSX** copies that read-only representation. The editor accepts
+the SML notation shown on the left. Scores stay separate from the program.
+**Save study** replaces one browser-local copy of the source, scores and
+selected word. Reloading restores it. This experiment runs locally,
+independently of the Kernel check in Typed sets.
+
+#### One function, two types
+
+[Try a function](http://localhost:3000/metaframe?study=rsx&example=functions)
+opens a fresh example. **Restore saved** brings back your saved study.
+
+```text
+(study TwoReadings
+  (mark score >= 2)
+  (fun one(x,y) := (x ∪ y) ∖ (x ∩ y))
+
+  (define byToken := w[one(A,B)])
+  (define byWord := one(w[A],w[B])))
+```
+
+`one` keeps elements marked by exactly one reader. Studio infers
+`Set<α> × Set<α> → Set<α>` from the function body. In the first call α
+is Token. Both t2 and t3 survive, and both spell “judgment”. In the second
+call α is Word. Both readers chose “judgment”, so it drops out.
+The local reader supports one nonrecursive function of two sets. Calls
+can nest, and a body can refer to the readers A and B.
+
+The grid varies only the marks on t2 and t3. Select a square to inspect
+the scores and results. The two orders differ in 6 of these 16 cases.
+Change the body to `x & y` for 2 differences or `x | y` for none. These
+counts describe this finite experiment.
+
+[The apostrophe survives](../../../gds/Doctrine/OCULUS/the-apostrophe-survives.md)
+imagines how the six Tokens in this study could become a first lesson in
+writing experiments with SML and RSX.
+
 ### Typed sets and functions
 
 [Typed sets](http://localhost:3001/metaframe?study=sets) asks when two readers
 agree. Each reader scores six Tokens from 0 to 2. Click a score to change it.
-The [Model](app/model/metaframe-sets.ts) defines a small experiment independently
+The [set design](app/data/metaframe/sets.ts) defines a small experiment independently
 of those observations. The [TSX study](app/graphics/metaframe/typed-sets.tsx)
 applies it with `metaFrame(design).process(base)`.
 
@@ -463,10 +555,9 @@ The six seed suppliers have illustrative product offers. The study leaves
 saved records unchanged. Start with five products covered, add Fir Packaging
 for Boxes, then remove Birch Bindery to see who can supply Notebooks and Folders.
 
-Studio owns [app/data](app/data). Its first [TypeScript example](app/data/supplier-coverage.ts)
-defines the supplier–product relation and computes coverage locally. The
-[Model](app/model/supplier-coverage.ts) compares that result with the Kernel
-and the [Graphics component](app/graphics/metaframe/supplier-coverage.tsx) displays both.
+The [coverage study](app/data/metaframe/supplier-coverage.ts) defines the
+supplier–product relation, computes coverage locally and compares it with
+the Kernel on request. The [Graphics component](app/graphics/metaframe/supplier-coverage.tsx) displays both.
 
 **Check coverage with Kernel** runs two Plans. The first takes the image of
 available suppliers in the offer relation. Studio subtracts that set from the
@@ -511,7 +602,7 @@ The [declaration](metaframe.ts) names the
 [Controller](app/controller/metaframe.ts) that connects the generated
 [route](app/(controller)/metaframe/page.ts) to the [View](app/view/metaframe.ts).
 The [Model](app/model/metaframe.ts) loads the rows. The
-[simulation rules](app/model/metaframe-design.ts) are plain TypeScript.
+[simulation rules](app/data/metaframe/design.ts) are plain TypeScript.
 The [React component](app/graphics/metaframe/index.tsx) connects the
 [design controls](app/graphics/metaframe/design.tsx) to the
 [return tables and evidence links](app/graphics/metaframe/return.tsx).
@@ -528,8 +619,7 @@ to realize the Feature, build its interpretation and evaluate the requested clai
    `Long(x)`. Select a row to see a witness or counterexample.
 2. Change the threshold to 3 and collect again. The universal claim becomes true.
    At 9 even the existential claim is false.
-3. Open [the generated operation](http://localhost:3001/generator?operation=logicframe.collect)
-   to inspect the schemas. LF currently accepts just these two formulas.
+3. Inspect the [LogicFrame contracts](logicframe.ts). LF currently accepts just these two formulas.
    The Kernel counts Unicode code points. Documents are limited to 4,096 UTF-16
    code units each and the domain to 256 documents.
 
@@ -575,8 +665,7 @@ without changing the query.
   and two EXTENDS. Under **Characters and bytes** inspect both the admitted
   column and the ground for refusal. Choose **None** to run GQL alone.
 
-The [Generator](http://localhost:3001/generator?operation=algorithms.pageRank)
-can validate and run these methods. This example uses the current GF script in a local Studio server call.
+This example uses the current GF script in a local Studio server call.
 
 ```ts
 const api = studioApi({ host: 'localhost' });
@@ -593,20 +682,20 @@ changes. In Monitor, inspect `params.snapshot` and the Kernel
 request. A query has separate preview and evaluation exchanges.
 An injected test port receives the snapshot in the same request parameters.
 
-### Automation Generator
+### Automation
 
-Open [Automation](http://localhost:3001/automation) from Generator. The first
+Open [Automation](http://localhost:3001/automation) under **Operations**. The first
 task asks whether each node’s degree agrees with the links in the selected
 GraphFrame. Studio generates a proposal on page load. Changing the direction,
 graph or evidence source clears the proposal and any results. Choose
 **Generate plan** to inspect the revised steps, their rationale and the TSJSON.
 
-[Generator](automation.ts) derives the workflow without calling the Kernel.
+[Automation](automation.ts) derives the workflow without calling the Kernel.
 **Run workflow** gives the reviewed plan to [Automation](app/model/automation.ts).
 These are separate, typed operations on the same Studio API.
 
 ```ts
-const plan = await api.generator.automation({ graph, direction: 'incoming', evidence: 'auto' });
+const plan = await api.automation.generate({ graph, direction: 'incoming', evidence: 'auto' });
 const report = await api.automation.run(plan);
 ```
 
@@ -614,7 +703,7 @@ const report = await api.automation.run(plan);
    uses natural orientation.
 2. Analytics queries target or source IDs. When the selected edge count
    exceeds the [GQL projection limit](../../src/sdsl/analytics-gql.ts),
-   Generator chooses the complete GraphFrame stream instead. Select **Full
+   Automation chooses the complete GraphFrame stream instead. Select **Full
    GraphFrame stream** to request this route for any graph. It uses the
    configured Collections transport.
 3. The Agent counts endpoints by original node ID, including parallel links

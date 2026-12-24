@@ -5,20 +5,19 @@ import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 import type { MetaFrameModel } from '@/controller/metaframe';
 import {
-  countWalks, measureWords, type Estimates, type MeasureDesign, type WalkDesign, type Walks,
-} from '@/model/metaframe-design';
+  countWalks, initialWalk, measureWords, initialMeasure, type Estimates, type Walks,
+} from '@/data/metaframe/design';
 import { H1, Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
 import { lessons } from '../baseframe/graph';
 import { Workspace } from './workspace';
 import { SupplierCoverage } from './supplier-coverage';
+import { RsxDesigner } from './rsx-designer';
 import { TypedSets } from './typed-sets';
 import { Part, Triad } from './design';
 import { Return } from './return';
 
 type Selection = { selected: number; select: (index: number) => void };
-
-const initialWalk: WalkDesign = { unit: 'token', minimum: 2, plan: 'group' };
 
 function WalkStudy({ rows, selected, select }: Selection & { rows: Walks }) {
   const [design, change] = useState(initialWalk);
@@ -59,8 +58,6 @@ function WalkStudy({ rows, selected, select }: Selection & { rows: Walks }) {
       path={`Node → ${plan === 'group' ? 'group by' : 'window over'} (${key}) → count walks → supported = walks ≥ ${minimum} → ${refusal ? 'duplicate key' : 'one row per ' + label}`} />
   </>;
 }
-
-const initialMeasure: MeasureDesign = { measure: 'bits', field: 'p', plan: 'log' };
 
 function MeasureStudy({ rows, selected, select }: Selection & { rows: Estimates }) {
   const [design, change] = useState(initialMeasure);
@@ -113,14 +110,16 @@ export default function MetaFrame({ model, route }: { model: MetaFrameModel; rou
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
-      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', sets: 'Typed sets', relations: 'Relations', studies: 'Studies' }}
+      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', rsx: 'RSX Designer', sets: 'Typed sets', relations: 'Relations', studies: 'Studies' }}
         value={mode} select={next => {
           show(next);
-          const query = next === 'sets' || next === 'relations' ? '?study=' + next : next === 'studies' ? '?study=' + study + '&row=' + index : '';
+          const query = next === 'workspace' ? '' : next === 'studies'
+            ? '?study=' + study + '&row=' + index : '?study=' + next;
           window.history.replaceState(null, '', route + query);
         }} />
     </header>
     <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
+    <div hidden={mode !== 'rsx'}><RsxDesigner exampleSource={model.exampleSource} /></div>
     <div hidden={mode !== 'sets'}><TypedSets model={model} /></div>
     {mode === 'relations' && <SupplierCoverage model={model} />}
     {mode === 'studies' && <>

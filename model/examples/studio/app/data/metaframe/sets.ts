@@ -50,6 +50,11 @@ function extension<K>(rows: Judgment[], key: (row: Judgment) => K, plan: Design[
   return { members, result: new Set(members.filter(m => m.selected).map(m => m.value)) };
 }
 
+export function markReadings(base: Base, minimum: Design['minimum']) {
+  return base.map(({ id, word, first, second }) =>
+    ({ id, word, a: first >= minimum, b: second >= minimum }));
+}
+
 export function metaFrame({ model, minimum, plan }: Design) {
   const { symbol } = operations[plan];
   const left = model === 'Word' ? 'Word' : 'Token';
@@ -70,8 +75,7 @@ export function metaFrame({ model, minimum, plan }: Design) {
   // Compare the two well-typed orders even when the proposed Plan fails.
   // A refused Plan has no extension. An admitted Plan may have zero members.
   function process(base: Base) {
-    const rows = base.map(({ id, word, first, second }) =>
-      ({ id, word, a: first >= minimum, b: second >= minimum }));
+    const rows = markReadings(base, minimum);
     const tokens = extension(rows, r => r.id, plan);
     const words = extension(rows, r => r.word, plan);
     function trace(keep: (row: Judgment) => boolean) {

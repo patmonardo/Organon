@@ -10,7 +10,7 @@ import { ChartShapeSchema } from '../../src/schema/graphic';
 import { metaframeOperations } from './metaframe';
 import { logicframeOperations } from './logicframe';
 import { algorithmsOperations } from './algorithms';
-import { automationGenerator, automationOperations } from './automation';
+import { automationOperations } from './automation';
 import { analyticsOperations } from './analytics';
 import { graphframeOperations } from './graphframe';
 import { baseframeOperations } from './baseframe';
@@ -66,14 +66,6 @@ const saved = z.discriminatedUnion('ok', [
 ]);
 const draft = { name: 'Sample', email: 'sample@example.org', address: '' };
 const key = '00000000-0000-4000-8000-000000000001';
-const operationId = z.strictObject({ operation: name });
-const info = z.object({
-  id: name, plugin: name, method: name, source: name, description: name, example: z.json(),
-});
-const sample = { operation: 'shell.operations' };
-
-// Registry keys are installed Plugin ids. The schemas are executable on the
-// server. Studio displays the TSJSON shapes and validates with the originals.
 export const operations = registerPlugins({
   monitor: {
     state: inspectorRead('Session', 'Inspect the connected Monitor. A disconnected session returns null.',
@@ -83,20 +75,6 @@ export const operations = registerPlugins({
         z.strictObject({ command: z.enum(['pause', 'resume', 'step', 'clear']) }),
         z.strictObject({ command: z.literal('cancel'), key: name }),
       ]), wire, { command: 'pause' }),
-  },
-  generator: {
-    automation: automationGenerator,
-    list: inspectorRead('Registry', 'List the operations registered by installed Plugins.',
-      empty, z.array(info), {}),
-    describe: inspectorRead('Registry', 'Inspect request and response schemas for an operation.',
-      operationId, z.object({ request: z.json(), response: z.json() }), sample),
-    source: inspectorRead('Registry', 'Generate the TypeScript API from the current Zod registrations.',
-      empty, z.string(), {}),
-    validate: operation('Registry', 'Validate a TSJSON request without invoking its Model.',
-      operationId.extend({ payload: z.json() }), z.discriminatedUnion('valid', [
-        z.object({ valid: z.literal(true), value: z.json() }),
-        z.object({ valid: z.literal(false), issues: z.array(z.object({ path: z.string(), message: name })) }),
-      ]), { ...sample, payload: { name: 'pagerank' } }),
   },
   catalog: {
     read: inspectorRead('Studio', 'Read the current or saved Catalog with its actual source.',

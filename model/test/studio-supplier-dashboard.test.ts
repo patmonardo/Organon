@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { mockFormKernel } from '@organon/logic';
 import { studioApi } from '../examples/studio/app/model/plugin-api';
 import { summarize } from '../examples/studio/app/model/supplier-dashboard';
+import { operations } from '../examples/studio/plugin-api';
 import { suppliers } from '../examples/studio/suppliers';
 
 const findMany = vi.hoisted(() => vi.fn());
@@ -30,7 +31,7 @@ it('runs the dashboard Contract with named seed records and counts each pair onc
   await expect(api.supplierDashboard.overview.fromJson({ by: 'state', page: 0 })).rejects.toThrow();
   expect(findMany).toHaveBeenCalledTimes(2);
   for (const id of ['alder', '00000000-0000-4000-8000-000000000001']) {
-    expect(await api.generator.validate({ operation: 'suppliers.find', payload: { id } })).toMatchObject({ valid: true });
+    expect(operations.suppliers.find.request.parse({ id })).toEqual({ id });
   }
 });
 

@@ -30,13 +30,11 @@ export function CodeMap({ data }: { data: CodeMapModel }) {
             {current.href && <Link href={current.href} prefetch={false} className={link + ' text-sm'}>Open {current.name} →</Link>}
           </div>
           {model && <p className="text-sm text-slate-600">Kernel model · <code className="[overflow-wrap:anywhere]">{model}</code>
-            {' '}<Link href={'/generator?model=' + encodeURIComponent(model)} prefetch={false} className={link}>Inspect in Generator →</Link>
           </p>}
           <p className="leading-6 text-slate-600">{current.summary}</p>
           {current.methods && <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-slate-600">Inspect in Generator</span>
-            {current.methods.map(id => <Link key={id} href={'/generator?operation=' + id} prefetch={false}
-              className={link + ' rounded bg-blue-50 px-2 py-1 font-mono [overflow-wrap:anywhere]'}>{id}</Link>)}
+            <span className="text-slate-600">Plugin methods</span>
+            {current.methods.map(id => <code key={id} className="rounded bg-slate-100 px-2 py-1 [overflow-wrap:anywhere]">{id}</code>)}
           </div>}
           {!available && <p className="text-sm text-amber-800">Open Studio on localhost in the Organon checkout to read source files.</p>}
         </header>

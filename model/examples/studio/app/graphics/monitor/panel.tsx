@@ -204,8 +204,6 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <div className="flex flex-wrap gap-4 text-xs font-semibold text-blue-700">
           <a target="_blank" rel="noopener" className="hover:underline"
             href={'/runtime/map?model=' + encodeURIComponent(current.model)}>Browse code ↗</a>
-          <a target="_blank" rel="noopener" className="hover:underline"
-            href={'/generator?model=' + encodeURIComponent(current.model)}>Inspect in Generator ↗</a>
         </div>
         {current.origin && <p className="text-xs text-slate-600">Recorded from {current.origin.port} · {current.origin.mode} · trace {current.origin.traceId?.slice(0, 8)}</p>}
         <div className="flex gap-4 border-b border-slate-200">

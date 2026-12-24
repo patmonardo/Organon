@@ -2,7 +2,7 @@
 
 import type { ComponentType } from 'react';
 import {
-  ChartBarIcon, CodeBracketIcon, CommandLineIcon, CpuChipIcon, CubeTransparentIcon,
+  ChartBarIcon, CommandLineIcon, CpuChipIcon, CubeTransparentIcon,
   QueueListIcon, RectangleGroupIcon, RectangleStackIcon, ScaleIcon, ShareIcon, SignalIcon, TableCellsIcon,
 } from '@heroicons/react/24/outline';
 import { SideNavRenderer } from '../runtime/ui';
@@ -35,7 +35,6 @@ const icons: Record<string, ComponentType<{ className?: string }>> = {
   monitor: SignalIcon,
   catalog: RectangleGroupIcon,
   shell: CommandLineIcon,
-  generator: CodeBracketIcon,
   dataframe: TableCellsIcon,
   baseframe: CubeTransparentIcon,
   metaframe: RectangleStackIcon,
