@@ -81,8 +81,12 @@ it('opens the exact lesson named by the panel and gives the Agent its principle'
   const principle = collection.entries.find(row => row.example === example)!.lesson!.principle;
   expect(screen.getByRole('article').textContent).toContain(principle);
   const patterns = screen.getByText('GQL patterns from the lesson').parentElement!;
-  expect(patterns.querySelectorAll('pre')).toHaveLength(2);
-  expect(patterns.textContent).toContain('HAS_LEMMA');
+  const queries = Array.from(patterns.querySelectorAll('pre'), block => block.textContent);
+  expect(queries).toEqual(expect.arrayContaining([
+    expect.stringContaining('HAS_LEMMA'),
+    expect.stringContaining('count(t.word)'),
+    expect.stringContaining('count(b.id)'),
+  ]));
   const agent = async () => {
     const href = screen.getByRole('link', { name: 'Agent context' }).getAttribute('href')!;
     return GET(new Request(new URL(href, 'http://localhost'))).json();

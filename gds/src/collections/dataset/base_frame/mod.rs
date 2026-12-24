@@ -22,6 +22,7 @@ pub mod gql_match;
 mod gql_expression;
 pub mod graph_source;
 pub mod kg;
+pub mod rdf;
 pub mod lazy;
 pub mod optimizer;
 pub mod series;

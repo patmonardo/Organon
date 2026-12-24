@@ -25,6 +25,7 @@ required-features = ["rest"]
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"], optional = true }
 tokio = { version = "1", features = ["net", "rt-multi-thread", "sync"], optional = true }
 hashlink = "0.12"
+indexmap = "2"
 # Node/N-API bindings are only needed when building the Node addon surface.
 # Keeping them behind a feature avoids requiring a Node host runtime for
 # ordinary Rust binaries/tests/examples.
@@ -159,6 +160,8 @@ dyn-clone = "1.0"
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
 tar = "0.4"
 flate2 = "1.0"
+sophia_api = "0.10"
+sophia_turtle = "0.10"
 zip = "0.6"
 regex = "1.10"
 either = "1.10"

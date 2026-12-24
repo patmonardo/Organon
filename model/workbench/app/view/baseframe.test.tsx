@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { BaseFrameStudies } from '@data/schema/baseframe';
 import { notation, reading, studies } from '@model/baseframe';
+import { observationNotation } from '@sdk/sdsl/baseframe/observation';
 import { GET } from '../(controller)/analytics/context/route';
 import { BaseFrameView } from './baseframe';
 
@@ -13,9 +14,17 @@ const context = () => {
 };
 afterEach(cleanup);
 
+it('keeps the recorded studies distinct when Pinakes exercises move or readings are missing', () => {
+  const queries = reading.lesson!.queries;
+  expect(observationNotation([...queries].reverse())).toEqual(notation);
+  expect(() => observationNotation([notation.walks])).toThrow(/unigram/);
+  expect(() => observationNotation([...queries, notation.walks])).toThrow(/Token walk/);
+  expect(() => observationNotation([notation.walks + '\n' + notation.surprisal])).toThrow(/separate/);
+});
+
 it('follows both walks through one Token with the original Doctrine notation and Polars plans', async () => {
   render(<BaseFrameView studies={studies} notation={notation} reading={reading} />);
-  expect(screen.getByText(/MATCH \(t:Token\)-/).textContent).toBe(reading.lesson?.queries[0]);
+  expect(screen.getByText(/MATCH \(t:Token\)-/).textContent).toBe(notation.walks);
   expect(screen.getByText(/Two analyses of one Token/)).toBeTruthy();
   for (const [first, second] of [['a', 'b'], ['b', 'a']]) {
     click('Out via ' + first + ', back via ' + second);
@@ -33,7 +42,7 @@ it('follows both walks through one Token with the original Doctrine notation and
 it('traces two bits to two of eight Tokens and resets the selection when changing studies', async () => {
   render(<BaseFrameView studies={studies} notation={notation} reading={reading} />);
   click('Unigram surprisal');
-  expect(screen.getByText(/WITH t.word AS word/).textContent).toBe(reading.lesson?.queries[1]);
+  expect(screen.getByText(/WITH t.word AS word/).textContent).toBe(notation.surprisal);
   click('sing 2 bits');
   for (const id of ['t2', 't6']) {
     expect(screen.getByRole('button', { name: id + ' sing' }).getAttribute('aria-pressed')).toBe('true');
@@ -41,7 +50,7 @@ it('traces two bits to two of eight Tokens and resets the selection when changin
   expect(screen.getByText('−log₂(2 / 8) = 2 bits')).toBeTruthy();
   const agent = await context();
   expect(agent.study).toBe('surprisal');
-  expect(agent.notation).toBe(reading.lesson?.queries[1]);
+  expect(agent.notation).toBe(notation.surprisal);
   expect(agent.context.facts[0].value.rows[agent.selectedRow]).toEqual({
     word: 'sing', count: 2, probability: 0.25, bits: 2, ids: ['t2', 't6'],
   });

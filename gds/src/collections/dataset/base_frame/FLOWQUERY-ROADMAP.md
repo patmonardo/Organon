@@ -141,3 +141,64 @@ Kernel result against the Plugin declarations.
 [Inline grouped WITH](FLOWQUERY-EXPRESSION-PARITY.md#inline-grouped-with)
 defines the scope. [Exemplar 034](../../../../Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md#in-studio-what-does-the-2-mean)
 asks what counts as one observation.
+
+## 16 · RDF into native BaseFrame GQL
+
+The Kernel [RDF importer](rdf.rs) reads a single N-Triples or Turtle graph
+through Sophia. The result is an Organon KnowledgeGraph. The existing GQL
+Runner handles matching, grouping, provenance and Path replay.
+
+| RDF input | BaseFrame representation |
+| --- | --- |
+| Subject or object | One Node per distinct term. The label is Iri, BlankNode or Literal. |
+| IRI or blank node | The value column holds the full IRI or graph-local blank node identifier. |
+| Literal | The value column keeps the lexical form. Datatype and language have separate columns. |
+| Predicate | The full IRI becomes the Link kind, including for rdf:type. |
+| Triple | One directed Link from subject to object. Repeating a triple adds no observation. |
+
+Node and Link IDs are local to the import. Resolve terms by their RDF fields
+when comparing graphs. Parsing is incremental and the graph is materialized
+in memory. Use a bounded sample of complete records for large exports.
+
+Run the [BIBFRAME RustScript](../../../../examples/dataset_bf_rdf.rs) from the
+Organon root. The same GQL pattern runs on the small Turtle example and on
+the [Library of Congress Hubs sample](https://id.loc.gov/download/#hubs).
+Use `--parquet` to read the saved Node and Link tables directly.
+
+```sh
+cargo run --locked -p gds --example dataset_bf_rdf
+cargo run --locked -p gds --example dataset_bf_rdf -- --parquet
+```
+
+To rebuild both fixtures, place the bounded N-Triples sample described below in
+`gds/fixtures/collections/dataset/baseframe/hubs-sample.nt` (ignored by Git).
+Run `cargo run --locked -p gds --example dataset_bf_rdf -- --record`.
+This overwrites `hubs.nodes.parquet` and `hubs.links.parquet` in the same
+folder, reloads them, checks both tables against the import and runs GQL.
+Use `-- -` instead to query N-Triples from stdin without writing fixtures.
+
+Which contributions count? Start at the IRI for bf:Hub, follow rdf:type
+backwards, then follow bf:contribution and bf:agent forwards. The example
+groups the resulting paths by Agent and checks each count against its
+contributing bindings. In the built-in graph Astra contributes to a Hub and
+a Work. Only the Hub contributes to Astra's count. Remove the type constraint
+to see why that first step matters.
+
+### Hubs sample check
+
+The [N-Triples archive](https://id.loc.gov/download/resources/hubs.bibframe.nt.gz)
+served on 2026-12-24 had ETag `7ef1efa8471927f83903846e91b07875-200`.
+The saved sample uses the first 12 MiB (bytes 0 through 12582911).
+For each compressed prefix, decompress incrementally and keep the text through
+the last complete `# END` line. This excludes any incomplete Hub record.
+
+| Compressed prefix | Hubs | Nodes | Distinct Links | Contribution paths | Agents |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 256 KiB | 453 | 10,552 | 23,629 | 329 | 319 |
+| 2 MiB | 3,591 | 82,284 | 189,886 | 2,668 | 2,487 |
+| 12 MiB | 21,809 | 479,847 | 1,143,853 | 15,974 | 13,755 |
+
+All three runs agreed with a separate count by Agent from the distinct
+source triples. The 12 MiB run took about 39 seconds in a local debug build
+including import, GQL, witness checks, replay and output. These samples
+exercise the native Runner. The Studio inline limits remain unchanged.
