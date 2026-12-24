@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
-    // Share the app router with renderers imported from model/src/ui.
+    // Share the app router with renderers imported from model/src/graphics.
     dedupe: ["next", "react", "react-dom"],
     alias: {
       "@sdk": resolve("../src"),

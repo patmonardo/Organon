@@ -1,6 +1,6 @@
 import { createElement, type ComponentType } from 'react';
 import { WorkbenchSchema, type WorkbenchDesign } from '../../schema/workbench';
-import { WorkbenchPage } from '../../ui/workbench/page';
+import { WorkbenchPage } from '../../graphics/workbench/page';
 
 // Resolve the design once. Each binding projects the Model into its own props.
 export function buildWorkbench<Model>(

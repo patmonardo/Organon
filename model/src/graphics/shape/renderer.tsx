@@ -14,7 +14,7 @@ import type { ListShape } from '../../schema/list';
 import type { CardShape, StatCardShape, ContainerCardShape } from '../../schema/card';
 import type { LinkShape } from '../../schema/link';
 
-// Import the renderers directly. The UI entry point also exports this adapter.
+// Import the renderers directly. The Graphics entry point also exports this adapter.
 import { ButtonRenderer } from '../button/button';
 import { LinkRenderer } from '../button/link';
 import { ListRenderer } from '../list/list';

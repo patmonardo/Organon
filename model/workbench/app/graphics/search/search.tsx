@@ -1,3 +1,3 @@
 'use client';
 
-export { default } from '../../../../src/ui/search/input';
+export { default } from '../../../../src/graphics/search/input';

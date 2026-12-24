@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { graphicView } from '../src/generator/template/graphic';
 import { GraphicShapeSchema } from '../src/schema/graphic';
-import { GraphicImage } from '../src/ui/shape/graphic';
-import { ChartRenderer } from '../src/ui/chart/renderer';
+import { GraphicImage } from '../src/graphics/shape/graphic';
+import { ChartRenderer } from '../src/graphics/chart/renderer';
 import { relationStudy } from '../workbench/app/model/relation-study';
 
 describe('Generator graphical components', () => {

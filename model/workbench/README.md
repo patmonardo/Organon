@@ -82,7 +82,7 @@ receives the recorded study while `SessionStatus` fetches the live Kernel state.
 The [Builder](../src/generator/scaffold/workbench.ts) validates the
 [design](../src/schema/workbench.ts) and resolves these bindings before rendering.
 It rejects missing bindings and duplicate names. The home page composes an
-existing [page template](../src/ui/workbench/page.tsx) in memory.
+existing [page template](../src/graphics/workbench/page.tsx) in memory.
 
 Inspect `design` in the [Agent context](http://127.0.0.1:3000/workbench/context).
 It lists the selected components in display order alongside the recorded evidence.

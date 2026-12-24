@@ -1,3 +1,3 @@
 'use client';
 
-export { default } from '../../../../src/ui/list/interactive';
+export { default } from '../../../../src/graphics/list/interactive';

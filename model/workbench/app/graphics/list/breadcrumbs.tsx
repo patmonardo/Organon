@@ -1,5 +1,5 @@
 import { lusitana } from '@/graphics/font/lusitana';
-import { BreadcrumbsRenderer, type BreadcrumbsProps } from '../../../../src/ui/list/breadcrumbs';
+import { BreadcrumbsRenderer, type BreadcrumbsProps } from '../../../../src/graphics/list/breadcrumbs';
 
 export default function Breadcrumbs({ breadcrumbs }: Pick<BreadcrumbsProps, 'breadcrumbs'>) {
   return <BreadcrumbsRenderer breadcrumbs={breadcrumbs} className={lusitana.className} />;

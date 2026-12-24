@@ -1,1 +1,1 @@
-export * from '../ui/form/document';
+export * from '../graphics/form/document';

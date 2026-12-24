@@ -24,28 +24,28 @@ export * from '@sdk/data/sdsl';`,
     description: 'Render display documents, shapes, lists and tables',
     source: `export * from '@sdk/sdsl/react-adapter';
 export * from '@sdk/sdsl/react-shape-adapter';
-export { renderList } from '@sdk/ui/list/render';
-export { TableShapeAdapter } from '@sdk/ui/table/table';`,
+export { renderList } from '@sdk/graphics/list/render';
+export { TableShapeAdapter } from '@sdk/graphics/table/table';`,
   },
   ui: {
     name: 'React components',
     description: 'Typography, controls, navigation, cards, Forms and tables',
-    source: `export * from '@sdk/ui/text/text';
-export { ButtonRenderer } from '@sdk/ui/button/button';
-export { LinkRenderer } from '@sdk/ui/button/link';
-export { CardRenderer, StatCardRenderer, ContainerCardRenderer } from '@sdk/ui/card/card';
-export { NavLinksRenderer } from '@sdk/ui/list/navlinks';
-export { SideNavRenderer } from '@sdk/ui/list/sidenav';
-export { EmptyDashboard } from '@sdk/ui/dashboard/empty';
-export { BreadcrumbsRenderer } from '@sdk/ui/list/breadcrumbs';
-export { PaginationRenderer } from '@sdk/ui/list/pagination';
-export { SearchRenderer } from '@sdk/ui/search/search';
-export { ListRenderer } from '@sdk/ui/list/list';
-export { TableRenderer, Table } from '@sdk/ui/table/table';
-export { FormRenderer } from '@sdk/ui/form/renderer';
-export { FieldRenderer } from '@sdk/ui/form/field';
-export { RecordPage, type RecordActions } from '@sdk/ui/record/page';
-export { RecordForm, type RecordDraft } from '@sdk/ui/form/record';`,
+    source: `export * from '@sdk/graphics/text/text';
+export { ButtonRenderer } from '@sdk/graphics/button/button';
+export { LinkRenderer } from '@sdk/graphics/button/link';
+export { CardRenderer, StatCardRenderer, ContainerCardRenderer } from '@sdk/graphics/card/card';
+export { NavLinksRenderer } from '@sdk/graphics/list/navlinks';
+export { SideNavRenderer } from '@sdk/graphics/list/sidenav';
+export { EmptyDashboard } from '@sdk/graphics/dashboard/empty';
+export { BreadcrumbsRenderer } from '@sdk/graphics/list/breadcrumbs';
+export { PaginationRenderer } from '@sdk/graphics/list/pagination';
+export { SearchRenderer } from '@sdk/graphics/search/search';
+export { ListRenderer } from '@sdk/graphics/list/list';
+export { TableRenderer, Table } from '@sdk/graphics/table/table';
+export { FormRenderer } from '@sdk/graphics/form/renderer';
+export { FieldRenderer } from '@sdk/graphics/form/field';
+export { RecordPage, type RecordActions } from '@sdk/graphics/record/page';
+export { RecordForm, type RecordDraft } from '@sdk/graphics/form/record';`,
   },
   data: {
     name: 'Data services',

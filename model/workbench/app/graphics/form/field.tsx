@@ -1,1 +1,1 @@
-export { FieldRenderer } from '../../../../src/ui/form/field';
+export { FieldRenderer } from '../../../../src/graphics/form/field';

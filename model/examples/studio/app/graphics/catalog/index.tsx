@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { H1 } from '@/runtime/ui';
 import Link from 'next/link';
-import { cn } from '@sdk/ui/lib/utils';
+import { cn } from '@sdk/graphics/lib/utils';
 import { ArrowPathIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { entryKey } from '@/schema/catalog';
 import type { Catalog as CatalogModel } from '@/model/catalog';

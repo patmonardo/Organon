@@ -1,1 +1,1 @@
-export * from '../../../../src/ui/card/summary';
+export * from '../../../../src/graphics/card/summary';

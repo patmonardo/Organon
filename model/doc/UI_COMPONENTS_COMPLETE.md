@@ -51,11 +51,11 @@ Successfully migrated and created a complete React UI component library from San
 
 ## File structure
 
-[Model UI](../src/ui/README.md) is the React component library. The
-[entry point](../src/ui/index.ts) exports components from each group
+[Model Graphics](../src/graphics/README.md) is the React component library. The
+[entry point](../src/graphics/index.ts) exports components from each group
 and the React adapters. The TypeScript generator imports individual
-renderers directly, for example [RecordForm](../src/ui/form/record.tsx)
-and [TableRenderer](../src/ui/table/table.tsx).
+renderers directly, for example [RecordForm](../src/graphics/form/record.tsx)
+and [TableRenderer](../src/graphics/table/table.tsx).
 
 The [Model schemas](../src/schema/index.ts) define the data each component
 accepts. The [generator map](../../gds/examples/dataset_mvc/form_target.rs)
@@ -65,14 +65,14 @@ selects the same sources for standalone applications.
 
 ### Navigation
 ```tsx
-import { SideNavRenderer, defaultNavItems } from '@/model/ui';
+import { SideNavRenderer, defaultNavItems } from '@/model/graphics';
 
 <SideNavRenderer navItems={defaultNavItems} />
 ```
 
 ### Typography
 ```tsx
-import { H1, Body, TextRenderer } from '@/model/ui';
+import { H1, Body, TextRenderer } from '@/model/graphics';
 
 <H1>Dashboard</H1>
 <Body>Welcome to your dashboard</Body>
@@ -81,7 +81,7 @@ import { H1, Body, TextRenderer } from '@/model/ui';
 
 ### Theme Tokens
 ```tsx
-import { theme } from '@/model/ui';
+import { theme } from '@/model/graphics';
 
 <div style={{ 
   color: theme.colors.primary.main,

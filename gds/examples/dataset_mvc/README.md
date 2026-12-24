@@ -54,7 +54,7 @@ interpretation and first-order proof remain design work.
    [Kernel Shape](../../src/form/program.rs). A read-only program can stop here.
 4. The [renderer](typescript.rs) applies the selected Agent components to
    the saved record. `Agent.Zod` generates the data schema first.
-   The [patterns](templates), [Model UI](../../../model/src/ui/README.md)
+   The [patterns](templates), [Model Graphics](../../../model/src/graphics/README.md)
    and original Dashboard sources supply the
    Prisma, React and Next.js components. The driver records their exact
    text and dependencies in `MVC.TypeScript`, then writes the verified files.

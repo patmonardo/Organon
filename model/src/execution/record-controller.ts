@@ -2,7 +2,7 @@ import { recordPlanAccess, requireRecordPlan, resolveRecordList } from '../sdsl/
 import type { RecordModel, Row } from '../data/record-model';
 import type { RepositoryModel } from '../data/record-repository';
 import type { ReactElement } from 'react';
-import type { RecordActions } from '../ui/record/page';
+import type { RecordActions } from '../graphics/record/page';
 
 export type RecordScreen =
   | ({ screen: 'list' } & ReturnType<RecordModel['list']>)

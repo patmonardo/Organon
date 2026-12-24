@@ -37,7 +37,7 @@ console.log(preview.controller.open([], 'orders@alder'));
 For example, restrict the `search` Plan to `featureIds: ['name']`.
 [recordPlanAccess](src/sdsl/record-plan.ts) supplies those reads to the
 [Agent context](src/sdsl/record-context.ts), the [table design](src/sdsl/record-design.ts)
-and the Controller's list request. The [React page](src/ui/record/page.tsx)
+and the Controller's list request. The [React page](src/graphics/record/page.tsx)
 still shows every Feature. Only the name column participates in search.
 Inspect the Workbench response at `/samples/suppliers/context` to compare
 `component.controller.bindings`, `component.view.table` and `context.dependencies`.
@@ -58,7 +58,7 @@ the generated unique constraint for Studio.
 | Contact in both business examples | [contact.gdsl](examples/business-forms/contact.gdsl) and [MVC templates](../gds/examples/dataset_mvc/templates) |
 | Customers, Invoices, Revenue, navigation and Gallery | [dashboard.gdsl](examples/business-dashboard/dashboard.gdsl), [Dashboard renderer](../gds/examples/dataset_mvc/dashboard/render.rs) and [templates](../gds/examples/dataset_mvc/dashboard/templates) |
 | Doctrine studies | [doctrine.gdsl](examples/organon-doctrine/doctrine.gdsl), [components](examples/organon-doctrine/components) and [Doctrine driver](../gds/examples/dataset_doctrine/design.rs) |
-| Shared React components and theme | [Model UI](src/ui/README.md) and [Zod Shapes](src/schema). [form_target.rs](../gds/examples/dataset_mvc/form_target.rs) maps each source to an Agent component and output path. |
+| Shared React components and theme | [Model Graphics](src/graphics/README.md) and [Zod Shapes](src/schema). [form_target.rs](../gds/examples/dataset_mvc/form_target.rs) maps each source to an Agent component and output path. |
 | Business data, specialized tables and server adapters | [Original Dashboard](workbench/app) and [TypeScript renderer](../gds/examples/dataset_mvc/typescript.rs) |
 | Contact in the original Dashboard only | [Handwritten record](workbench/app/data/schema/contact.ts). This is separate from the GDSL Contact. |
 | Package setup, tests, scripts and database migrations | Tracked files in each [example package](examples/README.md) |
@@ -99,7 +99,7 @@ before replacing an installation.
 | --- | --- |
 | [src/schema](src/schema/index.ts) | Handwritten Zod contracts for the SDK and React Shapes. [ApplicationSchema](src/schema/application.ts) is compiled, but has no consumer in the three apps and is absent from the schema barrel. |
 | [src/sdsl](src/sdsl/index.ts) | Record, Form and Agent MVC. The original Dashboard and both business examples resolve selected modules directly from source. Doctrine runs its own server model against Rust. |
-| [src/ui](src/ui/README.md) | Reference library for shared React components and adapters. The [package entry point](src/index.ts) exports the adapters. The original Dashboard re-exports shared components. Each generator installs its selection under `app/graphics`. |
+| [src/graphics](src/graphics/README.md) | Reference library for shared React components and adapters. The [package entry point](src/index.ts) exports the adapters. The original Dashboard re-exports shared components. Each generator installs its selection under `app/graphics`. |
 | [src/data](src/data/index.ts) and [src/execution](src/execution/index.ts) | SDK services, FactStore, SQL generation and hydration, exercised in [package tests](test). The business apps have separate Prisma clients. |
 | [prisma](prisma) | Package-level schema and database scripts. The original Dashboard has [its own schema](workbench/app/data/prisma/schema.prisma). Both [Dashboard](workbench/scripts/dashboard.sh) and [Business Dashboard](examples/business-dashboard/scripts/postgres.sh) read the shared seed SQL in `prisma/backups`. |
 
@@ -120,7 +120,7 @@ to project each field into a control. The editor also reuses the SDK's
 The TypeScript scaffold and Workbench share these projections directly.
 The Rust generators install copies from `src/schema` into standalone apps.
 See the [Contact pipeline](doc/INDEX.md#the-contact-pipeline) for the
-Prisma data path and the [component map](src/ui/README.md#shapes-and-rendering)
+Prisma data path and the [component map](src/graphics/README.md#shapes-and-rendering)
 for the React consumers.
 
 See the [SDK guide](doc/INDEX.md) for the Agent APIs and the

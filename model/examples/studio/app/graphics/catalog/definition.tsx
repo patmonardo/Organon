@@ -1,4 +1,4 @@
-import { cn } from '@sdk/ui/lib/utils';
+import { cn } from '@sdk/graphics/lib/utils';
 import type { CatalogEntry } from '@/schema/catalog';
 import type { Catalog } from '@/model/catalog';
 import { badges, category, datasetStatus, eyebrow, group } from './entries';

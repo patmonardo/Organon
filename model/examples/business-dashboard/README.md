@@ -90,8 +90,8 @@ and keeps your reviews open.
 
 For live navigation, follow a Plan in **Overview composition** on
 [Business models](http://127.0.0.1:3011/dashboard/design). The same
-[List](../../src/ui/list/render.tsx) and
-[Link](../../src/ui/list/link.tsx) components come from
+[List](../../src/graphics/list/render.tsx) and
+[Link](../../src/graphics/list/link.tsx) components come from
 `Agent.Navigation`. The [List shape](../../src/schema/list.ts)
 selects a static list for this page. Search and pagination enable client
 state for a collection already supplied to the browser. The transactional
@@ -121,9 +121,9 @@ checks that manifest before the Next page prepares the previews.
 
 ## Shared table components
 
-`Agent.Table` supplies the [table renderer](../../src/ui/table/renderer.tsx),
-[Search](../../src/ui/search/input.tsx) and
-[Pagination](../../src/ui/list/pages.tsx). Search waits
+`Agent.Table` supplies the [table renderer](../../src/graphics/table/renderer.tsx),
+[Search](../../src/graphics/search/input.tsx) and
+[Pagination](../../src/graphics/list/pages.tsx). Search waits
 250 ms after typing, or submits immediately on Enter or clear. It updates
 `query` and resets `page` in the URL. The Next controller and server model
 apply the business Plan. The delay is a UI choice in the shared component.
@@ -131,19 +131,19 @@ apply the business Plan. The delay is a UI choice in the shared component.
 `Agent.Customers` supplies the [Customer image](../../workbench/app/graphics/image/customer.ts)
 to both Customer and Invoice tables. The form and thumbnail share the
 [local path rule](../../workbench/app/data/schema/customer.ts). The server
-prepares the image Shape. The [React avatar](../../src/ui/image/renderer.tsx)
+prepares the image Shape. The [React avatar](../../src/graphics/image/renderer.tsx)
 shows initials when a picture is absent or fails to load.
 
 ### How a table action gets its appearance
 
 Open [Contacts](http://127.0.0.1:3011/contacts) and tab to the trash icon.
 The Contact Delete Plan supplies its label. The [table template](../../../gds/examples/dataset_mvc/templates/table.tsx.in)
-selects the `danger` variant. The [Button renderer](../../src/ui/button/renderer.tsx)
+selects the `danger` variant. The [Button renderer](../../src/graphics/button/renderer.tsx)
 keeps the link and its accessible name, and uses Radix Tooltip to show
 the label on focus or hover. Escape dismisses it.
 
 To change the scarlet used by destructive actions, edit `--color-danger`
-in the [Dashboard theme](../../src/ui/theme/theme.css).
+in the [Dashboard theme](../../src/graphics/theme/theme.css).
 The [shared Agent.Form target](../../../gds/examples/dataset_mvc/form_target.rs)
 records that stylesheet in the generated Dataset for each app. Preview
 the result before regenerating. Each app's Tailwind 4 entry point scans

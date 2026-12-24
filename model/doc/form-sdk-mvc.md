@@ -14,7 +14,7 @@ A record declaration describes a Model, its Features and the Plans that can
 use them. The [SDSL entry point](../src/sdsl/index.ts) exposes Form MVC and
 Agent MVC without loading React. The [React entry point](../src/sdsl/react.ts)
 adds the display adapters and controller. The package root and
-[UI entry point](../src/ui/index.ts) re-export the same React implementation.
+[Graphics entry point](../src/graphics/index.ts) re-export the same React implementation.
 
 ```mermaid
 flowchart TD
@@ -49,10 +49,10 @@ function arguments or graph data. No LLM call is required to inspect a Plan.
 
 **Display Monitor** describes the human side. The diagram follows the
 existing `DisplayDocument` path. A second path uses
-[ReactShapeAdapter](../src/ui/shape/renderer.tsx) for registered
+[ReactShapeAdapter](../src/graphics/shape/renderer.tsx) for registered
 Shapes such as buttons and cards. SDSL exposes these paths to TypeScript Views.
 The [Generator](../src/generator/index.ts) binds declarations to React
-components in [UI](../src/ui/README.md).
+components in [Graphics](../src/graphics/README.md).
 
 ## FormModel
 

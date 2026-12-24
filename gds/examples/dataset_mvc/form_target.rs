@@ -1,4 +1,4 @@
-//! Map the Model UI sources into the Agent components that own them.
+//! Map the Model Graphics sources into the Agent components that own them.
 //! The SDK and generated apps resolve @graphics against their own source tree.
 use std::collections::BTreeMap;
 
@@ -10,7 +10,7 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
                 include_str!(concat!("../../../model/workbench/app/", $path)).into());
         )+ }};
     }
-    macro_rules! ui {
+    macro_rules! graphics {
         ($($src:literal => $dest:literal),+ $(,)?) => {{ $(
             files.insert(concat!("app/graphics/", $dest).into(),
                 include_str!(concat!("../../../model/src/", $src)).into());
@@ -19,13 +19,13 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
     match component {
         "Agent.Zod" => original!("data/schema/base.ts"),
         "Agent.Form" => {
-            ui!(
-                "ui/theme/theme.css" => "style/theme.css",
+            graphics!(
+                "graphics/theme/theme.css" => "style/theme.css",
                 "schema/shape.ts" => "schema/shape.ts",
                 "schema/form.ts" => "schema/form.ts",
-                "ui/form/record.tsx" => "form/record.tsx",
-                "ui/form/renderer.tsx" => "form/renderer.tsx",
-                "ui/form/field.tsx" => "form/field.tsx",
+                "graphics/form/record.tsx" => "form/record.tsx",
+                "graphics/form/renderer.tsx" => "form/renderer.tsx",
+                "graphics/form/field.tsx" => "form/field.tsx",
             );
             original!(
                 "graphics/form/form.ts",
@@ -35,28 +35,28 @@ pub fn shared(component: &str) -> BTreeMap<String, String> {
                 "graphics/adapter/xml.ts"
             );
         }
-        "Agent.Table" => ui!(
+        "Agent.Table" => graphics!(
             "schema/table.ts" => "schema/table.ts",
             "schema/button.ts" => "schema/button.ts",
-            "ui/table/base.tsx" => "table/table.tsx",
-            "ui/table/renderer.tsx" => "table/renderer.tsx",
-            "ui/search/input.tsx" => "search/search.tsx",
-            "ui/list/pages.tsx" => "list/pagination.tsx",
-            "ui/button/renderer.tsx" => "button/renderer.tsx",
+            "graphics/table/base.tsx" => "table/table.tsx",
+            "graphics/table/renderer.tsx" => "table/renderer.tsx",
+            "graphics/search/input.tsx" => "search/search.tsx",
+            "graphics/list/pages.tsx" => "list/pagination.tsx",
+            "graphics/button/renderer.tsx" => "button/renderer.tsx",
         ),
-        "Agent.Navigation" => ui!(
+        "Agent.Navigation" => graphics!(
             "schema/link.ts" => "schema/link.ts",
             "schema/list.ts" => "schema/list.ts",
-            "ui/list/link.tsx" => "list/link.tsx",
-            "ui/list/items.tsx" => "list/items.tsx",
-            "ui/list/interactive.tsx" => "list/list.tsx",
-            "ui/list/render.tsx" => "list/render.tsx",
+            "graphics/list/link.tsx" => "list/link.tsx",
+            "graphics/list/items.tsx" => "list/items.tsx",
+            "graphics/list/interactive.tsx" => "list/list.tsx",
+            "graphics/list/render.tsx" => "list/render.tsx",
         ),
-        "Agent.Customers" => ui!(
+        "Agent.Customers" => graphics!(
             "schema/image.ts" => "schema/image.ts",
-            "ui/image/renderer.tsx" => "image/renderer.tsx",
+            "graphics/image/renderer.tsx" => "image/renderer.tsx",
         ),
-        "Agent.Overview" => ui!("ui/card/summary.tsx" => "card/card.tsx"),
+        "Agent.Overview" => graphics!("graphics/card/summary.tsx" => "card/card.tsx"),
         "Agent.View" => original!("view/form.ts"),
         "Agent.Controller" => original!("controller/record.ts"),
         _ => {}

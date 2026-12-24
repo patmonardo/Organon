@@ -35,9 +35,9 @@ import { jsonStore } from '@sdk/generator/component/json-store';
 import { recordModel } from '@sdk/generator/component/record-model';`,
   view: `import { recordDesign } from '@sdk/generator/template/record';
 import type { RecordScreen } from '@sdk/generator/component/record-controller';
-import { RecordPage, type RecordActions } from '@sdk/ui/record/page';`,
+import { RecordPage, type RecordActions } from '@sdk/graphics/record/page';`,
   controller: '@sdk/generator/component/record-controller',
-  draft: '@sdk/ui/form/record',
+  draft: '@sdk/graphics/form/record',
   context: '@sdk/sdsl/record-context',
 };
 
@@ -235,7 +235,7 @@ export function relationStudy({ edge }: { edge?: string | string[] }) {
 
 export type RelationStudy = ReturnType<typeof relationStudy>;
 `,
-    [`app/graphics/${id}.tsx`]: `import { ${sections.join(', ')} } from '@sdk/ui/study/relation';
+    [`app/graphics/${id}.tsx`]: `import { ${sections.join(', ')} } from '@sdk/graphics/study/relation';
 ${graphics ? "import { graphicView } from '@sdk/generator/template/graphic';\n" : ''}import { design, type RelationStudy } from '../model/${id}';
 
 export function Study({ model }: { model: RelationStudy }) {

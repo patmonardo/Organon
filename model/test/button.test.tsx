@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { defineButton } from '../src/schema/button';
-import { ButtonRenderer, reactShapeAdapter } from '../src/ui';
+import { ButtonRenderer, reactShapeAdapter } from '../src/graphics';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 

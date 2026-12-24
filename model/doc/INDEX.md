@@ -141,7 +141,7 @@ could connect graph questions to execution evidence.
 | [SDSL](../src/sdsl/index.ts) | Record definitions, Form MVC, Agent MVC, contexts and events |
 | [Schema](../src/schema/index.ts) | Shared Zod schemas for representations and controls |
 | [React SDSL](../src/sdsl/react.ts) | Display adapters, React views and controller |
-| [UI](../src/ui/README.md) | Shared React components and their renderers |
+| [Graphics](../src/graphics/README.md) | Shared React components and their renderers |
 | [Data](../src/data/index.ts) | Service interfaces and mock implementations |
 | [Execution](execution-stack.md) | SQL generation and mapping service results to Forms |
 

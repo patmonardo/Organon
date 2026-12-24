@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { cn } from '@sdk/ui/lib/utils';
+import { cn } from '@sdk/graphics/lib/utils';
 import { H1, Small } from '@/runtime/ui';
 import type { ShellManual } from '@/model/shell';
 import { ShellPipelines } from './pipelines';

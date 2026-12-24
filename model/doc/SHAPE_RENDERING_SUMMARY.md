@@ -17,7 +17,7 @@ FormModel → FormView → DisplayDocument → ReactAdapter → React Components
 
 ## Files Created
 
-### 1. React UI Components (`model/src/ui/`)
+### 1. React Graphics Components (`model/src/graphics/`)
 
 All components render Shape objects directly:
 
@@ -37,11 +37,11 @@ All components render Shape objects directly:
 - **Search Components**:
   - `search/search.tsx` - SearchRenderer with URL and debouncing
 
-- **Index**: `ui/index.ts` - exports all renderers
+- **Index**: `graphics/index.ts` - exports all renderers
 
 ### 2. Shape Adapters (`model/src/sdsl/react.ts`)
 
-- **`ui/shape/renderer.tsx`**: Direct Shape → React rendering
+- **`graphics/shape/renderer.tsx`**: Direct Shape → React rendering
   - Registry system for Shape renderers
   - `renderShape()` and `renderShapes()` functions
   - `ReactShapeAdapter` class
@@ -69,7 +69,7 @@ Updated `schema/index.ts` to export new schemas.
 
 ### 5. Documentation
 
-- `model/src/ui/README.md` - Component usage guide
+- `model/src/graphics/README.md` - Component usage guide
 - `model/SHAPE_RENDERING_SUMMARY.md` - This document
 
 ## Component Sources

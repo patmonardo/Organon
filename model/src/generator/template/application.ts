@@ -28,7 +28,7 @@ export function applicationSources(directory: string, id: string) {
           '@organon/logic': [sdk + '/../../logic/src/index.ts'],
           '@organon/logic/dist/*.js': [sdk + '/../../logic/src/*.ts'],
           '@organon/agent': [sdk + '/../../agent/src/index.ts'],
-          '@graphics/schema/*': [sdk + '/schema/*'], '@graphics/*': [sdk + '/ui/*'],
+          '@graphics/schema/*': [sdk + '/schema/*'], '@graphics/*': [sdk + '/graphics/*'],
         },
       },
       include: ['next-env.d.ts', 'app/**/*.ts', 'app/**/*.tsx', '.next/types/**/*.ts', '.next/dev/types/**/*.ts'],
@@ -44,8 +44,8 @@ export default {
 `,
     'postcss.config.mjs': "export default { plugins: { '@tailwindcss/postcss': {} } };\n",
     'app/globals.css': `@import "tailwindcss";
-@import "../${sdk}/ui/theme/theme.css";
-@source "../${sdk}/ui";
+@import "../${sdk}/graphics/theme/theme.css";
+@source "../${sdk}/graphics";
 @plugin "@tailwindcss/forms";
 `,
     'app/layout.tsx': `import type { ReactNode } from 'react';

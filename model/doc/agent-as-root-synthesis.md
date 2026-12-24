@@ -46,7 +46,7 @@ Root SDSL (src/sdsl/) - RealityPipe
     ├── adapter.ts          # Universal adapter interface
     └── react.ts            # React views, adapters and controller
     ↓
-UI (src/ui/)                # Shared React components
+Graphics (src/graphics/)    # Shared React components
 ```
 
 ## Agent as Root Meaning of MVC

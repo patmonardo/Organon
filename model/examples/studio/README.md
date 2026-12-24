@@ -463,6 +463,11 @@ The six seed suppliers have illustrative product offers. The study leaves
 saved records unchanged. Start with five products covered, add Fir Packaging
 for Boxes, then remove Birch Bindery to see who can supply Notebooks and Folders.
 
+Studio owns [app/data](app/data). Its first [TypeScript example](app/data/supplier-coverage.ts)
+defines the supplier–product relation and computes coverage locally. The
+[Model](app/model/supplier-coverage.ts) compares that result with the Kernel
+and the [Graphics component](app/graphics/metaframe/supplier-coverage.tsx) displays both.
+
 **Check coverage with Kernel** runs two Plans. The first takes the image of
 available suppliers in the offer relation. Studio subtracts that set from the
 sample catalog and runs the relation in reverse on the missing products.

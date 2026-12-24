@@ -1,1 +1,1 @@
-export * from '../ui/shape/renderer';
+export * from '../graphics/shape/renderer';

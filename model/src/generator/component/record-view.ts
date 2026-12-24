@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import type { RecordDesign } from '../template/record';
-import { RecordPage, type RecordActions } from '../../ui/record/page';
+import { RecordPage, type RecordActions } from '../../graphics/record/page';
 import type { RecordScreen } from './record-controller';
 
 export type { RecordActions };

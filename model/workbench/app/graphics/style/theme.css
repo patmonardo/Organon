@@ -1,2 +1,2 @@
-@import "../../../../src/ui/theme/theme.css";
-@source "../../../../src/ui/**/*.{ts,tsx}";
+@import "../../../../src/graphics/theme/theme.css";
+@source "../../../../src/graphics/**/*.{ts,tsx}";

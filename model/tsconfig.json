@@ -13,7 +13,7 @@
     ],
     "paths": {
       "@graphics/schema/*": ["./src/schema/*"],
-      "@graphics/*": ["./src/ui/*"],
+      "@graphics/*": ["./src/graphics/*"],
       "@organon/logic/dist/*": [
         "../logic/dist/*"
       ],
@@ -57,7 +57,7 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/ui/**/*.tsx"
+    "src/graphics/**/*.tsx"
   ],
   "exclude": []
 }

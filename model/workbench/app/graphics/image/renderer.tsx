@@ -1,3 +1,3 @@
 'use client';
 
-export { CustomerAvatar } from '../../../../src/ui/image/renderer';
+export { CustomerAvatar } from '../../../../src/graphics/image/renderer';

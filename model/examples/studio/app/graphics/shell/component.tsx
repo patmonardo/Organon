@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { application } from '../../components';
 import { useState } from 'react';
-import { cn } from '@sdk/ui/lib/utils';
+import { cn } from '@sdk/graphics/lib/utils';
 import { ArrowRightIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
 import type { ShellManual } from '@/model/shell';
 

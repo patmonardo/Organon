@@ -155,7 +155,7 @@ export interface ListResult<T> {
 // ============================================================
 // NOTE: DisplayDocument/DisplayElement are being phased out in favor of
 // direct Shape rendering (ButtonShape, ListShape, CardShape, etc.)
-// See react-shape-view.ts and ../ui/shape/renderer.tsx.
+// See react-shape-view.ts and ../graphics/shape/renderer.tsx.
 // These types are kept for backward compatibility with existing FormView/ReactView.
 
 /**

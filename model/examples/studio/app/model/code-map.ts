@@ -204,7 +204,7 @@ function trace(id: Plugin['id']): Section {
       step(app + 'model/automation.ts', 'const counts =', 'Count endpoints in node order and compare with the score vector.'),
       step(app + 'model/automation.ts', 'const frame =', 'Compile the comparison locally. Collecting this new DataFrame is a separate action.'));
     case 'suppliers': return section('Read and write records',
-      step(sdk + 'ui/record/page.tsx', 'function RecordPage', 'Render the list or edit screen with the supplied handlers.'),
+      step(sdk + 'graphics/record/page.tsx', 'function RecordPage', 'Render the list or edit screen with the supplied handlers.'),
       step(app + '(controller)/suppliers/actions.ts', 'function save', 'Send changes through the record controller.'),
       step(studio + 'prisma/schema.prisma', 'model Supplier', 'Define the PostgreSQL record and unique fields.'));
     case 'supplier-dashboard': return section('Compare supplier locations',

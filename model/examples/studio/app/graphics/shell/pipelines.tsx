@@ -1,4 +1,4 @@
-import { cn } from '@sdk/ui/lib/utils';
+import { cn } from '@sdk/graphics/lib/utils';
 import type { ShellManual } from '@/model/shell';
 
 type Guide = ShellManual['guides'][number];

@@ -12,7 +12,7 @@
       "@schema": ["../../logic/src/schema/index"],
       "@schema/*": ["../../logic/src/schema/*"],
       "@graphics/schema/*": ["../src/schema/*"],
-      "@graphics/*": ["../src/ui/*"],
+      "@graphics/*": ["../src/graphics/*"],
       "@organon/model/sdsl/*": ["../src/sdsl/*"],
       "@organon/agent": ["../../agent/src/index"],
       "@organon/logic/dist/*.js": ["../../logic/src/*.ts"],

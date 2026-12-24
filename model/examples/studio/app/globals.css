@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import "../../../src/ui/theme/theme.css";
-@source "../../../src/ui";
+@import "../../../src/graphics/theme/theme.css";
+@source "../../../src/graphics";
 @plugin "@tailwindcss/forms";
 
 /* Use the Table component's own column labels when the content area is narrow. */

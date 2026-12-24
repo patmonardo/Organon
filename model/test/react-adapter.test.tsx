@@ -18,13 +18,13 @@ import {
   reactAdapter,
 } from '../src/sdsl/react-adapter';
 import type { DisplayDocument, DisplayElement, DisplayLayout } from '../src/sdsl/types';
-import { ReactShapeView, ReactView, reactAdapter as uiAdapter } from '../src/ui';
+import { ReactShapeView, ReactView, reactAdapter as graphicsAdapter } from '../src/graphics';
 
 describe('React Adapter', () => {
-  it('shares one renderer registry across the SDK and UI entry points', () => {
+  it('shares one renderer registry across the SDK and Graphics entry points', () => {
     expect(sdslAdapter).toBe(reactAdapter);
     expect(packageAdapter).toBe(reactAdapter);
-    expect(uiAdapter).toBe(reactAdapter);
+    expect(graphicsAdapter).toBe(reactAdapter);
   });
 
   it('shows a record value while the Agent sees its declaration and Plan', () => {

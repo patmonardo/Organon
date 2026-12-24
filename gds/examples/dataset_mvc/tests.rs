@@ -19,7 +19,7 @@ fn check_model_schemas(dir: &Path, names: &[&str]) -> Result<()> {
 }
 
 #[test]
-fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
+fn standalone_contact_reuses_model_graphics_and_owns_its_layout() -> Result<()> {
     let dir = output_dir();
     generate(&language()?, CONTACT, &dir, true)?;
     let folder = FrameFolder::open(&dir)?;
@@ -42,7 +42,7 @@ fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
             fs::read(reference.join(file))?
         );
     }
-    let ui = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/src/ui");
+    let graphics = Path::new(env!("CARGO_MANIFEST_DIR")).join("../model/src/graphics");
     check_model_schemas(&dir, &["shape", "form", "button", "table"])?;
     for (target, source) in [
         ("style/theme.css", "theme/theme.css"),
@@ -56,7 +56,7 @@ fn standalone_contact_reuses_model_ui_and_owns_its_layout() -> Result<()> {
     ] {
         assert_eq!(
             fs::read(dir.join("app/graphics").join(target))?,
-            fs::read(ui.join(source))?
+            fs::read(graphics.join(source))?
         );
     }
     form_target::verify_installed(&dir, "MVC.TypeScript")?;
@@ -310,12 +310,12 @@ fn business_dashboard_preserves_relationships_and_authored_controls() -> Result<
         (
             "List",
             "list/list.tsx",
-            include_str!("../../../model/src/ui/list/interactive.tsx"),
+            include_str!("../../../model/src/graphics/list/interactive.tsx"),
         ),
         (
             "Link",
             "list/link.tsx",
-            include_str!("../../../model/src/ui/list/link.tsx"),
+            include_str!("../../../model/src/graphics/list/link.tsx"),
         ),
     ] {
         let entry = gallery["entries"]

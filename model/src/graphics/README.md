@@ -1,10 +1,10 @@
-# Model UI
+# Model Graphics
 
 The TypeScript Generator chooses React components from declarations.
 Views in `src/generator/template` and `src/sdsl` are TypeScript. JSX and the
-libraries that draw the result belong in this directory. The [UI entry point](index.ts)
+libraries that draw the result belong in this directory. The [Graphics entry point](index.ts)
 keeps the shared Form, Table and Shape APIs available to existing callers.
-Each component group lives directly under `src/ui`. Its Zod contracts live
+Each component group lives directly under `src/graphics`. Its Zod contracts live
 in [schema](../schema). The original
 [Dashboard](../../workbench/app/graphics) re-exports these files through its
 existing imports. The [Rust component map](../../../gds/examples/dataset_mvc/form_target.rs)
@@ -77,7 +77,7 @@ dispatch field after validating the Button Shape with `defineButton`.
 
 ```tsx
 import { defineButton } from '@/model/schema/button';
-import { reactShapeAdapter } from '@/model/ui';
+import { reactShapeAdapter } from '@/model/graphics';
 
 const save = defineButton({ id: 'save', label: 'Save' });
 const element = reactShapeAdapter.render({ type: 'button', ...save });
@@ -87,7 +87,7 @@ const element = reactShapeAdapter.render({ type: 'button', ...save });
 
 ```tsx
 import { defineButton } from '@/model/schema/button';
-import { ButtonRenderer } from '@/model/ui';
+import { ButtonRenderer } from '@/model/graphics';
 
 export function ContactsLink() {
   const shape = defineButton({ id: 'list', label: 'Contacts', href: '/contacts' });

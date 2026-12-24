@@ -15,7 +15,7 @@ and React components.
 | [Business Dashboard](business-dashboard/README.md) | [Dashboard](business-dashboard/dashboard.gdsl) and the same Contact | [Dashboard templates](../../gds/examples/dataset_mvc/dashboard/templates) |
 | [Organon Doctrine](organon-doctrine/README.md) | [Doctrine](organon-doctrine/doctrine.gdsl) | [Doctrine components](organon-doctrine/components) |
 
-Edit shared React components in [Model UI](../src/ui/README.md). The original
+Edit shared React components in [Model Graphics](../src/graphics/README.md). The original
 [Dashboard](../workbench/app) re-exports them and owns the business-specific
 implementations. The [component map](../../gds/examples/dataset_mvc/form_target.rs)
 shows which sources each Agent component installs. The [MVC language](../../gds/examples/dataset_mvc/mvc.gdsl)
