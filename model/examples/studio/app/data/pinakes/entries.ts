@@ -31,3 +31,11 @@ export function directoryEntries(registry: Registry) {
 }
 
 export type Entries = ReturnType<typeof directoryEntries>;
+
+export function methodHref(id: string) {
+  return '/catalog?view=pinakes&method=' + encodeURIComponent(id);
+}
+
+export function entryHref(path: string) {
+  return '/baseframe?study=directory&entry=' + encodeURIComponent(path);
+}

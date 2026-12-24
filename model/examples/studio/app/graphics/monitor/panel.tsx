@@ -7,10 +7,38 @@ import {
   ArrowsPointingOutIcon, ChevronRightIcon, ForwardIcon, PauseIcon, PlayIcon,
   SignalIcon, TrashIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { methodHref } from '@/data/pinakes/entries';
 import type { StudioMonitor, WireCommand, WireState } from '@/model/monitor';
 
-const Console = createContext<ReactNode>(null);
-export function MonitorConsole() { return useContext(Console); }
+const Console = createContext<{ content: ReactNode; connected: boolean; collect: (id: string) => Promise<void> } | null>(null);
+
+export function MonitorConsole({ examples, method }: { examples: { id: string; title: string }[]; method?: string }) {
+  const wire = useContext(Console);
+  const [id, choose] = useState(examples.find(e => e.id === method)?.id ?? 'baseframe.collect');
+  const [pending, setPending] = useState(false);
+  if (!wire) return null;
+  return <>
+    <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-blue-50 p-4 text-sm">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="font-semibold">Pinakes · DirectCollect</h2>
+        <select aria-label="Frame example" value={id} disabled={pending} onChange={e => choose(e.target.value)}
+          className="rounded-lg border-slate-300 py-1.5 text-sm">
+          {examples.map(e => <option value={e.id} key={e.id}>{e.title}</option>)}
+        </select>
+        <button disabled={!wire.connected || pending} onClick={async () => {
+          setPending(true);
+          try { await wire.collect(id); } finally { setPending(false); }
+        }} className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+          {pending ? 'Awaiting Kernel…' : 'Collect example'}
+        </button>
+        <Link className="font-medium text-blue-700 hover:underline" href={methodHref(id)}>Catalog input →</Link>
+      </div>
+      <p className="leading-6 text-slate-700">This runs the installed example for <code>{id}</code>. To inspect it before dispatch,
+        choose <strong>Pause</strong>, then <strong>Collect example</strong>. Use <strong>Step</strong> to release one request.</p>
+    </section>
+    {wire.content}
+  </>;
+}
 
 type Detail = NonNullable<ReturnType<StudioMonitor['detail']>>;
 const button = 'inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40';
@@ -108,25 +136,26 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     return () => window.removeEventListener('keydown', escape);
   }, [open, full]);
 
-  async function control(command: WireCommand) {
-    setBusy(true);
+  async function control(command: WireCommand | 'example', method?: string) {
+    if (command !== 'example') setBusy(true);
     setError('');
-    if (command === 'mock' || command === 'catalog' || command === 'replay') select('');
+    if (command === 'mock' || command === 'catalog' || command === 'replay' || command === 'example') select('');
     try {
       const response = await fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ command, key }),
+        body: JSON.stringify({ command, key: method ?? key }),
       });
       if (!response.ok) throw new Error((await response.json()).message);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to send control.');
-    } finally { setBusy(false); }
+    } finally { if (command !== 'example') setBusy(false); }
   }
 
   const disabled = !connected || busy;
   const paused = state?.paused;
   const run = detail && detail.run.traceId + '/' + detail.run.runId === key &&
     detail.run.status === status ? detail.run : undefined;
+  const observation = run && detail?.observation;
   const payload = tab === 'Request' ? run?.request : tab === 'Trace' ? run && detail?.trace
     : run && 'result' in run ? run.result : run && 'exception' in run ? run.exception : undefined;
   const indicator = <span className={'size-2 shrink-0 rounded-full ' +
@@ -183,7 +212,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           {[...calls].reverse().map(call => <button key={call.key} aria-pressed={call.key === key}
             onClick={() => select(call.key)} className="flex w-full items-center gap-2 border-l-2 border-transparent px-4 py-2.5 text-left hover:bg-slate-50 aria-pressed:border-blue-600 aria-pressed:bg-blue-50">
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-mono text-xs font-semibold">{call.model}</span>
+              <span className="block break-all font-mono text-xs font-semibold">{call.model}</span>
               <span className="mt-1 block text-xs text-slate-600">{time(call.submittedAt)} · {call.mode}
                 {call.origin && ' from ' + call.origin.mode}
                 {call.finishedAt && call.startedAt ? ' · ' + (call.finishedAt - call.startedAt) + ' ms' : ''}
@@ -196,7 +225,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
       </section>
       {current && <section className="min-w-0 space-y-3 p-4 xl:border-l xl:border-slate-200" aria-label="Selected request">
         <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 break-words font-semibold">{current.port} · {current.mode}</p>
+          <p className="min-w-0 break-words font-semibold">{current.port}{current.mode !== current.port && ' · ' + current.mode}</p>
           {status === 'held' && <button className={button} disabled={disabled} onClick={() => control('cancel')}>Cancel</button>}
           {(status === 'returned' || status === 'refused') &&
             <button className={button} disabled={disabled} onClick={() => control('replay')}>Replay</button>}
@@ -205,6 +234,20 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           <a target="_blank" rel="noopener" className="hover:underline"
             href={'/runtime/map?model=' + encodeURIComponent(current.model)}>Browse code ↗</a>
         </div>
+        {observation && <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs [overflow-wrap:anywhere]">
+          <div className="flex flex-wrap gap-2">
+            <span className="font-semibold">Related Pinakes methods</span>
+            {observation.methods.map(id => <Link key={id} className="font-mono text-blue-700 hover:underline" href={methodHref(id)}>{id}</Link>)}
+          </div>
+          {!!observation.facts.length && <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
+            {observation.facts.map(([label, value]) => <div className="contents" key={label}>
+              <dt className="text-slate-600">{label}</dt><dd className="font-medium">{value}</dd>
+            </div>)}
+          </dl>}
+          {observation.gql && <details><summary className="cursor-pointer font-semibold text-blue-700">Submitted program as GQL</summary>
+            <pre className="mt-2 overflow-auto whitespace-pre-wrap break-all font-mono leading-5">{observation.gql}</pre>
+          </details>}
+        </div>}
         {current.origin && <p className="text-xs text-slate-600">Recorded from {current.origin.port} · {current.origin.mode} · trace {current.origin.traceId?.slice(0, 8)}</p>}
         <div className="flex gap-4 border-b border-slate-200">
           {(['Request', 'Response', 'Trace'] as const).map(name =>
@@ -218,7 +261,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     </div>
   </div>;
 
-  return <Console.Provider value={content}>
+  return <Console.Provider value={{ content, connected: connected && !busy, collect: id => control('example', id) }}>
     {children}
     {!full && <button ref={trigger} aria-expanded={open} aria-controls="logic-monitor" hidden={open}
       onClick={() => { setEnabled(true); setOpen(true); }}

@@ -55,6 +55,11 @@ export function Navigation() {
     {application.name}
   </span>;
 
+  const plugins = application.components.map(plugin => ({
+    id: plugin.id, name: plugin.name, href: plugin.href, icon: icons[plugin.id] ?? PluginIcon,
+    section: 'section' in plugin ? plugin.section === 'System' ? undefined : plugin.section : 'Examples',
+  }));
+
   // Next owns the fixed Dev Tools button and expands it to show issues.
   const footer = process.env.NODE_ENV === 'development' && (
     <footer aria-label="Next.js development tools" className="-mx-4 -mb-4 hidden h-20 shrink-0 items-center justify-end border-t border-slate-200 px-5 md:flex">
@@ -68,10 +73,8 @@ export function Navigation() {
       max-sm:[&_nav]:grid max-sm:[&_nav]:grid-cols-2 max-sm:[&_nav>a]:justify-center"
     navItems={[
       { name: 'Dashboard', href: '/', icon: DashboardIcon },
+      ...plugins.filter(p => p.id === 'catalog'),
       { name: 'Runtime', href: '/runtime', icon: RuntimeIcon },
-      ...application.components.map(plugin => ({
-        name: plugin.name, href: plugin.href, icon: icons[plugin.id] ?? PluginIcon,
-        section: 'section' in plugin ? plugin.section === 'System' ? undefined : plugin.section : 'Examples',
-      })),
+      ...plugins.filter(p => p.id !== 'catalog'),
     ]} />;
 }

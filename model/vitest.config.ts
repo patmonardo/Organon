@@ -15,6 +15,9 @@ const alias = Object.fromEntries(
 
 export default defineConfig({
   resolve: {
+    // Studio has its own install. Its components and the test renderer need
+    // one React dispatcher, including hooks used by Next links.
+    dedupe: ['react', 'react-dom', 'next'],
     alias: { ...alias, "@sdk": path.resolve(__dirname, "src") },
   },
   test: {

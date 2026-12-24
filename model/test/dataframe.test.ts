@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { GdsTsjsonRequestSchema } from '@organon/logic';
 import { DF } from '../src';
 import { initialScript } from '../src/sdsl/dataframe/script';
+import { windowScript } from '../examples/studio/app/data/dataframe/windows';
+import { DoctrineRecordings } from '../examples/studio/app/schema/dataframe';
+import recording from '../../gds/fixtures/collections/dataframe/dataframe_windows.json';
 import { inspectorReads } from '../examples/studio/app/api.generated';
 import { StudioMonitor } from '../examples/studio/app/model/monitor';
 import { studioApi } from '../examples/studio/app/model/plugin-api';
@@ -19,6 +22,43 @@ const output = {
 };
 
 describe('DataFrame Plugin', () => {
+  it('compiles both live Windows studies from the recorded observations through the typed DF API', async () => {
+    const observations = DoctrineRecordings.shape.windows.parse(recording);
+    const source = tbl_def({
+      event: i64([102, 203, 101, 201, 103, 202]), run: str(['red', 'blue', 'red', 'blue', 'red', 'blue']),
+      tick: i64([2, 3, 1, 1, 3, 2]), signal: i64([12, 4, 20, 8, 4, 6]),
+    });
+    const keep = col('event').ne(101);
+    const annotate = (df: DF.Program) => select(df, col('event'), col('run'), col('signal'),
+      col('signal').count().over('run').alias('n'), col('signal').mean().over('run').alias('mean'),
+      col('event').shift(1).over('run', 'tick').alias('previous'));
+    const { dataframe } = studioApi({ kernel: { name: 'test', run: vi.fn() } });
+    for (const placement of ['before', 'after'] as const) {
+      const script = windowScript(observations, placement);
+      const compiled = await dataframe.compile({ script });
+      expect(compiled).toEqual(placement === 'before' ? annotate(filter(source, keep)) : filter(annotate(source), keep));
+      expect(schemaOf(compiled).slice(-3)).toEqual([
+        { name: 'n', dtype: 'i64' }, { name: 'mean', dtype: 'f64' }, { name: 'previous', dtype: 'i64' },
+      ]);
+    }
+  });
+
+  it('checks window inputs against the preceding projection and keeps windows out of predicates', () => {
+    const source = tbl_def({ run: str(['a', 'b']), x: i64([1, 2]) });
+    const projected = select(source, col('run').alias('group'), col('x'));
+    const mean = col('x').mean().over('group').alias('avg');
+    expect(schemaOf(filter(select(projected, mean), col('avg').gt(1)))).toEqual([{ name: 'avg', dtype: 'f64' }]);
+    expect(() => select(source, col('run').alias('group'), mean)).toThrow(/Unknown window column/);
+    expect(() => select(source, col('run').mean().over('run'))).toThrow(/numeric/);
+    expect(() => select(source, col('x').shift(1).over('run', 'tick'))).toThrow(/Unknown window column/);
+    expect(() => select(source, col('x').shift(1001).over('run', 'x'))).toThrow();
+    expect(() => select(source, col('x'), col('x').count().over('run'))).toThrow(/Duplicate/);
+    expect(() => DF.parseScript('filter(tbl_def({x:i64([1])}), col("x").mean().over("x"))')).toThrow(/select/);
+    expect(() => DF.parseScript('col("x").shift(1).over("run")')).toThrow(/Expected/);
+    expect(() => DF.parseScript('col("x").mean().constructor("x")')).toThrow(/Expected over/);
+    expect(DF.Program.safeParse({ ...source, steps: [{ op: 'filter', predicate: mean.expression }] }).success).toBe(false);
+  });
+
   it('compiles the same TSJSON from typed calls, the editor and the generated API without dispatch', async () => {
     const run = vi.fn();
     const api = studioApi({ kernel: { name: 'test', run } });

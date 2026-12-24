@@ -15,7 +15,8 @@ export function selection(study: unknown, row: unknown): { study: Study; index: 
 
 export function load({ query }: PluginRequest) {
   const initial = selection(query.study ?? 'walks', query.row ?? '0') ?? { study: 'walks' as const, index: 0 };
-  const directoryQuery = query.query === 'coverage' || query.query === 'registry' ? query.query : 'entries';
+  const directoryQuery = query.query === 'coverage' || query.query === 'registry' ||
+    query.query === 'shared' || query.query === 'distinct' || query.query === 'counts' ? query.query : 'entries';
   return { ...lesson, initial, showStudies: query.study !== undefined || query.row !== undefined,
     directory: {
       active: query.study === 'directory',

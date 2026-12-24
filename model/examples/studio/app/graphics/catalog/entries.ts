@@ -50,3 +50,46 @@ export function searchText(row: CatalogEntry, purposes: Catalog['purposes']) {
   else if (row.type !== 'graph') terms.push(row.family);
   return terms.join(' ').toLowerCase();
 }
+
+export type Directory = ReturnType<typeof import('../../data/pinakes/methods').methodCatalog>;
+export type Member = Directory['methods'][number];
+export type Plugin = Directory['plugins'][number];
+
+export function directorySources(methods: Member[]) {
+  return [...new Set(methods.map(m => m.source))].map(name => {
+    const members = methods.filter(m => m.source === name);
+    const owners = [...new Set(members.map(m => m.plugin))];
+    return { name, count: members.length, links: owners.map(plugin => ({
+      plugin, count: members.filter(m => m.plugin === plugin).length,
+    })) };
+  });
+}
+
+export function relatedMethods(methods: Member[], selected: Member) {
+  const others = methods.filter(m => m !== selected);
+  return {
+    peers: others.filter(m => m.name === selected.name),
+    contracts: selected.models.map(model => ({ model, shared: others.filter(m => m.models.includes(model)) })),
+  };
+}
+
+export function methodGroups(methods: Member[]) {
+  const counts = new Map<string, number>();
+  for (const { models } of methods) for (const model of models) {
+    counts.set(model, (counts.get(model) ?? 0) + 1);
+  }
+  return [
+    { id: 'all', label: 'All methods', items: methods },
+    { id: 'direct', label: 'DirectCollect', items: methods.filter(m => m.direct) },
+    { id: 'shared', label: 'Shared contracts', items: methods.filter(m => m.models.some(model => counts.get(model)! > 1)) },
+  ];
+}
+
+export function findMethods(methods: Member[], query: string, source: string) {
+  const words = query.toLowerCase().trim().split(/\s+/);
+  return methods.filter(m => {
+    if (source && m.source !== source) return false;
+    const text = [m.id, m.path, m.title, m.description, m.source, ...m.models].join(' ').toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+}

@@ -3,6 +3,7 @@
 use crate::collections::dataframe::{
     functions::{col_exact, lit},
     pl::{AnyValue, Column, DataType, Expr, NamedFrom, Series},
+    prelude::{SortOptions, WindowMapping},
     GDSDataFrame,
 };
 use serde::Deserialize;
@@ -37,7 +38,36 @@ enum Values {
 #[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
 enum Step {
     Filter { predicate: Expression },
-    Select { expressions: Vec<Expression> },
+    Select { expressions: Vec<Projection> },
+}
+
+// Keep windows local to select. Filters and MetaFrame calculations share
+// the original scalar Expression contract.
+#[derive(Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+enum Projection {
+    Scalar(Expression),
+    Window {
+        input: Expression,
+        window: Window,
+        alias: Option<String>,
+    },
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "op", rename_all = "lowercase", deny_unknown_fields)]
+enum Window {
+    Mean {
+        by: String,
+    },
+    Count {
+        by: String,
+    },
+    Shift {
+        by: String,
+        order: String,
+        periods: i64,
+    },
 }
 
 #[derive(Deserialize)]
@@ -91,6 +121,69 @@ impl InputColumn {
 }
 
 type Fields = HashMap<String, DataType>;
+
+impl Projection {
+    fn lower(self, fields: &Fields) -> Result<(String, Expr, DataType), String> {
+        let (input, window, alias) = match self {
+            Self::Scalar(mut expr) => {
+                let alias = expr.alias.take();
+                (expr, None, alias)
+            }
+            Self::Window {
+                input,
+                window,
+                alias,
+            } => {
+                if input.alias.is_some() {
+                    return Err("Alias the window result instead of its input".into());
+                }
+                (input, Some(window), alias)
+            }
+        };
+        let (expr, dtype) = input.lower(fields)?;
+        let name = alias.unwrap_or(input.column);
+        let key = |column: &str| {
+            if !fields.contains_key(column) {
+                return Err(format!("Unknown window column '{column}'"));
+            }
+            Ok(col_exact(column))
+        };
+        let (expr, dtype) = match window {
+            None => (expr, dtype),
+            Some(Window::Mean { by }) => {
+                if !matches!(dtype, DataType::Int64 | DataType::Float64) {
+                    return Err("Window mean requires numeric input".into());
+                }
+                (
+                    expr.mean().over([key(&by)?]).map_err(|e| e.to_string())?,
+                    DataType::Float64,
+                )
+            }
+            Some(Window::Count { by }) => (
+                expr.count()
+                    .over([key(&by)?])
+                    .map_err(|e| e.to_string())?
+                    .cast(DataType::Int64),
+                DataType::Int64,
+            ),
+            Some(Window::Shift { by, order, periods }) => {
+                if !(-1000..=1000).contains(&periods) {
+                    return Err("Window shift must be between -1000 and 1000".into());
+                }
+                let shifted = expr
+                    .shift(lit(periods))
+                    .over_with_options(
+                        Some([key(&by)?]),
+                        Some(([key(&order)?], SortOptions::default())),
+                        WindowMapping::GroupsToRows,
+                    )
+                    .map_err(|e| e.to_string())?;
+                (shifted, dtype)
+            }
+        };
+        Ok((name, expr, dtype))
+    }
+}
 
 impl Expression {
     pub(super) fn lower(&self, fields: &Fields) -> Result<(Expr, DataType), String> {
@@ -195,9 +288,8 @@ pub(super) fn collect(program: Program) -> Result<Value, String> {
                 let mut next = Fields::new();
                 let mut projection = Vec::new();
                 for expr in expressions {
-                    let (value, dtype) = expr.lower(&fields)?;
-                    let name = expr.alias.as_ref().unwrap_or(&expr.column);
-                    if !identifier(name) || next.insert(name.clone(), dtype).is_some() {
+                    let (name, value, dtype) = expr.lower(&fields)?;
+                    if !identifier(&name) || next.insert(name.clone(), dtype).is_some() {
                         return Err("Invalid or duplicate projected name".into());
                     }
                     projection.push(value.alias(name.as_str()));

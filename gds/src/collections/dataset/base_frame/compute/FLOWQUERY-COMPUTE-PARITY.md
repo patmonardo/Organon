@@ -17,9 +17,11 @@ The code previously inside Statement.run has moved here, rather than adding a
 second execution pipeline.
 
 The supported FQ constructor path is programmatic AST input (Runner(null, ast,
-args) in TS). Rust requires a Statement value; GraphFrame remains responsible
-for external text. run clears earlier results, binds arguments in the supported
-AST, lowers, collects and checks cancellation before/after execution. set_args
+args) in TS). Rust requires a Statement value. GraphFrame reads external
+query text in Rust. Studio's [inline GQL reader](../../../../../../model/src/sdsl/baseframe/gql.ts)
+constructs a typed program on the Agent side. `run` clears earlier results,
+binds arguments in the supported AST, lowers, collects and checks
+cancellation before and after execution. `set_args`
 invalidates previous output. A failed/cancelled run leaves no successful result.
 The plan can be inspected after lowering, including when collection fails.
 Cancellation is cooperative and does not interrupt an in-progress Polars collect.
@@ -466,3 +468,114 @@ path remains `Runner::run_with_bindings` followed by `into_base`.
 
 Computed RETURN and Boolean WHERE now use graph-qualified native Polars row
 expressions through this same Runner. See `../FLOWQUERY-EXPRESSION-PARITY.md`.
+
+## Inline fixed-hop expansion
+
+The [Studio Directory](http://localhost:3000/baseframe?study=directory)
+provides a reproducible question. Which methods belong to each installed
+Plugin? Choose **Try two hops**, then **Collect**.
+
+```gql
+MATCH (s:Application)-[a:CONTAINS]->(p:Plugin)-[b:CONTAINS]->(m:Method)
+RETURN p.name AS plugin, m.key AS method, m.id AS path
+```
+
+The [inline adapter](../../../../applications/collections/direct/baseframe.rs)
+accepts a validated KnowledgeGraph with up to 1,000 Nodes and 1,000 Links,
+eight fixed directed hops, 32 projected fields and 1,000 result rows. These
+are local execution limits. They do not apply to the general Statement API
+or FlowQuery's live traversal.
+
+**Why the old bound failed.** At the Pinakes checkpoint, 53 Links connected
+one application to 13 Plugins and those Plugins to 40 methods. The old
+two-hop gate treated every pair of Links as a candidate. The actual counts
+were 13 and 40. The first Link must end where the second begins.
+
+**How admission works.** [KnowledgeGraph::check_match_expansion](../gql_match.rs)
+uses the existing Node constraints, effective Link type and stored endpoint
+direction. Start each matching Node with multiplicity one. For every eligible
+Link whose next endpoint matches its Node pattern, add the count at its
+anchor to the count at that endpoint. Carry these totals into the next step. Parallel
+Links contribute separately. A step above 1,000 candidates fails before the
+Statement joins. The error identifies the first offending hop. No rows are
+silently dropped. Zero or one hop already fits by unique Node identity and
+the input table bounds.
+
+This is a conservative bound on logical path prefixes. Namespace agreement,
+repeated Node equality and Link uniqueness can discard
+candidates. For example, a walk out and back over 40 Links into one hub
+produces 1,600 candidates. Pinning the starting leaf leaves 40 candidates
+and 39 distinct-Link matches. Admission neither changes traversal order nor
+predicts physical memory use. The Runner still builds the Polars plan,
+collects the table and captures its witnesses.
+
+**Reference and checks.** [FlowQuery Pattern](../../../../../../ref/flowquery/src/graph/pattern.ts)
+and [Relationship](../../../../../../ref/flowquery/src/graph/relationship.ts)
+supply the traversal and uniqueness semantics. For the local comparison,
+register each Directory label as an in-memory Node source and each CONTAINS
+endpoint pair as a relationship source. Map source and target to left_id
+and right_id, retaining each Link id. Project a.id and b.id alongside the
+three fields above. With the declarations from `22bd209` and the new
+expansion check, all 40 tuples agreed with the Studio rows and Rust bindings
+as multisets. This comparison used the checkout of FlowQuery directly.
+The budget policy belongs to Organon.
+
+The Rust test `directory_prefixes_preserve_parallel_witnesses_and_replay`
+uses two parallel Links a and b to the same Plugin and a shared final Link c.
+The reference returned (a, c) and (b, c) for pageRank. A Link of type OTHER
+must stay out of the result. The test checks the witnesses and replays the
+Polars Path. [Transport tests](../../../../../tests/baseframe_tsjson.rs)
+exercise sparse, dense, reversed and empty walks. An eight-hop walk over
+a chain of 999 Links returns one row from its pinned start. Three layers
+of ten parallel Links produce 1,000 distinct binding tuples. Adding just
+one Link to the last layer raises that count to 1,100 and fails at hop three.
+
+```sh
+cargo test -p gds --lib directory_prefixes_preserve_parallel_witnesses_and_replay
+cargo test -p gds --test baseframe_tsjson
+```
+
+## Target filtering before expansion
+
+In [Directory Entries](http://localhost:3000/baseframe?study=directory),
+choose **Find collect** and **Collect**.
+
+```gql
+MATCH (s:Application)-[a:CONTAINS]->(p:Plugin)-[b:CONTAINS]->(m:Method {name: "collect"})
+RETURN p.name AS plugin, m.key AS method, m.id AS path
+```
+
+The inline [BF reader](../../../../../../model/src/sdsl/baseframe/gql.ts)
+translates each field into a typed equality on the Node. The equivalent
+BF call is `node("m").with_label("Method").with_property("name", "collect")`.
+Rust checks each literal against the source column and passes it to
+[NodePattern](../gql_ir.rs). All constraints must hold on the same row.
+Strings, safe i64 integers, f64 numbers, booleans and null are supported.
+The inline adapter rejects missing columns, duplicate constraints and
+incompatible types. Its existing `id` syntax still selects graph identity.
+[FlowQuery Node](../../../../../../ref/flowquery/src/graph/node.ts) distinguishes
+identity from a stored property named id. Its record matcher treats a
+missing property as a miss. The inline adapter checks its schema earlier.
+
+**Joining the target first.** In [lower_pattern](../gql_match.rs), a
+constrained second or later hop joins the Links to the filtered target
+Nodes before attaching that pair to the incoming rows. Both joins preserve
+left then right order, so results still follow prefix, Link and target order.
+The first hop already fits the inline Link bound. The admission check uses
+the same Node matcher and counts only Links with eligible destinations.
+Unique Node ids in the validated inline graph make membership sufficient.
+The check keeps every parallel Link. A later hop cannot rescue an earlier
+step that already exceeded the budget.
+
+**Check the boundary.** In `target_constraints_narrow_a_hub_before_expansion_in_either_direction`,
+40 leaves share a hub. Selecting one leaf by id, label or Boolean property
+on the return hop gives 40 candidate pairs and 39 distinct-Link results.
+Selecting the other 39 leaves gives 1,560 pairs and fails. The Directory
+replay test limits two parallel prefixes to pageRank, excludes wcc and
+checks the ordered witnesses and the replayed Path fingerprint.
+
+Using the in-memory providers from the [FlowQuery uniqueness tests](../../../../../../ref/flowquery/tests/graph/uniqueness.test.ts)
+on the same 40-method Directory, the reference Runner and `tsjson_cli`
+agreed on all five collect paths, all five compile paths and zero paths
+for noSuchMethod. The comparison included both Link ids and checked each
+against the Rust bindings. These counts describe this installation.

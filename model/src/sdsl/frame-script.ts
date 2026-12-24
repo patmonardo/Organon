@@ -9,7 +9,7 @@ export function frameScript(text: string) {
   const token = /\s+|\/\/[^\n]*|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|[\[\]{}(),.:;=]|./gy;
   const tokens = [...text.matchAll(token)].filter(([s]) => !/^\s|^\/\//.test(s));
   let pos = 0;
-  const peek = () => tokens[pos]?.[0];
+  const peek = (offset = 0) => tokens[pos + offset]?.[0];
   function fail(message: string): never {
     const line = text.slice(0, tokens[pos]?.index ?? text.length).split('\n').length;
     throw new Error('Line ' + line + ' · ' + message);

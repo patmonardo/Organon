@@ -6,6 +6,7 @@ import { ArrowPathIcon, CodeBracketIcon, PlayIcon } from '@heroicons/react/24/ou
 import { schemaOf, type Cell, type Program, type Result } from '@sdk/sdsl/dataframe';
 import { initialScript, parseScript } from '@sdk/sdsl/dataframe/script';
 import type { DataFrameModel } from '@/controller/dataframe';
+import { windowScript } from '@/data/dataframe/windows';
 import { FrameInspector } from './frame';
 
 
@@ -61,8 +62,11 @@ function compile(script: string) {
   return { program, schema: schemaOf(program), summary: n + (n === 1 ? ' step' : ' steps') };
 }
 
-export function Workspace({ model }: { model: DataFrameModel }) {
-  return <FrameWorkspace name="DataFrame" language="DF" example={initialScript} model={model}
+export function Workspace({ model, example }: { model: DataFrameModel; example: DataFrameModel['example'] }) {
+  const basic = example === 'basic';
+  return <FrameWorkspace name="DataFrame" language="DF" model={model}
+    example={basic ? initialScript : windowScript(model.studies.windows, example)}
+    draftId={basic ? undefined : example}
     compile={compile} table={result => result}
     input={program => <FrameInspector frame={preview(program)} title="Input DataFrame" />}>
     <details className="rounded-lg border border-slate-200 p-4 text-sm text-slate-600">
@@ -70,7 +74,8 @@ export function Workspace({ model }: { model: DataFrameModel }) {
       <div className="mt-3 space-y-2 leading-6">
         <p>Declare an inline table with <code>tbl_def</code> and equal-length <code>i64</code>, <code>f64</code>, <code>str</code> or <code>bool</code> columns. Values may include <code>null</code>.</p>
         <p>Use <code>filter</code> and <code>select</code> with <code>col("name")</code>. Compare with <code>eq, ne, gt, ge, lt, le</code> or calculate with <code>add, sub, mul, div</code>. Use <code>alias</code> to name an output column.</p>
-        <p>The editor accepts DF calls and const declarations. The last statement supplies the result. Numeric calculations produce f64. Limits are 1,000 input rows, 32 columns and 16 steps.</p>
+        <p>In <code>select</code>, use <code>.mean().over("run")</code> or <code>.count().over("run")</code> for a numeric mean or a non-null count per run. <code>.shift(1).over("run", "tick")</code> finds the preceding value by ascending tick within each run. All three keep the input row order.</p>
+        <p>The editor accepts DF calls and const declarations. The last statement supplies the result. Arithmetic produces f64. Limits are 1,000 input rows, 32 columns and 16 steps. Each example keeps its own draft in this tab.</p>
       </div>
     </details>
   </FrameWorkspace>;
@@ -80,6 +85,7 @@ type WorkspaceProps<P, R> = {
   name: string;
   language: string;
   example: string;
+  draftId?: string;
   model: {
     transport: string;
     collect: (program: P) => Promise<{ ok: true; output: R } | { ok: false; error: unknown }>;
@@ -94,8 +100,8 @@ type WorkspaceProps<P, R> = {
   children: ReactNode;
 };
 
-export function FrameWorkspace<P extends object, R extends object>({ name, language, example, model, compile, input, table, report, trace, children }: WorkspaceProps<P, R>) {
-  const scriptKey = 'studio.' + name.toLowerCase() + '.script';
+export function FrameWorkspace<P extends object, R extends object>({ name, language, example, draftId, model, compile, input, table, report, trace, children }: WorkspaceProps<P, R>) {
+  const scriptKey = 'studio.' + name.toLowerCase() + '.script' + (draftId ? '.' + draftId : '');
   const editorHeight = example.split('\n').length > 14 ? 'h-80 @4xl/studio:h-[35rem]' : 'h-80';
   const [script, setScript] = useState(example);
   const [storageUnavailable, setStorageUnavailable] = useState(false);

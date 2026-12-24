@@ -96,11 +96,11 @@ it('marks only the nearest active route and removes disabled navigation targets'
   expect(trail).toContain('aria-hidden="true"');
 });
 
-it('keeps Studio Monitor next to Runtime and groups the installed design and operations tools', () => {
+it('places Catalog before Runtime and Monitor and groups the installed design and operations tools', () => {
   const nav = html(<Navigation />);
   const labels = [...nav.matchAll(/<span>([^<]+)<\/span><\/a>/g)];
   expect(labels.map(match => match[1]).slice(0, 5)).toEqual([
-    'Dashboard', 'Runtime', 'Monitor', 'Catalog', 'Shell',
+    'Dashboard', 'Catalog', 'Runtime', 'Monitor', 'Shell',
   ]);
   expect([...nav.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]))
     .toEqual(['Design', 'Operations', 'Examples']);

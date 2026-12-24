@@ -31,6 +31,28 @@ fn traversal() -> AstNode {
 }
 
 #[test]
+fn cross_binding_filter_replays_with_both_parallel_link_witnesses() {
+    let query = traversal()
+        .where_expr(gql_col("a", "score").lt(gql_col("b", "score")))
+        .where_expr(gql_col("r", "weight").lt(gql_col("b", "score")))
+        .where_expr(gql_col("a", "id").eq_missing(lit("a")))
+        .returning([Property::new("b", "id").alias("target")]);
+    let mut runner = Runner::new(Statement::new(query, graph()), None).with_provenance();
+    runner.run().unwrap();
+    let base = runner.base().unwrap();
+    let links: Vec<_> = runner
+        .provenance()
+        .iter()
+        .map(|group| group.binding("r").unwrap().id.as_deref().unwrap())
+        .collect();
+    assert_eq!(links, ["ab1", "ab2"]);
+    assert_eq!(
+        base.path().collect().unwrap().fingerprint(),
+        base.node().fingerprint()
+    );
+}
+
+#[test]
 fn equal_outputs_keep_distinct_link_ids_and_typed_cell_values() {
     let query = traversal().where_expr(gql_col("b", "score").eq(lit(4i64)));
     let query = gql_return!(query;

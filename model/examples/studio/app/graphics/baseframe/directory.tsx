@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import type { BaseFrameModel } from '@/controller/baseframe';
-import { directoryEntries } from '@/data/pinakes/entries';
-import { coverageStudy, entryStudy, registrationStudy } from '@/data/pinakes/baseframe';
+import { directoryEntries, methodHref } from '@/data/pinakes/entries';
+import { coverageStudy, entryStudy, registrationStudy, sharedMethodsStudy } from '@/data/pinakes/baseframe';
 import { compare } from '@/data/pinakes/coverage';
 import { Choices } from './choices';
 import { Query } from './gql';
 
-const queries = { entries: 'Entries', registry: 'Registry', coverage: 'Coverage' };
+const queries = { entries: 'Entries', registry: 'Registry', shared: 'Shared methods', distinct: 'Distinct Plugins', counts: 'Method counts', coverage: 'Coverage' };
 
 export function Directory({ model }: { model: BaseFrameModel }) {
   const [query, select] = useState<keyof typeof queries>(model.directory.query);
@@ -28,6 +28,9 @@ export function Directory({ model }: { model: BaseFrameModel }) {
         <h2 className="text-xl font-semibold">Pinakes · Organon Directory</h2>
         <p className="mt-1 text-sm text-slate-600">{query === 'entries'
           ? 'Follow the Directory from Studio to a Plugin and its methods. Open a method to trace its owner.'
+          : query === 'shared' ? 'Which other Plugins share method names with BaseFrame?'
+          : query === 'distinct' ? 'Which three Plugins come first alphabetically, and which methods do they share with BaseFrame?'
+          : query === 'counts' ? 'How many methods does each Plugin share with BaseFrame?'
           : query === 'coverage' ? 'Which workflow steps and methods have a matching operation and mode in the recorded Shell?'
           : 'Which API methods does each installed Studio Plugin provide?'}</p>
       </div>
@@ -36,6 +39,12 @@ export function Directory({ model }: { model: BaseFrameModel }) {
     {query === 'entries' && <Browser model={model} path={path} open={value => navigate('entries', value)} />}
     {query === 'registry' && <Query model={model} study={registrationStudy(registry)} name="registry"
       summary={registry.length + ' Plugins · ' + registry.flatMap(p => p.methods).length + ' methods'} />}
+    {query === 'shared' && <Query model={model} study={sharedMethodsStudy(registry)} name="shared"
+      summary="Methods shared with BaseFrame" />}
+    {query === 'distinct' && <Query model={model} study={sharedMethodsStudy(registry, 'distinct')} name="distinct"
+      summary="First three Plugins by name" />}
+    {query === 'counts' && <Query model={model} study={sharedMethodsStudy(registry, 'counts')} name="counts"
+      summary="Shared methods per Plugin" />}
     {query === 'coverage' && <Coverage model={model} without={without} omit={omit} />}
   </section>;
 }
@@ -105,6 +114,7 @@ function Browser({ model, path: requested, open }: {
       {method && <div className="space-y-1">
         <p>API <code>{entry.id}</code> · Source <strong>{entry.method.source}</strong></p>
         <p>{entry.method.description}</p>
+        <Link className={link} href={methodHref(entry.id)}>View method in Catalog →</Link>
       </div>}
     </div>
     <Query key={path} model={model} study={study} name={path} open={open}

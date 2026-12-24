@@ -83,7 +83,7 @@ const system: Topic[] = [
   },
 ];
 
-const summaries: Record<Plugin['id'], string> = {
+export const summaries: Record<Plugin['id'], string> = {
   dataframe: 'Design typed columns, filter and project them. Recorded lessons and live collection use separate paths.',
   baseframe: 'Bind Nodes and Links along a Path. The Doctrine studies load recorded rows. Collect submits the authored walk.',
   metaframe: 'Propose Features and a Plan. Collection returns admissions, refusals and a table. The browser studies reuse BaseFrame evidence.',
@@ -93,7 +93,7 @@ const summaries: Record<Plugin['id'], string> = {
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
   automation: 'Generate a degree check, compare two observations of a graph and compile the comparison into a new DataFrame.',
   monitor: 'Observe and control calls admitted through a Studio session. Replay returns recorded evidence without running the Kernel again.',
-  catalog: 'Read the live or saved Catalog. The offline Shell inventory supplies operation descriptions when browsing without a connection.',
+  catalog: 'Pinakes lists the installed Plugin methods and their examples. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
   suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
   'supplier-dashboard': 'Compare pairs of Suppliers by city or state and see what changes when you exclude a group.',
@@ -175,12 +175,16 @@ function frame(id: keyof typeof checks): Section {
 function trace(id: Plugin['id']): Section {
   switch (id) {
     case 'monitor': return section('Observe a session',
+      step(app + 'data/pinakes/methods.ts', 'function frameExample', 'Resolve a DirectCollect example from the installed declarations.'),
+      step(app + 'model/frame-observation.ts', 'function observeCall', 'Read a selected request and distinguish its submitted program from the returned evidence.'),
       step(app + 'graphics/monitor/panel.tsx', 'function MonitorPanel', 'Keep the session available while navigating between tools.'),
       step(app + 'controller/monitor.ts', 'static stream', 'Stream events to the browser and receive controls by POST.'),
       step(app + 'model/monitor.ts', 'class StudioMonitor', 'Hold the session’s exchanges and apply controls to connected ports.'),
       step('logic/src/absolute/core/kernel-monitor.ts', 'class KernelMonitor', 'Record the lifecycle of each Kernel request.'),
       step(app + 'model/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Plugin methods.'));
     case 'catalog': return section('Resolve the source',
+      step(app + 'data/pinakes/entries.ts', 'function directoryEntries', 'Follow the installed Plugin and method paths in the Organon Directory.'),
+      step(app + 'data/pinakes/methods.ts', 'function methodCatalog', 'Read example inputs from the declarations without contacting the Kernel.'),
       step(app + 'model/catalog.ts', 'function inspect', 'Select the saved, live or recorded source and report availability.'),
       agent, form, dispatch);
     case 'shell': return section('Build the manual',

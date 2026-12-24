@@ -34,6 +34,58 @@ Dynamic projection names use `ExpressionItem::new(expression, alias)` and
 ordinary children in the existing query tree, so Runner still discovers LOAD
 binding dependencies underneath them.
 
+## Inline WHERE comparisons
+
+Step 13 brings a subset of the Kernel expression language into
+[Studio](http://localhost:3000/baseframe?study=directory&query=shared).
+The Agent asks which other Plugins share method names with BaseFrame.
+
+```gql
+MATCH (a:Method)
+  <-[r:CONTAINS]-(p:Plugin {key: "baseframe"})
+  <-[u:CONTAINS]-(s:Application)
+  -[v:CONTAINS]->(q:Plugin)
+  -[t:CONTAINS]->(b:Method)
+WHERE a.name = b.name
+RETURN q.name AS plugin, b.name AS method
+```
+
+The Plugin key narrows the first hop. Reusing the same containment Link
+for u and v is forbidden, so q must be a different Plugin in this tree.
+Only after a and b are bound can we compare their local names. Their
+Directory paths remain distinct. Sharing a name makes no claim about
+the methods' signatures or behavior.
+
+The [GQL reader](../../../../../model/src/sdsl/baseframe/gql.ts) and the BF
+call `gql_where(path, gql_col("a", "name").eq(gql_col("b", "name")))` produce
+the same `path.where` comparisons. The [inline adapter](../../../applications/collections/direct/baseframe.rs)
+resolves fields against Node and Link tables, then lowers each comparison
+through `AstNode::where_expr` before RETURN. The [candidate budget](compute/FLOWQUERY-COMPUTE-PARITY.md#target-filtering-before-expansion)
+applies before WHERE. An anonymous Link receives an inspector id only after
+the reader has reserved every name referenced by WHERE and RETURN.
+
+- Combine up to eight comparisons with AND. The left side is a bound
+  property. The right side is another property or a scalar literal.
+- Equality and inequality use `=` and `<>`. Two null values are equal.
+  Comparable non-null operands must have the same scalar type or both be numeric.
+- Ordering uses `<`, `<=`, `>` and `>=` on numbers. Inline i64 values are
+  safe JS integers and compare in f64. A null property fails an ordering
+  test. The adapter rejects a null ordering literal. This limits the
+  JavaScript coercions in the [reference operators](../../../../../ref/flowquery/src/parsing/expressions/operator.ts).
+
+**Evidence.** On the installed 40-method Directory, the reference Runner and
+`tsjson_cli` agreed on the full multiset of Plugin names, method names and
+all four Link ids. Equality returned eight paths, adding `AND b.name = "collect"`
+returned four, inequality returned 136, and restricting equality to a
+missing name returned zero. The Agent independently checks every returned
+binding. For the original study it also compares the complete result against
+the Plugin declarations.
+
+```sh
+cargo test --locked -p gds --test baseframe_tsjson
+cargo test --locked -p gds --lib cross_binding_filter_replays_with_both_parallel_link_witnesses
+```
+
 ## Implemented slice
 
 Arithmetic/comparison/Boolean binary expressions, casts, when/then/otherwise,
@@ -606,6 +658,102 @@ let page = ranked.skip(2).limit(2);
 
 Run `cargo run -p gds --example dataset_bf_path_gql_order` to inspect two
 pages of first-word counts with the contributing sentence IDs and Path replay.
+
+## Ordered Directory results
+
+Step 14 uses the [Step 13 walk](#inline-where-comparisons) with a different
+projection. Open [Distinct Plugins](http://localhost:3000/baseframe?study=directory&query=distinct)
+and choose **Collect**.
+
+```gql
+RETURN DISTINCT q.name AS plugin
+ORDER BY plugin ASC
+LIMIT 3
+```
+
+The [BF script](../../../../../model/examples/studio/app/data/pinakes/baseframe.ts)
+names the filtered walk `shared`. Its last three statements are
+
+```ts
+const plugins = gql_return_distinct(graph, shared, gql_col("q", "name").alias("plugin"));
+const ordered = order_by(plugins, asc("plugin"));
+limit(ordered, 3);
+```
+
+The [inline adapter](../../../applications/collections/direct/baseframe.rs)
+groups by the complete projected tuple, sorts from left to right, then
+limits the output rows. Each sort key names an alias or a bound property.
+After DISTINCT, a projected property resolves to its output alias and an
+unprojected one is rejected. The inline subset accepts 1–32 sort keys and
+an optional nonnegative u32 limit. The candidate budget still applies
+before WHERE, grouping and limiting.
+
+**Evidence per row.** Ordinary results retain a binding map at each
+`bindings[i]`. For DISTINCT, that position contains a nonempty array of
+binding maps, even for a single contributing path. Each map comes from one
+[RowProvenance::rows](compute/provenance.rs) segment. Reading each segment
+keeps parallel Links and preserves which Method went with which Plugin.
+The [Agent](../../../../../model/src/execution/baseframe.ts) checks every path,
+the projected values, tuple uniqueness, order and limit. The original study
+also derives the ordered page and contributing method names independently
+from installed declarations.
+
+**Reference check.** The checkout of [FlowQuery](../../../../../ref/flowquery/src/parsing/operations/order_by.ts)
+and `tsjson_cli` agreed on ordered rows and the set of contributing Link ids
+per row for the first three names, the last two in descending order, a
+two-key page of five Plugin/method pairs, four rows sorted by source
+properties and a zero limit. On the 40-method Directory, eight paths
+produce four distinct names. The first page contains DataFrame, GraphFrame
+and LogicFrame. Each has one compile path and one collect path.
+Polars orders text by UTF-8 bytes. JavaScript's UTF-16 ordering can differ
+for supplementary characters.
+
+```sh
+cargo test --locked -p gds --test baseframe_tsjson
+cargo test --locked -p gds --lib collections::dataset::base_frame::compute::provenance_tests
+```
+
+## Inline grouped WITH
+
+Step 15 keeps the [Shared methods walk](#inline-where-comparisons) through
+WHERE. [Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+finishes it with
+
+```gql
+WITH q.name AS plugin, count(b.id) AS methods
+RETURN plugin, methods
+ORDER BY methods DESC, plugin ASC
+```
+
+The BF script names the same key and reducer input.
+
+```ts
+const counts = gql_return(graph, shared,
+  gql_col("q", "name").alias("plugin"),
+  gql_col("b", "id").count().alias("methods"),
+);
+order_by(counts, desc("methods"), asc("plugin"));
+```
+
+The inline reader accepts one grouped WITH. Name at least one property key
+and one `count(binding.property)` using AS. RETURN must list every alias
+once, in the desired output order. ORDER BY can use only those aliases.
+This lets TSJSON carry one projection with `aggregate: "count"` on each
+counted property. The Kernel lowers it through `with_aggregates` and
+`returning_exprs`, exposing counts as i64. Global counts, COUNT DISTINCT,
+a second WHERE and arbitrary WITH expressions are outside this reader.
+
+Each group retains every matched path, even when a null input adds zero.
+The Agent checks key agreement, recounts non-null inputs and rejects
+duplicate groups or repeated paths. For the original study it also checks
+the expected Plugin names and methods from declarations. This independent
+check matters because correct arithmetic alone cannot detect a missing path.
+
+The local FlowQuery runner and `tsjson_cli` agreed on ordered rows and
+contributing Link IDs per group for the full study, a descending Plugin
+page limited to two and LIMIT 0. Eight matches yielded four groups of two.
+The [inline tests](../../../../tests/baseframe_tsjson.rs) also cover parallel
+Links, nullable count inputs, empty matches and invalid scope.
 
 ## UNWIND
 

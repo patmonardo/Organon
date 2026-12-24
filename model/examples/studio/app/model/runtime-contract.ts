@@ -2,25 +2,25 @@ import { GdsCollectionsOperations } from '@organon/logic';
 import { GdsFormOperations } from '@organon/logic/dist/schema/program.js';
 import { algorithmResults } from '../../algorithms';
 
-// A Monitor model identifies the wire contract. Several Studio methods can
-// issue the same call, and a mock or replay can have no Plugin caller at all.
-export function runtimeContract(model: unknown) {
-  if (typeof model !== 'string') return;
-  for (const [id, { call }] of Object.entries(GdsCollectionsOperations)) {
-    if (model === 'gds.collections.' + call.shape.op.value) {
-      return { model, topic: id, methods: [id + '.collect'] };
-    }
-  }
-  for (const [method, result] of Object.entries(algorithmResults)) {
-    if (model === 'gds.algorithms.' + result.shape.algorithm.value) {
-      return { model, topic: 'algorithms', methods: ['algorithms.' + method] };
-    }
-  }
-  for (const [method, call] of Object.entries(GdsFormOperations)) {
-    if (model !== 'gds.form_eval.' + call.shape.op.value) continue;
+// A contract can be read in both directions. Related methods never establish
+// the caller of a particular exchange, especially during replay.
+export const collectionContracts = Object.entries(GdsCollectionsOperations).map(([id, { call }]) => ({
+  model: 'gds.collections.' + call.shape.op.value, topic: id, methods: [id + '.collect'],
+}));
+
+export const runtimeContracts = [
+  ...collectionContracts,
+  ...Object.entries(algorithmResults).map(([method, result]) => ({
+    model: 'gds.algorithms.' + result.shape.algorithm.value, topic: 'algorithms', methods: ['algorithms.' + method],
+  })),
+  ...Object.entries(GdsFormOperations).map(([method, call]) => {
     const methods = ['catalog.' + method];
     if (method === 'preview') methods.push('analytics.preview');
     if (method === 'preview' || method === 'evaluate') methods.push('analytics.query');
-    return { model, topic: 'form', methods };
-  }
+    return { model: 'gds.form_eval.' + call.shape.op.value, topic: 'form', methods };
+  }),
+];
+
+export function runtimeContract(model: unknown) {
+  return runtimeContracts.find(contract => contract.model === model);
 }

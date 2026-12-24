@@ -135,6 +135,31 @@ uniformly from its two Tokens. The change from $2/3$ to $1/2$ comes entirely
 from the choice of observation. Both estimates have a defensible meaning
 once we name the population.
 
+## In Studio, what does the 2 mean?
+
+Open [Pinakes · Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+and choose **Collect**. Select the **2** beside DataFrame. Switch between
+**Path 1** and **Path 2**. One pairs the two declarations of `compile`.
+The other pairs the two declarations of `collect`.
+
+**One observation is a pair of methods with the same name.** The last
+three clauses tell us how those observations become a number.
+
+```gql
+WITH q.name AS plugin, count(b.id) AS methods
+RETURN plugin, methods
+ORDER BY methods DESC, plugin ASC
+```
+
+The group key `q.name` stays DataFrame on both paths. The input `b.id`
+changes. Each non-null input adds one. If two paths reached the same
+Method, both would count. That is the same distinction we saw between
+analysis Links and Tokens.
+
+**Experiment.** Add `AND b.name = "collect"` to the WHERE line. Predict
+which column will change and which path will remain. Collect again, then
+choose **Reset** to compare with the original Plugin declarations.
+
 **Next reading.** [The Path example](../../../examples/dataset_bf_path_gql.rs)
 queries the definition of a Pattern before executing it. Compare the
 definition, the matches and the restored Path with the

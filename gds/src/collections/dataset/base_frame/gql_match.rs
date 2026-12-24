@@ -3,7 +3,7 @@
 //! It is a deliberately small internal operation, not full Cypher/GQL semantics.
 
 use crate::collections::dataset::link::object::LinkObject;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::bindings::BindingFrames;
 use super::compute::provenance::{Capture, LOAD_INDEX};
@@ -116,6 +116,83 @@ impl MatchQuery {
     }
 }
 
+fn constrained(node: &NodePattern) -> bool {
+    node.identity.is_some() || node.label.is_some() || !node.properties.is_empty()
+}
+
+impl KnowledgeGraph {
+    /// Bound each directed join on a validated, materialized graph before
+    /// building a Statement. A frontier counts prefixes by endpoint, never
+    /// enumerating the paths or materializing their joined property columns.
+    /// Namespace, repeated-variable and Link uniqueness checks can only reduce
+    /// these counts. Leave their semantics to lower_pattern.
+    pub(crate) fn check_match_expansion(
+        &self,
+        start: &NodePattern,
+        hops: &[LinkPattern],
+        limit: usize,
+    ) -> Result<(), MatchError> {
+        let graph = self.sources();
+        let matching_ids = |node: &NodePattern| -> Result<HashSet<String>, PolarsError> {
+            let nodes = graph
+                .nodes
+                .clone()
+                .matching(node)?
+                .scan()
+                .select_exprs(vec![col("id")])
+                .collect()?;
+            Ok(nodes
+                .column("id")?
+                .str()?
+                .iter()
+                .flatten()
+                .map(str::to_owned)
+                .collect())
+        };
+        let mut frontier: HashMap<_, _> = matching_ids(start)?
+            .into_iter()
+            .map(|id| (id, 1usize))
+            .collect();
+        for (i, hop) in hops.iter().enumerate() {
+            if frontier.is_empty() {
+                break;
+            }
+            // A validated graph has one Node per id. As in lower_pattern,
+            // restrict the next endpoint before multiplying by prefix counts.
+            let eligible = constrained(&hop.target)
+                .then(|| matching_ids(&hop.target))
+                .transpose()?;
+            let mut links = graph.links.scan();
+            if let Some(kind) = &hop.label {
+                links = LinkObject::of_types(links, &[kind]);
+            }
+            let from = hop.direction.anchor_column();
+            let to = hop.direction.next_column();
+            let edges = links.select_exprs(vec![col(from), col(to)]).collect()?;
+            let sources = edges.column(from)?.str()?;
+            let targets = edges.column(to)?.str()?;
+            let active = std::mem::take(&mut frontier);
+            let mut total = 0usize;
+            for (source, target) in sources.iter().flatten().zip(targets.iter().flatten()) {
+                if eligible.as_ref().is_some_and(|ids| !ids.contains(target)) {
+                    continue;
+                }
+                if let Some(&count) = active.get(source) {
+                    if count > limit - total {
+                        return Err(MatchError::Invalid(format!(
+                            "hop {} exceeds the budget of {limit} candidate paths after Node filters and before uniqueness checks",
+                            i + 1
+                        )));
+                    }
+                    total += count;
+                    *frontier.entry(target.to_owned()).or_default() += count;
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
 fn lower_pattern(
     graph: &GraphSources,
     start: &NodePattern,
@@ -144,18 +221,31 @@ fn lower_pattern(
             hop_links[i].clone()
         };
         let links = link_frame(source, link.label.as_deref(), &lp)?;
-        frame = join(
-            frame,
-            links,
-            field(&format!("n{i}"), "id"),
-            field(&lp, link.direction.anchor_column()),
-        );
-        frame = join(
-            frame,
-            node_frame(graph, &link.target, &np)?,
-            field(&lp, link.direction.next_column()),
-            field(&np, "id"),
-        );
+        let nodes = node_frame(graph, &link.target, &np)?;
+        let attach = |prefixes, edges| {
+            join(
+                prefixes,
+                edges,
+                field(&format!("n{i}"), "id"),
+                field(&lp, link.direction.anchor_column()),
+            )
+        };
+        let reach = |edges, nodes| {
+            join(
+                edges,
+                nodes,
+                field(&lp, link.direction.next_column()),
+                field(&np, "id"),
+            )
+        };
+        // At a fan-out, eliminate Links to ineligible Nodes before multiplying
+        // them by the incoming prefixes. Both joins retain LeftRight order:
+        // prefix first, then Link, then target. Keep all three physical slots.
+        frame = if i > 0 && constrained(&link.target) {
+            attach(frame, reach(links, nodes))
+        } else {
+            reach(attach(frame, links), nodes)
+        };
         // IDs are local to their graph. A Link can name endpoints in
         // other graphs without changing its own namespace.
         let schema = frame.collect_schema()?;
@@ -1370,6 +1460,87 @@ mod tests {
             )
             .unwrap(),
         )
+    }
+
+    #[test]
+    fn directory_prefixes_preserve_parallel_witnesses_and_replay() {
+        use crate::collections::dataset::{
+            base_frame::{compute::Runner, statement::Statement},
+            dsl::functions::graph::{matching, node, outgoing},
+        };
+        let graph = KnowledgeGraph::new(
+            table(vec![
+                (
+                    "id",
+                    vec!["studio", "algorithms", "pageRank", "other", "wcc"],
+                ),
+                (
+                    "label",
+                    vec!["Application", "Plugin", "Method", "Plugin", "Method"],
+                ),
+                (
+                    "name",
+                    vec!["Studio", "Algorithms", "pageRank", "Other", "wcc"],
+                ),
+            ]),
+            table(vec![
+                ("id", vec!["a", "b", "c", "d", "skip", "e"]),
+                (
+                    "source",
+                    vec![
+                        "studio",
+                        "studio",
+                        "algorithms",
+                        "other",
+                        "algorithms",
+                        "algorithms",
+                    ],
+                ),
+                (
+                    "target",
+                    vec![
+                        "algorithms",
+                        "algorithms",
+                        "pageRank",
+                        "pageRank",
+                        "pageRank",
+                        "wcc",
+                    ],
+                ),
+                ("kind", vec!["CONTAINS"; 6]),
+                (
+                    "_type",
+                    vec![
+                        "CONTAINS", "CONTAINS", "CONTAINS", "CONTAINS", "OTHER", "CONTAINS",
+                    ],
+                ),
+            ]),
+        )
+        .unwrap();
+        let start = node("s").with_label("Application");
+        let mut hops = [
+            outgoing("r", node("p").with_label("Plugin")).with_type("CONTAINS"),
+            outgoing("t", node("m").with_label("Method")).with_type("CONTAINS"),
+        ];
+        assert!(graph.check_match_expansion(&start, &hops, 2).is_err());
+        hops[1].target.set_property("name", lit("pageRank"));
+        graph.check_match_expansion(&start, &hops, 2).unwrap();
+        assert!(graph.check_match_expansion(&start, &hops, 1).is_err());
+        let query = crate::gql_return!(matching(start, hops); r.id as first, t.id as second, m.id as method);
+        let mut runner =
+            Runner::new(Statement::new(query, graph.sources()), None).with_provenance();
+        runner.run().unwrap();
+        let base = runner.base().unwrap();
+        let witnesses: Vec<_> = runner
+            .provenance()
+            .iter()
+            .map(|row| ["r", "t", "m"].map(|name| row.binding(name).unwrap().id.clone().unwrap()))
+            .collect();
+        assert_eq!(witnesses, [["a", "c", "pageRank"], ["b", "c", "pageRank"]]);
+        assert_eq!(
+            base.path().collect().unwrap().fingerprint(),
+            base.node().fingerprint()
+        );
     }
 
     fn names(graph: &KnowledgeGraph, query: &str) -> Vec<String> {

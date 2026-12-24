@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { activeMonitor, connectMonitor, load, localHost, sessionCookie } from '@/model/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
+import { frameExample } from '@/data/pinakes/methods';
+import { inspectorReads } from '@/api.generated';
+import { studioApi } from '@/model/plugin-api';
 import { MonitorView } from '@/view/monitor';
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -77,6 +80,17 @@ export class MonitorController {
       return failure('Invalid control.');
     }
     try {
+      if (body.command === 'example') {
+        const example = frameExample(body.key);
+        if (!example) return failure('Choose an installed Frame collector.');
+        const api = studioApi({ host: request.headers.get('host'), monitor: session });
+        const collect = inspectorReads(api).get(body.key);
+        if (!collect) return failure('Example unavailable.');
+        // The example has a separate pending button. Pause and Step remain
+        // available while the ordinary Plugin API checks the Kernel reply.
+        await collect(example);
+        return new Response(null, { status: 204, headers });
+      }
       // A held call must leave the controls usable. The stream reports completion
       // and any exception from dispatch, including a cancelled mock or replay.
       const pending = session.control(body.command, body.key);

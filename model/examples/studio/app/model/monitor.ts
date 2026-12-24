@@ -1,10 +1,11 @@
 import { createLogicApi, mockFormKernel, recordKernel, replayKernel,
   type KernelMonitor, type KernelPort, type KernelRun } from '@organon/logic';
 import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
+import { observeCall } from './frame-observation';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 
-export function load({ host }: PluginRequest) {
-  return { local: localHost(host) };
+export function load({ host, query }: PluginRequest) {
+  return { local: localHost(host), method: typeof query.method === 'string' ? query.method : undefined };
 }
 
 export function localHost(host: string | null) {
@@ -96,7 +97,7 @@ export class StudioMonitor {
     const entry = this.calls.get(key);
     if (!entry) return;
     const { run, monitor } = entry;
-    return { run, trace: 'finishedAt' in run ? monitor.trace(run.runId) : undefined };
+    return { run, observation: observeCall(run), trace: 'finishedAt' in run ? monitor.trace(run.runId) : undefined };
   }
 
   private clear() {

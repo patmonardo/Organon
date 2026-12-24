@@ -98,3 +98,46 @@ Changing the naming or endpoint conventions requires checking both places.
 The property writer index also relies on graph kind and ID within a single
 local graph. Explicit provider identities stay outside it. Keep these checks
 in BaseFrame while reviewing the Components.
+
+## 11 · Inline fixed-hop expansion
+
+The [Pinakes example and limits](compute/FLOWQUERY-COMPUTE-PARITY.md#inline-fixed-hop-expansion)
+connect Studio's typed MATCH to a Rust Statement. The former 31-Link gate
+rejected the Directory before matching. The inline adapter now checks each
+hop against the actual graph. A complete Directory walk agrees with the
+FlowQuery reference on method paths and both Link identities.
+
+## 12 · Target Node filters
+
+[Target filtering before expansion](compute/FLOWQUERY-COMPUTE-PARITY.md#target-filtering-before-expansion)
+connects a Directory property map to the same Node constraints in the
+admission check and the Polars joins. The Studio example finds the five
+Frames that declare a method named collect. The hub test shows when a
+target filter allows a previously rejected walk. Parallel witnesses,
+repeated Node bindings and replay remain covered.
+
+## 13 · WHERE across bindings
+
+[Inline WHERE comparisons](FLOWQUERY-EXPRESSION-PARITY.md#inline-where-comparisons)
+connect the Studio GQL reader and BF scripts to the Kernel's existing
+`where_expr` operation. The [Shared methods study](http://localhost:3000/baseframe?study=directory&query=shared)
+compares two Method names and preserves the four Links behind each row.
+Admission still counts path prefixes before WHERE.
+
+## 14 · DISTINCT, ORDER BY and LIMIT
+
+[Ordered Directory results](FLOWQUERY-EXPRESSION-PARITY.md#ordered-directory-results)
+connect the inline query to the Kernel's existing projection, grouping,
+stable sort and limit operations. [Distinct Plugins](http://localhost:3000/baseframe?study=directory&query=distinct)
+returns three Plugin names and retains the two contributing paths for each.
+Selecting a path shows the original method identities and predicate values.
+
+## 15 · Grouped WITH and COUNT
+
+[Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+groups the Step 13 walk by Plugin name. Select a number to inspect the
+group key, each count input and the original paths. The Agent checks the
+Kernel result against the Plugin declarations.
+[Inline grouped WITH](FLOWQUERY-EXPRESSION-PARITY.md#inline-grouped-with)
+defines the scope. [Exemplar 034](../../../../Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md#in-studio-what-does-the-2-mean)
+asks what counts as one observation.

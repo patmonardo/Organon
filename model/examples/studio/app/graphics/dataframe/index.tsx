@@ -25,6 +25,7 @@ const doctrine = [
 ] as const;
 const lessons = [...bakery, ...doctrine];
 type Lesson = typeof lessons[number][0];
+const examples = [['basic', 'Filter & select'], ['after', 'Filter after window'], ['before', 'Filter before window']] as const;
 
 function Experiment({ lesson, model }: { lesson: Lesson; model: DataFrameModel }) {
   switch (lesson) {
@@ -41,6 +42,12 @@ export default function DataFrame({ model, route }: { model: DataFrameModel; rou
     lessons.find(([id]) => id === model.initial)?.[0] ?? 'arithmetic');
 
   const [studies, setStudies] = useState(Boolean(model.initial));
+  const [example, setExample] = useState(model.example);
+  function openWorkspace(id: DataFrameModel['example']) {
+    setExample(id);
+    setStudies(false);
+    window.history.replaceState(null, '', id === 'basic' ? route : route + '?example=' + id);
+  }
   function choose(id: Lesson) {
     setStudies(true);
     setLesson(id);
@@ -55,11 +62,22 @@ export default function DataFrame({ model, route }: { model: DataFrameModel; rou
           className="rounded-md px-3 py-1.5 text-sm font-medium aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-sm"
           onClick={() => {
             if (i) choose(lesson);
-            else { setStudies(false); window.history.replaceState(null, '', route); }
+            else openWorkspace(example);
           }}>{title}</button>)}
       </div>
     </header>
-    <div hidden={studies}><Workspace model={model} /></div>
+    <div hidden={studies} className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="DataFrame examples">
+        {examples.map(([id, title]) => <button key={id} aria-pressed={example === id} onClick={() => openWorkspace(id)}
+          className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium hover:bg-blue-100 aria-pressed:bg-blue-700 aria-pressed:text-white">
+          {title}
+        </button>)}
+      </div>
+      {example !== 'basic' && <p className="text-sm text-slate-700">
+        <strong>046 · Windows</strong> — Does event 101 count toward the red mean? Collect both examples and compare the mean and previous event for 102.
+      </p>}
+      <Workspace key={example} model={model} example={example} />
+    </div>
     {studies && <>
       <p className="text-sm text-slate-600">Recorded GDS results · {lessons.length} studies</p>
       <div className="space-y-2" role="group" aria-label="DataFrame lessons">
@@ -72,6 +90,8 @@ export default function DataFrame({ model, route }: { model: DataFrameModel; rou
             </button>)}
           </div>)}
       </div>
+      {lesson === 'windows' && <button className="text-sm font-semibold text-blue-700 hover:underline"
+        onClick={() => openWorkspace('after')}>Try these events in the workspace →</button>}
       <Experiment lesson={lesson} model={model} />
     </>}
   </main>;

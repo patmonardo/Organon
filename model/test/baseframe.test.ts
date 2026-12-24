@@ -72,10 +72,191 @@ describe('BaseFrame Plugin', () => {
     expect(anonymous.path.links[0].variable).toBe('edge2');
   });
 
+  it('round-trips longer fixed chains and enforces the inline depth bound', () => {
+    const chain = (count: number) => 'MATCH (n0)' +
+      Array.from({ length: count }, (_, i) => '-[e' + i + ']->(n' + (i + 1) + ')').join('') + ' RETURN n0';
+    const longest = BF.parseGql(chain(8), graph);
+    expect(BF.parseGql(BF.notation(longest), graph)).toEqual(longest);
+    expect(() => BF.parseGql(chain(9), graph)).toThrow(/8 hops/);
+    expect(BF.Program.safeParse({ ...longest, path: { ...longest.path,
+      links: [...longest.path.links, outgoing('extra', node('n9')).pattern] } }).success).toBe(false);
+  });
+
+  it('compiles the same WHERE comparisons from typed BF, a script and GQL', () => {
+    const { gql_where } = BF;
+    const filtered = gql_where(path, gql_col('t', 'form').ne(gql_col('m', 'form')), gql_col('r', 'kind').eq('HAS_LEMMA'));
+    const expected = { ...program, path: filtered };
+    const script = initialScript.replace('const result = gql_return(graph, path,', `
+      const selected = gql_where(path,
+        gql_col("t", "form").ne(gql_col("m", "form")),
+        gql_col("r", "kind").eq("HAS_LEMMA"),
+      );
+      const result = gql_return(graph, selected,`);
+    expect(BF.parseScript(script)).toEqual(expected);
+    expect(BF.parseGql(BF.notation(expected), graph)).toEqual(expected);
+    expect(BF.notation(expected)).toContain('WHERE t.form <> m.form AND r.kind = "HAS_LEMMA"');
+    expect(path.where).toBeUndefined();
+    expect(() => BF.parseScript(script.replace('.ne(', '.constructor('))).toThrow(/Unknown comparison/);
+  });
+
+  it('checks scope, types and limits before sending WHERE to the Kernel', () => {
+    const source = { ...graph, nodes: [...graph.nodes, { name: 'count', ...DF.i64([3, null, 1]) }] };
+    const read = (predicate: string) => BF.parseGql('MATCH (t)-[]->(m) where ' + predicate + ' RETURN m', source);
+    for (const op of ['=', '<>', '<', '<=', '>', '>=']) {
+      const p = read('t.count ' + op + ' m.count and t.count >= 0.5');
+      expect(BF.parseGql(BF.notation(p), source)).toEqual(p);
+    }
+    expect(read('t.count = null').path.where?.[0].right).toBeNull();
+    for (const bad of ['t.count = "3"', 't.form = m.count', 't.form > "a"', 't.count < null',
+      't.missing = m.form', 'edge1.id = t.id', 't.id = edge1.id', 't.id = m', 't.id == m.id',
+      't.id = m.id OR true', 't.id = m.id AND', Array(9).fill('t.id = m.id').join(' AND ')]) {
+      expect(() => read(bad), bad).toThrow();
+    }
+  });
+
+  it('checks WHERE against the returned bindings even on unprojected fields', async () => {
+    const api = studioApi({ kernel: { name: 'test', run: vi.fn(async () => ({ ok: true, output })) } });
+    const select = (op: '=' | '<>') => ({ ...program,
+      path: BF.gql_where(path, gql_col('t', 'label').compare(op, gql_col('m', 'label'))) });
+    await expect(api.baseframe.collect(select('<>'))).resolves.toMatchObject({ ok: true });
+    await expect(api.baseframe.collect(select('='))).rejects.toThrow(/fails WHERE/);
+  });
+
+  it('round-trips ordered distinct projections and ordinary hidden sort keys', () => {
+    const grouped = BF.gql_return_distinct(graph, path, ...program.returns);
+    const ordered = BF.order_by(grouped, BF.asc('lemma'), BF.desc(gql_col('t', 'form')));
+    const page = BF.limit(ordered, 0);
+    const script = initialScript.replace('gql_return(', 'gql_return_distinct(') + `
+      const ranked = order_by(result, asc("lemma"), desc(gql_col("t", "form")));
+      limit(ranked, 0);`;
+    expect(BF.parseScript(script)).toEqual(page);
+    expect(BF.parseGql(BF.notation(page), graph)).toEqual(page);
+    expect(BF.notation(page)).toContain('ORDER BY lemma ASC, t.form DESC\nLIMIT 0');
+    expect(BF.parseGql('match (t) return t.form as word order by t.id desc, word limit 2;', graph)).toEqual(
+      BF.limit(BF.order_by(gql_return(graph, matching(node('t')), gql_col('t', 'form').alias('word')),
+        BF.desc(gql_col('t', 'id')), BF.asc('word')), 2));
+    expect(program).not.toHaveProperty('distinct');
+    expect(grouped).not.toHaveProperty('orderBy');
+    expect(ordered).not.toHaveProperty('limit');
+  });
+
+  it('enforces ORDER BY scope, modifier order and integer limits', () => {
+    for (const clause of ['t ORDER BY missing', 't ORDER BY edge1.id', 't ORDER BY t.missing',
+      'DISTINCT t.form AS word ORDER BY t.id', 't ORDER BY t ASC DESC', 't LIMIT 1 ORDER BY t',
+      't LIMIT -1', 't LIMIT 1.5', 't LIMIT 4294967296', 't LIMIT 2 LIMIT 1', 't ORDER BY',
+      't ORDER BY ' + Array(33).fill('t').join(', ')]) {
+      expect(() => BF.parseGql('MATCH (t)-[]->(m) RETURN ' + clause, graph), clause).toThrow();
+    }
+    expect(() => BF.order_by(BF.limit(program, 2), BF.asc('link'))).toThrow(/precede LIMIT/);
+    expect(() => BF.limit(BF.limit(program, 0), 2)).toThrow(/Duplicate/);
+    expect(() => BF.parseScript(initialScript + 'order_by(result, eval("token"));')).toThrow(/asc or desc/);
+  });
+
+  it('closes the graph scope at a grouped WITH and returns the aliases in authored order', () => {
+    const match = 'MATCH (t:Token)-[r:HAS_LEMMA]->(m:Lemma) ';
+    const group = 'WITH t.form AS token, count(r.id) AS links ';
+    const query = BF.parseGql(match + group + 'RETURN links, token ORDER BY links DESC', graph);
+    expect(query).toEqual(BF.order_by(gql_return(graph, path,
+      gql_col('r', 'id').count().alias('links'), gql_col('t', 'form').alias('token')), BF.desc('links')));
+    expect(BF.parseGql(BF.notation(query), graph)).toEqual(query);
+    expect(BF.schemaOf(query)).toEqual([{ name: 'links', dtype: 'i64' }, { name: 'token', dtype: 'str' }]);
+    for (const suffix of [
+      'WITH count(r.id) AS links RETURN links', 'WITH t.id AS token RETURN token',
+      'WITH t.id AS n, count(r.id) AS n RETURN n', group + 'RETURN token',
+      group + 'RETURN token, token', group + 'RETURN links, t.form',
+      group + 'RETURN DISTINCT links, token', group + 'RETURN links, token ORDER BY t.form',
+      'WITH t.id AS token, count(r.unknown) AS n RETURN token, n',
+    ]) expect(() => BF.parseGql(match + suffix, graph), suffix).toThrow();
+  });
+
+  it('recounts non-null inputs and rejects a split group or a fabricated count', async () => {
+    const source = knowledge_graph(nodes, tbl_def({
+      id: str(['a', 'b']), source: str(['t1', 't1']), target: str(['run', 'run']),
+      kind: str(['HAS_LEMMA', 'HAS_LEMMA']), note: str(['known', null]),
+    }));
+    const query = gql_return(source, path, gql_col('t', 'form').alias('token'), gql_col('r', 'note').count().alias('known'));
+    const a = { t: 't1', r: 'a', m: 'run' }, b = { ...a, r: 'b' };
+    const reply = (counts: number[], bindings: BF.Result['bindings']) => ({ ok: true, output: {
+      table: { columns: BF.schemaOf(query).map(field => ({ ...field, nulls: 0,
+        distinct: field.name === 'known' ? new Set(counts).size : 1 })),
+        rows: counts.map(known => ({ token: 'runs', known })), plan: output.table.plan }, bindings,
+    } });
+    const valid = reply([1], [[a, b]]);
+    const run = vi.fn().mockResolvedValueOnce(valid).mockResolvedValueOnce(reply([2], [[a, b]]))
+      .mockResolvedValueOnce(reply([1, 0], [[a], [b]]));
+    const { baseframe } = studioApi({ kernel: { name: 'test', run } });
+    await expect(baseframe.collect(query)).resolves.toMatchObject(valid);
+    await expect(baseframe.collect(query)).rejects.toThrow(/COUNT differs/);
+    await expect(baseframe.collect(query)).rejects.toThrow(/Duplicate group key/);
+  });
+
+  it('validates the full DISTINCT group, tuple uniqueness, order and page size', async () => {
+    const grouped = BF.gql_return_distinct(graph, path, gql_col('t', 'form').alias('token'));
+    const query = BF.order_by(grouped, BF.asc('token'));
+    const a = { t: 't1', r: 'a', m: 'run' }, b = { ...a, r: 'b' }, c = output.bindings[0];
+    const reply = (tokens: string[], bindings: BF.Result['bindings']) => ({ ok: true, output: {
+      table: { columns: [{ name: 'token', dtype: 'str', nulls: 0, distinct: new Set(tokens).size }],
+        rows: tokens.map(token => ({ token })), plan: output.table.plan }, bindings,
+    } });
+    const valid = reply(['ran', 'runs'], [[c], [a, b]]);
+    const run = vi.fn().mockResolvedValueOnce(valid)
+      .mockResolvedValueOnce(reply(['runs'], [[a, c]]))
+      .mockResolvedValueOnce(reply(['runs'], [[a, a]]))
+      .mockResolvedValueOnce(reply(['runs', 'runs'], [[a], [b]]))
+      .mockResolvedValueOnce(reply(['runs', 'ran'], [[a, b], [c]]))
+      .mockResolvedValueOnce(reply(['runs'], [a]))
+      .mockResolvedValueOnce(valid);
+    const { baseframe } = studioApi({ kernel: { name: 'test', run } });
+    await expect(baseframe.collect(query)).resolves.toMatchObject(valid);
+    await expect(baseframe.collect(query)).rejects.toThrow(/Projection/);
+    await expect(baseframe.collect(query)).rejects.toThrow(/Duplicate path/);
+    await expect(baseframe.collect(query)).rejects.toThrow(/Duplicate DISTINCT/);
+    await expect(baseframe.collect(query)).rejects.toThrow(/ORDER BY/);
+    await expect(baseframe.collect(query)).rejects.toThrow(/binding shape/);
+    await expect(baseframe.collect(BF.limit(query, 1))).rejects.toThrow(/LIMIT/);
+  });
+
+  it('round-trips typed Node properties across BF declarations, GQL and the wire', () => {
+    const source = knowledge_graph(tbl_def({
+      id: str(['m']), label: str(['Method']), name: str(['collect']), enabled: DF.bool([true]),
+      rank: DF.i64([1]), score: DF.f64([1.5]), note: str([null]),
+    }));
+    const target = node('m').with_label('Method').with_identity('m').with_property('name', 'collect')
+      .with_property('enabled', true).with_property('rank', 1).with_property('score', 1.5).with_property('note', null);
+    const expected = gql_return(source, matching(target), gql_col('m', 'id').alias('id'));
+    const query = `MATCH (m:Method {name: "collect", id: 'm', enabled: true, rank: 1, score: 1.5, note: null})
+      RETURN m AS id`;
+    expect(BF.parseGql(query, source)).toEqual(expected);
+    expect(BF.parseGql(BF.notation(expected), source)).toEqual(expected);
+    expect(BF.parseScript(`
+      const n = tbl_def({id:str(["m"]),label:str(["Method"]),name:str(["collect"]),enabled:bool([true]),
+        rank:i64([1]),score:f64([1.5]),note:str([null])});
+      const g = knowledge_graph(n);
+      const p = matching(node("m").with_label("Method").with_identity("m").with_property("name", "collect")
+        .with_property("enabled", true).with_property("rank", 1).with_property("score", 1.5).with_property("note", null));
+      gql_return(g, p, gql_col("m","id").alias("id"));
+    `)).toEqual(expected);
+    for (const fields of ['name: false', 'missing: null', 'rank: 1.5', 'rank: 9007199254740992',
+      'id: "m", id: "n"', 'note: null, note: "text"', 'name: col("id")', 'enabled: "true"']) {
+      expect(() => BF.parseGql('MATCH (m {' + fields + '}) RETURN m', source)).toThrow();
+    }
+  });
+
+  it('checks unprojected properties and metadata on returned witnesses', async () => {
+    const run = vi.fn(async () => ({ ok: true, output }));
+    const api = studioApi({ kernel: { name: 'test', run } });
+    const source = { nodes: [...graph.nodes, { name: '_label', ...str([null, 'Verb', null]) }],
+      links: [...graph.links, { name: '_type', ...str([null, null, 'LEMMA']) }] };
+    const match = (label: string) => BF.parseGql(`MATCH (t:Verb)-[r:LEMMA]->(m {label: "${label}"})
+      RETURN t.form AS token, r.id AS link, m.form AS lemma`, source);
+    await expect(api.baseframe.collect(match('Lemma'))).resolves.toMatchObject({ ok: true });
+    await expect(api.baseframe.collect(match('Token'))).rejects.toThrow(/property binding/);
+  });
+
   it('refuses invalid GQL locally and never binds a projection to an anonymous Link by accident', () => {
     for (const source of [
       'MATCH (t) RETURN t.missing', 'MATCH (t) RETURN t, t',
-      'MATCH (t)-[]->(m) RETURN edge1', 'MATCH (t)-[]->(m)-[]->(p)-[]->(q) RETURN t',
+      'MATCH (t)-[]->(m) RETURN edge1', 'MATCH (t)-[r]->(m)-[r]->(q) RETURN t',
       'MATCH (t {id: 123}) RETURN t', 'MATCH (t) RETURN t; MATCH (m) RETURN m',
       'MATCH (t) DELETE t', 'MATCH (t) RETURN t,', 'MATCH (t) RETURN count(t)',
     ]) expect(() => BF.parseGql(source, graph)).toThrow();
@@ -98,6 +279,25 @@ describe('BaseFrame Plugin', () => {
       await expect(api.baseframe.collect.fromJson({ ...program, path: { ...path, links: hops } })).rejects.toThrow();
     }
     expect(run).not.toHaveBeenCalled();
+  });
+
+  it('shows the submitted GQL and separates returned groups from contributing paths in Monitor', async () => {
+    const query = gql_return(graph, path, gql_col('t', 'form').alias('word'), gql_col('r', 'id').count().alias('links'));
+    const result = {
+      bindings: [[{ t: 't1', r: 'a', m: 'run' }, { t: 't1', r: 'b', m: 'run' }], output.bindings],
+      table: { plan: output.table.plan, columns: BF.schemaOf(query).map(c => ({ ...c, nulls: 0, distinct: 2 })),
+        rows: [{ word: 'runs', links: 2 }, { word: 'ran', links: 1 }] },
+    };
+    const monitor = new StudioMonitor();
+    const api = studioApi({ monitor, kernel: { name: 'test', run: async () => ({ ok: true, output: result }) } });
+    await api.baseframe.collect(query);
+    const [call] = monitor.state().calls;
+    const observation = monitor.detail(call.key)?.observation;
+    expect(observation?.gql).toBe(BF.notation(query));
+    expect(observation?.facts).toContainEqual(['Returned rows', '2']);
+    expect(observation?.facts).toContainEqual(['Contributing paths', '3']);
+    await monitor.control('replay', call.key);
+    expect(monitor.detail(monitor.state().calls[1].key)?.observation).toEqual(observation);
   });
 
   it('holds, steps and replays a validated Collections query', async () => {

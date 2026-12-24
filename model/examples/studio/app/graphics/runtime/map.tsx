@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { methodHref } from '../../data/pinakes/entries';
 import { RuntimeNav } from '../runtime-nav';
 import { H1 } from '../../runtime/ui';
 import type { CodeMapModel } from '../../model/runtime';
@@ -34,7 +35,7 @@ export function CodeMap({ data }: { data: CodeMapModel }) {
           <p className="leading-6 text-slate-600">{current.summary}</p>
           {current.methods && <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-slate-600">Plugin methods</span>
-            {current.methods.map(id => <code key={id} className="rounded bg-slate-100 px-2 py-1 [overflow-wrap:anywhere]">{id}</code>)}
+            {current.methods.map(id => <Link key={id} href={methodHref(id)} className="rounded bg-blue-50 px-2 py-1 font-mono text-blue-700 hover:underline [overflow-wrap:anywhere]">{id}</Link>)}
           </div>}
           {!available && <p className="text-sm text-amber-800">Open Studio on localhost in the Organon checkout to read source files.</p>}
         </header>

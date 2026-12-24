@@ -1,5 +1,8 @@
 import { frameScript } from '../frame-script';
-import { gql_col, gql_return, incoming, knowledge_graph, matching, node, outgoing, type Program } from './functions';
+import {
+  asc, desc, gql_col, gql_return, gql_return_distinct, gql_where, incoming, knowledge_graph,
+  limit, matching, node, order_by, outgoing, type Program,
+} from './functions';
 
 export { Script } from '../frame-script';
 export const initialScript = `const nodes = tbl_def({
@@ -52,7 +55,13 @@ export function parseScript(text: string): Program {
       const method = identifier();
       if (method === 'with_label') value = value.with_label(argument());
       else if (method === 'with_identity') value = value.with_identity(argument());
-      else fail('Unknown Node method ' + method);
+      else if (method === 'with_property') {
+        take('(');
+        const name = string();
+        take(',');
+        value = value.with_property(name, scalar());
+        take(')');
+      } else fail('Unknown Node method ' + method);
     }
     return value;
   }
@@ -68,32 +77,77 @@ export function parseScript(text: string): Program {
     take('.'); take('with_type');
     return link.with_type(argument());
   }
-  function projection() {
+  function field() {
     take('gql_col'); take('(');
     const variable = string();
     take(',');
     const field = string();
-    take(')'); take('.'); take('alias');
-    return gql_col(variable, field).alias(argument());
+    take(')');
+    return gql_col(variable, field);
+  }
+  function projection() {
+    const column = field();
+    take('.');
+    const count = peek() === 'count';
+    if (count) { take('count'); take('('); take(')'); take('.'); }
+    take('alias');
+    return (count ? column.count() : column).alias(argument());
+  }
+  function sortKey() {
+    const direction = identifier();
+    if (direction !== 'asc' && direction !== 'desc') return fail('Use asc or desc for an order key');
+    take('(');
+    const key = peek() === 'gql_col' ? field() : string();
+    take(')');
+    return (direction === 'asc' ? asc : desc)(key);
+  }
+  function comparison() {
+    const left = field();
+    take('.');
+    const op = identifier();
+    if (op !== 'eq' && op !== 'ne' && op !== 'lt' && op !== 'le' && op !== 'gt' && op !== 'ge') {
+      return fail('Unknown comparison ' + op);
+    }
+    take('(');
+    const right = peek() === 'gql_col' ? field() : scalar();
+    take(')');
+    return left[op](right);
   }
 
+  const results = new Map<string, Program>();
   while (peek()) {
     const declaration = peek() === 'const';
     if (declaration) take('const');
     const key = declaration ? identifier() : '';
-    if (tables.has(key) || graphs.has(key) || paths.has(key)) fail('Duplicate binding ' + key);
+    if (tables.has(key) || graphs.has(key) || paths.has(key) || results.has(key)) fail('Duplicate binding ' + key);
     if (declaration) take('=');
     const fn = identifier();
     take('(');
-    if (fn === 'gql_return') {
+    let result: Program | undefined;
+    if (fn === 'gql_return' || fn === 'gql_return_distinct') {
       const graph = read(graphs, 'graph');
       take(',');
       const path = read(paths, 'path');
       take(',');
       const fields = list(')', projection);
+      result = (fn === 'gql_return' ? gql_return : gql_return_distinct)(graph, path, ...fields);
+    } else if (fn === 'order_by' || fn === 'limit') {
+      const input = read(results, 'result');
+      take(',');
+      if (fn === 'order_by') result = order_by(input, ...list(')', sortKey));
+      else {
+        const count = scalar();
+        if (typeof count !== 'number') return fail('Expected a numeric limit');
+        take(')');
+        result = limit(input, count);
+      }
+    }
+    if (result) {
       if (peek() === ';') take(';');
-      if (peek()) fail('Expected gql_return to be the final statement');
-      return gql_return(graph, path, ...fields);
+      if (!peek()) return result;
+      if (!declaration) fail('Name the result before applying order_by or limit');
+      results.set(key, result);
+      continue;
     }
     if (!declaration) fail('Use const to name a table, graph or path');
     switch (fn) {
@@ -112,11 +166,23 @@ export function parseScript(text: string): Program {
         paths.set(key, matching(start, hops));
         break;
       }
+      case 'gql_where': {
+        const input = read(paths, 'path');
+        take(',');
+        const conditions = [comparison()];
+        while (peek() === ',') {
+          take(',');
+          if (peek() === ')') break;
+          conditions.push(comparison());
+        }
+        paths.set(key, gql_where(input, ...conditions));
+        break;
+      }
       default: fail('Unknown BF function ' + fn);
     }
     if (peek() === ',') take(',');
     take(')');
     if (peek() === ';') take(';');
   }
-  return fail('Finish the script with gql_return');
+  return fail('Finish the script with a projection, order_by or limit');
 }

@@ -181,6 +181,9 @@ it('links to each installed Plugin from Studio', () => {
 
 it('uses the installed schema, React controls and adapter to show the Studio inventory', () => {
   const html = renderToStaticMarkup(RuntimePage());
+  expect(html).toContain('/studio/baseframe/collect');
+  expect(html).toContain('gds.collections.baseframeCollect');
+  expect(html).toContain('/monitor?method=baseframe.collect');
   for (const { path } of runtimeModules) expect(html).toContain(path);
 });
 

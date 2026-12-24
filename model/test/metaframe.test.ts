@@ -66,9 +66,16 @@ it('holds, steps and replays a single MetaFrame request with the admission recor
   expect(held).toMatchObject({ status: 'held', model: 'gds.collections.metaframeCollect' });
   expect(GdsTsjsonRequestSchema.parse(monitor.detail(held.key)!.run.request.input))
     .toMatchObject({ op: 'metaframeCollect', program });
+  const proposal = monitor.detail(held.key)?.observation;
+  expect(proposal?.methods).toEqual(['metaframe.collect']);
+  expect(proposal?.facts).toContainEqual(['Proposed', 'token_len, is_long, lemma_len, verb_flag']);
+  expect(proposal?.facts.some(([name]) => name === 'Admitted')).toBe(false);
   expect(run).not.toHaveBeenCalled();
   monitor.control('step');
   expect(await pending).toMatchObject({ ok: true, output });
+  const returned = monitor.detail(held.key)?.observation;
+  expect(returned?.facts).toContainEqual(['Admitted', 'token_len, is_long']);
+  expect(returned?.facts).toContainEqual(['Refused', 'lemma_len · unrealizable, verb_flag · contradicts-essence']);
   monitor.control('resume');
   expect(await monitor.control('replay', held.key)).toEqual({ ok: true, output });
   expect(run).toHaveBeenCalledOnce();

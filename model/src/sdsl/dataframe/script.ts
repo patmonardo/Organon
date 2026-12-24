@@ -1,7 +1,7 @@
 // The Studio editor accepts DF declarations and calls only. No JavaScript
 // evaluation, property lookup on user objects, imports, or host bindings.
 import { z } from 'zod';
-import { col, Expr, filter, select } from './functions';
+import { col, Expr, filter, select, WindowExpr } from './functions';
 import { Operator, Program } from './schema';
 
 import { frameScript } from '../frame-script';
@@ -19,18 +19,22 @@ const result = select(
   col("score").mul(2).alias("double"),
 );`;
 
-type Binding = Expr | Program;
+type Binding = Expr | WindowExpr | Program;
 
 export function parseScript(text: string): Program {
   const { peek, fail: report, take, identifier, literal, scalar, list, table } = frameScript(text);
   const fail: (message: string) => never = report;
   const names = new Map<string, Binding>();
   function expression(value: Binding): Expr {
+    if (value instanceof WindowExpr) fail('Use a window in select and reference its output in the next step');
     if (!(value instanceof Expr)) fail('Expected a column expression');
     return value;
   }
+  function projection(value: Binding) {
+    return value instanceof WindowExpr ? value : expression(value);
+  }
   function frame(value: Binding): Program {
-    if (value instanceof Expr) fail('Expected a DataFrame');
+    if (value instanceof Expr || value instanceof WindowExpr) fail('Expected a DataFrame');
     return value;
   }
   function parse(depth: number): Binding {
@@ -53,7 +57,7 @@ export function parseScript(text: string): Program {
         case 'select': {
           const source = frame(parse(depth + 1));
           take(',');
-          return select(source, ...list(')', () => expression(parse(depth + 1))));
+          return select(source, ...list(')', () => projection(parse(depth + 1))));
         }
         default: fail('Unknown DF function ' + name);
       }
@@ -63,12 +67,27 @@ export function parseScript(text: string): Program {
     while (peek() === '.') {
       take('.');
       const method = identifier();
-      const expr = expression(value);
       take('(');
+      if (method === 'alias') {
+        value = projection(value).alias(z.string().parse(literal()));
+        take(')');
+        continue;
+      }
+      const expr = expression(value);
+      if (method === 'mean' || method === 'count' || method === 'shift') {
+        const periods = method === 'shift' ? z.number().parse(literal()) : undefined;
+        take(')'); take('.'); take('over'); take('(');
+        const by = z.string().parse(scalar());
+        if (periods !== undefined) {
+          take(',');
+          value = expr.shift(periods).over(by, z.string().parse(scalar()));
+        } else value = (method === 'mean' ? expr.mean() : expr.count()).over(by);
+        take(')');
+        continue;
+      }
       const arg = literal();
       take(')');
-      if (method === 'alias') value = expr.alias(z.string().parse(arg));
-      else if (method === 'eq' || method === 'ne') {
+      if (method === 'eq' || method === 'ne') {
         if (arg === null) fail('Expected a non-null value');
         value = expr[method](arg);
       } else {

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { H1 } from '@/runtime/ui';
 import type { load } from '@/model/monitor';
+import { examples } from '@/data/pinakes/methods';
 import { MonitorConsole } from './panel';
 
 export default function Monitor({ model }: { model: ReturnType<typeof load>; route: string }) {
@@ -12,7 +13,7 @@ export default function Monitor({ model }: { model: ReturnType<typeof load>; rou
         {' '}<Link href="/runtime" className="text-blue-700 underline">View installed runtime modules</Link>
       </p>
     </header>
-    {model.local ? <div className="overflow-hidden rounded-xl border border-slate-200"><MonitorConsole /></div>
+    {model.local ? <div className="overflow-hidden rounded-xl border border-slate-200"><MonitorConsole key={model.method} examples={examples} method={model.method} /></div>
       : <p>Open Studio on localhost to monitor Kernel requests.</p>}
   </main>;
 }

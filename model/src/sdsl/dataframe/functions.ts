@@ -1,4 +1,4 @@
-import { Program, type Expression, type Operator } from './schema';
+import { Program, type Expression, type Operator, type WindowProjection } from './schema';
 
 type Literal = string | number | boolean;
 type Series = ReturnType<typeof i64 | typeof f64 | typeof str | typeof bool>;
@@ -16,6 +16,11 @@ export function tbl_def(columns: Record<string, Series>): Program {
 }
 
 // Expression builders never cross the wire. A program carries plain TSJSON.
+export class WindowExpr {
+  constructor(readonly expression: WindowProjection) {}
+  alias(name: string) { return new WindowExpr({ ...this.expression, alias: name }); }
+}
+
 export class Expr {
   constructor(readonly expression: Expression) {}
   private apply(op: Operator, value: Literal) {
@@ -34,6 +39,15 @@ export class Expr {
   mul(value: number) { return this.apply('mul', value); }
   div(value: number) { return this.apply('div', value); }
   alias(name: string) { return new Expr({ ...this.expression, alias: name }); }
+  private window(window: WindowProjection['window']) {
+    if (this.expression.alias !== undefined) throw new Error('Alias the window result instead of its input');
+    return new WindowExpr({ input: this.expression, window });
+  }
+  mean() { return { over: (by: string) => this.window({ op: 'mean', by }) }; }
+  count() { return { over: (by: string) => this.window({ op: 'count', by }) }; }
+  shift(periods: number) {
+    return { over: (by: string, order: string) => this.window({ op: 'shift', by, order, periods }) };
+  }
 }
 
 export function col(column: string) { return new Expr({ column, ops: [] }); }
@@ -44,6 +58,6 @@ function append(frame: Program, step: Program['steps'][number]): Program {
 export function filter(frame: Program, predicate: Expr) {
   return append(frame, { op: 'filter', predicate: predicate.expression });
 }
-export function select(frame: Program, ...expressions: Expr[]) {
+export function select(frame: Program, ...expressions: (Expr | WindowExpr)[]) {
   return append(frame, { op: 'select', expressions: expressions.map(e => e.expression) });
 }

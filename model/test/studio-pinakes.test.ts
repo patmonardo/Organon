@@ -3,10 +3,13 @@ import { apiName } from '../src/sdsl/plugin-api';
 import { formCatalogSchema } from '../src/sdsl/form-catalog';
 import { formOperator } from '../src/sdsl/shell-component';
 import { parseGql, parseScript } from '../src/sdsl/baseframe';
+import { directorySources, findMethods, methodGroups, relatedMethods } from '../examples/studio/app/graphics/catalog/entries';
+import { examples, frameExample, methodCatalog } from '../examples/studio/app/data/pinakes/methods';
+import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
 import { operations } from '../examples/studio/plugin-api';
 import { pinakes, registry } from '../examples/studio/app/data/pinakes';
 import { directoryEntries } from '../examples/studio/app/data/pinakes/entries';
-import { coverageStudy, entryStudy, registrationStudy } from '../examples/studio/app/data/pinakes/baseframe';
+import { coverageStudy, entryStudy, registrationStudy, sharedMethodsStudy } from '../examples/studio/app/data/pinakes/baseframe';
 import recording from '../../gds/fixtures/collections/shell/shell_components.json';
 
 const catalog = {
@@ -106,4 +109,107 @@ it('compiles editable Directory GQL to the same programs as the original BF scri
   expect(custom.nodes).toEqual(graph.nodes);
   expect(custom.links).toEqual(graph.links);
   expect(custom.returns.map(p => p.alias)).toEqual(['p', 'm']);
+});
+
+it('admits the two-hop Directory query on the complete installed graph', () => {
+  const tree = directoryEntries(registry);
+  const graph = entryStudy(tree, tree.root.path).program;
+  expect(graph.links[0].values.length).toBeGreaterThan(31);
+  const query = parseGql(`MATCH (s:Application)-[:CONTAINS]->(p:Plugin)-[:CONTAINS]->(m:Method)
+    RETURN p.name AS plugin, m.key AS method, m.id AS path`, graph);
+  expect(query.path.links).toHaveLength(2);
+  expect(query.links).toEqual(graph.links);
+});
+
+it('checks shared methods against Plugin declarations and keeps the two Method identities distinct', () => {
+  const study = sharedMethodsStudy(registry);
+  expect(parseScript(study.script)).toEqual(study.program);
+  expect(parseGql(study.gql, study.program)).toEqual(study.program);
+  expect(study.gql).toContain('WHERE a.name = b.name');
+  expect(study.program.path.links.map(h => h.direction)).toEqual(['incoming', 'incoming', 'outgoing', 'outgoing']);
+  const shared = ['DataFrame', 'MetaFrame', 'LogicFrame', 'GraphFrame'].flatMap(plugin =>
+    ['collect', 'compile'].map(method => ({ plugin, method })));
+  expect(study.expected).toEqual(expect.arrayContaining(shared));
+  expect(study.expected.some(row => row.plugin === 'BaseFrame')).toBe(false);
+  study.verify([...study.expected].reverse());
+  expect(() => study.verify(study.expected.slice(1))).toThrow(/different Directory paths/);
+});
+
+it('orders distinct Directory Plugins before limiting and verifies the contributing methods', () => {
+  const study = sharedMethodsStudy(registry, 'distinct');
+  expect(parseGql(study.gql, study.program)).toEqual(study.program);
+  expect(study.gql).toContain('RETURN DISTINCT q.name AS plugin\nORDER BY plugin ASC\nLIMIT 3');
+  const names = [...new Set(sharedMethodsStudy(registry).expected.map(r => r.plugin))].sort().slice(0, 3);
+  expect(study.expected).toEqual(names.map(plugin => ({ plugin })));
+  expect(() => study.verify([...study.expected].reverse())).toThrow(/different Directory paths/);
+  const tree = directoryEntries(registry);
+  const bindings = names.map(plugin => [...tree.entries.values()].filter(e =>
+    e.label === 'Method' && e.plugin.name === plugin && ['compile', 'collect'].includes(e.name)).map(e => ({ b: e.path })));
+  const result = { bindings, table: { rows: study.expected, columns: [], plan: { authored: 'MATCH', optimized: 'MATCH' } } };
+  study.verifyResult(result);
+  bindings[0].pop();
+  expect(() => study.verifyResult(result)).toThrow(/contributing methods/);
+});
+
+it('counts shared method pairs per Plugin from the same Directory walk', () => {
+  const study = sharedMethodsStudy(registry, 'counts');
+  expect(parseScript(study.script)).toEqual(parseGql(study.gql, study.program));
+  expect(study.program.path).toEqual(sharedMethodsStudy(registry).program.path);
+  expect(study.expected).toEqual(['DataFrame', 'GraphFrame', 'LogicFrame', 'MetaFrame']
+    .map(plugin => ({ plugin, methods: 2 })));
+  expect(() => study.verify([{ plugin: 'DataFrame', methods: 8 }])).toThrow(/different Directory paths/);
+});
+
+it('joins declared API methods to Directory paths and only runs installed DirectCollect examples', () => {
+  const { methods } = methodCatalog();
+  const entries = directoryEntries(registry).entries;
+  expect(methods.map(m => m.id)).toEqual(registry.flatMap(p => p.methods.map(m => m.id)));
+  for (const method of methods) {
+    expect(entries.get(method.path)?.id).toBe(method.id);
+    for (const model of method.models) expect(runtimeContract(model)?.methods).toContain(method.id);
+    if (method.direct) expect(frameExample(method.id)).toEqual(JSON.parse(method.example));
+    else expect(frameExample(method.id)).toBeUndefined();
+  }
+  expect(examples.map(e => e.id)).toEqual(['dataframe.collect', 'baseframe.collect', 'metaframe.collect',
+    'logicframe.collect', 'graphframe.collect']);
+  expect(frameExample('unknown.collect')).toBeUndefined();
+  expect(methods.find(m => m.id === 'supplierDashboard.overview')?.path).toBe('/studio/supplier-dashboard/overview');
+  expect(methods.find(m => m.id === 'baseframe.compile')?.models).toEqual([]);
+  expect(methods.find(m => m.id === 'analytics.query')?.models).toContain('gds.form_eval.preview');
+});
+
+it('accounts for each declared method once on both axes of the Catalog map and matrix', () => {
+  const { plugins, methods, root } = methodCatalog();
+  const sources = directorySources(methods);
+  expect(plugins.map(p => p.path)).toEqual(registry.map(p => root.path + '/' + p.id));
+  expect(sources.reduce((n, source) => n + source.count, 0)).toBe(methods.length);
+  for (const plugin of plugins) {
+    const owned = methods.filter(m => m.plugin === plugin.id);
+    for (const source of sources) {
+      const count = source.links.find(l => l.plugin === plugin.id)?.count ?? 0;
+      expect(findMethods(owned, '', source.name)).toHaveLength(count);
+    }
+  }
+  // Full text includes the MetaFrame method that reads BaseFrame evidence.
+  expect(findMethods(methods, 'BaseFrame', 'Recording').map(m => m.id)).toEqual([
+    'baseframe.walks', 'baseframe.surprisal', 'metaframe.rows',
+  ]);
+  const base = methods.filter(m => m.plugin === 'baseframe');
+  expect(findMethods(base, '', 'Recording').map(m => m.id)).toEqual(['baseframe.walks', 'baseframe.surprisal']);
+  expect(findMethods(methods, '/studio/supplier-dashboard/overview', '').map(m => m.id)).toEqual(['supplierDashboard.overview']);
+});
+
+it('separates a shared method name from a shared Kernel contract', () => {
+  const { methods } = methodCatalog();
+  const resolve = (id: string) => relatedMethods(methods, methods.find(m => m.id === id)!);
+  const collect = resolve('baseframe.collect');
+  expect(collect.peers).toHaveLength(4);
+  expect(collect.contracts).toEqual([{ model: 'gds.collections.baseframeCollect', shared: [] }]);
+  const preview = resolve('catalog.preview');
+  expect(preview.contracts[0].shared.map(m => m.id)).toEqual(['analytics.preview', 'analytics.query']);
+  const groups = methodGroups(methods);
+  expect(groups.find(g => g.id === 'shared')?.items.map(m => m.id)).toEqual([
+    'catalog.preview', 'catalog.evaluate', 'analytics.preview', 'analytics.query',
+  ]);
+  expect(groups.find(g => g.id === 'direct')?.items.map(m => m.id)).toEqual(examples.map(e => e.id));
 });

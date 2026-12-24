@@ -107,6 +107,39 @@ database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack
 
 ## Pinakes · Organon Directory
 
+### Follow one method
+
+Start in [Runtime](http://localhost:3000/runtime). Choose **BaseFrame** and
+alternate between **compile** and **collect**. Compilation stays in Studio.
+Collection crosses into the Kernel. The three panels give the names to
+look for at each boundary.
+
+```text
+Directory path               Plugin API          Kernel model
+/studio/baseframe/collect → baseframe.collect → gds.collections.baseframeCollect
+```
+
+[Pinakes in Catalog](http://localhost:3000/catalog?view=pinakes&method=baseframe.collect)
+reads the installed method declarations. Search for a Directory path,
+a method or a related Kernel model. Each example is a declared input.
+This view works independently of the FormServer connection and saved snapshots.
+
+In [Monitor](http://localhost:3000/monitor?method=metaframe.collect), choose
+**Pause** and **Collect example**. Which Features has the Model proposed?
+Choose **Step** and compare the proposals with the admissions and refusals.
+Choose **Resume** before running another example. Only installed DirectCollect
+examples are available here. The server supplies the input and the selected
+Workspace draft stays untouched.
+
+For a second experiment, minimize the connected Monitor and collect
+[Method counts](http://localhost:3000/baseframe?study=directory&query=counts).
+Reopen Monitor and compare **Returned rows** with **Contributing paths**.
+Expand the GQL to find the grouping key. The request identifies a Kernel
+contract. Several methods can share it, and a replay reuses a recorded reply.
+The Agent checks the reply separately after the wire returns.
+
+### Registry and coverage
+
 [Pinakes](app/data/pinakes/index.ts) compares Studio declarations with a
 Catalog observation. The Registry identifies each installed Plugin and its
 registered API methods. The first coverage study asks which operation and
@@ -140,19 +173,70 @@ RETURN p.id AS plugin, m.id AS method
 ```
 
 The [BaseFrame reader](../../src/sdsl/baseframe/gql.ts) accepts a single
-read-only MATCH and RETURN over the active study's inline graph. **Graph
+read-only MATCH, optional WHERE, RETURN, ORDER BY and LIMIT over the active study's inline graph. **Graph
 fields and GQL syntax** lists the available labels, types and properties.
 Use named Nodes, optional labels and quoted id filters. Links may be named
-or anonymous and must have a direction. Zero or one hop works on all three
-graphs. The two-hop limit of 31 input Links permits two hops on Coverage.
+or anonymous and must have a direction. In **Entries**, choose **Try two hops**
+and **Collect**. This follows both CONTAINS Links from Studio through each
+Plugin to every method. **Reset** restores the selected entry's query.
 A bare variable returns its id. A property without AS gets a column name
-such as `m_id`. WHERE, aggregation and updates are outside this subset.
+such as `m_id`. Aggregation and updates are outside this subset.
+
+Open [Shared methods](http://localhost:3000/baseframe?study=directory&query=shared).
+Choose **Collect**, then select a result cell to see the values compared
+by `WHERE a.name = b.name` and both Method identities. Try adding
+`AND b.name = "collect"` to the WHERE line and collect again. **Reset**
+restores the original query and the independent TypeScript preview.
+
+Use `=` or `<>` for equality or inequality, and `<`, `<=`, `>` or `>=` for
+numeric comparisons. Combine up to eight comparisons with AND.
+[Step 13](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-EXPRESSION-PARITY.md#inline-where-comparisons)
+describes the BF equivalent, null handling and FlowQuery checks.
+
+[Distinct Plugins](http://localhost:3000/baseframe?study=directory&query=distinct)
+keeps the Shared methods walk and changes the end of the query.
+
+```gql
+RETURN DISTINCT q.name AS plugin
+ORDER BY plugin ASC
+LIMIT 3
+```
+
+Choose **Collect** and switch between **Path 1** and **Path 2** to see
+which methods contributed to the selected Plugin. Change `ASC` to `DESC`
+or raise the limit to 4. DISTINCT groups the entire output tuple. Adding
+`, b.name AS method` to RETURN therefore separates the two methods again.
+Use multiple sort keys for ties, for example `ORDER BY plugin, method DESC`.
+After DISTINCT each sort key must appear in the projection.
+[Step 14](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-EXPRESSION-PARITY.md#ordered-directory-results)
+explains the binding groups and BF script.
+
+[Step 15 · Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+groups the same matches by Plugin. Choose **Collect**, select DataFrame's
+count and compare the Method ids on **Path 1** and **Path 2**.
+[Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md#in-studio-what-does-the-2-mean)
+explains what each path contributes. See [grouped WITH](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-EXPRESSION-PARITY.md#inline-grouped-with)
+for the equivalent BF script.
+
+In [Entries](http://localhost:3000/baseframe?study=directory), choose
+**Find collect** and **Collect**. Change the method name to `compile` and
+collect again. Select a row to inspect both Links.
+
+```gql
+MATCH (s:Application)-[a:CONTAINS]->(p:Plugin)-[b:CONTAINS]->(m:Method {name: "collect"})
+RETURN p.name AS plugin, m.key AS method, m.id AS path
+```
+
+Any Node can require multiple exact values, for example
+`(m:Method {name: "collect", key: "baseframe.collect"})`. Use strings,
+numbers, booleans or null matching the source columns. In BF scripts chain
+`with_property("name", "collect")` on a Node. Use `with_identity` for its id.
 
 Custom queries show their projected columns before collection. The Agent
 checks returned bindings and values. Only the study query also compares the
 complete result with its independent TypeScript preview. Changes clear the
-previous result. Studio keeps drafts in session storage per entry path,
-Registry and Coverage. **Reset** restores the current study query.
+previous result. Studio keeps a separate session draft for each query
+and Directory entry path. **Reset** restores the current study query.
 The **Original BaseFrame script** includes the source tables. **Compiled
 BaseFrame · TSJSON** shows the current pattern and projections.
 
@@ -183,7 +267,31 @@ leaves its requirement in the input graph but removes its matching path.
 
 ## Catalog
 
-[Catalog](http://localhost:3001/catalog) is a read-only System Plugin.
+[Catalog](http://localhost:3000/catalog) opens the Pinakes Directory. The
+tree follows Studio → Plugin → Method. Sections organize the display and
+leave Directory paths unchanged. Select a Plugin for its members, then a
+method for its example, source, related methods and Kernel contracts.
+
+**Map and Matrix.** Each band in the map represents the methods of one
+Plugin with one declared source. Select the band or its count in the
+[Matrix](http://localhost:3000/catalog?display=matrix). For example,
+[BaseFrame × Recording](http://localhost:3000/catalog?plugin=baseframe&source=Recording)
+contains the walks and surprisal studies. The radial diagram in the
+header has one spoke per Plugin and one dot per method. Gold dots mark
+DirectCollect.
+
+**Compare two relationships.** The five Frames share the name `collect`.
+Each has its own Kernel contract. By contrast,
+[Shared contracts](http://localhost:3000/catalog?set=shared) includes
+`catalog.preview` and `analytics.query` because both can use
+`gds.form_eval.preview`. The Directory describes declared relationships.
+Use Monitor to inspect a particular exchange.
+
+### FormServer
+
+[FormServer](http://localhost:3000/catalog?view=form) retains the read-only
+operation and resource browser. Opening the Directory does not run a
+FormServer request.
 The [Next page](app/(controller)/catalog/page.ts) calls the
 [Controller](app/controller/catalog.ts) named in the [declaration](catalog.ts).
 The Controller displays the [View](app/view/catalog.ts).
@@ -325,6 +433,32 @@ Kernel result afterward. Select a cell to inspect its series. Editing clears
 the previous result. BaseFrame uses the same column profiles and table for
 its source nodes, links and result projections.
 
+### Windows in the workspace
+
+[Filter after window](http://localhost:3001/dataframe?example=after) and
+[Filter before window](http://localhost:3001/dataframe?example=before)
+load the observations from [Doctrine 046](../../../gds/Doctrine/EXEMPLARS/dataframe/046-windows.md).
+Choose **Collect** in each. The five visible events stay in arrival order.
+Event 102 has signal 12 in both results. When event 101 contributes to the
+window, the red mean is 12 and the previous event is 101. Excluding 101
+first lowers the mean to 8 and leaves 102 without a predecessor.
+Compare the placement of FILTER and SELECT in **Plan**. Each example
+keeps a separate draft, and **Reset** applies to the open example.
+
+Inside `select`, these DF expressions attach a value to each input row.
+
+| Expression | Result within each run |
+| --- | --- |
+| `col("signal").mean().over("run")` | Numeric mean as f64, null when all values are null |
+| `col("signal").count().over("run")` | Number of non-null signals as i64 |
+| `col("event").shift(1).over("run", "tick")` | Previous event by ascending tick, null at the boundary |
+
+Use a unique ordering key within each group for an unambiguous predecessor.
+Shift takes an integer from −1,000 to 1,000. Negative periods look ahead.
+Name a window with `alias` and use that column in a subsequent step.
+
+### Collection API
+
 In TypeScript, import `DF` from the Model SDSL or use the generated API
 with a Kernel port and optional connected Monitor.
 
@@ -394,9 +528,12 @@ and `baseframe.collect`.
 The latter sends `gds.collections.baseframeCollect` to the
 [BaseFrame runner](../../../gds/src/applications/collections/direct/baseframe.rs).
 Each collection builds a temporary KnowledgeGraph. The inline DSL accepts
-zero, one or two hops and up to 32 projected fields. Two-hop walks accept
-up to 31 Links to bound the number of possible pairs. Node and single-hop
-matches use the DataFrame limit of 1,000 rows per table.
+zero to eight directed fixed hops and up to 32 projected fields. Input
+tables and the result each allow 1,000 rows. Before a multi-hop query runs,
+the Kernel [counts candidate paths](../../../gds/src/collections/dataset/base_frame/compute/FLOWQUERY-COMPUTE-PARITY.md#inline-fixed-hop-expansion)
+at each hop after filtering the target Node. A step with more than 1,000
+candidates fails even if a later constraint would remove some matches.
+Filter either endpoint or narrow the Link type to reduce the expansion.
 
 **Studies** opens two recorded Kernel studies
 from [Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
