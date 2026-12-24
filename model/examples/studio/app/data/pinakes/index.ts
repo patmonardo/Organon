@@ -1,18 +1,17 @@
 // Pinakes · Organon Directory. Registrations and observations have different lifetimes.
 import { apiName } from '@sdk/sdsl/plugin-api';
 import { application } from '../../components';
-import type { StudioApi } from '../../api.generated';
+import { compare, type Observation } from './coverage';
 import { operations } from '../../../plugin-api';
 import { algorithmResults } from '../../../algorithms';
 import workflows from '../../../../../../gds/Doctrine/DATASET/shell.json';
-
-type Observation = Awaited<ReturnType<StudioApi['catalog']['read']>>;
 
 // Keep the installed Plugin id distinct from the TypeScript property (supplier-dashboard → supplierDashboard).
 export const registry = application.components.map(plugin => ({
   ...plugin,
   methods: Object.entries(operations[plugin.id]).map(([method, contract]) => ({
     id: apiName(plugin.id) + '.' + method,
+    name: method,
     source: contract.source,
     description: contract.description,
   })),
@@ -36,19 +35,11 @@ export const requirements = consumers.flatMap(({ kind, name, calls }) => {
   }));
 });
 
+export type Requirement = typeof requirements[number];
+export type Registry = typeof registry;
+
 export function pinakes(catalog: Observation, without?: string) {
-  if (catalog.source === 'empty' || catalog.source === 'unreadable') {
-    throw new Error('No Catalog observation to compare (' + catalog.source + ').');
-  }
-  const listed = new Set(catalog.entries.flatMap(entry => entry.type === 'operation'
-    ? entry.modes.map(mode => entry.name + '@' + mode) : []));
-  if (without !== undefined && (!listed.has(without) || !requirements.some(r => r.capability === without))) {
-    throw new Error('Choose a listed requirement to omit, for example pagerank@mutate.');
-  }
-  const calls = requirements.map(r => ({
-    ...r, listed: listed.has(r.capability) && r.capability !== without,
-  }));
-  return { registry, catalog, without, calls, missing: calls.filter(call => !call.listed) };
+  return { registry, ...compare(requirements, catalog, without) };
 }
 
 export type Directory = ReturnType<typeof pinakes>;

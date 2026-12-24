@@ -15,13 +15,14 @@ function compile(script: string) {
     summary: n === 0 ? 'Node match' : n === 1 ? '1 hop' : '2 hops' };
 }
 
-function Walk({ path, ids }: { path: Path; ids?: Record<string, string> }) {
+export function Walk({ path, ids }: { path: Path; ids?: Record<string, string> }) {
+  const long = ids && Object.values(ids).some(id => id.length > 18);
   function vertex({ variable, label, identity }: Path['start']) {
     return <div className="grid shrink-0 justify-items-center gap-1">
       <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 font-mono font-semibold text-blue-900">
         {variable}{label && ':' + label}
       </span>
-      {(ids || identity) && <span className="font-mono text-slate-700">{ids?.[variable] ?? identity}</span>}
+      {!long && (ids || identity) && <span className="font-mono text-slate-700">{ids?.[variable] ?? identity}</span>}
     </div>;
   }
   return <div className="space-y-2" aria-live="polite">
@@ -35,11 +36,18 @@ function Walk({ path, ids }: { path: Path; ids?: Record<string, string> }) {
             <span className="flex w-full items-center leading-3">
               {direction === 'incoming' && '◀'}<span className="h-px flex-1 bg-teal-700" />{direction === 'outgoing' && '▶'}
             </span>
-            {ids && <span>{ids[variable]}</span>}
+            {ids && !long && <span>{ids[variable]}</span>}
           </div>
           {vertex(target)}
         </Fragment>)}
     </div>
+    {long && <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs">
+      {[path.start.variable, ...path.links.flatMap(link => [link.variable, link.target.variable])].map((variable, i) =>
+        <Fragment key={i}>
+          <dt className="font-semibold text-blue-900">{variable}</dt>
+          <dd className="min-w-0 [overflow-wrap:anywhere]">{ids[variable]}</dd>
+        </Fragment>)}
+    </dl>}
   </div>;
 }
 

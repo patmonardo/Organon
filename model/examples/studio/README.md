@@ -114,6 +114,50 @@ mode each Shell workflow step and each Algorithms method requires.
 The CLI uses the recorded Shell inventory. A match establishes that the
 recording lists that mode. It says nothing about permission or success at runtime.
 
+Open [BaseFrame → Directory](http://localhost:3000/baseframe?study=directory).
+**Entries** starts at `/studio`. Choose [Algorithms](http://localhost:3000/baseframe?study=directory&entry=/studio/algorithms)
+and then **pageRank**. The first query follows `CONTAINS` down to the methods.
+The second follows it back to the parent Plugin. The [Directory paths](app/data/pinakes/entries.ts)
+come from installed declarations. A path such as `/studio/algorithms/pageRank`
+and its API name `algorithms.pageRank` identify the same method in different ways.
+
+**Registry** follows each Plugin to its methods via `PROVIDES`. **Coverage**
+matches a requirement to a listing in the recorded Shell. Each view shows the
+GQL pattern and TypeScript preview. **Collect** runs the underlying BaseFrame program
+and checks every returned path against that preview. Select a cell to trace
+the bound Nodes and Links. In Coverage, omit a listing to change the graph
+while keeping the query fixed. Choose **None** to restore the recording.
+
+### Edit Directory GQL
+
+Open [Registry](http://localhost:3000/baseframe?study=directory&query=registry)
+and try this query. Use **Collect** or Ctrl/⌘ + Enter. Select a result cell
+to see which Nodes and Link produced it.
+
+```gql
+MATCH (p:Plugin {id: "algorithms"})-[:PROVIDES]->(m:Method)
+RETURN p.id AS plugin, m.id AS method
+```
+
+The [BaseFrame reader](../../src/sdsl/baseframe/gql.ts) accepts a single
+read-only MATCH and RETURN over the active study's inline graph. **Graph
+fields and GQL syntax** lists the available labels, types and properties.
+Use named Nodes, optional labels and quoted id filters. Links may be named
+or anonymous and must have a direction. Zero or one hop works on all three
+graphs. The two-hop limit of 31 input Links permits two hops on Coverage.
+A bare variable returns its id. A property without AS gets a column name
+such as `m_id`. WHERE, aggregation and updates are outside this subset.
+
+Custom queries show their projected columns before collection. The Agent
+checks returned bindings and values. Only the study query also compares the
+complete result with its independent TypeScript preview. Changes clear the
+previous result. Studio keeps drafts in session storage per entry path,
+Registry and Coverage. **Reset** restores the current study query.
+The **Original BaseFrame script** includes the source tables. **Compiled
+BaseFrame · TSJSON** shows the current pattern and projections.
+
+### Pinakes CLI
+
 From `model/examples/studio`:
 
 ```sh

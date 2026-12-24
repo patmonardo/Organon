@@ -1,0 +1,33 @@
+import { application } from '../../components';
+import type { Registry } from './index';
+
+type Plugin = Registry[number];
+type Entry = { path: string; name: string; id: string } & (
+  | { label: 'Application'; parent: null }
+  | { label: 'Plugin'; parent: string; plugin: Plugin }
+  | { label: 'Method'; parent: string; plugin: Plugin; method: Plugin['methods'][number] }
+);
+
+// Containment is a projection of the declarations. Keep the API identity separate
+// from the local name, especially for supplier-dashboard → supplierDashboard.
+export function directoryEntries(registry: Registry) {
+  const root: Entry = {
+    path: '/' + application.id, name: application.name, id: application.id, label: 'Application', parent: null,
+  };
+  const entries = new Map<string, Entry>([[root.path, root]]);
+  function add(entry: Entry) {
+    if (entries.has(entry.path)) throw new Error('Duplicate Directory path ' + entry.path);
+    entries.set(entry.path, entry);
+  }
+  for (const plugin of registry) {
+    const path = root.path + '/' + plugin.id;
+    add({ path, name: plugin.name, id: plugin.id, label: 'Plugin', parent: root.path, plugin });
+    for (const method of plugin.methods) {
+      add({ path: path + '/' + method.name, name: method.name, id: method.id, label: 'Method',
+        parent: path, plugin, method });
+    }
+  }
+  return { root, entries };
+}
+
+export type Entries = ReturnType<typeof directoryEntries>;

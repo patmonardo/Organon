@@ -13,7 +13,7 @@ async function main() {
 
   // A command outside a browser session reads Studio's recorded Shell inventory.
   const directory = values.registry ? undefined : pinakes(await studioApi().catalog.read({}), values.without);
-  const study = directory ? coverageStudy(directory) : registrationStudy();
+  const study = directory ? coverageStudy(directory) : registrationStudy(registry);
   if (values.script) return console.log(study.script);
 
   console.log('Pinakes · Organon Directory');

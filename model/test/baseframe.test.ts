@@ -57,6 +57,31 @@ describe('BaseFrame Plugin', () => {
     expect(BF.notation(roundTrip)).toContain('-[r]->(m)<-[s]-(t)');
   });
 
+  it('reads GQL against the same graph as the BF script, including reverse walks and quoted ids', () => {
+    expect(BF.parseGql(BF.notation(program), graph)).toEqual(program);
+    const walk = BF.parseGql(`match (t:Token {id: 't1'})-[r:HAS_LEMMA]->(m)<-[s]-(t)
+      return t.form as token, r.id, s.id;`, graph);
+    expect(walk.path).toEqual(matching(node('t').with_label('Token').with_identity('t1'), [
+      outgoing('r', node('m')).with_type('HAS_LEMMA'), incoming('s', node('t')),
+    ]));
+    expect(walk.returns.map(p => p.alias)).toEqual(['token', 'r_id', 's_id']);
+    expect(BF.parseGql(BF.notation(walk), graph)).toEqual(walk);
+    expect(BF.parseGql('MATCH (t:Token) RETURN t', graph).returns)
+      .toEqual([{ variable: 't', property: 'id', alias: 't' }]);
+    const anonymous = BF.parseGql('MATCH (edge1)-[:HAS_LEMMA]->(m) RETURN edge1, m', graph);
+    expect(anonymous.path.links[0].variable).toBe('edge2');
+  });
+
+  it('refuses invalid GQL locally and never binds a projection to an anonymous Link by accident', () => {
+    for (const source of [
+      'MATCH (t) RETURN t.missing', 'MATCH (t) RETURN t, t',
+      'MATCH (t)-[]->(m) RETURN edge1', 'MATCH (t)-[]->(m)-[]->(p)-[]->(q) RETURN t',
+      'MATCH (t {id: 123}) RETURN t', 'MATCH (t) RETURN t; MATCH (m) RETURN m',
+      'MATCH (t) DELETE t', 'MATCH (t) RETURN t,', 'MATCH (t) RETURN count(t)',
+    ]) expect(() => BF.parseGql(source, graph)).toThrow();
+    expect(() => BF.parseGql('MATCH (t)\nWHERE true RETURN t', graph)).toThrow(/Line 2/);
+  });
+
   it('rejects bad endpoints, duplicate names, arbitrary code and oversized walks before dispatch', async () => {
     const run = vi.fn();
     const api = studioApi({ kernel: { name: 'test', run } });

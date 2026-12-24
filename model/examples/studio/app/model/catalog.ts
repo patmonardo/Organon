@@ -19,6 +19,8 @@ const recorded = formCatalogSchema.parse({
   entries: registry.map(row => ({ ...ShellComponentSchema.parse(row), type: 'operation', defaults: null })),
 }).entries;
 
+export const recordedShell = { source: 'offline' as const, entries: recorded };
+
 // Only the Studio server selects the Kernel, credentials and catalog scope.
 async function formService() {
   const id = (await cookies()).get(sessionCookie)?.value;
@@ -41,7 +43,7 @@ async function inspect(host: string | null, saved: boolean) {
     }
     return { source: 'unreadable' as const, entries: [] };
   }
-  if (!token) return { source: 'offline' as const, entries: recorded };
+  if (!token) return recordedShell;
   try {
     const form = await formService();
     const result = await form.catalog(applicationScope());

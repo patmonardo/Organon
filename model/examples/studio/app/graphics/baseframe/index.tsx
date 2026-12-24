@@ -8,6 +8,7 @@ import { projectEstimate, type Profile, type Studies, type Study } from '@/schem
 import type { BaseFrameModel } from '@/controller/baseframe';
 import { H1, Small } from '@/runtime/ui';
 import { Workspace } from './workspace';
+import { Directory } from './directory';
 import { Choices } from './choices';
 import { lessons, Surprisal, Walks } from './graph';
 import { Doctrine } from './doctrine';
@@ -124,21 +125,25 @@ function Projection({ study, frame, index, column, select, trace }: {
   </section>;
 }
 
+const modes = { workspace: 'Workspace', directory: 'Directory', studies: 'Studies' };
+
 export default function BaseFrame({ model, route }: { model: BaseFrameModel; route: string }) {
-  const [showStudies, show] = useState(model.showStudies);
+  const [mode, show] = useState<keyof typeof modes>(
+    model.directory.active ? 'directory' : model.showStudies ? 'studies' : 'workspace');
   const [selection, setSelection] = useState(model.initial);
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">BaseFrame</H1>
-      <Choices label="BaseFrame mode" options={{ workspace: 'Workspace', studies: 'Studies' }}
-        value={showStudies ? 'studies' : 'workspace'} select={mode => {
-          const studies = mode === 'studies';
-          show(studies);
-          window.history.replaceState(null, '', studies ? route + '?study=' + selection.study + '&row=' + selection.index : route);
-        }} />
+      <Choices label="BaseFrame mode" options={modes} value={mode} select={next => {
+        show(next);
+        const query = next === 'directory' ? '?study=directory'
+          : next === 'studies' ? '?study=' + selection.study + '&row=' + selection.index : '';
+        window.history.replaceState(null, '', route + query);
+      }} />
     </header>
-    <div hidden={showStudies}><Workspace model={model} /></div>
-    {showStudies && <StudiesPanel model={model} route={route} selection={selection} setSelection={setSelection} />}
+    <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
+    {mode === 'directory' && <Directory model={model} />}
+    {mode === 'studies' && <StudiesPanel model={model} route={route} selection={selection} setSelection={setSelection} />}
   </main>;
 }
 

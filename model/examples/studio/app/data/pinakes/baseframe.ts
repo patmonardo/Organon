@@ -1,5 +1,7 @@
 import { notation, parseScript, type Result } from '@sdk/sdsl/baseframe';
-import { registry, type Directory } from './index';
+import type { Entries } from './entries';
+import type { Registry } from './index';
+import type { compare } from './coverage';
 
 // Emit the same BF script that can be opened in Studio's existing BaseFrame editor.
 type Node = { id: string; label: string; name: string };
@@ -30,10 +32,31 @@ ${query}`;
       throw new Error('BaseFrame returned different Directory paths.');
     }
   }
-  return { script, program, gql: notation(program), verify };
+  return { script, program, gql: notation(program), expected, verify };
 }
 
-export function registrationStudy() {
+// Browse one level at a time. At a method, follow the same relation back to its owner.
+export function entryStudy({ entries }: Entries, path: string) {
+  const selected = entries.get(path);
+  if (!selected) throw new Error('Unknown Directory path ' + path);
+  const all = [...entries.values()];
+  const nodes = all.map(e => ({ id: e.path, label: e.label, name: e.name, key: e.id }));
+  const links = all.flatMap(e => e.parent ? [{
+    id: 'contains:' + e.path, source: e.parent, target: e.path, kind: 'CONTAINS',
+  }] : []);
+  const leaf = selected.label === 'Method';
+  const matches = leaf ? [entries.get(selected.parent)!] : all.filter(e => e.parent === path);
+  const expected = matches.map(e => ({ entry: e.id, path: e.path }));
+  return study('Directory entries', nodes, links, `const path = matching(node("here").with_identity(${JSON.stringify(path)}), [
+  ${leaf ? 'incoming' : 'outgoing'}("r", node("e")).with_type("CONTAINS"),
+]);
+gql_return(graph, path,
+  gql_col("e", "key").alias("entry"),
+  gql_col("e", "id").alias("path"),
+);`, expected);
+}
+
+export function registrationStudy(registry: Registry) {
   const nodes: Node[] = [];
   const links: Link[] = [];
   const expected: Row[] = [];
@@ -54,7 +77,7 @@ gql_return(graph, path,
 );`, expected);
 }
 
-export function coverageStudy(directory: Directory) {
+export function coverageStudy(directory: ReturnType<typeof compare>) {
   // Only project the capabilities under investigation. Two-hop BF programs admit 31 Links.
   const nodes = new Map<string, Node>();
   const links: Link[] = [];
