@@ -107,6 +107,41 @@ database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack
 
 ## Pinakes · Organon Directory
 
+### BIBFRAME · Follow a contribution
+
+Open [BaseFrame → BIBFRAME](http://localhost:3000/baseframe?study=bibframe)
+from Catalog. The recording covers the Library of Congress Hubs sample in
+[Step 16](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-ROADMAP.md#16--rdf-into-native-baseframe-gql).
+
+1. Start with **Wisdom of the Buddha**. Compare the variant title with the
+   catalog title, the language tag and the citation. **Graph** shows which
+   relationships supplied those values. The translation points outside the
+   sample. Follow the external link to open that record at the Library.
+2. Choose **Dharmasaṅgraha. English.** and follow **Translation of**. Both
+   Hubs are present here. Follow **Translated as** in the other direction or
+   use **Back to previous record** to recover the previous search and page.
+   Browse the four Hubs linked to the same Agent in this sample.
+3. Search for **Hegel** or **Mathematics**. Try **English language tag** to
+   restrict results to the 1,616 Hubs with an explicit English language Link.
+   Studio translations are labeled separately. An English title alone says
+   nothing definite about the language of the work.
+4. Open **Identifiers and BaseFrame paths** for the local Node and Link IDs.
+   **Schemas** gives the source tables and the contribution query result.
+   **RSX · RustScript** shows the [typed query](../../../gds/examples/dataset_bf_rdf.rs).
+   [Studies](http://localhost:3000/baseframe?study=studies) compares path and Hub counts.
+
+The [catalog index](app/data/pinakes/hubs.ts) searches all 21,809 Hubs,
+including 6,740 without a matched Agent. Names come from selected authority
+labels or the name portion of a MARC heading for a sole primary contribution.
+Other contributors retain their IDs. The heading is a display aid. Hub and
+Agent identities come from the graph.
+
+In **Source and verification**, **Collect & verify** runs the fixed Rust example on localhost and compares
+its schemas, totals and contributing paths with the saved study. Build it
+from the repository root with `cargo build --locked -p gds --example dataset_bf_rdf`.
+The recording works without the binary. This study reads Parquet directly
+and keeps the graph on the server. The inline GQL editor has separate limits.
+
 ### Follow one method
 
 Start in [Runtime](http://localhost:3000/runtime). Choose **BaseFrame** and
@@ -535,26 +570,49 @@ at each hop after filtering the target Node. A step with more than 1,000
 candidates fails even if a later constraint would remove some matches.
 Filter either endpoint or narrow the Link type to reduce the expansion.
 
-**Studies** opens two recorded Kernel studies
-from [Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
-The [declaration](baseframe.ts) names the
-[Controller](app/controller/baseframe.ts) that connects the generated
-[route](app/(controller)/baseframe/page.ts) to the [View](app/view/baseframe.ts).
-The [Model](app/model/baseframe.ts) selects a study and row. The
-[lesson loader](app/data/baseframe/index.ts) reads the GQL notation and
-validates the recorded graph bindings, results and plans with [Zod](app/schema/baseframe.ts).
+### Studies · What counts as one?
 
-Open [the row for sing](http://localhost:3001/baseframe?study=surprisal&row=1).
-The [graph](app/graphics/baseframe/graph.tsx) highlights Tokens t2 and t6.
-Select **Node** to inspect the probability in DataFrame's
+[BaseFrame Studies](http://localhost:3000/baseframe?study=studies) asks when
+a function preserves the size of a finite set. In the
+[Studio evaluator](app/data/pinakes/identity.ts), the SML expression
+`hub[P]` becomes the RSX term `(image hub P)`. The evaluator groups inputs
+by output and keeps every witness. Each study supplies a finite domain P
+and a fixed choice of projections.
+
+1. **BIBFRAME Hubs**. Choose the first Agent. The 134 paths reach 107 Hubs.
+   Select Hub `n17829` and compare two of the eight Contributions. Switch
+   to the second Agent and explain why all 109 paths survive projection.
+   Open **Collections Components** below the witnesses to inspect both
+   result Nodes, the lazy Links and the replayed Paths.
+2. [Pinakes methods](http://localhost:3000/baseframe?study=studies&topic=methods).
+   Project eight matching entries to two names or four Plugins. Collect
+   **Counts by Plugin** to check the declarations against the Kernel.
+3. [Integer squares](http://localhost:3000/baseframe?study=studies&topic=squares).
+   Compare the squares of −4 and 4. Remove negative inputs and try again.
+   Which property changed when the function stayed the same?
+
+Each example opens the same [HOL Light proof](../../../gds/examples/dataset_bf_identity.ml).
+It establishes a law of finite sets. The browser runs the selected image
+term locally. **Collect & verify** runs the two fixed RustScript queries on
+the Parquet sample. These are separate checks.
+
+### Language studies in LogicFrame
+
+[LogicFrame](http://localhost:3000/logicframe?study=surprisal&row=1)
+presents the two recorded language studies from
+[Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md).
+The [lesson loader](app/data/baseframe/index.ts) reads the GQL notation and
+validates the BaseFrame bindings, results and plans with [Zod](app/schema/baseframe.ts).
+Old BaseFrame study links redirect with the selected row.
+
+For *sing*, the [graph](app/graphics/logicframe/graph.tsx) highlights Tokens
+t2 and t6. Select **Node** to inspect the probability in DataFrame's
 [FrameTable](app/graphics/dataframe/frame.tsx). Select **Link** to see the
 deferred expressions or **Path** to compare the resolved and optimized
-[Polars plans](app/graphics/baseframe/polars.tsx).
-
-The [React component](app/graphics/baseframe/index.tsx) keeps the selection
-across perspectives. Its Agent context link calls a
-[Studio-owned route](app/(controller)/baseframe/context/route.ts) with the
-study and zero-based row index. The endpoint reports the same recording.
+[Polars plans](app/graphics/logicframe/polars.tsx).
+The [study](app/graphics/logicframe/studies.tsx) keeps the selection across
+perspectives and on the trip to MetaFrame. The Agent context link still
+calls the [BaseFrame recording route](app/(controller)/baseframe/context/route.ts).
 
 ## MetaFrame
 

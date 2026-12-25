@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Studies, Study } from '@/schema/baseframe';
 import { CheckCircleIcon } from '@heroicons/react/24/outline';
-import { Choices } from './choices';
+import { Choices } from '../baseframe/choices';
 
 type Recording = Studies[Study]['plan'];
 const panel = 'min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5';

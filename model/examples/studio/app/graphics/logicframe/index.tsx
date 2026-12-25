@@ -1,5 +1,8 @@
 'use client';
 
+import { useState } from 'react';
+import { Choices } from '../baseframe/choices';
+import { LanguageStudies } from './studies';
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/logicframe';
 import type { LogicFrameModel } from '@/controller/logicframe';
 import { H1 } from '@/runtime/ui';
@@ -63,9 +66,21 @@ function table({ rows, claims }: Result, { threshold }: Program) {
   ]);
 }
 
-export default function LogicFrame({ model }: { model: LogicFrameModel; route: string }) {
+export default function LogicFrame({ model, route }: { model: LogicFrameModel; route: string }) {
+  const [selection, setSelection] = useState(model.initial);
+  const [active, show] = useState(model.showStudies);
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900">
-    <H1 className="text-3xl font-semibold md:text-3xl">LogicFrame</H1>
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <H1 className="text-3xl font-semibold md:text-3xl">LogicFrame</H1>
+      <Choices label="LogicFrame mode" options={{ workspace: 'Workspace', studies: 'Language studies' }}
+        value={active ? 'studies' : 'workspace'} select={next => {
+          show(next === 'studies');
+          const query = next === 'studies' ? '?study=' + selection.study + '&row=' + selection.index : '';
+          window.history.replaceState(null, '', route + query);
+        }} />
+    </header>
+    {active && <LanguageStudies model={model} route={route} selection={selection} setSelection={setSelection} />}
+    <div hidden={active}>
     <FrameWorkspace name="LogicFrame" language="LF" example={initialScript} model={model}
       compile={compile} input={program => <Corpus {...program} />} table={table} report={claims}
       trace={({ threshold }, { rows }, i) => <p className="text-sm text-slate-700">
@@ -80,5 +95,6 @@ export default function LogicFrame({ model }: { model: LogicFrameModel; route: s
         <p className="mt-2">Try 3 for a universal truth, or 9 for an empty predicate. Collect after each edit and select a result row to inspect its evidence.</p>
       </details>
     </FrameWorkspace>
+    </div>
   </main>;
 }

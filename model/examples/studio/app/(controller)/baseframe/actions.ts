@@ -1,8 +1,21 @@
 'use server';
 
+import type { HubQuery } from '@/data/pinakes/hubs';
 import type { Program } from '@sdk/sdsl/baseframe';
 import { BaseFrameController } from '@/controller/baseframe';
 
 export async function collect(program: Program) {
   return BaseFrameController.collect(program);
+}
+
+export async function findAgents(search: string, page: number) {
+  return BaseFrameController.findAgents(search, page);
+}
+
+export async function checkHubs() {
+  return BaseFrameController.checkHubs();
+}
+
+export async function findHubs(query: HubQuery) {
+  return BaseFrameController.findHubs(query);
 }

@@ -31,7 +31,7 @@ type Context = { host?: string | null; monitor?: StudioMonitor; kernel?: KernelP
 export function studioApi({ host = null, monitor, kernel }: Context = {}) {
   const request = { host, query: {} };
   const frame = async () => (await import('./dataframe')).load(request);
-  const base = async () => (await import('./baseframe')).load(request).studies;
+  const base = async () => (await import('@/data/baseframe')).lesson.studies;
   const repository = async () => (await import('./suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
   const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel);

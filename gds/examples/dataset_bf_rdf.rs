@@ -2,9 +2,14 @@
 //! cargo run -p gds --example dataset_bf_rdf
 //! Append -- - to read a bounded N-Triples sample from standard input.
 //! Use --record to convert the local Hubs sample or --parquet to query the saved tables.
+//! Use --studio for the same Parquet query with machine-readable path evidence.
+
+#[path = "support/bibframe.rs"]
+mod bibframe;
 
 use gds::collections::dataframe::{lit, pl::DataType};
 use gds::collections::dataset::base_frame::{
+    api::{AstNode, BaseFrame},
     compute::Runner,
     gql_ir::{ExpressionItem, Reducer},
     kg::KnowledgeGraph,
@@ -46,20 +51,37 @@ fn hubs(record: bool) -> Result<KnowledgeGraph, Box<dyn std::error::Error>> {
     Ok(saved)
 }
 
+// Count each (Agent, Hub) pair once, regardless of how many Contributions connect it.
+fn distinct_hubs(
+    path: AstNode,
+    graph: &KnowledgeGraph,
+) -> Result<BaseFrame, Box<dyn std::error::Error>> {
+    let pairs = path.with_distinct([
+        ExpressionItem::new(gql_col("agent", "id"), "id"),
+        ExpressionItem::new(gql_col("hub", "id"), "hub"),
+    ]);
+    let query = pairs.aggregate(
+        [ExpressionItem::new(gql_var("id"), "id")],
+        [Reducer::Count.of(gql_var("hub"), "hubs")],
+    );
+    Ok(BaseFrame::gql(
+        &Statement::new(query, graph.sources()),
+        None,
+        None,
+    )?)
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
-    let graph = match (args.next().as_deref(), args.next()) {
+    let mode = args.next();
+    let studio = mode.as_deref() == Some("--studio");
+    let graph = match (mode.as_deref(), args.next()) {
         (None, None) => KnowledgeGraph::from_turtle(EXAMPLE.as_bytes())?,
         (Some("-"), None) => KnowledgeGraph::from_ntriples(std::io::stdin().lock())?,
         (Some("--record"), None) => hubs(true)?,
-        (Some("--parquet"), None) => hubs(false)?,
-        _ => return Err("Usage: dataset_bf_rdf [- | --record | --parquet]".into()),
+        (Some("--parquet" | "--studio"), None) => hubs(false)?,
+        _ => return Err("Usage: dataset_bf_rdf [- | --record | --parquet | --studio]".into()),
     };
-    println!(
-        "{} Nodes, {} Links",
-        graph.nodes().row_count(),
-        graph.links().row_count()
-    );
 
     // Follow rdf:type backwards. A Work with the same contributor is outside this study.
     let bf = |name: &str| format!("http://id.loc.gov/ontologies/bibframe/{name}");
@@ -73,7 +95,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             outgoing("s", node("agent")).with_type(bf("agent")),
         ],
     );
-    let counts = path.with_aggregates(
+    let counts = path.clone().with_aggregates(
         [
             ExpressionItem::new(gql_col("agent", "id"), "id"),
             ExpressionItem::new(gql_col("agent", "value"), "agent"),
@@ -99,9 +121,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             paths += 1;
         }
     }
-    assert_eq!(
-        base.path().collect()?.fingerprint(),
-        base.node().fingerprint()
+    let distinct = distinct_hubs(path, &graph)?;
+    let by_agent = bibframe::check_hubs(&runner, &distinct)?;
+    let observations = [bibframe::inspect(base)?, bibframe::inspect(&distinct)?];
+    if studio {
+        return bibframe::write(&graph, &runner, paths, &by_agent, observations);
+    }
+    println!(
+        "{} distinct Agent–Hub pairs",
+        by_agent.values().sum::<usize>()
+    );
+    println!(
+        "{} Nodes, {} Links",
+        graph.nodes().row_count(),
+        graph.links().row_count()
     );
     println!("{table}");
     println!(

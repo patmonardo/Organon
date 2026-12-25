@@ -25,10 +25,11 @@ export default function Catalog({ model, route }: { model: CatalogModel | Method
           <h1 className="text-3xl font-semibold tracking-tight">Catalog</h1>
         </div>
       </div>
-      <nav aria-label="Catalog views" className="flex rounded-lg bg-slate-100 p-1 text-sm font-medium text-slate-600">
+      <nav aria-label="Catalog views" className="flex flex-wrap rounded-lg bg-slate-100 p-1 text-sm font-medium text-slate-600">
         {([['Directory', route], ['FormServer', route + '?view=form']] as const).map(([name, href]) =>
           <Link key={name} href={href} prefetch={false} aria-current={(name === 'Directory') === directory ? 'page' : undefined}
             className="rounded-md px-4 py-2 hover:text-blue-700 aria-[current=page]:bg-white aria-[current=page]:text-blue-700 aria-[current=page]:shadow-sm">{name}</Link>)}
+        <Link href="/baseframe?study=bibframe" className="rounded-md px-3 py-2 text-blue-700 hover:bg-white">BIBFRAME ↗</Link>
       </nav>
     </header>
     {directory ? <PinakesCatalog model={model} /> :

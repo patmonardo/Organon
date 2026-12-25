@@ -53,14 +53,18 @@ function entryGraph({ entries }: Entries) {
 }
 
 // Derive the expected pairs from declarations independently of GQL traversal.
-export function sharedMethodsStudy(registry: Registry, view: 'shared' | 'distinct' | 'counts' = 'shared') {
-  const tree = directoryEntries(registry);
-  const { nodes, links } = entryGraph(tree);
+export function sharedMethods(registry: Registry) {
   const base = registry.find(p => p.id === 'baseframe');
   if (!base) throw new Error('The shared methods study requires BaseFrame');
   const names = new Set(base.methods.map(m => m.name));
-  const expected = registry.filter(p => p.id !== base.id).flatMap(p =>
-    p.methods.filter(m => names.has(m.name)).map(m => ({ plugin: p.name, method: m.name })));
+  return registry.filter(p => p.id !== base.id).flatMap(p =>
+    p.methods.filter(m => names.has(m.name)).map(m => ({ id: m.id, plugin: p.name, method: m.name })));
+}
+
+export function sharedMethodsStudy(registry: Registry, view: 'shared' | 'distinct' | 'counts' = 'shared') {
+  const tree = directoryEntries(registry);
+  const { nodes, links } = entryGraph(tree);
+  const expected = sharedMethods(registry).map(({ plugin, method }) => ({ plugin, method }));
   const shared = `const path = matching(node("a").with_label("Method"), [
   incoming("r", node("p").with_label("Plugin").with_property("key", "baseframe")).with_type("CONTAINS"),
   incoming("u", node("s").with_label("Application")).with_type("CONTAINS"),

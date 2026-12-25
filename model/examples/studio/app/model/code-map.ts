@@ -85,7 +85,7 @@ const system: Topic[] = [
 
 export const summaries: Record<Plugin['id'], string> = {
   dataframe: 'Design typed columns, filter and project them. Recorded lessons and live collection use separate paths.',
-  baseframe: 'Bind Nodes and Links along a Path. The Doctrine studies load recorded rows. Collect submits the authored walk.',
+  baseframe: 'Bind Nodes and Links along a Path. Studies compare Pinakes methods, BIBFRAME Hubs and finite images. Collect submits the authored walk.',
   metaframe: 'Propose Features and a Plan. Collection returns admissions, refusals and a table. The browser studies reuse BaseFrame evidence.',
   logicframe: 'Evaluate claims about document length over a finite domain. Each row supplies evidence for the truth judgment.',
   graphframe: 'Stream selected relationships from an inline graph. The result preserves directed edges, original IDs and multiplicity.',

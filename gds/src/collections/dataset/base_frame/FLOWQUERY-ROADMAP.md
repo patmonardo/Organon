@@ -202,3 +202,48 @@ All three runs agreed with a separate count by Agent from the distinct
 source triples. The 12 MiB run took about 39 seconds in a local debug build
 including import, GQL, witness checks, replay and output. These samples
 exercise the native Runner. The Studio inline limits remain unchanged.
+
+### Pinakes Studio
+
+[BIBFRAME](http://localhost:3000/baseframe?study=bibframe) reads a compressed
+recording of the same Runner. [The recorder](../../../../examples/support/bibframe.rs)
+uses the original Node and Link IDs for every witness. The path study
+retains the first matched title for display. The catalog starts from all
+21,809 typed Hubs, independently of contribution matches. The recorder
+preserves titles and variants, language, identifiers, MARC headings,
+citations and associated resources. Studio indexes the incoming direction
+of a relationship only when the linked Hub also exists in the sample.
+The source tables and grouped result supply the three schema profiles.
+The Studio action compares a fresh `--studio` run with the recording.
+
+To refresh the recording after changing either Parquet fixture, run from the
+repository root and review the [Studio study](../../../../../model/examples/studio/README.md#bibframe--follow-a-contribution).
+
+```bash
+set -eo pipefail
+cargo run --locked -p gds --example dataset_bf_rdf -- --studio | gzip -n > target/hubs.study.json.gz
+cp target/hubs.study.json.gz gds/fixtures/collections/dataset/baseframe/hubs.study.json.gz
+```
+
+## 17 · Count paths and distinct Hubs
+
+[BaseFrame Studies](http://localhost:3000/baseframe?study=studies) compares
+two projections of the same walk in [RustScript](../../../../examples/dataset_bf_rdf.rs).
+The first groups by Agent and counts contributing paths. The second uses
+`with_distinct` on Agent ID and Hub ID before counting Hubs per Agent.
+The 12 MiB sample yields 15,974 paths and 15,659 distinct Agent–Hub pairs.
+The counts differ for 234 of 13,755 Agents. The pair total counts a Hub
+once per associated Agent, so it cannot serve as the graph's Hub count.
+
+The recorder checks each group against the first Runner's original
+bindings. For each BaseFrame it reads the Node schema, Link operations
+and Path plan, then collects the Path and compares its fingerprint with
+the result Node. Use the Step 16 recording command for both queries.
+
+In [HOL Light](../../../../examples/dataset_bf_identity.ml), load
+`#use "gds/examples/dataset_bf_identity.ml";;` from the Organon root.
+`BF_IMAGE_COUNT` proves that the image of a finite set has at most as
+many members as the domain, with equality exactly for an injection on
+that domain. The theorem assumes a set of distinct inputs. Studio checks
+path identity by the ordered triple of Link IDs within each Agent group.
+The Rust and TypeScript implementations remain subject to testing.

@@ -9,7 +9,7 @@ import {
 } from '@/data/metaframe/design';
 import { H1, Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
-import { lessons } from '../baseframe/graph';
+import { lessons } from '../logicframe/graph';
 import { Workspace } from './workspace';
 import { SupplierCoverage } from './supplier-coverage';
 import { RsxDesigner } from './rsx-designer';
@@ -125,9 +125,9 @@ export default function MetaFrame({ model, route }: { model: MetaFrameModel; rou
     {mode === 'studies' && <>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm leading-6 text-slate-600">What must a Form mean before it can return as a typed set?</p>
-        <Link href={'/baseframe?study=' + study + '&row=' + index}
+        <Link href={'/logicframe?study=' + study + '&row=' + index}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline">
-          <ArrowLeftIcon className="size-4" />BaseFrame
+          <ArrowLeftIcon className="size-4" />LogicFrame
         </Link>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-2">

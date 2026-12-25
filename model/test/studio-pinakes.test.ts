@@ -1,4 +1,8 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { readImage, runImage } from '../examples/studio/app/data/pinakes/identity';
+import { browseCatalog } from '../examples/studio/app/data/pinakes/hubs';
+import { browseHubs } from '../examples/studio/app/data/pinakes/bibframe';
 import { apiName } from '../src/sdsl/plugin-api';
 import { formCatalogSchema } from '../src/sdsl/form-catalog';
 import { formOperator } from '../src/sdsl/shell-component';
@@ -9,7 +13,7 @@ import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
 import { operations } from '../examples/studio/plugin-api';
 import { pinakes, registry } from '../examples/studio/app/data/pinakes';
 import { directoryEntries } from '../examples/studio/app/data/pinakes/entries';
-import { coverageStudy, entryStudy, registrationStudy, sharedMethodsStudy } from '../examples/studio/app/data/pinakes/baseframe';
+import { coverageStudy, entryStudy, registrationStudy, sharedMethods, sharedMethodsStudy } from '../examples/studio/app/data/pinakes/baseframe';
 import recording from '../../gds/fixtures/collections/shell/shell_components.json';
 
 const catalog = {
@@ -212,4 +216,98 @@ it('separates a shared method name from a shared Kernel contract', () => {
     'catalog.preview', 'catalog.evaluate', 'analytics.preview', 'analytics.query',
   ]);
   expect(groups.find(g => g.id === 'direct')?.items.map(m => m.id)).toEqual(examples.map(e => e.id));
+});
+
+it('evaluates a finite SML image and retains all witnesses of equal values', () => {
+  const term = readImage('square[ P ]');
+  expect(term).toEqual(['image', 'square', 'P']);
+  const square = (x: number) => String(x * x);
+  expect(runImage(term, [-2, 0, 2], String, { square })).toEqual([['4', [-2, 2]], ['0', [0]]]);
+  expect(runImage(term, [0, 2], String, { square })).toHaveLength(2);
+  expect(runImage(term, [], String, { square })).toEqual([]);
+  expect(() => readImage('square[P] trailing')).toThrow();
+  expect(() => runImage(readImage('constructor[P]'), [1], String, { square })).toThrow(/Unknown/);
+  expect(() => runImage(term, [1, 1], String, { square })).toThrow(/Repeated/);
+});
+
+it('counts matching entries, method names and Plugins on the same domain', () => {
+  const entries = sharedMethods(registry);
+  const id = (e: typeof entries[number]) => e.id;
+  const by = (name: string) => runImage(readImage(name + '[P]'), entries, id,
+    { method: e => e.method, plugin: e => e.plugin, entry: id });
+  expect(by('entry')).toHaveLength(8);
+  expect(by('method')).toHaveLength(2);
+  const counts = by('plugin').map(([plugin, group]) => ({ plugin, methods: group.length }));
+  expect(counts.sort((a, b) => a.plugin.localeCompare(b.plugin)))
+    .toEqual(sharedMethodsStudy(registry, 'counts').expected);
+});
+
+it('pages the BIBFRAME recording and keeps every witness when a title selects one path', () => {
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(fileURLToPath(new URL('../examples/studio/', import.meta.url)));
+  try {
+    const first = browseHubs('', 0);
+    expect(first).toMatchObject({ nodes: 479847, links: 1143853, hubs: 21809, paths: 15974, agents: 13755 });
+    expect(first.schemas[2][2]).toMatchObject({ name: 'contributions', dtype: 'UInt32', nulls: 0 });
+    expect(first.script).toContain('Reducer::Count.of');
+    expect(first).toMatchObject({ pairs: 15659, changed: 234 });
+    expect(first.components.map(c => c.path.filter(k => k === 'GroupBy').length)).toEqual([1, 2]);
+    expect(first.components.every(c => c.result === c.replay && c.rows === first.agents)).toBe(true);
+    expect(first.rows.every(a => a.name && a.authority?.endsWith('/' + a.uri.split('/').at(-1)))).toBe(true);
+    const bach = first.rows[2];
+    expect(bach.name).toContain('Bach, Johann Sebastian');
+    expect(bach.paths[0].title).toContain('So gehst du');
+    expect(bach.paths[0].english).toContain('So You Depart');
+    expect(browseHubs('so you depart', 0).rows).toContainEqual(bach);
+    expect(browseHubs('johann sebastian', 0).rows).toContainEqual(bach);
+    const [a, b] = first.rows;
+    const hubs = runImage(readImage('hub[P]'), a.paths, p => JSON.stringify(p.links), { hub: p => p.hub });
+    expect(hubs).toHaveLength(a.hubs);
+    expect([a.paths.length, a.hubs, b.paths.length, b.hubs]).toEqual([134, 107, 109, 109]);
+    expect(new Set(hubs[0][1].map(p => p.contribution)).size).toBe(8);
+    const next = browseHubs('', 1);
+    expect(next.start).toBe(first.rows.length);
+    expect(next.rows.every(a => !first.rows.some(b => b.id === a.id))).toBe(true);
+    const agent = first.rows[0];
+    const found = browseHubs(agent.paths[1].title!, 0).rows.find(a => a.id === agent.id)!;
+    expect(found.index).toBe(1);
+    expect(found.paths).toEqual(agent.paths);
+    const hegel = browseHubs('hegel', 0).rows[0];
+    expect(hegel.paths[hegel.index].title).toContain('Filosofía política');
+    expect(hegel.paths[hegel.index].english).toContain('Philosophy of Right');
+    expect(browseHubs('philosophy of right', 0).rows).toContainEqual(hegel);
+    expect(browseHubs('filosofía del derecho', 0).rows).toContainEqual(hegel);
+    expect(browseHubs('definitely no such Hub here', 0).rows).toEqual([]);
+    expect(() => browseHubs('', -1)).toThrow();
+  } finally {
+    cwd.mockRestore();
+  }
+});
+
+it('browses the full catalog separately from the Agent projection and traverses both directions', () => {
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(fileURLToPath(new URL('../examples/studio/', import.meta.url)));
+  try {
+    const opening = browseCatalog({});
+    expect(opening.total).toBe(6);
+    const [buddha, english, hegel, , , bodin] = opening.records;
+    expect(buddha.titles).toContain('Sagesse du Bouddha. English');
+    expect(buddha.variants).toContain('Wisdom of the Buddha');
+    expect(buddha.relations[0]).toMatchObject({ kind: 'translationof', id: undefined });
+    expect(buddha.citations[0]).toContain('Boisselier');
+    expect(hegel.translation).toContain('Philosophy of Right');
+    expect(bodin.agents.map(a => a.name)).toEqual(['Bodin, Jean', 'Lê, Phương Quỳnh']);
+    expect(browseCatalog({ shelf: 'all' }).total).toBe(21809);
+    expect(browseCatalog({ shelf: 'english' }).total).toBe(1616);
+    expect(browseCatalog({ term: 'Advances in mathematics of communications' }).records[0].agents).toEqual([]);
+    expect(browseCatalog({ term: 'nagArjuna' }).records.map(r => r.id)).toContain(english.id);
+    expect(browseCatalog({ term: 'no2017054443' }).records[0].id).toBe(buddha.id);
+    expect(browseCatalog({ agent: english.agents[0].id }).total).toBe(4);
+    const source = browseCatalog({ hub: english.relations[0].id }).records[0];
+    expect(source.titles).toContain('Dharmasaṅgraha');
+    expect(source.relations).toContainEqual(expect.objectContaining({ reverse: true, id: english.id }));
+    expect(browseCatalog({ shelf: 'connected' }).records.every(h => h.relations.some(r => r.id))).toBe(true);
+    expect(browseCatalog({ shelf: 'all', offset: 6 }).records).toHaveLength(6);
+    expect(() => browseCatalog({ offset: -1 })).toThrow();
+  } finally {
+    cwd.mockRestore();
+  }
 });
