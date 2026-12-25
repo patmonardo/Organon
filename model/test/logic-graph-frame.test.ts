@@ -2,8 +2,8 @@ import { expect, it, vi } from 'vitest';
 import { GdsTsjsonRequestSchema } from '@organon/logic';
 import { GF, LF } from '../src';
 import { inspectorReads } from '../examples/studio/app/api.generated';
-import { StudioMonitor } from '../examples/studio/app/model/monitor';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { StudioMonitor } from '../examples/studio/app/server/monitor';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 
 const logic = LF.logic_frame(['🌐', 'café'], 1).evaluate(['exists x.Long(x)', 'all x.Long(x)']);
 const judgment = {

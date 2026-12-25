@@ -9,8 +9,8 @@ import { shell } from '../examples/studio/shell';
 import { operations } from '../examples/studio/plugin-api';
 import { inspectorReads } from '../examples/studio/app/api.generated';
 import { application } from '../examples/studio/app/components';
-import { StudioMonitor } from '../examples/studio/app/model/monitor';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { StudioMonitor } from '../examples/studio/app/server/monitor';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 import response from '../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json';
 
 it('keeps registered contracts, examples and generated methods aligned with installed Plugins', () => {

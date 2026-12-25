@@ -2,6 +2,13 @@ import { execFile } from 'node:child_process';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { localHost } from './monitor';
+
+export async function checkout(host: string | null) {
+  const local = localHost(host);
+  const repo = local ? await workspace().catch(() => null) : null;
+  return { local, repo };
+}
 
 const git = promisify(execFile);
 const source = /\.(?:rs|ts|tsx|js|mjs|css|prisma|py|sh|toml)$/;

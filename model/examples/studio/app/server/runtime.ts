@@ -1,11 +1,21 @@
-import { topics } from './code-map';
-import { runtimeContract } from './runtime-contract';
-import { locate, workspace } from './source';
+import { topics } from '../data/pinakes/code-map';
+import { runtimeContract } from '../data/pinakes/runtime-contract';
+import { locate, checkout } from './source';
 
-type Workspace = Awaited<ReturnType<typeof workspace>> | null;
+export type SourceQuery = { file?: string; bookmarks?: string };
+
+export async function sourcePage({ file, bookmarks }: SourceQuery, host: string | null) {
+  const { local, repo } = await checkout(host);
+  const saved = bookmarks === '1';
+  const path = !saved && typeof file === 'string' ? file : '';
+  const source = repo && path ? await repo.read(path) : null;
+  return { paths: repo?.paths, file: path, source, saved, local };
+}
+
 export type MapQuery = { topic?: string; scope?: string; model?: string };
 
-export async function codeMap(query: MapQuery, repo: Workspace) {
+export async function codeMap(query: MapQuery, host: string | null) {
+  const { repo } = await checkout(host);
   const groups = [...new Set(topics.map(t => t.group))];
   const contract = runtimeContract(query.model);
   const model = contract?.model;
@@ -27,4 +37,4 @@ export async function codeMap(query: MapQuery, repo: Workspace) {
 }
 
 export type CodeMapModel = Awaited<ReturnType<typeof codeMap>>;
-export type SourceModel = { paths?: string[]; file: string; source: string | null; local: boolean; saved: boolean };
+export type SourceModel = Awaited<ReturnType<typeof sourcePage>>;

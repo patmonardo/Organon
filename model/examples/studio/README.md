@@ -13,7 +13,7 @@ Studio is a top-level catalog namespace. Its catalogs share the existing declara
 - **Studio.Widgets** contains one entry per `Studio.Widget` declaration.
 - **Studio.ServerActions** groups declared Widget events by server action. Monitor shows recorded calls.
 
-[Studio Catalog](app/model/studio-catalog.ts) reads the installed Design plugins
+[Studio Catalog](app/data/pinakes/studio-catalog.ts) reads the installed Design plugins
 and the Widget declarations. Each server action links back to the Widget events
 that name it. Follow **Studio.ServerActions → logicframe.tokenize → Token inspector**
 to see the TSX interaction and its local selection alongside the server call.
@@ -88,7 +88,7 @@ three events.
 | Designer action | Client MVC in TSX | Server MVC in Studio |
 | --- | --- | --- |
 | Open the inspector | Render the source editor and the available actions. | [LogicFrameController](app/controller/logicframe.ts) loads the [Model](app/model/logicframe.ts) and passes it with the actions to [LogicFrameView](app/view/logicframe.ts). |
-| Choose **Tokenize** | Submit the text. Display the checked spans or the error. | The [Server Function](app/(controller)/logicframe/actions.ts) calls the Controller. The [Plugin API](app/model/plugin-api.ts) delegates to `collections.logicframe.language.tokenize`. The [Agent verifier](../../src/execution/language.ts) checks each span against the input. |
+| Choose **Tokenize** | Submit the text. Display the checked spans or the error. | The [Server Function](app/(controller)/logicframe/actions.ts) calls the Controller. The [Plugin API](app/server/plugin-api.ts) delegates to `collections.logicframe.language.tokenize`. The [Agent verifier](../../src/execution/language.ts) checks each span against the input. |
 | Select the second **café** | Keep the same result, change the selected occurrence and redraw the bytes. | No call. The existing spans already distinguish the two occurrences. |
 
 React’s [`'use client'`](https://react.dev/reference/rsc/use-client) marks
@@ -152,16 +152,55 @@ ideas.
 
 ## Where to change a Plugin
 
-Start in [app/controller](app/controller). Studio owns those classes. Regenerating
-Plugins preserves your edits. Next pages and server actions pass their arguments
-to the Controller. The Controller decides which Model to use and which View
-to display. The View renders the Plugin's [graphics](app/graphics).
+Studio is in the TypeScript Agent layer. **MVC is the Seer. Data and Graphics
+are the Seen.** The Plugin selects the object, coordinates the interaction
+and presents a perspective on it. A Widget can change perspective while
+keeping the same object and evidence.
 
-For DataFrame, BaseFrame and MetaFrame, follow the Plugin ID in both directions.
-The Model selects inputs from `app/data/<plugin>/` for the request. The View
-opens `app/graphics/<plugin>/`. Interactive graphics can call the local
-study functions directly. Server-side recording loaders stay in the Model's
-import path.
+Each [installed Plugin](app/components.ts) has three classes under the same
+file name. For example, follow DataFrame through these files.
+
+| Class | Responsibility |
+| --- | --- |
+| [DataFrameModel](app/model/dataframe.ts) | Select recordings and prepare the requested lesson and example. |
+| [DataFrameView](app/view/dataframe.ts) | Render the [graphics](app/graphics/dataframe/index.tsx) with the supplied input and route. |
+| [DataFrameController](app/controller/dataframe.ts) | Receive the request, select the Model and View, bind Collect and handle its invocation. |
+
+Use a Model method called `load` when the page needs initial data. Each Model
+defines the operations it needs. [GraphFrameModel](app/model/graphframe.ts)
+loads just the transport label. [AnalyticsController](app/controller/analytics.ts)
+opens the View with two actions. Only a later interaction invokes
+[AnalyticsModel](app/model/analytics.ts) through the Plugin API.
+[SupplierModel](app/model/suppliers.ts) has record operations including
+`list`, `find`, `save` and `remove`.
+
+Keep shared infrastructure in [app/server](app/server). For example,
+[withApi](app/server/with-api.ts) binds the session and Monitor to the
+[Plugin API](app/server/plugin-api.ts). Dashboard and Runtime are host pages.
+They use their graphics directly. The [boundary tests](../../test/runtime.test.ts)
+check the MVC files against the Plugin list and follow the Next handlers to
+their Controllers.
+
+### Data function libraries
+
+Organize Data functions by subject, alongside the corresponding Graphics.
+Give each function a named operation with typed inputs and an inspectable
+result. Keep the source of a value visible. A recorded request, a returned
+result and an Agent verification answer different questions.
+
+| Data function | Input and result | Consumer |
+| --- | --- | --- |
+| [widgetActivity](app/data/monitor/widget-activity.ts) | Apply one event to the ordered history of Widget actions. | [MonitorPanel](app/graphics/monitor/panel.tsx) |
+| [activitySelection](app/data/monitor/widget-activity.ts) | Select an action and match its ID to zero or more Kernel calls. A local selection has none. | [WidgetTimeline](app/graphics/monitor/widgets.tsx) |
+| [observeCall](app/data/monitor/frame-observation.ts) | Read a Kernel exchange and report the available facts about the request and result. | [StudioMonitor.detail](app/server/monitor.ts) |
+| [summarize](app/data/supplier-dashboard/locations.ts) | Group addresses, count pairs and select the record IDs for one page. | [SupplierDashboardModel](app/model/supplier-dashboard.ts) |
+
+Studio owns the design of **RSX** as a language for Data functions. The
+[MetaFrame reader](app/data/metaframe/rsx.ts) already evaluates a specific
+language of studies. A general RSX protocol for these libraries remains a
+design question. The functions above run as TypeScript today.
+
+### Follow a Plugin request
 
 To write a MetaFrame experiment, start with [the SML examples](app/data/metaframe/index.ts).
 The [Model](app/model/metaframe.ts) selects `functionExample()` for
@@ -180,7 +219,9 @@ the [SupplierView](app/view/suppliers.ts). The [save action](app/(controller)/su
 calls `SupplierController.save`, which handles validation errors and redirects.
 
 For DataFrame, [DataFrameController.display](app/controller/dataframe.ts)
-selects the lesson data and attaches the [Collect action](app/(controller)/dataframe/actions.ts).
+calls `DataFrameModel.load(request)` and attaches the [Collect action](app/(controller)/dataframe/actions.ts).
+The graphics entry describes that combined input as `DataFrameInput`.
+The Model owns `DataFrameData` and has no dependency on the action.
 `DataFrameController.collect` dispatches the operation using the current session.
 Edit the [workspace](app/graphics/dataframe/workspace.tsx) to change its presentation.
 
@@ -233,8 +274,8 @@ in local storage for this browser and Studio address. Edits can move the
 code under a saved line number.
 
 The reader is read-only and intended for localhost. It uses the [source
-index](app/model/source.ts) and skips symlinks, hidden directories and
-files larger than 512 KiB. The [map](app/model/code-map.ts) associates
+index](app/server/source.ts) and skips symlinks, hidden directories and
+files larger than 512 KiB. The [map](app/data/pinakes/code-map.ts) associates
 source anchors with the installed Plugins. The [browser tests](../../test/studio-browser.test.ts)
 check those anchors and method names against the checkout.
 
@@ -518,11 +559,11 @@ on the current result. Expand an entry to inspect the JSON.
 The [external CLI](#preview-and-regenerate) installs the selected Plugins
 and checks the generated files. Studio runs from those files.
 
-For a server-side caller in Studio, the [Model bindings](app/model/plugin-api.ts)
+For a server-side caller in Studio, the [server bindings](app/server/plugin-api.ts)
 create the [generated API](app/api.generated.ts).
 
 ```ts
-import { studioApi } from '@/model/plugin-api';
+import { studioApi } from '@/server/plugin-api';
 
 const api = studioApi();
 const manual = await api.shell.operations({ name: 'pagerank' });
@@ -547,7 +588,7 @@ control that session. Supplier methods use Studio's Prisma Repository.
    declares a source, description, request schema, response schema and example.
 2. Use `operation` for a normal Model method, `wireOperation` to preserve the
    submitted Form payload, or `inspectorRead` to explicitly allow a local read.
-3. Supply the methods in [the server Model](app/model/plugin-api.ts). Keep
+3. Bind the methods in [the server API](app/server/plugin-api.ts). Keep
    credentials and execution ports out of the request payload.
 4. Regenerate Plugins, run `check`, then run `corepack pnpm typecheck` in
    Studio. Installation checks the two sets of Plugin ids. TypeScript checks
@@ -577,7 +618,7 @@ returns to its context. The action status covers the server round trip. A
 Widget can reject a result even when the Kernel returned successfully.
 
 The [Widget recorder](app/graphics/monitor/widgets.tsx) observes explicitly
-instrumented events. Its [history](app/model/widget-activity.ts) keeps the
+instrumented events. Its [history](app/data/monitor/widget-activity.ts) keeps the
 last 64 action summaries in tab memory. Reloading clears them. **Stop recording**
 and **Clear events** apply to this history only. Source text stays out of
 these summaries. Kernel request details can contain the original input.
@@ -590,7 +631,7 @@ cannot be inferred from timing or method names.
 
 ### Kernel · Requests
 
-The [Monitor Model](app/model/monitor.ts) observes **Absolute Form** and
+The [Monitor session](app/server/monitor.ts) observes **Absolute Form** and
 **Collections** calls from all five Frames through the Kernel Monitor in Absolute Core.
 Live, mock and replay identify the source of each exchange. Relative Form
 and Core have no instrumentation here yet.
@@ -920,7 +961,7 @@ and enter the HOL implication. Integer inputs give the counting interpretation.
 Studio runs locally and never executes a prover or sends the source to Rust.
 
 The [Maxima translator](app/data/metaframe/maxima.ts) inlines unary functions
-and uses `n` for the schema variable. On **Run Maxima** the [server](app/data/metaframe/maxima-server.ts)
+and uses `n` for the schema variable. On **Run Maxima** the [server](app/server/maxima.ts)
 reparses the source, generates one of `ratsimp`, `expand`, `factor` or `diff`,
 and starts `maxima` from the server PATH with initialization files disabled.
 The returned Lisp tree is decoded as polynomial arithmetic. The check compares
@@ -1205,7 +1246,7 @@ const matches = await api.analytics.query({ graph, query: 'MATCH (a)-->(b) RETUR
 ```
 
 Build `tsjson_cli` as described under [DataFrame](#dataframe). Each Algorithms or Analytics
-call uses a [fresh CLI catalog](app/model/operation-port.ts), even when
+call uses a [fresh CLI catalog](app/server/operation-port.ts), even when
 Studio has an Application Server token. The CLI loads only the selected
 snapshot and discards it on exit. No shared graph or Supplier database
 changes. In Monitor, inspect `params.snapshot` and the Kernel
@@ -1261,7 +1302,7 @@ an optional ZIP code. Coverage measures this format only.
 
 Under **Experimental Design**, choose **Compare state and city**. Both
 measurements use the same snapshot of all located suppliers, including
-when you filter the directory. The [experiment](app/model/supplier-experiment.ts)
+when you filter the directory. The [experiment](app/data/supplier-dashboard/experiment.ts)
 sends one count per group to the local SML Kernel. Each supplier in a group
 of size n has n − 1 partners. Studio sums n × partners and divides by two,
 then checks each total against the direct Record calculation. Expand
@@ -1269,21 +1310,22 @@ then checks each total against the direct Record calculation. Expand
 accepts at most 100 groups across both measurements. The direct comparison
 remains available when the Kernel is offline or the check exceeds that limit.
 
-The [Controller](app/controller/supplier-dashboard.ts) calls
-`supplierDashboard.overview` through its [Contract](plugin-api.ts).
-The [Model](app/model/supplier-dashboard.ts) reads addresses and one page
+The [Controller](app/controller/supplier-dashboard.ts) passes the query and
+the [overview operation](plugin-api.ts) to `SupplierDashboardModel.load`.
+The [Model](app/model/supplier-dashboard.ts) normalizes the query before
+invoking the operation. Its `overview` method reads addresses and one page
 of matching records in the same Prisma transaction. The [View](app/view/supplier-dashboard.ts)
 renders the [dashboard graphics](app/graphics/supplier-dashboard).
 
 ## Preview and evaluate an SML count Model
 
-The [handwritten Studio API](app/model/sml.ts) accepts the existing
+The [handwritten Studio API](app/server/sml.ts) accepts the existing
 [Feature proposal](../../src/sdsl/analytics-sml.ts) on the server.
 From Studio, a local TypeScript caller can run the following example.
 
 ```ts
-import { studioApi } from './app/model/plugin-api';
-import type { FeatureModel } from './app/model/sml';
+import { studioApi } from './app/server/plugin-api';
+import type { FeatureModel } from './app/server/sml';
 
 const { sml } = studioApi({ host: 'localhost:3001' }).analytics;
 const model: FeatureModel = {
@@ -1375,7 +1417,7 @@ path. Each Plugin imports the modules it uses.
 | [data](app/runtime/data.ts) | Bind Repository Models, local JSON storage and in-memory services on the server |
 | [execution](app/runtime/execution.ts) | Execute record Controllers and generate SQL |
 
-Studio owns the [Dashboard](app/page.tsx), [Runtime page](app/(controller)/runtime/page.tsx)
+Studio owns the [Dashboard](app/page.tsx), [Runtime page](app/(host)/runtime/page.tsx)
 and [navigation](app/graphics/navigation.tsx). Next owns the Dev Tools
 button and issue count in the lower left. The development footer is
 omitted in production.

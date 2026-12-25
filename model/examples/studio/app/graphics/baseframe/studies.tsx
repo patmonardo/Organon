@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { BaseFrameModel } from '@/controller/baseframe';
+import type { BaseFrameInput } from './index';
 import { sharedMethods, sharedMethodsStudy } from '@/data/pinakes/baseframe';
 import { Bibframe } from './bibframe';
 import { Choices } from './choices';
@@ -10,7 +10,7 @@ const topics = { hubs: 'BIBFRAME Hubs', methods: 'Pinakes methods', squares: 'In
 const panel = 'min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-5';
 const hint = 'text-sm leading-6 text-slate-600';
 
-function Methods({ model }: { model: BaseFrameModel }) {
+function Methods({ model }: { model: BaseFrameInput }) {
   const registry = model.directory.registry;
   const matches = sharedMethodsStudy(registry);
   const counts = sharedMethodsStudy(registry, 'counts');
@@ -53,7 +53,7 @@ function Squares({ hol }: { hol: string }) {
 }
 
 export function Studies({ model, topic, choose }: {
-  model: BaseFrameModel; topic: keyof typeof topics; choose: (next: keyof typeof topics) => void;
+  model: BaseFrameInput; topic: keyof typeof topics; choose: (next: keyof typeof topics) => void;
 }) {
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2">

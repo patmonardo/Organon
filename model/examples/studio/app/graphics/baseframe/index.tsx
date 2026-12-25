@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import type { BaseFrameModel } from '@/controller/baseframe';
+import type { BaseFrameData } from '@/model/baseframe';
 import { H1 } from '@/runtime/ui';
 import { Workspace } from './workspace';
 import { Directory } from './directory';
@@ -9,9 +9,11 @@ import { Bibframe } from './bibframe';
 import { Choices } from './choices';
 import { Studies } from './studies';
 
+export type BaseFrameInput = BaseFrameData & Pick<typeof import('@/(controller)/baseframe/actions'), 'collect'>;
+
 const modes = { workspace: 'Workspace', directory: 'Directory', bibframe: 'BIBFRAME', studies: 'Studies' };
 
-export default function BaseFrame({ model, route }: { model: BaseFrameModel; route: string }) {
+export default function BaseFrame({ model, route }: { model: BaseFrameInput; route: string }) {
   const [mode, show] = useState<keyof typeof modes>(
     model.bibframe ? 'bibframe' : model.directory.active ? 'directory' : model.showStudies ? 'studies' : 'workspace');
   const [topic, choose] = useState(model.topic);

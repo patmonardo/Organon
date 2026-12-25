@@ -1,5 +1,5 @@
-import type { FeatureModel, SmlApi } from './sml';
-import type { Overview } from './supplier-dashboard';
+import type { FeatureModel, SmlApi } from '../../server/sml';
+import type { Overview } from './locations';
 
 type Arm = Pick<Overview, 'chart' | 'pairs'>;
 type Check = NonNullable<Overview['comparison']>['check'];

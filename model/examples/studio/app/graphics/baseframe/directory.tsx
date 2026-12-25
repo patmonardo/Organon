@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
-import type { BaseFrameModel } from '@/controller/baseframe';
+import type { BaseFrameInput } from './index';
 import { directoryEntries, methodHref } from '@/data/pinakes/entries';
 import { coverageStudy, entryStudy, registrationStudy, sharedMethodsStudy } from '@/data/pinakes/baseframe';
 import { compare } from '@/data/pinakes/coverage';
@@ -9,7 +9,7 @@ import { Query } from './gql';
 
 const queries = { entries: 'Entries', registry: 'Registry', shared: 'Shared methods', distinct: 'Distinct Plugins', counts: 'Method counts', coverage: 'Coverage' };
 
-export function Directory({ model }: { model: BaseFrameModel }) {
+export function Directory({ model }: { model: BaseFrameInput }) {
   const [query, select] = useState<keyof typeof queries>(model.directory.query);
   const { registry } = model.directory;
   const [without, omit] = useState('');
@@ -50,7 +50,7 @@ export function Directory({ model }: { model: BaseFrameModel }) {
 }
 
 function Coverage({ model, without, omit }: {
-  model: BaseFrameModel; without: string; omit: (value: string) => void;
+  model: BaseFrameInput; without: string; omit: (value: string) => void;
 }) {
   const { catalog, requirements } = model.directory;
   const baseline = compare(requirements, catalog);
@@ -80,7 +80,7 @@ function Coverage({ model, without, omit }: {
 }
 
 function Browser({ model, path: requested, open }: {
-  model: BaseFrameModel; path?: string; open: (path: string) => void;
+  model: BaseFrameInput; path?: string; open: (path: string) => void;
 }) {
   const tree = directoryEntries(model.directory.registry);
   const path = requested ?? tree.root.path;

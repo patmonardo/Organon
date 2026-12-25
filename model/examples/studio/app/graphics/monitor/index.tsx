@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { H1 } from '@/runtime/ui';
-import type { load } from '@/model/monitor';
+import type { MonitorData } from '@/model/monitor';
 import { examples } from '@/data/pinakes/methods';
 import { MonitorConsole } from './panel';
 
-export default function Monitor({ model }: { model: ReturnType<typeof load>; route: string }) {
+export default function Monitor({ model }: { model: MonitorData; route: string }) {
   return <main className="mx-auto w-full max-w-6xl space-y-6">
     <header className="space-y-2">
       <H1 className="text-3xl font-semibold">Monitor</H1>

@@ -1,7 +1,8 @@
-import { DashboardController } from './controller/dashboard';
+import { application } from './components';
+import { Dashboard } from './graphics/dashboard';
 
 export const metadata = { title: 'Dashboard' };
 
 export default function Home() {
-  return DashboardController.display();
+  return <Dashboard plugins={application.components} />;
 }

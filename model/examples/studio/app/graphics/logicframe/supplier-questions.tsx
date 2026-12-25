@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { TokenStrip } from '@sdk/graphics/text/token-strip';
-import type { LogicFrameModel } from '@/controller/logicframe';
+import type { LogicFrameInput } from './index';
 import { catalog, directory } from '@/data/metaframe/supplier-coverage';
 import { field, Json, message, primary, secondary } from '../operations';
 import { useWidgetMonitor } from '../monitor/widgets';
@@ -9,7 +9,7 @@ import { useWidgetMonitor } from '../monitor/widgets';
 const examples = ['Who supplies paper?', 'What does Alder Paper Co. supply?', 'Which suppliers offer boxes?', 'Who supplies Alder?'];
 const card = 'min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-5';
 const heading = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
-type Reply = Awaited<ReturnType<LogicFrameModel['askSupplier']>>;
+type Reply = Awaited<ReturnType<LogicFrameInput['askSupplier']>>;
 
 function GrammarInput({ question, plan }: { question: string; plan: Extract<Reply, { ok: true }>['plan'] }) {
   const monitor = useWidgetMonitor('questions');
@@ -32,7 +32,7 @@ function GrammarInput({ question, plan }: { question: string; plan: Extract<Repl
   </div>;
 }
 
-export function SupplierQuestions({ askSupplier }: Pick<LogicFrameModel, 'askSupplier'>) {
+export function SupplierQuestions({ askSupplier }: Pick<LogicFrameInput, 'askSupplier'>) {
   const monitor = useWidgetMonitor('questions');
   const [question, write] = useState(examples[0]);
   const [reply, show] = useState<Extract<Reply, { ok: true }>>();

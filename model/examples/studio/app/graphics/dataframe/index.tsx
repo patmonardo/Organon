@@ -3,12 +3,14 @@
 import { useState } from 'react';
 import { H1 } from '@/runtime/ui';
 import { Workspace } from './workspace';
-import type { DataFrameModel } from '@/controller/dataframe';
+import type { DataFrameData } from '@/model/dataframe';
 import { ArithmeticLesson } from './arithmetic';
 import { SelectionLesson } from './selection';
 import { LabelLesson } from './labels';
 import { NestedLesson } from './nested';
 import { DoctrineLesson } from './doctrine';
+
+export type DataFrameInput = DataFrameData & typeof import('@/(controller)/dataframe/actions');
 
 const bakery = [
   ['arithmetic', 'Arithmetic'],
@@ -27,7 +29,7 @@ const lessons = [...bakery, ...doctrine];
 type Lesson = typeof lessons[number][0];
 const examples = [['basic', 'Filter & select'], ['after', 'Filter after window'], ['before', 'Filter before window']] as const;
 
-function Experiment({ lesson, model }: { lesson: Lesson; model: DataFrameModel }) {
+function Experiment({ lesson, model }: { lesson: Lesson; model: DataFrameInput }) {
   switch (lesson) {
     case 'arithmetic': return <ArithmeticLesson data={model.arithmetic} />;
     case 'selection': return <SelectionLesson data={model.selection} />;
@@ -37,13 +39,13 @@ function Experiment({ lesson, model }: { lesson: Lesson; model: DataFrameModel }
   }
 }
 
-export default function DataFrame({ model, route }: { model: DataFrameModel; route: string }) {
+export default function DataFrame({ model, route }: { model: DataFrameInput; route: string }) {
   const [lesson, setLesson] = useState<Lesson>(() =>
     lessons.find(([id]) => id === model.initial)?.[0] ?? 'arithmetic');
 
   const [studies, setStudies] = useState(Boolean(model.initial));
   const [example, setExample] = useState(model.example);
-  function openWorkspace(id: DataFrameModel['example']) {
+  function openWorkspace(id: DataFrameInput['example']) {
     setExample(id);
     setStudies(false);
     window.history.replaceState(null, '', id === 'basic' ? route : route + '?example=' + id);

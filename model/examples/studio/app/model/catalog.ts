@@ -1,12 +1,15 @@
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
 import { applicationScope } from '@sdk/execution/application-rest';
 import { cookies } from 'next/headers';
-import { activeMonitor, livePort, localHost, sessionCookie } from './monitor';
+import { activeMonitor, livePort, localHost, sessionCookie } from '../server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { ShellComponentSchema } from '@sdk/sdsl/shell-component';
 import registry from '@gds/fixtures/collections/shell/shell_components.json';
 import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
+import { checkout } from '../server/source';
+import { methodCatalog } from '../data/pinakes/methods';
+import { studioCatalog } from '../data/pinakes/studio-catalog';
 import { formCatalogSchema } from '@/schema/catalog';
 
 // The recorded Shell supplies operation names and modes, never live Config or resources.
@@ -54,11 +57,22 @@ async function inspect(host: string | null, saved: boolean) {
   }
 }
 
-export async function load({ host, query }: PluginRequest) {
-  const catalog = await inspect(host, query.view === 'saved');
-  const initialGroup = typeof query.group === 'string' ? query.group : undefined;
-  const datasetSource = 'datasetSource' in catalog ? catalog.datasetSource : undefined;
-  return { ...catalog, purposes, initialGroup, datasetSource };
+export class CatalogModel {
+  static methods() {
+    return methodCatalog();
+  }
+
+  static async studio(host: string | null) {
+    const { repo } = await checkout(host);
+    return studioCatalog(repo);
+  }
+
+  static async load({ host, query }: PluginRequest) {
+    const catalog = await inspect(host, query.view === 'saved');
+    const initialGroup = typeof query.group === 'string' ? query.group : undefined;
+    const datasetSource = 'datasetSource' in catalog ? catalog.datasetSource : undefined;
+    return { ...catalog, purposes, initialGroup, datasetSource };
+  }
 }
 
-export type Catalog = Awaited<ReturnType<typeof load>>;
+export type Catalog = Awaited<ReturnType<typeof CatalogModel.load>>;

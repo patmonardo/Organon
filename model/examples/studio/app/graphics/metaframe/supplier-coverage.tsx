@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import type { MetaFrameModel } from '@/controller/metaframe';
+import type { MetaFrameInput } from './index';
 import { checkCoverage, coverage, directory, initial } from '@/data/metaframe/supplier-coverage';
 import { message } from '../operations';
 
 type Evidence = Awaited<ReturnType<typeof checkCoverage>>;
 const panel = 'min-w-0 rounded-xl border border-slate-200 bg-white p-5';
 
-export function SupplierCoverage({ model }: { model: MetaFrameModel }) {
+export function SupplierCoverage({ model }: { model: MetaFrameInput }) {
   const [active, setActive] = useState(initial);
   const [evidence, record] = useState<Evidence>();
   const [error, fail] = useState('');

@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { activeMonitor, connectMonitor, load, localHost, sessionCookie } from '@/model/monitor';
+import { activeMonitor, connectMonitor, localHost, sessionCookie } from '@/server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { frameExample } from '@/data/pinakes/methods';
 import { inspectorReads } from '@/api.generated';
-import { studioApi } from '@/model/plugin-api';
+import { studioApi } from '@/server/plugin-api';
+import { MonitorModel } from '@/model/monitor';
 import { MonitorView } from '@/view/monitor';
 
 const headers = { 'Cache-Control': 'private, no-store' };
@@ -21,8 +22,8 @@ function failure(message: string, status = 400) {
 }
 
 export class MonitorController {
-  static async display(request: PluginRequest) {
-    const view = new MonitorView(await load(request));
+  static display(request: PluginRequest) {
+    const view = new MonitorView(MonitorModel.load(request));
     return view.display();
   }
 

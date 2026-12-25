@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { methodHref } from '../../data/pinakes/entries';
 import { RuntimeNav } from '../runtime-nav';
 import { H1 } from '../../runtime/ui';
-import type { CodeMapModel } from '../../model/runtime';
+import type { CodeMapModel } from '../../server/runtime';
 
 const link = 'font-medium text-blue-700 hover:underline';
 

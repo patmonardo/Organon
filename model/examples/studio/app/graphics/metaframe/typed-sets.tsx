@@ -3,7 +3,7 @@
 import { useId, useState } from 'react';
 import { PlayIcon } from '@heroicons/react/24/outline';
 import { notation } from '@sdk/sdsl/baseframe';
-import type { MetaFrameModel } from '@/controller/metaframe';
+import type { MetaFrameInput } from './index';
 import {
   checkReadings, initialDesign, markTokens, matchTokens, metaFrame, operations, readings, type Design,
 } from '@/data/metaframe/sets';
@@ -97,7 +97,7 @@ function FunctionTrace({ stage, symbol }: { stage: Extension; symbol: string }) 
   </section>;
 }
 
-export function TypedSets({ model }: { model: MetaFrameModel }) {
+export function TypedSets({ model }: { model: MetaFrameInput }) {
   const [design, change] = useState(initialDesign);
   const [base, edit] = useState(readings);
   const [tab, select] = useState<'rsx' | 'gql' | 'json' | 'receipt'>('rsx');

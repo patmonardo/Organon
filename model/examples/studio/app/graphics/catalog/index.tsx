@@ -11,7 +11,7 @@ import type { Catalog as CatalogModel } from '@/model/catalog';
 import { action, badges, category, eyebrow, group, groups, searchText } from './entries';
 import { Definition } from './definition';
 import { PinakesCatalog, type MethodCatalog } from './pinakes';
-import type { StudioCatalogModel } from '@/model/studio-catalog';
+import type { StudioCatalogModel } from '@/data/pinakes/studio-catalog';
 import { StudioCatalog } from './studio';
 import { CatalogFilters } from './filters';
 

@@ -1,19 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import type { AnalyticsModel } from '@/controller/analytics';
 import type { Measurement } from '@sdk/sdsl/analytics-sml';
 import { FrameInspector } from '../dataframe/frame';
 import { inspectRows } from '../dataframe/workspace';
 import { field, Operations, primary, secondary, useOperation } from '../operations';
+
+type AnalyticsInput = typeof import('@/(controller)/analytics/actions');
 
 const examples = [
   ['Link types', 'MATCH (a)-[e]->(b) RETURN e.kind'],
   ['Targets', 'MATCH (a)-->(b) RETURN b.id'],
   ['Sources', 'MATCH (a)-->(b) RETURN a.id'],
 ];
-type Answer = Awaited<ReturnType<AnalyticsModel[keyof AnalyticsModel]>>;
-type Evidence = Extract<Awaited<ReturnType<AnalyticsModel['query']>>, { ok: true }>['output'];
+type Answer = Awaited<ReturnType<AnalyticsInput[keyof AnalyticsInput]>>;
+type Evidence = Extract<Awaited<ReturnType<AnalyticsInput['query']>>, { ok: true }>['output'];
 
 function Matches({ receipt, stage }: Evidence) {
   const { column, values, rowCount, truncated } = receipt.result;
@@ -35,7 +36,7 @@ function Matches({ receipt, stage }: Evidence) {
   </>;
 }
 
-export default function Analytics({ model }: { model: AnalyticsModel; route: string }) {
+export default function Analytics({ model }: { model: AnalyticsInput; route: string }) {
   const state = useOperation<Answer>();
   const { graph, response, run, reset } = state;
   const [query, edit] = useState(examples[0][1]);

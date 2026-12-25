@@ -8,8 +8,8 @@ import {
   SignalIcon, TrashIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { methodHref } from '@/data/pinakes/entries';
-import type { StudioMonitor, WireCommand, WireState } from '@/model/monitor';
-import { widgetActivity } from '@/model/widget-activity';
+import type { StudioMonitor, WireCommand, WireState } from '@/server/monitor';
+import { widgetActivity } from '@/data/monitor/widget-activity';
 import { WidgetRecorder, WidgetTimeline } from './widgets';
 
 const Console = createContext<{ content: ReactNode; studio: boolean; connected: boolean; collect: (id: string) => Promise<void> } | null>(null);

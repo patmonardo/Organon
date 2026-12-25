@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { PlayIcon } from '@heroicons/react/24/outline';
 import { ZodError } from 'zod';
 import { maxInlineHops, notation, parseGql, schemaOf, type Program, type Result } from '@sdk/sdsl/baseframe';
-import type { BaseFrameModel } from '@/controller/baseframe';
+import type { BaseFrameInput } from './index';
 import type { DirectoryStudy } from '@/data/pinakes/baseframe';
 import { FrameInspector } from '../dataframe/frame';
 import { inspectRows } from '../dataframe/workspace';
@@ -63,7 +63,7 @@ function Guide({ graph }: { graph: Program }) {
 }
 
 export function Query({ model, study, summary, open, topic, name }: {
-  model: BaseFrameModel; study: DirectoryStudy; summary: string;
+  model: BaseFrameInput; study: DirectoryStudy; summary: string;
   open?: (path: string) => void; topic?: string; name: string;
 }) {
   const initial = study.gql.replace(/\)(?=<?-\[)/g, ')\n  ');

@@ -1,4 +1,4 @@
-import { studioHref } from '@/data/pinakes/studio-links';
+import { studioHref } from '../../data/pinakes/studio-links';
 import Link from 'next/link';
 import type { application } from '../../components';
 import { DisplayListSchema } from '../../runtime/schema';

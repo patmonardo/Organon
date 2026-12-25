@@ -3,14 +3,16 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ClipboardDocumentIcon, PlayIcon } from '@heroicons/react/24/outline';
-import type { AutomationModel } from '@/controller/automation';
+import type { AutomationData } from '@/model/automation';
 import type { Plan, Task } from '../../../automation';
 import { H1 } from '@/runtime/ui';
 import { FrameInspector } from '../dataframe/frame';
 import { preview } from '../dataframe/workspace';
 import { field, GraphSource, Json, message, primary, secondary, useGraphSource } from '../operations';
 
-type Report = Extract<Awaited<ReturnType<AutomationModel['run']>>, { ok: true }>;
+export type AutomationInput = AutomationData & typeof import('@/(controller)/automation/actions');
+
+type Report = Extract<Awaited<ReturnType<AutomationInput['run']>>, { ok: true }>;
 const card = 'min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5';
 const link = 'font-medium text-blue-700 hover:underline';
 const label = 'text-xs font-semibold uppercase tracking-wider text-slate-500';
@@ -71,7 +73,7 @@ function Comparison({ result }: { result: Report }) {
   </section>;
 }
 
-export default function Automation({ model }: { model: AutomationModel; route: string }) {
+export default function Automation({ model }: { model: AutomationInput; route: string }) {
   const [direction, setDirection] = useState(model.initial.task.direction);
   const [evidence, setEvidence] = useState(model.initial.task.evidence);
   const [plan, setPlan] = useState<Plan | undefined>(model.initial);

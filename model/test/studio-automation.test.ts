@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { type KernelRunRequest } from '@organon/logic';
 import { inspectorReads } from '../examples/studio/app/api.generated';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { automationOperations } from '../examples/studio/automation';
 
 const task = automationOperations.generate.example;

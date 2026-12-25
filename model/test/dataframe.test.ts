@@ -6,8 +6,8 @@ import { windowScript } from '../examples/studio/app/data/dataframe/windows';
 import { DoctrineRecordings } from '../examples/studio/app/schema/dataframe';
 import recording from '../../gds/fixtures/collections/dataframe/dataframe_windows.json';
 import { inspectorReads } from '../examples/studio/app/api.generated';
-import { StudioMonitor } from '../examples/studio/app/model/monitor';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { StudioMonitor } from '../examples/studio/app/server/monitor';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 
 const { col, lit, tbl_def, i64, f64, bool, str, filter, select, schemaOf } = DF;
 const frame = tbl_def({ id: i64([1, 2, 3]), score: f64([10, 25, 40]) });

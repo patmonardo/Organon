@@ -3,8 +3,8 @@ import { GdsTsjsonRequestSchema } from '@organon/logic';
 import { BF, DF } from '../src';
 import { initialScript } from '../src/sdsl/baseframe/script';
 import { inspectorReads } from '../examples/studio/app/api.generated';
-import { StudioMonitor } from '../examples/studio/app/model/monitor';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { StudioMonitor } from '../examples/studio/app/server/monitor';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 
 const { node, matching, outgoing, incoming, knowledge_graph, gql_col, gql_return } = BF;
 const { tbl_def, str } = DF;

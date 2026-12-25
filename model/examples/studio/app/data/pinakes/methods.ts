@@ -1,7 +1,7 @@
 import type { PluginRegistry } from '@sdk/sdsl/plugin-api';
 import { operations } from '../../../plugin-api';
-import { summaries } from '../../model/code-map';
-import { collectionContracts, runtimeContracts } from '../../model/runtime-contract';
+import { summaries } from './code-map';
+import { collectionContracts, runtimeContracts } from './runtime-contract';
 import { directoryEntries } from './entries';
 import { widgetLinks } from './widgets';
 import { registry } from './index';

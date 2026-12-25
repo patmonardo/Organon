@@ -101,7 +101,7 @@ for the Application as a whole.
   Model and React implementation, and the [templates](../src/generator/template/typescript.ts)
   connect them to a route.
 - **Runtime.** Trace who executes the work. Studio [parses a DataFrame script
-  locally and sends collection to the Kernel](../examples/studio/app/model/plugin-api.ts).
+  locally and sends collection to the Kernel](../examples/studio/app/server/plugin-api.ts).
   The current [Runtime Generator](../src/generator/template/runtime.ts) writes
   six TypeScript modules that re-export SDK code and one inventory. It
   neither starts those services nor determines which ones a Plugin needs.

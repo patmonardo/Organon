@@ -1,7 +1,7 @@
 import { actionSourceHref, studioHref, studioSection, widgetHref, widgetQuery } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { StudioCatalogModel } from '@/model/studio-catalog';
+import type { StudioCatalogModel } from '@/data/pinakes/studio-catalog';
 import { WidgetCatalog } from './widgets';
 import { WidgetSheets } from './widget-sheets';
 

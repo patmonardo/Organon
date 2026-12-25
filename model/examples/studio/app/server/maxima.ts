@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { checkMaxima, prepareMaxima, type Operation } from './maxima';
+import { checkMaxima, prepareMaxima, type Operation } from '../data/metaframe/maxima';
 
 let running = 0;
 

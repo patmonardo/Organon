@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
-import type { MetaFrameModel } from '@/controller/metaframe';
+import type { MetaFrameData } from '@/model/metaframe';
 import {
   countWalks, initialWalk, measureWords, initialMeasure, type Estimates, type Walks,
 } from '@/data/metaframe/design';
@@ -17,6 +17,10 @@ import { RsxDesigner } from './rsx-designer';
 import { TypedSets } from './typed-sets';
 import { Part, Triad } from './design';
 import { Return } from './return';
+
+export type MetaFrameInput = MetaFrameData & typeof import('@/(controller)/metaframe/actions') & {
+  collectBase: typeof import('@/(controller)/baseframe/actions').collect;
+};
 
 type Selection = { selected: number; select: (index: number) => void };
 
@@ -99,7 +103,7 @@ function MeasureStudy({ rows, selected, select }: Selection & { rows: Estimates 
   </>;
 }
 
-export default function MetaFrame({ model, route }: { model: MetaFrameModel; route: string }) {
+export default function MetaFrame({ model, route }: { model: MetaFrameInput; route: string }) {
   const [mode, show] = useState(model.mode);
   const [{ study, index }, setSelection] = useState(model.initial);
   function choose(next: typeof study, row: number) {

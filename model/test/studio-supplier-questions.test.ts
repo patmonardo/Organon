@@ -5,8 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { mockKernel } from '@organon/logic';
 import { bindSupplier, entities, interpretSupplier, runSupplier } from '../examples/studio/app/data/metaframe/supplier-questions';
 import { catalog, directory } from '../examples/studio/app/data/metaframe/supplier-coverage';
-import { StudioMonitor } from '../examples/studio/app/model/monitor';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { StudioMonitor } from '../examples/studio/app/server/monitor';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 
 const root = resolve('examples/studio');
 const cli = resolve('../target/debug/tsjson_cli');

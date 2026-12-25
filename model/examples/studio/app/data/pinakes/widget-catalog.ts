@@ -1,6 +1,6 @@
-import { application } from '../components';
-import { widgets } from '../data/pinakes/widgets';
-import { locate, type workspace } from './source';
+import { application } from '../../components';
+import { widgets } from './widgets';
+import { locate, type workspace } from '../../server/source';
 
 export async function widgetCatalog(repo: Awaited<ReturnType<typeof workspace>> | null) {
   const files = new Map<string, Promise<string | null>>();

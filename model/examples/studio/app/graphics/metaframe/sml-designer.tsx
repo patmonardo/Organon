@@ -4,7 +4,7 @@ import { calculate, examples, inspectSchema, sampleAt, type Design } from '@/dat
 import { ClaimCase, type CaseSelection } from './claim-case';
 import { useWidgetMonitor } from '../monitor/widgets';
 import { at, derivative, difference, format } from '@/data/metaframe/polynomial';
-import type { MetaFrameModel } from '@/controller/metaframe';
+import type { MetaFrameInput } from './index';
 import { prepareMaxima, transformations, type Operation } from '@/data/metaframe/maxima';
 import { Choices } from '../baseframe/choices';
 
@@ -155,7 +155,7 @@ function Output({ text, hol }: { text: string; hol: boolean }) {
   </div>;
 }
 
-type MaximaProps = Pick<MetaFrameModel, 'maxima'>;
+type MaximaProps = Pick<MetaFrameInput, 'maxima'>;
 
 function MaximaStudy({ source, design, maxima }: MaximaProps & { source: string; design: Design }) {
   const monitor = useWidgetMonitor('maxima');

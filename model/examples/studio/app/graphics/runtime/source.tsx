@@ -1,7 +1,7 @@
 import { SourceBrowser } from '../source-browser';
 import { RuntimeNav } from '../runtime-nav';
 import { H1 } from '../../runtime/ui';
-import type { SourceModel } from '../../model/runtime';
+import type { SourceModel } from '../../server/runtime';
 
 export function Source({ paths, file, source, saved, local }: SourceModel) {
   return <main className="mx-auto flex w-full max-w-[100rem] flex-col gap-5">

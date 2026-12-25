@@ -6,15 +6,15 @@ This review follows Studio into the Agent, Logic and Rust Kernel. It asks which 
 
 ### 1. High · An injected REST port loses the selected graph
 
-A trusted caller can construct `studioApi({ kernel: connectApplicationServer() })`. For Algorithms and Analytics, [operationPort](app/model/operation-port.ts#L16) skips its isolated CLI batch when a port is supplied. It attaches the selection as [request.params.snapshot](app/model/operation-port.ts#L33). The [REST adapter](../../src/execution/application-rest.ts#L25) reads only `input`.
+A trusted caller can construct `studioApi({ kernel: connectApplicationServer() })`. For Algorithms and Analytics, [operationPort](app/server/operation-port.ts#L16) skips its isolated CLI batch when a port is supplied. It attaches the selection as [request.params.snapshot](app/server/operation-port.ts#L33). The [REST adapter](../../src/execution/application-rest.ts#L25) reads only `input`.
 
-**Reproduction.** I captured the outgoing fetch with a local stub and submitted the registered degree centrality example. The only POST targeted `/v0.3/algorithms/degree_centrality` and named `studio-inline`. The body lacked the graph and there was no preceding installation. This establishes what the adapter sends. I did not run a shared server. It could fail to find the graph or operate on an existing graph with the same name. [Result length checks](app/model/algorithms.ts#L27) cannot distinguish two same-sized graphs.
+**Reproduction.** I captured the outgoing fetch with a local stub and submitted the registered degree centrality example. The only POST targeted `/v0.3/algorithms/degree_centrality` and named `studio-inline`. The body lacked the graph and there was no preceding installation. This establishes what the adapter sends. I did not run a shared server. It could fail to find the graph or operate on an existing graph with the same name. [Result length checks](app/model/algorithms.ts#L32) cannot distinguish two same-sized graphs.
 
 **Scope and remedy.** The ordinary Studio Operations UI uses an isolated CLI catalog. Keep that isolation. Require an explicit inline-graph capability from injected ports or reject the call before dispatch. Test with two different graphs of identical size. Avoid writing the fixed name into a shared catalog.
 
 ### 2. Medium · Direct Form API calls can pass a paused Monitor
 
-[Studio API construction](app/model/plugin-api.ts#L62) wraps Collections with the supplied Monitor. Its Form helper binds the raw Kernel port. This affects the five [explicit Form methods](app/model/plugin-api.ts#L77), including saving a catalog. The normal [Catalog page](app/model/catalog.ts#L23) separately obtains the active session.
+[Studio API construction](app/server/plugin-api.ts#L39) wraps Collections with the supplied Monitor. Its Form helper binds the raw Kernel port. This affects the five [explicit Form methods](app/server/plugin-api.ts#L54), including saving a catalog. The normal [Catalog page](app/model/catalog.ts#L28) separately obtains the active session.
 
 **Reproduction.** Pause a new StudioMonitor. Supply it and a counting mock port to `studioApi`, then call `catalog.catalog` with the registry example. The mock received `gds.form_eval.catalog` while the Monitor remained paused with zero exchanges.
 
@@ -50,10 +50,10 @@ Open **Runtime → Code map**. Select a concern or Plugin, narrow the view by pa
 
 | Start at | Follow the source | Check in Monitor |
 | --- | --- | --- |
-| Generation | [Application Idea](../studio.ts) → [templates](../../src/generator/template/typescript.ts) → [generated bindings](app/api.generated.ts) → [handwritten handlers](app/model/plugin-api.ts) | File generation and local compilation run outside Kernel dispatch. |
+| Generation | [Application Idea](../studio.ts) → [templates](../../src/generator/template/typescript.ts) → [generated bindings](app/api.generated.ts) → [handwritten handlers](app/server/plugin-api.ts) | File generation and local compilation run outside Kernel dispatch. |
 | Collections dispatch | [Logic declarations](../../../logic/src/schema/collections.ts) → [generator](../../generate-agent.ts) → [Agent methods](../../src/sdsl/agent.generated.ts) and [Rust router](../../../gds/src/applications/collections/direct/mod.rs) | Collect the five sample programs and compare each model ID with its dispatch arm. |
 | Evidence sources | [BaseFrame recordings](app/data/baseframe/index.ts) → [MetaFrame study](app/data/metaframe/design.ts) | Compare the local study with a live MetaFrame collection. |
-| Algorithms | [Selection](operation-graph.ts) → [operation port](app/model/operation-port.ts) → [Rust service](../../../gds/src/applications/algorithms/service.rs) | The CLI’s graph installation is internal to a batch. Monitor records the enclosing operation. |
+| Algorithms | [Selection](operation-graph.ts) → [operation port](app/server/operation-port.ts) → [Rust service](../../../gds/src/applications/algorithms/service.rs) | The CLI’s graph installation is internal to a batch. Monitor records the enclosing operation. |
 | Analytics | [GQL Form](../../src/sdsl/analytics-gql.ts) → [preview and evaluation](app/model/analytics.ts) → [GQL](../../../gds/src/collections/graphframe/plugins/gql.rs) and [SML](../../../gds/src/shell/sml.rs) | Compare the linked Form ID, job status and individual Feature decisions. |
 | Automation | [Task and plan](automation.ts) → [execution](app/model/automation.ts) → [DataFrame compiler](../../src/sdsl/dataframe/script.ts) | Degree plus Form preview/evaluate, or degree plus GraphFrame collect. The final compile is local. |
 | Suppliers | [Record Model](app/model/suppliers.ts) → [Prisma schema](prisma/schema.prisma) → [dashboard transaction](app/model/supplier-dashboard.ts) | PostgreSQL reads follow a separate path from Kernel calls. |
@@ -64,7 +64,7 @@ With the existing debug CLI and the Application Server token unset, I exercised 
 
 - PageRank returned scores but reported that it had not converged in 20 iterations.
 - GQL returned six relationship kinds. SML admitted the character measurement and refused the byte measurement on the stated ground of contradictory essence. The job succeeded and preserved that refusal.
-- For nodes 7, 2 and 77, parallel links from 7 to 2 gave incoming counts of 0, 100 and 0 via GQL. At 101 links the plan selected GraphFrame and returned 0, 101 and 0. Both observations agreed with degree centrality. The [threshold](../../src/sdsl/analytics-gql.ts) applies to selected links. With a token configured the GraphFrame branch can use the [Application Server](app/model/frame-port.ts) while degree uses the CLI.
+- For nodes 7, 2 and 77, parallel links from 7 to 2 gave incoming counts of 0, 100 and 0 via GQL. At 101 links the plan selected GraphFrame and returned 0, 101 and 0. Both observations agreed with degree centrality. The [threshold](../../src/sdsl/analytics-gql.ts) applies to selected links. With a token configured the GraphFrame branch can use the [Application Server](app/server/frame-port.ts) while degree uses the CLI.
 
 The PostgreSQL paths and wider Agent, Reality and Workbench entries received source inspection only. The review did not rebuild Rust, test a live REST server or audit every Kernel procedure.
 

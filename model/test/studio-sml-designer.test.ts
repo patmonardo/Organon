@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { prepareMaxima, checkMaxima, fromMaxima, type Operation } from '../examples/studio/app/data/metaframe/maxima';
-import { runMaxima } from '../examples/studio/app/data/metaframe/maxima-server';
+import { runMaxima } from '../examples/studio/app/server/maxima';
 import { expect, it } from 'vitest';
 import { examples, calculate, inspectSchema, readSchema, sampleAt } from '../examples/studio/app/data/metaframe/sml';
 import { at, derivative, difference, format } from '../examples/studio/app/data/metaframe/polynomial';

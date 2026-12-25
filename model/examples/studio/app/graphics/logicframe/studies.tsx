@@ -5,7 +5,7 @@ import Link from 'next/link';
 import clsx from 'clsx';
 import { ArrowRightIcon, CodeBracketIcon } from '@heroicons/react/24/outline';
 import { projectEstimate, type Profile, type Studies, type Study } from '@/schema/baseframe';
-import type { LogicFrameModel } from '@/controller/logicframe';
+import type { LogicFrameInput } from './index';
 import { Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
 import { lessons, Surprisal, Walks } from './graph';
@@ -124,8 +124,8 @@ function Projection({ study, frame, index, column, select, trace }: {
 }
 
 export function LanguageStudies({ model, route, selection, setSelection }: {
-  model: LogicFrameModel; route: string;
-  selection: LogicFrameModel['initial']; setSelection: (selection: LogicFrameModel['initial']) => void;
+  model: LogicFrameInput; route: string;
+  selection: LogicFrameInput['initial']; setSelection: (selection: LogicFrameInput['initial']) => void;
 }) {
   const { studies, notation, principle } = model;
   const { study, index } = selection;

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { TokenStrip, type TokenSpan } from '@sdk/graphics/text/token-strip';
-import type { LogicFrameModel } from '@/controller/logicframe';
+import type { LogicFrameInput } from './index';
 import { methodHref } from '@/data/pinakes/entries';
 import { field, Json, message, primary, secondary } from '../operations';
 import { useWidgetMonitor } from '../monitor/widgets';
@@ -12,7 +12,7 @@ const examples = [
   ['Mixed scripts', 'Yoga · योग · λόγος'],
 ];
 const card = 'min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5';
-type Reply = Awaited<ReturnType<LogicFrameModel['tokenize']>>;
+type Reply = Awaited<ReturnType<LogicFrameInput['tokenize']>>;
 
 function Bytes({ token }: { token: TokenSpan }) {
   const points = Array.from(token.text);
@@ -45,7 +45,7 @@ function Bytes({ token }: { token: TokenSpan }) {
   </section>;
 }
 
-export function TokenInspector({ tokenize }: Pick<LogicFrameModel, 'tokenize'>) {
+export function TokenInspector({ tokenize }: Pick<LogicFrameInput, 'tokenize'>) {
   const monitor = useWidgetMonitor('tokens');
   const [text, write] = useState(examples[0][1]);
   const [reply, show] = useState<Extract<Reply, { ok: true }>>();

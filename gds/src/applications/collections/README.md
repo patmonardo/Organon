@@ -23,7 +23,7 @@ only after the command succeeds. Form manages graph names.
 ## Follow a Studio call
 
 1. The [Studio Plugin](../../../../model/examples/studio/metaframe.ts) declares
-   compile and collect operations. The [Studio Model](../../../../model/examples/studio/app/model/plugin-api.ts)
+   compile and collect operations. The [Studio server](../../../../model/examples/studio/app/server/plugin-api.ts)
    supplies the server's scope and the monitored Kernel port.
 2. The [generated Agent API](../../../../model/src/sdsl/agent.generated.ts)
    binds the port. The [common collector](../../../../model/src/execution/direct-collect.ts)

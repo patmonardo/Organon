@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFormService } from '@organon/logic';
-import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/model/monitor';
-import { widgetActivity, type Activity } from '../examples/studio/app/model/widget-activity';
+import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/server/monitor';
+import { observeCall } from '../examples/studio/app/data/monitor/frame-observation';
+import { activitySelection, widgetActivity, type Activity } from '../examples/studio/app/data/monitor/widget-activity';
 
 const scope = { user: { username: 'tester' }, databaseId: 'demo' };
 
@@ -19,6 +20,31 @@ it('keeps Widget actions in submission order across late completions, clearing a
   } });
   expect(history).toHaveLength(64);
   expect(widgetActivity(history, finish)).toEqual(history);
+});
+
+it('selects only the calls belonging to the selected Widget action', () => {
+  const local: Activity = { kind: 'Local', id: 'a', widget: 'tokens', event: 'Select', detail: '', started: 2 };
+  const remote: Activity = { kind: 'RPC', id: 'b', widget: 'tokens', event: 'Tokenize', detail: '', started: 1,
+    controller: 'LogicFrameController.tokenize', status: 'returned' };
+  const events = [local, remote];
+  const calls = [{ activityId: 'b', key: '1' }, { activityId: 'a', key: '2' }, { activityId: 'b', key: '3' }];
+  expect(activitySelection(events, calls, 'b')).toEqual({
+    current: remote, exchanges: [calls[0], calls[2]], rpc: 1, local: 1,
+  });
+  expect(activitySelection(events, calls, 'expired')).toEqual({ current: local, exchanges: [], rpc: 1, local: 1 });
+  expect(activitySelection([], calls, 'b').exchanges).toEqual([]);
+});
+
+it('observes a recorded call without dispatching it or treating a pending request as a result', () => {
+  const op = 'logicframeLanguageTokenize';
+  const request = { model: { id: 'gds.collections.' + op }, input: {
+    ...scope, facade: 'collections', op, program: { text: 'café' },
+  } };
+  const run = { port: 'test', mode: 'replay' as const, runId: '1', submittedAt: 0, request };
+  expect(observeCall({ ...run, status: 'held' })).toMatchObject({ methods: ['logicframe.tokenize'], facts: [] });
+  const result = { ok: true, output: { tokens: [{ text: 'café', start: 0, end: 5 }] } };
+  expect(observeCall({ ...run, status: 'returned', finishedAt: 1, result })?.facts).toEqual([['Returned tokens', '1']]);
+  expect(observeCall({ ...run, status: 'held', request: { ...request, model: { id: 'other' } } })).toBeUndefined();
 });
 
 it('correlates concurrent actions independently and keeps their labels out of requests and replay', async () => {

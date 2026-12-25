@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { ArrowPathIcon, CodeBracketIcon, PlayIcon } from '@heroicons/react/24/outline';
 import { schemaOf, type Cell, type Program, type Result } from '@sdk/sdsl/dataframe';
 import { initialScript, parseScript } from '@sdk/sdsl/dataframe/script';
-import type { DataFrameModel } from '@/controller/dataframe';
+import type { DataFrameInput } from './index';
 import { windowScript } from '@/data/dataframe/windows';
 import { FrameInspector } from './frame';
 
@@ -62,7 +62,7 @@ function compile(script: string) {
   return { program, schema: schemaOf(program), summary: n + (n === 1 ? ' step' : ' steps') };
 }
 
-export function Workspace({ model, example }: { model: DataFrameModel; example: DataFrameModel['example'] }) {
+export function Workspace({ model, example }: { model: DataFrameInput; example: DataFrameInput['example'] }) {
   const basic = example === 'basic';
   return <FrameWorkspace name="DataFrame" language="DF" model={model}
     example={basic ? initialScript : windowScript(model.studies.windows, example)}

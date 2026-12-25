@@ -1,15 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import type { AlgorithmsModel } from '@/controller/algorithms';
+import type { AlgorithmsData } from '@/model/algorithms';
 import { field, Operations, primary, secondary, useOperation } from '../operations';
+
+export type AlgorithmsInput = AlgorithmsData & typeof import('@/(controller)/algorithms/actions');
 
 const methods = [
   { id: 'pageRank', component: 'pagerank', label: 'PageRank', purpose: 'Which nodes receive links from other highly ranked nodes?' },
   { id: 'degreeCentrality', component: 'degree_centrality', label: 'Degree', purpose: 'How many links touch each node in the chosen direction?' },
   { id: 'wcc', component: 'wcc', label: 'WCC', purpose: 'Which nodes remain connected if you ignore edge direction?' },
 ] as const;
-type Answer = Awaited<ReturnType<AlgorithmsModel[typeof methods[number]['id']]>>;
+type Answer = Awaited<ReturnType<AlgorithmsInput[typeof methods[number]['id']]>>;
 type Output = Extract<Answer, { ok: true }>['output'];
 
 function Scores({ output, nodes }: { output: Output; nodes: number[] }) {
@@ -37,7 +39,7 @@ function Scores({ output, nodes }: { output: Output; nodes: number[] }) {
   </>;
 }
 
-export default function Algorithms({ model }: { model: AlgorithmsModel; route: string }) {
+export default function Algorithms({ model }: { model: AlgorithmsInput; route: string }) {
   const state = useOperation<Answer>();
   const { graph, reset, response, run } = state;
   const [method, choose] = useState(methods.find(m => m.component === model.initial) ?? methods[0]);

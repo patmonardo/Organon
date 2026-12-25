@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { mockFormKernel } from '@organon/logic';
 import { FeatureProposal } from '../src/sdsl/analytics-sml';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 import study from '../../gds/fixtures/collections/dataset/metaframe/dataset_mf_feature_dag.json';
 
 function scenario() {

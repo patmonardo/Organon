@@ -9,7 +9,7 @@ import { formOperator } from '../src/sdsl/shell-component';
 import { parseGql, parseScript } from '../src/sdsl/baseframe';
 import { directorySources, findMethods, methodGroups, relatedMethods } from '../examples/studio/app/graphics/catalog/entries';
 import { examples, frameExample, methodCatalog } from '../examples/studio/app/data/pinakes/methods';
-import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
+import { runtimeContract } from '../examples/studio/app/data/pinakes/runtime-contract';
 import { operations } from '../examples/studio/plugin-api';
 import { pinakes, registry } from '../examples/studio/app/data/pinakes';
 import { directoryEntries } from '../examples/studio/app/data/pinakes/entries';

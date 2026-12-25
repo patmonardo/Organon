@@ -2,7 +2,7 @@
 
 import { parseScript, schemaOf, type Program, type Result } from '@sdk/sdsl/metaframe';
 import { initialScript } from '@sdk/sdsl/metaframe/script';
-import type { MetaFrameModel } from '@/controller/metaframe';
+import type { MetaFrameInput } from './index';
 import { FrameInspector } from '../dataframe/frame';
 import { FrameWorkspace, preview } from '../dataframe/workspace';
 
@@ -55,7 +55,7 @@ function Design({ program, result }: { program: Program; result?: Result }) {
   </section>;
 }
 
-export function Workspace({ model }: { model: MetaFrameModel }) {
+export function Workspace({ model }: { model: MetaFrameInput }) {
   return <FrameWorkspace name="MetaFrame" language="MF" example={initialScript} model={model}
     compile={compile} table={result => result.table}
     input={program => <div className="space-y-4">

@@ -2,10 +2,12 @@
 
 import { Topology } from './topology';
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/graphframe';
-import type { GraphFrameModel } from '@/controller/graphframe';
+import type { GraphFrameData } from '@/model/graphframe';
 import { H1 } from '@/runtime/ui';
 import { FrameInspector } from '../dataframe/frame';
 import { FrameWorkspace, inspectRows } from '../dataframe/workspace';
+
+export type GraphFrameInput = GraphFrameData & typeof import('@/(controller)/graphframe/actions');
 
 const schema = [
   { name: 'source', dtype: 'i64' }, { name: 'type', dtype: 'str' }, { name: 'target', dtype: 'i64' },
@@ -36,7 +38,7 @@ function graph({ snapshot }: Program, result?: Result) {
   return <Topology nodes={snapshot.nodes} relationships={result ? edges(result) : snapshot.relationships} types={types} />;
 }
 
-export default function GraphFrame({ model }: { model: GraphFrameModel; route: string }) {
+export default function GraphFrame({ model }: { model: GraphFrameInput; route: string }) {
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900">
     <H1 className="text-3xl font-semibold md:text-3xl">GraphFrame</H1>
     <FrameWorkspace name="GraphFrame" language="GF" example={initialScript} model={model}

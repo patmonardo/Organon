@@ -3,7 +3,7 @@
 import { Fragment, useState } from 'react';
 import { conditionText, maxInlineHops, notation, parseScript, pathsForRow, schemaOf, type Comparison, type Path, type Program, type Result } from '@sdk/sdsl/baseframe';
 import { initialScript } from '@sdk/sdsl/baseframe/script';
-import type { BaseFrameModel } from '@/controller/baseframe';
+import type { BaseFrameInput } from './index';
 import { FrameWorkspace, preview } from '../dataframe/workspace';
 import { FrameInspector } from '../dataframe/frame';
 import { Choices } from './choices';
@@ -107,7 +107,7 @@ function Sources({ program }: { program: Program }) {
   </div>;
 }
 
-export function Workspace({ model }: { model: BaseFrameModel }) {
+export function Workspace({ model }: { model: BaseFrameInput }) {
   return <FrameWorkspace name="BaseFrame" language="BF" example={initialScript} model={model}
     compile={compile} table={result => result.table} input={program => <Sources program={program} />}
     trace={(program, result, row) => <PathTrace key={row} program={program} result={result} row={row} />}>

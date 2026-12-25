@@ -1,6 +1,5 @@
 'use server';
 
-import { runMaxima } from '@/data/metaframe/maxima-server';
 import type { Operation } from '@/data/metaframe/maxima';
 import type { Program } from '@sdk/sdsl/metaframe';
 import { MetaFrameController } from '@/controller/metaframe';
@@ -10,5 +9,5 @@ export async function collect(program: Program) {
 }
 
 export async function maxima(source: string, formula: string, op: Operation) {
-  return runMaxima(source, formula, op);
+  return MetaFrameController.maxima(source, formula, op);
 }

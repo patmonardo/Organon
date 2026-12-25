@@ -1,6 +1,6 @@
 import { GdsCollectionsOperations, GdsLanguageOperations, GdsCorpusOperations } from '@organon/logic';
 import { GdsFormOperations } from '@organon/logic/dist/schema/program.js';
-import { algorithmResults } from '../../algorithms';
+import { algorithmResults } from '../../../algorithms';
 
 // A contract can be read in both directions. Related methods never establish
 // the caller of a particular exchange, especially during replay.

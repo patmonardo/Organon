@@ -1,6 +1,6 @@
-import { application } from '../components';
+import { application } from '../../components';
 import { summaries } from './code-map';
-import { widgetCatalog, type WidgetCatalogModel } from './widgets';
+import { widgetCatalog, type WidgetCatalogModel } from './widget-catalog';
 
 type Widget = WidgetCatalogModel['widgets'][number];
 type Binding = { id: Widget['id']; name: Widget['name']; event: string };

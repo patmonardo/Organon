@@ -1,6 +1,6 @@
 import { apiName } from '@sdk/sdsl/plugin-api';
-import { application } from '../components';
-import { operations } from '../../plugin-api';
+import { application } from '../../components';
+import { operations } from '../../../plugin-api';
 
 type Plugin = typeof application.components[number];
 type Step = { file: string; anchor: string; note: string };
@@ -18,12 +18,12 @@ const step = (file: string, anchor: string, note: string): Step => ({ file, anch
 const section = (title: string, ...steps: Step[]): Section => ({ title, steps });
 const registry = step(studio + 'plugin-api.ts', 'const operations =', 'Register each Plugin’s methods, schemas, examples and permitted inspector reads.');
 const bindings = step(app + 'api.generated.ts', 'function createStudioApi', 'Bind the declared contracts to the handlers supplied by Studio.');
-const handlers = step(app + 'model/plugin-api.ts', 'function studioApi', 'Choose the handler and execution port for each method.');
+const handlers = step(app + 'server/plugin-api.ts', 'function studioApi', 'Choose the handler and execution port for each method.');
 const agent = step(sdk + 'sdsl/agent.generated.ts', 'function createAgentApi', 'Bind Form and Collections methods to a Kernel port.');
 const router = step(direct + 'mod.rs', 'fn dispatch', 'Select the Rust collector by the operation name declared in Logic.');
-const action = step(app + 'controller/studio.ts', 'static async withApi', 'Recover the current Monitor session and create the server API.');
+const action = step(app + 'server/with-api.ts', 'function withApi', 'Recover the current Monitor session and create the server API.');
 const graph = step(studio + 'operation-graph.ts', 'function selectedGraph', 'Filter relationship types while retaining every node and parallel edge.');
-const port = step(app + 'model/operation-port.ts', 'function operationPort', 'Studio batches graph installation and the operation in a fresh local CLI process.');
+const port = step(app + 'server/operation-port.ts', 'function operationPort', 'Studio batches graph installation and the operation in a fresh local CLI process.');
 const form = step('logic/src/absolute/form/service.ts', 'function createFormService', 'Construct the Form calls sent to the Kernel.');
 const dispatch = step('gds/src/applications/services/form_dispatch.rs', 'fn handle_form_eval', 'Handle Form operations in the Kernel.');
 
@@ -74,9 +74,9 @@ const system: Topic[] = [
         step(sdk + 'generator/agent.ts', 'function collectionsRouterSource', 'Generate a match arm for each Collections operation.'),
         router),
       section('A live collection', action,
-        step(app + 'model/frame-port.ts', 'function framePort', 'Use the Application Server when a token is configured. Otherwise invoke the local CLI.'),
+        step(app + 'server/frame-port.ts', 'function framePort', 'Use the Application Server when a token is configured. Otherwise invoke the local CLI.'),
         step(sdk + 'execution/application-rest.ts', 'function connectApplicationServer', 'Send the facade and operation in the URL and remaining input fields as the body.'),
-        step(app + 'model/cli.ts', 'function runCli', 'Pass the request as JSON on standard input to tsjson_cli.'),
+        step(app + 'server/cli.ts', 'function runCli', 'Pass the request as JSON on standard input to tsjson_cli.'),
         step(direct + 'collect.rs', 'fn run', 'Decode the program and wrap the collector’s result.'),
         step(sdk + 'execution/direct-collect.ts', 'function directCollect', 'Parse the reply against Logic’s schema and run the Frame-specific checks.')),
     ],
@@ -117,7 +117,7 @@ const concerns: Topic[] = [
     summary: 'Catalog and Analytics share Form operations. Monitor can also simulate and replay them. Check the selected request’s port and mode to identify its source.',
     sections: [
       section('Form dispatch', agent, form,
-        step(app + 'model/monitor.ts', 'class StudioMonitor', 'Wrap the live port or prepare the mock preview.'),
+        step(app + 'server/monitor.ts', 'class StudioMonitor', 'Wrap the live port or prepare the mock preview.'),
         dispatch,
         step(sdk + 'sdsl/agent-operation.ts', 'const formResults', 'Interpret the response for the corresponding Form operation.')),
     ],
@@ -151,9 +151,9 @@ const concerns: Topic[] = [
         step(app + 'graphics/metaframe/rsx-designer.tsx', 'function RsxDesigner', 'Edit the source or change the observations.'),
         step(app + 'data/metaframe/rsx.ts', 'function evaluateStudy', 'Type-check the study and evaluate both definitions locally.')),
       section('Dispatched and observed',
-        step(app + 'model/frame-port.ts', 'function framePort', 'Select the live Collections transport.'), port,
+        step(app + 'server/frame-port.ts', 'function framePort', 'Select the live Collections transport.'), port,
         step(sdk + 'sdsl/agent-operation.ts', 'const source', 'Capture the port name and mode on the Agent result.'),
-        step(app + 'model/monitor.ts', 'detail(key:', 'Inspect one session exchange and its trace after completion.'),
+        step(app + 'server/monitor.ts', 'detail(key:', 'Inspect one session exchange and its trace after completion.'),
         step('logic/src/absolute/core/kernel-session.ts', 'function replayKernel', 'Reuse the recorded response with its original provenance.')),
     ],
   },
@@ -166,7 +166,7 @@ function frame(id: keyof typeof checks): Section {
     step(sdk + 'sdsl/' + parser + '.ts', 'function parseScript', 'Translate the editor script into a typed program in TypeScript.'),
     step('logic/src/schema/' + schema + '.ts', 'const Program', 'Logic defines the program and result accepted on the wire.'),
     action, agent,
-    step(app + 'model/frame-port.ts', 'function framePort', 'Choose the Application Server or local CLI for collection.'),
+    step(app + 'server/frame-port.ts', 'function framePort', 'Choose the Application Server or local CLI for collection.'),
     step(direct + 'mod.rs', '"' + id + 'Collect"', 'Dispatch the named operation.'),
     step(direct + id + '.rs', 'fn collect(', 'Execute the program in the Rust Kernel.'),
     verifier(id));
@@ -176,14 +176,15 @@ function trace(id: Plugin['id']): Section {
   switch (id) {
     case 'monitor': return section('Observe a session',
       step(app + 'graphics/monitor/widgets.tsx', 'function useWidgetMonitor', 'Record a local event or follow one server action across its Kernel calls.'),
-      step(app + 'model/widget-activity.ts', 'function widgetActivity', 'Keep a bounded history in this tab and match completions by action ID.'),
+      step(app + 'data/monitor/widget-activity.ts', 'function widgetActivity', 'Keep a bounded history in this tab and match completions by action ID.'),
+      step(app + 'data/monitor/widget-activity.ts', 'function activitySelection', 'Match the selected Widget action to its Kernel calls. Local events have none.'),
       step(app + 'data/pinakes/methods.ts', 'function frameExample', 'Resolve a DirectCollect example from the installed declarations.'),
-      step(app + 'model/frame-observation.ts', 'function observeCall', 'Read a selected request and distinguish its submitted program from the returned evidence.'),
+      step(app + 'data/monitor/frame-observation.ts', 'function observeCall', 'Read a selected request and distinguish its submitted program from the returned evidence.'),
       step(app + 'graphics/monitor/panel.tsx', 'function MonitorPanel', 'Keep the session available while navigating between tools.'),
       step(app + 'controller/monitor.ts', 'static stream', 'Stream events to the browser and receive controls by POST.'),
-      step(app + 'model/monitor.ts', 'class StudioMonitor', 'Hold the session’s exchanges and apply controls to connected ports.'),
+      step(app + 'server/monitor.ts', 'class StudioMonitor', 'Hold the session’s exchanges and apply controls to connected ports.'),
       step('logic/src/absolute/core/kernel-monitor.ts', 'class KernelMonitor', 'Record the lifecycle of each Kernel request.'),
-      step(app + 'model/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Plugin methods.'));
+      step(app + 'data/pinakes/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Plugin methods.'));
     case 'catalog': return section('Resolve the source',
       step(app + 'data/pinakes/entries.ts', 'function directoryEntries', 'Follow the installed Plugin and method paths in the Organon Directory.'),
       step(app + 'data/pinakes/methods.ts', 'function methodCatalog', 'Read example inputs from the declarations without contacting the Kernel.'),
@@ -194,15 +195,15 @@ function trace(id: Plugin['id']): Section {
       step(app + 'model/shell.ts', 'const operations =', 'Select operation entries and match examples to supported modes.'),
       step('gds/Doctrine/DATASET/shell.json', '"calls"', 'Read the curated workflow examples.'));
     case 'algorithms': return section('Run an algorithm', action, graph, port,
-      step(app + 'model/algorithms.ts', 'function compute', 'Submit a stream operation and check the number of node results.'),
+      step(app + 'model/algorithms.ts', 'static compute', 'Submit a stream operation and check the number of node results.'),
       step('gds/src/applications/algorithms/service.rs', 'fn handle_algorithms', 'Resolve the algorithm and execute against the catalog graph.'));
     case 'analytics': return section('Follow the Form', action, graph, port,
       step(sdk + 'sdsl/analytics-gql.ts', 'function gqlForm', 'Compose the GQL call and optional SML stage.'),
-      step(app + 'model/analytics.ts', 'function prepare', 'Preview the graph and ordered component dependencies.'),
+      step(app + 'model/analytics.ts', 'static async prepare', 'Preview the graph and ordered component dependencies.'),
       form, dispatch,
       step('gds/src/collections/graphframe/plugins/gql.rs', 'const WORKFLOW_SPEC', 'Bind the GQL workflow to the graph.'),
       step('gds/src/shell/sml.rs', 'enum Model', 'Prepare the optional MetaFrame model over the GQL projection.'),
-      step(app + 'model/analytics.ts', 'function analyze', 'Check the evaluation against the preview and decode both receipts.'));
+      step(app + 'model/analytics.ts', 'static async analyze', 'Check the evaluation against the preview and decode both receipts.'));
     case 'automation': return section('From Task to DataFrame',
       step(studio + 'automation.ts', 'function generateAutomation', 'Select the endpoint and evidence method. A full stream handles selections above the GQL limit.'),
       step(studio + 'automation.ts', 'const Plan', 'Re-derive the steps to validate a submitted plan.'),
@@ -216,11 +217,11 @@ function trace(id: Plugin['id']): Section {
       step(studio + 'prisma/schema.prisma', 'model Supplier', 'Define the PostgreSQL record and unique fields.'));
     case 'supplier-dashboard': return section('Compare supplier locations',
       step(studio + 'plugin-api.ts', 'overview: operation', 'Validate the grouping, directory and pair counts.'),
-      step(app + 'model/supplier-dashboard.ts', 'function load', 'Read addresses and the selected records in one Prisma transaction.'),
-      step(app + 'model/supplier-dashboard.ts', 'function summarize', 'Group recognized locations and select the directory page.'),
-      step(app + 'model/supplier-dashboard.ts', 'function comparePairs', 'Compare same-location pairs with all possible pairs, then repeat without the selected group.'),
-      step(app + 'model/supplier-experiment.ts', 'function checkPartners', 'Ask SML for the partners Feature and use it to check the TypeScript pair counts.'),
-      step(app + 'model/sml.ts', 'function smlApi', 'Preview and evaluate a count Model through the handwritten Studio API.'));
+      step(app + 'model/supplier-dashboard.ts', 'static async overview', 'Read addresses and the selected records in one Prisma transaction.'),
+      step(app + 'data/supplier-dashboard/locations.ts', 'function summarize', 'Group recognized locations and select the directory page.'),
+      step(app + 'data/supplier-dashboard/locations.ts', 'function comparePairs', 'Compare same-location pairs with all possible pairs, then repeat without the selected group.'),
+      step(app + 'data/supplier-dashboard/experiment.ts', 'function checkPartners', 'Ask SML for the partners Feature and use it to check the TypeScript pair counts.'),
+      step(app + 'server/sml.ts', 'function smlApi', 'Preview and evaluate a count Model through the handwritten Studio API.'));
     default: return frame(id);
   }
 }
@@ -233,7 +234,7 @@ function pluginTopic(plugin: Plugin): Topic {
     step(studio + id + '.ts', 'export const ', 'Name the Plugin, its route and its Controller class.'),
     step(route, 'function Page', 'Receive the page request and pass it to the controller.'),
     step(app + 'controller/' + id + '.ts', record ? 'static async list' : 'static ', 'The Studio Controller selects the Model and View and handles actions.'),
-    step(app + 'model/' + id + '.ts', record ? 'const model' : id === 'analytics' ? 'function prepare' : 'function load', 'Supply data and operations for this Plugin.'),
+    step(app + 'model/' + id + '.ts', 'export class ', 'Supply data and operations for this Plugin.'),
     step(app + 'view/' + id + '.ts', 'export class ', 'Render the selected graphics with the data supplied by the Controller.'));
   if (!record) page.steps.push(step(app + 'graphics/' + id + '/index.tsx', 'export default', 'Render the specialized Studio tool.'));
   return {

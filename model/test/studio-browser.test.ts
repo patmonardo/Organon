@@ -1,11 +1,11 @@
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
-import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
+import { runtimeContract } from '../examples/studio/app/data/pinakes/runtime-contract';
 import { studioHref, studioSection, widgetHref, widgetQuery } from '../examples/studio/app/data/pinakes/studio-links';
-import { studioCatalog } from '../examples/studio/app/model/studio-catalog';
+import { studioCatalog } from '../examples/studio/app/data/pinakes/studio-catalog';
 import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
-import { topics } from '../examples/studio/app/model/code-map';
-import { locate, workspace } from '../examples/studio/app/model/source';
+import { topics } from '../examples/studio/app/data/pinakes/code-map';
+import { locate, workspace } from '../examples/studio/app/server/source';
 import { application } from '../examples/studio/app/components';
 import { apiName } from '../src/sdsl/plugin-api';
 import { operations } from '../examples/studio/plugin-api';
@@ -37,7 +37,7 @@ it('resolves every mapped source anchor in this checkout, including generated fi
 
 it('only reads exact source paths from the workspace index', async () => {
   const repo = await workspace(studio);
-  expect(repo.paths).toContain('model/examples/studio/app/model/source.ts');
+  expect(repo.paths).toContain('model/examples/studio/app/server/source.ts');
   for (const path of ['.git/config', 'model/examples/studio/.env', '../Cargo.toml', '/etc/passwd', 'model/../Cargo.toml', 'Cargo.lock']) {
     expect(await repo.read(path)).toBeNull();
   }

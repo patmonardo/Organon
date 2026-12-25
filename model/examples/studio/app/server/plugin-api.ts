@@ -14,9 +14,9 @@ import type { StudioMonitor } from './monitor';
 import { operationPort } from './operation-port';
 import { algorithmResults } from '../../algorithms';
 import { generateAutomation } from '../../automation';
-import { execute } from './automation';
-import { compute } from './algorithms';
-import { prepare, analyze } from './analytics';
+import { AutomationModel } from '../model/automation';
+import { AlgorithmsModel } from '../model/algorithms';
+import { AnalyticsModel } from '../model/analytics';
 import { smlApi } from './sml';
 import { framePort } from './frame-port';
 
@@ -30,9 +30,9 @@ type Context = { host?: string | null; monitor?: StudioMonitor; kernel?: KernelP
 // Only a trusted caller supplies an execution port.
 export function studioApi({ host = null, monitor, kernel, activityId }: Context = {}) {
   const request = { host, query: {} };
-  const frame = async () => (await import('./dataframe')).load(request);
+  const frame = async () => (await import('../model/dataframe')).DataFrameModel.load(request);
   const base = async () => (await import('@/data/baseframe')).lesson.studies;
-  const repository = async () => (await import('./suppliers')).model;
+  const repository = async () => (await import('../model/suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
   const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel, activityId);
   const sml = smlApi(inline);
@@ -47,8 +47,8 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
   const api: StudioApi = createStudioApi({
     catalog: {
       async read({ saved }) {
-        const { load } = await import('./catalog');
-        const { source, entries } = await load({ host, query: saved ? { view: 'saved' } : {} });
+        const { CatalogModel } = await import('../model/catalog');
+        const { source, entries } = await CatalogModel.load({ host, query: saved ? { view: 'saved' } : {} });
         return { source, entries };
       },
       catalog: input => reply(form().catalog(input)),
@@ -59,7 +59,7 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
     },
     shell: {
       async operations({ name, namespace }) {
-        const { source, components } = await (await import('./shell')).load(request);
+        const { source, components } = await (await import('../model/shell')).ShellModel.load(request);
         const operations = components.filter(c =>
           (!name || c.name === name) && (!namespace || c.namespace === namespace));
         return { source, operations };
@@ -98,7 +98,7 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
         return reply(collections().metaframe.collect({ ...applicationScope(), program }));
       },
       async rows() {
-        const { walks, estimates } = (await import('./metaframe')).load(request);
+        const { walks, estimates } = (await import('../model/metaframe')).MetaFrameModel.load(request);
         return { walks, estimates };
       },
     },
@@ -118,15 +118,15 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
       },
     },
     algorithms: {
-      pageRank: input => reply(compute(inline(input.graph), algorithmResults.pageRank, input)),
-      degreeCentrality: input => reply(compute(inline(input.graph), algorithmResults.degreeCentrality, input)),
-      wcc: input => reply(compute(inline(input.graph), algorithmResults.wcc, input)),
+      pageRank: input => reply(AlgorithmsModel.compute(inline(input.graph), algorithmResults.pageRank, input)),
+      degreeCentrality: input => reply(AlgorithmsModel.compute(inline(input.graph), algorithmResults.degreeCentrality, input)),
+      wcc: input => reply(AlgorithmsModel.compute(inline(input.graph), algorithmResults.wcc, input)),
     },
     analytics: {
-      preview: input => reply(prepare(inline(input.graph), input)),
-      query: input => reply(analyze(inline(input.graph), input)),
+      preview: input => reply(AnalyticsModel.prepare(inline(input.graph), input)),
+      query: input => reply(AnalyticsModel.analyze(inline(input.graph), input)),
     },
-    automation: { generate: generateAutomation, run: plan => execute(api, plan) },
+    automation: { generate: generateAutomation, run: plan => AutomationModel.execute(api, plan) },
     suppliers: {
       async list({ search, page }) {
         const model = await repository();
@@ -138,7 +138,7 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
       remove: async ({ id }) => (await repository()).remove(id),
     },
     'supplier-dashboard': {
-      overview: async input => (await import('./supplier-dashboard')).load(input, sml),
+      overview: async input => (await import('../model/supplier-dashboard')).SupplierDashboardModel.overview(input, sml),
     },
   });
   // The handwritten server API can evolve independently of the generated Plugin inventory.

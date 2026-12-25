@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRightIcon, CodeBracketIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { CountBars } from '@sdk/graphics/chart/count-bars';
-import type { WidgetCatalogModel } from '@/model/widgets';
+import type { WidgetCatalogModel } from '@/data/pinakes/widget-catalog';
 import { methodHref } from '@/data/pinakes/entries';
 
 const caption = 'text-xs font-semibold uppercase tracking-widest text-slate-500';

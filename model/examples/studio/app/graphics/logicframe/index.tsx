@@ -6,9 +6,11 @@ import { SupplierQuestions } from './supplier-questions';
 import { TokenInspector } from './token-inspector';
 import { LanguageStudies } from './studies';
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/logicframe';
-import type { LogicFrameModel } from '@/controller/logicframe';
+import type { LogicFrameData } from '@/model/logicframe';
 import { H1 } from '@/runtime/ui';
 import { FrameWorkspace, inspectRows } from '../dataframe/workspace';
+
+export type LogicFrameInput = LogicFrameData & typeof import('@/(controller)/logicframe/actions');
 
 const schema = [
   { name: 'id', dtype: 'str' }, { name: 'text', dtype: 'str' },
@@ -68,7 +70,7 @@ function table({ rows, claims }: Result, { threshold }: Program) {
   ]);
 }
 
-export default function LogicFrame({ model, route }: { model: LogicFrameModel; route: string }) {
+export default function LogicFrame({ model, route }: { model: LogicFrameInput; route: string }) {
   const [selection, setSelection] = useState(model.initial);
   const [mode, show] = useState(model.mode);
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900">

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { PrinterIcon } from '@heroicons/react/24/outline';
 import { CountBars } from '@sdk/graphics/chart/count-bars';
 import { methodHref } from '@/data/pinakes/entries';
-import type { WidgetCatalogModel } from '@/model/widgets';
+import type { WidgetCatalogModel } from '@/data/pinakes/widget-catalog';
 import { examples, inspectSchema, sampleAt } from '@/data/metaframe/sml';
 import { ClaimCase } from '../metaframe/claim-case';
 import css from './widget-sheets.module.css';
@@ -253,7 +253,7 @@ function Mvc() {
                             └─ left.poly, right.poly  →  samples  →  TSX`}</pre>
     <h4>Follow one request through MetaFrame</h4>
     <dl>
-      <div><dt>Model · Being</dt><dd><Source file={app + 'model/metaframe.ts'}>load</Source> reads <code>study=sml</code> and
+      <div><dt>Model · Being</dt><dd><Source file={app + 'model/metaframe.ts'}>MetaFrameModel.load</Source> reads <code>study=sml</code> and
         {' '}<code>perspective=rsx</code>. In the browser, the SML model supplies the declarations, assumptions, equality and evidence.</dd></div>
       <div><dt>View · Essence</dt><dd>The generated <Source file={app + 'view/metaframe.ts'}>MetaFrameView</Source> mounts the Plugin.
         {' '}<Source file={app + 'graphics/metaframe/sml-designer.tsx'}>SmlDesigner</Source> renders the same draft as a schema, cases or RSX.

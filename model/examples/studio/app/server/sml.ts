@@ -3,7 +3,7 @@ import { createFormService, type KernelPort } from '@organon/logic';
 import { FeatureProposal, featureForm, smlComponent, SmlReceiptSchema } from '@sdk/sdsl/analytics-sml';
 import { previewForm } from '@sdk/sdsl/form-preview';
 import { graph_frame, type Program } from '@sdk/sdsl/graphframe';
-import { evaluation } from './analytics';
+import { evaluation } from '../model/analytics';
 import { scope } from './operation-port';
 
 export type FeatureModel = z.input<typeof FeatureProposal>;

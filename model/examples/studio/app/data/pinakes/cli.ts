@@ -1,5 +1,5 @@
 import { parseArgs } from 'node:util';
-import { studioApi } from '../../model/plugin-api';
+import { studioApi } from '../../server/plugin-api';
 import { pinakes, registry } from './index';
 import { coverageStudy, registrationStudy } from './baseframe';
 

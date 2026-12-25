@@ -1,6 +1,9 @@
-import type { PluginRequest } from '@sdk/sdsl/idea';
-import { frameTransport } from './frame-port';
+import { frameTransport } from '../server/frame-port';
 
-export function load(_request: PluginRequest) {
-  return { transport: frameTransport() };
+export class GraphFrameModel {
+  static load() {
+    return { transport: frameTransport() };
+  }
 }
+
+export type GraphFrameData = ReturnType<typeof GraphFrameModel.load>;

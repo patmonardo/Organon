@@ -4,8 +4,8 @@ import { widgetHref } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
 import { createContext, useContext, type Dispatch } from 'react';
 import { widgets, type WidgetId, type LocalEvent, type ServerEvent } from '@/data/pinakes/widgets';
-import type { Activity, ActivityChange } from '@/model/widget-activity';
-import type { WireState } from '@/model/monitor';
+import { activityLimit, activitySelection, type Activity, type ActivityChange } from '@/data/monitor/widget-activity';
+import type { WireState } from '@/server/monitor';
 
 export const WidgetRecorder = createContext<Dispatch<ActivityChange> | null>(null);
 
@@ -42,7 +42,7 @@ const link = 'font-medium text-blue-700 hover:underline';
 const caption = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
 
 export function WidgetTimeline({ events, calls, full, selected, select, inspect, clear, recording, toggle }: {
-  events: Activity[];
+  events: readonly Activity[];
   calls: WireState['calls'];
   full: boolean;
   selected: string;
@@ -52,10 +52,8 @@ export function WidgetTimeline({ events, calls, full, selected, select, inspect,
   recording: boolean;
   toggle: () => void;
 }) {
-  const current = events.find(e => e.id === selected) ?? events[0];
+  const { current, exchanges, rpc, local } = activitySelection(events, calls, selected);
   const widget = widgets.find(w => w.id === current?.widget);
-  const exchanges = current?.kind === 'RPC' ? calls.filter(c => c.activityId === current.id) : [];
-  const rpc = events.filter(e => e.kind === 'RPC').length;
   return <section aria-label="Studio Monitor" className="min-w-0 text-sm text-slate-900 [overflow-wrap:anywhere]">
     <header className="space-y-2 bg-slate-950 p-4 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -64,7 +62,7 @@ export function WidgetTimeline({ events, calls, full, selected, select, inspect,
           {recording ? 'Stop recording' : 'Start recording'}
         </button>
       </div>
-      <p className="text-xs text-slate-300">This tab · {events.length - rpc} local · {rpc} server · Last 64 actions</p>
+      <p className="text-xs text-slate-300">This tab · {local} local · {rpc} server · Last {activityLimit} actions</p>
     </header>
     <div className="space-y-1 border-b border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-700">
       <p>Try <Link className={link} prefetch={false} href="/logicframe?study=tokens">Token inspector</Link>.

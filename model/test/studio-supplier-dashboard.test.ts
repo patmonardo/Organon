@@ -1,7 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { mockFormKernel } from '@organon/logic';
-import { studioApi } from '../examples/studio/app/model/plugin-api';
-import { summarize } from '../examples/studio/app/model/supplier-dashboard';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
+import { SupplierDashboardModel } from '../examples/studio/app/model/supplier-dashboard';
+import { summarize } from '../examples/studio/app/data/supplier-dashboard/locations';
 import { operations } from '../examples/studio/plugin-api';
 import { suppliers } from '../examples/studio/suppliers';
 
@@ -18,9 +19,11 @@ it('runs the dashboard Contract with named seed records and counts each pair onc
   const records = suppliers.store.initial.slice(0, 5);
   const selected = records.filter(row => row.address.endsWith('OR'));
   findMany.mockResolvedValueOnce(records).mockResolvedValueOnce(selected);
-  const overview = await api.supplierDashboard.overview({ by: 'state', group: 'OR' });
+  const overview = await SupplierDashboardModel.load(
+    { by: 'unknown', group: ' OR ', page: '-1' }, api.supplierDashboard.overview,
+  );
   expect(overview).toMatchObject({
-    located: 5, matches: 3, rows: selected,
+    by: 'state', page: 1, group: 'OR', located: 5, matches: 3, rows: selected,
     chart: { series: [{ label: 'OR', value: 3, pairs: 3 }, { label: 'WA', value: 2, pairs: 1 }] },
     pairs: { same: 4, total: 10, probability: 0.4 },
     withoutGroup: { same: 1, total: 1, probability: 1 },
