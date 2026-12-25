@@ -16,8 +16,8 @@ export const directory = suppliers.store.initial.map(({ id, name }) => {
   if (!products) throw new Error('Missing sample offers for ' + id);
   return { id, name, products };
 });
-const links = directory.flatMap(({ id, products }) => products.map(product => ({ supplier: id, product })));
-const catalog = [...new Set(links.map(link => link.product))].sort();
+export const links = directory.flatMap(({ id, products }) => products.map(product => ({ supplier: id, product })));
+export const catalog = [...new Set(links.map(link => link.product))].sort();
 
 export function coverage(active: readonly string[]) {
   const products = catalog.map(product => {

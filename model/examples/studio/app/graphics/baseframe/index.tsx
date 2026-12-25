@@ -28,7 +28,7 @@ export default function BaseFrame({ model, route }: { model: BaseFrameModel; rou
     </header>
     <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
     {mode === 'directory' && <Directory model={model} />}
-    {mode === 'bibframe' && <Bibframe />}
+    {mode === 'bibframe' && <Bibframe corpusWord={model.corpusWord} />}
     {mode === 'studies' && <Studies model={model} topic={topic} choose={next => navigate('studies', next)} />}
   </main>;
 }

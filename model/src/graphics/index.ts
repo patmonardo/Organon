@@ -9,6 +9,8 @@ export * from './button/link';
 export * from './card/card';
 export * from './card/primitives';
 
+export { CountBars, type CountBar } from './chart/count-bars';
+
 // List Components
 export * from './list/list';
 export * from './list/breadcrumbs';

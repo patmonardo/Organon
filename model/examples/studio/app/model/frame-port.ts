@@ -1,8 +1,8 @@
 import { runCli } from './cli';
-import { GdsCollectionsOperations, GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
+import { GdsCollectionsOperations, GdsLanguageOperations, GdsCorpusOperations, GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
 import { livePort, localHost } from './monitor';
 
-const operations = new Map(Object.values(GdsCollectionsOperations).map(({ call }) => {
+const operations = new Map(Object.values({ ...GdsCollectionsOperations, ...GdsLanguageOperations, ...GdsCorpusOperations }).map(({ call }) => {
   const op = call.shape.op.value;
   return ['gds.collections.' + op, op] as const;
 }));

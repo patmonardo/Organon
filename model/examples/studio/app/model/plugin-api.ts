@@ -103,6 +103,9 @@ export function studioApi({ host = null, monitor, kernel }: Context = {}) {
       },
     },
     logicframe: {
+      wordIndex: program => reply(collections().logicframe.corpus.wordIndex({ ...applicationScope(), program })),
+      tokenize: program => reply(collections().logicframe.language.tokenize({ ...applicationScope(), program })),
+      parse: program => reply(collections().logicframe.language.parse({ ...applicationScope(), program })),
       compile: async ({ script }) => parseLogic(script),
       async collect(program) {
         return reply(collections().logicframe.collect({ ...applicationScope(), program }));

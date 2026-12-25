@@ -3,6 +3,77 @@
 Studio is the Application. Suppliers is its first Plugin. The Dashboard
 and sidebar both read the generated [Plugin catalog](app/components.ts).
 
+## Widget design
+
+Open [Catalog → Widgets](http://localhost:3000/catalog?view=widgets) or choose
+**Browse Studio widgets** on the Dashboard. The catalog is a curated index
+of working examples. Look up a Frame, a term such as **concordance**, or a
+method such as **logicframe.wordIndex**. Each entry links to its running
+example and, on a local checkout, its TSX implementation. A related API link
+describes a dependency or companion operation. Monitor shows actual calls.
+
+### What belongs where
+
+| Place | Responsibility | Working example |
+| --- | --- | --- |
+| Kernel Component | Compute reusable results and preserve source identities | [Corpus word index](../../../gds/src/collections/dataset/corpus/word_index.rs) |
+| Logic and Agent SDK | Type the request and check the returned evidence | [Word index verifier](../../src/execution/corpus.ts) |
+| Studio data and Model | Select a domain, interpret fields and prepare a small display model | [BIBFRAME corpus](app/data/pinakes/hub-corpus.ts) |
+| Controller and parent View | Mediate events, own the selection and coordinate perspectives | [BaseFrame controller](app/controller/baseframe.ts) and [HubCorpus](app/graphics/baseframe/hub-corpus.tsx) |
+| Widget | Render typed values and report the selected identity | [CountBars](../../src/graphics/chart/count-bars.tsx) |
+| Pinakes | Make a working example discoverable | [Widget entries](app/data/pinakes/widgets.ts) |
+
+The unit of design is a question a person can answer. A single Plugin can
+host many widgets. A single Component method can supply many perspectives.
+A Widget can also operate entirely on a local model.
+
+### Build one
+
+1. **Name the question and the evidence.** For example, how many Hubs mention
+   Hegel? Keep the source field and Hub ID on every occurrence. A change of
+   projection can change the count.
+2. **Give related views one owner for their state.** In [HubCorpus](app/graphics/baseframe/hub-corpus.tsx),
+   fields, language, word and page determine the selection. Selecting a bar
+   changes the word and resets the page. Opening a Hub preserves the query.
+   In [SML Designer](app/graphics/metaframe/sml-designer.tsx), the schema is
+   the shared object. Changing perspectives preserves the draft.
+3. **Define the smallest typed interaction.** A count bar receives ordered
+   rows with a stable ID, label and count, the selected ID and an
+   `onSelect(id)` callback. The concordance uses words as IDs. The
+   [widget catalog](app/graphics/catalog/widgets.tsx) uses Frame IDs. The
+   parent owns both the data and the meaning of selection.
+4. **Choose the execution boundary.** Keep domain-specific TSX under
+   `app/graphics/<plugin>` and data preparation under `app/data/<plugin>`.
+   Pinakes owns cross-Plugin Directory and bibliographic data. For a new
+   Kernel operation, add the Logic contract, Agent verification and a real
+   consumer. Existing recordings or a client-side transformation often
+   suffice. Move a control into [shared graphics](../../src/graphics/README.md)
+   when another consumer can use the same interaction.
+5. **Make the result inspectable.** Distinguish a recording, local calculation,
+   Kernel response, external calculation and unchecked export. Preserve
+   refusals. A sample agreement, a polynomial identity and a HOL theorem
+   answer different questions. Replace stale results when inputs change.
+6. **Register the example.** Add an entry in [widgets.ts](app/data/pinakes/widgets.ts).
+   Use an installed Frame, a stable ID, the query that opens the example,
+   the TSX file stem and function name, and the input, action and expected
+   observation. Both directions of related method links come from this entry.
+   This leaves Plugin generation and Kernel dispatch unchanged.
+
+### Review a change
+
+- Open the example directly and reload it. Check that switching perspectives
+  preserves the object. Give controls accessible names, keyboard operation,
+  and a readable narrow layout. Keep a visible value beside a visual encoding.
+- Exercise an empty selection, invalid input, a failed request and retry where
+  applicable. A late response should never replace the current selection.
+- Check one answer independently. For Hegel, excluding catalog headings
+  changes three mentions to two while preserving both Hubs.
+- Run the [catalog checks](../../test/studio-browser.test.ts) and
+  [graphics tests](../../test/ui-components.test.tsx). Check the Plugin
+  in a browser, including the links to source and methods. The catalog
+  checks resolve declarations and source locations. Browser checks establish
+  that the intended controls actually appear.
+
 ## Where to change a Plugin
 
 Start in [app/controller](app/controller). Studio owns those classes. Regenerating
@@ -141,6 +212,28 @@ its schemas, totals and contributing paths with the saved study. Build it
 from the repository root with `cargo build --locked -p gds --example dataset_bf_rdf`.
 The recording works without the binary. This study reads Parquet directly
 and keeps the graph on the server. The inline GQL editor has separate limits.
+
+### BIBFRAME · Corpus
+
+Open [Hegel in context](http://localhost:3000/baseframe?study=bibframe&view=corpus&word=Hegel).
+The catalog recording supplies 72,565 text entries from 21,809 Hubs. Each title,
+variant, MARC heading and citation is a separate Corpus document. The first
+visit runs the Rust `collections.logicframe.corpus.wordIndex` operation once
+per field. Build `cargo build --locked -p gds --bin tsjson_cli` from the
+repository root for local use. Studio caches the index in the server process.
+
+1. Hegel occurs three times on two Hubs. Deselect **MARC headings** to see
+   why the number of mentions falls while the Hub count stays the same.
+2. Choose **Mathematics** with all fields selected. The index finds 28
+   mentions on 13 Hubs. Masking the MARC subfield code in `$tMathematics`
+   makes the word searchable and preserves its original UTF-8 byte offsets.
+3. Select a frequency bar for a new concordance. The chart ranks words with
+   four or more letters. Search also accepts shorter words and numbers.
+   **Only Hubs tagged English** uses the catalog language Link.
+4. Open a Hub to see its contributors and Graph, then use **Back** to
+   return to the same page. The highlighted source text excludes Studio
+   translations. Inspect the [Component contract](http://localhost:3000/catalog?view=pinakes&method=logicframe.wordIndex)
+   for the document and position formats.
 
 ### Follow one method
 
@@ -596,6 +689,42 @@ It establishes a law of finite sets. The browser runs the selected image
 term locally. **Collect & verify** runs the two fixed RustScript queries on
 the Parquet sample. These are separate checks.
 
+### Supplier questions in LogicFrame
+
+Open [Supplier questions](http://localhost:3000/logicframe?study=suppliers).
+The exercise uses the six seed suppliers and thirteen illustrative offers from
+[Supplier coverage](app/data/metaframe/supplier-coverage.ts). It leaves Prisma records untouched.
+Build the local Kernel with `cargo build -p gds --bin tsjson_cli` from the repository root.
+Studio uses the same Frame transport for language and data operations.
+
+1. Read **Who supplies paper?** Inspect the original tokens, normalized words,
+   grammar and parse tree. The product ID passes from the noun phrase to the question. The
+   [tool binding](app/data/metaframe/supplier-questions.ts) requires a Product.
+2. Choose **Run in Oculus**. The MetaFrame Plan filters the offers by product.
+   Studio gives the selected links to `analytics.gql`. Its one-hop query
+   returns supplier IDs. Check Alder, Delta and Elm against the receipt.
+3. Read **What does Alder Paper Co. supply?** The whole name is one Supplier.
+   The same relation now yields product IDs for Paper and Envelopes.
+4. Try **Who supplies Alder?** The grammar rejects the supplier in a product
+   position before a tool runs. An unknown word also stops the query.
+
+The Agent API exposes `collections.logicframe.language.tokenize` and
+`collections.logicframe.language.parse`. The Studio bindings are
+`api.logicframe.tokenize({ text })` and `api.logicframe.parse({ grammar, tokens })`.
+Token offsets are half-open UTF-8 byte ranges. The first category starts the
+grammar. Use flat features, quoted terminals and up to 64 tokens. Rust returns
+all complete readings within the search limits or reports a limit error.
+Studio requires exactly one reading and checks the tool and entity kind.
+The [NLTK reference](app/data/metaframe/supplier-grammar.py) runs only in the
+optional comparison test. This controlled parser supports a subset of NLTK feature grammars.
+Open [Catalog](http://localhost:3000/catalog?view=pinakes&method=logicframe.parse)
+for the declared example. With Monitor connected, **Read question** records
+both Language calls. **Run in Oculus** reads the question again on the server
+before it runs the bound data operations.
+
+The tool signatures describe this adapter. The polynomial SML Designer and
+the LogicFrame quantified document example are separate studies.
+
 ### Language studies in LogicFrame
 
 [LogicFrame](http://localhost:3000/logicframe?study=surprisal&row=1)
@@ -640,6 +769,61 @@ Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
 call. The [Collections adapter](../../../gds/src/applications/collections/direct/metaframe.rs)
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
+
+### SML Designer
+
+Open [SML Designer](http://localhost:3000/metaframe?study=sml) and choose **New pairs**.
+The [editor](app/graphics/metaframe/sml-designer.tsx) displays a Z-inspired schema.
+Read the declarations above the line, then the assumptions and conjecture below it.
+The [reader](app/data/metaframe/sml.ts) accepts one real variable, up to six
+unary real functions, optional integer bounds and one equality.
+
+```text
+schema NewPairs
+  n : real
+  pairs : real → real := λx. x * (x - 1) / 2
+where
+  n ≥ 0
+claim
+  pairs(n + 1) - pairs(n) = n
+```
+
+1. With five members there are ten pairs. Slide to six and watch the edges.
+   In the diagram the slider counts the existing members. The teal vertex is the newcomer.
+2. Compare the derivative with the change over one whole step. In **Algebra**
+   select **Custom expression** and enter `pairs(n + 2) - pairs(n)`. The
+   simplified expression is `2n + 1`. The two newcomers pair with each of
+   the n members and also with one another.
+3. Change only the left side of the claim to that expression. Inspect **Cases**
+   and repair the right side with `2*n + 1`. Try **A counterexample** to
+   see why passing the first two tests is insufficient.
+4. Choose **Maxima** and run `ratsimp` on the left side of New pairs. The
+   result is `n`. Now enter `n^2 - 1` and run `factor`. Look for the two
+   `MPLUS` lists inside `MTIMES`. The Maxima result keeps the product while
+   Studio expands it to compare exact coefficients. A match checks the
+   calculation independently of HOL.
+5. **Pure RSX** displays the nested reading. **HOL Light** exports a separate
+   goal with the original arithmetic and typed lambdas. Save schema keeps one
+   browser-local draft. The scratch expression is temporary.
+
+The [algebra](app/data/metaframe/polynomial.ts) uses exact rational coefficients,
+constant nonzero divisors and degree at most 24. Equality of the normalized
+polynomials covers all real inputs. The assumptions limit the integer cases
+and enter the HOL implication. Integer inputs give the counting interpretation.
+Studio runs locally and never executes a prover or sends the source to Rust.
+
+The [Maxima translator](app/data/metaframe/maxima.ts) inlines unary functions
+and uses `n` for the schema variable. On **Run Maxima** the [server](app/data/metaframe/maxima-server.ts)
+reparses the source, generates one of `ratsimp`, `expand`, `factor` or `diff`,
+and starts `maxima` from the server PATH with initialization files disabled.
+The returned Lisp tree is decoded as polynomial arithmetic. The check compares
+coefficients with the input polynomial or its derivative. Each run has a fresh
+session and an eight-second limit. Sage is independent of this study.
+
+To reproduce the proof check, open HOL Light and paste the **HOL Light**
+export of each of **New pairs**, **Odd numbers** and **Sum of cubes**.
+Each should return a theorem. The last example, **A counterexample**, exports
+a goal only. Its proposed equality fails at 2.
 
 ### RSX Designer
 

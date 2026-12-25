@@ -43,3 +43,33 @@ it('binds the scope and validates the program before sending a DirectCollect req
   });
   expect(run).toHaveBeenCalledOnce();
 });
+
+it('routes reusable Language calls and checks UTF-8 spans and the start category', async () => {
+  const { language } = createAgentApi(mockKernel(({ model }) => {
+    if (model.id === 'gds.collections.logicframeLanguageTokenize') {
+      return { ok: true, output: { tokens: [{ text: 'Ça', start: 1, end: 4 }] } };
+    }
+    return { ok: true, output: { readings: [{ features: { TYPE: 'Name' }, tree: '(Name Ça)' }] } };
+  })).collections.logicframe;
+  const tokenize = (text: string) => language.tokenize({ ...scope, program: { text } });
+  const parse = (grammar: string) => language.parse({ ...scope, program: { grammar, tokens: ['Ça'] } });
+  await expect(tokenize(' Ça')).resolves.toMatchObject({ ok: true });
+  await expect(tokenize(' Ça!')).rejects.toThrow(/omit/);
+  await expect(tokenize(' Xa!')).rejects.toThrow(/spans/);
+  await expect(parse("Name -> 'Ça'")).resolves.toMatchObject({ ok: true });
+  await expect(parse("Other -> 'Ça'")).rejects.toThrow(/category/);
+});
+
+it('checks Corpus word positions against each document, including identical source texts', async () => {
+  const run = (positions: number[][]) => {
+    const { corpus } = createAgentApi(mockKernel(() => ({
+      ok: true, output: { terms: ['ça'], positions },
+    }))).collections.logicframe;
+    return corpus.wordIndex({ ...scope, program: { documents: ['Ça', 'Ça'] } });
+  };
+  await expect(run([[0, 0, 3], [0, 0, 3]])).resolves.toMatchObject({ ok: true });
+  await expect(run([[0, 0, 3]])).rejects.toThrow(/rows/);
+  await expect(run([[0, 0, 3], []])).rejects.toThrow(/omitted/);
+  await expect(run([[0, 0, 2], [0, 0, 3]])).rejects.toThrow(/span/);
+  await expect(run([[0, 0, 3, 0, 0, 3], [0, 0, 3]])).rejects.toThrow(/span/);
+});

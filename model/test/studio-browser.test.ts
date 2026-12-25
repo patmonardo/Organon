@@ -1,6 +1,8 @@
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
+import { widgetCatalog } from '../examples/studio/app/model/widgets';
+import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
 import { topics } from '../examples/studio/app/model/code-map';
 import { locate, workspace } from '../examples/studio/app/model/source';
 import { application } from '../examples/studio/app/components';
@@ -52,4 +54,21 @@ it('links a Monitor model to the map and registered contracts without guessing i
     for (const id of related) expect(methods).toContain(id);
   }
   expect(runtimeContract('gds.other.sample')).toBeUndefined();
+});
+
+it('locates every indexed widget and keeps the links to Pinakes methods reciprocal', async () => {
+  const { widgets } = await widgetCatalog(await workspace(studio));
+  const catalog = methodCatalog();
+  expect(new Set(widgets.map(w => w.id)).size).toBe(widgets.length);
+  expect(new Set(widgets.map(w => w.owner))).toEqual(new Set(application.components
+    .filter(p => 'section' in p && p.section === 'Design').map(p => p.id)));
+  for (const widget of widgets) {
+    expect(widget.line, widget.file + ' ' + widget.component).toBeGreaterThan(0);
+    expect(widget.href.split('?')[0]).toBe(application.components.find(p => p.id === widget.owner)?.href);
+    for (const id of widget.related) {
+      expect(catalog.methods.find(m => m.id === id)?.widgets).toContainEqual({ id: widget.id, name: widget.name });
+    }
+  }
+  expect(widgets.find(w => w.id === 'hol')).toMatchObject({ mode: 'Export', related: [] });
+  expect((await widgetCatalog(null)).widgets.every(w => !w.line)).toBe(true);
 });

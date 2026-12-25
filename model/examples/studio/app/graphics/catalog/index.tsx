@@ -10,12 +10,14 @@ import type { Catalog as CatalogModel } from '@/model/catalog';
 import { action, badges, category, eyebrow, group, groups, searchText } from './entries';
 import { Definition } from './definition';
 import { PinakesCatalog, type MethodCatalog } from './pinakes';
+import type { WidgetCatalogModel } from '@/model/widgets';
+import { WidgetCatalog } from './widgets';
 import { CatalogFilters } from './filters';
 
 type Props = { model: CatalogModel; route: string };
 
-export default function Catalog({ model, route }: { model: CatalogModel | MethodCatalog; route: string }) {
-  const directory = 'methods' in model;
+export default function Catalog({ model, route }: { model: CatalogModel | MethodCatalog | WidgetCatalogModel; route: string }) {
+  const current = 'widgets' in model ? 'Widgets' : 'methods' in model ? 'Directory' : 'FormServer';
   return <main className="mx-auto w-full max-w-6xl space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
@@ -26,13 +28,14 @@ export default function Catalog({ model, route }: { model: CatalogModel | Method
         </div>
       </div>
       <nav aria-label="Catalog views" className="flex flex-wrap rounded-lg bg-slate-100 p-1 text-sm font-medium text-slate-600">
-        {([['Directory', route], ['FormServer', route + '?view=form']] as const).map(([name, href]) =>
-          <Link key={name} href={href} prefetch={false} aria-current={(name === 'Directory') === directory ? 'page' : undefined}
+        {([['Directory', route], ['Widgets', route + '?view=widgets'], ['FormServer', route + '?view=form']] as const).map(([name, href]) =>
+          <Link key={name} href={href} prefetch={false} aria-current={name === current ? 'page' : undefined}
             className="rounded-md px-4 py-2 hover:text-blue-700 aria-[current=page]:bg-white aria-[current=page]:text-blue-700 aria-[current=page]:shadow-sm">{name}</Link>)}
         <Link href="/baseframe?study=bibframe" className="rounded-md px-3 py-2 text-blue-700 hover:bg-white">BIBFRAME ↗</Link>
       </nav>
     </header>
-    {directory ? <PinakesCatalog model={model} /> :
+    {'widgets' in model ? <WidgetCatalog widgets={model.widgets} /> :
+      'methods' in model ? <PinakesCatalog model={model} /> :
       <CatalogBrowser key={[model.source, model.initialGroup].join('/')} model={model} route={route} />}
   </main>;
 }

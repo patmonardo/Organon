@@ -159,10 +159,10 @@ function RecordView({ hub, follow, mode, change }: {
   </article>;
 }
 
-export function HubCatalog() {
+export function HubCatalog({ initialHub }: { initialHub?: string }) {
   const [mode, change] = useState<'record' | 'graph'>('record');
   const [page, setPage] = useState<CatalogPage>();
-  const [location, setLocation] = useState<Location>({ query: {}, selected: 0 });
+  const [location, setLocation] = useState<Location>({ query: initialHub ? { hub: initialHub, shelf: 'all' } : {}, selected: 0 });
   const [history, remember] = useState<Location[]>([]);
   const [input, edit] = useState('');
   const [busy, start] = useTransition();
@@ -174,9 +174,9 @@ export function HubCatalog() {
   const end = page ? page.offset + page.records.length : 0;
   useEffect(() => {
     let active = true;
-    findHubs({}).then(result => { if (active) setPage(result); }, () => { if (active) fail(true); });
+    findHubs(initialHub ? { hub: initialHub, shelf: 'all' } : {}).then(result => { if (active) setPage(result); }, () => { if (active) fail(true); });
     return () => { active = false; };
-  }, []);
+  }, [initialHub]);
 
   function open(next: Location, stack: Location[] = []) {
     start(async () => {

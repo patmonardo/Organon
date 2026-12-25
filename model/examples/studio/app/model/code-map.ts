@@ -87,7 +87,7 @@ export const summaries: Record<Plugin['id'], string> = {
   dataframe: 'Design typed columns, filter and project them. Recorded lessons and live collection use separate paths.',
   baseframe: 'Bind Nodes and Links along a Path. Studies compare Pinakes methods, BIBFRAME Hubs and finite images. Collect submits the authored walk.',
   metaframe: 'Propose Features and a Plan. Collection returns admissions, refusals and a table. The browser studies reuse BaseFrame evidence.',
-  logicframe: 'Evaluate claims about document length over a finite domain. Each row supplies evidence for the truth judgment.',
+  logicframe: 'Evaluate claims over documents or use the Language Component to read a supplier question.',
   graphframe: 'Stream selected relationships from an inline graph. The result preserves directed edges, original IDs and multiplicity.',
   algorithms: 'Run PageRank, degree centrality or weakly connected components over the selected GraphFrame.',
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
@@ -237,7 +237,13 @@ function pluginTopic(plugin: Plugin): Topic {
   return {
     id, href, name, group: 'section' in plugin ? plugin.section : 'Examples',
     summary: summaries[id], methods: Object.keys(operations[id]).map(method => apiName(id) + '.' + method),
-    sections: [trace(id), page],
+    sections: [trace(id), ...(id === 'logicframe' ? [section('Read a supplier question',
+      step(app + 'data/metaframe/supplier-questions.ts', 'function interpretSupplier', 'Normalize the tokens and require one interpretation.'),
+      step('logic/src/schema/collections.ts', 'const GdsLanguageOperations', 'Declare the two Language calls and their results.'),
+      step(sdk + 'execution/language.ts', 'const tokenize', 'Check UTF-8 byte ranges and the start category.'),
+      step('gds/src/collections/dataset/language/feature_parser.rs', 'impl Language', 'Read the feature grammar and unify the features of complete readings.'),
+      step(app + 'data/metaframe/supplier-questions.ts', 'function bindSupplier', 'Check the entity type before binding the MetaFrame filter and GQL projection.'),
+    )] : []), page],
   };
 }
 

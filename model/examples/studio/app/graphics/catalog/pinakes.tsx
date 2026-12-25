@@ -128,6 +128,11 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
         {!!shared.length && <><p className="text-sm text-slate-600">Other methods using this contract</p>{links(shared)}</>}
       </div>)}
     </div>
+    {!!method.widgets.length && <section className="space-y-2">
+      <h3 className="font-semibold">Related widgets</h3>
+      {method.widgets.map(w => <Link key={w.id} prefetch={false} className={action + ' block'}
+        href={'/catalog?view=widgets&widget=' + w.id}>{w.name} →</Link>)}
+    </section>}
     {!!peers.length && <div className="space-y-2">
       <h3 className="font-semibold">Same name in other Plugins</h3>
       {links(peers)}

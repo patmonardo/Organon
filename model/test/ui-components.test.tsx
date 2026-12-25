@@ -4,7 +4,7 @@ import { Navigation } from '../examples/studio/app/graphics/navigation';
 import { ListShapeSchema } from '../src/schema/list';
 import { TableShapeSchema } from '../src/schema/table';
 import {
-  Avatar, AvatarSchema, BreadcrumbsRenderer, DisplayListSchema, LinkSchema, ListRenderer, NavLinksRenderer,
+  Avatar, AvatarSchema, BreadcrumbsRenderer, CountBars, DisplayListSchema, LinkSchema, ListRenderer, NavLinksRenderer,
   RecordForm, RecordFormSchema, TableRenderer, renderList,
 } from '../src/graphics';
 
@@ -104,4 +104,14 @@ it('places Catalog before Runtime and Monitor and groups the installed design an
   ]);
   expect([...nav.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]))
     .toEqual(['Design', 'Operations', 'Examples']);
+});
+
+it('uses stable count identities and scales each bar to the maximum, even for unsorted or empty counts', () => {
+  const render = (counts: number[]) => html(<CountBars label="Frequencies" selected="b" onSelect={() => {}}
+    items={counts.map((count, i) => ({ id: ['a', 'b', 'c'][i], label: 'term', count }))} />);
+  const markup = render([2, 4, 0]);
+  expect(markup).toContain('aria-label="Frequencies"');
+  expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
+  expect(markup.match(/width:[0-9]+%/g)).toEqual(['width:50%', 'width:100%', 'width:0%']);
+  expect(render([0, 0])).not.toMatch(/NaN|Infinity/);
 });

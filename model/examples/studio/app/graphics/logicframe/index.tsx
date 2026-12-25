@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Choices } from '../baseframe/choices';
+import { SupplierQuestions } from './supplier-questions';
 import { LanguageStudies } from './studies';
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/logicframe';
 import type { LogicFrameModel } from '@/controller/logicframe';
@@ -68,19 +69,22 @@ function table({ rows, claims }: Result, { threshold }: Program) {
 
 export default function LogicFrame({ model, route }: { model: LogicFrameModel; route: string }) {
   const [selection, setSelection] = useState(model.initial);
-  const [active, show] = useState(model.showStudies);
+  const [mode, show] = useState<'workspace' | 'studies' | 'suppliers'>(
+    model.questions ? 'suppliers' : model.showStudies ? 'studies' : 'workspace',
+  );
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">LogicFrame</H1>
-      <Choices label="LogicFrame mode" options={{ workspace: 'Workspace', studies: 'Language studies' }}
-        value={active ? 'studies' : 'workspace'} select={next => {
-          show(next === 'studies');
-          const query = next === 'studies' ? '?study=' + selection.study + '&row=' + selection.index : '';
+      <Choices label="LogicFrame mode" options={{ workspace: 'Workspace', studies: 'Language studies', suppliers: 'Supplier questions' }}
+        value={mode} select={next => {
+          show(next);
+          const query = next === 'suppliers' ? '?study=suppliers' : next === 'studies' ? '?study=' + selection.study + '&row=' + selection.index : '';
           window.history.replaceState(null, '', route + query);
         }} />
     </header>
-    {active && <LanguageStudies model={model} route={route} selection={selection} setSelection={setSelection} />}
-    <div hidden={active}>
+    {mode === 'suppliers' && <SupplierQuestions askSupplier={model.askSupplier} />}
+    {mode === 'studies' && <LanguageStudies model={model} route={route} selection={selection} setSelection={setSelection} />}
+    <div hidden={mode !== 'workspace'}>
     <FrameWorkspace name="LogicFrame" language="LF" example={initialScript} model={model}
       compile={compile} input={program => <Corpus {...program} />} table={table} report={claims}
       trace={({ threshold }, { rows }, i) => <p className="text-sm text-slate-700">

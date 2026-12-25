@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import type { MetaFrameModel } from '@/controller/metaframe';
 import { checkCoverage, coverage, directory, initial } from '@/data/metaframe/supplier-coverage';
 import { message } from '../operations';
@@ -31,6 +32,7 @@ export function SupplierCoverage({ model }: { model: MetaFrameModel }) {
     <header className="space-y-1">
       <h2 className="text-xl font-semibold">Supplier coverage</h2>
       <p className="text-slate-600">Choose available suppliers to see which products they cover. This study uses sample offers and leaves saved records unchanged.</p>
+      <Link href="/logicframe?study=suppliers" className="inline-block font-medium text-blue-700 hover:underline">Ask LogicFrame about these offers →</Link>
     </header>
     <fieldset disabled={busy} className="grid min-w-0 items-start gap-4 lg:grid-cols-[2fr_3fr]">
       <div className={panel}>

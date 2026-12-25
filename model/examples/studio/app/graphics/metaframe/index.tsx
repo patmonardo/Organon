@@ -12,6 +12,7 @@ import { Choices } from '../baseframe/choices';
 import { lessons } from '../logicframe/graph';
 import { Workspace } from './workspace';
 import { SupplierCoverage } from './supplier-coverage';
+import { SmlDesigner } from './sml-designer';
 import { RsxDesigner } from './rsx-designer';
 import { TypedSets } from './typed-sets';
 import { Part, Triad } from './design';
@@ -110,7 +111,7 @@ export default function MetaFrame({ model, route }: { model: MetaFrameModel; rou
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
-      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', rsx: 'RSX Designer', sets: 'Typed sets', relations: 'Relations', studies: 'Studies' }}
+      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', sml: 'SML Designer', rsx: 'RSX Designer', sets: 'Typed sets', relations: 'Relations', studies: 'Studies' }}
         value={mode} select={next => {
           show(next);
           const query = next === 'workspace' ? '' : next === 'studies'
@@ -119,6 +120,7 @@ export default function MetaFrame({ model, route }: { model: MetaFrameModel; rou
         }} />
     </header>
     <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
+    <div hidden={mode !== 'sml'}><SmlDesigner maxima={model.maxima} perspective={model.perspective} /></div>
     <div hidden={mode !== 'rsx'}><RsxDesigner exampleSource={model.exampleSource} /></div>
     <div hidden={mode !== 'sets'}><TypedSets model={model} /></div>
     {mode === 'relations' && <SupplierCoverage model={model} />}

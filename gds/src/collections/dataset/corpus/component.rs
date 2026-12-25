@@ -685,7 +685,7 @@ impl Corpus {
         Ok(base_text(&self.documents, "documents", DOCUMENT_COL_SOURCE)?)
     }
 
-    fn read_text_column(&self) -> Result<Vec<String>, GDSFrameError> {
+    pub(super) fn read_text_column(&self) -> Result<Vec<String>, GDSFrameError> {
         let df = self.dataset.table().dataframe();
         // The strings themselves: `AnyValue`'s `Display` wraps a string in quotes, which made
         // every document one character longer than its text and shifted every span by one.

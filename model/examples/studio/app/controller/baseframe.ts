@@ -1,3 +1,4 @@
+import type { CorpusQuery } from '@/data/pinakes/hub-corpus';
 import type { HubQuery } from '@/data/pinakes/hubs';
 import type { Program } from '@sdk/sdsl/baseframe';
 import { contextFromFactTrace } from '@sdk/sdsl/fact-trace';
@@ -39,6 +40,13 @@ export class BaseFrameController extends StudioController {
       meta: { factStore: { store: 'BaseFrame', op: 'index', kind: study, ids: [frame.plan.result] } },
     }], { schema: { id: 'baseframe.study', name: 'BaseFrame study' } });
     return Response.json({ source: 'recording', exemplar: '034', study, notation: notation[study], selectedRow: index, context });
+  }
+
+  static findMentions(query: CorpusQuery) {
+    return this.withApi(async api => {
+      const { readHubCorpus } = await import('@/data/pinakes/hub-corpus');
+      return { ok: true as const, page: await readHubCorpus(api, query) };
+    });
   }
 
   static async findHubs(query: HubQuery) {

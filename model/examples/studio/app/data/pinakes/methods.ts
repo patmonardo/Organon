@@ -3,6 +3,7 @@ import { operations } from '../../../plugin-api';
 import { summaries } from '../../model/code-map';
 import { collectionContracts, runtimeContracts } from '../../model/runtime-contract';
 import { directoryEntries } from './entries';
+import { widgetLinks } from './widgets';
 import { registry } from './index';
 
 const { entries, root } = directoryEntries(registry);
@@ -34,7 +35,7 @@ export function methodCatalog() {
     }),
     methods: methods.map(method => {
       const { example } = declarations[method.plugin][method.name];
-      return { ...method, example: JSON.stringify(example, null, 2) };
+      return { ...method, widgets: widgetLinks(method.id), example: JSON.stringify(example, null, 2) };
     }),
   };
 }

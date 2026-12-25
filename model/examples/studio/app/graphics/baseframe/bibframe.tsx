@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { ArrowPathIcon, ArrowTopRightOnSquareIcon, ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { findAgents, checkHubs } from '@/(controller)/baseframe/actions';
 import type { HubsPage } from '@/data/pinakes/bibframe';
+import { HubCorpus } from './hub-corpus';
 import { HubCatalog } from './hubs';
 import { ImageStudy } from './image-study';
 import { runImage } from '@/data/pinakes/identity';
 import { Choices } from './choices';
 
 const views = { logic: 'Logic', schema: 'Schemas', script: 'RSX · RustScript' };
+const perspectives = { logic: 'Explore', corpus: 'Corpus', schema: 'Schemas', script: 'RSX · RustScript' };
 const panel = 'min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5';
 const button = 'rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40';
 const primary = 'inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60';
@@ -18,10 +20,25 @@ const num = (n: number) => n.toLocaleString('en-US');
 type Agent = HubsPage['rows'][number];
 const identifier = (a: Agent) => a.uri.startsWith('http://id.loc.gov/') ? a.uri.split('/').at(-1) : a.id;
 
-export function Bibframe({ hol }: { hol?: string }) {
+export function Bibframe({ hol, corpusWord }: { hol?: string; corpusWord?: string }) {
   const [data, setData] = useState<HubsPage>();
   const [error, fail] = useState('');
   const [view, select] = useState<keyof typeof views>('logic');
+  const [perspective, change] = useState<keyof typeof perspectives>(corpusWord ? 'corpus' : 'logic');
+  const [word, remember] = useState(corpusWord ?? 'Hegel');
+  function navigate(next: keyof typeof perspectives, term = word) {
+    change(next);
+    remember(term);
+    const url = new URL(window.location.href);
+    if (next === 'corpus') {
+      url.searchParams.set('view', 'corpus');
+      url.searchParams.set('word', term);
+    } else {
+      url.searchParams.delete('view');
+      url.searchParams.delete('word');
+    }
+    window.history.replaceState(null, '', url);
+  }
   const [checking, check] = useTransition();
   const [status, report] = useState('');
   useEffect(() => {
@@ -47,14 +64,15 @@ export function Bibframe({ hol }: { hol?: string }) {
         <p className="text-xs font-semibold uppercase tracking-widest text-blue-700">Pinakes · Library of Congress</p>
         <h2 className="mt-1 text-2xl font-semibold">BIBFRAME catalog</h2>
       </div>
-      <Choices label="BIBFRAME perspective" options={{ ...views, logic: 'Explore' }} value={view} select={select} />
+      <Choices label="BIBFRAME perspective" options={perspectives} value={perspective} select={navigate} />
     </header>
     <p className={hint}>A Hub brings together the titles, contributors and relationships of a work.
       {data && <> Explore {num(data.hubs)} Hubs in this sample. </>}
       <a className="text-blue-700 hover:underline" href="/baseframe?study=studies&topic=hubs">Study contribution paths →</a></p>
-    <div hidden={view !== 'logic'}><HubCatalog /></div>
-    {view !== 'logic' && (error ? <p role="alert">{error}</p> : data ? <>
-      {view === 'schema' ? <Schemas data={data} /> : <Script script={data.script} />}
+    <div hidden={perspective !== 'logic'}><HubCatalog /></div>
+    {perspective === 'corpus' && <HubCorpus initialWord={word} remember={term => navigate('corpus', term)} />}
+    {(perspective === 'schema' || perspective === 'script') && (error ? <p role="alert">{error}</p> : data ? <>
+      {perspective === 'schema' ? <Schemas data={data} /> : <Script script={data.script} />}
     </> : <p role="status">Opening the Kernel recording…</p>)}
     <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm">
       <summary className="cursor-pointer font-medium">Source and verification</summary>

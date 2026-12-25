@@ -1,5 +1,6 @@
 'use server';
 
+import type { CorpusQuery } from '@/data/pinakes/hub-corpus';
 import type { HubQuery } from '@/data/pinakes/hubs';
 import type { Program } from '@sdk/sdsl/baseframe';
 import { BaseFrameController } from '@/controller/baseframe';
@@ -18,4 +19,8 @@ export async function checkHubs() {
 
 export async function findHubs(query: HubQuery) {
   return BaseFrameController.findHubs(query);
+}
+
+export async function findMentions(query: CorpusQuery) {
+  return BaseFrameController.findMentions(query);
 }

@@ -1,4 +1,4 @@
-import { GdsCollectionsOperations as frames, type KernelRun } from '@organon/logic';
+import { GdsCollectionsOperations as frames, GdsLanguageOperations as language, GdsCorpusOperations as corpus, type KernelRun } from '@organon/logic';
 import { notation } from '@sdk/sdsl/baseframe';
 import { runtimeContract } from './runtime-contract';
 
@@ -10,7 +10,23 @@ export function observeCall(run: KernelRun) {
   const output = run.status === 'returned' ? run.result.output : undefined;
   const facts: [string, string][] = [];
   let gql: string | undefined;
-  if (contract.topic === 'baseframe') {
+  if (contract.methods.includes('logicframe.wordIndex')) {
+    const input = corpus.wordIndex.call.safeParse(run.request.input);
+    const result = corpus.wordIndex.result.safeParse(output);
+    if (input.success) facts.push(['Documents', String(input.data.program.documents.length)]);
+    if (result.success) facts.push(['Distinct words', String(result.data.terms.length)]);
+  } else if (contract.topic === 'logicframe') {
+    const split = language.tokenize.call.safeParse(run.request.input);
+    const parse = language.parse.call.safeParse(run.request.input);
+    if (split.success) {
+      const result = language.tokenize.result.safeParse(output);
+      if (result.success) facts.push(['Returned tokens', String(result.data.tokens.length)]);
+    } else if (parse.success) {
+      facts.push(['Input tokens', parse.data.program.tokens.join(' · ')]);
+      const result = language.parse.result.safeParse(output);
+      if (result.success) facts.push(['Complete readings', String(result.data.readings.length)]);
+    }
+  } else if (contract.topic === 'baseframe') {
     const input = frames.baseframe.call.safeParse(run.request.input);
     if (input.success) {
       const { program } = input.data;

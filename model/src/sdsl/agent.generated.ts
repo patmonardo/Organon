@@ -7,6 +7,8 @@ import { collect as baseframe } from '../execution/baseframe';
 import { collect as metaframe } from '../execution/metaframe';
 import { collect as logicframe } from '../execution/logicframe';
 import { collect as graphframe } from '../execution/graphframe';
+import * as language from '../execution/language';
+import * as corpus from '../execution/corpus';
 
 export function createAgentApi(port: KernelPort) {
   const logic = createLogicApi(port);
@@ -22,7 +24,16 @@ export function createAgentApi(port: KernelPort) {
       dataframe: { collect: bindCollect(port, dataframe) },
       baseframe: { collect: bindCollect(port, baseframe) },
       metaframe: { collect: bindCollect(port, metaframe) },
-      logicframe: { collect: bindCollect(port, logicframe) },
+      logicframe: {
+        collect: bindCollect(port, logicframe),
+        language: {
+          tokenize: bindCollect(port, language.tokenize),
+          parse: bindCollect(port, language.parse),
+        },
+        corpus: {
+          wordIndex: bindCollect(port, corpus.wordIndex),
+        },
+      },
       graphframe: { collect: bindCollect(port, graphframe) },
     },
   };

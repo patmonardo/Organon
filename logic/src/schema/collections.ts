@@ -4,7 +4,7 @@ import { gdsApplicationBase } from './common';
 import { Program as DataFrameProgram, Result as DataFrameResult } from './dataframe';
 import { Program as BaseFrameProgram, Result as BaseFrameResult } from './baseframe';
 import { Program as MetaFrameProgram, Result as MetaFrameResult } from './metaframe';
-import { Program as LogicFrameProgram, Result as LogicFrameResult } from './logicframe';
+import { Program as LogicFrameProgram, Result as LogicFrameResult, Tokenize, Tokens, Parse, Readings, IndexDocuments, WordIndex } from './logicframe';
 import { Program as GraphFrameProgram, Result as GraphFrameResult } from './graphframe-collect';
 
 export const GdsDataFrameCollectSchema = gdsApplicationBase(z.literal('collections')).extend({
@@ -47,7 +47,35 @@ export const GdsCollectionsOperations = {
   graphframe: { call: GdsGraphFrameCollectSchema, result: GraphFrameResult },
 } as const;
 
+// Component methods keep their owning Frame. A tokenizer isn't a sixth Frame.
+export const GdsLanguageOperations = {
+  tokenize: {
+    call: gdsApplicationBase(z.literal('collections')).extend({
+      op: z.literal('logicframeLanguageTokenize'), program: Tokenize,
+    }),
+    result: Tokens,
+  },
+  parse: {
+    call: gdsApplicationBase(z.literal('collections')).extend({
+      op: z.literal('logicframeLanguageParse'), program: Parse,
+    }),
+    result: Readings,
+  },
+} as const;
+
+export const GdsCorpusOperations = {
+  wordIndex: {
+    call: gdsApplicationBase(z.literal('collections')).extend({
+      op: z.literal('logicframeCorpusWordIndex'), program: IndexDocuments,
+    }),
+    result: WordIndex,
+  },
+} as const;
+
 export const GdsCollectionsCallSchema = z.union([
-  ...Object.values(GdsCollectionsOperations).map(op => op.call), GdsGraphFrameCallSchema,
+  ...Object.values(GdsCollectionsOperations).map(op => op.call),
+  ...Object.values(GdsLanguageOperations).map(op => op.call),
+  ...Object.values(GdsCorpusOperations).map(op => op.call),
+  GdsGraphFrameCallSchema,
 ]);
 export type GdsCollectionsCall = z.infer<typeof GdsCollectionsCallSchema>;

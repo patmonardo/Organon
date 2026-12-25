@@ -1,4 +1,4 @@
-import { GdsCollectionsOperations } from '@organon/logic';
+import { GdsCollectionsOperations, GdsLanguageOperations, GdsCorpusOperations } from '@organon/logic';
 import { GdsFormOperations } from '@organon/logic/dist/schema/program.js';
 import { algorithmResults } from '../../algorithms';
 
@@ -10,6 +10,9 @@ export const collectionContracts = Object.entries(GdsCollectionsOperations).map(
 
 export const runtimeContracts = [
   ...collectionContracts,
+  ...Object.entries({ ...GdsLanguageOperations, ...GdsCorpusOperations }).map(([method, { call }]) => ({
+    model: 'gds.collections.' + call.shape.op.value, topic: 'logicframe', methods: ['logicframe.' + method],
+  })),
   ...Object.entries(algorithmResults).map(([method, result]) => ({
     model: 'gds.algorithms.' + result.shape.algorithm.value, topic: 'algorithms', methods: ['algorithms.' + method],
   })),
