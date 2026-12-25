@@ -7,6 +7,10 @@
 use crate::types::graph_store::DefaultGraphStore;
 use thiserror::Error;
 
+pub mod arrow_catalog_loader;
+
+pub use arrow_catalog_loader::ArrowCatalogLoader;
+
 /// Simple loader contract for producing a `DefaultGraphStore` from any source.
 pub trait GraphStoreLoader {
     fn load(&self) -> Result<DefaultGraphStore, LoaderError>;

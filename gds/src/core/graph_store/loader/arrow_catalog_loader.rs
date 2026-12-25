@@ -6,9 +6,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use super::LoaderError;
 use crate::config::CollectionsBackend;
 use crate::core::io::arrow::reader::read_parquet_file;
-use crate::core::loader::LoaderError;
 use crate::projection::factory::arrow::{
     ArrowNativeFactory, ArrowProjectionConfig, ArrowReferenceError, EdgeTableReference,
     NodeTableReference,
