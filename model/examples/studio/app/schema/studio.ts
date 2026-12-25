@@ -1,0 +1,30 @@
+import type { application } from '../components';
+import type { StudioApi } from '../api.generated';
+
+type Frame = Extract<typeof application.components[number], { section: 'Design' }>['id'];
+type Method = { [P in keyof StudioApi]: `${P}.${keyof StudioApi[P] & string}` }[keyof StudioApi];
+
+// Type-only imports keep the Server Functions out of the browser declaration.
+type Actions = {
+  baseframe: typeof import('../(controller)/baseframe/actions');
+  logicframe: typeof import('../(controller)/logicframe/actions');
+  metaframe: typeof import('../(controller)/metaframe/actions');
+};
+type ServerAction = { [F in keyof Actions]: `${F}.${keyof Actions[F] & string}` }[keyof Actions];
+type Interaction = { event: string; target: 'local' | ServerAction };
+
+// A serializable design. Server action names document the bindings in TSX.
+// The catalog never dispatches an action by name.
+export type Widget = {
+  id: string;
+  owner: Frame;
+  name: string;
+  question: string;
+  query: string;
+  model: { input: string; mode: 'Recording' | 'Kernel' | 'Studio' | 'Maxima' | 'Export' };
+  view: { file: string; component: string };
+  controller: readonly [Interaction, ...Interaction[]];
+  try: string;
+  evidence: string;
+  related: readonly Method[];
+};

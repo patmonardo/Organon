@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUturnLeftIcon, BookmarkIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
-import { calculate, examples, readSchema, type Design } from '@/data/metaframe/sml';
+import { calculate, examples, inspectSchema, sampleAt, type Design } from '@/data/metaframe/sml';
+import { ClaimCase, type CaseSelection } from './claim-case';
+import { useWidgetMonitor } from '../monitor/widgets';
 import { at, derivative, difference, format } from '@/data/metaframe/polynomial';
 import type { MetaFrameModel } from '@/controller/metaframe';
 import { prepareMaxima, transformations, type Operation } from '@/data/metaframe/maxima';
@@ -9,6 +11,7 @@ import { Choices } from '../baseframe/choices';
 const key = 'studio.sml.polynomials.v1';
 type Example = keyof typeof examples;
 const tabs = { algebra: 'Algebra', maxima: 'Maxima', cases: 'Cases', rsx: 'Pure RSX', hol: 'HOL Light' };
+const cards = { algebra: 'algebra', maxima: 'maxima', cases: 'cases', rsx: 'pure-rsx', hol: 'hol' } as const;
 const panel = 'min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:p-5';
 const hint = 'text-sm leading-6 text-slate-600';
 const label = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
@@ -62,10 +65,9 @@ function Pairs({ n }: { n: number }) {
   </figure>;
 }
 
-function Algebra({ design: d, pairs }: { design: Design; pairs: boolean }) {
+function Algebra({ design: d, pairs, row, choose }: CaseSelection & { design: Design; pairs: boolean }) {
   const [index, select] = useState(0);
   const [formula, write] = useState('');
-  const [point, choose] = useState(5);
   const targets = [...d.functions].reverse().map(f => ({ name: f.name + '(' + d.name + ')', poly: f.poly }))
     .concat([{ name: 'Left side', poly: d.left.poly }, { name: 'Right side', poly: d.right.poly }, { name: 'Left − right', poly: d.residual }]);
   const custom = index === -1;
@@ -76,7 +78,6 @@ function Algebra({ design: d, pairs }: { design: Design; pairs: boolean }) {
     try { poly = calculate(d, formula); }
     catch (error) { issue = (error as Error).message; }
   }
-  const row = d.samples.find(s => s.x === point) ?? d.samples[0];
   const operations = [
     { name: 'Expand', run: () => poly },
     { name: 'Derivative', run: () => derivative(poly) },
@@ -125,13 +126,15 @@ function Algebra({ design: d, pairs }: { design: Design; pairs: boolean }) {
   </div>;
 }
 
-function Cases({ design: d }: { design: Design }) {
+function Cases({ design: d, row: selected, choose }: CaseSelection & { design: Design }) {
   return <div>
     <p className={hint}>Testing integers from −6 to 12 that meet the bounds. A single disagreement refutes the claim. Agreement on this sample leaves the general question open.</p>
     <table className="mt-3 w-full table-fixed text-left text-sm tabular-nums">
       <thead><tr>{[d.name, 'Left', 'Right', 'Equal?'].map((s, i) => <th key={i} className="p-2">{s}</th>)}</tr></thead>
       <tbody>{d.samples.map(row => <tr key={row.x} className={row.matches ? 'border-t border-slate-100' : 'border-t border-amber-100 bg-amber-50 text-amber-950'}>
-        {[row.x, row.left, row.right, row.matches ? 'Yes' : 'No'].map((v, i) => <td key={i} className="p-2">{v}</td>)}
+        <td><button type="button" aria-pressed={selected === row} onClick={() => choose(row.x)}
+          className="w-full rounded p-2 text-left font-semibold text-blue-700 hover:underline aria-pressed:bg-blue-700 aria-pressed:text-white">{row.x}</button></td>
+        {[row.left, row.right, row.matches ? 'Yes' : 'No'].map((v, i) => <td key={i} className="p-2">{v}</td>)}
       </tr>)}</tbody>
     </table>
     {!d.samples.length && <p className={hint}>No sample meets the bounds.</p>}
@@ -155,6 +158,7 @@ function Output({ text, hol }: { text: string; hol: boolean }) {
 type MaximaProps = Pick<MetaFrameModel, 'maxima'>;
 
 function MaximaStudy({ source, design, maxima }: MaximaProps & { source: string; design: Design }) {
+  const monitor = useWidgetMonitor('maxima');
   const lhs = design.claim.split('=')[0].trim();
   const [formula, write] = useState(lhs);
   const [op, choose] = useState<Operation>('ratsimp');
@@ -167,7 +171,14 @@ function MaximaStudy({ source, design, maxima }: MaximaProps & { source: string;
   async function run() {
     wait(true);
     show(undefined);
-    try { show(await maxima(source, formula, op)); }
+    try {
+      const result = await monitor.rpc('Run Maxima', 'MetaFrame · maxima',
+        'Run ' + op + ' in a local Maxima process on the Studio server. No Kernel dispatch.', async () => {
+          const reply = await maxima(source, formula, op);
+          return { ok: !reply.error, reply };
+        });
+      show(result.reply);
+    }
     catch { show({ error: 'Could not reach the Studio server.' }); }
     finally { wait(false); }
   }
@@ -221,6 +232,7 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
   const [revision, restart] = useState(0);
   const [tab, setTab] = useState<keyof typeof tabs>(
     perspective && Object.hasOwn(tabs, perspective) ? perspective as keyof typeof tabs : 'algebra');
+  const monitor = useWidgetMonitor(cards[tab]);
   function select(next: keyof typeof tabs) {
     setTab(next);
     const url = new URL(window.location.href);
@@ -228,13 +240,16 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
     window.history.replaceState(null, '', url);
   }
   const editor = useRef<HTMLTextAreaElement>(null);
+  const edited = useRef(false);
   const { source, example } = draft;
   const lesson = examples[example];
-  const result = useMemo(() => {
-    try { return { design: readSchema(source) }; }
-    catch (e) { return { error: (e as Error).message }; }
-  }, [source]);
+  const [point, choose] = useState(5);
+  const result = useMemo(() => inspectSchema(source), [source]);
   const d = result.design;
+  const selection = { row: d && sampleAt(d, point), choose: (input: number) => {
+    choose(input);
+    monitor.local('Select case', 'Input ' + input + ' · Shared by Algebra, Cases and Pure RSX.');
+  } };
 
   function restore() {
     try {
@@ -242,7 +257,7 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
       if (!value) { report('No saved schema in this browser.'); return; }
       const saved = JSON.parse(value);
       if (!Object.hasOwn(examples, saved.example) || typeof saved.source !== 'string' || saved.source.length > 3000) throw new Error();
-      setDraft(saved); restart(v => v + 1); report('Restored from this browser.');
+      setDraft(saved); choose(5); restart(v => v + 1); report('Restored from this browser.');
     } catch { report('Could not read a saved schema.'); }
   }
   useEffect(() => {
@@ -250,6 +265,7 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
     catch { report('Browser storage is unavailable.'); }
   }, []);
   function edit(source: string) {
+    edited.current = true;
     setDraft({ example, source });
     report('');
   }
@@ -279,7 +295,7 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
         <select aria-label="SML example" className="rounded-lg border-slate-300 text-sm" value={example}
           onChange={e => {
             const next = e.target.value as Example;
-            setDraft({ example: next, source: examples[next].source }); select('algebra'); report('');
+            setDraft({ example: next, source: examples[next].source }); choose(5); select('algebra'); report('');
           }}>
           {Object.entries(examples).map(([id, item]) => <option key={id} value={id}>{item.title}</option>)}
         </select>
@@ -294,12 +310,18 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
       <section className="flex min-w-0 flex-col overflow-hidden rounded-xl bg-slate-950 text-white">
         <header className="flex items-center justify-between border-b border-slate-700 px-4 py-2">
           <span className="text-sm font-medium text-slate-200">SML source</span>
-          <button className={action} onClick={() => { edit(lesson.source); restart(v => v + 1); select('algebra'); }}>
+          <button className={action} onClick={() => { edit(lesson.source); edited.current = false; choose(5); restart(v => v + 1); select('algebra'); }}>
             <ArrowUturnLeftIcon className="size-4" />Reset example</button>
         </header>
         <textarea aria-label="SML source" ref={editor} aria-invalid={!d} spellCheck={false} maxLength={3000}
           className="min-h-52 w-full flex-1 resize-y border-0 bg-transparent px-4 py-3 font-mono text-sm leading-7 text-cyan-100 focus:ring-inset"
-          rows={8} value={source} onChange={e => edit(e.target.value)} />
+          rows={8} value={source} onChange={e => edit(e.target.value)}
+          onBlur={() => {
+            if (edited.current) monitor.local('Edit SML', d
+              ? 'Rebuilt the RSX reading and ' + d.samples.length + ' sample cases.'
+              : 'Invalid draft · Studio withheld the previous reading.');
+            edited.current = false;
+          }} />
         <div aria-label="Insert symbol" role="group" className="flex flex-wrap gap-1 border-t border-slate-700 p-2">
           {['λ', '→', ':=', '≥', '≤', '²', '³', '×'].map(s =>
             <button key={s} className="rounded-md bg-slate-800 px-3 py-1 font-mono hover:bg-indigo-700" onClick={() => insert(s)}>{s}</button>)}
@@ -314,14 +336,21 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
     {source === lesson.source && <p className={hint}><strong className="text-slate-900">Try it.</strong> {lesson.try}</p>}
     {d && <section className={panel + ' space-y-4'}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Choices label="SML perspective" options={tabs} value={tab} select={select} />
+        <Choices label="SML perspective" options={tabs} value={tab} select={next => {
+          monitor.local('Change perspective', tabs[tab] + ' → ' + tabs[next] + ' · Keep the SML draft.');
+          select(next);
+        }} />
         <span className="text-xs font-medium text-slate-500">{tab === 'hol' ? 'Export only · Unchecked' :
           tab === 'rsx' ? 'Local translation' : tab === 'maxima' ? 'Local Maxima · Run on demand' : 'Local evaluation · Exact fractions'}</span>
       </div>
-      <div hidden={tab !== 'algebra'}><Algebra key={example + revision} design={d} pairs={source === examples.pairs.source} /></div>
+      <div hidden={tab !== 'algebra'}><Algebra key={example + revision} design={d} pairs={source === examples.pairs.source} {...selection} /></div>
       {tab === 'maxima' && <MaximaStudy key={source} source={source} design={d} maxima={maxima} />}
-      {tab === 'cases' && <Cases design={d} />}
+      {tab === 'cases' && <Cases design={d} {...selection} />}
       {(tab === 'hol' || tab === 'rsx') && <Output key={tab + source} text={tab === 'hol' ? d.hol : d.rsx} hol={tab === 'hol'} />}
+      {tab === 'rsx' && <>
+        <p className={hint}>Studio evaluates both sides from the SML model. Change the input here and follow it into Cases or Algebra. The RSX text stays fixed.</p>
+        <ClaimCase design={d} {...selection} />
+      </>}
     </section>}
     <details className={panel + ' text-sm leading-6 text-slate-600'}>
       <summary className="cursor-pointer font-medium text-slate-900">SML syntax and scope</summary>

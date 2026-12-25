@@ -38,8 +38,11 @@ export async function interpretSupplier(api: Pick<StudioApi, 'logicframe'>, ques
   const split = await api.logicframe.tokenize({ text: question });
   if (!split.ok) throw split.error;
   const { tokens } = split.output;
-  const words = tokens.map(t => t.text.toLowerCase()).filter((word, i, all) =>
-    !(word === '?' && i === all.length - 1) && !(word === '.' && all[i - 1] === 'co'));
+  // Preserve the connection to each original occurrence, including punctuation
+  // omitted from this particular grammar.
+  const terminals = tokens.map(t => t.text.toLowerCase()).map((word, i, all) =>
+    (word === '?' && i === all.length - 1) || (word === '.' && all[i - 1] === 'co') ? null : word);
+  const words = terminals.filter(word => word !== null);
   if (!words.length || words.length > 64) throw new Error('Enter a short supplier question.');
   const parsed = await api.logicframe.parse({ grammar, tokens: words });
   if (!parsed.ok) throw parsed.error;
@@ -48,7 +51,7 @@ export async function interpretSupplier(api: Pick<StudioApi, 'logicframe'>, ques
   if (readings.length > 1) throw new Error('Ambiguous name. Use the full supplier name.');
   const { features, tree } = readings[0];
   const plan = bindSupplier(reading.parse({ tool: features.TOOL, index: features.ID, tree }));
-  return { ...plan, tokens, words, grammar, features };
+  return { ...plan, tokens, terminals, words, grammar, features };
 }
 
 export function bindSupplier(parsed: z.infer<typeof reading>) {

@@ -25,20 +25,20 @@ async function reply<T>(pending: Promise<AgentResult<T>>) {
   return result.ok ? result : { ...result, error: z.json().parse(result.error) };
 }
 
-type Context = { host?: string | null; monitor?: StudioMonitor; kernel?: KernelPort };
+type Context = { host?: string | null; monitor?: StudioMonitor; kernel?: KernelPort; activityId?: string };
 
 // Only a trusted caller supplies an execution port.
-export function studioApi({ host = null, monitor, kernel }: Context = {}) {
+export function studioApi({ host = null, monitor, kernel, activityId }: Context = {}) {
   const request = { host, query: {} };
   const frame = async () => (await import('./dataframe')).load(request);
   const base = async () => (await import('@/data/baseframe')).lesson.studies;
   const repository = async () => (await import('./suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
-  const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel);
+  const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel, activityId);
   const sml = smlApi(inline);
   function collections() {
     const port = kernel ?? framePort(host);
-    return createAgentApi(monitor?.liveKernel(port) ?? port).collections;
+    return createAgentApi(monitor?.liveKernel(port, activityId) ?? port).collections;
   }
   function form() {
     if (!kernel) throw new Error('Provide a Kernel port to invoke Form operations.');

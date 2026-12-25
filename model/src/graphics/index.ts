@@ -27,6 +27,7 @@ export * from './table/table';
 
 // Text Components
 export * from './text/text';
+export { TokenStrip, type TokenSpan } from './text/token-strip';
 
 // Loading Skeletons
 export * from './skeleton/skeletons';

@@ -5,7 +5,7 @@ import { ListShapeSchema } from '../src/schema/list';
 import { TableShapeSchema } from '../src/schema/table';
 import {
   Avatar, AvatarSchema, BreadcrumbsRenderer, CountBars, DisplayListSchema, LinkSchema, ListRenderer, NavLinksRenderer,
-  RecordForm, RecordFormSchema, TableRenderer, renderList,
+  RecordForm, RecordFormSchema, TableRenderer, TokenStrip, renderList,
 } from '../src/graphics';
 
 vi.mock('next/navigation', () => ({
@@ -104,6 +104,16 @@ it('places Catalog before Runtime and Monitor and groups the installed design an
   ]);
   expect([...nav.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]))
     .toEqual(['Design', 'Operations', 'Examples']);
+});
+
+it('distinguishes repeated tokens by occurrence and preserves gaps after multibyte text', () => {
+  const tokens = [{ text: 'café', start: 1, end: 6 }, { text: 'café', start: 8, end: 13 }];
+  const markup = html(<TokenStrip source={' café\n café '} tokens={tokens} selected={1} onSelect={() => {}} />);
+  expect(markup).toContain('aria-label="Token 1 · café" aria-pressed="false"');
+  expect(markup).toContain('aria-label="Token 2 · café" aria-pressed="true"');
+  expect(markup).toContain('</button>\n <button');
+  expect(markup).toContain('[8, 13)');
+  expect(markup).toContain('5 of 14 bytes');
 });
 
 it('uses stable count identities and scales each bar to the maximum, even for unsorted or empty counts', () => {

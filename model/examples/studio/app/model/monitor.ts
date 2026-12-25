@@ -1,6 +1,7 @@
 import { createLogicApi, mockFormKernel, recordKernel, replayKernel,
   type KernelMonitor, type KernelPort, type KernelRun } from '@organon/logic';
 import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
+import { z } from 'zod';
 import { observeCall } from './frame-observation';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 
@@ -23,8 +24,9 @@ const sample = {
   program: { shape: { required_fields: ['email'] }, morph: { patterns: ['form.return'] } },
 };
 
-type Exchange = { run: KernelRun; monitor: KernelMonitor };
+type Exchange = { run: KernelRun; monitor: KernelMonitor; activityId?: string };
 type Listener = () => void;
+const activity = z.uuid().optional();
 export type WireState = ReturnType<StudioMonitor['state']>;
 export type WireCommand = 'pause' | 'resume' | 'step' | 'cancel' | 'clear' | 'mock' | 'catalog' | 'replay';
 
@@ -54,7 +56,7 @@ export class StudioMonitor {
 
   // Each exchange owns its recording. Evicting a completed exchange releases
   // its trace without disturbing held or running calls on the same port.
-  private record(port: KernelPort) {
+  private record(port: KernelPort, activityId?: string) {
     if (this.calls.size >= 32) {
       const oldest = [...this.calls].find(([, { run }]) => 'finishedAt' in run);
       if (!oldest) throw new Error('Finish a pending request before submitting another.');
@@ -63,7 +65,7 @@ export class StudioMonitor {
     const monitor = recordKernel(port);
     monitor.subscribe(run => {
       const key = run.traceId + '/' + run.runId;
-      this.calls.set(key, { monitor, run });
+      this.calls.set(key, { monitor, run, activityId });
       this.publish();
     });
     if (this.paused) monitor.pause();
@@ -85,7 +87,8 @@ export class StudioMonitor {
   state() {
     return {
       formMode: this.formMode, paused: this.paused, live: Boolean(process.env.ORGANON_APP_TOKEN),
-      calls: Array.from(this.calls, ([key, { run }]) => ({
+      calls: Array.from(this.calls, ([key, { run, activityId }]) => ({
+        activityId,
         key, model: run.request.model.id, mode: run.mode, port: run.port, status: run.status,
         submittedAt: run.submittedAt, startedAt: run.startedAt, origin: run.origin,
         finishedAt: 'finishedAt' in run ? run.finishedAt : undefined,
@@ -108,10 +111,13 @@ export class StudioMonitor {
     this.publish();
   }
 
-  liveKernel(port: KernelPort = this.live): KernelPort {
+  liveKernel(port: KernelPort = this.live, activityId?: string): KernelPort {
+    // An optional client correlation label, never part of the Kernel request,
+    // credentials, replay or control key. Ignore malformed labels.
+    const id = activity.safeParse(activityId).data;
     return {
       name: port.name, mode: port.mode,
-      run: async request => this.record(port).run(request),
+      run: async request => this.record(port, id).run(request),
     };
   }
 

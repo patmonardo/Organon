@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { prepareMaxima, checkMaxima, fromMaxima, type Operation } from '../examples/studio/app/data/metaframe/maxima';
 import { runMaxima } from '../examples/studio/app/data/metaframe/maxima-server';
 import { expect, it } from 'vitest';
-import { examples, calculate, readSchema } from '../examples/studio/app/data/metaframe/sml';
+import { examples, calculate, inspectSchema, readSchema, sampleAt } from '../examples/studio/app/data/metaframe/sml';
 import { at, derivative, difference, format } from '../examples/studio/app/data/metaframe/polynomial';
 
 it('separates a symbolic identity from its illustrations and its HOL goal', () => {
@@ -20,6 +20,25 @@ it('separates a symbolic identity from its illustrations and its HOL goal', () =
   expect(at(calculate(d, '1/3 + 1/6'), 0).text).toBe('1/2');
   expect(at(calculate(d, 'n / (-2)'), 3).text).toBe('-3/2');
   expect(at(calculate(d, '-n² + 3 × n'), 4).text).toBe('-4');
+});
+
+it('shares a case across views and rebuilds both readings on a schema edit', () => {
+  const source = examples.pairs.source;
+  const original = inspectSchema(source).design!;
+  const rsx = original.rsx;
+  expect(sampleAt(original, 5)).toBe(original.samples[5]);
+  expect(sampleAt(original, 6)).toMatchObject({ left: '6', right: '6' });
+  expect(original.rsx).toBe(rsx);
+  const changed = source.replace('n + 1', 'n + 2');
+  const trial = inspectSchema(changed).design!;
+  expect(trial.rsx).toContain('(pairs (add n 2))');
+  expect(sampleAt(trial, 5)).toEqual({ x: 5, left: '11', right: '5', matches: false });
+  const repaired = inspectSchema(changed.replace('= n', '= 2*n + 1')).design!;
+  expect(repaired.identical).toBe(true);
+  expect(sampleAt(repaired, 5)).toMatchObject({ left: '11', right: '11' });
+  expect(sampleAt(readSchema(source.replace('≥ 0', '≥ 8')), 5)?.x).toBe(8);
+  expect(sampleAt(readSchema(source.replace('≥ 0', '≥ 13')), 5)).toBeUndefined();
+  expect(inspectSchema(source + ' +')).toEqual({ error: expect.stringContaining('Line 7') });
 });
 
 it('composes definitions and independently expands their bodies for HOL', () => {

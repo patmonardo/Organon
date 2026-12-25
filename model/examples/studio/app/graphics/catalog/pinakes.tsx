@@ -1,3 +1,4 @@
+import { widgetHref } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -131,7 +132,7 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
     {!!method.widgets.length && <section className="space-y-2">
       <h3 className="font-semibold">Related widgets</h3>
       {method.widgets.map(w => <Link key={w.id} prefetch={false} className={action + ' block'}
-        href={'/catalog?view=widgets&widget=' + w.id}>{w.name} →</Link>)}
+        href={widgetHref({ widget: w.id })}>{w.name} →</Link>)}
     </section>}
     {!!peers.length && <div className="space-y-2">
       <h3 className="font-semibold">Same name in other Plugins</h3>
@@ -213,7 +214,7 @@ export function PinakesCatalog({ model }: { model: Directory }) {
           </div>
           {group?.id === 'shared' && <p className="text-slate-600">Each method below shares a Kernel contract with at least one other method. Open a method to see which one.</p>}
           {found.length ? <Members members={found} navigate={navigate} /> : <p role="status">No matching methods. Try another source or name.</p>}
-        </> : missing ? <p role="alert">This Directory entry is not installed. <button className={action} onClick={() => navigate('/catalog')}>Return to Studio</button></p>
+        </> : missing ? <p role="alert">This Directory entry is not installed. <button className={action} onClick={() => navigate('/catalog')}>Return to Directory</button></p>
         : plugin ? <>
           <nav aria-label="Directory path" className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
             <button onClick={() => navigate('/catalog')} className="hover:text-blue-700">{model.root.name}</button>

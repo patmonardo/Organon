@@ -34,7 +34,7 @@ const shellEntry = z.object({
 const wire = z.object({
   formMode: z.literal('Absolute Form'), paused: z.boolean(), live: z.boolean(),
   calls: z.array(z.object({
-    key: name, model: name, mode: name, port: name, status: name,
+    key: name, model: name, mode: name, port: name, status: name, activityId: z.uuid().optional(),
     submittedAt: count, startedAt: count.optional(), finishedAt: count.optional(),
     origin: z.object({ port: name, mode: name, traceId: name.optional(), runId: name }).optional(),
   })),

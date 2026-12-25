@@ -2,15 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowsPointingOutIcon, ChevronRightIcon, ForwardIcon, PauseIcon, PlayIcon,
   SignalIcon, TrashIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { methodHref } from '@/data/pinakes/entries';
 import type { StudioMonitor, WireCommand, WireState } from '@/model/monitor';
+import { widgetActivity } from '@/model/widget-activity';
+import { WidgetRecorder, WidgetTimeline } from './widgets';
 
-const Console = createContext<{ content: ReactNode; connected: boolean; collect: (id: string) => Promise<void> } | null>(null);
+const Console = createContext<{ content: ReactNode; studio: boolean; connected: boolean; collect: (id: string) => Promise<void> } | null>(null);
 
 export function MonitorConsole({ examples, method }: { examples: { id: string; title: string }[]; method?: string }) {
   const wire = useContext(Console);
@@ -18,7 +20,7 @@ export function MonitorConsole({ examples, method }: { examples: { id: string; t
   const [pending, setPending] = useState(false);
   if (!wire) return null;
   return <>
-    <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-blue-50 p-4 text-sm">
+    {!wire.studio && <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-blue-50 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-semibold">Pinakes · DirectCollect</h2>
         <select aria-label="Frame example" value={id} disabled={pending} onChange={e => choose(e.target.value)}
@@ -35,7 +37,7 @@ export function MonitorConsole({ examples, method }: { examples: { id: string; t
       </div>
       <p className="leading-6 text-slate-700">This runs the installed example for <code>{id}</code>. To inspect it before dispatch,
         choose <strong>Pause</strong>, then <strong>Collect example</strong>. Use <strong>Step</strong> to release one request.</p>
-    </section>
+    </section>}
     {wire.content}
   </>;
 }
@@ -70,6 +72,11 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
   const [detail, setDetail] = useState<Detail>();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [studio, showStudio] = useState(false);
+  const [events, record] = useReducer(widgetActivity, []);
+  const [activity, selectActivity] = useState('');
+  const [capture, setCapture] = useState<boolean>();
+  const recording = capture ?? enabled;
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
 
@@ -79,7 +86,13 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     setOpen(saved === 'open');
   }, []);
   useEffect(() => {
-    if (full) { setOpen(true); setEnabled(true); }
+    if (full) {
+      setOpen(true);
+      setEnabled(true);
+      const query = new URLSearchParams(window.location.search);
+      if (query.has('method')) showStudio(false);
+      else if (query.get('view') === 'studio') showStudio(true);
+    }
   }, [full]);
   useEffect(() => {
     if (!enabled) return;
@@ -110,7 +123,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
 
   useEffect(() => {
     setDetail(undefined);
-    if (!key || !visible || !connected) return;
+    if (!key || !visible || !connected || studio) return;
     const controller = new AbortController();
     fetch(endpoint + '?run=' + encodeURIComponent(key), { cache: 'no-store', signal: controller.signal })
       .then(async response => {
@@ -120,7 +133,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
       })
       .catch(err => { if (!controller.signal.aborted) setError(err.message); });
     return () => controller.abort();
-  }, [key, status, visible, connected, endpoint]);
+  }, [key, status, visible, connected, endpoint, studio]);
 
   function minimize() {
     setOpen(false);
@@ -160,7 +173,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     : run && 'result' in run ? run.result : run && 'exception' in run ? run.exception : undefined;
   const indicator = <span className={'size-2 shrink-0 rounded-full ' +
     (!connected ? 'bg-slate-400' : paused ? 'bg-amber-400' : 'bg-teal-400')} />;
-  const content = <div className="min-w-0 text-sm text-slate-900">
+  const kernel = <div className="min-w-0 text-sm text-slate-900">
     <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950 px-4 py-3 text-white">
       <div>
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
@@ -233,6 +246,11 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <div className="flex flex-wrap gap-4 text-xs font-semibold text-blue-700">
           <a target="_blank" rel="noopener" className="hover:underline"
             href={'/runtime/map?model=' + encodeURIComponent(current.model)}>Browse code ↗</a>
+          {current.activityId && events.some(e => e.id === current.activityId) &&
+            <button className="hover:underline" onClick={() => {
+              selectActivity(current.activityId!);
+              showStudio(true);
+            }}>Back to Widget action →</button>}
         </div>
         {observation && <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs [overflow-wrap:anywhere]">
           <div className="flex flex-wrap gap-2">
@@ -261,8 +279,21 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     </div>
   </div>;
 
-  return <Console.Provider value={{ content, connected: connected && !busy, collect: id => control('example', id) }}>
-    {children}
+  const scope = 'flex-1 rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-white aria-pressed:bg-white aria-pressed:text-blue-800 aria-pressed:shadow-sm';
+  const content = <>
+    <div role="group" aria-label="Monitor views" className="flex gap-1 bg-slate-100 p-1.5">
+      <button className={scope} aria-pressed={studio} onClick={() => showStudio(true)}>Studio · {events.length}</button>
+      <button className={scope} aria-pressed={!studio} onClick={() => showStudio(false)}>
+        Kernel · {held ? held + ' held' : paused ? 'Paused' : calls.length}
+      </button>
+    </div>
+    {studio ? <WidgetTimeline events={events} calls={calls} full={full} selected={activity} select={selectActivity}
+      recording={recording} toggle={() => setCapture(!recording)}
+      clear={() => { record({ type: 'clear' }); selectActivity(''); }}
+      inspect={id => { select(id); setTab('Request'); showStudio(false); }} /> : kernel}
+  </>;
+  return <Console.Provider value={{ content, studio, connected: connected && !busy, collect: id => control('example', id) }}>
+    <WidgetRecorder.Provider value={recording ? record : null}>{children}</WidgetRecorder.Provider>
     {!full && <button ref={trigger} aria-expanded={open} aria-controls="logic-monitor" hidden={open}
       onClick={() => { setEnabled(true); setOpen(true); }}
       className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-slate-800">

@@ -92,8 +92,8 @@ export const summaries: Record<Plugin['id'], string> = {
   algorithms: 'Run PageRank, degree centrality or weakly connected components over the selected GraphFrame.',
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
   automation: 'Generate a degree check, compare two observations of a graph and compile the comparison into a new DataFrame.',
-  monitor: 'Observe and control calls admitted through a Studio session. Replay returns recorded evidence without running the Kernel again.',
-  catalog: 'Pinakes lists the installed Plugin methods and their examples. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
+  monitor: 'Follow Widget activity in the browser and inspect linked Kernel calls. Replay returns recorded evidence without running the Kernel again.',
+  catalog: 'Directory lists Plugin methods. Studio catalogs Frames, Widgets and their server actions. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
   suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
   'supplier-dashboard': 'Compare pairs of Suppliers by city or state and see what changes when you exclude a group.',
@@ -175,6 +175,8 @@ function frame(id: keyof typeof checks): Section {
 function trace(id: Plugin['id']): Section {
   switch (id) {
     case 'monitor': return section('Observe a session',
+      step(app + 'graphics/monitor/widgets.tsx', 'function useWidgetMonitor', 'Record a local event or follow one server action across its Kernel calls.'),
+      step(app + 'model/widget-activity.ts', 'function widgetActivity', 'Keep a bounded history in this tab and match completions by action ID.'),
       step(app + 'data/pinakes/methods.ts', 'function frameExample', 'Resolve a DirectCollect example from the installed declarations.'),
       step(app + 'model/frame-observation.ts', 'function observeCall', 'Read a selected request and distinguish its submitted program from the returned evidence.'),
       step(app + 'graphics/monitor/panel.tsx', 'function MonitorPanel', 'Keep the session available while navigating between tools.'),

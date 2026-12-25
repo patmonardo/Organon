@@ -1,15 +1,39 @@
 import { useState } from 'react';
 import Link from 'next/link';
+import { TokenStrip } from '@sdk/graphics/text/token-strip';
 import type { LogicFrameModel } from '@/controller/logicframe';
 import { catalog, directory } from '@/data/metaframe/supplier-coverage';
 import { field, Json, message, primary, secondary } from '../operations';
+import { useWidgetMonitor } from '../monitor/widgets';
 
 const examples = ['Who supplies paper?', 'What does Alder Paper Co. supply?', 'Which suppliers offer boxes?', 'Who supplies Alder?'];
 const card = 'min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-5';
 const heading = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
 type Reply = Awaited<ReturnType<LogicFrameModel['askSupplier']>>;
 
+function GrammarInput({ question, plan }: { question: string; plan: Extract<Reply, { ok: true }>['plan'] }) {
+  const monitor = useWidgetMonitor('questions');
+  const [selected, select] = useState(0);
+  const word = plan.terminals[selected];
+  return <div className="space-y-2">
+    <h4 className="font-medium">Select a token to follow it into the grammar</h4>
+    <TokenStrip source={question} tokens={plan.tokens} selected={selected} onSelect={i => {
+      select(i);
+      monitor.local('Inspect grammar input', 'Token ' + (i + 1) + (plan.terminals[i] === null ? ' omitted before parsing.' : ' passed to the parser.'));
+    }} />
+    <p aria-live="polite" className="text-slate-600">
+      {word === null ? 'Studio omits this punctuation before parsing the question.'
+        : <>Studio sends <strong>{word}</strong> to the parser in lowercase.</>}
+    </p>
+    <div className="flex flex-wrap gap-1" aria-label="Grammar input">
+      {plan.terminals.map((term, i) => term !== null && <code key={i}
+        className={'rounded px-1.5 ' + (i === selected ? 'bg-teal-800 text-white' : 'bg-slate-100')}>{term}</code>)}
+    </div>
+  </div>;
+}
+
 export function SupplierQuestions({ askSupplier }: Pick<LogicFrameModel, 'askSupplier'>) {
+  const monitor = useWidgetMonitor('questions');
   const [question, write] = useState(examples[0]);
   const [reply, show] = useState<Extract<Reply, { ok: true }>>();
   const [error, fail] = useState('');
@@ -26,7 +50,9 @@ export function SupplierQuestions({ askSupplier }: Pick<LogicFrameModel, 'askSup
     fail('');
     show(undefined);
     try {
-      const response = await askSupplier(question, execute);
+      const response = await monitor.rpc(execute ? 'Run in Oculus' : 'Read question', 'LogicFrameController.askSupplier',
+        execute ? 'Read the question, select offers and check the returned IDs.' : 'Tokenize and parse before binding a tool.',
+        id => askSupplier(question, execute, id));
       if (!response.ok) throw response.error;
       show(response);
     } catch (e) { fail(message(e)); }
@@ -66,10 +92,10 @@ export function SupplierQuestions({ askSupplier }: Pick<LogicFrameModel, 'askSup
         </div>
         <code className="block font-semibold text-indigo-900">{plan.tool}({plan.argument}) → Set&lt;{plan.returns}&gt;</code>
         <p>The noun phrase fills the {plan.field} argument. The question asks for the {plan.project} at the other end of each offer.</p>
+        <GrammarInput question={question} plan={plan} />
         <Json title="Tokenize · tokens and UTF-8 byte spans" value={plan.tokens} />
         <details>
           <summary className="cursor-pointer font-medium text-blue-700">Parse · words and feature grammar</summary>
-          <p className="my-2">{plan.words.join(' · ')}</p>
           <pre className="overflow-auto rounded-lg bg-slate-50 p-3 text-xs leading-5">{plan.grammar}</pre>
         </details>
         <Json title="Root features · tool and entity ID" value={plan.features} />

@@ -3,14 +3,54 @@
 Studio is the Application. Suppliers is its first Plugin. The Dashboard
 and sidebar both read the generated [Plugin catalog](app/components.ts).
 
-## Widget design
+## Studio Catalog
 
-Open [Catalog → Widgets](http://localhost:3000/catalog?view=widgets) or choose
-**Browse Studio widgets** on the Dashboard. The catalog is a curated index
+Choose **Browse Studio Catalog** on the Dashboard or open
+[Catalog → Studio](http://localhost:3000/catalog?view=studio).
+Studio is a top-level catalog namespace. Its catalogs share the existing declarations.
+
+- **Studio.Frames** lists the Design plugins and links to each Frame’s Widgets.
+- **Studio.Widgets** contains one entry per `Studio.Widget` declaration.
+- **Studio.ServerActions** groups declared Widget events by server action. Monitor shows recorded calls.
+
+[Studio Catalog](app/model/studio-catalog.ts) reads the installed Design plugins
+and the Widget declarations. Each server action links back to the Widget events
+that name it. Follow **Studio.ServerActions → logicframe.tokenize → Token inspector**
+to see the TSX interaction and its local selection alongside the server call.
+
+Use [Studio links](app/data/pinakes/studio-links.ts) for navigation.
+`studioHref('actions')` opens the action list. `widgetHref({ widget: 'tokens', design: true })`
+opens the design card. Older `?view=widgets` bookmarks and printed links still work.
+
+### Widget design
+
+The [Studio widget cheat sheets](http://localhost:3000/catalog?view=studio&section=widgets&sheets=1)
+include a working control, an index by question, a BIBFRAME trace and a TSX
+example. The [Design and MVC sheets](http://localhost:3000/catalog?view=studio&section=widgets&sheets=1#Design)
+use the same [ClaimCase](app/graphics/metaframe/claim-case.tsx) widget as the
+SML Designer. Selecting a case changes the TSX view of the current Design.
+Editing SML rebuilds the Design and its RSX reading. Choose **Print or save PDF**
+for a copy with links back to Studio.
+
+Open [Catalog → Studio → Widgets](http://localhost:3000/catalog?view=studio&section=widgets). The catalog is a curated index
 of working examples. Look up a Frame, a term such as **concordance**, or a
 method such as **logicframe.wordIndex**. Each entry links to its running
 example and, on a local checkout, its TSX implementation. A related API link
 describes a dependency or companion operation. Monitor shows actual calls.
+
+### The Studio.Widget type
+
+Choose [Widget design](http://localhost:3000/catalog?view=studio&section=widgets&widget=tokens&design=1)
+to read a registered design and copy its TypeScript declaration. The
+[Studio.Widget contract](app/schema/studio.ts) describes the Model input and
+mode, the TSX View and the Controller events. Each event stays local or names
+an exported Server Function. For example, the Token inspector declares a
+remote Tokenize action and a local Select token event.
+
+The [Pinakes declarations](app/data/pinakes/widgets.ts) supply the Widget IDs
+and event names checked by the Monitor hook. TSX still binds the actual
+handlers. Copying a declaration creates a starting point for another design.
+The Browser does not install it or execute the copied code.
 
 ### What belongs where
 
@@ -26,6 +66,42 @@ describes a dependency or companion operation. Monitor shows actual calls.
 The unit of design is a question a person can answer. A single Plugin can
 host many widgets. A single Component method can supply many perspectives.
 A Widget can also operate entirely on a local model.
+
+Compare [Token inspector](http://localhost:3000/logicframe?study=tokens) with
+[Supplier questions](http://localhost:3000/logicframe?study=suppliers).
+Both use [TokenStrip](../../src/graphics/text/token-strip.tsx) with the source
+text and verified UTF-8 spans from `logicframe.tokenize`. The control returns
+an occurrence index. One parent shows bytes for that occurrence. The other
+shows the lowercase word passed to the grammar or explains its omission.
+
+### A Widget between client MVC and server MVC
+
+On the Agent side, think of a server-backed Widget as a **Client–Server MVC
+transducer**. A Designer specifies what an interaction means, which Component
+can answer it and what evidence should appear. Studio takes care of the call
+and the return. A useful design question is **does this event need new
+evidence, or can we show another aspect of what we already have?**
+
+Follow [Token Inspector](app/graphics/logicframe/token-inspector.tsx) through
+three events.
+
+| Designer action | Client MVC in TSX | Server MVC in Studio |
+| --- | --- | --- |
+| Open the inspector | Render the source editor and the available actions. | [LogicFrameController](app/controller/logicframe.ts) loads the [Model](app/model/logicframe.ts) and passes it with the actions to [LogicFrameView](app/view/logicframe.ts). |
+| Choose **Tokenize** | Submit the text. Display the checked spans or the error. | The [Server Function](app/(controller)/logicframe/actions.ts) calls the Controller. The [Plugin API](app/model/plugin-api.ts) delegates to `collections.logicframe.language.tokenize`. The [Agent verifier](../../src/execution/language.ts) checks each span against the input. |
+| Select the second **café** | Keep the same result, change the selected occurrence and redraw the bytes. | No call. The existing spans already distinguish the two occurrences. |
+
+React’s [`'use client'`](https://react.dev/reference/rsc/use-client) marks
+the module boundary at the [LogicFrame graphics entry](app/graphics/logicframe/index.tsx).
+The inspector inherits that boundary. The remote proxy is the reference to
+the [`'use server'`](https://react.dev/reference/rsc/use-server) function
+`tokenize`. The local callback `onSelect` stays in the browser.
+
+For future SML designs, describe the event, operation, result and selection
+that survives a change of View. TSX can present the interaction and RSX could
+compose server operations. Today the example uses explicit TypeScript
+bindings. A general Component Bus and a server RSX interpreter remain design
+ideas.
 
 ### Build one
 
@@ -54,7 +130,7 @@ A Widget can also operate entirely on a local model.
    refusals. A sample agreement, a polynomial identity and a HOL theorem
    answer different questions. Replace stale results when inputs change.
 6. **Register the example.** Add an entry in [widgets.ts](app/data/pinakes/widgets.ts).
-   Use an installed Frame, a stable ID, the query that opens the example,
+   Include the question, an installed Frame, a stable ID, the query that opens the example,
    the TSX file stem and function name, and the input, action and expected
    observation. Both directions of related method links come from this entry.
    This leaves Plugin generation and Kernel dispatch unchanged.
@@ -480,8 +556,39 @@ control that session. Supplier methods use Studio's Prisma Repository.
 ## Monitor
 
 Open **Monitor** at the bottom right of any Studio page or use the
-[full inspector](http://localhost:3001/monitor). The panel stays connected
+[full inspector](http://localhost:3000/monitor). The panel stays connected
 while minimized. **Disconnect wire** stops this tab's subscription.
+
+### Studio · Widget actions
+
+Open [Studio Monitor](http://localhost:3000/monitor?view=studio) and use its
+links in the same tab. Start with the Designer's action and follow it across
+the client and server. A single action can have several Kernel requests.
+
+| Try this | What the Studio history shows |
+| --- | --- |
+| Token inspector → Tokenize, then select the second café | One server action linked to one Kernel request, followed by a local TSX selection |
+| Supplier questions → Read question, then Run in Oculus | Two Language requests for the first action. The second repeats them, collects a MetaFrame and runs Form preview and evaluation |
+| SML Designer → change perspective or pick an input | A local event. Editing the draft reports the reading when the editor loses focus |
+| SML Designer → Run Maxima | A server round trip to a local process with no Kernel dispatch |
+
+Select **Inspect in Kernel** to see a linked request. **Back to Widget action**
+returns to its context. The action status covers the server round trip. A
+Widget can reject a result even when the Kernel returned successfully.
+
+The [Widget recorder](app/graphics/monitor/widgets.tsx) observes explicitly
+instrumented events. Its [history](app/model/widget-activity.ts) keeps the
+last 64 action summaries in tab memory. Reloading clears them. **Stop recording**
+and **Clear events** apply to this history only. Source text stays out of
+these summaries. Kernel request details can contain the original input.
+
+Use `useWidgetMonitor(widgetId)` with the Pinakes entry ID. Call `local` in
+the user handler or wrap the Server Function with `rpc`. For Kernel work,
+forward the optional action ID through the Controller to `withApi`. The
+Monitor matches IDs within the session. Unlinked, cleared or evicted requests
+cannot be inferred from timing or method names.
+
+### Kernel · Requests
 
 The [Monitor Model](app/model/monitor.ts) observes **Absolute Form** and
 **Collections** calls from all five Frames through the Kernel Monitor in Absolute Core.

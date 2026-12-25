@@ -218,3 +218,12 @@ export function readSchema(source: string) {
 }
 
 export type Design = ReturnType<typeof readSchema>;
+
+export function inspectSchema(source: string) {
+  try { return { design: readSchema(source) }; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+
+export function sampleAt(design: Design, input: number) {
+  return design.samples.find(s => s.x === input) ?? design.samples.at(0);
+}

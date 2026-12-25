@@ -62,6 +62,9 @@ it.skipIf(!existsSync(cli))('resolves Paper in both roles and checks the live Oc
   expect(answers.map(a => a.name).sort()).toEqual(['Alder Paper Co.', 'Delta Office Supply', 'Elm Stationery']);
   expect(receipt.judgment).toBe('admitted');
   const reverse = await interpretSupplier(api, 'What does Alder Paper Co. supply?');
+  expect(reverse.terminals).toEqual(['what', 'does', 'alder', 'paper', 'co', null, 'supply', null]);
+  expect(reverse.terminals).toHaveLength(reverse.tokens.length);
+  expect(reverse.words).toEqual(['what', 'does', 'alder', 'paper', 'co', 'supply']);
   expect(reverse.entity.name).toBe('Alder Paper Co.');
   expect(reverse.query).toContain('RETURN product.id');
   const products = await runSupplier(api, reverse);
@@ -82,13 +85,20 @@ it.skipIf(!existsSync(cli) || !nltk)('agrees with independent NLTK feature parsi
   }
 }, 45000);
 
-it.skipIf(!existsSync(cli))('shows both Language exchanges in Monitor before any data query', async () => {
+it.skipIf(!existsSync(cli))('follows one supplier action from Language through MetaFrame and Oculus', async () => {
   const monitor = new StudioMonitor();
-  const observed = studioApi({ host: 'localhost', monitor });
-  await interpretSupplier(observed, 'Who supplies paper?');
+  const activityId = crypto.randomUUID();
+  const observed = studioApi({ host: 'localhost', monitor, activityId });
+  const plan = await interpretSupplier(observed, 'Who supplies paper?');
   const observations = monitor.state().calls.map(c => monitor.detail(c.key)?.observation);
   expect(observations).toEqual([
     { methods: ['logicframe.tokenize'], facts: [['Returned tokens', '4']] },
     { methods: ['logicframe.parse'], facts: [['Input tokens', 'who · supplies · paper'], ['Complete readings', '1']] },
   ]);
+  await runSupplier(observed, plan);
+  const { calls } = monitor.state();
+  expect(calls.slice(2).map(c => c.model)).toEqual([
+    'gds.collections.metaframeCollect', 'gds.form_eval.preview', 'gds.form_eval.evaluate',
+  ]);
+  expect(calls.every(c => c.activityId === activityId)).toBe(true);
 });

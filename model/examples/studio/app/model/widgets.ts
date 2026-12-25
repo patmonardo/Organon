@@ -6,10 +6,10 @@ export async function widgetCatalog(repo: Awaited<ReturnType<typeof workspace>> 
   const files = new Map<string, Promise<string | null>>();
   const entries = await Promise.all(widgets.map(async widget => {
     const owner = application.components.find(p => p.id === widget.owner)!;
-    const file = 'model/examples/studio/app/graphics/' + owner.id + '/' + widget.file + '.tsx';
+    const file = 'model/examples/studio/app/graphics/' + owner.id + '/' + widget.view.file + '.tsx';
     if (repo && !files.has(file)) files.set(file, repo.read(file));
     const source = await files.get(file) ?? null;
-    const anchor = 'function ' + widget.component;
+    const anchor = 'function ' + widget.view.component;
     const line = locate(source, anchor + '(')?.line ?? locate(source, anchor + '<')?.line;
     return { ...widget, file, line, plugin: owner.name, href: owner.href + (widget.query ? '?' + widget.query : '') };
   }));

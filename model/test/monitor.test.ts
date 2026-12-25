@@ -1,8 +1,37 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFormService } from '@organon/logic';
 import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/model/monitor';
+import { widgetActivity, type Activity } from '../examples/studio/app/model/widget-activity';
 
 const scope = { user: { username: 'tester' }, databaseId: 'demo' };
+
+it('keeps Widget actions in submission order across late completions, clearing and rotation', () => {
+  const pending: Activity = { id: 'a', widget: 'tokens', event: 'Tokenize', detail: '',
+    kind: 'RPC', started: 0, controller: 'LogicFrameController.tokenize', status: 'pending' };
+  const second = widgetActivity([pending], { type: 'start', entry: { ...pending, id: 'b' } });
+  const finish = { type: 'finish', id: 'a', elapsed: 50, ok: false } as const;
+  const done = widgetActivity(second, finish);
+  expect(done).toMatchObject([{ id: 'b', status: 'pending' }, { id: 'a', status: 'failed', elapsed: 50 }]);
+  expect(widgetActivity(widgetActivity(second, { type: 'clear' }), finish)).toEqual([]);
+  let history = done;
+  for (let i = 0; i < 64; i++) history = widgetActivity(history, { type: 'start', entry: {
+    id: String(i), widget: 'tokens', kind: 'Local', event: 'Select', detail: '', started: i,
+  } });
+  expect(history).toHaveLength(64);
+  expect(widgetActivity(history, finish)).toEqual(history);
+});
+
+it('correlates concurrent actions independently and keeps their labels out of requests and replay', async () => {
+  const monitor = new StudioMonitor({ name: 'test', mode: 'live', run: async () => ({ ok: true, output: { entries: [] } }) });
+  const ids = [crypto.randomUUID(), crypto.randomUUID()];
+  const form = (id: string) => createFormService(monitor.liveKernel(undefined, id)).catalog(scope);
+  await Promise.all([form(ids[0]), form(ids[1]), form('invalid')]);
+  const calls = monitor.state().calls;
+  expect(calls.map(c => c.activityId)).toEqual([...ids, undefined]);
+  expect(JSON.stringify(monitor.detail(calls[0].key))).not.toContain(ids[0]);
+  await monitor.control('replay', calls[0].key);
+  expect(monitor.state().calls.at(-1)?.activityId).toBeUndefined();
+});
 
 describe('Monitor · Absolute Form', () => {
   it('steps in submission order across sources and publishes summaries before dispatch', async () => {

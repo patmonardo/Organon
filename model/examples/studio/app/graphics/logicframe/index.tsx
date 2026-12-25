@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Choices } from '../baseframe/choices';
 import { SupplierQuestions } from './supplier-questions';
+import { TokenInspector } from './token-inspector';
 import { LanguageStudies } from './studies';
 import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/logicframe';
 import type { LogicFrameModel } from '@/controller/logicframe';
@@ -69,19 +70,18 @@ function table({ rows, claims }: Result, { threshold }: Program) {
 
 export default function LogicFrame({ model, route }: { model: LogicFrameModel; route: string }) {
   const [selection, setSelection] = useState(model.initial);
-  const [mode, show] = useState<'workspace' | 'studies' | 'suppliers'>(
-    model.questions ? 'suppliers' : model.showStudies ? 'studies' : 'workspace',
-  );
+  const [mode, show] = useState(model.mode);
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">LogicFrame</H1>
-      <Choices label="LogicFrame mode" options={{ workspace: 'Workspace', studies: 'Language studies', suppliers: 'Supplier questions' }}
+      <Choices label="LogicFrame mode" options={{ workspace: 'Workspace', studies: 'Language studies', tokens: 'Token inspector', suppliers: 'Supplier questions' }}
         value={mode} select={next => {
           show(next);
-          const query = next === 'suppliers' ? '?study=suppliers' : next === 'studies' ? '?study=' + selection.study + '&row=' + selection.index : '';
+          const query = next === 'workspace' ? '' : next === 'studies' ? '?study=' + selection.study + '&row=' + selection.index : '?study=' + next;
           window.history.replaceState(null, '', route + query);
         }} />
     </header>
+    {mode === 'tokens' && <TokenInspector tokenize={model.tokenize} />}
     {mode === 'suppliers' && <SupplierQuestions askSupplier={model.askSupplier} />}
     {mode === 'studies' && <LanguageStudies model={model} route={route} selection={selection} setSelection={setSelection} />}
     <div hidden={mode !== 'workspace'}>

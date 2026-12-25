@@ -10,7 +10,7 @@ const batch = z.tuple([GdsTsjsonResponseSchema, GdsTsjsonResponseSchema]);
 
 // Each batch owns a fresh in-process catalog. Never send the temporary put
 // to a shared Application Server. Include the selection in the Monitor trace.
-export function operationPort(graph: Program, host: string | null, monitor?: StudioMonitor, kernel?: KernelPort): KernelPort {
+export function operationPort(graph: Program, host: string | null, monitor?: StudioMonitor, kernel?: KernelPort, activityId?: string): KernelPort {
   if (!kernel && !localHost(host)) throw new Error('Open Studio on localhost to run Operations.');
   const snapshot = selectedGraph(graph);
   const port: KernelPort = kernel ?? {
@@ -27,7 +27,7 @@ export function operationPort(graph: Program, host: string | null, monitor?: Stu
       return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };
     },
   };
-  const wire = monitor?.liveKernel(port) ?? port;
+  const wire = monitor?.liveKernel(port, activityId) ?? port;
   return {
     name: wire.name, mode: wire.mode,
     run: request => wire.run({ ...request, params: { snapshot } }),

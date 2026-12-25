@@ -1,7 +1,8 @@
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { runtimeContract } from '../examples/studio/app/model/runtime-contract';
-import { widgetCatalog } from '../examples/studio/app/model/widgets';
+import { studioHref, studioSection, widgetHref, widgetQuery } from '../examples/studio/app/data/pinakes/studio-links';
+import { studioCatalog } from '../examples/studio/app/model/studio-catalog';
 import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
 import { topics } from '../examples/studio/app/model/code-map';
 import { locate, workspace } from '../examples/studio/app/model/source';
@@ -56,19 +57,52 @@ it('links a Monitor model to the map and registered contracts without guessing i
   expect(runtimeContract('gds.other.sample')).toBeUndefined();
 });
 
+it('routes the Studio catalogs and preserves legacy Widget bookmarks', () => {
+  for (const section of ['frames', 'widgets', 'actions'] as const) {
+    const url = new URL(studioHref(section), 'http://localhost');
+    expect(url.pathname).toBe('/catalog');
+    expect(studioSection(url.searchParams.get('view'), url.searchParams.get('section'))).toBe(section);
+  }
+  expect(studioSection('widgets', null)).toBe('widgets');
+  expect(studioSection('studio', 'missing')).toBe('frames');
+  expect(studioSection('form', 'widgets')).toBeUndefined();
+});
+
+it('keeps Widget selection, search and design when opening and leaving the sheets', () => {
+  const state = { widget: 'tokens', q: 'café + & #योग', frame: 'logicframe', design: true };
+  const sheets = new URL(widgetHref({ ...state, sheets: true }), 'http://localhost');
+  const query = widgetQuery(sheets.searchParams);
+  expect(query).toEqual({ ...state, sheets: true });
+  expect(widgetHref({ ...query, sheets: false })).toBe(widgetHref(state));
+  expect(widgetHref({ q: '', frame: '', design: false })).toBe(studioHref('widgets'));
+});
+
 it('locates every indexed widget and keeps the links to Pinakes methods reciprocal', async () => {
-  const { widgets } = await widgetCatalog(await workspace(studio));
+  const repo = await workspace(studio);
+  const { frames, widgets, serverActions } = await studioCatalog(repo);
+  expect(frames.map(f => f.id)).toEqual(application.components
+    .filter(p => 'section' in p && p.section === 'Design').map(p => p.id));
+  expect(new Set(serverActions.map(a => a.target)).size).toBe(serverActions.length);
+  expect(serverActions.flatMap(a => a.bindings.map(b => [a.target, b.id, b.event])).sort()).toEqual(
+    widgets.flatMap(w => w.controller.filter(c => c.target !== 'local').map(c => [c.target, w.id, c.event])).sort());
   const catalog = methodCatalog();
   expect(new Set(widgets.map(w => w.id)).size).toBe(widgets.length);
   expect(new Set(widgets.map(w => w.owner))).toEqual(new Set(application.components
     .filter(p => 'section' in p && p.section === 'Design').map(p => p.id)));
   for (const widget of widgets) {
-    expect(widget.line, widget.file + ' ' + widget.component).toBeGreaterThan(0);
+    expect(new Set(widget.controller.map(c => c.event)).size).toBe(widget.controller.length);
+    for (const { target } of widget.controller) {
+      if (target === 'local') continue;
+      const [plugin, action] = target.split('.');
+      const file = await repo.read('model/examples/studio/app/(controller)/' + plugin + '/actions.ts');
+      expect(file, target).toContain('export async function ' + action + '(');
+    }
+    expect(widget.line, widget.file + ' ' + widget.view.component).toBeGreaterThan(0);
     expect(widget.href.split('?')[0]).toBe(application.components.find(p => p.id === widget.owner)?.href);
     for (const id of widget.related) {
       expect(catalog.methods.find(m => m.id === id)?.widgets).toContainEqual({ id: widget.id, name: widget.name });
     }
   }
-  expect(widgets.find(w => w.id === 'hol')).toMatchObject({ mode: 'Export', related: [] });
-  expect((await widgetCatalog(null)).widgets.every(w => !w.line)).toBe(true);
+  expect(widgets.find(w => w.id === 'hol')).toMatchObject({ model: { mode: 'Export' }, related: [] });
+  expect((await studioCatalog(null)).widgets.every(w => !w.line)).toBe(true);
 });

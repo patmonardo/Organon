@@ -7,6 +7,10 @@ export async function collect(program: Program) {
   return LogicFrameController.collect(program);
 }
 
-export async function askSupplier(question: string, execute: boolean) {
-  return LogicFrameController.askSupplier(question, execute);
+export async function tokenize(text: string, activityId?: string) {
+  return LogicFrameController.tokenize(text, activityId);
+}
+
+export async function askSupplier(question: string, execute: boolean, activityId?: string) {
+  return LogicFrameController.askSupplier(question, execute, activityId);
 }

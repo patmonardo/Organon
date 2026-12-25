@@ -9,7 +9,7 @@ export default function Monitor({ model }: { model: ReturnType<typeof load>; rou
     <header className="space-y-2">
       <H1 className="text-3xl font-semibold">Monitor</H1>
       <p className="text-sm leading-6 text-slate-600">
-        Inspect Kernel requests across Studio. Pause new calls before dispatch, step through a workflow or replay a recorded response.
+        Follow Widget actions in Studio. Inspect their Kernel requests, step through a workflow or replay a recorded response.
         {' '}<Link href="/runtime" className="text-blue-700 underline">View installed runtime modules</Link>
       </p>
     </header>
