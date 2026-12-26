@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does contradiction return to ground?**
+>
+> Self-identity differentiates itself. In opposition the sides require what they exclude, and their claim to isolated subsistence breaks down.
+>
+> **Test in experience** — Take two opposed claims. Which shared determination remains when their claims to self-sufficiency fail?
+>
+> [Ground](foundation/identity.txt#L4-L16) · [Development](foundation/contradiction.txt#L264-L293) · [Part A](foundation/FOUNDATION-PART-A-WORKBOOK.md) · [Part B](foundation/FOUNDATION-PART-B-WORKBOOK.md) · [Part C](foundation/FOUNDATION-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic chapter-level workbook, not a replacement for the local Part A/B/C workbooks under `foundation/`.

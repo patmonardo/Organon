@@ -1,10 +1,8 @@
 'use client';
 
-import type { ComponentType } from 'react';
-import {
-  BookOpenIcon, ChartBarIcon, CommandLineIcon, CpuChipIcon, CubeTransparentIcon,
-  QueueListIcon, RectangleGroupIcon, RectangleStackIcon, ScaleIcon, ShareIcon, SignalIcon, TableCellsIcon,
-} from '@heroicons/react/24/outline';
+import { useRef, useState } from 'react';
+import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline';
+import { navigationItems } from './navigation-items';
 import { SideNavRenderer } from '../runtime/ui';
 import { application } from '../components';
 
@@ -17,36 +15,10 @@ function DashboardIcon({ className }: { className?: string }) {
   </svg>;
 }
 
-function RuntimeIcon({ className }: { className?: string }) {
-  return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5" />
-  </svg>;
-}
-
-function PluginIcon({ className }: { className?: string }) {
-  return <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinejoin="round">
-    <path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5" />
-  </svg>;
-}
-
-const icons: Record<string, ComponentType<{ className?: string }>> = {
-  monitor: SignalIcon,
-  agent: BookOpenIcon,
-  catalog: RectangleGroupIcon,
-  shell: CommandLineIcon,
-  dataframe: TableCellsIcon,
-  baseframe: CubeTransparentIcon,
-  metaframe: RectangleStackIcon,
-  logicframe: ScaleIcon,
-  graphframe: ShareIcon,
-  algorithms: CpuChipIcon,
-  analytics: ChartBarIcon,
-  automation: QueueListIcon,
-};
-
 export function Navigation() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const MenuIcon = open ? XMarkIcon : Bars3Icon;
   const logo = <span className="flex items-center gap-3 text-xl font-semibold tracking-tight">
     <svg aria-hidden="true" viewBox="0 0 32 32" className="size-8">
       <path fill="#1e55c9" d="M1 21 16 13 31 21 16 29Z" />
@@ -56,11 +28,6 @@ export function Navigation() {
     {application.name}
   </span>;
 
-  const plugins = application.components.map(plugin => ({
-    id: plugin.id, name: plugin.name, href: plugin.href, icon: icons[plugin.id] ?? PluginIcon,
-    section: 'section' in plugin ? plugin.section === 'System' ? undefined : plugin.section : 'Examples',
-  }));
-
   // Next owns the fixed Dev Tools button and expands it to show issues.
   const footer = process.env.NODE_ENV === 'development' && (
     <footer aria-label="Next.js development tools" className="-mx-4 -mb-4 hidden h-20 shrink-0 items-center justify-end border-t border-slate-200 px-5 md:flex">
@@ -68,14 +35,31 @@ export function Navigation() {
     </footer>
   );
 
-  return <SideNavRenderer responsive logo={logo} footer={footer}
-    className="bg-slate-50 [&_nav>a]:text-sm md:[&_nav]:space-y-0.5 md:[&_nav>a]:py-1.5
-      max-md:[&_nav>h2]:hidden max-md:[&_nav>a]:px-2 max-sm:[&_nav_svg]:hidden
-      max-sm:[&_nav]:grid max-sm:[&_nav]:grid-cols-2 max-sm:[&_nav>a]:justify-center"
-    navItems={[
-      { name: 'Dashboard', href: '/', icon: DashboardIcon },
-      ...plugins.filter(p => p.id === 'catalog'),
-      { name: 'Runtime', href: '/runtime', icon: RuntimeIcon },
-      ...plugins.filter(p => p.id !== 'catalog'),
-    ]} />;
+  return <div className="relative h-full" onKeyDown={event => {
+    if (open && event.key === 'Escape') {
+      setOpen(false);
+      toggle.current?.focus();
+    }
+  }}>
+    <button ref={toggle} type="button" aria-expanded={open} aria-controls="studio-navigation"
+      onClick={() => setOpen(!open)}
+      className="absolute top-3.5 right-5 flex h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-slate-700 hover:bg-slate-200 md:hidden">
+      <MenuIcon className="size-5"/>Menu
+    </button>
+    <div id="studio-navigation" className="h-full" onClick={event => {
+      if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+    }}>
+      <SideNavRenderer responsive logo={logo} footer={footer}
+        className={'bg-slate-50 [&_nav>a]:text-sm md:[&_nav]:space-y-0.5 md:[&_nav>a]:py-1.5 ' +
+          'max-md:[&>div:first-child]:mr-24 max-md:[&_nav>h2]:hidden max-md:[&_nav>a]:px-2 max-sm:[&_nav_svg]:hidden ' +
+          (open ? 'max-md:[&_nav]:grid max-md:[&_nav]:grid-cols-2 max-sm:[&_nav>a]:justify-center'
+            : 'max-md:[&_nav]:hidden max-md:[&>div:first-child]:mb-0')}
+        navItems={[
+          { name: 'Dashboard', href: '/', icon: DashboardIcon },
+          ...navigationItems(application.components).map(item => ({
+            ...item, section: item.section === 'System' ? undefined : item.section,
+          })),
+        ]} />
+    </div>
+  </div>;
 }

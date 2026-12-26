@@ -15,6 +15,8 @@ import { analyticsOperations } from './analytics';
 import { graphframeOperations } from './graphframe';
 import { baseframeOperations } from './baseframe';
 import { dataframeOperations } from './dataframe';
+import { logicOperations } from './logic';
+import { modelOperations } from './model';
 import { agentOperations } from './agent';
 import { suppliers } from './suppliers';
 
@@ -33,7 +35,7 @@ const shellEntry = z.object({
   modes: z.array(name), purpose: z.string().optional(), defaults: z.record(z.string(), z.json()).nullable(),
 });
 const wire = z.object({
-  formMode: z.literal('Absolute Form'), paused: z.boolean(), live: z.boolean(),
+  formMode: z.literal('Absolute Form'), watch: z.string(), paused: z.boolean(), live: z.boolean(),
   calls: z.array(z.object({
     key: name, model: name, mode: name, port: name, status: name, activityId: z.uuid().optional(),
     submittedAt: count, startedAt: count.optional(), finishedAt: count.optional(),
@@ -74,6 +76,7 @@ export const operations = registerPlugins({
     control: operation('Session', 'Control admission of Kernel calls in the connected session.',
       z.discriminatedUnion('command', [
         z.strictObject({ command: z.enum(['pause', 'resume', 'step', 'clear']) }),
+        z.strictObject({ command: z.literal('watch'), key: z.string() }),
         z.strictObject({ command: z.literal('cancel'), key: name }),
       ]), wire, { command: 'pause' }),
   },
@@ -91,12 +94,14 @@ export const operations = registerPlugins({
     evaluate: wireOperation('Kernel', 'Evaluate a Form program on a graph and return its Agent projection.',
       GdsFormOperations.evaluate, agentResult(RecordedFormSchema), { ...scope, op: 'evaluate', graphName: 'demo', program }),
   },
+  logic: logicOperations,
+  model: modelOperations,
+  agent: agentOperations,
   shell: {
     operations: inspectorRead('Catalog', 'Find registered Shell operations by name or namespace.',
       z.strictObject({ name: name.optional(), namespace: name.optional() }),
       z.object({ source: catalogSource, operations: z.array(shellEntry) }), { name: 'pagerank' }),
   },
-  agent: agentOperations,
   dataframe: dataframeOperations,
   baseframe: baseframeOperations,
   metaframe: metaframeOperations,

@@ -4,6 +4,16 @@ Part: `C. CONTRADICTION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does contradiction yield ground?**
+>
+> The sides lose their claim to independent subsistence through their own exclusion of each other. The resulting return into self is ground.
+>
+> **Test in experience** — When two claims collapse together, identify the common determination that made each dependent on the other.
+>
+> [Ground](contradiction.txt#L4-L29) · [Development](contradiction.txt#L264-L293) · [Chapter](../FOUNDATION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -66,7 +76,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/contradiction.txt`
+- sourceFile: `contradiction.txt`
 - lineStart: 4
 - lineEnd: 131
 
@@ -150,7 +160,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/contradiction.txt`
+- sourceFile: `contradiction.txt`
 - lineStart: 132
 - lineEnd: 211
 
@@ -234,7 +244,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/contradiction.txt`
+- sourceFile: `contradiction.txt`
 - lineStart: 212
 - lineEnd: 293
 

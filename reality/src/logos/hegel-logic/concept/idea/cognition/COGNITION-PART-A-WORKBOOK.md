@@ -4,9 +4,19 @@ Part: `A. THE IDEA OF THE TRUE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does theoretical cognition lead to action?**
+>
+> Cognition achieves a result in which the concept has its own determination. The practical question is how to give that determination actuality.
+>
+> **Test in experience** — Move from knowing the construction of a figure to carrying it out. What has to be supplied in the act?
+>
+> [Ground](idea-of-the-true.txt#L223-L251) · [Development](idea-of-the-true.txt#L2165-L2197) · [Chapter](../COGNITION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -68,7 +78,7 @@ Extraction map:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 223
 - lineEnd: 275
 
@@ -114,7 +124,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 276
 - lineEnd: 418
 
@@ -160,7 +170,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 419
 - lineEnd: 676
 
@@ -206,7 +216,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 759
 - lineEnd: 1117
 
@@ -252,7 +262,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 1119
 - lineEnd: 1483
 
@@ -298,19 +308,19 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 1486
 - lineEnd: 1892
 
 Summary:
 
-The theorem movement develops mediation, construction, and proof, culminating in the exposure of subjective proof-ground.
+A construction supplies auxiliary relations whose purpose becomes visible in the proof. Following the proof in reverse asks whether its middle explains the genesis of the relation or the route by which we came to see it.
 
 Key points: (KeyPoint)
 
-- k1. Theorem progression intensifies mediated connectedness.
-- k2. Construction and proof articulate necessity for cognition.
-- k3. Ground appears as subjective with respect to the fact itself.
+- k1. A theorem requires a demonstration of the connection between its determinations.
+- k2. The proof discloses why a particular auxiliary construction was chosen.
+- k3. What explains our insight can itself be a consequence of the nature of the fact.
 
 Claims: (Claim)
 
@@ -321,30 +331,60 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [1486-1488] marker and theorem movement opening.
-    - [1854-1892] proof-ground as subjective for cognition.
+    - [1486-1502] a theorem connects determinations of a subject in the conditions of its real existence.
+    - [1806-1813] the distinct determinations require a demonstration of their mediation.
+    - [1854-1872] the proof exhibits necessity for insight.
+    - [1873-1892] conditions presented in the construction are consequences of the nature of the fact. The proof uses them in reverse as grounds.
+
+- c2. id: cogni-tru-b-003-c2
+  - subject: construction_in_synthetic_cognition
+  - predicate: supplies
+  - object: auxiliary_determinations_whose_purpose_the_proof_reveals
+  - modality: asserted
+  - evidence:
+    - [1814-1825] construction prepares the mediating terms.
+    - [1827-1841] an additional line in a figure acquires its significance retrospectively.
+    - [1854-1858] the proof shows why the connection appears necessary.
+
+- c3. id: cogni-tru-b-003-c3
+  - subject: apparently_immediate_starting_point
+  - predicate: can_presuppose
+  - object: determinations_that_are_themselves_mediated
+  - modality: asserted
+  - evidence:
+    - [1562-1572] the subject can take as immediate what is mediated by nature.
+    - [1573-1586] the discussion turns to a presupposition counted as an axiom in Euclid.
 
 Relations: (Relation)
 
 - r1. type: transitions_to
   - targetEntryId: cogni-tru-c-001
-  - note: theorem limit opens final `a-c` critical movement.
+  - note: the restriction of this proof to a ground for cognition motivates the examination of geometry.
   - sourceClaimIds: [`cogni-tru-b-003-c1`]
   - sourceKeyPointIds: [`k3`]
   - targetClaimIds: [`cogni-tru-c-001-c1`]
   - logicalOperator: sequential_transition
   - analysisMode: first_order_claim_projection
 
+- r2. type: supports
+  - targetEntryId: cogni-tru-b-003
+  - note: The construction makes the direction of the proof visible. The status of its starting assumptions also needs review.
+  - sourceClaimIds: [`cogni-tru-b-003-c2`, `cogni-tru-b-003-c3`]
+  - sourceKeyPointIds: [`k1`, `k2`]
+  - targetClaimIds: [`cogni-tru-b-003-c1`]
+  - logicalOperator: distinguish_proof_from_genesis
+  - analysisMode: second_order_inference
+
 Review outcome:
 
 - review_pending
-- notes: numbered section 3 fixed by user boundary.
+- notes: Reconstruct the example of the auxiliary line before extending the distinction to other sciences.
 
 ### Entry cogni-tru-c-001 — a-c-001 (analysis): explicit method limit and geometry restriction
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 1894
 - lineEnd: 2030
 
@@ -390,7 +430,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 2031
 - lineEnd: 2118
 
@@ -436,7 +476,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 2119
 - lineEnd: 2194
 
@@ -482,7 +522,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 2195
 - lineEnd: 2197
 

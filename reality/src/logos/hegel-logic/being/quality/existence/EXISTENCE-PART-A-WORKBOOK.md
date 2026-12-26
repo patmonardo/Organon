@@ -4,9 +4,19 @@ Part: `A. EXISTENCE AS SUCH`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does quality become a something?**
+>
+> Determinateness returns into itself through negation. The something maintains itself in a relation whose negative initially appears as another.
+>
+> **Test in experience** — Point out one patch of colour and then its boundary. What makes it this patch?
+>
+> [Ground](existence.txt#L4-L18) · [Development](existence.txt#L238-L267) · [Chapter](../EXISTENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/existence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 4
 - lineEnd: 220
 
@@ -144,7 +154,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 17
 - lineEnd: 34
 
@@ -196,11 +206,11 @@ Claim ↔ key point map:
 Relations: (Relation)
 
 - r1. type: refines
-  - targetEntryId: bei-c-003
+  - targetEntryId: being-bec-003
   - note: explicates the becoming->existence transition announced in Being Part C.
   - sourceClaimIds: [`exist-suc-a-001-c1`, `exist-suc-a-001-c2`]
   - sourceKeyPointIds: [`k1`, `k2`]
-  - targetClaimIds: [`bei-c-003-c3`]
+  - targetClaimIds: [`being-bec-003-c3`]
   - logicalOperator: presuppositional_link
   - analysisMode: first_order_claim_projection
 
@@ -222,7 +232,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 29
 - lineEnd: 51
 
@@ -291,7 +301,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 52
 - lineEnd: 100
 
@@ -362,7 +372,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 104
 - lineEnd: 120
 
@@ -431,7 +441,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 121
 - lineEnd: 134
 
@@ -500,7 +510,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 135
 - lineEnd: 155
 
@@ -569,7 +579,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 159
 - lineEnd: 187
 
@@ -639,7 +649,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 189
 - lineEnd: 208
 
@@ -708,7 +718,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 209
 - lineEnd: 220
 

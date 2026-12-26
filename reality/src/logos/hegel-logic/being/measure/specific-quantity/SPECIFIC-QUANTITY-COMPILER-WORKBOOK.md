@@ -4,9 +4,19 @@ Part: `COMPILER. SPECIFIC QUANTITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Can a measured coefficient stand in for the law?**
+>
+> Keep the experimentally supplied coefficient, the proposed power and the argument for that power separately inspectable.
+>
+> **Test in experience** — For several positive elapsed times compare s/t and s/t². Which quotient stays fixed, and what would explain that constancy?
+>
+> [Ground](specifying-measure.txt#L214-L244) · [Development](being-for-itself.txt#L114-L142) · [Chapter](../SPECIFIC-QUANTITY-WORKBOOK.md) · [Part A](SPECIFIC-QUANTITY-PART-A-WORKBOOK.md) · [Part B](SPECIFIC-QUANTITY-PART-B-WORKBOOK.md) · [Part C](SPECIFIC-QUANTITY-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/specific-quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for compiler-facing Specific Quantity modeling.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

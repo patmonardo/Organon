@@ -43,3 +43,7 @@ export function methodHref(id: string) {
 export function entryHref(path: string) {
   return '/baseframe?study=directory&entry=' + encodeURIComponent(path);
 }
+
+export function runtimeHref(method: string) {
+  return '/runtime?method=' + encodeURIComponent(method);
+}

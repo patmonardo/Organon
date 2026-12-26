@@ -4,9 +4,19 @@ Part: `B. THE SYLLOGISM OF REFLECTION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What licenses ruling out an unobserved exception?**
+>
+> Completing the collection remains a task. To exclude counter-instances already presupposes a connection of genus and determination. The middle must carry the universal within the singular.
+>
+> **Test in experience** — Separate the statement that every observed fall fits the rule from the claim that no fall under those conditions could depart from it.
+>
+> [Ground](reflection.txt#L237-L275) · [Development](reflection.txt#L277-L320) · [Chapter](../SYLLOGISM-WORKBOOK.md) · [Compiler](SYLLOGISM-COMPILER-WORKBOOK.md) · [Measure](../../../being/measure/specific-quantity/SPECIFIC-QUANTITY-PART-C-WORKBOOK.md) · [Law](../../../essence/appearance/world/WORLD-PART-A-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 4
 - lineEnd: 60
 
@@ -99,12 +109,12 @@ Relations: (Relation)
 
 - r1. type: presupposes
   - targetEntryId: syllo-exi-d-003
-  - note: Reflection setup presupposes the structural leap executed at the end of Part A.
+  - note: The exchange of positions in the figures prepares the account of their connection in reflection.
   - sourceClaimIds: [`syllo-ref-001-c2`]
   - sourceKeyPointIds: [`k1`]
   - targetClaimIds: [`syllo-exi-d-003-c3`]
   - logicalOperator: integration_of_prior_synthesis
-  - cognitiveOperation: The Subject imports the massive synthesis from the end of the Syllogism of Existence, using the closed circle of mediation as the foundational logic for this new phase.
+  - cognitiveOperation: Compare the places each term occupies with the connection the terms now presuppose.
   - analysisMode: active_cognitive_protocol
 
 - r2. type: transitions_to
@@ -126,7 +136,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 63
 - lineEnd: 117
 
@@ -186,7 +196,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 118
 - lineEnd: 153
 
@@ -256,7 +266,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 154
 - lineEnd: 186
 
@@ -326,7 +336,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 189
 - lineEnd: 216
 
@@ -387,7 +397,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 217
 - lineEnd: 253
 
@@ -419,7 +429,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [240-253] experiential and objective significance statements.
+    - [237-243] perception becomes a question of the genus and the mark found in its singulars.
+    - [244-252] the objective significance remains implicit.
 
 Claim ↔ key point map:
 
@@ -435,7 +446,7 @@ Relations: (Relation)
   - sourceKeyPointIds: [`k3`]
   - targetClaimIds: [`syllo-ref-b-001-c1`]
   - logicalOperator: elevation_to_experiential_judgment
-  - cognitiveOperation: The Subject looks at its pile of verified instances (lions, elephants, etc.) and formally declares them a Genus (Quadrupeds) based on the absolute exhaustive matching of their extensions, converting raw data into "Experience".
+  - cognitiveOperation: Distinguish gathering singulars under a genus from attributing their shared mark to the genus. The objective meaning is still implicit.
   - analysisMode: active_cognitive_protocol
 
 - r2. type: transitions_to
@@ -453,81 +464,113 @@ Review outcome:
 - review_pending
 - notes: Induction subsection 2 upgraded.
 
-### Entry syllo-ref-b-003 — Induction subsection 3: crashing into bad infinity and leaping to Analogy
+### Entry syllo-ref-b-003 — What induction presupposes about its middle term
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 254
-- lineEnd: 321
+- lineEnd: 320
 
 Summary:
 
-The Subject realizes that empirical completeness is an impossible infinite task, exposing Induction as an endless problematic loop that secretly relies on an inner universal essence, forcing a massive structural leap to the Syllogism of Analogy.
+The observations can always be continued. Yet we already treat a property as belonging to the genus when we exclude a counter-instance in advance. What licenses that exclusion? Examining the work the middle term must do brings out a universality already presupposed in the singular.
 
 Key points: (KeyPoint)
 
-- k1. The Subject hits a wall: collecting "all" singulars in real time is a bad, external infinity that can never be finished.
-- k2. The Subject determines that because empirical induction is always incomplete, its conclusion must always remain problematic and uncertain.
-- k3. The Subject realizes that to make induction work at all, it actually *presupposes* that the Singular possesses an inner Universal essence—triggering the leap to Analogy.
+- k1. The subject collects immediate singulars. Their completeness remains a task.
+- k2. A conclusion based on the enumeration alone remains problematic.
+- k3. Singularity can mediate only in immediate identity with universality. This is the middle of analogy.
+- k4. The subject who rules out a counter-instance despite incomplete perception already assumes a connection of the genus with its determination.
 
 Claims: (Claim)
 
 - c1. id: syllo-ref-b-003-c1
-  - subject: cognitive_subject
-  - predicate: diagnoses_induction_as
-  - object: trapped_in_bad_infinity_of_incomplete_collection
+  - subject: induction_through_external_collection
+  - predicate: leaves_problematic
+  - object: the_universal_conclusion
   - modality: asserted
-  - confidence: 0.94
   - evidence:
-    - [254-277] bad infinity and problematic conclusion; endless task.
+    - [254-268] the singulars retain their immediacy and their completeness remains an ought.
+    - [269-275] continuing the list does not yield a complete experience.
 
 - c2. id: syllo-ref-b-003-c2
-  - subject: cognitive_subject
-  - predicate: resolves_inductive_failure_by_leaping_to
-  - object: syllogism_of_analogy
+  - subject: syllogism_of_analogy
+  - predicate: has_as_middle
+  - object: singularity_immediately_universal_in_itself
   - modality: asserted
-  - confidence: 0.96
   - evidence:
-    - [302-321] objective universal as true middle and explicit analogy transition.
+    - [299-310] making universality merely external would divide the middle and undo the inference.
+    - [311-320] the universality essential to singularity is internal to it. Hegel names the resulting syllogism.
+
+- c3. id: syllo-ref-b-003-c3
+  - subject: induction_excluding_a_counterinstance_despite_incomplete_perception
+  - predicate: presupposes
+  - object: the_connection_of_the_genus_and_its_determination_in_and_for_itself
+  - modality: asserted
+  - evidence:
+    - [277-285] the demand to continue perception indefinitely presupposes the conclusion as immediate.
+    - [286-292] the absence of any counter-instance may be assumed only if the experience is true in and for itself.
+    - [293-298] the immediacy on which the inference rests is the universal.
 
 Claim ↔ key point map:
 
 - c1 -> k1, k2
 - c2 -> k3
+- c3 -> k4
 
 Relations: (Relation)
 
 - r1. type: sublates
   - targetEntryId: syllo-ref-b-002
-  - note: Destroys the illusion that empirical experience can ever be perfectly complete.
+  - note: The proposed equality of extensions survives as a demand whose fulfilment is still outstanding.
   - sourceClaimIds: [`syllo-ref-b-003-c1`]
   - sourceKeyPointIds: [`k1`, `k2`]
   - targetClaimIds: [`syllo-ref-b-002-c1`]
   - logicalOperator: induction_of_bad_infinity
-  - cognitiveOperation: The Subject attempts to count *every* single instance in the universe to securely prove its Inductive conclusion, immediately realizes this is impossible, and declares the entire Inductive method inherently flawed.
+  - cognitiveOperation: Continue the series and ask what licenses closing it.
   - analysisMode: active_cognitive_protocol
 
 - r2. type: transitions_to
   - targetEntryId: syllo-ref-c-001
-  - note: Leverages the hidden universal essence to build the definitive Third Figure.
+  - note: Analogy takes up the singular as universal in itself. The validity of any particular analogy remains open.
   - sourceClaimIds: [`syllo-ref-b-003-c2`]
   - sourceKeyPointIds: [`k3`]
   - targetClaimIds: [`syllo-ref-c-001-c1`]
-  - logicalOperator: execution_of_analogical_leap
-  - cognitiveOperation: Since the Subject can't count every singular, it decides to trust that a Singular is representative of its inner Universal Genus inherently. It abandons counting and moves to inference by innate shared nature (Analogy).
+  - logicalOperator: transition_to_analogy
+  - cognitiveOperation: Identify the determination under which a singular could mediate for another.
   - analysisMode: active_cognitive_protocol
+
+- r3. type: contrasts
+  - targetEntryId: syllo-ref-b-003
+  - note: This concerns the move from a problematic enumeration to an unconditional claim. Incompleteness by itself licenses no such move.
+  - sourceClaimIds: [`syllo-ref-b-003-c1`]
+  - sourceKeyPointIds: [`k1`, `k2`]
+  - targetClaimIds: [`syllo-ref-b-003-c3`]
+  - logicalOperator: test_exclusion_of_counterinstance
+  - cognitiveOperation: Compare no exception observed with no exception possible. State the extra assumption required by the second judgment.
+  - analysisMode: second_order_inference
+
+- r4. type: supports
+  - targetEntryId: syllo-ref-b-003
+  - note: The presupposition explains why the relation to the universal must enter the middle itself.
+  - sourceClaimIds: [`syllo-ref-b-003-c3`]
+  - sourceKeyPointIds: [`k4`]
+  - targetClaimIds: [`syllo-ref-b-003-c2`]
+  - logicalOperator: reconstruct_middle
+  - cognitiveOperation: Remove universality from the middle and check whether the two sides can still mediate.
+  - analysisMode: second_order_inference
 
 Review outcome:
 
 - review_pending
-- notes: Induction subsection 3 upgraded.
+- notes: Test the reconstruction against the subsequent criticism of analogy. A representative case still requires a reason for its selection.
 
 ### Entry syllo-ref-c-001 — Analogy subsection 1: defining inference through shared inner nature
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 324
 - lineEnd: 345
 
@@ -587,7 +630,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 346
 - lineEnd: 474
 
@@ -658,7 +701,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 475
 - lineEnd: 542
 

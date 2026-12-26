@@ -4,9 +4,19 @@ Part: `C. SINGULAR`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes singularity the opening of judgment?**
+>
+> In returning to itself the concept also separates its moments into self-standing terms. This partition gives judgment its form.
+>
+> **Test in experience** — Turn the name of an individual into a judgment. Where does the predicate obtain its universality?
+>
+> [Ground](singular.txt#L10-L35) · [Development](singular.txt#L265-L282) · [Chapter](../CONCEPT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `singular.txt`
 - lineStart: 10
 - lineEnd: 177
 
@@ -118,7 +128,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `singular.txt`
 - lineStart: 179
 - lineEnd: 227
 
@@ -179,7 +189,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `singular.txt`
 - lineStart: 229
 - lineEnd: 266
 
@@ -250,7 +260,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `singular.txt`
 - lineStart: 268
 - lineEnd: 282
 

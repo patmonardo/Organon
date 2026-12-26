@@ -7,36 +7,73 @@ import {
   ArrowsPointingOutIcon, ChevronRightIcon, ForwardIcon, PauseIcon, PlayIcon,
   SignalIcon, TrashIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { methodHref } from '@/data/pinakes/entries';
+import { watchWidget } from '@/data/pinakes/widgets';
+import { methodHref, runtimeHref } from '@/data/pinakes/entries';
 import type { StudioMonitor, WireCommand, WireState } from '@/server/monitor';
 import { widgetActivity } from '@/data/monitor/widget-activity';
 import { WidgetRecorder, WidgetTimeline } from './widgets';
 
-const Console = createContext<{ content: ReactNode; studio: boolean; connected: boolean; collect: (id: string) => Promise<void> } | null>(null);
+const Console = createContext<{
+  views: ReactNode;
+  content: ReactNode;
+  studio: boolean;
+  connected: boolean;
+  paused: boolean;
+  watch: string;
+  control: (command: WireCommand | 'example', method?: string) => Promise<void>;
+} | null>(null);
 
-export function MonitorConsole({ examples, method }: { examples: { id: string; title: string }[]; method?: string }) {
+export function MonitorConsole({ examples, method, targets, watch }: {
+  examples: { id: string; title: string }[];
+  method?: string;
+  targets: { id: string; models: string[] }[];
+  watch?: string;
+}) {
   const wire = useContext(Console);
   const [id, choose] = useState(examples.find(e => e.id === method)?.id ?? 'baseframe.collect');
+  const [proposal, propose] = useState(targets.find(t => t.id === watch)?.id);
   const [pending, setPending] = useState(false);
   if (!wire) return null;
+  const target = proposal ?? wire.watch;
+  const models = targets.find(t => t.id === target)?.models;
+  const covered = !wire.watch || wire.watch === id;
   return <>
-    {!wire.studio && <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-blue-50 p-4 text-sm">
+    {wire.views}
+    {!wire.studio && <section aria-label="Kernel watch" className="space-y-2 border-b border-slate-200 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-semibold">Pinakes · Frame examples</h2>
+        <label className="font-semibold" htmlFor="contract">Watch in this session</label>
+        <select id="contract" value={target} onChange={e => propose(e.target.value)}
+          className="max-w-full rounded-lg border-slate-300 py-1.5 text-sm">
+          <option value="">All Kernel calls</option>
+          {targets.map(t => <option key={t.id}>{t.id}</option>)}
+        </select>
+        <button className="rounded-lg bg-teal-800 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-50"
+          disabled={!wire.connected || wire.paused || target === wire.watch}
+          onClick={async () => { await wire.control('watch', target); propose(undefined); }}>Apply watch</button>
+        {target && <Link href={methodHref(target)} className="font-medium text-blue-700 hover:underline">Catalog method →</Link>}
+      </div>
+      <p className="text-xs leading-5 text-slate-600 [overflow-wrap:anywhere]">
+        {wire.paused ? 'Resume before changing the watch. ' : target !== wire.watch ? 'Pending change. ' : ''}
+        {models ? <>Matches <code>{models.join(', ')}</code>. Other methods can share these contracts.</>
+          : 'Record new calls through the Studio wire.'} Changes affect recording and Pause across connected tabs. History stays available.
+      </p>
+    </section>}
+    {!wire.studio && <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-slate-50 p-4 text-sm">
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="font-semibold">Frame example</h2>
         <select aria-label="Frame example" value={id} disabled={pending} onChange={e => choose(e.target.value)}
           className="rounded-lg border-slate-300 py-1.5 text-sm">
           {examples.map(e => <option value={e.id} key={e.id}>{e.title}</option>)}
         </select>
-        <button disabled={!wire.connected || pending} onClick={async () => {
+        <button disabled={!wire.connected || pending || !covered} onClick={async () => {
           setPending(true);
-          try { await wire.collect(id); } finally { setPending(false); }
+          try { await wire.control('example', id); } finally { setPending(false); }
         }} className="rounded-lg bg-blue-700 px-3 py-2 font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
           {pending ? 'Awaiting Kernel…' : 'Collect example'}
         </button>
         <Link className="font-medium text-blue-700 hover:underline" href={methodHref(id)}>Catalog input →</Link>
       </div>
-      <p className="leading-6 text-slate-700">This runs the installed example for <code>{id}</code>. To inspect it before dispatch,
-        choose <strong>Pause</strong>, then <strong>Collect example</strong>. Use <strong>Step</strong> to release one request.</p>
+      {!covered && <p className="text-xs text-slate-600">The active watch excludes this example. Choose a matching collector or apply All Kernel calls.</p>}
     </section>}
     {wire.content}
   </>;
@@ -75,29 +112,42 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
   const [studio, showStudio] = useState(false);
   const [events, record] = useReducer(widgetActivity, []);
   const [activity, selectActivity] = useState('');
-  const [capture, setCapture] = useState<boolean>();
-  const recording = capture ?? enabled;
+  const [recording, setCapture] = useState(false);
+  const [watch, setWatch] = useState('');
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
 
+  function openMonitor(expanded = true) {
+    setOpen(expanded);
+    sessionStorage.setItem(storageKey, expanded ? 'open' : 'minimized');
+    setEnabled(sessionStorage.getItem(storageKey + '.wire') !== 'off');
+    setCapture(sessionStorage.getItem(storageKey + '.record') !== 'off');
+  }
+
+  function chooseWatch(target: string) {
+    setWatch(target);
+    sessionStorage.setItem(storageKey + '.watch', target);
+  }
+
   useEffect(() => {
     const saved = sessionStorage.getItem(storageKey);
-    setEnabled(Boolean(saved));
-    setOpen(saved === 'open');
+    const target = sessionStorage.getItem(storageKey + '.watch');
+    if (target && watchWidget(target)) setWatch(target);
+    if (saved) openMonitor(saved === 'open');
   }, []);
+
   useEffect(() => {
-    if (full) {
-      setOpen(true);
-      setEnabled(true);
-      const query = new URLSearchParams(window.location.search);
-      if (query.has('method')) showStudio(false);
-      else if (query.get('view') === 'studio') showStudio(true);
-    }
+    if (!full) return;
+    // On small screens the floating panel would obscure the example
+    // when leaving the full inspector. Keep recording with it minimized.
+    openMonitor(window.matchMedia('(min-width: 80rem)').matches);
+    const query = new URLSearchParams(window.location.search);
+    const target = query.get('watch');
+    if (query.get('view') === 'studio') {
+      showStudio(true);
+      if (target && watchWidget(target)) chooseWatch(target);
+    } else if (query.has('method') || target) showStudio(false);
   }, [full]);
-  useEffect(() => {
-    if (!enabled) return;
-    sessionStorage.setItem(storageKey, open ? 'open' : 'minimized');
-  }, [open, enabled]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -137,6 +187,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
 
   function minimize() {
     setOpen(false);
+    sessionStorage.setItem(storageKey, 'minimized');
     requestAnimationFrame(() => trigger.current?.focus());
   }
   useEffect(() => {
@@ -165,7 +216,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
   }
 
   const disabled = !connected || busy;
-  const paused = state?.paused;
+  const paused = state?.paused ?? false;
   const run = detail && detail.run.traceId + '/' + detail.run.runId === key &&
     detail.run.status === status ? detail.run : undefined;
   const observation = run && detail?.observation;
@@ -174,42 +225,34 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
   const indicator = <span className={'size-2 shrink-0 rounded-full ' +
     (!connected ? 'bg-slate-400' : paused ? 'bg-amber-400' : 'bg-teal-400')} />;
   const kernel = <div className="min-w-0 text-sm text-slate-900">
-    <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-950 px-4 py-3 text-white">
-      <div>
-        <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
-          {indicator}Live Wire · {!connected ? 'Offline' : paused ? 'Paused' : 'Connected'}
-        </p>
-        <p className="mt-1 text-xs text-slate-300">{current ? current.api ?? 'Unregistered operation' : state?.formMode ?? 'No active mode'} · {held} held</p>
-      </div>
-      <div className="flex gap-1.5">
+    <div className="space-y-2 border-b border-slate-200 p-4">
+      <div className="flex flex-wrap items-center gap-2">
         <button className={button} disabled={disabled} onClick={() => control(paused ? 'resume' : 'pause')}>
           {paused ? <PlayIcon className="size-4" /> : <PauseIcon className="size-4" />}{paused ? 'Resume' : 'Pause'}
         </button>
         <button className={button} disabled={disabled || !held} onClick={() => control('step')}>
           <ForwardIcon className="size-4" />Step
         </button>
-      </div>
-    </div>
-    <div className="space-y-2 border-b border-slate-200 bg-slate-50 p-4">
-      <div className="flex flex-wrap gap-2">
+        <span className="mx-1 h-5 border-l border-slate-300" aria-hidden />
         <button className={button} disabled={disabled} onClick={() => control('mock')}>Mock preview</button>
         <button className={button} disabled={disabled || !state?.live} onClick={() => control('catalog')}>Live catalog</button>
         <button className={button + ' ml-auto'} disabled={disabled || !calls.length || calls.some(c => !c.finishedAt)}
           onClick={() => control('clear')}><TrashIcon className="size-4" />Clear</button>
       </div>
-      {connected && !state?.live && <p className="text-xs text-slate-600">No Application Server configured. Design and Operations use the local Kernel CLI.</p>}
-      <button className="text-xs font-medium text-slate-600 underline underline-offset-2"
-        onClick={() => {
-          if (enabled) {
-            sessionStorage.removeItem(storageKey);
-            setConnected(false);
-            setState(undefined);
-            select('');
-            setError('');
-          }
-          setEnabled(!enabled);
-        }}>{enabled ? 'Disconnect wire' : 'Connect wire'}</button>
-      {error && <p className="text-sm text-rose-700" role="alert">{error}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span>{connected ? (state?.live ? 'Application Server configured' : 'Local Kernel CLI · Live catalog unavailable') : 'No active wire in this tab'}</span>
+        <button className="ml-auto text-xs font-medium text-slate-600 underline underline-offset-2"
+          onClick={() => {
+            sessionStorage.setItem(storageKey + '.wire', enabled ? 'off' : 'on');
+            if (enabled) {
+              setConnected(false);
+              setState(undefined);
+              select('');
+              setError('');
+            }
+            setEnabled(!enabled);
+          }}>{enabled ? 'Disconnect wire' : 'Connect wire'}</button>
+      </div>
     </div>
     <div className={full ? 'grid min-w-0 xl:grid-cols-[22rem_minmax(0,1fr)]' : ''}>
       <section aria-label="Kernel requests" className="min-w-0 border-b border-slate-200">
@@ -220,7 +263,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           </button>
         </div>
         <div className={'overflow-y-auto overscroll-contain ' + (full ? 'max-h-80 xl:max-h-[60dvh]' : 'max-h-56')}>
-          {!calls.length && <p className="px-4 pb-5 leading-6 text-slate-600">Try Pause, then Mock preview. Inspect the held request before you step it.</p>}
+          {!calls.length && <p className="px-4 pb-5 leading-6 text-slate-600">{connected ? 'Waiting for a request.' : 'Connect the wire to inspect requests.'}</p>}
           {[...calls].reverse().map(call => <button key={call.key} aria-pressed={call.key === key}
             onClick={() => select(call.key)} className="flex w-full items-center gap-2 border-l-2 border-transparent px-4 py-2.5 text-left hover:bg-slate-50 aria-pressed:border-blue-600 aria-pressed:bg-blue-50">
             <span className="min-w-0 flex-1">
@@ -235,9 +278,15 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           </button>)}
         </div>
       </section>
+      {!current && full && <div className="border-slate-200 p-5 xl:border-l">
+        <h3 className="font-semibold">Step through a request</h3>
+        <p className="mt-2 max-w-xl leading-6 text-slate-600">Choose <strong>Pause</strong>, then <strong>Mock preview</strong>. Inspect the request, use <strong>Step</strong> to release it and open Response. Choose <strong>Resume</strong> when done.</p>
+        <p className="mt-2 text-xs leading-5 text-slate-600">Mock preview, Live catalog and Replay always enter the wire, even with a watch selected.</p>
+      </div>}
       {current && <section className="min-w-0 space-y-3 p-4 xl:border-l xl:border-slate-200" aria-label="Selected request">
-        <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 break-words font-semibold">{current.port}{current.mode !== current.port && ' · ' + current.mode}</p>
+        <p className="break-all font-mono text-sm font-semibold">{current.model}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="min-w-0 break-words text-xs font-medium">{current.api ?? 'Unregistered operation'} · {current.port}{current.mode !== current.port && ' · ' + current.mode}</p>
           {status === 'held' && <button className={button} disabled={disabled} onClick={() => control('cancel')}>Cancel</button>}
           {(status === 'returned' || status === 'refused') &&
             <button className={button} disabled={disabled} onClick={() => control('replay')}>Replay</button>}
@@ -254,7 +303,10 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         {observation && <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs [overflow-wrap:anywhere]">
           <div className="flex flex-wrap gap-2">
             <span className="font-semibold">Related Pinakes methods</span>
-            {observation.methods.map(id => <Link key={id} className="font-mono text-blue-700 hover:underline" href={methodHref(id)}>{id}</Link>)}
+            {observation.methods.map(id => <span key={id} className="flex gap-2">
+              <Link className="font-mono text-blue-700 hover:underline" href={methodHref(id)}>{id}</Link>
+              <Link className="text-blue-700 hover:underline" href={runtimeHref(id)}>Binding →</Link>
+            </span>)}
           </div>
           {!!observation.facts.length && <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
             {observation.facts.map(([label, value]) => <div className="contents" key={label}>
@@ -278,27 +330,46 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     </div>
   </div>;
 
-  const scope = 'flex-1 rounded-md px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-white aria-pressed:bg-white aria-pressed:text-blue-800 aria-pressed:shadow-sm';
+  const scope = 'min-w-0 space-y-1 rounded-xl border border-transparent px-3 py-3 text-left text-white hover:bg-white/10 aria-pressed:border-teal-400/60 aria-pressed:bg-teal-900/70';
+  const views = <div role="group" aria-label="Monitor views" className="grid grid-cols-2 gap-1 bg-linear-to-br from-slate-950 to-slate-800 p-2">
+    <button className={scope} aria-pressed={studio} onClick={() => showStudio(true)}>
+      <span className="block text-sm font-semibold">Studio · {events.length}</span>
+      <span className="flex items-center gap-2 text-xs text-teal-100">
+        <span className={'size-2 shrink-0 rounded-full ' + (recording ? 'bg-teal-400' : 'bg-slate-400')} />
+        {recording ? 'Recording' : 'Stopped'}
+      </span>
+      <span className="block text-xs text-slate-300 [overflow-wrap:anywhere]">This tab · {watch || 'All instrumented Widgets'}</span>
+    </button>
+    <button className={scope} aria-pressed={!studio} onClick={() => showStudio(false)}>
+      <span className="block text-sm font-semibold">Kernel · {calls.length}{held ? ' · ' + held + ' held' : ''}</span>
+      <span className="flex items-center gap-2 text-xs text-teal-100">{indicator}
+        {!enabled ? 'Disconnected' : !connected ? 'Connecting…' : paused ? 'Paused' : 'Connected'}
+      </span>
+      <span className="block text-xs text-slate-300 [overflow-wrap:anywhere]">Shared session · {connected ? state?.watch || 'All Kernel calls' : 'Offline'}</span>
+    </button>
+  </div>;
   const content = <>
-    <div role="group" aria-label="Monitor views" className="flex gap-1 bg-slate-100 p-1.5">
-      <button className={scope} aria-pressed={studio} onClick={() => showStudio(true)}>Studio · {events.length}</button>
-      <button className={scope} aria-pressed={!studio} onClick={() => showStudio(false)}>
-        Kernel · {held ? held + ' held' : paused ? 'Paused' : calls.length}
-      </button>
-    </div>
+    {error && <p className="bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error}</p>}
     {studio ? <WidgetTimeline events={events} calls={calls} full={full} selected={activity} select={selectActivity}
-      recording={recording} toggle={() => setCapture(!recording)}
+      watch={watch} choose={chooseWatch}
+      recording={recording} toggle={() => {
+        sessionStorage.setItem(storageKey + '.record', recording ? 'off' : 'on');
+        setCapture(!recording);
+      }}
       clear={() => { record({ type: 'clear' }); selectActivity(''); }}
       inspect={id => { select(id); setTab('Request'); showStudio(false); }} /> : kernel}
   </>;
-  return <Console.Provider value={{ content, studio, connected: connected && !busy, collect: id => control('example', id) }}>
-    <WidgetRecorder.Provider value={recording ? record : null}>{children}</WidgetRecorder.Provider>
+  return <Console.Provider value={{ views, content, studio, connected: !disabled, paused, watch: state?.watch ?? '', control }}>
+    <WidgetRecorder.Provider value={recording ? { watch, record } : null}>{children}</WidgetRecorder.Provider>
     {!full && <button ref={trigger} aria-expanded={open} aria-controls="logic-monitor" hidden={open}
-      onClick={() => { setEnabled(true); setOpen(true); }}
+      onClick={() => openMonitor()}
       className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-lg hover:bg-slate-800">
-      {indicator}<SignalIcon className="size-4" />Monitor{held ? ' · ' + held + ' held' : paused ? ' · Paused' : ''}
+      {indicator}<SignalIcon className="size-4" />Monitor{held ? ' · ' + held + ' held' : paused ? ' · Paused' : recording ? ' · Recording' : ''}
     </button>}
     {!full && open && <aside id="logic-monitor" aria-label="Monitor"
+      onClick={event => {
+        if (event.target instanceof Element && event.target.closest('a[href]:not([target])') && !window.matchMedia('(min-width: 80rem)').matches) minimize();
+      }}
       className="fixed inset-y-0 right-0 z-40 w-full max-w-md shrink-0 overflow-y-auto overscroll-contain border-l border-slate-200 bg-white shadow-xl xl:sticky xl:top-0 xl:h-dvh xl:w-[26rem] xl:shadow-none">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
         <h2 className="flex items-center gap-2 font-bold"><SignalIcon className="size-5 text-blue-700" />Monitor</h2>
@@ -307,6 +378,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           <button ref={close} aria-label="Minimize Monitor" className={button} onClick={minimize}><XMarkIcon className="size-4" /></button>
         </div>
       </header>
+      {views}
       {content}
     </aside>}
   </Console.Provider>;

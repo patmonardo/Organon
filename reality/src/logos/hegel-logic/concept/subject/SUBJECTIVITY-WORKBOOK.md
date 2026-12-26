@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does judgment require a middle?**
+>
+> The concept divides itself into the terms of judgment. Making the ground of their connection explicit restores their unity in syllogistic mediation.
+>
+> **Test in experience** — Write a judgment, separate its extremes, then state what entitles this predicate to belong to this subject.
+>
+> [Ground](concept/universal.txt#L4-L35) · [Development](syllogism/necessity.txt#L509-L537) · [Concept](CONCEPT-WORKBOOK.md) · [Judgment](JUDGMENT-WORKBOOK.md) · [Syllogism](SYLLOGISM-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `subject/` folder.

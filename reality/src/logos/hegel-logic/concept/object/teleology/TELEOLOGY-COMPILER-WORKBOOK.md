@@ -4,6 +4,16 @@ Part: `COMPILER. RELATION-TO-OPERATION TARGET MAP`
 Status: active
 Authority: derivative from Teleology workbooks (non-authoritative)
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Is the achieved object still governed by the end?**
+>
+> Separate the intended result, the actual product and the new purposes for which that product can serve.
+>
+> **Test in experience** — Compare finishing a tool with using it. In which account does the same result become a means again?
+>
+> [Ground](means.txt#L155-L180) · [Development](realized.txt#L574-L606) · [Chapter](../TELEOLOGY-WORKBOOK.md) · [Part A](TELEOLOGY-PART-A-WORKBOOK.md) · [Part B](TELEOLOGY-PART-B-WORKBOOK.md) · [Part C](TELEOLOGY-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - This workbook captures compiler-target mappings from validated claim/relation structures.

@@ -4,9 +4,19 @@ Part: `A. NUMBER`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does a number require both unit and amount?**
+>
+> Counting repeats one unit while collecting the repetitions as one number. The limit both gathers them and remains open to another one.
+>
+> **Test in experience** — Count twelve items as ones and as dozens. Which one serves as unit each time?
+>
+> [Ground](number.txt#L21-L44) · [Development](number.txt#L111-L136) · [Chapter](../QUANTUM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/quantum/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/number.txt`
+- sourceFile: `number.txt`
 - lineStart: 21
 - lineEnd: 29
 
@@ -103,7 +113,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/number.txt`
+- sourceFile: `number.txt`
 - lineStart: 30
 - lineEnd: 37
 
@@ -152,7 +162,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/number.txt`
+- sourceFile: `number.txt`
 - lineStart: 39
 - lineEnd: 136
 

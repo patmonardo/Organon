@@ -4,6 +4,16 @@ Part: `A. ABSOLUTE GROUND`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes ground determinate?**
+>
+> The movement of form and matter produces content. The ground now has a determinate content whose relation to form still needs examination.
+>
+> **Test in experience** — State the ground and the grounded separately. Which content occurs on both sides?
+>
+> [Ground](absolute.txt#L6-L29) · [Development](absolute.txt#L511-L536) · [Chapter](../GROUND-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/absolute.txt`
+- sourceFile: `absolute.txt`
 - lineStart: 3
 - lineEnd: 203
 
@@ -135,7 +145,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/absolute.txt`
+- sourceFile: `absolute.txt`
 - lineStart: 204
 - lineEnd: 458
 
@@ -214,7 +224,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/absolute.txt`
+- sourceFile: `absolute.txt`
 - lineStart: 459
 - lineEnd: 536
 

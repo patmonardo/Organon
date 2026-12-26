@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a difference become a limit of the thing itself?**
+>
+> Becoming leaves an existent with a quality. The relation of something to its other enters its own determination and gives rise to self-reference.
+>
+> **Test in experience** — Try to specify one thing without invoking a difference. Where does an other return in the description?
+>
+> [Ground](being/being.txt#L4-L11) · [Development](being-for-itself/attraction.txt#L359-L392) · [Being](BEING-WORKBOOK.md) · [Existence](EXISTENCE-WORKBOOK.md) · [Being For Itself](BEING-FOR-ITSELF-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `quality/` folder.

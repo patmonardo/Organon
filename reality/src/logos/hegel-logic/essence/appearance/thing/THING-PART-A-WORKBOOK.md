@@ -4,6 +4,16 @@ Part: `A. THE THING AND ITS PROPERTIES`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can a property appear as an independent matter?**
+>
+> A property acquires subsistence across things. The thing now appears as a combination of such matters.
+>
+> **Test in experience** — Compare two objects sharing a property. What warrants treating the property as independently subsisting?
+>
+> [Ground](thing.txt#L240-L265) · [Development](thing.txt#L610-L642) · [Chapter](../THING-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -70,7 +80,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 240
 - lineEnd: 302
 
@@ -143,7 +153,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 303
 - lineEnd: 373
 
@@ -226,7 +236,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 374
 - lineEnd: 435
 
@@ -308,7 +318,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 438
 - lineEnd: 466
 
@@ -387,7 +397,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 467
 - lineEnd: 489
 
@@ -465,7 +475,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 490
 - lineEnd: 536
 
@@ -546,7 +556,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 539
 - lineEnd: 587
 
@@ -627,7 +637,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 589
 - lineEnd: 601
 
@@ -705,7 +715,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/thing.txt`
+- sourceFile: `thing.txt`
 - lineStart: 603
 - lineEnd: 642
 

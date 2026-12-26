@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why can either continuous or discrete magnitude be bounded?**
+>
+> The many units continue in their equality. A cut fixes a magnitude through a limit acting on that common continuity.
+>
+> **Test in experience** — Mark a segment on a scale. Read the interval continuously and count the divisions.
+>
+> [Ground](quantity/pure-quantity.txt#L4-L18) · [Development](quantity/limiting-quantity.txt#L33-L46) · [Part A](quantity/QUANTITY-PART-A-WORKBOOK.md) · [Part B](quantity/QUANTITY-PART-B-WORKBOOK.md) · [Part C](quantity/QUANTITY-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `quantity/quantity/` subchapter.

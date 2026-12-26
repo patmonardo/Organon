@@ -4,9 +4,19 @@ Part: `B. FINITUDE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes the finite pass beyond itself?**
+>
+> A limit belongs to the finite itself. Its own determination therefore directs it beyond the limit to the infinite that first confronts it as another.
+>
+> **Test in experience** — State a limit as a restriction. What beyond did that description already introduce?
+>
+> [Ground](something-and-other.txt#L4-L22) · [Development](finitude.txt#L278-L310) · [Chapter](../EXISTENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/existence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/something-and-other.txt`
+- sourceFile: `something-and-other.txt`
 - lineStart: 2
 - lineEnd: 19
 
@@ -124,7 +134,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/something-and-other.txt`
+- sourceFile: `something-and-other.txt`
 - lineStart: 32
 - lineEnd: 90
 
@@ -174,7 +184,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/something-and-other.txt`
+- sourceFile: `something-and-other.txt`
 - lineStart: 131
 - lineEnd: 208
 
@@ -233,7 +243,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/something-and-other.txt`
+- sourceFile: `something-and-other.txt`
 - lineStart: 209
 - lineEnd: 329
 
@@ -283,7 +293,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/constitution.txt`
+- sourceFile: `constitution.txt`
 - lineStart: 2
 - lineEnd: 79
 
@@ -333,7 +343,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/constitution.txt`
+- sourceFile: `constitution.txt`
 - lineStart: 80
 - lineEnd: 179
 
@@ -383,7 +393,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/constitution.txt`
+- sourceFile: `constitution.txt`
 - lineStart: 180
 - lineEnd: 410
 
@@ -434,7 +444,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 39
 - lineEnd: 139
 
@@ -484,7 +494,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 2
 - lineEnd: 37
 
@@ -534,7 +544,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 39
 - lineEnd: 110
 
@@ -584,7 +594,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 111
 - lineEnd: 139
 
@@ -634,7 +644,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 141
 - lineEnd: 286
 
@@ -684,7 +694,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 141
 - lineEnd: 198
 
@@ -735,7 +745,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 199
 - lineEnd: 256
 
@@ -786,7 +796,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 257
 - lineEnd: 286
 
@@ -836,7 +846,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 288
 - lineEnd: 310
 
@@ -886,7 +896,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 288
 - lineEnd: 297
 
@@ -936,7 +946,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 298
 - lineEnd: 302
 
@@ -985,7 +995,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/finitude.txt`
+- sourceFile: `finitude.txt`
 - lineStart: 303
 - lineEnd: 310
 

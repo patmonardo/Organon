@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes a relation constitutive of an object?**
+>
+> Each object carries a determination referring it to another. The process realizes their connection but depends on conditions that it has yet to reproduce.
+>
+> **Test in experience** — Take the example of friendship. Which description of an individual already refers to a relation with another?
+>
+> [Ground](chemism/object.txt#L4-L29) · [Development](chemism/chemism.txt#L94-L119) · [Part A](chemism/CHEMISM-PART-A-WORKBOOK.md) · [Part B](chemism/CHEMISM-PART-B-WORKBOOK.md) · [Part C](chemism/CHEMISM-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `chemism/`, not a replacement for the local idea workbook, compiler workbook, or the part workbooks.

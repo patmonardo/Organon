@@ -4,9 +4,19 @@ Part: `B. EXTENSIVE AND INTENSIVE QUANTUM`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why can a quantum always be exceeded?**
+>
+> A quantum has its limit in reference to another. Replacing it restores that same relation to a further limit.
+>
+> **Test in experience** — Increase a chosen bound three times. What property of a bound has the operation preserved?
+>
+> [Ground](quantum.txt#L6-L29) · [Development](quantum.txt#L281-L304) · [Chapter](../QUANTUM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/quantum/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 6
 - lineEnd: 54
 
@@ -106,7 +116,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 56
 - lineEnd: 117
 
@@ -156,7 +166,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 119
 - lineEnd: 170
 
@@ -206,7 +216,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 172
 - lineEnd: 197
 
@@ -255,7 +265,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 199
 - lineEnd: 220
 
@@ -305,7 +315,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 222
 - lineEnd: 254
 
@@ -355,7 +365,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 256
 - lineEnd: 272
 
@@ -404,7 +414,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 273
 - lineEnd: 281
 
@@ -453,7 +463,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/quantum.txt`
+- sourceFile: `quantum.txt`
 - lineStart: 283
 - lineEnd: 304
 

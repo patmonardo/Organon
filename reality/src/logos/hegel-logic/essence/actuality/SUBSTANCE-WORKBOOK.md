@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can a cause depend on its effect?**
+>
+> Substance expresses power in causality. Reaction brings the initial activity under the determination of what it affected. Reciprocity makes that dependence explicit.
+>
+> **Test in experience** — Follow a question, a reply and a reformulation. Which part of the first intervention is changed by the response?
+>
+> [Ground](substance/relation-substantiality.txt#L4-L28) · [Development](substance/reciprocity-action.txt#L131-L163) · [Part A](substance/SUBSTANCE-PART-A-WORKBOOK.md) · [Part B](substance/SUBSTANCE-PART-B-WORKBOOK.md) · [Part C](substance/SUBSTANCE-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `substance/`, not a replacement for the local part workbooks or the existing local distillation stack.

@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes division internal to the concept?**
+>
+> The universal determines itself in a particular. Its return through this determination as singularity is also its division into the terms of judgment.
+>
+> **Test in experience** — Choose a genus and justify the principle that distinguishes its species. Now predicate one determination of an individual.
+>
+> [Ground](concept/universal.txt#L4-L35) · [Development](concept/singular.txt#L265-L282) · [Part A](concept/CONCEPT-PART-A-WORKBOOK.md) · [Part B](concept/CONCEPT-PART-B-WORKBOOK.md) · [Part C](concept/CONCEPT-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `concept/`, not a replacement for the local idea workbook, compiler workbook, or the more granular local distillation stack.

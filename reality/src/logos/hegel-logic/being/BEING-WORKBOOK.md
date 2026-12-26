@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does being pass through measure on its way to essence?**
+>
+> A quality first makes something what it is. Quantity permits variation within that determination. Measure returns this variation to the question of what the thing is, and its loss forces reflection on what persists.
+>
+> **Test in experience** — Take one change and record the quality identified, the magnitude varied and the point at which the original description fails.
+>
+> [Ground](quality/being/being.txt#L4-L11) · [Development](measure/becoming-essence/becoming-essence.txt#L67-L92) · [Being](quality/BEING-WORKBOOK.md) · [Pure Quantity](quantity/PURE-QUANTITY-WORKBOOK.md) · [Becoming Essence](measure/BECOMING-ESSENCE-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `being/` folder.

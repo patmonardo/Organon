@@ -4,9 +4,19 @@ Part: `C. THE LIMITING OF QUANTITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does a quantum begin?**
+>
+> A limit bounds the continuity present even in discrete magnitude. Either way of taking quantity can therefore yield a determinate amount.
+>
+> **Test in experience** — Bound a strip and count its equal divisions. Locate the same endpoints in both descriptions.
+>
+> [Ground](limiting-quantity.txt#L4-L18) · [Development](limiting-quantity.txt#L33-L46) · [Chapter](../PURE-QUANTITY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/limiting-quantity.txt`
+- sourceFile: `limiting-quantity.txt`
 - lineStart: 4
 - lineEnd: 23
 
@@ -104,7 +114,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/limiting-quantity.txt`
+- sourceFile: `limiting-quantity.txt`
 - lineStart: 24
 - lineEnd: 36
 
@@ -154,7 +164,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/limiting-quantity.txt`
+- sourceFile: `limiting-quantity.txt`
 - lineStart: 37
 - lineEnd: 47
 

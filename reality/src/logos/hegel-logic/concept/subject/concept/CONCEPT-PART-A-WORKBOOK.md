@@ -4,9 +4,19 @@ Part: `A. UNIVERSAL`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can a universal generate a difference?**
+>
+> The universal determines itself and so becomes one of the differences through which it remains universal.
+>
+> **Test in experience** — Choose a genus. Can the rule dividing it be drawn from the genus itself?
+>
+> [Ground](universal.txt#L4-L35) · [Development](universal.txt#L280-L307) · [Chapter](../CONCEPT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/universal.txt`
+- sourceFile: `universal.txt`
 - lineStart: 4
 - lineEnd: 92
 
@@ -130,7 +140,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/universal.txt`
+- sourceFile: `universal.txt`
 - lineStart: 94
 - lineEnd: 156
 
@@ -203,7 +213,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/universal.txt`
+- sourceFile: `universal.txt`
 - lineStart: 158
 - lineEnd: 278
 
@@ -288,7 +298,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/universal.txt`
+- sourceFile: `universal.txt`
 - lineStart: 280
 - lineEnd: 307
 

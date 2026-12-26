@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does an object acquire an end?**
+>
+> External interaction gives way to a reference constitutive of the objects. The question then becomes how the concept can determine objectivity through a means.
+>
+> **Test in experience** — Compare collision, reciprocal dependence and the use of a tool. Which account requires a purpose to make sense of the connection?
+>
+> [Ground](mechanism/object.txt#L12-L34) · [Development](teleology/realized.txt#L574-L606) · [Mechanism](MECHANISM-WORKBOOK.md) · [Chemism](CHEMISM-WORKBOOK.md) · [Teleology](TELEOLOGY-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `object/` folder.

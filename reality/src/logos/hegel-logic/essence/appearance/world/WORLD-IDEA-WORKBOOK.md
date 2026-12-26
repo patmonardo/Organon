@@ -4,6 +4,16 @@ Status: active
 Scope: chapter-level idea structure only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where is the law to be found?**
+>
+> The permanent content belongs to appearance itself. Its extraction leaves open the necessity of the particular connection it expresses.
+>
+> **Test in experience** — Keep the measured pairs fixed and ask what excludes a different rule agreeing at exactly those times.
+>
+> [Ground](law.txt#L208-L220) · [Development](world.txt#L230-L258) · [Chapter](../WORLD-WORKBOOK.md) · [Part A](WORLD-PART-A-WORKBOOK.md) · [Part B](WORLD-PART-B-WORKBOOK.md) · [Part C](WORLD-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`

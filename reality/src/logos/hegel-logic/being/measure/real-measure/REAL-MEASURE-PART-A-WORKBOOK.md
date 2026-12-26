@@ -4,9 +4,19 @@ Part: `A. THE RELATION OF INDEPENDENT MEASURES`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a measure exclude another?**
+>
+> A measure acquires its place through a series of relations to other measures. A change in the series can alter which specific relation holds.
+>
+> **Test in experience** — Keep the same item and vary its comparison set. Record when a change of rank also changes which relation is selected.
+>
+> [Ground](measures.txt#L37-L65) · [Development](measures.txt#L389-L430) · [Chapter](../REAL-MEASURE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/real-measure/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -75,7 +85,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 37
 - lineEnd: 63
 
@@ -145,7 +155,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 64
 - lineEnd: 97
 
@@ -214,7 +224,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 98
 - lineEnd: 139
 
@@ -284,7 +294,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 140
 - lineEnd: 146
 
@@ -333,7 +343,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 150
 - lineEnd: 172
 
@@ -393,7 +403,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 174
 - lineEnd: 271
 
@@ -463,7 +473,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 272
 - lineEnd: 325
 
@@ -533,7 +543,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 328
 - lineEnd: 370
 
@@ -603,7 +613,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 371
 - lineEnd: 405
 
@@ -673,7 +683,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measures.txt`
+- sourceFile: `measures.txt`
 - lineStart: 406
 - lineEnd: 431
 

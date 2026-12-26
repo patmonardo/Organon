@@ -4,9 +4,19 @@ Part: `C. TRANSITION INTO ESSENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does indifference end in essence?**
+>
+> Being has taken its determinations back into itself. Their sublation now belongs to what being is, so its simplicity is a return to itself.
+>
+> **Test in experience** — Compare an initial blank record with a result from which opposing contributions have cancelled. Which history belongs to the result?
+>
+> [Ground](becoming-essence.txt#L4-L21) · [Development](becoming-essence.txt#L67-L92) · [Chapter](../BECOMING-ESSENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/becoming-essence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -64,7 +74,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/becoming-essence.txt`
+- sourceFile: `becoming-essence.txt`
 - lineStart: 4
 - lineEnd: 28
 
@@ -143,7 +153,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/becoming-essence.txt`
+- sourceFile: `becoming-essence.txt`
 - lineStart: 30
 - lineEnd: 58
 
@@ -222,7 +232,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/becoming-essence.txt`
+- sourceFile: `becoming-essence.txt`
 - lineStart: 60
 - lineEnd: 77
 
@@ -300,7 +310,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/becoming-essence.txt`
+- sourceFile: `becoming-essence.txt`
 - lineStart: 79
 - lineEnd: 92
 

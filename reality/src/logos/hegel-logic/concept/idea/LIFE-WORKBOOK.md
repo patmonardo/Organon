@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What is reproduced through the living process?**
+>
+> A living individual maintains its differentiated unity through an external process. Reproduction makes the persistence of the genus distinct from that of the individual.
+>
+> **Test in experience** — Track the identity of an organism across growth and that of its kind across generations.
+>
+> [Ground](life/living-individual.txt#L4-L23) · [Development](life/genus.txt#L127-L157) · [Part A](life/LIFE-PART-A-WORKBOOK.md) · [Part B](life/LIFE-PART-B-WORKBOOK.md) · [Part C](life/LIFE-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `life/`, not a replacement for the local idea workbook, compiler workbook, or the part workbooks.

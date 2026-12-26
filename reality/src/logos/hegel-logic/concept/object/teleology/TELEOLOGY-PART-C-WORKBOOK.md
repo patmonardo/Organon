@@ -4,9 +4,19 @@ Part: `C. THE REALIZED PURPOSE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where is purpose after its realization?**
+>
+> Realization gives the end external existence. Its success turns on whether it remains the determining identity in the external whole.
+>
+> **Test in experience** — Compare finishing a tool with using it. In which account does the same result become a means again?
+>
+> [Ground](realized.txt#L4-L29) · [Development](realized.txt#L574-L606) · [Chapter](../TELEOLOGY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -53,7 +63,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/realized.txt`
+- sourceFile: `realized.txt`
 - lineStart: 4
 - lineEnd: 213
 
@@ -125,7 +135,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/realized.txt`
+- sourceFile: `realized.txt`
 - lineStart: 214
 - lineEnd: 379
 
@@ -199,7 +209,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/realized.txt`
+- sourceFile: `realized.txt`
 - lineStart: 380
 - lineEnd: 606
 

@@ -4,9 +4,19 @@ Part: `IDEA. BECOMING OF ESSENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What sort of unity can contain opposed variations?**
+>
+> Trace how the whole is claimed by each factor. The contradiction concerns their independence within that whole.
+>
+> **Test in experience** — Change the ratio between two factors while keeping the total fixed. Which differences did the total conceal?
+>
+> [Ground](indifference-absolute.txt#L4-L18) · [Development](indifference-inverse-ratio.txt#L200-L230) · [Chapter](../BECOMING-ESSENCE-WORKBOOK.md) · [Part A](BECOMING-ESSENCE-PART-A-WORKBOOK.md) · [Part B](BECOMING-ESSENCE-PART-B-WORKBOOK.md) · [Part C](BECOMING-ESSENCE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/becoming-essence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

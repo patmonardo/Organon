@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does the series of measures have nodes?**
+>
+> A relation that excludes another can be replaced as quantity changes. The succeeding relation has a measure of its own, so the loss of measure is relative to the first state.
+>
+> **Test in experience** — Vary a quantity through a boundary. Record the rule valid on each side and where each fails.
+>
+> [Ground](real-measure/measures.txt#L37-L65) · [Development](real-measure/measureless.txt#L153-L176) · [Part A](real-measure/REAL-MEASURE-PART-A-WORKBOOK.md) · [Part B](real-measure/REAL-MEASURE-PART-B-WORKBOOK.md) · [Part C](real-measure/REAL-MEASURE-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `measure/real-measure/` subchapter.

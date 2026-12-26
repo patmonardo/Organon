@@ -4,9 +4,19 @@ Part: `B. NOTHING`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What occurs in thinking nothing?**
+>
+> The act of thinking nothing can be distinguished from thinking something. Within its empty content no determination distinguishes it from pure being.
+>
+> **Test in experience** — Describe the act and its content separately. Which description supplied the difference?
+>
+> [Ground](nothing.txt#L4-L8) · [Development](nothing.txt#L9-L20) · [Chapter](../BEING-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -41,7 +51,7 @@ Authority: original source text only
 Scope:
 
 - file: `nothing.txt`
-- fixed range: lines `1-29`
+- fixed range: lines `1-21`
 - pass policy: lock spans first, then first-order claim extraction
 
 Decision:
@@ -56,9 +66,9 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/nothing.txt`
-- lineStart: 12
-- lineEnd: 28
+- sourceFile: `nothing.txt`
+- lineStart: 4
+- lineEnd: 8
 
 Summary:
 
@@ -79,7 +89,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [12-16] nothing as pure nothingness, emptiness, and lack of distinction.
+    - [4-8] nothing as pure nothingness, emptiness, and lack of distinction.
 
 Claim ↔ key point map:
 
@@ -107,9 +117,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/nothing.txt`
-- lineStart: 17
-- lineEnd: 25
+- sourceFile: `nothing.txt`
+- lineStart: 9
+- lineEnd: 17
 
 Summary:
 
@@ -130,7 +140,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [17-25] thinking/intuiting nothing has meaning as empty intuiting/thinking itself.
+    - [9-17] thinking/intuiting nothing has meaning as empty intuiting/thinking itself.
 
 Claim ↔ key point map:
 
@@ -156,9 +166,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/nothing.txt`
-- lineStart: 26
-- lineEnd: 28
+- sourceFile: `nothing.txt`
+- lineStart: 18
+- lineEnd: 20
 
 Summary:
 
@@ -179,7 +189,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [26-28] nothing is the same absence of determination as pure being.
+    - [18-20] nothing is the same absence of determination as pure being.
 
 Claim ↔ key point map:
 

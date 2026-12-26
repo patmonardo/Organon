@@ -4,9 +4,19 @@ Part: `C. ABSOLUTE MECHANISM`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What changes when centres enter into tension?**
+>
+> The connection among centres comes to determine each through the other. Free mechanism thereby passes into chemism.
+>
+> **Test in experience** — Vary the relation between two centres. Which features of each depend on the connection?
+>
+> [Ground](mechanism.txt#L6-L25) · [Development](mechanism.txt#L253-L279) · [Chapter](../MECHANISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 6
 - lineEnd: 23
 
@@ -117,7 +127,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 25
 - lineEnd: 64
 
@@ -187,7 +197,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 66
 - lineEnd: 79
 
@@ -237,7 +247,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 81
 - lineEnd: 97
 
@@ -287,7 +297,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 99
 - lineEnd: 145
 
@@ -346,7 +356,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 146
 - lineEnd: 165
 
@@ -405,7 +415,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 169
 - lineEnd: 205
 
@@ -464,7 +474,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 207
 - lineEnd: 218
 
@@ -513,7 +523,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 220
 - lineEnd: 235
 
@@ -572,7 +582,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 239
 - lineEnd: 254
 
@@ -622,7 +632,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 255
 - lineEnd: 270
 
@@ -681,7 +691,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/mechanism.txt`
+- sourceFile: `mechanism.txt`
 - lineStart: 271
 - lineEnd: 279
 

@@ -4,6 +4,16 @@ Section: `IDEA (Quantum domain scaffold)`
 Status: seed_scaffold
 Authority: source-aligned workbook program
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does alteration belong to quantum?**
+>
+> The unit that closes the amount remains available for repetition. This makes alteration internal to how the amount is fixed.
+>
+> **Test in experience** — Count twelve items as ones and as dozens. Which one serves as unit each time?
+>
+> [Ground](number.txt#L21-L44) · [Development](quantum.txt#L281-L304) · [Chapter](../QUANTUM-WORKBOOK.md) · [Part A](QUANTUM-PART-A-WORKBOOK.md) · [Part B](QUANTUM-PART-B-WORKBOOK.md) · [Part C](QUANTUM-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - Reserve the IDEA-layer workbook for the Quantum domain.

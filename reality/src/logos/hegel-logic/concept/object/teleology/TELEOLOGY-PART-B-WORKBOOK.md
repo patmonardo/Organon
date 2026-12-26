@@ -4,9 +4,19 @@ Part: `B. THE MEANS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes an object a means?**
+>
+> The end gives an external object a place within its own realization. That object still operates through its objective properties.
+>
+> **Test in experience** — Substitute another tool for the same task. Which properties must it preserve?
+>
+> [Ground](means.txt#L4-L29) · [Development](means.txt#L155-L180) · [Chapter](../TELEOLOGY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -53,7 +63,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/means.txt`
+- sourceFile: `means.txt`
 - lineStart: 4
 - lineEnd: 55
 
@@ -114,7 +124,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/means.txt`
+- sourceFile: `means.txt`
 - lineStart: 56
 - lineEnd: 124
 
@@ -186,7 +196,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/means.txt`
+- sourceFile: `means.txt`
 - lineStart: 125
 - lineEnd: 180
 

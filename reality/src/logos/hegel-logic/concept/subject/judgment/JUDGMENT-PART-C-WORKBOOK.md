@@ -4,9 +4,19 @@ Part: `C. JUDGMENT OF NECESSITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes a division necessary?**
+>
+> The disjunction must exhibit the differences as an exhaustive articulation of one genus. The principle of division itself comes into judgment.
+>
+> **Test in experience** — Try to add another species. What would show that the division was already complete?
+>
+> [Ground](necessity.txt#L4-L23) · [Development](necessity.txt#L430-L451) · [Chapter](../JUDGMENT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 4
 - lineEnd: 24
 
@@ -128,7 +138,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 28
 - lineEnd: 52
 
@@ -198,7 +208,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 54
 - lineEnd: 85
 
@@ -268,7 +278,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 87
 - lineEnd: 102
 
@@ -328,7 +338,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 104
 - lineEnd: 107
 
@@ -387,7 +397,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 111
 - lineEnd: 163
 
@@ -458,7 +468,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 165
 - lineEnd: 204
 
@@ -528,7 +538,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 208
 - lineEnd: 316
 
@@ -600,7 +610,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 318
 - lineEnd: 449
 

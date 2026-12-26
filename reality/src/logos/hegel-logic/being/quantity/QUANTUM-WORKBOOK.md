@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a number exceed its own limit?**
+>
+> A number gathers a determinate amount under one unit. That unit permits the next amount, so the same operation establishes and exceeds the bound.
+>
+> **Test in experience** — Count to a chosen number. Identify which step used the stopping rule and which used the unit.
+>
+> [Ground](quantum/number.txt#L21-L44) · [Development](quantum/infinity.txt#L312-L339) · [Part A](quantum/QUANTUM-PART-A-WORKBOOK.md) · [Part B](quantum/QUANTUM-PART-B-WORKBOOK.md) · [Part C](quantum/QUANTUM-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `quantity/quantum/` subchapter.

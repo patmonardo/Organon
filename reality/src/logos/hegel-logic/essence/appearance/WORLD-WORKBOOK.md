@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What remains open when a law fits the appearances?**
+>
+> Law expresses what persists in the change. Separating that persistence into a second world turns the relation of the two worlds into the next problem.
+>
+> **Test in experience** — For falling bodies, distinguish the recorded distances, the proposed law and the grounds for the exponent.
+>
+> [Ground](world/law.txt#L208-L220) · [Development](world/disappearance.txt#L95-L123) · [Part A](world/WORLD-PART-A-WORKBOOK.md) · [Part B](world/WORLD-PART-B-WORKBOOK.md) · [Part C](world/WORLD-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `world/`, not a replacement for the local Part A/B/C workbooks.

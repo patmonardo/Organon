@@ -4,9 +4,19 @@ Part: `IDEA. CHAPTER 1 — LIFE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does the boundary of the living individual lie?**
+>
+> Internal organization brings with it a structured relation to what lies outside the individual.
+>
+> **Test in experience** — Describe a leaf on the plant and after separation. Which functions depended on the whole?
+>
+> [Ground](living-individual.txt#L4-L23) · [Development](life-process.txt#L148-L180) · [Chapter](../LIFE-WORKBOOK.md) · [Part A](LIFE-PART-A-WORKBOOK.md) · [Part B](LIFE-PART-B-WORKBOOK.md) · [Part C](LIFE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/living-individual.txt`
+- sourceFile: `living-individual.txt`
 - lineStart: 4
 - lineEnd: 86
 
@@ -102,7 +112,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/life-process.txt`
+- sourceFile: `life-process.txt`
 - lineStart: 30
 - lineEnd: 158
 
@@ -157,7 +167,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/genus.txt`
+- sourceFile: `genus.txt`
 - lineStart: 21
 - lineEnd: 143
 
@@ -213,7 +223,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/genus.txt`
+- sourceFile: `genus.txt`
 - lineStart: 144
 - lineEnd: 157
 

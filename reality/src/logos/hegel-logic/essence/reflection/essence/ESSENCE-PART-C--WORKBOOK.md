@@ -4,6 +4,16 @@ Part: `C. REFLECTION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a posited determination acquire independence?**
+>
+> A determination reflects into itself through its positedness. It thus carries its reference to another within its own self-reference.
+>
+> **Test in experience** — Take a determination that arose by comparison. Can its apparently independent content recover the comparison?
+>
+> [Ground](reflection.txt#L69-L96) · [Development](reflection.txt#L447-L481) · [Chapter](../ESSENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -67,7 +77,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 69
 - lineEnd: 106
 
@@ -146,7 +156,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 107
 - lineEnd: 127
 
@@ -225,7 +235,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 128
 - lineEnd: 166
 
@@ -304,7 +314,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 167
 - lineEnd: 228
 
@@ -383,7 +393,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 232
 - lineEnd: 277
 
@@ -462,7 +472,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 278
 - lineEnd: 285
 
@@ -520,7 +530,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 286
 - lineEnd: 314
 
@@ -599,7 +609,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 317
 - lineEnd: 371
 
@@ -678,7 +688,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 373
 - lineEnd: 441
 
@@ -758,7 +768,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 443
 - lineEnd: 481
 

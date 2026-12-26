@@ -1,6 +1,10 @@
 import { expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { studioDataset, verifyDataset, type StudioDataset } from '../examples/studio/app/data/pinakes/dataset';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { readImage, runImage } from '../examples/studio/app/data/pinakes/identity';
 import { browseCatalog } from '../examples/studio/app/data/pinakes/hubs';
@@ -38,6 +42,27 @@ it('identifies every installed method by its API name and keeps the Plugin id', 
   expect(parseScript(study.script)).toEqual(study.program);
   study.verify(expected.reverse());
   expect(() => study.verify([...expected.slice(1), expected[1]])).toThrow(/different/);
+});
+
+it('inspects Studio through model.inspect and keeps local Components under their owner', async () => {
+  const remote = studioApi({ host: 'example.org' }).model;
+  expect(await remote.inspect({ plugin: 'unknown' })).toBeNull();
+  const unverified = await remote.inspect({ plugin: 'model' });
+  expect(unverified?.mvc.every(c => c.symbol === null && c.generated === null)).toBe(true);
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(fileURLToPath(new URL('../examples/studio/', import.meta.url)));
+  try {
+    const { model } = studioApi({ host: 'localhost' });
+    const self = await model.inspect({ plugin: 'model' });
+    expect(self?.methods.map(m => m.id)).toEqual(['model.inspect']);
+    expect(self?.mvc.map(c => [c.role, c.symbol, c.generated])).toEqual([
+      ['Model', 'ModelerModel', false], ['View', 'ModelerView', true], ['Controller', 'ModelerController', false],
+    ]);
+    const suppliers = await model.inspect({ plugin: 'suppliers' });
+    expect(suppliers?.components).toMatchObject([{ id: 'suppliers.dashboard', href: '/suppliers/dashboard' }]);
+    expect(suppliers?.mvc[0]).toMatchObject({ symbol: 'SupplierModel', generated: true });
+  } finally {
+    cwd.mockRestore();
+  }
 });
 
 it('distinguishes the PageRank mode needed by referrals from the one used by Studio', () => {
@@ -131,6 +156,49 @@ it('retains competing owners until unification and requires full coverage', () =
     }
   }
 });
+
+it('loads the installed Directory and distinguishes a Widget action from the same-named API method', () => {
+  const graph = studioDataset();
+  const ids = new Set(graph.nodes.map(n => n.id));
+  expect(ids.size).toBe(graph.nodes.length);
+  for (const path of directoryEntries(registry).entries.keys()) expect(ids.has(path), path).toBe(true);
+  expect(graph.nodes.filter(n => n.label === 'MVC')).toHaveLength(3 * registry.length);
+  expect(graph.nodes.filter(n => n.key === 'baseframe.collect').map(n => n.label)).toEqual(['Method', 'Action']);
+  const links = graph.links.filter(l => l.source === '/studio/baseframe/widgets/directory');
+  expect(links).toContainEqual(expect.objectContaining({ kind: 'HANDLES', target: '/studio/baseframe/actions/collect' }));
+  expect(links).toContainEqual(expect.objectContaining({ kind: 'RELATED', target: '/studio/baseframe/collect' }));
+  expect(new Set(graph.links.map(l => l.id)).size).toBe(graph.links.length);
+  for (const link of graph.links) {
+    expect(ids.has(link.source) && ids.has(link.target), link.id).toBe(true);
+  }
+});
+
+const native = fileURLToPath(new URL('../../target/debug/examples/dataset_pinakes', import.meta.url));
+it.skipIf(!existsSync(native))('replays Pinakes in Oculus, saves its Frames and retains a counterexample to ownership', () => {
+  const run = (graph: StudioDataset, path?: string) => JSON.parse(execFileSync(native, path ? [path] : [], {
+    input: JSON.stringify(graph), encoding: 'utf8', timeout: 30000,
+  }));
+  const graph = studioDataset();
+  const folder = mkdtempSync(join(tmpdir(), 'studio-pinakes-'));
+  try {
+    const reply = run(graph, folder);
+    const actual = verifyDataset(graph, reply);
+    expect(actual).toMatchObject({ dataset: 'pinakes', all: true, saved: 0, replayed: true });
+    expect(existsSync(join(folder, '.frame', 'frame.parquet'))).toBe(true);
+    expect(actual.rows).toHaveLength(graph.links.length);
+    reply.rows.reverse();
+    expect(verifyDataset(graph, reply)).toEqual(actual);
+    reply.rows[0].witness = reply.rows[1].witness;
+    expect(() => verifyDataset(graph, reply)).toThrow(/Inconsistent Pinakes binding/);
+    const link = graph.links.find(l => l.kind === 'CONTAINS' && l.target === '/studio/model/inspect')!;
+    link.source = '/studio/logic';
+    const changed = verifyDataset(graph, run(graph));
+    expect(changed.all).toBe(false);
+    expect(changed.rows.filter(r => !r.agrees)).toMatchObject([{ declared: 'model', resolved: 'logic' }]);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}, 30000);
 
 const cli = fileURLToPath(new URL('../../target/debug/tsjson_cli', import.meta.url));
 it.skipIf(!existsSync(cli))('checks the generated Directory grammar against Rust Language', async () => {

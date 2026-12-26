@@ -4,9 +4,19 @@ Part: `C. QUANTITATIVE INFINITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does the infinite progress give way to ratio?**
+>
+> The return through another quantum makes the connection itself determining. The magnitude now has a quality through its relation.
+>
+> **Test in experience** — Double both measured lengths. Which quantitative determination survives the change?
+>
+> [Ground](infinity.txt#L6-L24) · [Development](infinity.txt#L312-L339) · [Chapter](../QUANTUM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/quantum/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 6
 - lineEnd: 23
 
@@ -107,7 +117,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 24
 - lineEnd: 50
 
@@ -156,7 +166,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 51
 - lineEnd: 74
 
@@ -205,7 +215,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 78
 - lineEnd: 130
 
@@ -255,7 +265,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 131
 - lineEnd: 158
 
@@ -305,7 +315,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 159
 - lineEnd: 180
 
@@ -355,7 +365,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 184
 - lineEnd: 223
 
@@ -405,7 +415,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 225
 - lineEnd: 320
 
@@ -456,7 +466,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantum/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 322
 - lineEnd: 339
 

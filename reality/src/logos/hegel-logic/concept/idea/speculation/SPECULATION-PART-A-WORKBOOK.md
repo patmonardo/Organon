@@ -4,9 +4,19 @@ Part: `A. SPECULATION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **In what sense does the end recover the beginning?**
+>
+> Method returns to simple being after traversing its determinations. The simplicity of the result contains the course by which it was reached.
+>
+> **Test in experience** — Revisit the opening claim after reconstructing the argument. Which determinations can now be supplied?
+>
+> [Ground](speculation.txt#L2-L29) · [Development](speculation.txt#L860-L889) · [Chapter](../ABSOLUTE-IDEA-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Extraction map:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/speculation.txt`
+- sourceFile: `speculation.txt`
 - lineStart: 2
 - lineEnd: 155
 
@@ -115,7 +125,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/speculation.txt`
+- sourceFile: `speculation.txt`
 - lineStart: 156
 - lineEnd: 448
 
@@ -180,7 +190,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/speculation.txt`
+- sourceFile: `speculation.txt`
 - lineStart: 449
 - lineEnd: 889
 

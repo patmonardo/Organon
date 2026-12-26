@@ -45,6 +45,10 @@ function Example({ item, design, toggle }: { item: Entry; design: boolean; toggl
         className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-50">
         Open example <ArrowRightIcon className="size-4" />
       </Link>
+      {'monitored' in item && <Link prefetch={false} href={'/monitor?view=studio&watch=' + item.id}
+        className="rounded-lg border border-teal-400 px-4 py-2 text-sm font-semibold text-teal-100 hover:bg-teal-900">
+        Watch in Monitor
+      </Link>}
       <button aria-pressed={design} onClick={toggle} className="rounded-lg border border-slate-500 px-4 py-2 text-sm font-semibold hover:border-white aria-pressed:bg-teal-100 aria-pressed:text-teal-950">
         Widget design
       </button>

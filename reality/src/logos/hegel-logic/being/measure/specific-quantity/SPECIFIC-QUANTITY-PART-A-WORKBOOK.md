@@ -4,9 +4,19 @@ Part: `A. THE SPECIFIC QUANTUM`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **When does one more make a difference?**
+>
+> The argument about a heap treats each removal as indifferent. Repetition tests the presupposition that the quality survives every quantitative change.
+>
+> **Test in experience** — Remove counters from a heap one by one. Which judgment was assumed at each step?
+>
+> [Ground](specific-quantum.txt#L4-L24) · [Development](specific-quantum.txt#L111-L168) · [Chapter](../SPECIFIC-QUANTITY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/specific-quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -41,7 +51,7 @@ Authority: original source text only
 Scope:
 
 - file: `specific-quantum.txt`
-- fixed range: lines `1-190`
+- fixed range: lines `1-188`
 - pass policy: establish first-order entry decomposition for sections `1-3` with stable IDs and minimal non-redundant claims.
 
 Decision:
@@ -64,7 +74,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specific-quantum.txt`
+- sourceFile: `specific-quantum.txt`
 - lineStart: 4
 - lineEnd: 110
 
@@ -135,7 +145,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specific-quantum.txt`
+- sourceFile: `specific-quantum.txt`
 - lineStart: 111
 - lineEnd: 169
 
@@ -214,9 +224,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specific-quantum.txt`
+- sourceFile: `specific-quantum.txt`
 - lineStart: 170
-- lineEnd: 190
+- lineEnd: 188
 
 Summary:
 
@@ -247,7 +257,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [182-190] concrete existence of measure negates indifference and specifies it.
+    - [182-188] concrete existence of measure negates indifference and specifies it.
 
 - c3. id: speci-bfr-003-c3
   - subject: sublation_of_indifference
@@ -256,7 +266,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [188-190] text concludes this movement is a specifying of measure.
+    - [188-188] text concludes this movement is a specifying of measure.
 
 Claim ↔ key point map:
 

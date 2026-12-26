@@ -2,7 +2,7 @@ import { createLogicApi, mockFormKernel, recordKernel, replayKernel,
   type KernelMonitor, type KernelPort, type KernelRun } from '@organon/logic';
 import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
 import { z } from 'zod';
-import { requestContract } from '../data/pinakes/runtime-contract';
+import { requestContract, runtimeContracts } from '../data/pinakes/runtime-contract';
 import { observeCall } from '../data/monitor/frame-observation';
 
 export function localHost(host: string | null) {
@@ -24,7 +24,7 @@ type Exchange = { run: KernelRun; monitor: KernelMonitor; activityId?: string };
 type Listener = () => void;
 const activity = z.uuid().optional();
 export type WireState = ReturnType<StudioMonitor['state']>;
-export type WireCommand = 'pause' | 'resume' | 'step' | 'cancel' | 'clear' | 'mock' | 'catalog' | 'replay';
+export type WireCommand = 'watch' | 'pause' | 'resume' | 'step' | 'cancel' | 'clear' | 'mock' | 'catalog' | 'replay';
 
 // Form mode identifies the Logic API under observation. Each exchange has
 // its own source (live, mock or replay) within that mode.
@@ -35,6 +35,7 @@ export class StudioMonitor {
   private readonly live: KernelPort;
   private readonly mock: KernelPort;
   private paused = false;
+  private watch = '';
   private expiry?: NodeJS.Timeout;
 
   constructor(port: KernelPort = livePort) {
@@ -82,7 +83,7 @@ export class StudioMonitor {
 
   state() {
     return {
-      formMode: this.formMode, paused: this.paused, live: Boolean(process.env.ORGANON_APP_TOKEN),
+      formMode: this.formMode, watch: this.watch, paused: this.paused, live: Boolean(process.env.ORGANON_APP_TOKEN),
       calls: Array.from(this.calls, ([key, { run, activityId }]) => ({
         activityId,
         key, model: run.request.model.id, api: requestContract(run.request)?.api, mode: run.mode, port: run.port, status: run.status,
@@ -113,7 +114,12 @@ export class StudioMonitor {
     const id = activity.safeParse(activityId).data;
     return {
       name: port.name, mode: port.mode,
-      run: async request => this.record(port, id).run(request),
+      run: async request => {
+        // Match the validated wire address at submission time. Unwatched
+        // work must bypass both recording and the pause queue.
+        if (this.watch && !requestContract(request)?.methods.includes(this.watch)) return port.run(request);
+        return this.record(port, id).run(request);
+      },
     };
   }
 
@@ -124,6 +130,11 @@ export class StudioMonitor {
   control(command: WireCommand, key = '') {
     const entry = this.calls.get(key);
     switch (command) {
+      case 'watch':
+        if (this.paused) throw new Error('Resume before changing the Kernel watch.');
+        if (key && !runtimeContracts.some(c => c.methods.includes(key))) throw new Error('Unknown Kernel contract.');
+        this.watch = key;
+        break;
       case 'pause':
         this.paused = true;
         break;

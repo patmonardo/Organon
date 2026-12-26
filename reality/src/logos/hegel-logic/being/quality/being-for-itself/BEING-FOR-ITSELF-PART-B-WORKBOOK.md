@@ -4,9 +4,19 @@ Part: `B. THE ONE AND THE MANY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where do the many ones come from?**
+>
+> The one excludes another one with just its own determination. Repeating this self-reference produces a plurality of equals.
+>
+> **Test in experience** — Separate identical counters. Which difference belongs to their qualities and which to their separation?
+>
+> [Ground](one-many.txt#L4-L21) · [Development](one-many.txt#L213-L247) · [Chapter](../BEING-FOR-ITSELF-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being-for-itself/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/one-many.txt`
+- sourceFile: `one-many.txt`
 - lineStart: 2
 - lineEnd: 247
 
@@ -133,7 +143,7 @@ Relations: (Relation)
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/one-many.txt`
+- sourceFile: `one-many.txt`
 - lineStart: 43
 - lineEnd: 83
 
@@ -207,7 +217,7 @@ Relations: (Relation)
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/one-many.txt`
+- sourceFile: `one-many.txt`
 - lineStart: 84
 - lineEnd: 110
 
@@ -280,7 +290,7 @@ Relations: (Relation)
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/one-many.txt`
+- sourceFile: `one-many.txt`
 - lineStart: 111
 - lineEnd: 247
 

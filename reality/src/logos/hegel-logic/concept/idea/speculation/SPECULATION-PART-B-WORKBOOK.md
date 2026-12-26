@@ -4,9 +4,19 @@ Part: `B. METHOD ADVANCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does the advance come from?**
+>
+> The beginning already has a determination. Its own difference gives the method material for an advance that analysis alone seemed unable to supply.
+>
+> **Test in experience** — Remove an externally supplied classification from an argument. Which difference can still be derived from its subject?
+>
+> [Ground](method-advance.txt#L1-L27) · [Development](method-advance.txt#L201-L235) · [Chapter](../ABSOLUTE-IDEA-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Extraction map:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/method-advance.txt`
+- sourceFile: `method-advance.txt`
 - lineStart: 1
 - lineEnd: 230
 
@@ -105,7 +115,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/method-advance.txt`
+- sourceFile: `method-advance.txt`
 - lineStart: 231
 - lineEnd: 515
 
@@ -170,7 +180,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/method-advance.txt`
+- sourceFile: `method-advance.txt`
 - lineStart: 516
 - lineEnd: 735
 

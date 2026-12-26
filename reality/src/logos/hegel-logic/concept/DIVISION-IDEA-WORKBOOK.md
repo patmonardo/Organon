@@ -1,6 +1,16 @@
 # IDEA WORKBOOK: THE DIVISION OF THE CONCEPT
-**Source File:** `concept-idea.txt` (Lines 1238-1376)
+**Source File:** `concept.txt` (Lines 1238-1375)
 **Section:** DIVISION
+
+> **Inference study** · Organon · `review_pending`
+>
+> **What warrants comparing the divisions across vocabularies?**
+>
+> Hegel distinguishes subjectivity, objectivity and their adequate unity. The Sanskrit correspondences in this Workbook are Organon hypotheses. Their test is whether they preserve the movement between the terms.
+>
+> **Test in experience** — Choose one correspondence and reconstruct the transition on each side independently. Where do the reasons for the transition diverge?
+>
+> [Ground](concept.txt#L1238-L1260) · [Development](concept.txt#L1345-L1375) · [Concept](subject/CONCEPT-WORKBOOK.md) · [Mechanism](object/MECHANISM-WORKBOOK.md) · [Absolute Idea](idea/ABSOLUTE-IDEA-WORKBOOK.md)
 
 ---
 
@@ -68,7 +78,7 @@
 ## V. THE IDEA (SAMADHI)
 
 ### Posit 10: Samadhi as the Adequate Jnana
-* **Text Span:** Lines 1365-1376
+* **Text Span:** Lines 1365-1375
 * **KeyPoint:** Samadhi is the absolute consummation where Jnana achieves freedom within Objectivity.
 * **Claim:** Buddhi (Reason) is the sphere of Samadhi. Here, the self-unveiled Artha realizes absolute freedom because in the real objective world (Dhyana), it completely recognizes its formal subjectivity (Dharana), and vice versa.
 * **Relation:** Dharana (Subjectivity) ⇔ Dhyana (Objectivity) = Samadhi (The Idea / Absolute Freedom).

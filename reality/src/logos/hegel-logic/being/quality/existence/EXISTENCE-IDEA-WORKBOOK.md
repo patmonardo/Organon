@@ -4,9 +4,19 @@ Part: `IDEA. EXISTENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does an external boundary become a problem for the finite?**
+>
+> The thing maintains itself in relation to another. Its own determination brings that relation back within it.
+>
+> **Test in experience** — Point out one patch of colour and then its boundary. What makes it this patch?
+>
+> [Ground](existence.txt#L4-L18) · [Development](finitude.txt#L278-L310) · [Chapter](../EXISTENCE-WORKBOOK.md) · [Part A](EXISTENCE-PART-A-WORKBOOK.md) · [Part B](EXISTENCE-PART-B-WORKBOOK.md) · [Part C](EXISTENCE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/existence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -66,7 +76,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 2
 - lineEnd: 13
 
@@ -89,7 +99,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [2-13] explicit `A. EXISTENCE AS SUCH` heading and `a/b/c` schema in `existence.txt`.
+    - [existence.txt:2-13] explicit `A. EXISTENCE AS SUCH` heading and `a/b/c` schema in `existence.txt`.
 
 - c2. id: exi-idea-001-c2
   - subject: existence_sphere
@@ -98,7 +108,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [2-19] explicit `B. FINITUDE` and `(a)/(b)/(c)` movement in `something-and-other.txt`.
+    - [something-and-other.txt:2-19] explicit `B. FINITUDE` and `(a)/(b)/(c)` movement in `something-and-other.txt`.
 
 - c3. id: exi-idea-001-c3
   - subject: existence_sphere
@@ -107,8 +117,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [2-44] `C. INFINITY` schema and `(c)` as true infinite in `infinity.txt`.
-    - [335-343] true infinite as becoming, in `affirmative-infinity.txt`.
+    - [infinity.txt:2-44] `C. INFINITY` schema and `(c)` as true infinite in `infinity.txt`.
+    - [affirmative-infinity.txt:335-343] true infinite as becoming, in `affirmative-infinity.txt`.
 
 Claim ↔ key point map:
 

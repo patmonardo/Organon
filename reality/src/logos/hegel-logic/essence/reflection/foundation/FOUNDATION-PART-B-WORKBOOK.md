@@ -4,6 +4,16 @@ Part: `B. DIFFERENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why do opposed terms belong together?**
+>
+> Each side excludes its other. That exclusion belongs to its own determination, so the reference to the other persists within each side.
+>
+> **Test in experience** — Define positive and negative positions on an axis. What changes if the common orientation is removed?
+>
+> [Ground](difference.txt#L6-L27) · [Development](difference.txt#L559-L593) · [Chapter](../FOUNDATION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 2
 - lineEnd: 48
 
@@ -99,7 +109,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [25-27] "It is the difference of reflection, not the otherness of existence."
+    - [25-28] Reflective difference belongs to one and the same respect.
 
 Claim ↔ key point map:
 
@@ -127,7 +137,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 49
 - lineEnd: 83
 
@@ -168,7 +178,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.92
   - evidence:
-    - [73-79] "This is to be regarded as the essential nature of reflection... primordial origin of all activity and self-movement."
+    - [64-69] Both identity and difference are whole and moment. This structure grounds activity and self-movement.
 
 Claim ↔ key point map:
 
@@ -205,7 +215,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 84
 - lineEnd: 95
 
@@ -246,7 +256,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [93-95] "Difference... is diversity."
+    - [92-94] Difference with two moments reflected into themselves is diversity.
 
 Claim ↔ key point map:
 
@@ -283,7 +293,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 96
 - lineEnd: 141
 
@@ -315,7 +325,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [109-114] "The different subsists as diverse... because identity constitutes its base and element..."
+    - [108-114] The diverse subsists indifferently because it has identity as its basis.
 
 - c3. id: found-dif-b-001-c3
   - subject: moments_of_difference
@@ -361,7 +371,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 142
 - lineEnd: 209
 
@@ -439,7 +449,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 210
 - lineEnd: 348
 
@@ -517,7 +527,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 349
 - lineEnd: 421
 
@@ -595,7 +605,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 422
 - lineEnd: 500
 
@@ -673,7 +683,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/difference.txt`
+- sourceFile: `difference.txt`
 - lineStart: 501
 - lineEnd: 593
 

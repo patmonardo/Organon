@@ -4,6 +4,16 @@ Status: active
 Scope: Section/Chapter-level idea structure only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How could immediacy belong to essence?**
+>
+> The apparently independent remainder of being has its subsistence through its own negation. Shine makes this dependence explicit.
+>
+> **Test in experience** — Describe the same feature as essential for one task and dispensable for another. What did the change of task establish?
+>
+> [Ground](essence.txt#L23-L51) · [Development](shine.txt#L188-L215) · [Chapter](../ESSENCE-WORKBOOK.md) · [Part A](ESSENCE-PART-A-WORKBOOK.md) · [Part B](ESSENCE-PART-B-WORKBOOK.md) · [Part C](ESSENCE-PART-C--WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`

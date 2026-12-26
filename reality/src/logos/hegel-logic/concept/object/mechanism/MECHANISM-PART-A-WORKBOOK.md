@@ -4,9 +4,19 @@ Part: `A. THE MECHANICAL OBJECT`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does an apparently self-contained object enter a process?**
+>
+> The unity of the object leaves a plurality of objects external to one another. Their negative unity gives the mechanical process.
+>
+> **Test in experience** — Compare treating a device as one object and tracing the interactions among its parts.
+>
+> [Ground](object.txt#L12-L34) · [Development](object.txt#L129-L157) · [Chapter](../MECHANISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/object.txt`
+- sourceFile: `object.txt`
 - lineStart: 12
 - lineEnd: 73
 
@@ -128,7 +138,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/object.txt`
+- sourceFile: `object.txt`
 - lineStart: 75
 - lineEnd: 130
 
@@ -211,7 +221,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/object.txt`
+- sourceFile: `object.txt`
 - lineStart: 132
 - lineEnd: 157
 

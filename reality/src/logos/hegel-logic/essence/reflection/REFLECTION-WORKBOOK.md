@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What grounds the difference that reflection discovers?**
+>
+> Reflection gives its determinations apparent independence. Their opposition makes their dependence internal, and their contradiction returns them to ground.
+>
+> **Test in experience** — Reconstruct two opposed readings of one event. Which terms of each reading presuppose the other?
+>
+> [Ground](essence/essence.txt#L23-L51) · [Development](ground/condition.txt#L498-L527) · [Essence](ESSENCE-WORKBOOK.md) · [Foundation](FOUNDATION-WORKBOOK.md) · [Ground](GROUND-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `reflection/` folder.

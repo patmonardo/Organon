@@ -1,4 +1,5 @@
-import { topics } from '../data/pinakes/code-map';
+import { bootstrap, topics } from '../data/pinakes/code-map';
+import { methods } from '../data/pinakes/methods';
 import { runtimeContract } from '../data/pinakes/runtime-contract';
 import { locate, checkout } from './source';
 
@@ -33,8 +34,27 @@ export async function codeMap(query: MapQuery, host: string | null) {
   for (const { steps } of sections) {
     for (const { file, anchor } of steps) sources.set(file + anchor, locate(filesByPath.get(file) ?? null, anchor));
   }
-  return { current, topics, groups, model, packages, selected, sections, available: !!repo, sources };
+  return { current, topics, groups, model, related: contract?.methods ?? current.methods, packages, selected, sections, available: !!repo, sources };
 }
 
 export type CodeMapModel = Awaited<ReturnType<typeof codeMap>>;
 export type SourceModel = Awaited<ReturnType<typeof sourcePage>>;
+
+// Query values select registered names only. Source locations are resolved
+// from the same local checkout and anchors used by the Code map.
+export async function runtimeOverview(method: unknown, host: string | null) {
+  const selected = methods.find(m => m.id === (method ?? 'baseframe.collect'));
+  const { repo } = await checkout(host);
+  const files = Object.values(bootstrap);
+  const sources = new Map(await Promise.all(files.map(async ({ file }) =>
+    [file, await repo?.read(file) ?? null] as const)));
+  const { file } = bootstrap.bindings;
+  const line = selected && locate(sources.get(file) ?? null,
+    `bindOperation(operations["${selected.plugin}"].${selected.name},`)?.line;
+  return {
+    selected, available: !!repo, binding: line ? { file, line } : null,
+    steps: files.map(({ name, file, anchor }) => ({ name, file, line: locate(sources.get(file) ?? null, anchor)?.line })),
+  };
+}
+
+export type RuntimeOverview = Awaited<ReturnType<typeof runtimeOverview>>;

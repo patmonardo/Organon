@@ -4,9 +4,19 @@ Part: `A. JUDGMENT OF EXISTENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why is an immediate predicate insufficient?**
+>
+> The movement through affirmation and negation changes the terms themselves. Reflection now enters the determination of subject and predicate.
+>
+> **Test in experience** — Deny one colour of an object. What remains determined about its colour?
+>
+> [Ground](existence.txt#L4-L22) · [Development](existence.txt#L773-L798) · [Chapter](../JUDGMENT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 4
 - lineEnd: 37
 
@@ -116,7 +126,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 40
 - lineEnd: 88
 
@@ -186,7 +196,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 90
 - lineEnd: 274
 
@@ -259,7 +269,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 275
 - lineEnd: 335
 
@@ -330,7 +340,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 339
 - lineEnd: 559
 
@@ -401,7 +411,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 560
 - lineEnd: 611
 
@@ -472,7 +482,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 612
 - lineEnd: 699
 
@@ -543,7 +553,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 702
 - lineEnd: 746
 
@@ -613,7 +623,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 747
 - lineEnd: 770
 
@@ -674,7 +684,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 772
 - lineEnd: 783
 
@@ -744,7 +754,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 785
 - lineEnd: 798
 

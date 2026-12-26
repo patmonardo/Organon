@@ -4,9 +4,19 @@ Part: `C. REPULSION AND ATTRACTION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Can attraction dispense with repulsion?**
+>
+> Attraction requires the plurality it unifies. In positing the one it reproduces the movement of exclusion.
+>
+> **Test in experience** — Group separated marks into one collection. What would remain of the grouping if the marks lost every distinction?
+>
+> [Ground](attraction.txt#L6-L26) · [Development](attraction.txt#L359-L392) · [Chapter](../BEING-FOR-ITSELF-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being-for-itself/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/attraction.txt`
+- sourceFile: `attraction.txt`
 - lineStart: 2
 - lineEnd: 392
 
@@ -134,7 +144,7 @@ Relations: (Relation)
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/attraction.txt`
+- sourceFile: `attraction.txt`
 - lineStart: 4
 - lineEnd: 138
 
@@ -210,7 +220,7 @@ Relations: (Relation)
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/attraction.txt`
+- sourceFile: `attraction.txt`
 - lineStart: 139
 - lineEnd: 212
 
@@ -285,7 +295,7 @@ Relations: (Relation)
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/attraction.txt`
+- sourceFile: `attraction.txt`
 - lineStart: 213
 - lineEnd: 392
 

@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What distinguishes possibility from necessity?**
+>
+> A possibility acquires real force through its conditions. The contingency of those very conditions returns within the account of necessity.
+>
+> **Test in experience** — List the conditions for an event and determine which are present. What warrants taking their conjunction as given?
+>
+> [Ground](actuality/contingency.txt#L3-L25) · [Development](actuality/absolute-necessity.txt#L205-L231) · [Part A](actuality/ACTUALITY-PART-A-WORKBOOK.md) · [Part B](actuality/ACTUALITY-PART-B-WORKBOOK.md) · [Part C](actuality/ACTUALITY-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for the child `actuality/` chapter, named `ACTUALITY-PROPER-*` to avoid collision with the root container files.

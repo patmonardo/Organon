@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a relation of magnitudes become qualitative?**
+>
+> Quotient, product and power impose different dependencies on variation. In a power the mode of relating a magnitude to itself determines its character.
+>
+> **Test in experience** — Generate three pairs for each dependence. Identify a change that preserves one dependence while breaking another.
+>
+> [Ground](ratio/ratio.txt#L4-L25) · [Development](ratio/powers.txt#L120-L140) · [Part A](ratio/RATIO-PART-A-WORKBOOK.md) · [Part B](ratio/RATIO-PART-B-WORKBOOK.md) · [Part C](ratio/RATIO-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `quantity/ratio/` subchapter.

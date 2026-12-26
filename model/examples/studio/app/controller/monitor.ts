@@ -81,9 +81,12 @@ export class MonitorController {
       return failure('Invalid control.');
     }
     try {
+      if (body.command === 'watch' && typeof body.key !== 'string') return failure('Choose a watch target.');
       if (body.command === 'example') {
         const example = frameExample(body.key);
         if (!example) return failure('Choose an installed Frame collector.');
+        const { watch } = session.state();
+        if (watch && watch !== body.key) return failure('Choose a Frame example covered by the Kernel watch.', 409);
         const api = studioApi({ host: request.headers.get('host'), monitor: session });
         const collect = inspectorReads(api).get(body.key);
         if (!collect) return failure('Example unavailable.');

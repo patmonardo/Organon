@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does cognition have to confront its own activity?**
+>
+> Theoretical cognition reaches a determination that calls for realization. Practical activity tests the independence attributed to the world it changes.
+>
+> **Test in experience** — Give a construction, carry it out and compare the result with the concept that guided it.
+>
+> [Ground](cognition/idea-of-the-true.txt#L223-L251) · [Development](cognition/idea-of-the-good.txt#L331-L364) · [Part A](cognition/COGNITION-PART-A-WORKBOOK.md) · [Part B](cognition/COGNITION-PART-B-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `cognition/`, not a replacement for the local idea workbook, compiler workbook, or the part workbooks.

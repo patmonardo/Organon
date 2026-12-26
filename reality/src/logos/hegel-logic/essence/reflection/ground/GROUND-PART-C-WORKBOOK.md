@@ -4,6 +4,16 @@ Part: `C. CONDITION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a fact come into concrete existence?**
+>
+> Ground and conditions mediate the same fact. Their mediation sublates itself in the immediacy of the existent fact.
+>
+> **Test in experience** — Name the conditions, then the fact. What changed between having a list of conditions and their effective conjunction?
+>
+> [Ground](condition.txt#L4-L29) · [Development](condition.txt#L498-L527) · [Chapter](../GROUND-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/condition.txt`
+- sourceFile: `condition.txt`
 - lineStart: 4
 - lineEnd: 147
 
@@ -133,7 +143,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/condition.txt`
+- sourceFile: `condition.txt`
 - lineStart: 148
 - lineEnd: 308
 
@@ -207,9 +217,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/condition.txt`
+- sourceFile: `condition.txt`
 - lineStart: 309
-- lineEnd: 528
+- lineEnd: 527
 
 Summary:
 
@@ -252,7 +262,7 @@ Claims: (Claim)
   - evidence:
     - [440-490] when all conditions are at hand, the fact steps into existence through the disappearing of mediation.
     - [491-527] the fact proceeds from ground only as ground founders; grounding is self-unifying disappearance of ground.
-    - [525-528] mediated immediacy is concrete existence.
+    - [525-527] mediated immediacy is concrete existence.
 
 Relations: (Relation)
 

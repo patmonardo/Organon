@@ -3,12 +3,20 @@ import type { PluginRequest } from '@sdk/sdsl/idea';
 import { LogicFrameModel } from '@/model/logicframe';
 import { LogicFrameView } from '@/view/logicframe';
 import { withApi } from '@/server/with-api';
-import { collect, askSupplier, tokenize } from '@/(controller)/logicframe/actions';
+import { checkDhatu, parseDhatu, collect, askSupplier, tokenize } from '@/(controller)/logicframe/actions';
 
 export class LogicFrameController {
   static display(request: PluginRequest) {
-    const view = new LogicFrameView({ ...LogicFrameModel.load(request), collect, askSupplier, tokenize });
+    const view = new LogicFrameView({ ...LogicFrameModel.load(request), checkDhatu, parseDhatu, collect, askSupplier, tokenize });
     return view.display();
+  }
+
+  static parseDhatu(host: string | null, draft: unknown) {
+    return LogicFrameModel.parseDhatu(host, draft);
+  }
+
+  static checkDhatu(host: string | null, draft: unknown) {
+    return LogicFrameModel.checkDhatu(host, draft);
   }
 
   static tokenize(text: string, activityId?: string) {

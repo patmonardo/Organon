@@ -4,9 +4,19 @@ Part: `COMPILER. EXISTENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What distinguishes the two senses of infinity?**
+>
+> Check whether a proposed beyond simply reproduces the limit or changes the relation that gave rise to it.
+>
+> **Test in experience** — Draw a further point on an endless line, then trace a return to the starting point. What changes about the role of the limit?
+>
+> [Ground](finitude.txt#L278-L310) · [Development](affirmative-infinity.txt#L306-L343) · [Chapter](../EXISTENCE-WORKBOOK.md) · [Part A](EXISTENCE-PART-A-WORKBOOK.md) · [Part B](EXISTENCE-PART-B-WORKBOOK.md) · [Part C](EXISTENCE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/existence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for compiler-facing Existence modeling.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -66,7 +76,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 4
 - lineEnd: 13
 
@@ -89,7 +99,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [4-13] explicit `a/b/c` schema in `existence.txt`.
+    - [existence.txt:4-13] explicit `a/b/c` schema in `existence.txt`.
 
 - c2. id: exi-compiler-001-c2
   - subject: finite_contradiction_development
@@ -98,7 +108,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [268-310] finite contradiction and transition into infinite in `finitude.txt`.
+    - [finitude.txt:268-310] finite contradiction and transition into infinite in `finitude.txt`.
 
 - c3. id: exi-compiler-001-c3
   - subject: affirmative_infinite_resolution
@@ -107,8 +117,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [306-314] negation of joint finitude yields true infinite in `affirmative-infinity.txt`.
-    - [372-382] circle image as self-return of true infinite in `affirmative-infinity.txt`.
+    - [affirmative-infinity.txt:306-314] negation of joint finitude yields true infinite in `affirmative-infinity.txt`.
+    - [affirmative-infinity.txt:372-382] circle image as self-return of true infinite in `affirmative-infinity.txt`.
 
 Claim ↔ key point map:
 

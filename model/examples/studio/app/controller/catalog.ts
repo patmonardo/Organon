@@ -1,3 +1,4 @@
+import { LogicController } from './logic';
 import { studioSection } from '@/data/pinakes/studio-links';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { CatalogModel } from '@/model/catalog';
@@ -7,7 +8,7 @@ import { withApi } from '@/server/with-api';
 
 export class CatalogController {
   static async logic(request: PluginRequest) {
-    return new CatalogView(await CatalogModel.logic(request)).display();
+    return LogicController.display(request);
   }
 
   static grammar({ query }: PluginRequest) {
@@ -23,6 +24,7 @@ export class CatalogController {
 
   static async display(request: PluginRequest) {
     const { view: mode, group } = request.query;
+    if (mode === 'dataset') return new CatalogView(await CatalogModel.dataset(request.host)).display();
     if (studioSection(mode, request.query.section)) {
       return new CatalogView(await CatalogModel.studio(request.host)).display();
     }

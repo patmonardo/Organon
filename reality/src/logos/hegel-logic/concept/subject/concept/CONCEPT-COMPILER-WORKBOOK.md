@@ -4,6 +4,16 @@ Part: `COMPILER. RELATION-TO-OPERATION TARGET MAP`
 Status: active
 Authority: derivative from Concept workbooks (non-authoritative)
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Does the individual merely complete a classification?**
+>
+> Track the point where the singular itself becomes a subject of predication.
+>
+> **Test in experience** — Turn the name of an individual into a judgment. Where does the predicate obtain its universality?
+>
+> [Ground](particular.txt#L428-L452) · [Development](singular.txt#L265-L282) · [Chapter](../CONCEPT-WORKBOOK.md) · [Part A](CONCEPT-PART-A-WORKBOOK.md) · [Part B](CONCEPT-PART-B-WORKBOOK.md) · [Part C](CONCEPT-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - This workbook captures compiler-target mappings from validated claim/relation structures.

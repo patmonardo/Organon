@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can the absolute be exhibited?**
+>
+> Exposition appears to bring a form from outside. The attribute and mode expose the movement by which manifestation belongs to the absolute itself.
+>
+> **Test in experience** — Change the standpoint of description. What warrants assigning the change to the subject matter?
+>
+> [Ground](absolute/exposition.txt#L3-L25) · [Development](absolute/mode.txt#L91-L114) · [Part A](absolute/ABSOLUTE-PART-A-WORKBOOK.md) · [Part B](absolute/ABSOLUTE-PART-B-WORKBOOK.md) · [Part C](absolute/ABSOLUTE-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `absolute/`, not a replacement for the local Part A/B/C workbooks.

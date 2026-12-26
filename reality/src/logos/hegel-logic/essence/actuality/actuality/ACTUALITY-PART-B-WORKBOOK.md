@@ -4,9 +4,19 @@ Part: `B. RELATIVE NECESSITY OR REAL ACTUALITY, POSSIBILITY, AND NECESSITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes real necessity relative?**
+>
+> A determinate set of conditions makes the result necessary while the presence of those conditions remains contingent.
+>
+> **Test in experience** — Remove one condition and repeat the inference. Does the same necessity still follow?
+>
+> [Ground](relative-necessity.txt#L3-L24) · [Development](relative-necessity.txt#L215-L241) · [Chapter](../ACTUALITY-PROPER-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/relative-necessity.txt`
+- sourceFile: `relative-necessity.txt`
 - lineStart: 3
 - lineEnd: 46
 
@@ -142,7 +152,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/relative-necessity.txt`
+- sourceFile: `relative-necessity.txt`
 - lineStart: 47
 - lineEnd: 161
 
@@ -167,7 +177,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [47-55] "real possibility... in-itself full of content... not [just] formal possibility..."
+    - [47-55] Real possibility requires considering the circumstances and conditions of the fact.
 
 - c2. id: actua-rel-002-c2
   - subject: real_possibility_of_a_fact
@@ -235,7 +245,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/relative-necessity.txt`
+- sourceFile: `relative-necessity.txt`
 - lineStart: 162
 - lineEnd: 242
 

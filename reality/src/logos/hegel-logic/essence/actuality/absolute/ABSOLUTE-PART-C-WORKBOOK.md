@@ -4,6 +4,16 @@ Part: `C. THE MODE OF THE ABSOLUTE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a mode become manifestation?**
+>
+> Once the movement of expression belongs to the absolute itself, manifestation is its actuality.
+>
+> **Test in experience** — Ask what remains of the proposed inner content when all its modes of expression have been removed.
+>
+> [Ground](mode.txt#L3-L25) · [Development](mode.txt#L91-L114) · [Chapter](../ABSOLUTE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/mode.txt`
+- sourceFile: `mode.txt`
 - lineStart: 3
 - lineEnd: 35
 
@@ -141,7 +151,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/mode.txt`
+- sourceFile: `mode.txt`
 - lineStart: 37
 - lineEnd: 74
 
@@ -166,7 +176,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [37-41] "begins from... identity... passes over to attribute... from there to mode... exhaustively run through its moments."
+    - [37-41] Exposition passes from identity through attribute to mode.
 
 - c2. id: absol-mod-002-c2
   - subject: expository_act
@@ -184,7 +194,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [49-54] "mode is not only... externality... reflective shine as shine... immanent turning back, self-dissolving reflection..."
+    - [49-54] In mode the very appearance of externality turns back into itself.
 
 - c4. id: absol-mod-002-c4
   - subject: initial_determinateness_of_exposition
@@ -242,7 +252,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/mode.txt`
+- sourceFile: `mode.txt`
 - lineStart: 76
 - lineEnd: 114
 

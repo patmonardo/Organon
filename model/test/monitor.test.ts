@@ -3,10 +3,47 @@ import { createFormService } from '@organon/logic';
 import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/server/monitor';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { operations } from '../examples/studio/plugin-api';
+import { watchWidget, watchesEvent } from '../examples/studio/app/data/pinakes/widgets';
 import { observeCall } from '../examples/studio/app/data/monitor/frame-observation';
 import { activitySelection, widgetActivity, type Activity } from '../examples/studio/app/data/monitor/widget-activity';
 
 const scope = { user: { username: 'tester' }, databaseId: 'demo' };
+
+it('watches instrumented Widgets and matches Server Actions by their declared event', () => {
+  expect(watchWidget('concordance')).toBeUndefined();
+  expect(watchWidget('logicframe.askSupplier')?.id).toBe('questions');
+  expect(watchesEvent('questions', 'questions', 'Inspect grammar input')).toBe(true);
+  expect(watchesEvent('logicframe.askSupplier', 'questions', 'Read question')).toBe(true);
+  expect(watchesEvent('logicframe.askSupplier', 'questions', 'Inspect grammar input')).toBe(false);
+  expect(watchesEvent('logicframe.tokenize', 'questions', 'Read question')).toBe(false);
+  expect(watchesEvent('tokens', 'questions', 'Run in Oculus')).toBe(false);
+  expect(watchesEvent('', 'tokens', 'Select token')).toBe(true);
+});
+
+it('applies a Catalog watch before recording and Pause, including shared contracts', async () => {
+  const run = vi.fn(async () => ({ ok: true, output: { entries: [] } }));
+  const wire = new StudioMonitor({ name: 'test', mode: 'live', run });
+  const port = wire.liveKernel();
+  const form = createFormService(port);
+  const api = studioApi({ monitor: wire });
+  await expect(api.monitor.control({ command: 'watch', key: 'analytics.query' }))
+    .resolves.toMatchObject({ watch: 'analytics.query' });
+  expect(() => wire.control('watch', 'monitor.state')).toThrow(/contract/);
+  wire.control('pause');
+  expect(() => wire.control('watch', '')).toThrow(/Resume/);
+  await form.catalog(scope);
+  const preview = { model: { id: 'gds.form_eval.preview' }, input: { ...scope, facade: 'form_eval', op: 'preview' } };
+  await port.run({ ...preview, input: { ...preview.input, op: 'catalog' } });
+  expect(wire.state().calls).toEqual([]);
+  const pending = port.run(preview);
+  expect(wire.state().calls).toMatchObject([{ model: 'gds.form_eval.preview', status: 'held' }]);
+  expect(run).toHaveBeenCalledTimes(2);
+  wire.control('resume');
+  await pending;
+  wire.control('watch', '');
+  await form.catalog(scope);
+  expect(wire.state().calls.map(c => c.model)).toEqual(['gds.form_eval.preview', 'gds.form_eval.catalog']);
+});
 
 it('keeps Widget actions in submission order across late completions, clearing and rotation', () => {
   const pending: Activity = { id: 'a', widget: 'tokens', event: 'Tokenize', detail: '',

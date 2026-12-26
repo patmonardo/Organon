@@ -1,5 +1,15 @@
 # ACTUALITY-COMPILER-V2-WORKBOOK
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What kind of necessity has been established?**
+>
+> Record the contingency of the conditions before extending a conditional result beyond them.
+>
+> **Test in experience** — Describe an outcome first as a collision of independent facts. What connection did that description leave unstated?
+>
+> [Ground](relative-necessity.txt#L215-L241) · [Development](absolute-necessity.txt#L205-L231) · [Chapter](../ACTUALITY-PROPER-WORKBOOK.md) · [Part A](ACTUALITY-PART-A-WORKBOOK.md) · [Part B](ACTUALITY-PART-B-WORKBOOK.md) · [Part C](ACTUALITY-PART-C-WORKBOOK.md)
+
 Status: Scaffold workbook (translation in progress)
 Doctrine scope: Formal Actuality / Real Actuality / Absolute Necessity
 Primary source texts: `contingency.txt`, `relative-necessity.txt`, `absolute-necessity.txt`

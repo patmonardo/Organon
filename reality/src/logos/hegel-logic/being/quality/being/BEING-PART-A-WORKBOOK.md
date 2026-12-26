@@ -4,9 +4,19 @@ Part: `A. BEING`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What would distinguish pure being?**
+>
+> A proposed mark would already determine being. Holding fast to the stipulated purity leaves empty thinking, the very determination sought under nothing.
+>
+> **Test in experience** — Try to supply a distinguishing mark and say at what word the description acquires a determination.
+>
+> [Ground](being.txt#L4-L11) · [Development](being.txt#L12-L19) · [Chapter](../BEING-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -41,7 +51,7 @@ Authority: original source text only
 Scope:
 
 - file: `being.txt`
-- fixed range: lines `1-47`
+- fixed range: lines `1-19`
 - pass policy: stabilize analytic subentries with one claim per subentry
 
 Decision:
@@ -56,9 +66,9 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/being.txt`
-- lineStart: 32
-- lineEnd: 35
+- sourceFile: `being.txt`
+- lineStart: 4
+- lineEnd: 7
 
 Summary:
 
@@ -79,7 +89,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [32-35] pure being is without further determination and without difference.
+    - [4-7] pure being is without further determination and without difference.
 
 Claim ↔ key point map:
 
@@ -105,9 +115,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/being.txt`
-- lineStart: 36
-- lineEnd: 39
+- sourceFile: `being.txt`
+- lineStart: 8
+- lineEnd: 11
 
 Summary:
 
@@ -128,7 +138,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [36-39] posited content/distinction would prevent being from holding fast to purity.
+    - [8-11] posited content/distinction would prevent being from holding fast to purity.
 
 Claim ↔ key point map:
 
@@ -154,9 +164,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/being.txt`
-- lineStart: 40
-- lineEnd: 47
+- sourceFile: `being.txt`
+- lineStart: 12
+- lineEnd: 19
 
 Summary:
 
@@ -177,7 +187,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [40-47] pure indeterminateness/emptiness leads to explicit statement that being is nothing.
+    - [12-19] pure indeterminateness/emptiness leads to explicit statement that being is nothing.
 
 Claim ↔ key point map:
 

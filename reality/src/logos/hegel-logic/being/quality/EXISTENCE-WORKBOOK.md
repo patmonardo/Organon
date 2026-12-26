@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a limit enter what a thing is?**
+>
+> The something relates to another through its own quality. Its limit therefore belongs to its determination, and its relation beyond that limit must itself be reconsidered.
+>
+> **Test in experience** — Describe one bounded thing twice, first from within and then from the side of its neighbour.
+>
+> [Ground](existence/existence.txt#L4-L18) · [Development](existence/affirmative-infinity.txt#L306-L343) · [Part A](existence/EXISTENCE-PART-A-WORKBOOK.md) · [Part B](existence/EXISTENCE-PART-B-WORKBOOK.md) · [Part C](existence/EXISTENCE-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `quality/existence/` subchapter.

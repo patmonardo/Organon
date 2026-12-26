@@ -4,9 +4,19 @@ Part: `B. THE INVERSE RATIO`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What binds the sides of inverse ratio?**
+>
+> Each side increases at the expense of the other under one product. Their mutual limitation brings the determining exponent into the movement itself.
+>
+> **Test in experience** — Keep a rectangle’s area fixed and change its width. Can its height be chosen independently?
+>
+> [Ground](inverse.txt#L4-L27) · [Development](inverse.txt#L243-L268) · [Chapter](../RATIO-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/ratio/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/inverse.txt`
+- sourceFile: `inverse.txt`
 - lineStart: 4
 - lineEnd: 71
 
@@ -104,7 +114,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/inverse.txt`
+- sourceFile: `inverse.txt`
 - lineStart: 72
 - lineEnd: 193
 
@@ -155,7 +165,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/inverse.txt`
+- sourceFile: `inverse.txt`
 - lineStart: 194
 - lineEnd: 268
 

@@ -4,9 +4,19 @@ Part: `C. THE GENUS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does the genus outlast a particular life?**
+>
+> Reproduction continues the genus through other individuals. The finitude of each raises the question of a universal which itself has universality for its object.
+>
+> **Test in experience** — Distinguish observing another generation from recognizing what makes the sequence one genus.
+>
+> [Ground](genus.txt#L4-L26) · [Development](genus.txt#L127-L157) · [Chapter](../LIFE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -53,7 +63,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/genus.txt`
+- sourceFile: `genus.txt`
 - lineStart: 4
 - lineEnd: 37
 
@@ -113,7 +123,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/genus.txt`
+- sourceFile: `genus.txt`
 - lineStart: 38
 - lineEnd: 71
 
@@ -183,7 +193,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/genus.txt`
+- sourceFile: `genus.txt`
 - lineStart: 72
 - lineEnd: 126
 
@@ -253,7 +263,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/life/genus.txt`
+- sourceFile: `genus.txt`
 - lineStart: 127
 - lineEnd: 157
 

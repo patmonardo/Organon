@@ -4,6 +4,16 @@ Part: `B. SHINE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does shine have its subsistence?**
+>
+> Its immediacy consists in the sublation of its independence. This movement of essence within itself is reflection.
+>
+> **Test in experience** — Try to give shine an independent bearer. Which feature of the starting account has been changed?
+>
+> [Ground](shine.txt#L6-L36) · [Development](shine.txt#L188-L215) · [Chapter](../ESSENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -67,7 +77,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/shine.txt`
+- sourceFile: `shine.txt`
 - lineStart: 6
 - lineEnd: 36
 
@@ -140,7 +150,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/shine.txt`
+- sourceFile: `shine.txt`
 - lineStart: 95
 - lineEnd: 131
 
@@ -220,7 +230,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/shine.txt`
+- sourceFile: `shine.txt`
 - lineStart: 133
 - lineEnd: 175
 
@@ -301,7 +311,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/shine.txt`
+- sourceFile: `shine.txt`
 - lineStart: 177
 - lineEnd: 190
 
@@ -381,7 +391,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/shine.txt`
+- sourceFile: `shine.txt`
 - lineStart: 192
 - lineEnd: 215
 

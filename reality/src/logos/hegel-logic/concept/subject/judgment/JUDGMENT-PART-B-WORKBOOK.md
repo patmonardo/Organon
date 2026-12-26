@@ -4,9 +4,19 @@ Part: `B. JUDGMENT OF REFLECTION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What changes between all humans and the human being?**
+>
+> Enumeration leaves universality dependent on the completion of a collection. Taking the species as subject changes what the predicate must express.
+>
+> **Test in experience** — Add a previously uncounted individual. Does the judgment depend on having counted that person?
+>
+> [Ground](reflection.txt#L4-L24) · [Development](reflection.txt#L402-L434) · [Chapter](../JUDGMENT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 4
 - lineEnd: 114
 
@@ -131,7 +141,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 118
 - lineEnd: 124
 
@@ -191,7 +201,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 126
 - lineEnd: 139
 
@@ -261,9 +271,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
-- lineStart: 141
-- lineEnd: 143
+- sourceFile: `reflection.txt`
+- lineStart: 138
+- lineEnd: 145
 
 Summary:
 
@@ -284,7 +294,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [141-142] explicit reformulation and universal concrete existence claim.
+    - [138-142] explicit reformulation and universal concrete existence claim.
 
 - c2. id: judgm-ref-a-003-c2
   - subject: cognitive_subject
@@ -293,7 +303,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [143-143] explicit transition sentence.
+    - [144-145] explicit transition sentence.
 
 Claim ↔ key point map:
 
@@ -321,7 +331,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 147
 - lineEnd: 160
 
@@ -391,7 +401,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 161
 - lineEnd: 212
 
@@ -463,7 +473,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 214
 - lineEnd: 231
 
@@ -533,7 +543,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 233
 - lineEnd: 240
 
@@ -603,7 +613,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 244
 - lineEnd: 305
 
@@ -674,7 +684,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 307
 - lineEnd: 371
 
@@ -748,7 +758,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 373
 - lineEnd: 422
 
@@ -822,9 +832,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/reflection.txt`
+- sourceFile: `reflection.txt`
 - lineStart: 425
-- lineEnd: 435
+- lineEnd: 434
 
 Summary:
 
@@ -863,7 +873,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [432-435] combination constitutes basis for judgment of necessity.
+    - [432-434] combination constitutes basis for judgment of necessity.
 
 Claim ↔ key point map:
 

@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does a substrate indifferent to its states cease to suffice?**
+>
+> The factors said to be external already determine the unity to which they belong. Their opposition makes the return into unity an operation of being itself.
+>
+> **Test in experience** — Describe two changes that cancel. Does their cancellation explain why the same unity persisted?
+>
+> [Ground](becoming-essence/indifference-absolute.txt#L4-L18) · [Development](becoming-essence/becoming-essence.txt#L67-L92) · [Part A](becoming-essence/BECOMING-ESSENCE-PART-A-WORKBOOK.md) · [Part B](becoming-essence/BECOMING-ESSENCE-PART-B-WORKBOOK.md) · [Part C](becoming-essence/BECOMING-ESSENCE-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `measure/becoming-essence/` subchapter.

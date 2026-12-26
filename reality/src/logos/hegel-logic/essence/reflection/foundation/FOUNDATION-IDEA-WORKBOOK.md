@@ -4,6 +4,16 @@ Status: active
 Scope: Part-A introduction-level architecture only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can difference belong to identity?**
+>
+> Identity as a production through negation contains a distinction. Difference brings that operation into view.
+>
+> **Test in experience** — Compare removing a difference by omission with showing how a form preserves itself through that difference.
+>
+> [Ground](identity.txt#L4-L16) · [Development](difference.txt#L559-L593) · [Chapter](../FOUNDATION-WORKBOOK.md) · [Part A](FOUNDATION-PART-A-WORKBOOK.md) · [Part B](FOUNDATION-PART-B-WORKBOOK.md) · [Part C](FOUNDATION-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`

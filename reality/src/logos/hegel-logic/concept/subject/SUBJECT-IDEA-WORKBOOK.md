@@ -4,16 +4,26 @@ Part: `IDEA. SUBJECT (member sphere of ROOT CONCEPT SPHERE)`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can the division of the concept be followed into the subject’s own activity?**
+>
+> Singularity makes division explicit in judgment. A reconstruction of the subject’s activity has to show how it supplies the middle by which the terms are reunited.
+>
+> **Test in experience** — Recover a reason you actually used for a predicate. Could a different middle have led to the same words?
+>
+> [Ground](concept/universal.txt#L4-L35) · [Development](syllogism/necessity.txt#L509-L537) · [Concept](CONCEPT-WORKBOOK.md) · [Judgment](JUDGMENT-WORKBOOK.md) · [Syllogism](SYLLOGISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
 
 ## Clean-room rules
 
-- Source authority is limited to Concept source files in this folder.
+- Source authority is limited to Concept source files in the `concept/` subfolder.
 - Claims must be line-anchored.
 - If uncertain, mark `review_pending` and capture an open question.
 - Span boundaries must follow complete sentence groups (no mid-sentence start/end).
@@ -52,13 +62,13 @@ Decision:
 - Keep first-order claims anchored only to Concept source lines available in this folder authority set.
 - Treat this workbook as the parent map for the Subject member-sphere only.
 - Treat the Root Concept Sphere as the superordinate sphere with three members: Subject, Object, Idea.
-- Current status: only Chapter 1-focused `CONCEPT-IDEA-WORKBOOK.md` is active; dedicated Judgment/Syllogism workbooks are pending creation.
+- Current status: compare [Concept](CONCEPT-WORKBOOK.md), [Judgment](JUDGMENT-WORKBOOK.md) and [Syllogism](SYLLOGISM-WORKBOOK.md) at the chapter level.
 
 ### Entry con-idea-001 — Concept genesis baseline for IDEA transitions
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/universal.txt`
+- sourceFile: `concept/universal.txt`
 - lineStart: 4
 - lineEnd: 36
 
@@ -113,7 +123,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/particular.txt`
+- sourceFile: `concept/particular.txt`
 - lineStart: 73
 - lineEnd: 95
 
@@ -178,7 +188,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `concept/singular.txt`
 - lineStart: 10
 - lineEnd: 41
 
@@ -242,7 +252,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `concept/singular.txt`
 - lineStart: 268
 - lineEnd: 282
 
@@ -287,7 +297,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/singular.txt`
+- sourceFile: `concept/singular.txt`
 - lineStart: 268
 - lineEnd: 282
 

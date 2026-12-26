@@ -1,10 +1,11 @@
 import { resolve } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { runtimeContract } from '../examples/studio/app/data/pinakes/runtime-contract';
 import { studioHref, studioSection, widgetHref, widgetQuery } from '../examples/studio/app/data/pinakes/studio-links';
 import { studioCatalog } from '../examples/studio/app/data/pinakes/studio-catalog';
 import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
 import { topics } from '../examples/studio/app/data/pinakes/code-map';
+import { codeMap, runtimeOverview } from '../examples/studio/app/server/runtime';
 import { locate, workspace } from '../examples/studio/app/server/source';
 import { application } from '../examples/studio/app/components';
 import { apiName } from '../src/sdsl/plugin-api';
@@ -110,4 +111,22 @@ it('locates every indexed widget and keeps the links to Pinakes methods reciproc
   }
   expect(widgets.find(w => w.id === 'hol')).toMatchObject({ model: { mode: 'Export' }, related: [] });
   expect((await studioCatalog(null)).widgets.every(w => !w.line)).toBe(true);
+});
+
+it('locates the selected generated API binding and the Studio bootstrap in the checkout', async () => {
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(studio);
+  try {
+    const overview = await runtimeOverview('agent.claim', 'localhost');
+    expect(overview.selected?.id).toBe('agent.claim');
+    expect(overview.steps.every(step => step.line)).toBe(true);
+    const { file, line } = overview.binding!;
+    const repo = await workspace(studio);
+    expect((await repo.read(file))?.split('\n')[line - 1]).toContain('bindOperation(operations["agent"].claim,');
+    const shared = await codeMap({ model: 'gds.form_eval.preview' }, 'localhost');
+    expect(shared.related).toEqual(['catalog.preview', 'analytics.preview', 'analytics.query']);
+  } finally {
+    cwd.mockRestore();
+  }
+  expect((await runtimeOverview('agent.claim', 'example.org')).binding).toBeNull();
+  expect((await runtimeOverview('../agent', null)).selected).toBeUndefined();
 });

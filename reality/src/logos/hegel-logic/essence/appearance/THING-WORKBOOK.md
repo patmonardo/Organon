@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What gives a thing unity across its properties?**
+>
+> Treating properties as self-subsisting matters leaves their combination external. Tracing their dependence on another leads to appearance.
+>
+> **Test in experience** — Describe a thing by its materials and then by their relations. Which account individuates it?
+>
+> [Ground](thing/thing.txt#L240-L265) · [Development](thing/dissolution.txt#L87-L111) · [Part A](thing/THING-PART-A-WORKBOOK.md) · [Part B](thing/THING-PART-B-WORKBOOK.md) · [Part C](thing/THING-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `thing/`, not a replacement for the local Part A/B/C workbooks.

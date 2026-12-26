@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why must the one be read through the many?**
+>
+> The one excludes what has its own character. The resulting ones belong together in the relation that separates them, making attraction and repulsion interdependent.
+>
+> **Test in experience** — Separate and regroup identical marks. Identify the unit in each arrangement.
+>
+> [Ground](being-for-itself/being-for-itself.txt#L22-L33) · [Development](being-for-itself/attraction.txt#L359-L392) · [Part A](being-for-itself/BEING-FOR-ITSELF-PART-A-WORKBOOK.md) · [Part B](being-for-itself/BEING-FOR-ITSELF-PART-B-WORKBOOK.md) · [Part C](being-for-itself/BEING-FOR-ITSELF-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `quality/being-for-itself/` subchapter.

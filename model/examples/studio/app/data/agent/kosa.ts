@@ -40,3 +40,17 @@ export function workbook({ readings, graph }: Kosa, selection: string, location 
   };
 }
 export type Workbook = Extract<ReturnType<typeof workbook>, { reading: Reading }>;
+
+// Keep the wording and the two study locations attached to the underlying claims.
+export function transitionEvidence(reading: Reading) {
+  const claims = reading.topics.flatMap(topic => topic.claims);
+  function citation(id: string, source: Evidence['study']) {
+    const evidence = claims.find(c => c.id === id)?.metadata.evidence.find(e => e.study === source);
+    if (!evidence) throw new Error('Missing inquiry evidence for ' + id);
+    return { claim: id, ...evidence };
+  }
+  return {
+    rule: citation('loka-327-recurrence-c1', 'Kārikā'),
+    examples: citation('loka-327-examples-c1', 'Bhāṣya'),
+  };
+}

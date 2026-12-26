@@ -4,6 +4,16 @@ Part: `B. THE RELATION OF FORCE AND ITS EXPRESSION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Can a force be separated from its expression?**
+>
+> The conditions of expression enter the movement of force itself. Externality and inwardness emerge as mediated moments of one relation.
+>
+> **Test in experience** — Explain a motion by a force. Which independent observation would give that explanation content?
+>
+> [Ground](force-expression.txt#L57-L83) · [Development](force-expression.txt#L339-L369) · [Chapter](../RELATION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/force-expression.txt`
+- sourceFile: `force-expression.txt`
 - lineStart: 57
 - lineEnd: 188
 
@@ -141,7 +151,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/force-expression.txt`
+- sourceFile: `force-expression.txt`
 - lineStart: 189
 - lineEnd: 341
 
@@ -223,9 +233,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/force-expression.txt`
+- sourceFile: `force-expression.txt`
 - lineStart: 342
-- lineEnd: 370
+- lineEnd: 369
 
 Summary:
 
@@ -267,7 +277,7 @@ Claims: (Claim)
   - confidence: 0.95
   - evidence:
     - [359-367] reference to other is reference to self; passivity is activity; stimulus is own soliciting; externality is mediated.
-    - [368-370] explicit conclusion: force expresses identity of externality with inwardness.
+    - [368-369] explicit conclusion: force expresses identity of externality with inwardness.
 
 Claim ↔ key point map:
 

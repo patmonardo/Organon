@@ -4,9 +4,19 @@ Part: `C. THE BEING-FOR-ITSELF IN MEASURE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What do we learn by measuring a fall?**
+>
+> In s = at² the coefficient supplies an empirical magnitude. Even an exact value for a leaves the question of why time enters as a square.
+>
+> **Test in experience** — For several positive elapsed times compare s/t and s/t². Which quotient stays fixed, and what would explain that constancy?
+>
+> [Ground](being-for-itself.txt#L79-L95) · [Development](being-for-itself.txt#L114-L142) · [Chapter](../SPECIFIC-QUANTITY-WORKBOOK.md) · [Law](../../../essence/appearance/world/WORLD-PART-A-WORKBOOK.md) · [Induction](../../../concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/specific-quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -64,7 +74,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 4
 - lineEnd: 51
 
@@ -143,7 +153,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 53
 - lineEnd: 142
 
@@ -168,6 +178,7 @@ Claims: (Claim)
   - confidence: 0.95
   - evidence:
     - [53-78] immediate quantum emerges as quotient/exponent in direct-ratio mode and empirical unit.
+    - [79-87] the text distinguishes the square of elapsed time in s = at² from a direct ratio.
     - [88-92] same coefficient/unit functions in direct-ratio framing.
 
 - c2. id: speci-spm-002-c2
@@ -186,6 +197,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
+    - [114-125] the empirical magnitude is a question for the concrete sciences.
     - [126-142] empirical coefficient is only moment; determining truth lies in specific power relation.
 
 Claim ↔ key point map:
@@ -214,7 +226,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 144
 - lineEnd: 191
 

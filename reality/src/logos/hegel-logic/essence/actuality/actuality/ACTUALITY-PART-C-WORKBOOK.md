@@ -4,9 +4,19 @@ Part: `C. ABSOLUTE NECESSITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does necessity appear blind?**
+>
+> The sides appear as independent actualities. Their transition discloses the movement of necessity itself.
+>
+> **Test in experience** — Describe an outcome first as a collision of independent facts. What connection did that description leave unstated?
+>
+> [Ground](absolute-necessity.txt#L3-L24) · [Development](absolute-necessity.txt#L205-L231) · [Chapter](../ACTUALITY-PROPER-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/absolute-necessity.txt`
+- sourceFile: `absolute-necessity.txt`
 - lineStart: 3
 - lineEnd: 104
 
@@ -151,7 +161,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/absolute-necessity.txt`
+- sourceFile: `absolute-necessity.txt`
 - lineStart: 105
 - lineEnd: 164
 
@@ -185,7 +195,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [108-113] "being... and essence... one and the same... The absolutely necessary only is because it is..."
+    - [108-113] Pure being and pure essence coincide in the absolutely necessary.
     - [118-121] "has a ground and a condition but has only itself for this ground and condition..."
 
 - c3. id: actua-abs-002-c3
@@ -213,7 +223,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [143-157] "Absolute necessity is therefore blind... reciprocal contact... appears as empty externality... contingency."
+    - [143-156] The contact of independently necessary actualities appears external and contingent.
 
 Relations: (Relation)
 
@@ -244,7 +254,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/absolute-necessity.txt`
+- sourceFile: `absolute-necessity.txt`
 - lineStart: 165
 - lineEnd: 232
 

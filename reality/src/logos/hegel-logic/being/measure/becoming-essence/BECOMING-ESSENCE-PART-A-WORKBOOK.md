@@ -4,9 +4,19 @@ Part: `A. ABSOLUTE INDIFFERENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What survives the loss of a particular measure?**
+>
+> Calling the substrate indifferent leaves its differences outside it. Once those differences belong to indifference itself, the substrate has an internal determination.
+>
+> **Test in experience** — Change the ratio between two factors while keeping the total fixed. Which differences did the total conceal?
+>
+> [Ground](indifference-absolute.txt#L4-L18) · [Development](indifference-absolute.txt#L32-L45) · [Chapter](../BECOMING-ESSENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/becoming-essence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -65,7 +75,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-absolute.txt`
+- sourceFile: `indifference-absolute.txt`
 - lineStart: 4
 - lineEnd: 21
 
@@ -135,7 +145,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-absolute.txt`
+- sourceFile: `indifference-absolute.txt`
 - lineStart: 23
 - lineEnd: 39
 
@@ -205,7 +215,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-absolute.txt`
+- sourceFile: `indifference-absolute.txt`
 - lineStart: 40
 - lineEnd: 44
 

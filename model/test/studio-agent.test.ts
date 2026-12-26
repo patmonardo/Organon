@@ -1,6 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { expect, it, vi } from 'vitest';
 import { readKosa } from '../../reality/src/logos/kosa-logic/workbooks/graph';
+import { readProjection } from '../../reality/src/logos/kosa-logic/workbooks/loka-3.27/projection';
+import { examine, inquiry, reviewMethod } from '../../reality/src/logos/kosa-logic/workbooks/loka-3.27/inquiry';
+import { AgentModel } from '../examples/studio/app/model/agent';
 import { workbook } from '../examples/studio/app/data/agent/kosa';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { agentOperations } from '../examples/studio/agent';
@@ -71,4 +74,52 @@ it('exposes a local, read-only claim through the generated Studio API', async ()
   } finally {
     cwd.mockRestore();
   }
+});
+
+it('opens the guided inquiry with both citations from the selected Loka claims', async () => {
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(fileURLToPath(new URL('../examples/studio/', import.meta.url)));
+  try {
+    const book = await AgentModel.load({ host: 'localhost', query: { verse: '3.27', study: 'inquiry' } });
+    if (!('inquiry' in book) || !book.inquiry) throw new Error('Inquiry missing');
+    expect(book.startInquiry).toBe(true);
+    const { rule, examples } = book.inquiry.citations;
+    expect(rule).toMatchObject({ study: 'Kārikā', start: 96, end: 98 });
+    expect(examples).toMatchObject({ study: 'Bhāṣya', start: 76, end: 82 });
+    expect(examples.excerpt).toMatch(/Formations\s+from Ignorance/);
+    expect(await AgentModel.load({ host: 'example.org', query: { verse: '3.27', study: 'inquiry' } })).toHaveProperty('error');
+  } finally {
+    cwd.mockRestore();
+  }
+});
+
+it('keeps kinds, named transitions and the limits of the selection distinct', () => {
+  const study = inquiry(readProjection(root));
+  expect(study.members).toHaveLength(11);
+  expect(new Set(study.candidates).size).toBe(81);
+  expect(new Set(study.named).size).toBe(9);
+  expect(examine(study, 'ignorance', 'formations')).toMatchObject({ allowed: true, named: true });
+  expect(examine(study, 'craving', 'formations')).toMatchObject({ allowed: true, named: false });
+  expect(examine(study, 'aging_death', 'ignorance')).toMatchObject({ allowed: true, named: false });
+  expect(examine(study, 'birth', 'formations')).toMatchObject({ allowed: false, named: false });
+  expect(() => examine(study, 'six_essences', 'formations')).toThrow(/members/);
+});
+
+it('lets the reviewed task govern the next Agent turn without granting editorial approval', async () => {
+  const study = inquiry(readProjection(root));
+  const reason = 'The passage names Ignorance here.';
+  const a = await reviewMethod(study, 'attribute', 'craving', 'formations', reason);
+  const b = await reviewMethod(study, 'explore', 'craving', 'formations');
+  expect(a.first.output).toEqual(b.first.output);
+  expect(a.view.status).toBe('hypothesis');
+  expect(a.view.justification.rationale).toBe(reason);
+  expect(a.view.provenance.agentId).toBe('local-reader');
+  expect(b.view.provenance.agentId).toBe('example-editor');
+  expect(a.method).toBe('MemberTransition');
+  expect(a.second.output).toEqual(study.named);
+  expect(b.method).toBe('AllowsTransition');
+  expect(b.second.output).toEqual(study.candidates);
+  expect(a.second.output).not.toContain(a.test.selected);
+  expect(b.second.output).toContain(b.test.selected);
+  await expect(reviewMethod({ ...study, judgment: { ...study.judgment, proposedMethod: 'publish' } },
+    'attribute', 'craving', 'formations')).rejects.toThrow('Unknown review method');
 });

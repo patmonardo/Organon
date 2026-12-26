@@ -4,9 +4,19 @@ Part: `A. THE DIRECT RATIO`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What is fixed in direct ratio?**
+>
+> The sides can change together while the exponent remains fixed. Hegel then asks how that invariant itself determines both sides as factors of a product.
+>
+> **Test in experience** — Compare pairs with a fixed quotient and pairs with a fixed product. How must the second term move?
+>
+> [Ground](ratio.txt#L4-L25) · [Development](ratio.txt#L85-L110) · [Chapter](../RATIO-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/ratio/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/ratio.txt`
+- sourceFile: `ratio.txt`
 - lineStart: 4
 - lineEnd: 9
 
@@ -103,7 +113,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/ratio.txt`
+- sourceFile: `ratio.txt`
 - lineStart: 11
 - lineEnd: 52
 
@@ -153,7 +163,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/ratio.txt`
+- sourceFile: `ratio.txt`
 - lineStart: 53
 - lineEnd: 110
 

@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Which determination of a measure survives a change of units?**
+>
+> The rule supplies a standard. The way two quantities specify one another can remain invariant while the numerical value expressed in that standard changes.
+>
+> **Test in experience** — Express one fall in metres and in centimetres. Which number changes and which power survives?
+>
+> [Ground](specific-quantity/specific-quantum.txt#L4-L24) · [Development](specific-quantity/being-for-itself.txt#L114-L142) · [Part A](specific-quantity/SPECIFIC-QUANTITY-PART-A-WORKBOOK.md) · [Part B](specific-quantity/SPECIFIC-QUANTITY-PART-B-WORKBOOK.md) · [Part C](specific-quantity/SPECIFIC-QUANTITY-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `measure/specific-quantity/` subchapter.

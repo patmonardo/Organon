@@ -27,13 +27,20 @@ const port = step(app + 'server/operation-port.ts', 'function operationPort', 'S
 const form = step('logic/src/absolute/form/service.ts', 'function createFormService', 'Construct the Form calls sent to the Kernel.');
 const dispatch = step('gds/src/applications/services/form_dispatch.rs', 'fn handle_form_eval', 'Handle Form operations in the Kernel.');
 
+export const bootstrap = {
+  idea: { name: 'Application Idea', ...step('model/examples/studio.ts', 'const installed', 'Select the Plugins and their navigation order.') },
+  installer: { name: 'Installer', ...step(sdk + 'generator/application/idea.ts', 'function installComponents', 'Check the Runtime and required Plugin sources before writing generated files.') },
+  catalog: { name: 'Plugin catalog', ...step(app + 'components.ts', 'const application', 'The Dashboard and navigation share this list of installed Plugins.') },
+  bindings: { name: 'API bindings', ...bindings },
+};
+
 const system: Topic[] = [
   {
     id: 'workspace', name: 'Repository', group: 'Codebase',
     summary: 'Start with Studio as a client of Organon. Follow the Agent’s decisions, the contracts in Logic and the work performed by the Kernel.',
     sections: [
       section('From Studio to the Kernel',
-        step(app + 'components.ts', 'const application', 'The Dashboard and navigation share this list of installed Plugins.'),
+        bootstrap.catalog,
         registry, handlers,
         step('logic/src/schema/collections.ts', 'const GdsCollectionsOperations', 'Logic pairs each Frame request with its result schema.'),
         step('gds/src/lib.rs', 'pub mod collections', 'The Rust library exposes Collections, algorithms, Form and the other Kernel modules.'),
@@ -49,8 +56,9 @@ const system: Topic[] = [
     summary: 'Studio owns its Controllers. The installer connects Next pages to those Controllers and generates Views for the selected Plugins.',
     sections: [
       section('Application and Runtime',
-        step('model/examples/studio.ts', 'const installed', 'Select the Plugins and their navigation order.'),
+        bootstrap.idea, bootstrap.installer,
         step(sdk + 'generator/application/idea.ts', 'function componentSources', 'Match installed Plugin IDs to the API registry and plan the files.'),
+        bootstrap.catalog,
         step(sdk + 'generator/template/typescript.ts', 'function specializedSources', 'Generate a Next page that calls the declared Controller and a View that renders the Plugin graphics.'),
         step(sdk + 'generator/template/typescript.ts', 'function recordSources', 'The record template also generates a Model and actions.'),
         step(sdk + 'generator/template/runtime.ts', 'function runtimeSources', 'A separate pass supplies the runtime modules listed in Runtime.'),
@@ -93,6 +101,8 @@ export const summaries: Record<Plugin['id'], string> = {
   algorithms: 'Run PageRank, degree centrality or weakly connected components over the selected GraphFrame.',
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
   automation: 'Generate a degree check, compare two observations of a graph and compile the comparison into a new DataFrame.',
+  logic: 'Read the Science of Logic, examine a proposed inference and withdraw a claim to trace its effects.',
+  model: 'Study Kant’s Workbooks on judgment, categories and experience, or inspect the MVC classes of an installed Plugin.',
   agent: 'Read Kośa Workbooks, examine the evidence for a claim and follow the relations that a proposed revision would affect.',
   monitor: 'Follow Widget activity in the browser and inspect linked Kernel calls. Replay returns recorded evidence without running the Kernel again.',
   catalog: 'Directory lists Plugin methods. Studio catalogs Frames, Widgets and their server actions. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
@@ -208,10 +218,20 @@ function trace(id: Plugin['id']): Section {
       step('gds/src/collections/graphframe/plugins/gql.rs', 'const WORKFLOW_SPEC', 'Bind the GQL workflow to the graph.'),
       step('gds/src/shell/sml.rs', 'enum Model', 'Prepare the optional MetaFrame model over the GQL projection.'),
       step(app + 'model/analytics.ts', 'static async analyze', 'Check the evaluation against the preview and decode both receipts.'));
+    case 'logic': return section('From a passage to an inference',
+      step('reality/src/logos/hegel-logic/inference.ts', 'function readStudy', 'Keep Organon readings separate from cited claims.'),
+      step('logic/src/relative/inference.ts', 'function inspectInference', 'Find direct dependencies and passages outside the remaining citations.'),
+      step(app + 'model/logic.ts', 'static async inference', 'Select an entry from the local Workbooks.'));
+    case 'model': return section('Inspect an installed Plugin',
+      step(app + 'data/pinakes/index.ts', 'const registry', 'Join installed Plugins to their local Components and registered methods.'),
+      step(app + 'model/model.ts', 'static async inspect', 'Resolve each MVC class in the local checkout.'),
+      step(app + 'server/source.ts', 'function locate', 'Read the line number and generator marker from the source.'));
     case 'agent': return section('From a Workbook to a judgment',
       step('reality/src/logos/kosa-logic/workbooks/graph.ts', 'function readKosa', 'Project the Kośa readings while preserving modality and the direction of each relation.'),
       step('agent/src/schema/graph.ts', 'const KnowledgeGraphSchema', 'Check the projection against the Agent graph schema.'),
-      step(app + 'model/agent.ts', 'static async claim', 'Look up a single claim by its stable ID.'));
+      step(app + 'model/agent.ts', 'static async claim', 'Look up a single claim by its stable ID.'),
+      step('reality/src/logos/kosa-logic/workbooks/loka-3.27/inquiry.ts', 'function examine', 'Distinguish a transition permitted by the rule from a named example.'),
+      step(app + 'graphics/agent/inquiry.tsx', 'function TransitionStudy', 'Review the source and record a judgment.'));
     case 'automation': return section('From Task to DataFrame',
       step(studio + 'automation.ts', 'function generateAutomation', 'Select the endpoint and evidence method. A full stream handles selections above the GQL limit.'),
       step(studio + 'automation.ts', 'const Plan', 'Re-derive the steps to validate a submitted plan.'),
@@ -234,21 +254,33 @@ function trace(id: Plugin['id']): Section {
   }
 }
 
+export function mvcSources(id: Plugin['id']) {
+  return (['Model', 'View', 'Controller'] as const).map(role => ({
+    role, file: app + role.toLowerCase() + '/' + id + '.ts',
+  }));
+}
+
 function pluginTopic(plugin: Plugin): Topic {
   const { id, href, name } = plugin;
   const record = plugin.kind === 'record';
+  const [model, view, controller] = mvcSources(id);
   const route = app + '(controller)' + href + '/page.ts';
   const page = section('How the page opens',
     step(studio + id + '.ts', 'export const ', 'Name the Plugin, its route and its Controller class.'),
     step(route, 'function Page', 'Receive the page request and pass it to the controller.'),
-    step(app + 'controller/' + id + '.ts', record ? 'static async list' : 'static ', 'The Studio Controller selects the Model and View and handles actions.'),
-    step(app + 'model/' + id + '.ts', 'export class ', 'Supply data and operations for this Plugin.'),
-    step(app + 'view/' + id + '.ts', 'export class ', 'Render the selected graphics with the data supplied by the Controller.'));
+    step(controller.file, record ? 'static async list' : 'static ', 'The Studio Controller selects the Model and View and handles actions.'),
+    step(model.file, 'export class ', 'Supply data and operations for this Plugin.'),
+    step(view.file, 'export class ', 'Render the selected graphics with the data supplied by the Controller.'));
   if (!record) page.steps.push(step(app + 'graphics/' + id + '/index.tsx', 'export default', 'Render the specialized Studio tool.'));
   return {
     id, href, name, group: 'section' in plugin ? plugin.section : 'Examples',
     summary: summaries[id], methods: Object.keys(operations[id]).map(method => pluginMethodId(id, method)),
-    sections: [trace(id), ...(id === 'logicframe' ? [section('Read a supplier question',
+    sections: [trace(id), ...(id === 'model' ? [section('Read a Kant Workbook',
+      step('reality/src/logos/kant-logic/workbooks.ts', 'function readKant', 'Read General Logic, Transcendental Logic and Logogenesis from the checkout.'),
+      step(app + 'model/model.ts', 'static async load', 'Choose a Workbook study or the Plugin inspector.'),
+      step(app + 'data/model/kant.ts', 'function kantStudy', 'Select a claim and follow the four branches of the judged object.'),
+      step(app + 'graphics/model/reader.tsx', 'function Evidence', 'Show the cited passages and mark out-of-range references.'),
+    )] : []), ...(id === 'logicframe' ? [section('Read a supplier question',
       step(app + 'data/metaframe/supplier-questions.ts', 'function interpretSupplier', 'Normalize the tokens and require one interpretation.'),
       step('logic/src/schema/collections.ts', 'const GdsLanguageOperations', 'Declare the two Language calls and their results.'),
       step(direct + 'mod.rs', '"language.tokenize"', 'Dispatch language.tokenize and return its name with the result.'),

@@ -4,9 +4,19 @@ Part: `B. NODAL LINES OF MEASURE-RELATIONS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What does a gradual account leave out?**
+>
+> A sequence of small increments can track the approach to a node while assuming the new quality already exists in miniature. The change of quality still needs an account.
+>
+> **Test in experience** — Mark successive readings and the first change of state separately. Does interpolating the readings explain the state change?
+>
+> [Ground](nodal-lines.txt#L4-L30) · [Development](nodal-lines.txt#L110-L135) · [Chapter](../REAL-MEASURE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/real-measure/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -66,7 +76,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/nodal-lines.txt`
+- sourceFile: `nodal-lines.txt`
 - lineStart: 4
 - lineEnd: 45
 
@@ -145,7 +155,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/nodal-lines.txt`
+- sourceFile: `nodal-lines.txt`
 - lineStart: 47
 - lineEnd: 101
 
@@ -215,7 +225,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/nodal-lines.txt`
+- sourceFile: `nodal-lines.txt`
 - lineStart: 103
 - lineEnd: 135
 

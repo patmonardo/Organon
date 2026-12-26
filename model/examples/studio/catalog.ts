@@ -9,6 +9,6 @@ export const catalog = {
   route: '/catalog',
   components: [
     { id: 'grammar', name: 'Pinakes grammar' },
-    { id: 'logic', name: 'Logic Machine' },
+    { id: 'logic', name: 'Logic' },
   ],
 } satisfies Idea['components'][number];

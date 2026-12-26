@@ -4,6 +4,16 @@ Part: `A. THE LAW OF APPEARANCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Does the law of falling bodies contain its proof?**
+>
+> Appearance exhibits a persistent relation. The relation of distance to squared time is drawn from experience, while its necessity still calls for mediation.
+>
+> **Test in experience** — Keep the measured pairs fixed and ask what excludes a different rule agreeing at exactly those times.
+>
+> [Ground](law.txt#L208-L220) · [Development](law.txt#L264-L327) · [Chapter](../WORLD-WORKBOOK.md) · [Measure](../../../being/measure/specific-quantity/SPECIFIC-QUANTITY-PART-C-WORKBOOK.md) · [Induction](../../../concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -41,7 +51,7 @@ Authority: original source text only
 Scope:
 
 - file: `law.txt`
-- active range: lines `125-451` (`A. THE LAW OF APPEARANCE` block)
+- active range: lines `2-327` (`A. THE LAW OF APPEARANCE` block)
 
 Decision:
 
@@ -51,17 +61,17 @@ Decision:
 
 ## Decomposition status
 
-- completed: `appea-law-001` for `A.1` (line `127` to `231`)
-- completed: `appea-law-002` for `A.2` (line `232` to `344`)
-- completed: `appea-law-003` for `A.3` (line `345` to `451`)
+- completed: `appea-law-001` for `A.1` (line `4` to `107`)
+- completed: `appea-law-002` for `A.2` (line `109` to `220`)
+- completed: `appea-law-003` for `A.3` (line `222` to `327`)
 
 ### Entry appea-law-001 — Appearance as negative mediation whose positive identity is law
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/law.txt`
-- lineStart: 127
-- lineEnd: 231
+- sourceFile: `law.txt`
+- lineStart: 4
+- lineEnd: 107
 
 Summary:
 
@@ -83,8 +93,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [127-146] appearance is concrete existent mediated through negation and negation of negation.
-    - [147-166] reciprocal grounding is reciprocal negation; subsistence is posited connection.
+    - [4-17] appearance is concrete existent mediated through negation and negation of negation.
+    - [18-46] reciprocal grounding is reciprocal negation; subsistence is posited connection.
 
 - c2. id: appea-law-001-c2
   - subject: negative_mediation_of_appearance
@@ -93,8 +103,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [167-184] in its negation, concrete existent refers to itself and is positive essentiality.
-    - [185-196] essential content has two sides: external posited immediacy and self-identical positedness.
+    - [48-63] in its negation, concrete existent refers to itself and is positive essentiality.
+    - [64-71] essential content has two sides: external posited immediacy and self-identical positedness.
 
 - c3. id: appea-law-001-c3
   - subject: reciprocal_positedness_of_differences
@@ -103,8 +113,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [208-223] contradiction sublates into identity where positedness of one is positedness of the other.
-    - [224-231] this unity is explicitly identified as the law of appearance.
+    - [92-105] contradiction sublates into identity where positedness of one is positedness of the other.
+    - [107-107] this unity is explicitly identified as the law of appearance.
 
 Claim ↔ key point map:
 
@@ -124,10 +134,10 @@ Relations: (Relation)
   - note: from the law as unity of reciprocal positedness to law as explicit positive element of mediation.
 
 - r2. type: refines
-  - targetEntryId: thg-dis-c-003
+  - targetEntryId: concr-dis-003
   - sourceClaimIds: [appea-law-001-c1, appea-law-001-c2]
   - sourceKeyPointIds: [k1, k2]
-  - targetClaimIds: [thg-dis-c-003-c3]
+  - targetClaimIds: [concr-dis-003-c3]
   - logicalOperator: sublative_transition
   - analysisMode: first_order_claim_projection
   - note: the contradictory mediation of the thing is carried forward as appearance's lawful self-identity.
@@ -141,9 +151,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/law.txt`
-- lineStart: 232
-- lineEnd: 344
+- sourceFile: `law.txt`
+- lineStart: 109
+- lineEnd: 220
 
 Summary:
 
@@ -165,8 +175,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [232-247] law is positive persistence in mediation where each side exists in sublation of the other.
-    - [248-263] positive element of dissolution is self-identity of what appears.
+    - [109-127] law is positive persistence in mediation where each side exists in sublation of the other.
+    - [129-150] positive element of dissolution is self-identity of what appears.
 
 - c2. id: appea-law-002-c2
   - subject: law
@@ -175,8 +185,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [264-282] reflected immediacy is positedness over immediate being.
-    - [283-295] essential differences are simple determinations that are only through each other.
+    - [133-150] reflected immediacy is positedness over immediate being.
+    - [153-163] essential differences are simple determinations that are only through each other.
 
 - c3. id: appea-law-002-c3
   - subject: law_and_appearance
@@ -185,8 +195,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [296-317] law and appearance have one and the same content continuous from appearance to law.
-    - [327-344] law is immediately present in appearance; appearing world itself is kingdom of laws with dissolving movement.
+    - [165-182] law and appearance have one and the same content continuous from appearance to law.
+    - [208-220] law is immediately present in appearance; appearing world itself is kingdom of laws with dissolving movement.
 
 Claim ↔ key point map:
 
@@ -223,9 +233,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/law.txt`
-- lineStart: 345
-- lineEnd: 451
+- sourceFile: `law.txt`
+- lineStart: 222
+- lineEnd: 327
 
 Summary:
 
@@ -247,8 +257,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [345-353] law is essential appearance, reflection into itself in positedness, identical content with unessential concrete existence.
-    - [354-370] identity is immediate and law remains indifferent to concrete existence, which includes additional determinations.
+    - [222-224] law is essential appearance, reflection into itself in positedness, identical content with unessential concrete existence.
+    - [226-239] identity is immediate and law remains indifferent to concrete existence, which includes additional determinations.
 
 - c2. id: appea-law-003-c2
   - subject: appearance_relative_to_law
@@ -257,8 +267,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [371-392] appearance is law as negative, self-mutating movement of passing-over and return.
-    - [393-395] therefore appearance, against law, is totality because it contains law plus self-moving form.
+    - [241-255] appearance is law as negative, self-mutating movement of passing-over and return.
+    - [256-262] therefore appearance, against law, is totality because it contains law plus self-moving form.
 
 - c3. id: appea-law-003-c3
   - subject: law_in_its_current_determination
@@ -267,8 +277,10 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [396-434] law's identity is at first inner/immediate; connected determinations are initially posited and externally mediated.
-    - [435-451] law is only positive essentiality, not yet real form reflected into content.
+    - [264-287] law's identity is at first inner/immediate; connected determinations are initially posited and externally mediated.
+    - [288-302] ordinary representations of space and time do not supply the specific power relation in falling.
+    - [303-310] experience gives the law as immediate. Knowing its necessity still requires mediation.
+    - [312-327] law is only positive essentiality, not yet real form reflected into content.
 
 Claim ↔ key point map:
 

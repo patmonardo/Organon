@@ -13,3 +13,4 @@ export * from './absolute/core/kernel-port';
 export * from './absolute/core/kernel-trace';
 export * from './absolute/core/kernel-session';
 export * from './absolute/form';
+export { inspectInference } from './relative/inference';

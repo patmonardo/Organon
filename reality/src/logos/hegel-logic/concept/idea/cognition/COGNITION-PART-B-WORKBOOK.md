@@ -4,9 +4,19 @@ Part: `B. THE IDEA OF THE GOOD`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What changes when a purpose succeeds?**
+>
+> The realization of the good alters the presupposition of an independently opposed world. The concept can recognize its own ground in objectivity.
+>
+> **Test in experience** — Compare the intended change, what was done and what actually resulted. Where does the result correct the intention?
+>
+> [Ground](idea-of-the-good.txt#L4-L30) · [Development](idea-of-the-good.txt#L331-L364) · [Chapter](../COGNITION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -66,7 +76,7 @@ IDEA notebook intake (working map):
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-good.txt`
+- sourceFile: `idea-of-the-good.txt`
 - lineStart: 4
 - lineEnd: 108
 
@@ -127,7 +137,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-good.txt`
+- sourceFile: `idea-of-the-good.txt`
 - lineStart: 109
 - lineEnd: 220
 
@@ -197,7 +207,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-good.txt`
+- sourceFile: `idea-of-the-good.txt`
 - lineStart: 221
 - lineEnd: 364
 

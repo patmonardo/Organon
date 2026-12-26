@@ -4,6 +4,16 @@ Part: `B. THE WORLD OF APPEARANCE AND THE WORLD-IN-ITSELF`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why is the second world an inversion?**
+>
+> The world in itself takes shape through opposition to appearance. The opposition returns within the very connection of the two worlds.
+>
+> **Test in experience** — Reverse a pair of opposed descriptions. What persists as the rule of their correspondence?
+>
+> [Ground](world.txt#L4-L27) · [Development](world.txt#L230-L258) · [Chapter](../WORLD-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/world.txt`
+- sourceFile: `world.txt`
 - lineStart: 4
 - lineEnd: 156
 
@@ -141,7 +151,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/world.txt`
+- sourceFile: `world.txt`
 - lineStart: 157
 - lineEnd: 241
 
@@ -223,9 +233,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/world.txt`
+- sourceFile: `world.txt`
 - lineStart: 242
-- lineEnd: 259
+- lineEnd: 258
 
 Summary:
 
@@ -266,7 +276,7 @@ Claims: (Claim)
   - confidence: 0.95
   - evidence:
     - [248-256] identity connection is at the same time opposition because appearance is reflection into otherness and returns into itself in the other world as opposite.
-    - [257-259] explicit statement: in-and-for-itself world is inversion of world of appearance.
+    - [257-258] explicit statement: in-and-for-itself world is inversion of world of appearance.
 
 Claim ↔ key point map:
 

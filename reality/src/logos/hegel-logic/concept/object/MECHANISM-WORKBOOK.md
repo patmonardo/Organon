@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does law emerge within mechanism?**
+>
+> The process that initially links independent objects has a persistent organization. When their relations enter their own determination the indifference of mechanism reaches a limit.
+>
+> **Test in experience** — Compare one observed transfer of motion with a rule organizing several such transfers.
+>
+> [Ground](mechanism/object.txt#L12-L34) · [Development](mechanism/mechanism.txt#L253-L279) · [Part A](mechanism/MECHANISM-PART-A-WORKBOOK.md) · [Part B](mechanism/MECHANISM-PART-B-WORKBOOK.md) · [Part C](mechanism/MECHANISM-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `mechanism/`, not a replacement for the local idea workbook, compiler workbook, or the part workbooks.

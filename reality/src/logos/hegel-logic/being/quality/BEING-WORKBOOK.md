@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does pure being lead to existence?**
+>
+> Both attempts to hold an empty determination fixed pass into the other. Becoming gathers the opposed directions, then loses the very distinction on which their movement depended.
+>
+> **Test in experience** — Try beginning once with being and once with nothing. Record the first point at which either account introduces content.
+>
+> [Ground](being/being.txt#L4-L11) · [Development](being/becoming.txt#L75-L109) · [Part A](being/BEING-PART-A-WORKBOOK.md) · [Part B](being/BEING-PART-B-WORKBOOK.md) · [Part C](being/BEING-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic readable workbook for the `quality/being/` subchapter.

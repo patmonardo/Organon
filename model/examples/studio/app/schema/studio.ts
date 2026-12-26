@@ -22,6 +22,7 @@ type Interaction = { event: string; target: 'local' | ServerAction };
 // A serializable design. Server action names document the bindings in TSX.
 // The catalog never dispatches an action by name.
 export type Widget = {
+  monitored?: true;
   id: string;
   owner: Frame;
   name: string;

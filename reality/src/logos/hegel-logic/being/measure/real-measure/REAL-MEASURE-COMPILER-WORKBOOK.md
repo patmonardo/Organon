@@ -4,9 +4,19 @@ Part: `COMPILER. REAL MEASURE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What would a record of increments omit?**
+>
+> Retain the identity of the state before and after a node alongside the magnitude of the increment.
+>
+> **Test in experience** — Follow one crossing into the next interval. Which new limit governs it?
+>
+> [Ground](nodal-lines.txt#L110-L135) · [Development](measureless.txt#L153-L176) · [Chapter](../REAL-MEASURE-WORKBOOK.md) · [Part A](REAL-MEASURE-PART-A-WORKBOOK.md) · [Part B](REAL-MEASURE-PART-B-WORKBOOK.md) · [Part C](REAL-MEASURE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/real-measure/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for compiler-facing Real Measure modeling.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

@@ -4,9 +4,19 @@ Part: `B. THE RELATION OF CAUSALITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a causal series bend back upon itself?**
+>
+> Action modifies what acts back on the initial cause. Reaction changes the status of the starting point in the series.
+>
+> **Test in experience** — Track a reply that changes the speaker’s next utterance. Where does the first speaker become affected?
+>
+> [Ground](relation-causality.txt#L4-L29) · [Development](relation-causality.txt#L747-L779) · [Chapter](../SUBSTANCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/relation-causality.txt`
+- sourceFile: `relation-causality.txt`
 - lineStart: 1
 - lineEnd: 147
 
@@ -84,7 +94,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [3-11] "Substance is power... positedness... effect... substance... is... cause."
+    - [4-12] What substance posits is effect. Substance existing for itself is cause.
 
 - c2. id: abrel-cau-001-c2
   - subject: formal_causal_actuosity
@@ -93,7 +103,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [52-65] "Absolute actuosity is thus cause... positedness... effect... in the effect the cause is manifested as the whole substance..."
+    - [52-67] The effect manifests the cause as the whole substance.
 
 - c3. id: abrel-cau-001-c3
   - subject: cause
@@ -111,7 +121,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [115-124] "effect contains nothing... cause does not contain... and conversely..."
+    - [116-119] Each contains only what is also in the other.
 
 - c5. id: abrel-cau-001-c5
   - subject: formal_causality
@@ -120,7 +130,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [135-147] "identity of cause and effect... distinction... sublated... immediacy... indifferent..."
+    - [136-147] The distinction of form disappears. The remaining immediacy is indifferent to the causal relation.
 
 Relations: (Relation)
 
@@ -151,7 +161,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/relation-causality.txt`
+- sourceFile: `relation-causality.txt`
 - lineStart: 148
 - lineEnd: 564
 
@@ -176,7 +186,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [150-171] "self-identity... unity indifferent to differences of form... content... contingent causality... finite substance."
+    - [151-170] Content is indifferent to the differences of form. Causality appears contingent.
 
 - c2. id: abrel-cau-002-c2
   - subject: causal_explanation_in_this_mode
@@ -185,7 +195,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [182-198] "identity of content... causality is an analytic proposition... same fact... nothing else in cause not in effect."
+    - [183-198] One fact appears twice under different determinations of form.
 
 - c3. id: abrel-cau-002-c3
   - subject: application_of_cause_effect_to_life_and_spirit
@@ -194,7 +204,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [284-291] "inadmissible application... living thing... sublates [the cause] as cause."
+    - [282-292] A living thing transforms what acts upon it and interrupts its operation as cause.
     - [339-342] "external is not the cause within spirit..."
 
 - c4. id: abrel-cau-002-c4
@@ -245,7 +255,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/relation-causality.txt`
+- sourceFile: `relation-causality.txt`
 - lineStart: 565
 - lineEnd: 780
 
@@ -270,8 +280,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [565-573] "Causality is a presupposing activity... passive substance..."
-    - [591-595] "causality alone is at the origin... substrate is passive substance..."
+    - [568-584] Causality presupposes an other which appears as passive substance.
+    - [600-607] Causality itself is substance and presupposes a passive substrate.
 
 - c2. id: abrel-cau-003-c2
   - subject: efficient_cause
@@ -280,7 +290,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [597-606] "acts upon itself as upon an other, upon the passive substance..."
+    - [609-613] The cause acts on itself as on an other.
 
 - c3. id: abrel-cau-003-c3
   - subject: passive_substance
@@ -289,8 +299,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [655-669] "passive substance... only rejoins itself... makes itself... a cause..."
-    - [671-688] "reaction... displays itself as a cause..."
+    - [690-713] In receiving its own determination the passive substance itself becomes a cause.
+    - [715-731] In reaction the received effect is also the substance’s own effect.
 
 - c4. id: abrel-cau-003-c4
   - subject: violence
@@ -299,8 +309,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [630-638] "Violence is the appearance of power..."
-    - [649-651] "through violence... passive substance... posited as what it is in truth..."
+    - [652-660] Violence is the external appearance of power.
+    - [681-688] Violence exposes the posited character of what previously appeared immediate.
 
 - c5. id: abrel-cau-003-c5
   - subject: conditioned_causality
@@ -309,7 +319,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [747-756] "in conditioned causality... refers back to itself in the effect..."
+    - [762-767] In conditioned causality the cause refers to itself in its effect.
     - [774-780] "activity... is bent around and becomes an action that returns to itself, an infinite reciprocal action."
 
 Relations: (Relation)

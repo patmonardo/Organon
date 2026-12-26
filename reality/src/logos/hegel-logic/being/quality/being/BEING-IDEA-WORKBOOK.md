@@ -4,9 +4,19 @@ Part: `IDEA. BEING`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does the difference between being and nothing enter?**
+>
+> A difference in the act of intending the two can coexist with the absence of a distinguishing determination in their content.
+>
+> **Test in experience** — Try to supply a distinguishing mark and say at what word the description acquires a determination.
+>
+> [Ground](being.txt#L4-L11) · [Development](nothing.txt#L9-L20) · [Chapter](../BEING-WORKBOOK.md) · [Part A](BEING-PART-A-WORKBOOK.md) · [Part B](BEING-PART-B-WORKBOOK.md) · [Part C](BEING-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

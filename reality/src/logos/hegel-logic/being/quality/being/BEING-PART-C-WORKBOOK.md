@@ -4,9 +4,19 @@ Part: `C. BECOMING`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does becoming yield existence?**
+>
+> Each direction of transition loses itself in its opposite. When the vanishing itself vanishes, the unity of the two moments subsists in the form of being.
+>
+> **Test in experience** — Follow coming to be and passing away through a single change. What is present once the change has occurred?
+>
+> [Ground](becoming.txt#L6-L22) · [Development](becoming.txt#L75-L109) · [Chapter](../BEING-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -41,7 +51,7 @@ Authority: original source text only
 Scope:
 
 - file: `becoming.txt`
-- fixed range: lines `1-118`
+- fixed range: lines `1-110`
 - pass policy: lock spans first, then first-order claim extraction
 
 Decision:
@@ -55,9 +65,9 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/becoming.txt`
-- lineStart: 12
-- lineEnd: 30
+- sourceFile: `becoming.txt`
+- lineStart: 4
+- lineEnd: 22
 
 Summary:
 
@@ -78,8 +88,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [14-18] truth is not either side alone, but passed-over relation between being and nothing.
-    - [27-30] truth is becoming as immediate vanishing of one into the other.
+    - [6-10] truth is not either side alone, but passed-over relation between being and nothing.
+    - [19-22] truth is becoming as immediate vanishing of one into the other.
 
 - c2. id: being-bec-001-c2
   - subject: being_and_nothing
@@ -88,7 +98,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [20-25] not the same as undifferentiated identity; distinct yet inseparable and mutually vanishing.
+    - [12-17] not the same as undifferentiated identity; distinct yet inseparable and mutually vanishing.
 
 Claim ↔ key point map:
 
@@ -115,9 +125,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/becoming.txt`
-- lineStart: 32
-- lineEnd: 81
+- sourceFile: `becoming.txt`
+- lineStart: 24
+- lineEnd: 73
 
 Summary:
 
@@ -138,7 +148,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [34-45] becoming as determinate unity where moments are distinguished yet sublated.
+    - [26-37] becoming as determinate unity where moments are distinguished yet sublated.
 
 - c2. id: being-bec-002-c2
   - subject: becoming
@@ -147,7 +157,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [56-64] doubled determination into transitions from nothing->being and being->nothing.
+    - [48-56] doubled determination into transitions from nothing->being and being->nothing.
 
 - c3. id: being-bec-002-c3
   - subject: coming_to_be_and_ceasing_to_be
@@ -156,7 +166,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [66-81] opposite directions paralyze/interpenetrate; each sublates itself in itself.
+    - [58-73] opposite directions paralyze/interpenetrate; each sublates itself in itself.
 
 Claim ↔ key point map:
 
@@ -184,9 +194,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being/becoming.txt`
-- lineStart: 83
-- lineEnd: 117
+- sourceFile: `becoming.txt`
+- lineStart: 75
+- lineEnd: 109
 
 Summary:
 
@@ -207,7 +217,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [85-92] equilibrium and collapse of ceaseless unrest into quiescent result.
+    - [77-84] equilibrium and collapse of ceaseless unrest into quiescent result.
 
 - c2. id: being-bec-003-c2
   - subject: result_of_becoming
@@ -216,7 +226,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [103-110] result is not nothing but the unity become quiescent simplicity.
+    - [95-102] result is not nothing but the unity become quiescent simplicity.
 
 - c3. id: being-bec-003-c3
   - subject: becoming_transition_result
@@ -225,7 +235,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [112-117] explicit conclusion: becoming as transition into this unity is existence.
+    - [104-109] explicit conclusion: becoming as transition into this unity is existence.
 
 Claim ↔ key point map:
 

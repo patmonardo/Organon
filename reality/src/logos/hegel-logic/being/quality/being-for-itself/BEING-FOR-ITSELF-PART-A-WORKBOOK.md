@@ -4,9 +4,19 @@ Part: `A. BEING-FOR-ITSELF`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does self-reference take the form of the one?**
+>
+> Otherness is retained as a moment of the return to self. In immediate form the resulting unity appears as a one that excludes.
+>
+> **Test in experience** — Draw the boundary of a unit. Which reference to what lies outside was needed to draw it?
+>
+> [Ground](being-for-itself.txt#L22-L33) · [Development](being-for-itself.txt#L194-L230) · [Chapter](../BEING-FOR-ITSELF-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being-for-itself/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -58,8 +68,8 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
-- lineStart: 49
+- sourceFile: `being-for-itself.txt`
+- lineStart: 22
 - lineEnd: 230
 
 Summary:
@@ -112,11 +122,11 @@ Claim ↔ key point map:
 Relations: (Relation)
 
 - r1. type: refines
-  - targetEntryId: c-c-002
+  - targetEntryId: exist-inf-c-002
   - note: Part A opening specifies the sphere that follows Existence's true infinite closure.
   - sourceClaimIds: [`bfs-a-c1`]
   - sourceKeyPointIds: [`k1`]
-  - targetClaimIds: [`c-c-002-c1`]
+  - targetClaimIds: [`exist-inf-c-002-c1`]
   - logicalOperator: presuppositional_link
   - analysisMode: first_order_claim_projection
 
@@ -138,7 +148,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 104
 - lineEnd: 113
 
@@ -187,7 +197,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 114
 - lineEnd: 123
 
@@ -236,7 +246,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 123
 - lineEnd: 128
 
@@ -285,7 +295,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 129
 - lineEnd: 133
 
@@ -334,7 +344,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 139
 - lineEnd: 147
 
@@ -383,7 +393,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 158
 - lineEnd: 193
 
@@ -442,7 +452,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 194
 - lineEnd: 205
 
@@ -491,7 +501,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 205
 - lineEnd: 214
 
@@ -540,7 +550,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 215
 - lineEnd: 230
 

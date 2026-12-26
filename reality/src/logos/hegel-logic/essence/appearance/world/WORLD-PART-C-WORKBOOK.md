@@ -4,6 +4,16 @@ Part: `C. THE DISSOLUTION OF APPEARANCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What remains when the two worlds lose their separation?**
+>
+> The form that divided them proves to be their connecting reference. Their unity takes the form of essential relation.
+>
+> **Test in experience** — Identify a determination assigned to each world and test whether either can be stated independently.
+>
+> [Ground](disappearance.txt#L4-L27) · [Development](disappearance.txt#L95-L123) · [Chapter](../WORLD-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -61,7 +71,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/disappearance.txt`
+- sourceFile: `disappearance.txt`
 - lineStart: 4
 - lineEnd: 21
 
@@ -140,7 +150,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/disappearance.txt`
+- sourceFile: `disappearance.txt`
 - lineStart: 22
 - lineEnd: 55
 
@@ -221,7 +231,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/disappearance.txt`
+- sourceFile: `disappearance.txt`
 - lineStart: 56
 - lineEnd: 76
 
@@ -303,7 +313,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/disappearance.txt`
+- sourceFile: `disappearance.txt`
 - lineStart: 77
 - lineEnd: 100
 
@@ -384,7 +394,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/world/disappearance.txt`
+- sourceFile: `disappearance.txt`
 - lineStart: 101
 - lineEnd: 123
 

@@ -4,6 +4,16 @@ Part: `A. IDENTITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes identity an activity?**
+>
+> Reflection produces its self-equality by the sublation of determinateness within itself. Mere separation would leave the other standing outside.
+>
+> **Test in experience** — Compare removing a difference by omission with showing how a form preserves itself through that difference.
+>
+> [Ground](identity.txt#L4-L16) · [Development](identity.txt#L18-L33) · [Chapter](../FOUNDATION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -41,12 +51,12 @@ Authority: original source text only
 Scope:
 
 - file: `identity.txt`
-- active range: lines `34-63` (conceptual Identity segment used in this pass)
+- active range: lines `4-33` (conceptual Identity segment used in this pass)
 
 Decision:
 
 - Fresh TopicMap analysis from source text only.
-- Opening lines `3-36` are deferred from this workbook pass as Idea-level framing (candidate for IDEA workbook later).
+- The separate introduction in `foundation-idea.txt` are deferred from this workbook pass as Idea-level framing (candidate for IDEA workbook later).
 - Keep claim count minimal and non-redundant.
 - Adopt pseudo-Cypher KG labels in entry headers: `Key points: (KeyPoint)`, `Claims: (Claim)`, `Relations: (Relation)`.
 - Keep this pass in Dhyana-stage discipline: no Ground handoff claims are accepted from Part A without contradiction-resolution gates in downstream workbooks.
@@ -57,9 +67,9 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/foundation/identity.txt`
-- lineStart: 34
-- lineEnd: 63
+- sourceFile: `identity.txt`
+- lineStart: 4
+- lineEnd: 33
 
 Summary:
 
@@ -81,7 +91,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [41-46] self-identity is immediacy of reflection and pure production from itself and in itself.
+    - [11-16] self-identity is immediacy of reflection and pure production from itself and in itself.
 
 - c2. id: found-ide-001-c2
   - subject: essential_identity
@@ -90,7 +100,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [48-54] denial of abstract identity produced by relative negation that leaves the other outside.
+    - [18-24] denial of abstract identity produced by relative negation that leaves the other outside.
 
 - c3. id: found-ide-001-c3
   - subject: being_and_its_determinateness
@@ -99,7 +109,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [56-63] being and every determinateness are sublated in themselves; simple negativity is identity and still the same as essence.
+    - [26-33] being and every determinateness are sublated in themselves; simple negativity is identity and still the same as essence.
 
 Claim ↔ key point map:
 
@@ -111,7 +121,12 @@ Relations: (Relation)
 
 - r1. type: transitions_to
   - targetEntryId: found-dif-a-001
-  - note: closure of Identity hands off to Difference as the next essentiality.
+  - note: Identity is self-produced through negation. Difference must now be examined within that movement.
+  - sourceClaimIds: [`found-ide-001-c3`]
+  - sourceKeyPointIds: [`k3`, `k4`]
+  - targetClaimIds: [`found-dif-a-001-c1`]
+  - logicalOperator: sequential_transition
+  - analysisMode: first_order_claim_projection
 
 Review outcome:
 

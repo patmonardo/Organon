@@ -2,10 +2,12 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { generateApplication, installComponents } from '../src/generator/application/idea';
 import { generateRuntime } from '../src/generator/application/runtime';
 import { runtimeSources } from '../src/generator/template/runtime';
+import { logic } from '../examples/studio/logic';
+import { model } from '../examples/studio/model';
 import { agent } from '../examples/studio/agent';
 import { suppliers } from '../examples/studio/suppliers';
 import { shell } from '../examples/studio/shell';
@@ -28,6 +30,9 @@ import { defineModel, count } from '../examples/studio/app/runtime/sdsl';
 import { SqlEngine } from '../examples/studio/app/runtime/execution';
 import Home from '../examples/studio/app/page';
 import RuntimePage from '../examples/studio/app/(host)/runtime/page';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ host: 'example.org' }) }));
 
 let root: string;
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'organon-runtime-')); });
@@ -175,18 +180,20 @@ it('protects an edited Prisma schema before updating or removing its application
   expect(read('app/model/suppliers.ts')).toContain('SupplierModel');
 });
 
-it('links to each installed Plugin from Studio', () => {
-  const installed = { ...studio, components: [monitor, catalog, shell, agent, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
+it('installs the Studio Plugins and puts studies and Oculus Frames on Home', () => {
+  const installed = { ...studio, components: [monitor, catalog, logic, model, agent, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'monitor', kind: 'specialized', name: 'Monitor', href: '/monitor', section: 'System' },
     { id: 'catalog', kind: 'specialized', name: 'Catalog', href: '/catalog', section: 'System',
       components: [
         { id: 'grammar', name: 'Pinakes grammar', href: '/catalog/grammar' },
-        { id: 'logic', name: 'Logic Machine', href: '/catalog/logic' },
+        { id: 'logic', name: 'Logic', href: '/catalog/logic' },
       ] },
-    { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
+    { id: 'logic', kind: 'specialized', name: 'Logic', href: '/logic', section: 'System' },
+    { id: 'model', kind: 'specialized', name: 'Model', href: '/model', section: 'System' },
     { id: 'agent', kind: 'specialized', name: 'Agent', href: '/agent', section: 'System' },
+    { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
     { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
     { id: 'baseframe', kind: 'specialized', name: 'BaseFrame', href: '/baseframe', section: 'Design' },
     { id: 'metaframe', kind: 'specialized', name: 'MetaFrame', href: '/metaframe', section: 'Design' },
@@ -199,9 +206,20 @@ it('links to each installed Plugin from Studio', () => {
       components: [{ id: 'dashboard', name: 'Supplier dashboard', href: '/suppliers/dashboard' }] },
   ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('13 plugins installed');
-  expect(html).toContain('href="/agent"');
-  expect(html).toContain('href="/monitor"');
+  expect(html).toMatch(/<h1[^>]*>Studio<\/h1>/);
+  expect(html).toContain('href="/catalog?view=dataset"');
+  const featured = html.match(/<nav [^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
+  expect([...featured.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual([
+    '/logic', '/logic?study=concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md',
+    '/model', '/model?entry=kant-trans-principles-schema',
+    '/agent', '/agent?verse=3.27&amp;study=inquiry',
+  ]);
+  for (const page of ['catalog', 'runtime', 'monitor', 'shell']) {
+    expect(html).not.toContain('href="/' + page + '"');
+  }
+  expect(html).toContain('Oculus Frames');
+  expect(html).toContain('href="/baseframe?study=bibframe&amp;view=corpus&amp;word=Hegel"');
+  expect(html).toContain('href="/logicframe?study=dhatu&amp;mode=grammar"');
   expect(html).not.toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');
   expect(html).toContain('href="/baseframe"');
@@ -211,15 +229,17 @@ it('links to each installed Plugin from Studio', () => {
   expect(html).toContain('href="/algorithms"');
   expect(html).toContain('href="/analytics"');
   expect(html).toContain('href="/automation"');
-  expect(html).toContain('href="/shell"');
-  expect(html).toContain('href="/catalog"');
   expect(html).not.toContain('href="/supplier-dashboard"');
   expect(html).toContain('href="/suppliers"');
   expect(html).not.toContain('app/runtime/');
 });
 
-it('uses the installed schema, React controls and adapter to show the Studio inventory', () => {
-  const html = renderToStaticMarkup(RuntimePage());
+it('keeps Runtime navigation and contracts readable without checkout access', async () => {
+  const html = renderToStaticMarkup(await RuntimePage({ searchParams: Promise.resolve({}) }));
+  expect(html).toContain('Studio bootstrap');
+  expect(html).toContain('Source location unavailable');
+  expect(html).toContain('href="/runtime?method=agent.claim"');
+  expect(html).toContain('href="/model?plugin=baseframe"');
   expect(html).toContain('/studio/baseframe/collect');
   expect(html).toContain('gds.collections.baseframe.collect');
   expect(html).toContain('/monitor?method=baseframe.collect');

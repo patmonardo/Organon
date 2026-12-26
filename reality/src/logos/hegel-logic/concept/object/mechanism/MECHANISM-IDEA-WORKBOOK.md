@@ -4,9 +4,19 @@ Part: `IDEA. MECHANISM COORDINATION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What does the interaction disclose about the objects?**
+>
+> The connection assumed external to each object returns as a law of the process in which each has a place.
+>
+> **Test in experience** — Compare treating a device as one object and tracing the interactions among its parts.
+>
+> [Ground](object.txt#L12-L34) · [Development](process.txt#L433-L455) · [Chapter](../MECHANISM-WORKBOOK.md) · [Part A](MECHANISM-PART-A-WORKBOOK.md) · [Part B](MECHANISM-PART-B-WORKBOOK.md) · [Part C](MECHANISM-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

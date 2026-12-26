@@ -4,9 +4,19 @@ Part: `B. CONTINUOUS AND DISCRETE MAGNITUDE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What holds discrete units together?**
+>
+> The many count as units of one magnitude only through a common unity that continues across them.
+>
+> **Test in experience** — Count a row first as strokes and then as pairs. State what stayed continuous in each count.
+>
+> [Ground](magnitude.txt#L4-L21) · [Development](magnitude.txt#L32-L58) · [Chapter](../PURE-QUANTITY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/magnitude.txt`
+- sourceFile: `magnitude.txt`
 - lineStart: 4
 - lineEnd: 24
 
@@ -104,7 +114,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/magnitude.txt`
+- sourceFile: `magnitude.txt`
 - lineStart: 26
 - lineEnd: 34
 
@@ -153,7 +163,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/magnitude.txt`
+- sourceFile: `magnitude.txt`
 - lineStart: 35
 - lineEnd: 58
 

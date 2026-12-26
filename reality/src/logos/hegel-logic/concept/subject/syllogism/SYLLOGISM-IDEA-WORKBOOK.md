@@ -4,9 +4,19 @@ Part: `IDEA. SYLLOGISM`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does the universal enter an inference from singulars?**
+>
+> Collecting instances already uses a genus. The mark’s belonging to that genus is a further question that counting alone leaves open.
+>
+> **Test in experience** — Exchange the places of two terms. Which relation was carried by their position alone?
+>
+> [Ground](existence.txt#L4-L36) · [Development](reflection.txt#L277-L320) · [Chapter](../SYLLOGISM-WORKBOOK.md) · [Part A](SYLLOGISM-PART-A-WORKBOOK.md) · [Part B](SYLLOGISM-PART-B-WORKBOOK.md) · [Part C](SYLLOGISM-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -58,9 +68,9 @@ Decision:
 
 Span:
 
-- sourceFile: `src/logos/hegel-logic/concept/subject/syllogism/syllogism-idea.txt`
+- sourceFile: `syllogism-idea.txt`
 - lineStart: 1
-- lineEnd: 152
+- lineEnd: 151
 
 Summary:
 
@@ -81,8 +91,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.86
   - evidence:
-    - [2-37] opening determination of immediate/formal syllogism and dialectical movement of mediation.
-    - [874-895] transition from formal figures to syllogism of reflection.
+    - [existence.txt:2-37] opening determination of immediate/formal syllogism and dialectical movement of mediation.
+    - [existence.txt:874-895] transition from formal figures to syllogism of reflection.
 
 - c2. id: syl-idea-001-c2
   - subject: fourth_figure_mathematical_syllogism
@@ -91,7 +101,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.86
   - evidence:
-    - [785-873] explicit fourth figure U-U-U and its role.
+    - [existence.txt:785-873] explicit fourth figure U-U-U and its role.
 
 Relations: (Relation)
 

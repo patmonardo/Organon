@@ -4,6 +4,16 @@ Status: active
 Scope: chapter-level idea structure only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What belongs to exposition itself?**
+>
+> Giving the whole a determinate expression makes the status of that determination a question for the exposition.
+>
+> **Test in experience** — Distinguish a description imposed by a spectator from a determination exhibited by the object itself.
+>
+> [Ground](exposition.txt#L3-L25) · [Development](attribute.txt#L72-L96) · [Chapter](../ABSOLUTE-WORKBOOK.md) · [Part A](ABSOLUTE-PART-A-WORKBOOK.md) · [Part B](ABSOLUTE-PART-B-WORKBOOK.md) · [Part C](ABSOLUTE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`

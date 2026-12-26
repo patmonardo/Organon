@@ -4,6 +4,16 @@ Part: `B. DETERMINATE GROUND`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why must the complete ground turn to conditions?**
+>
+> The ground-connection includes a reference to another that the content taken alone cannot supply. This is conditioning mediation.
+>
+> **Test in experience** — Test an explanation by restating the fact in its terms. Which independent condition still has to be supplied?
+>
+> [Ground](determinate.txt#L6-L30) · [Development](determinate.txt#L370-L396) · [Chapter](../GROUND-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -58,7 +68,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/determinate.txt`
+- sourceFile: `determinate.txt`
 - lineStart: 4
 - lineEnd: 104
 
@@ -134,7 +144,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/determinate.txt`
+- sourceFile: `determinate.txt`
 - lineStart: 105
 - lineEnd: 230
 
@@ -211,9 +221,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/ground/determinate.txt`
+- sourceFile: `determinate.txt`
 - lineStart: 231
-- lineEnd: 397
+- lineEnd: 396
 
 Summary:
 
@@ -257,7 +267,7 @@ Claims: (Claim)
   - confidence: 0.98
   - evidence:
     - [361-383] real ground's externality is restored into self-mediating identity where formal and real ground interpenetrate.
-    - [384-397] total ground-connection is presupposing reflection and takes on the determination of conditioning mediation.
+    - [384-396] total ground-connection is presupposing reflection and takes on the determination of conditioning mediation.
 
 Relations: (Relation)
 

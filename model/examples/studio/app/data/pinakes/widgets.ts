@@ -71,7 +71,29 @@ export const widgets = [
     related: ['baseframe.collect'],
   },
   {
-    id: 'tokens', owner: 'logicframe', name: 'Token inspector',
+    id: 'grammar', monitored: true, owner: 'logicframe', name: 'Feature Grammar',
+    question: 'How do the relative clause and homage agree?',
+    query: 'study=dhatu&mode=grammar',
+    model: { mode: 'Studio', input: 'The Corpus tokens and feature grammar of Dhātu 1.01.' },
+    view: { file: 'feature-grammar', component: 'FeatureGrammar' },
+    controller: [{ event: 'Parse grammar', target: 'logicframe.parseDhatu' }],
+    try: 'Select yaḥ and tasmai. Compare their cases and follow number and gender into the sentence.',
+    evidence: 'Local NLTK returns the parse tree, token spans, features and semantics before the Logic checks.',
+    related: [],
+  },
+  {
+    id: 'dhatu', monitored: true, owner: 'logicframe', name: 'LogicFrame Major Mode',
+    question: 'Does the verse identify the teacher?',
+    query: 'study=dhatu',
+    model: { mode: 'Studio', input: 'Dhātu 1.01 with editable tokens, feature grammar, theories, valuation and goal.' },
+    view: { file: 'major-mode', component: 'MajorMode' },
+    controller: [{ event: 'Check study', target: 'logicframe.checkDhatu' }],
+    try: 'Check the shared witness. Add the Buddha identification to the goal and check again.',
+    evidence: 'A local NLTK tableau takes only the parsed sentence as premise. Model checks use the draft valuation.',
+    related: [],
+  },
+  {
+    id: 'tokens', monitored: true, owner: 'logicframe', name: 'Token inspector',
     question: 'Where does each token begin and end?',
     query: 'study=tokens',
     model: { mode: 'Kernel', input: 'A short text and the UTF-8 byte spans returned by the Language Component.' },
@@ -85,7 +107,7 @@ export const widgets = [
     related: ['logicframe.tokenize'],
   },
   {
-    id: 'questions', owner: 'logicframe', name: 'Supplier questions',
+    id: 'questions', monitored: true, owner: 'logicframe', name: 'Supplier questions',
     question: 'Can this question call a tool?',
     query: 'study=suppliers',
     model: { mode: 'Kernel', input: 'A short English question, a feature grammar and sample offers.' },
@@ -122,7 +144,7 @@ export const widgets = [
     related: ['baseframe.surprisal'],
   },
   {
-    id: 'algebra', owner: 'metaframe', name: 'SML algebra',
+    id: 'algebra', monitored: true, owner: 'metaframe', name: 'SML algebra',
     question: 'How does a derivative compare with a step?',
     query: 'study=sml&perspective=algebra',
     model: { mode: 'Studio', input: 'A polynomial expression from an SML schema.' },
@@ -138,7 +160,7 @@ export const widgets = [
     related: [],
   },
   {
-    id: 'cases', owner: 'metaframe', name: 'SML cases',
+    id: 'cases', monitored: true, owner: 'metaframe', name: 'SML cases',
     question: 'Can a single case refute the claim?',
     query: 'study=sml&perspective=cases',
     model: { mode: 'Studio', input: 'The assumptions and equality in an SML claim.' },
@@ -153,7 +175,7 @@ export const widgets = [
     related: [],
   },
   {
-    id: 'pure-rsx', owner: 'metaframe', name: 'Pure RSX reading',
+    id: 'pure-rsx', monitored: true, owner: 'metaframe', name: 'Pure RSX reading',
     question: 'What expression tree does SML produce?',
     query: 'study=sml&perspective=rsx',
     model: { mode: 'Studio', input: 'One SML schema, including its definitions and assumptions.' },
@@ -169,7 +191,7 @@ export const widgets = [
     related: [],
   },
   {
-    id: 'hol', owner: 'metaframe', name: 'HOL Light export',
+    id: 'hol', monitored: true, owner: 'metaframe', name: 'HOL Light export',
     question: 'What goal would HOL Light receive?',
     query: 'study=sml&perspective=hol',
     model: { mode: 'Export', input: 'A typed SML equality and its assumptions.' },
@@ -184,7 +206,7 @@ export const widgets = [
     related: [],
   },
   {
-    id: 'maxima', owner: 'metaframe', name: 'Maxima transformations',
+    id: 'maxima', monitored: true, owner: 'metaframe', name: 'Maxima transformations',
     question: 'How does Maxima factor this polynomial?',
     query: 'study=sml&perspective=maxima',
     model: { mode: 'Maxima', input: 'A polynomial and a selected symbolic operation.' },
@@ -283,6 +305,23 @@ export const widgets = [
     related: ['graphframe.collect'],
   },
 ] as const satisfies readonly Studio.Widget[];
+
+export const monitoredWidgets = widgets.filter(widget => 'monitored' in widget);
+export type MonitoredWidgetId = typeof monitoredWidgets[number]['id'];
+export const monitoredActions = [...new Set(monitoredWidgets.flatMap(widget =>
+  widget.controller.map(({ target }) => target).filter(target => target !== 'local')))];
+
+export function watchWidget(target: string) {
+  return monitoredWidgets.find(w => w.id === target || w.controller.some(c => c.target !== 'local' && c.target === target));
+}
+
+// Only the declared event can match a Server Action. Related API names
+// describe possible work, and a single Widget may have several bindings.
+export function watchesEvent(target: string, widget: MonitoredWidgetId, event: string) {
+  if (!target || target === widget) return true;
+  return monitoredWidgets.find(w => w.id === widget)?.controller.some(c =>
+    c.event === event && c.target !== 'local' && c.target === target) ?? false;
+}
 
 export type WidgetId = typeof widgets[number]['id'];
 type Interaction<Id extends WidgetId> = Extract<typeof widgets[number], { id: Id }>['controller'][number];

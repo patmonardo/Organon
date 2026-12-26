@@ -2,6 +2,29 @@
 
 Studio is the Application. Suppliers is its first Plugin. The Dashboard
 and sidebar both read the generated [Plugin catalog](app/components.ts).
+On Home, choose **Logic**, **Model** or **Agent** to open the application,
+or select the question below its name to start a study. Each **Oculus Frame**
+pairs the Frame with a working example from its Widget declarations.
+
+The System menu places **Logic → Model → Agent** together above Shell.
+[Model](http://localhost:3000/model) opens the local
+[Kant Workbooks](../../../reality/src/logos/kant-logic/KANT-WRAPUP-STUDY-MAP.md)
+at the fourfold judged object in Logogenesis. Select **Relation** and follow
+Judgment, Categories, Schema and Principle to the Analogies of Experience.
+This sequence is a Studio reading guide. **Workbook relations** displays the
+authors’ recorded links and flags unresolved references separately.
+
+Choose a Workbook or search its entry titles and IDs. Select a claim to
+see its cited lines, labeled by source, distillation, Workbook or study note.
+Model preserves the recorded review status and flags invalid ranges without
+truncating them. Both [entries](http://localhost:3000/model?entry=kant-trans-principles-schema)
+and [claims](http://localhost:3000/model?claim=kant-trans-principles-schema-c2)
+can be bookmarked.
+
+**[Plugin inspector](http://localhost:3000/model?plugin=model)** opens Model’s
+MVC classes. Choose any installed Plugin or call `api.model.inspect({ plugin: 'suppliers' })`.
+Class links open the local source. Generator markers identify generated files.
+When source is unavailable, the installed names remain browsable.
 
 Open [Agent](http://localhost:3000/agent?verse=3.27) to read the
 [Kośa Workbooks](../../../reality/src/logos/kosa-logic/workbooks/README.md#read-in-studio),
@@ -9,7 +32,7 @@ trace a claim to a numbered study and draft a judgment.
 
 ## Studio Catalog
 
-Choose **Browse Studio Catalog** on the Dashboard or open
+Choose **Catalog** in the sidebar and select **Studio**, or open
 [Catalog → Studio](http://localhost:3000/catalog?view=studio).
 Studio is a top-level catalog namespace. Its catalogs share the existing declarations.
 
@@ -271,8 +294,15 @@ returns the design and Agent context without supplier rows.
 
 ## Runtime Browser
 
-Open [Runtime](http://localhost:3001/runtime) for the installed modules or
-choose **Code map** to follow a Plugin or a concern across packages.
+Open [Runtime](http://localhost:3000/runtime) to follow Studio’s installation
+from its Application Idea to the generated Plugin catalog and API bindings.
+Each installed module opens its source file. Search by method, directory path
+or Kernel model, or select a Plugin. The selected method has a shareable URL,
+for example [baseframe.collect](http://localhost:3000/runtime?method=baseframe.collect).
+Its binding opens the generated TypeScript line. Inspect MVC opens the Plugin
+in Model. Frame collectors also link to their examples in Monitor.
+
+Choose **Code map** to follow a Plugin or a concern across packages.
 The [Studio review](CODE-REVIEW.md) gives a guided reading and the open findings.
 From a selected Monitor exchange, **Browse code** opens the matching contract
 in a separate tab. The link carries only the model ID. Shared Form operations
@@ -333,12 +363,13 @@ item. Component and method names must be distinct within a Plugin.
 
 ### Logic · Inspect a Form and its compiler
 
-[Catalog → Logic](http://localhost:3000/catalog/logic) opens a read-only
+[Logic](http://localhost:3000/logic) opens a read-only
 simulation on the local Studio server. The [reader](app/data/pinakes/workbooks.ts)
 loads the source-guided chapter Workbooks directly under the nine divisions of
 [Being, Essence and Concept](../../../reality/src/logos/hegel-logic). Each entry
 supplies a candidate Form. The Workbook retains its claims and review status.
-Catalog provides the MVC interface. The compiler runs in Studio and returns
+The Logic Plugin owns the MVC interface. Catalog still forwards existing links.
+The compiler runs in Studio and returns
 a candidate relation for inspection. Generating TypeScript in
 `logic/src/compiler` and supplying the [dialectical Form engines](../../../logic/src/relative/form/dialectic/)
 remain future work.
@@ -352,6 +383,28 @@ remain future work.
 3. **Examine warrant** shows what the binding establishes. The simulation
    leaves logical necessity open. **Inspect references** lists pending links
    and rejected references separately.
+
+### Logic · Test an inference
+
+Open [Induction](http://localhost:3000/logic?study=concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md).
+Follow **Measure** and **Law** to compare what a coefficient, an observed
+regularity and a proof of necessity each contribute. The two sample rules
+use invented values. These studies are Organon readings awaiting review.
+
+Withdraw `syllo-ref-b-003-c3` and open the uncited passage. The link to
+Analogy survives while the two references to the presupposition lose a
+claim. Restore it to see the original coverage. The same local operation
+is available through the generated API.
+
+```ts
+await api.logic.inference({ entry: 'syllo-ref-b-003', without: 'syllo-ref-b-003-c3' })
+```
+
+[Reality](../../../reality/src/logos/hegel-logic/inference.ts) reads the
+Workbooks and checks the source ranges. The [Logic processor](../../../logic/src/relative/inference.ts)
+reports direct references and uncited lines within the selected Part entry.
+An uncited passage is a question for the reader. Full coverage leaves the
+warrant open. The operation never edits the Workbook.
 
 ### BIBFRAME · Follow a contribution
 
@@ -451,6 +504,41 @@ Reopen Monitor and compare **Returned rows** with **Contributing paths**.
 Expand the GQL to find the grouping key. The request identifies a Kernel
 contract. Several methods can share it, and a replay reuses a recorded reply.
 The Agent checks the reply separately after the wire returns.
+
+### Pinakes Dataset
+
+Select **Pinakes · Organon Directory** above the Catalog title to open
+[the Dataset](http://localhost:3000/catalog?view=dataset). Studio builds the
+[graph](app/data/pinakes/dataset.ts) from installed Plugins, local Components,
+methods, MVC source paths, Widgets and their declared actions. Paths distinguish
+the API method `/studio/baseframe/collect` from the server action
+`/studio/baseframe/actions/collect`. Follow either link back to Directory GQL.
+
+Build the [Rust study](../../../gds/examples/dataset_pinakes.rs) from the
+workspace root. Run the optional CLI commands from the Studio directory.
+
+```sh
+cargo build --locked -p gds --example dataset_pinakes
+cd model/examples/studio
+corepack pnpm pinakes --dataset
+corepack pnpm pinakes --dataset --save
+```
+
+The local Studio server passes the current graph to a fixed native executable.
+A named `pinakes` Dataset holds the Nodes, Links and three live Frame artifacts.
+
+- BaseFrame follows each directed Link and preserves its identity and Path.
+- MetaFrame compares the declared owner with the source of a containment Link.
+  For a Widget reference it compares the declared name with the destination.
+- LogicFrame admits the resulting Boolean Feature over one Corpus Document
+  per Link. Each Document records both endpoints and the declaration. The
+  sentence `all x.Agrees(x)` ranges over these declarations. Execution of
+  a Widget or a Kernel operation needs separate evidence.
+
+Studio checks every result against its original Link and Corpus source hash.
+Browsing leaves the checkout unchanged. Each `--save` writes a separate
+verified stage under `target/pinakes/studio-*/.frame`. This preserves the
+Frame records for inspection. Live objects last for one native run.
 
 ### Registry and coverage
 
@@ -665,9 +753,47 @@ control that session. Supplier methods use Studio's Prisma Repository.
 
 ## Monitor
 
-Open **Monitor** at the bottom right of any Studio page or use the
-[full inspector](http://localhost:3000/monitor). The panel stays connected
-while minimized. **Disconnect wire** stops this tab's subscription.
+Catalog declares what Studio can do. [Runtime](http://localhost:3000/runtime)
+shows how Studio installed those declarations. [Monitor](http://localhost:3000/monitor)
+shows what happened during an interaction. Start from any of the three and
+follow the same names through a running example.
+
+### Choose what to watch
+
+| Start in Catalog | What Monitor records | Who shares it |
+| --- | --- | --- |
+| [Studio → Widgets → Token inspector](http://localhost:3000/catalog?view=studio&section=widgets&widget=tokens) → **Watch in Monitor** | Instrumented actions for this Widget, including local selections | This tab |
+| [Studio → Server actions](http://localhost:3000/catalog?view=studio&section=actions) → **Watch in Monitor** beside `logicframe.tokenize` | Only Widget events bound to this Server Action | This tab |
+| [Pinakes → logicframe.tokenize](http://localhost:3000/catalog?view=pinakes&method=logicframe.tokenize) → **Watch Kernel calls** → **Apply watch** | Calls matching `gds.collections.language.tokenize` on the Studio wire | The browser session |
+
+Open **Monitor** at the bottom right of any local Studio page or use the
+[full inspector](http://localhost:3000/monitor). First opening starts both
+Widget recording and the Kernel connection. Minimizing keeps both active.
+The two status buttons show the current selections and switch views.
+The Studio and Kernel selections are independent. Changing either affects
+new activity and keeps the earlier history.
+
+**Studio** reads the [Widget declarations](app/data/pinakes/widgets.ts).
+Choose **All instrumented Widgets**, one Widget or a declared Server Action.
+**Stop recording** affects only this tab's Widget history. **Disconnect wire**
+ends this tab's Kernel subscription. These choices survive reloading and
+reopening Monitor in the same tab. Use **Start recording** and **Connect wire**
+to restore them. The tab stores preferences in session storage.
+
+**Kernel** reads the [method directory](app/data/pinakes/methods.ts).
+A link from Catalog or Runtime proposes a method. Review the models and
+choose **Apply watch** in the full inspector to change the shared session.
+Use **All Kernel calls** to reset it. Resume before changing the watch.
+The server checks the [application address and contract](app/data/pinakes/runtime-contract.ts)
+when each call arrives. Other calls run normally, bypassing recording and
+Pause. A Frame example must match the active watch. Explicit **Mock preview**,
+**Live catalog** and **Replay** commands always enter Monitor.
+
+A shared contract limits what we can infer. For example, both
+`analytics.query` and `catalog.preview` can issue `gds.form_eval.preview`.
+Either method's watch can capture that request. **Related Pinakes methods**
+lists possible callers. To follow a particular interaction, use the action
+ID linking the two histories.
 
 ### Studio · Widget actions
 
@@ -692,7 +818,8 @@ last 64 action summaries in tab memory. Reloading clears them. **Stop recording*
 and **Clear events** apply to this history only. Source text stays out of
 these summaries. Kernel request details can contain the original input.
 
-Use `useWidgetMonitor(widgetId)` with the Pinakes entry ID. Call `local` in
+To instrument a Widget, set `monitored: true` on its declaration and use
+`useWidgetMonitor(widgetId)` with the Pinakes entry ID. Call `local` in
 the user handler or wrap the Server Function with `rpc`. For Kernel work,
 forward the optional action ID through the Controller to `withApi`. The
 Monitor matches IDs within the session. Unlinked, cleared or evicted requests
@@ -700,8 +827,9 @@ cannot be inferred from timing or method names.
 
 ### Kernel · Requests
 
-The [Monitor session](app/server/monitor.ts) observes **Absolute Form** and
-**Collections** calls from all five Frames through the Kernel Monitor in Absolute Core.
+The [Monitor session](app/server/monitor.ts) observes requests routed through
+its Kernel port. This includes **Absolute Form** and **Collections** calls
+from all five Frames. To try the steps below, select **All Kernel calls**.
 Live, mock and replay identify the source of each exchange. Relative Form
 and Core have no instrumentation here yet.
 
@@ -719,12 +847,26 @@ and Core have no instrumentation here yet.
    in `gds.collections.dataframe.collect`. **Step** sends it to Rust. Inspect
    **Response** for the columns, rows and plans, then **Resume**.
 
-The [local wire](app/(controller)/monitor/wire/route.ts) streams summaries
-and fetches the selected exchange on demand. The server owns credentials
-and scope. Connected tabs sharing the browser cookie share controls and
-history within one Studio process. The last disconnect cancels held calls
-and resets Pause. History stays in memory for up to a minute after disconnect
-and holds up to 32 exchanges. **Clear** removes history when idle.
+### Session lifetime and data
+
+The [wire controller](app/controller/monitor.ts) accepts local, same-origin
+requests. It streams summaries over `/monitor/wire` and fetches the selected
+exchange on demand. The server owns credentials and scope. Requests, replies
+and traces may include source text and application data. Review them before
+sharing a screenshot or trace.
+
+An HTTP-only cookie identifies a session in one Studio process. Its watch,
+Pause, controls and history are shared. While any tab stays connected,
+calls from other tabs with that cookie can still be recorded or held.
+The last disconnect cancels held calls and resets Pause. The session retains
+its watch and up to 32 exchanges in memory for up to a minute after the last
+disconnect. **Clear** removes the shared history when idle. **Clear events**
+removes only this tab's Widget summaries.
+
+If a request appears to hang, check the **held** count and choose **Step** or
+**Resume**. If a Widget has no linked requests, check both selections and the
+connection. A local action, a Server Action that uses a local process, and a
+call excluded by the watch can all legitimately have zero linked requests.
 
 ## Shell
 
@@ -905,6 +1047,40 @@ Each example opens the same [HOL Light proof](../../../gds/examples/dataset_bf_i
 It establishes a law of finite sets. The browser runs the selected image
 term locally. **Collect & verify** runs the two fixed RustScript queries on
 the Parquet sample. These are separate checks.
+
+### LogicFrame Major Mode
+
+Open [Dhātu 1.01](http://localhost:3000/logicframe?study=dhatu) from **Catalog → Logic**
+or the opening Agent Workbook. Corpus, Language and Logic are independent
+minor modes on one draft. Hiding an editor keeps its input in the study.
+The source is [VAK 1.01](../../../reality/src/logos/kosa-logic/01-dhatu/VAK_1.01.md).
+
+1. Choose **Check study** or press Ctrl/⌘ + Enter inside the editor. Inspect
+   the phrase spans, the composed semantics and the tableau for a shared witness.
+2. Choose **Identify as Buddha** and check again. The finite model satisfies
+   the stronger goal. The tableau uses only the parsed verse as its premise.
+3. Clear the model identification and check again. Compare the goal and the
+   commentary theory with the verse. Edit the grammar to test agreement.
+
+This speculative study runs [local NLTK](app/server/dhatu.py) using
+`python3 -I -B` with NLTK installed in that interpreter. The Studio action
+is visible in Monitor. It makes no Kernel calls and claims no BaseFrame or
+MetaFrame derivation. **Download** keeps the draft and the current check as
+JSON. The editor leaves the Markdown and the Agent review untouched.
+
+#### Language → Feature Grammar
+
+[Open the minor mode](http://localhost:3000/logicframe?study=dhatu&mode=grammar).
+It sends only the draft tokens and feature grammar to the local NLTK chart parser.
+Select a word or branch to inspect its span, resolved features, production and
+semantic expression. The glosses come from §3. The guided explanations describe
+the original reading and disappear when you change the grammar or tokens.
+
+**All rules** shows the productions together. **Edit rule** selects a line in
+the same draft used by Major Mode. Source links require a unique matching
+single-line production in the Workbook notation. Parse again to refresh the
+tree. **Follow the sentence into Logic** returns to the proof goal. **Check study**
+runs the full study with the current draft.
 
 ### Supplier questions in LogicFrame
 

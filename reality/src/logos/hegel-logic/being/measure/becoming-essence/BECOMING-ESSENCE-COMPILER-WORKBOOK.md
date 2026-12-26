@@ -4,9 +4,19 @@ Part: `COMPILER. BECOMING OF ESSENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Would a constant total alone establish essence?**
+>
+> Require an account of the dependence of the factors before identifying the unity as a return into itself.
+>
+> **Test in experience** — Compare an initial blank record with a result from which opposing contributions have cancelled. Which history belongs to the result?
+>
+> [Ground](indifference-inverse-ratio.txt#L200-L230) · [Development](becoming-essence.txt#L67-L92) · [Chapter](../BECOMING-ESSENCE-WORKBOOK.md) · [Part A](BECOMING-ESSENCE-PART-A-WORKBOOK.md) · [Part B](BECOMING-ESSENCE-PART-B-WORKBOOK.md) · [Part C](BECOMING-ESSENCE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/becoming-essence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for compiler-facing Becoming-Essence modeling.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

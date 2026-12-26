@@ -1,8 +1,5 @@
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
 import { applicationScope } from '@sdk/execution/application-rest';
-import { resolve } from 'node:path';
-import type { LogicStudy } from '../data/pinakes/logic';
-import { logicStudy } from '../data/pinakes/workbooks';
 import { cookies } from 'next/headers';
 import { activeMonitor, livePort, localHost, sessionCookie } from '../server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
@@ -10,6 +7,7 @@ import { ShellComponentSchema } from '@sdk/sdsl/shell-component';
 import registry from '@gds/fixtures/collections/shell/shell_components.json';
 import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
+import { loadPinakes } from '../server/pinakes';
 import { checkout } from '../server/source';
 import { methodCatalog } from '../data/pinakes/methods';
 import { registry as installed } from '../data/pinakes';
@@ -63,19 +61,17 @@ async function inspect(host: string | null, saved: boolean) {
 }
 
 export class CatalogModel {
-  static async logic({ host, query }: PluginRequest): Promise<LogicStudy> {
-    if (!localHost(host)) return { repository: null, error: 'Open this study from the local Studio checkout.' };
-    try {
-      return await logicStudy(resolve(/* turbopackIgnore: true */ process.cwd(), '../../..'),
-        typeof query.form === 'string' ? query.form : undefined,
-        typeof query.relation === 'string' ? query.relation : undefined);
-    } catch (error) {
-      return { repository: null, error: error instanceof SyntaxError ? error.message : 'The Hegel Workbooks are unavailable in this checkout.' };
-    }
-  }
-
   static grammar() {
     return { lexicon: pinakesLexicon(installed) };
+  }
+
+  static async dataset(host: string | null) {
+    if (!localHost(host)) return { dataset: null, error: 'Open the Pinakes Dataset from the local Studio checkout.' };
+    try {
+      return { dataset: await loadPinakes() };
+    } catch (cause) {
+      return { dataset: null, error: cause instanceof Error ? cause.message : 'The Pinakes Dataset is unavailable.' };
+    }
   }
 
   static methods() {

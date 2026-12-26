@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can an end exist in an external object?**
+>
+> The means belongs both to the projected end and to objective processes. Realization tests whether the end can maintain itself through those processes.
+>
+> **Test in experience** — Trace an intended use through a tool to its product. Which step depends on an independent property of the tool?
+>
+> [Ground](teleology/subjective.txt#L4-L27) · [Development](teleology/realized.txt#L574-L606) · [Part A](teleology/TELEOLOGY-PART-A-WORKBOOK.md) · [Part B](teleology/TELEOLOGY-PART-B-WORKBOOK.md) · [Part C](teleology/TELEOLOGY-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `teleology/`, not a replacement for the local idea workbook, compiler workbook, or the part workbooks.

@@ -4,6 +4,16 @@ Part: `C. DISSOLUTION OF THE THING`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does the thing dissolve into appearance?**
+>
+> The supposed independent thing has its subsistence in another. That dependence enters the determination of its own existence.
+>
+> **Test in experience** — Vary the conditions under which a property appears. Which reference to another was present in the original description?
+>
+> [Ground](dissolution.txt#L4-L27) · [Development](dissolution.txt#L87-L111) · [Chapter](../THING-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -62,7 +72,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/dissolution.txt`
+- sourceFile: `dissolution.txt`
 - lineStart: 4
 - lineEnd: 19
 
@@ -141,7 +151,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/dissolution.txt`
+- sourceFile: `dissolution.txt`
 - lineStart: 20
 - lineEnd: 55
 
@@ -221,7 +231,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/dissolution.txt`
+- sourceFile: `dissolution.txt`
 - lineStart: 56
 - lineEnd: 102
 
@@ -302,9 +312,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/dissolution.txt`
+- sourceFile: `dissolution.txt`
 - lineStart: 103
-- lineEnd: 110
+- lineEnd: 111
 
 Summary:
 
@@ -334,7 +344,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [106-109] truth is in-itself in unessentiality, subsisting in an other, indeed the absolute other, with own nothingness as substrate.
+    - [106-110] truth is in-itself in unessentiality, subsisting in an other, indeed the absolute other, with own nothingness as substrate.
 
 - c3. id: concr-dis-004-c3
   - subject: concrete_existence_so_determined
@@ -343,7 +353,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [110] "It is, therefore, appearance."
+    - [111] "It is, therefore, appearance."
 
 Claim ↔ key point map:
 

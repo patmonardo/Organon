@@ -6,7 +6,7 @@ import {
   ArrowTopRightOnSquareIcon, ChevronRightIcon, CodeBracketIcon, CubeIcon, FolderIcon, FolderOpenIcon,
   MagnifyingGlassIcon, Squares2X2Icon, XMarkIcon, QueueListIcon, BoltIcon, ShareIcon,
 } from '@heroicons/react/24/outline';
-import { entryHref, methodHref } from '@/data/pinakes/entries';
+import { entryHref, methodHref, runtimeHref } from '@/data/pinakes/entries';
 import { action, eyebrow, findMethods, methodGroups, relatedMethods, type Directory, type Member, type Plugin } from './entries';
 import { DirectorySeal, Relationships, SourceMark } from './relationships';
 
@@ -122,6 +122,11 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
           <SourceMark name={method.source} /><ChevronRightIcon className="size-3.5" />
         </button>
       </div>
+      <Link prefetch={false} className={action + ' w-full justify-between py-3'} href={runtimeHref(method.id)}>
+        Inspect Runtime binding <ChevronRightIcon className="size-4"/>
+      </Link>
+      {!!contracts.length && <Link prefetch={false} className={action + ' w-full justify-between py-3'}
+        href={'/monitor?watch=' + method.id}>Watch Kernel calls <ChevronRightIcon className="size-4"/></Link>}
       {contracts.map(({ api, model, shared }) => <div key={model} className="space-y-2 py-4">
         <p className={small}>{api}</p>
         <Link href={'/runtime/map?model=' + model} className={action + ' break-all font-mono text-xs'}>{model}
@@ -237,6 +242,7 @@ export function PinakesCatalog({ model }: { model: Directory }) {
               {method?.frameCollector && <Link href={'/monitor?method=' + method.id} className={primary}>Try in Monitor →</Link>}
               <Link className={action} href={plugin.href}>Open {plugin.name} →</Link>
               <Link className={action} href={'/catalog/grammar?name=' + (method?.id ?? plugin.id)}>Parse name →</Link>
+              <Link className={action} href={'/model?plugin=' + plugin.id}>Inspect MVC →</Link>
               <Link className={action} href={'/runtime/map?topic=' + plugin.id}>Runtime map →</Link>
             </div>
           </header>

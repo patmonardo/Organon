@@ -4,9 +4,19 @@ Part: `B. SPECIFYING MEASURE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What distinguishes a standard from a specifying measure?**
+>
+> The standard supplies an external unit. In the developed relation the two sides vary according to distinct powers.
+>
+> **Test in experience** — Compare changing a unit with changing the exponent of a fitted relation. Can one conversion undo both changes?
+>
+> [Ground](specifying-measure.txt#L16-L38) · [Development](specifying-measure.txt#L214-L244) · [Chapter](../SPECIFIC-QUANTITY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/specific-quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -74,7 +84,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 16
 - lineEnd: 24
 
@@ -142,7 +152,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 25
 - lineEnd: 28
 
@@ -201,7 +211,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 29
 - lineEnd: 31
 
@@ -260,7 +270,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 35
 - lineEnd: 58
 
@@ -339,7 +349,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 59
 - lineEnd: 80
 
@@ -409,7 +419,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 81
 - lineEnd: 105
 
@@ -479,7 +489,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 109
 - lineEnd: 142
 
@@ -558,7 +568,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/specific-quantity/specifying-measure.txt`
+- sourceFile: `specifying-measure.txt`
 - lineStart: 144
 - lineEnd: 245
 

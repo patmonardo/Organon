@@ -4,9 +4,19 @@ Part: `IDEA. CHAPTER 2 — COGNITION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What remains presupposed in a true description?**
+>
+> The given object and the form of knowing remain distinguishable in the theoretical result. The practical idea puts their relation to work.
+>
+> **Test in experience** — Move from knowing the construction of a figure to carrying it out. What has to be supplied in the act?
+>
+> [Ground](idea-of-the-true.txt#L223-L251) · [Development](idea-of-the-good.txt#L331-L364) · [Chapter](../COGNITION-WORKBOOK.md) · [Part A](COGNITION-PART-A-WORKBOOK.md) · [Part B](COGNITION-PART-B-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/cognition-idea.txt`
+- sourceFile: `cognition-idea.txt`
 - lineStart: 6
 - lineEnd: 41
 
@@ -102,7 +112,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-true.txt`
+- sourceFile: `idea-of-the-true.txt`
 - lineStart: 4
 - lineEnd: 2197
 
@@ -158,7 +168,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-good.txt`
+- sourceFile: `idea-of-the-good.txt`
 - lineStart: 4
 - lineEnd: 364
 
@@ -214,7 +224,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/cognition/idea-of-the-good.txt`
+- sourceFile: `idea-of-the-good.txt`
 - lineStart: 329
 - lineEnd: 364
 

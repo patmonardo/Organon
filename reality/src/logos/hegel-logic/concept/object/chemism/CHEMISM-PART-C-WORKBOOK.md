@@ -4,9 +4,19 @@ Part: `C. TRANSITION OF CHEMISM`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does chemism lead to purpose?**
+>
+> The moments of the process return to their unity. In gaining freedom from the externality of the process, the objective concept assumes the form of purpose.
+>
+> **Test in experience** — Separate the sequence of interactions from any aim attributed to it. What warrants that attribution?
+>
+> [Ground](chemism.txt#L4-L25) · [Development](chemism.txt#L94-L119) · [Chapter](../CHEMISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -53,7 +63,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/chemism/chemism.txt`
+- sourceFile: `chemism.txt`
 - lineStart: 4
 - lineEnd: 23
 
@@ -113,7 +123,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/chemism/chemism.txt`
+- sourceFile: `chemism.txt`
 - lineStart: 25
 - lineEnd: 78
 
@@ -183,7 +193,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/chemism/chemism.txt`
+- sourceFile: `chemism.txt`
 - lineStart: 80
 - lineEnd: 119
 

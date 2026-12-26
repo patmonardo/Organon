@@ -1,5 +1,15 @@
 # ESSENCE-COMPILERWORKBOOK
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where is reflection occurring?**
+>
+> Check whether a passage concerns an observer comparing things or the determinations referring themselves to one another.
+>
+> **Test in experience** — Take a determination that arose by comparison. Can its apparently independent content recover the comparison?
+>
+> [Ground](shine.txt#L188-L215) · [Development](reflection.txt#L447-L481) · [Chapter](../ESSENCE-WORKBOOK.md) · [Part A](ESSENCE-PART-A-WORKBOOK.md) · [Part B](ESSENCE-PART-B-WORKBOOK.md) · [Part C](ESSENCE-PART-C--WORKBOOK.md)
+
 Status: Active rewrite workbook (source-local)
 Doctrine scope: Essence / Reflection / Shine
 Primary source texts: `essence.txt`, `reflection.txt`, `shine.txt`

@@ -4,6 +4,16 @@ Part: `B. THE CONSTITUTION OF THE THING OUT OF MATTERS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What holds the matters together as this thing?**
+>
+> The indifferent subsistence of the matters leaves their combination external. The unity of the thing becomes the problem.
+>
+> **Test in experience** — List every ingredient and its amount. What further determination would specify the arrangement?
+>
+> [Ground](matter.txt#L4-L27) · [Development](matter.txt#L124-L152) · [Chapter](../THING-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -64,7 +74,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/matter.txt`
+- sourceFile: `matter.txt`
 - lineStart: 3
 - lineEnd: 56
 
@@ -145,7 +155,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/matter.txt`
+- sourceFile: `matter.txt`
 - lineStart: 57
 - lineEnd: 72
 
@@ -225,9 +235,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/thing/matter.txt`
+- sourceFile: `matter.txt`
 - lineStart: 73
-- lineEnd: 153
+- lineEnd: 152
 
 Summary:
 
@@ -269,7 +279,7 @@ Claims: (Claim)
   - confidence: 0.95
   - evidence:
     - [124-144] thing consists of self-subsistent matters; their link is unessential, matters are mutually indifferent/impenetrable.
-    - [145-153] thing is their quantitative connection/"also"; combination itself constitutes the thing.
+    - [145-152] thing is their quantitative connection/"also"; combination itself constitutes the thing.
 
 Claim ↔ key point map:
 

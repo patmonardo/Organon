@@ -4,6 +4,16 @@ Part: `COMPILER. RELATION-TO-OPERATION TARGET MAP`
 Status: active
 Authority: derivative from Life workbooks (non-authoritative)
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What persists when the individual perishes?**
+>
+> Distinguish the return of the same individual through assimilation from the continuation of the genus in another.
+>
+> **Test in experience** — Distinguish observing another generation from recognizing what makes the sequence one genus.
+>
+> [Ground](life-process.txt#L148-L180) · [Development](genus.txt#L127-L157) · [Chapter](../LIFE-WORKBOOK.md) · [Part A](LIFE-PART-A-WORKBOOK.md) · [Part B](LIFE-PART-B-WORKBOOK.md) · [Part C](LIFE-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - This workbook captures compiler-target mappings from validated claim/relation structures.

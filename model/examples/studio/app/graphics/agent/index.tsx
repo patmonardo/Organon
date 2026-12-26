@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { methodHref } from '@/data/pinakes/entries';
-import type { AgentData } from '@/model/agent';
+import type { AgentBook, AgentData } from '@/model/agent';
 import type { Workbook, Claim, Passage } from '@/data/agent/kosa';
+import { TransitionStudy } from './inquiry';
 import { Base, EvidenceList, Prose, Review } from './reading';
 
 const caption = 'text-[0.68rem] font-semibold uppercase tracking-[0.14em]';
@@ -86,10 +87,10 @@ function Relations({ book, claim, open }: { book: Workbook; claim: Claim; open: 
 }
 
 const tabs = ['Base', 'Workbook', 'Distillation'] as const;
-function Study({ book }: { book: Workbook }) {
+function Study({ book }: { book: AgentBook }) {
   const { reading, index } = book;
   const position = index.findIndex(r => r.verse === reading.verse);
-  const [tab, setTab] = useState<typeof tabs[number]>(book.passage ? 'Base' : 'Workbook');
+  const [tab, setTab] = useState<typeof tabs[number] | 'Inquiry'>(book.passage ? 'Base' : book.startInquiry ? 'Inquiry' : 'Workbook');
   const [selected, select] = useState(book.focus);
   const claim = reading.topics.flatMap(t => t.claims).find(c => c.id === selected)!;
   const [passage, setPassage] = useState<Passage>(book.passage ?? { study: 'kārikā', start: 1, end: 1 });
@@ -117,12 +118,16 @@ function Study({ book }: { book: Workbook }) {
       <p lang="sa-Latn" className="mt-4 whitespace-pre-line border-t border-white/15 pt-4 font-serif text-base leading-7 text-slate-200 sm:text-lg">{reading.iast}</p>
     </header>
     <div ref={content} className="scroll-mt-3">
-      <div className="flex gap-1 border-b border-slate-200">
-        {tabs.map(name => <button key={name} aria-pressed={name === tab} onClick={() => setTab(name)}
+      <div className="flex flex-wrap gap-1 border-b border-slate-200">
+        {(book.inquiry ? [...tabs, 'Inquiry'] as const : tabs).map(name => <button key={name} aria-pressed={name === tab} onClick={() => setTab(name)}
           className="border-b-2 border-transparent px-2 py-2.5 text-sm font-semibold text-slate-600 aria-pressed:border-blue-700 aria-pressed:text-blue-700 sm:px-4">{name}</button>)}
       </div>
     </div>
-    {tab === 'Base' ? <Base reading={reading} passage={passage} open={open}/> :
+    {book.inquiryError && <p role="alert">{book.inquiryError}</p>}
+    {book.inquiry && <div hidden={tab !== 'Inquiry'}>
+      <TransitionStudy study={book.inquiry} open={open}/>
+    </div>}
+    {tab === 'Inquiry' ? null : tab === 'Base' ? <Base reading={reading} passage={passage} open={open}/> :
       tab === 'Distillation' ? <section className={card + ' p-5 font-serif text-lg'}>
         <p className={caption + ' mb-3 font-sans text-teal-800'}>Principle · {reading.verse}</p>
         <Prose body={reading.principle} verse={reading.verse} open={open}/>
@@ -180,12 +185,14 @@ export default function Agent({ model }: { model: AgentData; route: string }) {
       </div>
       <div className="text-sm text-slate-600">
         <p>{model.counts.topics} topics · {model.counts.claims} claims · {model.counts.relations} relations</p>
+        {model.reading.verse === '1.01' && <Link prefetch={false} className={link + ' mr-4'} href="/logicframe?study=dhatu">Edit in LogicFrame →</Link>}
+        {!model.inquiry && !model.inquiryError && <Link prefetch={false} className={link + ' mr-4'} href="/agent?verse=3.27&study=inquiry">Try a guided inquiry →</Link>}
         <Link prefetch={false} href={methodHref('agent.claim')} className={link}>Inspect agent.claim →</Link>
       </div>
     </header>
     <div className="grid gap-5 @4xl/studio:grid-cols-[18rem_minmax(0,1fr)]">
       <Shelf key={model.reading.chapter} book={model}/>
-      <Study key={[model.focus, model.passage?.study, model.passage?.start, model.passage?.end].join('/')} book={model}/>
+      <Study key={[model.focus, model.startInquiry, model.passage?.study, model.passage?.start, model.passage?.end].join('/')} book={model}/>
     </div>
   </main>;
 }

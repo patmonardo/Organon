@@ -4,6 +4,16 @@ Part: `A. THE EXPOSITION OF THE ABSOLUTE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can exposition belong to the absolute?**
+>
+> Exposition brings inner and outer into identity. The form through which the absolute shows itself becomes its attribute.
+>
+> **Test in experience** — Distinguish a description imposed by a spectator from a determination exhibited by the object itself.
+>
+> [Ground](exposition.txt#L3-L25) · [Development](exposition.txt#L153-L181) · [Chapter](../ABSOLUTE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/exposition.txt`
+- sourceFile: `exposition.txt`
 - lineStart: 3
 - lineEnd: 75
 
@@ -133,7 +143,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/exposition.txt`
+- sourceFile: `exposition.txt`
 - lineStart: 77
 - lineEnd: 144
 
@@ -185,7 +195,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [126-135] "This positive exposition... is only a reflective shine... form... a nullity... starting point for its activity."
+    - [126-135] Positive exposition borrows a starting point from outside. Its apparent positivity belongs to the absolute itself.
     - [142-144] "starting point... a determination external to the absolute."
 
 Relations: (Relation)
@@ -217,7 +227,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/exposition.txt`
+- sourceFile: `exposition.txt`
 - lineStart: 146
 - lineEnd: 181
 
@@ -268,7 +278,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [175-181] "not abstract identity but... identity of being and essence... inner and outer... absolute form..."
+    - [175-181] The absolute unites being and essence, inner and outer, and determines itself as attribute.
 
 Relations: (Relation)
 

@@ -4,6 +4,16 @@ Part: `A. THE ESSENTIAL AND THE UNESSENTIAL`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Who decides what is essential?**
+>
+> A distinction made from an external standpoint can reverse with the standpoint. Hegel instead asks how immediacy has been sublated within essence itself.
+>
+> **Test in experience** — Describe the same feature as essential for one task and dispensable for another. What did the change of task establish?
+>
+> [Ground](essence.txt#L23-L51) · [Development](essence.txt#L53-L72) · [Chapter](../ESSENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -41,7 +51,7 @@ Authority: original source text only
 Scope:
 
 - file: `essence.txt`
-- fixed range: lines `232-302` (end of Part A in this pass)
+- fixed range: lines `2-72` (end of Part A in this pass)
 
 Decision:
 
@@ -55,9 +65,9 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/essence.txt`
-- lineStart: 234
-- lineEnd: 251
+- sourceFile: `essence.txt`
+- lineStart: 4
+- lineEnd: 21
 
 Summary:
 
@@ -79,7 +89,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.99
   - evidence:
-    - [234-234] "Essence is sublated being."
+    - [4-4] "Essence is sublated being."
 
 - c2. id: essen-ess-001-c2
   - subject: essence
@@ -88,7 +98,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.92
   - evidence:
-    - [234-247] essence as negation of being-sphere and determined negation.
+    - [4-17] essence as negation of being-sphere and determined negation.
 
 - c3. id: essen-ess-001-c3
   - subject: being_and_essence_in_first_comparison
@@ -97,7 +107,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.9
   - evidence:
-    - [248-251] being and essence stand in equal value according to their immediate being.
+    - [18-21] being and essence stand in equal value according to their immediate being.
 
 Claim ↔ key point map:
 
@@ -126,9 +136,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/essence.txt`
-- lineStart: 253
-- lineEnd: 281
+- sourceFile: `essence.txt`
+- lineStart: 23
+- lineEnd: 51
 
 Summary:
 
@@ -150,7 +160,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [271-281] the distinction is an external positing that leaves existence untouched.
+    - [41-51] the distinction is an external positing that leaves existence untouched.
 
 - c2. id: essen-ess-002-c2
   - subject: essential_unessential_distinction
@@ -159,7 +169,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [279-281] same content can be considered essential or unessential depending on standpoint.
+    - [49-51] same content can be considered essential or unessential depending on standpoint.
 
 - c3. id: essen-ess-002-c3
   - subject: essence_in_this_split
@@ -168,7 +178,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.83
   - evidence:
-    - [258-259] "essence itself is not essence proper but is just another existence, the essential."
+    - [28-29] "essence itself is not essence proper but is just another existence, the essential."
 
 Relations: (Relation)
 
@@ -199,9 +209,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/reflection/essence/essence.txt`
-- lineStart: 283
-- lineEnd: 302
+- sourceFile: `essence.txt`
+- lineStart: 53
+- lineEnd: 72
 
 Summary:
 
@@ -224,7 +234,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [295-300] essence as being that has sublated immediate being and immediate negation.
+    - [61-66] essence as being that has sublated immediate being and immediate negation.
 
 - c2. id: essen-ess-003-c2
   - subject: being_or_existence
@@ -233,7 +243,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [301-301] being or existence does not persist except as what essence is.
+    - [67-68] being or existence does not persist except as what essence is.
 
 - c3. id: essen-ess-003-c3
   - subject: immediate_opposed_to_essence
@@ -242,7 +252,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [302-302] immediate opposed to essence is null in-and-for-itself, non-essence, shine.
+    - [69-72] immediate opposed to essence is null in-and-for-itself, non-essence, shine.
 
 Relations: (Relation)
 
@@ -267,4 +277,4 @@ Relations: (Relation)
 Review outcome:
 
 - review_pending
-- notes: sentence-complete boundary locked at 283-302.
+- notes: sentence-complete boundary locked at 53-72.

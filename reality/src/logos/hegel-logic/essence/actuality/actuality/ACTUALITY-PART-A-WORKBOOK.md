@@ -4,9 +4,19 @@ Part: `A. CONTINGENCY OR FORMAL ACTUALITY, POSSIBILITY, AND NECESSITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does formal possibility allow contingency?**
+>
+> The possible and its opposite can both be considered formally. Their movement into actuality brings out a unity that Hegel calls necessity.
+>
+> **Test in experience** — Give two compatible descriptions of what might happen. Which conditions would decide between them?
+>
+> [Ground](contingency.txt#L3-L25) · [Development](contingency.txt#L211-L242) · [Chapter](../ACTUALITY-PROPER-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/contingency.txt`
+- sourceFile: `contingency.txt`
 - lineStart: 3
 - lineEnd: 14
 
@@ -101,7 +111,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [9-13] "it is the form-unity of... inwardness and externality... immediately contains... possibility. What is actual is possible."
+    - [9-13] The unity of inwardness and externality includes possibility in actuality.
 
 Relations: (Relation)
 
@@ -123,7 +133,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/contingency.txt`
+- sourceFile: `contingency.txt`
 - lineStart: 15
 - lineEnd: 125
 
@@ -176,7 +186,7 @@ Claims: (Claim)
   - confidence: 0.97
   - evidence:
     - [91-92] "Internally, therefore, possibility is contradiction, or it is impossibility."
-    - [109-116] "the opposite also is possible... entailed in possible A... possible not-A..."
+    - [109-116] Applying the same test of identity to A and to its opposite admits both as possible.
 
 - c5. id: actua-con-002-c5
   - subject: self_sublating_possibility_connection
@@ -216,7 +226,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/actuality/contingency.txt`
+- sourceFile: `contingency.txt`
 - lineStart: 126
 - lineEnd: 242
 

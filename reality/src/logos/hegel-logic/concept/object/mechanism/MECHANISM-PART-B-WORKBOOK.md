@@ -4,9 +4,19 @@ Part: `B. THE MECHANICAL PROCESS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does the result become a foundation?**
+>
+> The process brings out a persistent determination of the objects and their interaction. As law this result grounds the process one began with.
+>
+> **Test in experience** — Infer a rule from one series of motions. What must be checked before using it to explain another?
+>
+> [Ground](process.txt#L4-L22) · [Development](process.txt#L433-L455) · [Chapter](../MECHANISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -58,7 +68,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 4
 - lineEnd: 94
 
@@ -120,7 +130,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 102
 - lineEnd: 147
 
@@ -181,7 +191,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 149
 - lineEnd: 207
 
@@ -243,7 +253,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 209
 - lineEnd: 250
 
@@ -303,7 +313,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 254
 - lineEnd: 297
 
@@ -363,7 +373,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 299
 - lineEnd: 356
 
@@ -424,7 +434,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 357
 - lineEnd: 409
 
@@ -484,7 +494,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 413
 - lineEnd: 437
 
@@ -534,7 +544,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 438
 - lineEnd: 441
 
@@ -582,7 +592,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 443
 - lineEnd: 451
 
@@ -630,7 +640,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/mechanism/process.txt`
+- sourceFile: `process.txt`
 - lineStart: 453
 - lineEnd: 455
 

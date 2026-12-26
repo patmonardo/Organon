@@ -4,6 +4,16 @@ Part: `A. THE RELATION OF WHOLE AND PARTS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why do whole and parts require a further relation?**
+>
+> Each side presupposes the other for its independence. The mediation becomes explicit as force and expression.
+>
+> **Test in experience** — Take apart an organized whole. Which parts can still be identified in terms of their former function?
+>
+> [Ground](whole-parts.txt#L4-L27) · [Development](whole-parts.txt#L242-L262) · [Chapter](../RELATION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -62,7 +72,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/whole-parts.txt`
+- sourceFile: `whole-parts.txt`
 - lineStart: 4
 - lineEnd: 51
 
@@ -142,7 +152,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/whole-parts.txt`
+- sourceFile: `whole-parts.txt`
 - lineStart: 52
 - lineEnd: 132
 
@@ -224,9 +234,9 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/whole-parts.txt`
+- sourceFile: `whole-parts.txt`
 - lineStart: 133
-- lineEnd: 263
+- lineEnd: 262
 
 Summary:
 
@@ -268,7 +278,7 @@ Claims: (Claim)
   - confidence: 0.95
   - evidence:
     - [185-233] indifferent sides destroy themselves; each has subsistence only in the other; each first begins in its other.
-    - [234-263] truth is mediation/negative unity; immediacy passes into positedness; relation of whole/parts passes into force and expression.
+    - [234-262] truth is mediation/negative unity; immediacy passes into positedness; relation of whole/parts passes into force and expression.
 
 Claim ↔ key point map:
 

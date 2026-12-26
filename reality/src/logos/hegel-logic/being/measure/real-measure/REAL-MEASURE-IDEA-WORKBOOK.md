@@ -4,9 +4,19 @@ Part: `IDEA. REAL MEASURE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does exclusion enter a quantitative series?**
+>
+> A relation to other measures specifies what the measured thing can sustain. The node tests the scope of that specification.
+>
+> **Test in experience** — Keep the same item and vary its comparison set. Record when a change of rank also changes which relation is selected.
+>
+> [Ground](measures.txt#L37-L65) · [Development](nodal-lines.txt#L110-L135) · [Chapter](../REAL-MEASURE-WORKBOOK.md) · [Part A](REAL-MEASURE-PART-A-WORKBOOK.md) · [Part B](REAL-MEASURE-PART-B-WORKBOOK.md) · [Part C](REAL-MEASURE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/real-measure/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

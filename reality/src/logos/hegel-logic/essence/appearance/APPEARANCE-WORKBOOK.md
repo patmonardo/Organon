@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does appearance contain more than its law?**
+>
+> The dependence of the thing comes to appearance. Law holds fast its persistent content while the movement of appearance requires an account of the relation of inner and outer.
+>
+> **Test in experience** — Compare the recorded course of a fall with its equation. Which aspects of the course does the equation leave undetermined?
+>
+> [Ground](thing/thing.txt#L240-L265) · [Development](relation/outer-inner.txt#L204-L231) · [Thing](THING-WORKBOOK.md) · [World](WORLD-WORKBOOK.md) · [Relation](RELATION-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `appearance/` folder.

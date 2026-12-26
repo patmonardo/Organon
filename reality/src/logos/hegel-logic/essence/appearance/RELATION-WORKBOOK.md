@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does an essential relation have to manifest itself?**
+>
+> The external arrangement of whole and parts gives way to the activity of force. Its expression makes the distinction between inner and outer a question of form.
+>
+> **Test in experience** — Compare a list of parts, an account of their operation and an observed performance. Which account can explain a failure?
+>
+> [Ground](relation/whole-parts.txt#L4-L27) · [Development](relation/outer-inner.txt#L204-L231) · [Part A](relation/RELATION-PART-A-WORKBOOK.md) · [Part B](relation/RELATION-PART-B-WORKBOOK.md) · [Part C](relation/RELATION-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `relation/`, not a replacement for the local Part A/B/C workbooks.

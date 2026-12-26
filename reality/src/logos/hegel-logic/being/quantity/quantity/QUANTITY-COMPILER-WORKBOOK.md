@@ -4,6 +4,16 @@ Section: `COMPILER (Quantity domain scaffold)`
 Status: seed_scaffold
 Authority: workbook-to-compiler alignment notes
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Has the unit been silently changed?**
+>
+> Carry the unit through division and bounding so that the same magnitude can be recognized in both descriptions.
+>
+> **Test in experience** — Bound a strip and count its equal divisions. Locate the same endpoints in both descriptions.
+>
+> [Ground](magnitude.txt#L32-L58) · [Development](limiting-quantity.txt#L33-L46) · [Chapter](../PURE-QUANTITY-WORKBOOK.md) · [Part A](QUANTITY-PART-A-WORKBOOK.md) · [Part B](QUANTITY-PART-B-WORKBOOK.md) · [Part C](QUANTITY-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - Track how Quantity workbooks project into compiler-facing structures.

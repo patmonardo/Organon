@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What gives an amount its own determination?**
+>
+> Units permit a limit to be fixed and exceeded. A ratio makes the relation of varying amounts itself determinate.
+>
+> **Test in experience** — Change units in two measurements. Which conversions preserve their ratio?
+>
+> [Ground](quantity/pure-quantity.txt#L4-L18) · [Development](ratio/powers.txt#L120-L140) · [Pure Quantity](PURE-QUANTITY-WORKBOOK.md) · [Quantum](QUANTUM-WORKBOOK.md) · [Ratio](RATIO-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `quantity/` folder.

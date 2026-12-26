@@ -4,9 +4,19 @@ Part: `B. INDIFFERENCE AS INVERSE RATIO OF ITS FACTORS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Can the factors vary independently?**
+>
+> Each factor claims to be the whole and yet has its magnitude only through the other. The unity has to negate the independence it appeared to grant.
+>
+> **Test in experience** — Specify one factor, then try to choose the second freely while preserving their relation.
+>
+> [Ground](indifference-inverse-ratio.txt#L8-L30) · [Development](indifference-inverse-ratio.txt#L200-L230) · [Chapter](../BECOMING-ESSENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/becoming-essence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -63,7 +73,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-inverse-ratio.txt`
+- sourceFile: `indifference-inverse-ratio.txt`
 - lineStart: 8
 - lineEnd: 86
 
@@ -142,7 +152,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-inverse-ratio.txt`
+- sourceFile: `indifference-inverse-ratio.txt`
 - lineStart: 88
 - lineEnd: 170
 
@@ -212,7 +222,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-inverse-ratio.txt`
+- sourceFile: `indifference-inverse-ratio.txt`
 - lineStart: 172
 - lineEnd: 219
 
@@ -282,7 +292,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/becoming-essence/indifference-inverse-ratio.txt`
+- sourceFile: `indifference-inverse-ratio.txt`
 - lineStart: 221
 - lineEnd: 230
 

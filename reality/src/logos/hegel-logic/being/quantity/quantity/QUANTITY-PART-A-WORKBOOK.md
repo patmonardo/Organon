@@ -4,9 +4,19 @@ Part: `A. PURE QUANTITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can a continuum contain many ones?**
+>
+> The repelling ones are alike. Their equality sustains continuity through the very plurality that seemed to interrupt it.
+>
+> **Test in experience** — Mark divisions on one length. Does a new division insert a gap?
+>
+> [Ground](pure-quantity.txt#L4-L18) · [Development](pure-quantity.txt#L43-L66) · [Chapter](../PURE-QUANTITY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -54,7 +64,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/pure-quantity.txt`
+- sourceFile: `pure-quantity.txt`
 - lineStart: 4
 - lineEnd: 15
 
@@ -103,7 +113,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/pure-quantity.txt`
+- sourceFile: `pure-quantity.txt`
 - lineStart: 17
 - lineEnd: 31
 
@@ -152,7 +162,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/quantity/pure-quantity.txt`
+- sourceFile: `pure-quantity.txt`
 - lineStart: 33
 - lineEnd: 67
 

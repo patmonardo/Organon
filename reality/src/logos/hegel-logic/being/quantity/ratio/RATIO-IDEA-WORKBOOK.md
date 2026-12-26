@@ -4,6 +4,16 @@ Section: `IDEA (Ratio domain scaffold)`
 Status: seed_scaffold
 Authority: source-aligned workbook program
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What is the status of the exponent?**
+>
+> A fixed relation first stands over against the varying sides. In inverse variation the sides exhibit the constraint in their opposed movements.
+>
+> **Test in experience** — Compare pairs with a fixed quotient and pairs with a fixed product. How must the second term move?
+>
+> [Ground](ratio.txt#L4-L25) · [Development](inverse.txt#L243-L268) · [Chapter](../RATIO-WORKBOOK.md) · [Part A](RATIO-PART-A-WORKBOOK.md) · [Part B](RATIO-PART-B-WORKBOOK.md) · [Part C](RATIO-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - Reserve the IDEA-layer workbook for the Ratio domain.

@@ -1,5 +1,15 @@
 # FOUNDATION-COMPILERWORKBOOK
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What would count as a resolution of contradiction?**
+>
+> Recover the ground of both sides. Merely deleting one side leaves their mutual dependence unexplained.
+>
+> **Test in experience** — When two claims collapse together, identify the common determination that made each dependent on the other.
+>
+> [Ground](difference.txt#L559-L593) · [Development](contradiction.txt#L264-L293) · [Chapter](../FOUNDATION-WORKBOOK.md) · [Part A](FOUNDATION-PART-A-WORKBOOK.md) · [Part B](FOUNDATION-PART-B-WORKBOOK.md) · [Part C](FOUNDATION-PART-C-WORKBOOK.md)
+
 Status: Scaffold workbook (translation in progress)
 Doctrine scope: Identity / Difference / Contradiction
 Primary source texts: `identity.txt`, `difference.txt`, `contradiction.txt`

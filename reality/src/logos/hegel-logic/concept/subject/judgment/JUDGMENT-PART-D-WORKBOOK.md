@@ -4,9 +4,19 @@ Part: `D. JUDGMENT OF THE CONCEPT`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does the copula acquire a middle?**
+>
+> The ground of agreement with the concept appears in the constitution of the subject. Making that ground explicit turns the judgment into a syllogism.
+>
+> **Test in experience** — Call a house good, then give the feature by which it meets its purpose. What work did that feature do?
+>
+> [Ground](concept.txt#L4-L29) · [Development](concept.txt#L347-L374) · [Chapter](../JUDGMENT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -57,7 +67,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 4
 - lineEnd: 91
 
@@ -138,7 +148,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 95
 - lineEnd: 125
 
@@ -198,7 +208,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 127
 - lineEnd: 147
 
@@ -258,7 +268,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 149
 - lineEnd: 164
 
@@ -318,7 +328,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 168
 - lineEnd: 184
 
@@ -378,7 +388,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 186
 - lineEnd: 210
 
@@ -438,7 +448,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 212
 - lineEnd: 224
 
@@ -498,7 +508,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 226
 - lineEnd: 252
 
@@ -558,7 +568,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 254
 - lineEnd: 258
 
@@ -608,7 +618,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 262
 - lineEnd: 288
 
@@ -678,7 +688,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 290
 - lineEnd: 303
 
@@ -728,7 +738,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 304
 - lineEnd: 325
 
@@ -779,7 +789,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/judgment/concept.txt`
+- sourceFile: `concept.txt`
 - lineStart: 327
 - lineEnd: 374
 

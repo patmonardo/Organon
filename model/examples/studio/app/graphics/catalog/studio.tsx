@@ -1,3 +1,4 @@
+import { monitoredActions } from '@/data/pinakes/widgets';
 import { actionSourceHref, studioHref, studioSection, widgetHref, widgetQuery } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -70,6 +71,8 @@ function ServerActions({ actions }: { actions: StudioCatalogModel['serverActions
           href={actionSourceHref(target)}>
           {target} ↗</Link></dt>
         <dd className="flex flex-wrap gap-2">
+          {monitoredActions.some(id => id === target) &&
+            <Link className={chip} prefetch={false} href={'/monitor?view=studio&watch=' + target}>Watch in Monitor →</Link>}
           {bindings.map(b => <Link key={b.id + ':' + b.event} className={chip} prefetch={false}
             href={widgetHref({ widget: b.id, design: true })}>{b.name} · {b.event}</Link>)}
         </dd>

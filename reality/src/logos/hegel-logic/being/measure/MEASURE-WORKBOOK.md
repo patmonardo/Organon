@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does a series of measures point beyond measure?**
+>
+> Specific ratios characterize distinct qualities. At a node one relation gives way to another. The task becomes to comprehend the unity through which those states succeed each other.
+>
+> **Test in experience** — Track a magnitude across a change of state, then ask whether the common scale alone accounts for the transition.
+>
+> [Ground](specific-quantity/specific-quantum.txt#L4-L24) · [Development](becoming-essence/becoming-essence.txt#L67-L92) · [Specific Quantity](SPECIFIC-QUANTITY-WORKBOOK.md) · [Real Measure](REAL-MEASURE-WORKBOOK.md) · [Becoming Essence](BECOMING-ESSENCE-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `measure/` folder.

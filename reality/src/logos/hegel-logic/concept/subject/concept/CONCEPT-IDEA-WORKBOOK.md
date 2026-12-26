@@ -1,5 +1,15 @@
 # CONCEPT-IDEA-WORKBOOK
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What is creative about the universal?**
+>
+> The universal persists in the difference it produces. This makes the particular an expression of its own determination.
+>
+> **Test in experience** — Choose a genus. Can the rule dividing it be drawn from the genus itself?
+>
+> [Ground](universal.txt#L4-L35) · [Development](particular.txt#L428-L452) · [Chapter](../CONCEPT-WORKBOOK.md) · [Part A](CONCEPT-PART-A-WORKBOOK.md) · [Part B](CONCEPT-PART-B-WORKBOOK.md) · [Part C](CONCEPT-PART-C-WORKBOOK.md)
+
 **Part**: CHAPTER 1 — The Concept as Such
 **Source**: [concept-idea.txt](file:///home/pat/VSCode/organon/reality/src/logos/hegel-logic/concept/subject/concept/concept-idea.txt) (Lines 1–71)
 **Status**: active
@@ -15,7 +25,7 @@
 
 ## Authority + Format Lock
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook is the authoritative Knowledge Graph artifact for Chapter 1.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve heading order and entry schema unless migration is recorded.

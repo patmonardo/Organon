@@ -4,9 +4,19 @@ Part: `A. THE SYLLOGISM OF EXISTENCE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What is lost when the terms are interchangeable?**
+>
+> Rotation exhausts the immediate figures. Their mutual dependence makes mediation itself the new object of reflection.
+>
+> **Test in experience** — Exchange the places of two terms. Which relation was carried by their position alone?
+>
+> [Ground](existence.txt#L4-L36) · [Development](existence.txt#L866-L895) · [Chapter](../SYLLOGISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -87,7 +97,7 @@ Local processor vocabulary reference:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 2
 - lineEnd: 37
 
@@ -130,7 +140,7 @@ Claims: (Claim)
   - confidence: 0.94
   - evidence:
     - [27-37] the task is to posit the mediating moments implicit in the immediate form.
-    - [117-130] the premises are expressed as immediate propositions or judgments.
+    - [existence.txt:117-130] the premises are expressed as immediate propositions or judgments.
 
 Claim ↔ key point map:
 
@@ -159,7 +169,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 38
 - lineEnd: 211
 
@@ -231,7 +241,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 212
 - lineEnd: 347
 
@@ -314,7 +324,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 348
 - lineEnd: 483
 
@@ -411,7 +421,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 486
 - lineEnd: 541
 
@@ -482,7 +492,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 542
 - lineEnd: 626
 
@@ -553,7 +563,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 627
 - lineEnd: 671
 
@@ -624,7 +634,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 674
 - lineEnd: 705
 
@@ -694,7 +704,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 706
 - lineEnd: 760
 
@@ -765,7 +775,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 761
 - lineEnd: 784
 
@@ -836,7 +846,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 787
 - lineEnd: 803
 
@@ -907,7 +917,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 804
 - lineEnd: 832
 
@@ -974,23 +984,24 @@ Review outcome:
 - review_pending
 - notes: fourth-figure subsection 2 upgraded.
 
-### Entry syllo-exi-d-003 — Fourth figure subsection 3: executing the five-fold synthesis into Reflection
+### Entry syllo-exi-d-003 — From the circle of the figures to reflection
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/existence.txt`
+- sourceFile: `existence.txt`
 - lineStart: 833
 - lineEnd: 895
 
 Summary:
 
-Refusing to let the system die in mathematical emptiness, the Subject executes a massive synthesis of all previous attempts, closing the loop of reciprocal mediation to forge the concrete identity of determinacies—forcing the transition from the Syllogism of Existence to the Syllogism of Reflection.
+Each figure presupposes the mediation supplied by the others. Each determination in turn occupies the middle and both extremes. What mediates in the whole can therefore no longer be identified with one isolated determination.
 
 Key points: (KeyPoint)
 
-- k1. The Subject actively rescues a positive result from the wreckage: exposing that mediation is truly based on mediation, not given immediacies.
-- k2. The Subject executes the "Five-fold synthesis" (or closed circle): recognizing that the looping of the figures actually proves the concrete identity of all three determinations operating simultaneously.
-- k3. The Subject intentionally sublated the abstractly isolated middle term, driving the whole apparatus across the border into the Syllogism of Reflection.
+- k1. Each figure presupposes the mediation of the other two.
+- k2. Their circle includes the mediation each figure appeared to require from outside.
+- k3. Their positive result is the concrete identity of the determinations.
+- k4. Particularity, singularity and universality each occupy all three positions.
 
 Claims: (Claim)
 
@@ -1011,12 +1022,21 @@ Claims: (Claim)
   - confidence: 0.97
   - evidence:
     - [883-886] positive result: concrete identity.
-    - [890-895] passing over into syllogism of reflection.
+    - [887-895] the restriction to a single determination falls away in the transition to reflection.
+
+- c3. id: syllo-exi-d-003-c3
+  - subject: each_determination_of_form
+  - predicate: occupies_in_turn
+  - object: the_middle_and_both_extremes
+  - modality: asserted
+  - evidence:
+    - [871-879] each determination has mediated and has also occupied the positions it mediates.
 
 Claim ↔ key point map:
 
 - c1 -> k1, k2
 - c2 -> k3
+- c3 -> k4
 
 Relations: (Relation)
 
@@ -1027,7 +1047,7 @@ Relations: (Relation)
   - sourceKeyPointIds: [`k1`, `k2`, `k3`]
   - targetClaimIds: [`syllo-exi-idea-001-c2`]
   - logicalOperator: close_mediation_circle
-  - cognitiveOperation: The Subject takes the four shattered mathematical and formal figures, fuses them together into a closed circuit, and flips the switch—proving that true inference is the holistic, identical movement of all parts simultaneously, blowing past 'Existence' and entering 'Reflection'.
+  - cognitiveOperation: Trace the mediation each figure presupposes to the figure that supplies it.
   - analysisMode: active_cognitive_protocol
 
 - r2. type: transitions_to
@@ -1035,10 +1055,20 @@ Relations: (Relation)
   - note: Concrete handoff to Part B reflection opening.
   - sourceClaimIds: [`syllo-exi-d-003-c2`]
   - sourceKeyPointIds: [`k3`]
-  - targetClaimIds: [pending]
+  - targetClaimIds: [`syllo-ref-001-c2`]
   - logicalOperator: transition_to_reflection
-  - cognitiveOperation: The Subject officially steps out of the realm of abstract qualities and enters the realm where the terms explicitly reflect upon themselves and each other.
+  - cognitiveOperation: Rotate the positions of the terms and ask what remains necessary for mediation.
   - analysisMode: active_cognitive_protocol
+
+- r3. type: supports
+  - targetEntryId: syllo-exi-d-003
+  - note: The exchange of positions explains why no isolated quality can monopolize mediation.
+  - sourceClaimIds: [`syllo-exi-d-003-c3`]
+  - sourceKeyPointIds: [`k4`]
+  - targetClaimIds: [`syllo-exi-d-003-c2`]
+  - logicalOperator: compare_positions
+  - cognitiveOperation: Check each term in the middle and at the extremes.
+  - analysisMode: second_order_inference
 
 Review outcome:
 

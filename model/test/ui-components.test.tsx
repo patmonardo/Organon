@@ -99,8 +99,8 @@ it('marks only the nearest active route and removes disabled navigation targets'
 it('places Catalog before Runtime and Monitor and groups the installed design and operations tools', () => {
   const nav = html(<Navigation />);
   const labels = [...nav.matchAll(/<span>([^<]+)<\/span><\/a>/g)];
-  expect(labels.map(match => match[1]).slice(0, 5)).toEqual([
-    'Dashboard', 'Catalog', 'Runtime', 'Monitor', 'Shell',
+  expect(labels.map(match => match[1]).slice(0, 8)).toEqual([
+    'Dashboard', 'Catalog', 'Runtime', 'Monitor', 'Logic', 'Model', 'Agent', 'Shell',
   ]);
   expect([...nav.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]))
     .toEqual(['Design', 'Operations', 'Examples']);

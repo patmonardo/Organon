@@ -4,6 +4,16 @@ Status: active
 Scope: chapter-level idea structure only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a property become a matter?**
+>
+> A determination shared by several things seems able to subsist independently. The unity of the thing then needs a new account.
+>
+> **Test in experience** — Compare two objects sharing a property. What warrants treating the property as independently subsisting?
+>
+> [Ground](thing.txt#L240-L265) · [Development](matter.txt#L124-L152) · [Chapter](../THING-WORKBOOK.md) · [Part A](THING-PART-A-WORKBOOK.md) · [Part B](THING-PART-B-WORKBOOK.md) · [Part C](THING-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`

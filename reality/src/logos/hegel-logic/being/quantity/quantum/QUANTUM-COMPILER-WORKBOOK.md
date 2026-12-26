@@ -4,6 +4,16 @@ Section: `COMPILER (Quantum domain scaffold)`
 Status: seed_scaffold
 Authority: workbook-to-compiler alignment notes
 
+> **Inference study** · Organon · `review_pending`
+>
+> **When does another number express a relation?**
+>
+> Distinguish replacing a limit from determining two quanta together by a ratio.
+>
+> **Test in experience** — Double both measured lengths. Which quantitative determination survives the change?
+>
+> [Ground](quantum.txt#L281-L304) · [Development](infinity.txt#L312-L339) · [Chapter](../QUANTUM-WORKBOOK.md) · [Part A](QUANTUM-PART-A-WORKBOOK.md) · [Part B](QUANTUM-PART-B-WORKBOOK.md) · [Part C](QUANTUM-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - Track how Quantum workbooks project into compiler-facing structures.

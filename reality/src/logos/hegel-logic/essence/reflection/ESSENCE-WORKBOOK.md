@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What distinguishes essence from a selected essential feature?**
+>
+> An external selection leaves its object untouched. Following the sublation of immediacy discloses shine as the movement of essence itself.
+>
+> **Test in experience** — Change the criterion of relevance. Has the object changed, or only the selection?
+>
+> [Ground](essence/essence.txt#L23-L51) · [Development](essence/reflection.txt#L447-L481) · [Part A](essence/ESSENCE-PART-A-WORKBOOK.md) · [Part B](essence/ESSENCE-PART-B-WORKBOOK.md) · [Part C](essence/ESSENCE-PART-C--WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook, not a replacement for the local Part A/B/C workbooks under `essence/`.

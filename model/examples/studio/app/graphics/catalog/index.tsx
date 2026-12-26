@@ -10,35 +10,35 @@ import { entryKey } from '@/schema/catalog';
 import type { Catalog as CatalogModel } from '@/model/catalog';
 import { action, badges, category, eyebrow, group, groups, searchText } from './entries';
 import { Definition } from './definition';
+import { Dataset, type DatasetModel } from './dataset';
 import { PinakesCatalog, type MethodCatalog } from './pinakes';
 import type { StudioCatalogModel } from '@/data/pinakes/studio-catalog';
 import { StudioCatalog } from './studio';
 import { CatalogFilters } from './filters';
-import { LogicMachine } from './logic';
-import type { LogicStudy } from '@/data/pinakes/logic';
 import { Grammar, type GrammarModel } from './grammar';
 
 type Props = { model: CatalogModel; route: string };
 
-export default function Catalog({ model, route }: { model: CatalogModel | MethodCatalog | StudioCatalogModel | GrammarModel | LogicStudy; route: string }) {
-  const current = 'repository' in model ? 'Logic' : 'lexicon' in model ? 'Grammar' : 'frames' in model ? 'Studio' : 'methods' in model ? 'Directory' : 'FormServer';
+export default function Catalog({ model, route }: { model: CatalogModel | DatasetModel | MethodCatalog | StudioCatalogModel | GrammarModel; route: string }) {
+  const current = 'dataset' in model ? 'Dataset' : 'lexicon' in model ? 'Grammar' : 'frames' in model ? 'Studio' : 'methods' in model ? 'Directory' : 'FormServer';
   return <main className="mx-auto w-full max-w-6xl space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         <span className="rounded-xl bg-blue-700 p-2.5 text-white"><RectangleGroupIcon className="size-7" /></span>
         <div>
-          <p className={eyebrow + ' text-blue-700'}>Pinakes · Organon Directory</p>
+          <Link href="/catalog?view=dataset" prefetch={false} title="Inspect the Oculus Dataset"
+            className={eyebrow + ' text-blue-700 hover:underline'}>Pinakes · Organon Directory</Link>
           <h1 className="text-3xl font-semibold tracking-tight">Catalog</h1>
         </div>
       </div>
       <nav aria-label="Catalog views" className="flex flex-wrap rounded-lg bg-slate-100 p-1 text-sm font-medium text-slate-600">
-        {([['Directory', route], ['Grammar', route + '/grammar'], ['Logic', route + '/logic'], ['Studio', studioHref()], ['FormServer', route + '?view=form']] as const).map(([name, href]) =>
+        {([['Directory', route], ['Grammar', route + '/grammar'], ['Logic', '/logic'], ['Studio', studioHref()], ['FormServer', route + '?view=form']] as const).map(([name, href]) =>
           <Link key={name} href={href} prefetch={false} aria-current={name === current ? 'page' : undefined}
             className="rounded-md px-4 py-2 hover:text-blue-700 aria-[current=page]:bg-white aria-[current=page]:text-blue-700 aria-[current=page]:shadow-sm">{name}</Link>)}
         <Link href="/baseframe?study=bibframe" className="rounded-md px-3 py-2 text-blue-700 hover:bg-white">BIBFRAME ↗</Link>
       </nav>
     </header>
-    {'repository' in model ? <LogicMachine model={model} /> :
+    {'dataset' in model ? <Dataset model={model} /> :
       'lexicon' in model ? <Grammar key={model.initial} model={model} /> :
       'frames' in model ? <StudioCatalog model={model} /> :
       'methods' in model ? <PinakesCatalog model={model} /> :

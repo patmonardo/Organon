@@ -4,6 +4,16 @@ Status: active
 Scope: chapter-level and section-level idea structure only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why is the arrangement of parts insufficient?**
+>
+> The parts and the unity each depend upon the other. Force brings this mediation into the movement of the relation.
+>
+> **Test in experience** — Take apart an organized whole. Which parts can still be identified in terms of their former function?
+>
+> [Ground](whole-parts.txt#L4-L27) · [Development](force-expression.txt#L339-L369) · [Chapter](../RELATION-WORKBOOK.md) · [Part A](RELATION-PART-A-WORKBOOK.md) · [Part B](RELATION-PART-B-WORKBOOK.md) · [Part C](RELATION-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`

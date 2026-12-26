@@ -4,6 +4,16 @@ Part: `COMPILER. RELATION-TO-OPERATION TARGET MAP`
 Status: active
 Authority: derivative from Chemism workbooks (non-authoritative)
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Does the example justify the whole transition to purpose?**
+>
+> Record the point at which the comparison stops. A shared pattern alone supplies no evidence for every later determination.
+>
+> **Test in experience** — Separate the sequence of interactions from any aim attributed to it. What warrants that attribution?
+>
+> [Ground](process.txt#L69-L86) · [Development](chemism.txt#L94-L119) · [Chapter](../CHEMISM-WORKBOOK.md) · [Part A](CHEMISM-PART-A-WORKBOOK.md) · [Part B](CHEMISM-PART-B-WORKBOOK.md) · [Part C](CHEMISM-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - This workbook captures compiler-target mappings from validated claim/relation structures.

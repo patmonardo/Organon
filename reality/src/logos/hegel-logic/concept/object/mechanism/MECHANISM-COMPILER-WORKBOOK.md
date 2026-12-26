@@ -4,6 +4,16 @@ Part: `COMPILER. RELATION-TO-OPERATION TARGET MAP`
 Status: active
 Authority: derivative from Object workbooks (non-authoritative)
 
+> **Inference study** · Organon · `review_pending`
+>
+> **When does centrality become a relation of tension?**
+>
+> Show which relation now determines the centres themselves before passing to chemism.
+>
+> **Test in experience** — Vary the relation between two centres. Which features of each depend on the connection?
+>
+> [Ground](process.txt#L433-L455) · [Development](mechanism.txt#L253-L279) · [Chapter](../MECHANISM-WORKBOOK.md) · [Part A](MECHANISM-PART-A-WORKBOOK.md) · [Part B](MECHANISM-PART-B-WORKBOOK.md) · [Part C](MECHANISM-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - This workbook captures compiler-target mappings from validated claim/relation structures.

@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **When does an account of ground reach the fact?**
+>
+> A ground with determinate content refers beyond itself to conditions. Their conjunction with the ground issues in the concrete existence of the fact.
+>
+> **Test in experience** — Take an occurrence and separate its description, its proposed ground and the conditions under which it occurred.
+>
+> [Ground](ground/absolute.txt#L6-L29) · [Development](ground/condition.txt#L498-L527) · [Part A](ground/GROUND-PART-A-WORKBOOK.md) · [Part B](ground/GROUND-PART-B-WORKBOOK.md) · [Part C](ground/GROUND-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic chapter-level workbook, not a replacement for the local Part A/B/C workbooks under `ground/`.

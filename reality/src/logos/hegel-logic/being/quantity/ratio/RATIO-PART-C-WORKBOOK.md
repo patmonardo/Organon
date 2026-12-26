@@ -4,9 +4,19 @@ Part: `C. THE RATIO OF POWERS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does a power prepare measure?**
+>
+> A power relates a magnitude to itself through a determinate mode of variation. This quantitative relation now specifies a quality.
+>
+> **Test in experience** — Scale the side of a square and compare the changes of perimeter and area. Which exponent distinguishes them?
+>
+> [Ground](powers.txt#L4-L22) · [Development](powers.txt#L120-L140) · [Chapter](../RATIO-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quantity/ratio/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -48,13 +58,13 @@ Decision:
 
 - Use IDs: `ratio-pow-001`, `ratio-pow-002`, `ratio-pow-003`.
 - Ratio has no subspecies in this workbook pass.
-- Keep closure handoff explicit to Measure (`mea-a-001`) for next domain seeding.
+- Keep closure handoff explicit to Measure (`speci-bfr-001`) for next domain seeding.
 
 ### Entry ratio-pow-001 — Powers I: quantum self-identical in its otherness
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/powers.txt`
+- sourceFile: `powers.txt`
 - lineStart: 4
 - lineEnd: 38
 
@@ -104,7 +114,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/powers.txt`
+- sourceFile: `powers.txt`
 - lineStart: 40
 - lineEnd: 84
 
@@ -154,7 +164,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quantity/ratio/powers.txt`
+- sourceFile: `powers.txt`
 - lineStart: 85
 - lineEnd: 140
 
@@ -186,11 +196,11 @@ Claim ↔ key point map:
 Relations: (Relation)
 
 - r1. type: transitions_to
-  - targetEntryId: mea-a-001
+  - targetEntryId: speci-bfr-001
   - note: ratio culminates in measure domain.
   - sourceClaimIds: [`ratio-pow-003-c1`]
   - sourceKeyPointIds: [`k3`]
-  - targetClaimIds: [`mea-a-001-c1`]
+  - targetClaimIds: [`speci-bfr-001-c1`]
   - logicalOperator: sequential_transition
   - analysisMode: first_order_claim_projection
 

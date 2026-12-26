@@ -4,9 +4,19 @@ Part: `A. THE RELATION OF SUBSTANTIALITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does substance acquire causal power?**
+>
+> The movement of accidents manifests the power of substance. That power reflected into itself takes the form of cause.
+>
+> **Test in experience** — Which change would distinguish the persistence of a thing from its production of an effect?
+>
+> [Ground](relation-substantiality.txt#L4-L28) · [Development](relation-substantiality.txt#L149-L179) · [Chapter](../SUBSTANCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/relation-substantiality.txt`
+- sourceFile: `relation-substantiality.txt`
 - lineStart: 3
 - lineEnd: 58
 
@@ -93,7 +103,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [11-17] "neither unreflected immediate... but immediate actuality itself... absolutely reflected into itself..."
+    - [12-18] Substance is immediate actuality reflected into itself.
 
 - c3. id: abrel-sub-001-c3
   - subject: substance_being
@@ -102,7 +112,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [18-23] "Substance... is shining and positedness... this being is substance... as such it is... accidentality."
+    - [19-24] Substance as self-identical positedness is the shining totality of accidentality.
 
 - c4. id: abrel-sub-001-c4
   - subject: accidentality_movement
@@ -120,7 +130,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [38-41] "movement... exhibits... reflective shine of categories of being and... essence."
+    - [39-42] Accidentality exhibits the mutual reflection of the categories of being and the determinations of essence.
 
 Relations: (Relation)
 
@@ -151,7 +161,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/relation-substantiality.txt`
+- sourceFile: `relation-substantiality.txt`
 - lineStart: 59
 - lineEnd: 131
 
@@ -185,7 +195,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [63-67] "sublating of a presupposition is the disappearing shine... beginning... positing of this itself..."
+    - [64-68] A beginning from itself first posits that from which it begins.
 
 - c3. id: abrel-sub-002-c3
   - subject: substance
@@ -194,7 +204,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [69-71] "substance... totality... embraces accidentality... accidentality is the whole substance itself."
+    - [70-72] Substance embraces accidentality, which is itself the whole substance.
 
 - c4. id: abrel-sub-002-c4
   - subject: flux_of_accidents
@@ -203,7 +213,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [82-84] "flux of accidents... is... substance as absolute power."
+    - [83-85] The flux of accidents is substance as absolute power.
 
 - c5. id: abrel-sub-002-c5
   - subject: substance
@@ -212,7 +222,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [94-101] "substance manifests... as creative power... as destructive power... creating is destructive... absolutely united."
+    - [94-102] Creation and destruction each involve the other.
 
 Relations: (Relation)
 
@@ -243,7 +253,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/relation-substantiality.txt`
+- sourceFile: `relation-substantiality.txt`
 - lineStart: 132
 - lineEnd: 179
 
@@ -286,7 +296,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [146-155] "Substantiality is... relation as immediately vanishing... does not [retain] negative essence..."
+    - [147-156] The moment of difference vanishes while identity remains.
 
 - c4. id: abrel-sub-003-c4
   - subject: first_relation_of_substantiality

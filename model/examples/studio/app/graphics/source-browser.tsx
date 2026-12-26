@@ -13,6 +13,7 @@ const href = ({ file, line }: Bookmark) => '/runtime/source?' + new URLSearchPar
 const parent = (file: string) => file.slice(0, file.lastIndexOf('/') + 1);
 
 function Files({ paths, file }: { paths: string[]; file: string }) {
+  const [open, showFiles] = useState(false);
   const [folder, setFolder] = useState(parent(file));
   const [filter, search] = useState('');
   const [limit, show] = useState(60);
@@ -22,28 +23,34 @@ function Files({ paths, file }: { paths: string[]; file: string }) {
       const slash = path.indexOf('/', folder.length);
       return slash === -1 ? path : path.slice(0, slash + 1);
     }))];
-  return <div className="min-w-0 space-y-3">
-    <input type="search" aria-label="Find source files" placeholder="Find a file or path" value={filter}
-      className="w-full rounded-lg border-slate-300 text-sm" onChange={e => { search(e.target.value); show(60); }} />
-    <div className="flex flex-wrap gap-1 text-xs [overflow-wrap:anywhere]">
-      {query ? <span>{entries.length} matching files</span> : <>
-        <button className={link} onClick={() => setFolder('')}>Organon /</button>
-        {folder.split('/').filter(Boolean).map((name, i, all) => <button key={i} className={link}
-          onClick={() => setFolder(all.slice(0, i + 1).join('/') + '/')}>{name} /</button>)}
-      </>}
+  return <div className="min-w-0">
+    {file && <button type="button" className={button + ' w-full @3xl/studio:hidden'}
+      aria-expanded={open} aria-controls="source-files" onClick={() => showFiles(!open)}>
+      {open ? 'Hide files' : 'Browse files'}
+    </button>}
+    <div id="source-files" className={'space-y-3 ' + (!file ? '' : open ? '@max-3xl/studio:mt-3' : 'hidden @3xl/studio:block')}>
+      <input type="search" aria-label="Find source files" placeholder="Find a file or path" value={filter}
+        className="w-full rounded-lg border-slate-300 text-sm" onChange={e => { search(e.target.value); show(60); }} />
+      <div className="flex flex-wrap gap-1 text-xs [overflow-wrap:anywhere]">
+        {query ? <span>{entries.length} matching files</span> : <>
+          <button className={link} onClick={() => setFolder('')}>Organon /</button>
+          {folder.split('/').filter(Boolean).map((name, i, all) => <button key={i} className={link}
+            onClick={() => setFolder(all.slice(0, i + 1).join('/') + '/')}>{name} /</button>)}
+        </>}
+      </div>
+      <ul className="max-h-52 space-y-0.5 overflow-auto text-sm @3xl/studio:max-h-[60vh]">
+        {entries.slice(0, limit).map(path => <li key={path}>
+          {path.endsWith('/') ? <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-slate-100"
+            onClick={() => { setFolder(path); show(60); }}>
+            <FolderIcon className="size-4 shrink-0 text-blue-600" />{path.slice(folder.length, -1)}
+          </button> : <Link onClick={() => showFiles(false)} href={href({ file: path })} prefetch={false} aria-current={file === path ? 'page' : undefined}
+            className="flex items-start gap-2 rounded-md px-2 py-1.5 [overflow-wrap:anywhere] hover:bg-slate-100 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800">
+            <DocumentTextIcon className="mt-0.5 size-4 shrink-0 text-slate-500" />{query ? path : path.slice(folder.length)}
+          </Link>}
+        </li>)}
+        {entries.length > limit && <li><button className={link} onClick={() => show(limit + 60)}>Show more</button></li>}
+      </ul>
     </div>
-    <ul className="max-h-52 space-y-0.5 overflow-auto text-sm @3xl/studio:max-h-[60vh]">
-      {entries.slice(0, limit).map(path => <li key={path}>
-        {path.endsWith('/') ? <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left hover:bg-slate-100"
-          onClick={() => { setFolder(path); show(60); }}>
-          <FolderIcon className="size-4 shrink-0 text-blue-600" />{path.slice(folder.length, -1)}
-        </button> : <Link href={href({ file: path })} prefetch={false} aria-current={file === path ? 'page' : undefined}
-          className="flex items-start gap-2 rounded-md px-2 py-1.5 [overflow-wrap:anywhere] hover:bg-slate-100 aria-[current=page]:bg-blue-50 aria-[current=page]:text-blue-800">
-          <DocumentTextIcon className="mt-0.5 size-4 shrink-0 text-slate-500" />{query ? path : path.slice(folder.length)}
-        </Link>}
-      </li>)}
-      {entries.length > limit && <li><button className={link} onClick={() => show(limit + 60)}>Show more</button></li>}
-    </ul>
   </div>;
 }
 

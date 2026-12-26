@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { ArrowRightIcon, BookOpenIcon, CodeBracketIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { chapterRoot, compileRelation, spheres, type FormRepository, type LogicalForm, type LogicStudy, type Relation } from '@/data/pinakes/logic';
 import { production } from '@/data/pinakes/grammar';
-import { action, eyebrow } from './entries';
+import { action, eyebrow } from '../catalog/entries';
+import type { LogicData } from '@/model/logic';
+import { Inferences } from './inferences';
 
 const panel = 'rounded-xl border border-slate-200 bg-white';
 const control = 'rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium hover:bg-slate-50 disabled:opacity-40';
@@ -13,7 +15,7 @@ const tones = {
   Resolved: 'bg-teal-50 text-teal-900', Pending: 'bg-amber-50 text-amber-900', Rejected: 'bg-rose-50 text-rose-900',
 };
 const text = (value: string) => value.replaceAll('_', ' ');
-const href = (id: string, relation?: string) => '/catalog/logic?form=' + encodeURIComponent(id) +
+const href = (id: string, relation?: string) => '/logic?form=' + encodeURIComponent(id) +
   (relation ? '&relation=' + encodeURIComponent(relation) : '');
 
 function Repository({ repo, form }: { repo: FormRepository; form: LogicalForm }) {
@@ -82,6 +84,7 @@ function Claims({ form, sources, relation }: { form: LogicalForm; sources: Recor
       })}
     </details>)}
     <p className="mt-2 break-all text-xs text-slate-500">{chapterRoot}/{form.path}</p>
+    <Link className={action + ' mt-3'} prefetch={false} href={'/logic?study=' + encodeURIComponent(form.path)}>Read this Workbook’s inference study →</Link>
   </div>;
 }
 
@@ -152,7 +155,7 @@ function Run({ repo, form, relation }: { repo: FormRepository; form: LogicalForm
 
 type Study = Extract<LogicStudy, { selected: string }>;
 
-function Machine({ model }: { model: Study }) {
+function ChapterStudy({ model }: { model: Study }) {
   const { repository: repo, sources, selected, initialRelation } = model;
   const form = repo.forms.find(f => f.id === selected)!;
   const [relation, choose] = useState(form.relations.find(r => r.id === initialRelation) ??
@@ -162,10 +165,15 @@ function Machine({ model }: { model: Study }) {
   })));
   const open = results.filter(r => r.status !== 'Resolved');
   return <section className="space-y-4">
+    <nav className="flex flex-wrap gap-4">
+      <Link className={action} href="/catalog">← Catalog</Link>
+      <Link prefetch={false} className={action} href="/logic?study=concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md">Inference studies · Induction →</Link>
+      <Link prefetch={false} className={action} href="/logicframe?study=dhatu">LogicFrame Major Mode · Dhātu 1.01 →</Link>
+    </nav>
     <div className="rounded-xl bg-slate-950 p-5 text-white">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div><p className={eyebrow + ' text-teal-300'}>Pinakes · BEC · Studio simulation</p>
-          <h2 className="mt-1 text-2xl font-semibold">Logic Machine</h2></div>
+          <h2 className="mt-1 text-2xl font-semibold">Logic</h2></div>
         <p className="text-sm text-slate-300">{new Set(repo.forms.map(f => f.path)).size} Workbooks · {repo.forms.length} candidate Forms · {results.length} relations</p>
       </div>
       <details className="mt-3">
@@ -205,8 +213,9 @@ function Machine({ model }: { model: Study }) {
   </section>;
 }
 
-export function LogicMachine({ model }: { model: LogicStudy }) {
+export default function Logic({ model }: { model: LogicData; route: string }) {
+  if ('inference' in model) return <Inferences key={model.inference.book.path} study={model.inference}/>;
   if (!model.repository) return <div role="alert" className={panel + ' p-5'}>{model.error}{' '}
-    <Link className={action} href="/catalog/logic">Open Ground</Link></div>;
-  return <Machine key={model.selected + model.initialRelation} model={model}/>;
+    <Link className={action} href="/logic">Open Ground</Link></div>;
+  return <main className="mx-auto w-full max-w-6xl"><ChapterStudy key={model.selected + model.initialRelation} model={model}/></main>;
 }

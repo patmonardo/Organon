@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What has the method gained on returning to being?**
+>
+> Its result can begin again because it gathers its determinations into simplicity. Retracing the advance reveals what that simplicity contains.
+>
+> **Test in experience** — Read the first sentence before and after reconstructing one complete inference. Which determinations can the second reading recover?
+>
+> [Ground](speculation/speculation.txt#L2-L29) · [Development](speculation/method-advance.txt#L699-L734) · [Part A](speculation/SPECULATION-PART-A-WORKBOOK.md) · [Part B](speculation/SPECULATION-PART-B-WORKBOOK.md) · [Part C](speculation/SPECULATION-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic chapter-level workbook for the Absolute Idea.

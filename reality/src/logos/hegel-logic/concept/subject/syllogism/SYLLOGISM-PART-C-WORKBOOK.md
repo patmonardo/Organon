@@ -4,9 +4,19 @@ Part: `C. THE SYLLOGISM OF NECESSITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does the completed mediation lead to objectivity?**
+>
+> The middle contains the determinations of both extremes. Once their external opposition falls away, the mediated unity has the form of a fact in and for itself.
+>
+> **Test in experience** — Reconstruct a disjunctive inference. Which premise supplied the completeness of its alternatives?
+>
+> [Ground](necessity.txt#L4-L30) · [Development](necessity.txt#L509-L537) · [Chapter](../SYLLOGISM-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 4
 - lineEnd: 39
 
@@ -126,7 +136,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 42
 - lineEnd: 90
 
@@ -186,7 +196,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 91
 - lineEnd: 139
 
@@ -256,7 +266,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 140
 - lineEnd: 200
 
@@ -327,7 +337,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 203
 - lineEnd: 226
 
@@ -387,7 +397,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 227
 - lineEnd: 329
 
@@ -458,7 +468,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 330
 - lineEnd: 364
 
@@ -528,7 +538,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 365
 - lineEnd: 431
 
@@ -598,8 +608,8 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
-- lineStart: 432
+- sourceFile: `necessity.txt`
+- lineStart: 428
 - lineEnd: 499
 
 Summary:
@@ -668,7 +678,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/syllogism/necessity.txt`
+- sourceFile: `necessity.txt`
 - lineStart: 500
 - lineEnd: 537
 

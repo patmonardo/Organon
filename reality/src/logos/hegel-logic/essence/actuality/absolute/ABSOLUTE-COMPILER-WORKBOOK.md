@@ -1,5 +1,15 @@
 # ABSOLUTE-COMPILER-V2-WORKBOOK
 
+> **Inference study** · Organon · `review_pending`
+>
+> **When does an attribute cease to suffice?**
+>
+> Check whether a single determination is being treated as an independent whole. Follow what happens to that independence in the mode.
+>
+> **Test in experience** — Ask what remains of the proposed inner content when all its modes of expression have been removed.
+>
+> [Ground](attribute.txt#L72-L96) · [Development](mode.txt#L91-L114) · [Chapter](../ABSOLUTE-WORKBOOK.md) · [Part A](ABSOLUTE-PART-A-WORKBOOK.md) · [Part B](ABSOLUTE-PART-B-WORKBOOK.md) · [Part C](ABSOLUTE-PART-C-WORKBOOK.md)
+
 Status: Scaffold workbook (translation in progress)
 Doctrine scope: Exposition / Attribute / Mode
 Primary source texts: `exposition.txt`, `attribute.txt`, `mode.txt`

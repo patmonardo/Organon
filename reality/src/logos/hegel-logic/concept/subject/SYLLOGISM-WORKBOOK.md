@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What makes a middle term capable of grounding an inference?**
+>
+> Formal mediation exposes the dependence of the premises. Reflection tests what allows the singular to represent a universal. Necessity asks how the whole determines the connection.
+>
+> **Test in experience** — Record a series of falls. Which observation establishes a ratio, and what further argument could justify excluding every counter-instance?
+>
+> [Ground](syllogism/existence.txt#L4-L36) · [Development](syllogism/necessity.txt#L509-L537) · [Part A](syllogism/SYLLOGISM-PART-A-WORKBOOK.md) · [Part B](syllogism/SYLLOGISM-PART-B-WORKBOOK.md) · [Part C](syllogism/SYLLOGISM-PART-C-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `syllogism/`, not a replacement for the local idea workbook, compiler workbook, or the more granular local distillation stack.

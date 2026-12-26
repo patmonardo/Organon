@@ -4,9 +4,19 @@ Part: `COMPILER. BEING-FOR-SELF`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **When is a collection more than a list of ones?**
+>
+> Trace the common relation required to take the separated ones together and the distinction presupposed by that relation.
+>
+> **Test in experience** — Group separated marks into one collection. What would remain of the grouping if the marks lost every distinction?
+>
+> [Ground](one-many.txt#L213-L247) · [Development](attraction.txt#L359-L392) · [Chapter](../BEING-FOR-ITSELF-WORKBOOK.md) · [Part A](BEING-FOR-ITSELF-PART-A-WORKBOOK.md) · [Part B](BEING-FOR-ITSELF-PART-B-WORKBOOK.md) · [Part C](BEING-FOR-ITSELF-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being-for-itself/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for compiler-facing Being-for-self modeling.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -61,7 +71,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/being-for-itself/being-for-itself.txt`
+- sourceFile: `being-for-itself.txt`
 - lineStart: 35
 - lineEnd: 47
 
@@ -84,7 +94,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [35-47] explicit three-step progression in `being-for-itself.txt`.
+    - [being-for-itself.txt:35-47] explicit three-step progression in `being-for-itself.txt`.
 
 - c2. id: bfs-compiler-001-c2
   - subject: repulsion_attraction_mediation
@@ -93,7 +103,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [293-301] repulsion and attraction each through mediation of the other and self-mediation in `attraction.txt`.
+    - [attraction.txt:293-301] repulsion and attraction each through mediation of the other and self-mediation in `attraction.txt`.
 
 - c3. id: bfs-compiler-001-c3
   - subject: part_c_closure
@@ -102,7 +112,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [43-47] quality passes over into quantity in `being-for-itself.txt`.
+    - [being-for-itself.txt:43-47] quality passes over into quantity in `being-for-itself.txt`.
 
 Claim ↔ key point map:
 

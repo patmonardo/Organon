@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Where does the ground of a judgment appear?**
+>
+> Immediate predication gives way to reflection and the necessary articulation of a genus. A judgment of the concept must then exhibit why this subject meets its standard.
+>
+> **Test in experience** — Compare a report of a house’s colour with a judgment of its suitability for habitation. Which needs a standard of adequacy?
+>
+> [Ground](judgment/existence.txt#L4-L22) · [Development](judgment/concept.txt#L347-L374) · [Part A](judgment/JUDGMENT-PART-A-WORKBOOK.md) · [Part B](judgment/JUDGMENT-PART-B-WORKBOOK.md) · [Part C](judgment/JUDGMENT-PART-C-WORKBOOK.md) · [Part D](judgment/JUDGMENT-PART-D-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `judgment/`, not a replacement for the local idea workbook, compiler workbook, or the more granular local distillation stack.

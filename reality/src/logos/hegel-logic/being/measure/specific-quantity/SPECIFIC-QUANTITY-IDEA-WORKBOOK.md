@@ -4,9 +4,19 @@ Part: `IDEA. SPECIFIC QUANTITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How can a magnitude characterize a quality?**
+>
+> The heap tests the apparent indifference of quantity. A specifying relation makes explicit how quantity enters the determination of a thing.
+>
+> **Test in experience** — Remove counters from a heap one by one. Which judgment was assumed at each step?
+>
+> [Ground](specific-quantum.txt#L4-L24) · [Development](specifying-measure.txt#L214-L244) · [Chapter](../SPECIFIC-QUANTITY-WORKBOOK.md) · [Part A](SPECIFIC-QUANTITY-PART-A-WORKBOOK.md) · [Part B](SPECIFIC-QUANTITY-PART-B-WORKBOOK.md) · [Part C](SPECIFIC-QUANTITY-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/specific-quantity/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

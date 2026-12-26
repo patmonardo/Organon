@@ -4,9 +4,19 @@ Status: active
 Scope: chapter-level idea structure only
 Authority: original source text files in this folder
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does power show itself?**
+>
+> In the movement of its accidents substance appears as active. Causality gives this activity a determinate other.
+>
+> **Test in experience** — Which change would distinguish the persistence of a thing from its production of an effect?
+>
+> [Ground](relation-substantiality.txt#L4-L28) · [Development](relation-causality.txt#L747-L779) · [Chapter](../SUBSTANCE-WORKBOOK.md) · [Part A](SUBSTANCE-PART-A-WORKBOOK.md) · [Part B](SUBSTANCE-PART-B-WORKBOOK.md) · [Part C](SUBSTANCE-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for Idea-level structure in Actuality/Substance.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact section order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

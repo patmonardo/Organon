@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does the idea come to know its own method?**
+>
+> Life achieves a unity that cognition divides into knowing and its object. Theoretical and practical activity bring the method of their reconciliation into the subject matter.
+>
+> **Test in experience** — Follow a practical correction of an initial conception. Which change concerns the object, and which changes the way it is known?
+>
+> [Ground](life/living-individual.txt#L4-L23) · [Development](speculation/method-advance.txt#L699-L734) · [Life](LIFE-WORKBOOK.md) · [Cognition](COGNITION-WORKBOOK.md) · [Absolute Idea](ABSOLUTE-IDEA-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `idea/` folder.

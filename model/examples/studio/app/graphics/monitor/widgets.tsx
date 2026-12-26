@@ -3,25 +3,29 @@
 import { widgetHref } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
 import { createContext, useContext, type Dispatch } from 'react';
-import { widgets, type WidgetId, type LocalEvent, type ServerEvent } from '@/data/pinakes/widgets';
+import { widgets, monitoredWidgets, monitoredActions, watchWidget, watchesEvent, type MonitoredWidgetId, type LocalEvent, type ServerEvent } from '@/data/pinakes/widgets';
 import { activityLimit, activitySelection, type Activity, type ActivityChange } from '@/data/monitor/widget-activity';
 import type { WireState } from '@/server/monitor';
 
-export const WidgetRecorder = createContext<Dispatch<ActivityChange> | null>(null);
+export const WidgetRecorder = createContext<{ watch: string; record: Dispatch<ActivityChange> } | null>(null);
 
 // Record explicit user actions only. Keep text, drafts, arguments and results
 // out of the log. The same ID can reach several Kernel calls in one action.
-export function useWidgetMonitor<Id extends WidgetId>(widget: Id) {
+export function useWidgetMonitor<Id extends MonitoredWidgetId>(widget: Id) {
   const recorder = useContext(WidgetRecorder);
-  const record = typeof globalThis.crypto?.randomUUID === 'function' ? recorder : null;
+  function recording(event: string) {
+    return recorder && typeof globalThis.crypto?.randomUUID === 'function' && watchesEvent(recorder.watch, widget, event)
+      ? recorder.record : undefined;
+  }
   return {
     local(event: LocalEvent<Id>, detail: string) {
-      record?.({ type: 'start', entry: {
+      recording(event)?.({ type: 'start', entry: {
         kind: 'Local', widget, event, detail, started: Date.now(), id: crypto.randomUUID(),
       } });
     },
     async rpc<T extends { ok: boolean }>(event: ServerEvent<Id>, controller: string, detail: string,
       call: (activityId?: string) => Promise<T>): Promise<T> {
+      const record = recording(event);
       if (!record) return call();
       const id = crypto.randomUUID();
       const start = performance.now();
@@ -41,7 +45,9 @@ export function useWidgetMonitor<Id extends WidgetId>(widget: Id) {
 const link = 'font-medium text-blue-700 hover:underline';
 const caption = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
 
-export function WidgetTimeline({ events, calls, full, selected, select, inspect, clear, recording, toggle }: {
+export function WidgetTimeline({ events, calls, full, selected, select, inspect, clear, recording, toggle, watch, choose }: {
+  watch: string;
+  choose: (target: string) => void;
   events: readonly Activity[];
   calls: WireState['calls'];
   full: boolean;
@@ -54,22 +60,32 @@ export function WidgetTimeline({ events, calls, full, selected, select, inspect,
 }) {
   const { current, exchanges, rpc, local } = activitySelection(events, calls, selected);
   const widget = widgets.find(w => w.id === current?.widget);
+  const example = watchWidget(watch || 'tokens');
   return <section aria-label="Studio Monitor" className="min-w-0 text-sm text-slate-900 [overflow-wrap:anywhere]">
-    <header className="space-y-2 bg-slate-950 p-4 text-white">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold text-teal-200">Widget activity</h3>
-        <button className="text-xs font-semibold underline underline-offset-4" onClick={toggle}>
+    <header className="space-y-3 border-b border-slate-200 bg-slate-50 p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor="studio-watch" className="font-semibold">Record in this tab</label>
+        <select id="studio-watch" className="max-w-full rounded-lg border-slate-300 py-1.5 text-sm"
+          value={watch} onChange={e => choose(e.target.value)}>
+          <option value="">All instrumented Widgets</option>
+          <optgroup label="Widgets">{monitoredWidgets.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}</optgroup>
+          <optgroup label="Server actions">{monitoredActions.map(id => <option key={id}>{id}</option>)}</optgroup>
+        </select>
+        <button className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold hover:border-teal-600" onClick={toggle}>
           {recording ? 'Stop recording' : 'Start recording'}
         </button>
       </div>
-      <p className="text-xs text-slate-300">This tab · {local} local · {rpc} server · Last {activityLimit} actions</p>
+      {example && <div className="space-y-1 text-sm leading-6 text-slate-700">
+        <div className="flex flex-wrap gap-x-4">
+          <Link className={link} prefetch={false} href={'/' + example.owner + '?' + example.query}>Open {example.name} →</Link>
+          <Link className={link} prefetch={false} href={widgetHref({ widget: example.id })}>Widget in Catalog →</Link>
+        </div>
+        <p>{example.try}</p>
+      </div>}
     </header>
-    <div className="space-y-1 border-b border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-700">
-      <p>Try <Link className={link} prefetch={false} href="/logicframe?study=tokens">Token inspector</Link>.
-        Tokenize once, then select two words. Compare the server call with local selections.</p>
-      <p>Also tracing <Link className={link} prefetch={false} href="/logicframe?study=suppliers">Supplier questions</Link>
-        {' '}and <Link className={link} prefetch={false} href="/metaframe?study=sml&perspective=rsx">SML Designer</Link>.</p>
-    </div>
+    <p className="border-b border-slate-200 px-4 py-3 text-xs font-medium text-slate-600">
+      Last {activityLimit} actions · {local} local · {rpc} server · Changes apply to new actions
+    </p>
     <div className={full ? 'grid xl:grid-cols-[22rem_minmax(0,1fr)]' : ''}>
       <div className="min-w-0 border-b border-slate-200">
         <div className="flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
@@ -92,6 +108,10 @@ export function WidgetTimeline({ events, calls, full, selected, select, inspect,
           </button>)}
         </div>
       </div>
+      {!current && full && <div className="border-slate-200 p-5 xl:border-l">
+        <h3 className="font-semibold">Follow a Widget action</h3>
+        <p className="mt-2 max-w-xl leading-6 text-slate-600">Use the example in this tab. Select an action here to see what stayed in the View and which requests reached the Kernel wire.</p>
+      </div>}
       {current && <section aria-label="Selected Widget action" className="min-w-0 space-y-3 p-4 xl:border-l xl:border-slate-200">
         <div>
           <p className={caption}>{widget?.owner} · {widget?.name}</p>

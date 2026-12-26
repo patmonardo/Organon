@@ -4,6 +4,16 @@ Part: `B. THE ABSOLUTE ATTRIBUTE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Can a single attribute exhaust the absolute?**
+>
+> The attribute expresses the whole under a determination. Fixing the determination on its own reduces it to a way of presenting the whole.
+>
+> **Test in experience** — Describe the same whole through two attributes. What did each description silently presuppose?
+>
+> [Ground](attribute.txt#L3-L26) · [Development](attribute.txt#L72-L96) · [Chapter](../ABSOLUTE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/attribute.txt`
+- sourceFile: `attribute.txt`
 - lineStart: 3
 - lineEnd: 42
 
@@ -83,7 +93,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [3-9] "the absolute absolute... form is equal to content... The attribute is just the relative absolute... in a form determination."
+    - [3-9] In the absolute the form equals its content. An attribute presents the absolute in a particular determination of form.
 
 - c2. id: absol-att-001-c2
   - subject: attribute
@@ -141,7 +151,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/attribute.txt`
+- sourceFile: `attribute.txt`
 - lineStart: 44
 - lineEnd: 70
 
@@ -223,7 +233,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/absolute/attribute.txt`
+- sourceFile: `attribute.txt`
 - lineStart: 71
 - lineEnd: 96
 
@@ -274,7 +284,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [91-96] "form... whether outer or inner... posited as something null in itself, an external reflective shine, or a mere way and manner."
+    - [91-96] Whether taken as outer or inner, the form of the attribute proves to be a mere way or manner.
 
 Relations: (Relation)
 

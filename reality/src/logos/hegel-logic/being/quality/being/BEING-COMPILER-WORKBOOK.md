@@ -4,9 +4,19 @@ Part: `COMPILER. BEING`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What would be lost by identifying the first two terms immediately?**
+>
+> Preserve both directions of transition. A static equality cannot express the vanishing of the difference.
+>
+> **Test in experience** — Follow coming to be and passing away through a single change. What is present once the change has occurred?
+>
+> [Ground](nothing.txt#L9-L20) · [Development](becoming.txt#L75-L109) · [Chapter](../BEING-WORKBOOK.md) · [Part A](BEING-PART-A-WORKBOOK.md) · [Part B](BEING-PART-B-WORKBOOK.md) · [Part C](BEING-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/being/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for compiler-facing Being modeling.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

@@ -4,9 +4,19 @@ Part: `C. THE MEASURELESS`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Does exceeding a measure abolish measure?**
+>
+> Crossing a limit ends one qualitative relation. The resulting state has a measure in turn, and the succession makes each measure a moment.
+>
+> **Test in experience** — Follow one crossing into the next interval. Which new limit governs it?
+>
+> [Ground](measureless.txt#L4-L22) · [Development](measureless.txt#L153-L176) · [Chapter](../REAL-MEASURE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/measure/real-measure/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -68,7 +78,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measureless.txt`
+- sourceFile: `measureless.txt`
 - lineStart: 4
 - lineEnd: 66
 
@@ -147,7 +157,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measureless.txt`
+- sourceFile: `measureless.txt`
 - lineStart: 68
 - lineEnd: 131
 
@@ -217,7 +227,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measureless.txt`
+- sourceFile: `measureless.txt`
 - lineStart: 133
 - lineEnd: 170
 
@@ -287,7 +297,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/measure/real-measure/measureless.txt`
+- sourceFile: `measureless.txt`
 - lineStart: 171
 - lineEnd: 175
 

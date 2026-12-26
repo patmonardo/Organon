@@ -4,6 +4,16 @@ Part: `C. RELATION OF OUTER AND INNER`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does inner and outer lead to actuality?**
+>
+> What appears externally belongs to the self-revelation of the inner. The unity of their content determines actuality.
+>
+> **Test in experience** — Compare a declared capacity with its exercise. Which conditions of exercise must be included in the judgment?
+>
+> [Ground](outer-inner.txt#L4-L29) · [Development](outer-inner.txt#L204-L231) · [Chapter](../RELATION-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
 - Contract reference: `WORKBOOK-CONTRACT-V1.md`
@@ -60,7 +70,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/outer-inner.txt`
+- sourceFile: `outer-inner.txt`
 - lineStart: 4
 - lineEnd: 67
 
@@ -142,7 +152,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/outer-inner.txt`
+- sourceFile: `outer-inner.txt`
 - lineStart: 68
 - lineEnd: 156
 
@@ -224,7 +234,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/outer-inner.txt`
+- sourceFile: `outer-inner.txt`
 - lineStart: 157
 - lineEnd: 228
 
@@ -306,7 +316,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/relative/essence/appearance/relation/outer-inner.txt`
+- sourceFile: `outer-inner.txt`
 - lineStart: 229
 - lineEnd: 231
 

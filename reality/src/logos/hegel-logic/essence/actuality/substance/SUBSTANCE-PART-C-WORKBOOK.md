@@ -4,9 +4,19 @@ Part: `C. RECIPROCITY OF ACTION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What does reciprocity disclose about independence?**
+>
+> The sides acquire their determination through each other. Their common self-determination opens the transition to the concept and freedom.
+>
+> **Test in experience** — Reconstruct an exchange from each participant’s side. What is intelligible only through the whole exchange?
+>
+> [Ground](reciprocity-action.txt#L4-L29) · [Development](reciprocity-action.txt#L131-L163) · [Chapter](../SUBSTANCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `../../absolute/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../absolute/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/reciprocity-action.txt`
+- sourceFile: `reciprocity-action.txt`
 - lineStart: 3
 - lineEnd: 61
 
@@ -102,7 +112,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [45-50] "external factor... mediated through the causality itself... passivity posited by its own activity."
+    - [46-51] The cause’s own activity mediates its apparent external condition.
 
 - c4. id: abrel-rec-001-c4
   - subject: causality
@@ -120,7 +130,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [58-60] "the cause does not just have an effect but, in the effect, refers as cause back to itself."
+    - [59-61] In the effect the cause refers back to itself.
 
 Relations: (Relation)
 
@@ -151,7 +161,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/reciprocity-action.txt`
+- sourceFile: `reciprocity-action.txt`
 - lineStart: 62
 - lineEnd: 120
 
@@ -203,8 +213,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [83-90] "necessity and causality have disappeared... absolute contradiction."
-    - [101-109] "inwardness... sublates movement... necessity unveils itself... manifestation is identical movement..."
+    - [84-91] Necessity and causality disappear in reciprocity. Their combination contains a contradiction.
+    - [102-109] Necessity reveals itself as the same movement inherent in the different sides.
 
 - c5. id: abrel-rec-002-c5
   - subject: contingency
@@ -244,7 +254,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/essence/actuality/substance/reciprocity-action.txt`
+- sourceFile: `reciprocity-action.txt`
 - lineStart: 121
 - lineEnd: 163
 
@@ -269,8 +279,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - [121-127] "No longer... falls apart... but... differentiates itself..."
-    - [133-142] "on the one hand... universal... on the other hand... singular..."
+    - [122-127] Absolute substance differentiates itself internally.
+    - [128-143] The two totalities appear as universal and singular.
 
 - c2. id: abrel-rec-003-c2
   - subject: universality_and_singularity
@@ -279,7 +289,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [143-149] "the universal... immediately is the same negativity... singularity... same identity..."
+    - [143-150] The singularity of the universal and the identity of the singular are considered together.
 
 - c3. id: abrel-rec-003-c3
   - subject: simple_identity_of_universal_and_singular

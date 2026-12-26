@@ -1,5 +1,15 @@
 # SUBSTANCE-COMPILER-V2-WORKBOOK
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Would two opposed causal arrows suffice?**
+>
+> Identify what in each side is constituted through the other and how the return modifies the initial action.
+>
+> **Test in experience** — Reconstruct an exchange from each participant’s side. What is intelligible only through the whole exchange?
+>
+> [Ground](relation-causality.txt#L747-L779) · [Development](reciprocity-action.txt#L131-L163) · [Chapter](../SUBSTANCE-WORKBOOK.md) · [Part A](SUBSTANCE-PART-A-WORKBOOK.md) · [Part B](SUBSTANCE-PART-B-WORKBOOK.md) · [Part C](SUBSTANCE-PART-C-WORKBOOK.md)
+
 Status: Scaffold workbook (translation in progress)
 Doctrine scope: Substantiality / Causality / Reciprocity
 Primary source texts: `relation-substantiality.txt`, `relation-causality.txt`, `reciprocity-action.txt`

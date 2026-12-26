@@ -4,9 +4,19 @@ Part: `IDEA. CHEMISM COORDINATION`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why is a neutral product still an intermediate result?**
+>
+> A union of the opposed sides can retain their capacity for tension. The relation thereby survives a particular outcome.
+>
+> **Test in experience** — Use Hegel’s comparison with friendship. Which determinations require another participant?
+>
+> [Ground](object.txt#L4-L29) · [Development](process.txt#L69-L86) · [Chapter](../CHEMISM-WORKBOOK.md) · [Part A](CHEMISM-PART-A-WORKBOOK.md) · [Part B](CHEMISM-PART-B-WORKBOOK.md) · [Part C](CHEMISM-PART-C-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

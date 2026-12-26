@@ -4,9 +4,19 @@ Part: `A. THE SUBJECTIVE PURPOSE`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why must subjective purpose posit a means?**
+>
+> An inner end requires an object determined by it through which it can reach further objectivity.
+>
+> **Test in experience** — State a purpose, then identify the first object that must change for the purpose to act.
+>
+> [Ground](subjective.txt#L4-L27) · [Development](subjective.txt#L139-L164) · [Chapter](../TELEOLOGY-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -53,7 +63,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/subjective.txt`
+- sourceFile: `subjective.txt`
 - lineStart: 4
 - lineEnd: 74
 
@@ -123,7 +133,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/subjective.txt`
+- sourceFile: `subjective.txt`
 - lineStart: 75
 - lineEnd: 120
 
@@ -183,7 +193,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/object/teleology/souces/subjective.txt`
+- sourceFile: `subjective.txt`
 - lineStart: 121
 - lineEnd: 164
 

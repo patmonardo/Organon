@@ -3,6 +3,16 @@
 Status: active
 Authority: source-guided, distillation-assisted
 
+> **Inference study** · Organon · `review_pending`
+>
+> **How does manifestation become self-determination?**
+>
+> The absolute manifests itself in actuality. The movement through contingency and necessity culminates in a relation whose terms reciprocally determine one another.
+>
+> **Test in experience** — Take a causal history back through the conditions of the cause itself. Where did an effect become a condition?
+>
+> [Ground](absolute/exposition.txt#L3-L25) · [Development](substance/reciprocity-action.txt#L131-L163) · [Absolute](ABSOLUTE-WORKBOOK.md) · [Actuality Proper](ACTUALITY-PROPER-WORKBOOK.md) · [Substance](SUBSTANCE-WORKBOOK.md)
+
 ## Reading note
 
 - This is a synthetic container workbook for the whole `actuality/` folder.

@@ -32,6 +32,24 @@ commentary supplied no example. The two boundary explanations stay in the
 | Craving → Formations | Yes | No |
 | Aging-and-Death → Ignorance | Yes | No |
 
+## Try the inquiry in Studio
+
+Open **Agent → Loka 3.27 → Inquiry** or use
+`/agent?verse=3.27&study=inquiry`. Start with Craving → Formations.
+Compare it with Ignorance → Formations and open the numbered sources.
+Switch between **Attribution** and **Exploration** while keeping the
+same pair in view.
+
+The [shared exercise](inquiry.ts) runs two local Agent turns. The first
+finds candidates by kind. The review proposes a method for the second
+turn according to the question you chose. Enter your reason or leave
+the field blank to try the worked example. Review text never executes.
+**Inspect the two turns** shows which candidates the method retained.
+
+Each task and pair keeps its own reason while the study is open.
+Download the judgment to keep the two results and their citations.
+The trial leaves the Workbook and its review status unchanged.
+
 ## TypeScript preview
 
 From the repository root run

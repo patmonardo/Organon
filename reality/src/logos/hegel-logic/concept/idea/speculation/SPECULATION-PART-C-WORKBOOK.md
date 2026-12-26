@@ -4,9 +4,19 @@ Part: `C. METHOD ADVANCE (ANALYSIS EXTRACTION)`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **What entitles a result to become a new beginning?**
+>
+> A result gathers up its mediation in a simple form. Following that form back through the method distinguishes an achieved beginning from an assumption.
+>
+> **Test in experience** — Take one conclusion as a premise elsewhere. Can its dependencies be recovered after the transfer?
+>
+> [Ground](method-advance.txt#L201-L242) · [Development](method-advance.txt#L699-L734) · [Chapter](../ABSOLUTE-IDEA-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -59,7 +69,7 @@ Extraction map:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/method-advance.txt`
+- sourceFile: `method-advance.txt`
 - lineStart: 1
 - lineEnd: 199
 
@@ -105,7 +115,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/method-advance.txt`
+- sourceFile: `method-advance.txt`
 - lineStart: 201
 - lineEnd: 444
 
@@ -161,7 +171,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/idea/speculation/method-advance.txt`
+- sourceFile: `method-advance.txt`
 - lineStart: 445
 - lineEnd: 735
 

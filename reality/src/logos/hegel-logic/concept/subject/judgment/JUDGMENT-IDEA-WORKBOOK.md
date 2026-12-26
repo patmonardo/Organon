@@ -4,9 +4,19 @@ Part: `IDEA. JUDGMENT`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why are there four forms of judgment here?**
+>
+> Reflection changes the character of the predicate. Necessity articulates the genus, and the judgment of the concept asks for the subject’s conformity to it.
+>
+> **Test in experience** — Deny one colour of an object. What remains determined about its colour?
+>
+> [Ground](existence.txt#L4-L22) · [Development](reflection.txt#L402-L434) · [Chapter](../JUDGMENT-WORKBOOK.md) · [Part A](JUDGMENT-PART-A-WORKBOOK.md) · [Part B](JUDGMENT-PART-B-WORKBOOK.md) · [Part C](JUDGMENT-PART-C-WORKBOOK.md) · [Part D](JUDGMENT-PART-D-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.

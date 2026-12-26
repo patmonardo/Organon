@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { loadPinakes, savePinakes } from '../../server/pinakes';
 import { studioApi } from '../../server/plugin-api';
 import { pinakes, registry } from './index';
 import { methods } from './methods';
@@ -6,9 +7,21 @@ import { coverageStudy, registrationStudy } from './baseframe';
 
 async function main() {
   const { values } = parseArgs({ options: {
+    dataset: { type: 'boolean' }, save: { type: 'boolean' },
     registry: { type: 'boolean' }, without: { type: 'string' },
     script: { type: 'boolean' }, check: { type: 'boolean' },
   } });
+  if (values.save && !values.dataset) throw new Error('Use --save with --dataset.');
+  if (values.dataset) {
+    if (values.registry || values.script || values.check || values.without !== undefined) throw new Error('Use --dataset separately.');
+    const result = await (values.save ? savePinakes() : loadPinakes());
+    console.log(result.dataset, result.nodes, 'names ·', result.rows.length, 'bindings ·', result.sentence, result.all);
+    console.log('Artifacts', result.artifacts.join(', '));
+    if ('path' in result) console.log('Verified', result.path + '/.frame', 'stage', result.saved);
+    for (const row of result.rows.filter(r => !r.agrees)) console.log(row.id, row.declared, row.resolved);
+    if (!result.all) process.exitCode = 1;
+    return;
+  }
   if (values.registry && values.without !== undefined) throw new Error('Use --without on the coverage study.');
   if (values.script && values.check) throw new Error('Use --script or --check separately.');
 

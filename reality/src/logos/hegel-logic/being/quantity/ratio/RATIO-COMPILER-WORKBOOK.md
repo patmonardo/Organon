@@ -4,6 +4,16 @@ Section: `COMPILER (Ratio domain scaffold)`
 Status: seed_scaffold
 Authority: workbook-to-compiler alignment notes
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Would one matching pair identify the ratio?**
+>
+> Vary one side. Check the response required by each candidate relation before assigning its form.
+>
+> **Test in experience** — Scale the side of a square and compare the changes of perimeter and area. Which exponent distinguishes them?
+>
+> [Ground](inverse.txt#L243-L268) · [Development](powers.txt#L120-L140) · [Chapter](../RATIO-WORKBOOK.md) · [Part A](RATIO-PART-A-WORKBOOK.md) · [Part B](RATIO-PART-B-WORKBOOK.md) · [Part C](RATIO-PART-C-WORKBOOK.md)
+
 ## Purpose
 
 - Track how Ratio workbooks project into compiler-facing structures.

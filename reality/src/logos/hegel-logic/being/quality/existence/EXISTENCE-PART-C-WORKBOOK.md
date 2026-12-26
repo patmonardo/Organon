@@ -4,9 +4,19 @@ Part: `C. INFINITY`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does another step beyond the finite fail?**
+>
+> A beyond defined by excluding the finite has a limit of its own. Negating this joint finitude changes the relation of the two moments.
+>
+> **Test in experience** — Draw a further point on an endless line, then trace a return to the starting point. What changes about the role of the limit?
+>
+> [Ground](infinity.txt#L30-L49) · [Development](affirmative-infinity.txt#L306-L343) · [Chapter](../EXISTENCE-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/being/quality/existence/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 30
 - lineEnd: 44
 
@@ -79,11 +89,30 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - [37-44] explicit `(a)`, `(b)`, `(c)` sequence in Infinity outline.
+    - [36-44] the outline distinguishes three determinations of the infinite.
+
+- c2. id: exist-inf-c2
+  - subject: infinite_held_apart_from_the_finite
+  - predicate: remains
+  - object: one_sided_in_the_alternation
+  - modality: asserted
+  - evidence:
+    - [30-35] excluding the finite imposes a limit on the infinite.
+    - [39-41] the outline names the abstract infinite of alternation.
+
+- c3. id: exist-inf-c3
+  - subject: true_infinite
+  - predicate: involves
+  - object: self_sublation_of_both_sides_in_one_process
+  - modality: asserted
+  - evidence:
+    - [42-44] the finite and the one-sided infinite are sublated together.
 
 Claim ↔ key point map:
 
 - c1 -> k1, k2, k3
+- c2 -> k2
+- c3 -> k3
 
 Relations: (Relation)
 
@@ -123,7 +152,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 2
 - lineEnd: 33
 
@@ -182,7 +211,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 30
 - lineEnd: 45
 
@@ -232,7 +261,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/infinity.txt`
+- sourceFile: `infinity.txt`
 - lineStart: 46
 - lineEnd: 92
 
@@ -292,7 +321,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/alternating-infinity.txt`
+- sourceFile: `alternating-infinity.txt`
 - lineStart: 2
 - lineEnd: 97
 
@@ -343,7 +372,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/alternating-infinity.txt`
+- sourceFile: `alternating-infinity.txt`
 - lineStart: 98
 - lineEnd: 227
 
@@ -394,7 +423,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/alternating-infinity.txt`
+- sourceFile: `alternating-infinity.txt`
 - lineStart: 228
 - lineEnd: 288
 
@@ -454,7 +483,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/affirmative-infinity.txt`
+- sourceFile: `affirmative-infinity.txt`
 - lineStart: 2
 - lineEnd: 118
 
@@ -505,7 +534,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/affirmative-infinity.txt`
+- sourceFile: `affirmative-infinity.txt`
 - lineStart: 119
 - lineEnd: 390
 
@@ -556,7 +585,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/being/quality/existence/affirmative-infinity.txt`
+- sourceFile: `affirmative-infinity.txt`
 - lineStart: 391
 - lineEnd: 427
 

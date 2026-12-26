@@ -4,9 +4,19 @@ Part: `B. PARTICULAR`
 Status: active
 Authority: original source text only
 
+> **Inference study** · Organon · `review_pending`
+>
+> **Why does particularity return to singularity?**
+>
+> The particular carries the universal within its own determination. Its reflection into itself makes singularity both return and loss of the concept.
+>
+> **Test in experience** — Take a classification down to one case. Which determinations did the classification leave out?
+>
+> [Ground](particular.txt#L4-L29) · [Development](particular.txt#L428-L452) · [Chapter](../CONCEPT-WORKBOOK.md)
+
 ## Authority + format lock (must persist)
 
-- Contract reference: `src/compiler/essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
+- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
 - This workbook markdown is the authoritative Knowledge Graph artifact for this part.
 - Any generated Cypher/DB projection is derivative and non-authoritative.
 - Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
@@ -56,7 +66,7 @@ Decision:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/particular.txt`
+- sourceFile: `particular.txt`
 - lineStart: 4
 - lineEnd: 95
 
@@ -129,7 +139,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/particular.txt`
+- sourceFile: `particular.txt`
 - lineStart: 97
 - lineEnd: 291
 
@@ -203,7 +213,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/particular.txt`
+- sourceFile: `particular.txt`
 - lineStart: 293
 - lineEnd: 426
 
@@ -276,7 +286,7 @@ Review outcome:
 
 Span:
 
-- sourceFile: `src/compiler/concept/subject/concept/particular.txt`
+- sourceFile: `particular.txt`
 - lineStart: 428
 - lineEnd: 452
 
