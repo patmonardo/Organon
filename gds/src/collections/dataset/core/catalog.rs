@@ -22,7 +22,7 @@ use crate::collections::dataset::core::io::detect_format_from_path;
 use crate::config::CollectionsBackend;
 use crate::types::ValueType;
 
-use super::frame::{ConceptDriver, FrameSchema};
+use super::{frame::FrameSchema, idea::OCULUS};
 
 /// A declared Frame Component exists independently of saved Dataset instances.
 pub(crate) struct FrameComponent {
@@ -33,34 +33,14 @@ pub(crate) struct FrameComponent {
     pub object_index: Option<&'static str>,
 }
 
-fn component<D: ConceptDriver>(frame: &'static str) -> FrameComponent {
-    FrameComponent {
-        name: D::CONCEPT,
-        frame,
-        required: D::schemas(),
-        optional: D::optional_schemas(),
-        object_index: D::object_frame_index(),
-    }
-}
-
-/// Preserve Frame order when a client filters the catalog to Components.
-pub(crate) fn frame_components() -> [FrameComponent; 9] {
-    use crate::collections::dataset::{
-        corpus::CorpusFrames, feature::FeatureFrames, language::LanguageFrames,
-        link::component::Link, logic::LogicFrames, model::ModelFrames, node::component::Node,
-        path::component::Path, plan::PlanFrames,
-    };
-    [
-        component::<Node>("BaseFrame"),
-        component::<Link>("BaseFrame"),
-        component::<Path>("BaseFrame"),
-        component::<ModelFrames>("MetaFrame"),
-        component::<FeatureFrames>("MetaFrame"),
-        component::<PlanFrames>("MetaFrame"),
-        component::<CorpusFrames>("LogicFrame"),
-        component::<LanguageFrames>("LogicFrame"),
-        component::<LogicFrames>("LogicFrame"),
-    ]
+/// Preserve the order of both triads when a client filters the catalog.
+pub(crate) fn frame_components() -> impl Iterator<Item = FrameComponent> {
+    OCULUS.members().into_iter().flat_map(|idea| {
+        idea.concept
+            .members()
+            .into_iter()
+            .map(move |driver| (driver.describe)(idea.name))
+    })
 }
 
 /// Indicates whether a schema came directly from the persisted catalog entry or

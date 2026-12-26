@@ -133,7 +133,7 @@ impl FeatureFrames {
 }
 
 impl ConceptDriver for FeatureFrames {
-    const CONCEPT: &'static str = "feature";
+    const COMPONENT: &'static str = "feature";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -157,7 +157,7 @@ impl ConceptDriver for FeatureFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let rows = &self.features;
         let marks: Vec<(&str, &FeatStruct)> = rows
             .iter()
@@ -191,7 +191,7 @@ impl ConceptDriver for FeatureFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let refused = |ground: String| FrameError::refused(c, ground);
         let table = frames.rows(c, FEATURES)?;
         table.in_order("position")?;
@@ -260,14 +260,14 @@ impl ConceptDriver for FeatureFrames {
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
         if view == "marks" {
-            return FeatStructFrames::graph_sources(frames, Self::CONCEPT, MARK_NODES, MARK_EDGES);
+            return FeatStructFrames::graph_sources(frames, Self::COMPONENT, MARK_NODES, MARK_EDGES);
         }
         if view != "dependencies" {
-            return Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")));
+            return Err(FrameError::refused(Self::COMPONENT, format!("unknown graph view `{view}`")));
         }
         Self::check(frames)?;
         let frame = |name: &str| frames.base(name).ok_or_else(|| FrameError::MissingFrame {
-            concept: Self::CONCEPT.into(), frame: name.into(),
+            concept: Self::COMPONENT.into(), frame: name.into(),
         });
         dependency_sources(frame(FEATURES)?, frame(DEPENDENCIES)?)
     }

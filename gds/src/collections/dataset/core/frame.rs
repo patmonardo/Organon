@@ -9,8 +9,8 @@
 //!   fingerprint, and asks each Component's driver for its frames;
 //! - a **Component** owns its domain objects and implements [`ConceptDriver`] in its `frames.rs`: it declares the schemas
 //!   of its persisted frames, builds them ([`ConceptDriver::to_frames`]), and rebuilds its state from them
-//!   ([`ConceptDriver::from_frames`]). Concept determines this object system; the platform realization of its
-//!   shared Being–Essence–Concept judgment dimension remains open. This trait does not require a separate Rust `Concept` value.
+//!   ([`ConceptDriver::from_frames`]). [`super::idea::OCULUS`] declares one Concept per Frame.
+//!   The Component name addresses one Driver's contribution to the shared Concept.
 //!
 //! Terminology: `bf`, `mf`, and `lf` are root **Pipeline Frames**, each with three Components.
 //! Each Component owns a Component-defined collection of **Persisted Object Frames**: named Polars tables
@@ -21,10 +21,10 @@
 //! A Component's `frames.rs` is its object persistence adapter, with no independent pipeline stage lifecycle.
 //! The root manages the stage; the folder performs physical storage.
 //!
-//! A malformed frame is **refused with a ground**, never repaired and never ignored: [`FrameError`] says which Concept, which frame,
+//! A malformed frame is **refused with a ground**, never repaired and never ignored: [`FrameError`] says which Component, which frame,
 //! and why. Reading back is checking, as a stored Form is re-pinned to its guideline when it is read.
 //!
-//! [`ConceptFrames::fingerprint`] is the Concept's content hash over its frames. The End of a Frame is composed from these.
+//! [`ConceptFrames::fingerprint`] records one contribution. The Frame instance records its own Beginning and End.
 //! The folder ([`crate::collections::dataset::core::folder`]) is a util beneath this protocol: it only places frames on disk.
 
 use std::collections::BTreeSet;
@@ -39,10 +39,10 @@ use crate::collections::dataset::base_frame::{
     source_provider::SourceArguments, statement::Statement,
 };
 
-/// Why a Concept's frames could not be made, or could not be read back.
+/// Why a Component's frames could not be made, or could not be read back.
 #[derive(Debug)]
 pub enum FrameError {
-    /// A frame the Concept needs is not there.
+    /// A frame the Component needs is not there.
     MissingFrame { concept: String, frame: String },
     /// A frame is there but its columns are not the declared schema's.
     Schema {
@@ -50,7 +50,7 @@ pub enum FrameError {
         frame: String,
         ground: String,
     },
-    /// The frames have the right shape but say something the Concept refuses (a stored Form that no longer gives its pin, say).
+    /// The frames have the right shape but say something the Component refuses (a stored Form that no longer gives its pin, say).
     Refused { concept: String, ground: String },
     /// A Polars failure, rendered.
     Polars(String),
@@ -76,7 +76,7 @@ impl fmt::Display for FrameError {
 impl std::error::Error for FrameError {}
 
 impl FrameError {
-    /// The Concept refuses what the frames say (a fault of content). The one way to make this error.
+    /// The Component refuses what the frames say (a fault of content). The one way to make this error.
     pub fn refused(concept: &str, ground: impl Into<String>) -> Self {
         Self::Refused {
             concept: concept.to_string(),
@@ -109,7 +109,7 @@ impl From<PolarsError> for FrameError {
     }
 }
 
-/// The declared shape of one frame of a Concept: columns with dtypes. A closed schema allows no other columns; an open one
+/// The declared shape of one Object Frame: columns with dtypes. A closed schema allows no other columns; an open one
 /// allows more (the working text Dataset carries whatever Feature columns were added).
 #[derive(Debug, Clone)]
 pub struct FrameSchema {
@@ -292,7 +292,7 @@ impl ConceptFrames {
         let sources = self.graph_sources::<D>(view)?;
         Statement::new(query, sources)
             .run_base(args, None)
-            .map_err(|error| FrameError::refused(D::CONCEPT, error.to_string()))
+            .map_err(|error| FrameError::refused(D::COMPONENT, error.to_string()))
     }
 
     /// Expose a named graph view after the Component driver checks reconstruction.
@@ -315,7 +315,7 @@ impl ConceptFrames {
         Ok(frame)
     }
 
-    /// The Concept's content hash: SHA-256 over each frame's name and its own fingerprint, in name order, so it does not depend
+    /// The Component's content hash: SHA-256 over each frame's name and its own fingerprint, in name order, so it does not depend
     /// on the order the frames were made in, and it changes when any value of any frame does.
     pub fn fingerprint(&self) -> String {
         let mut named: Vec<(&str, String)> = self
@@ -338,15 +338,15 @@ impl ConceptFrames {
 
 /// A Component's boundary with its Frame, implemented in that Component's `frames.rs`.
 ///
-/// Architectural responsibility: preserve the determinations of the Component's Concept in its Object Frames.
+/// Architectural responsibility: preserve this Component's contribution to its Frame's Concept.
 /// This API exposes persistence and reconstruction checks. Its relation to reflective Concept execution remains open.
 ///
 /// `from_frames` must check before it trusts: it starts with [`ConceptDriver::check`], and refuses what the frames contradict.
-pub trait ConceptDriver: Sized {
+pub trait ConceptDriver: Sized + 'static {
     /// The Component's stable name, used to namespace its Object Frames.
-    const CONCEPT: &'static str;
+    const COMPONENT: &'static str;
 
-    /// The frames the Concept owns, with their schemas.
+    /// The Object Frames this Component owns, with their schemas.
     fn schemas() -> Vec<FrameSchema>;
 
     /// Fixed tables a Component emits only when it holds the corresponding state.
@@ -356,7 +356,7 @@ pub trait ConceptDriver: Sized {
     /// not become graph Nodes/Links merely by being stored in a BaseFrame.
     /// The default refuses an unimplemented view; Components opt in separately.
     fn graph_sources(_frames: &ConceptFrames, view: &str) -> Result<GraphSources, FrameError> {
-        Err(FrameError::refused(Self::CONCEPT, format!("unknown graph view `{view}`")))
+        Err(FrameError::refused(Self::COMPONENT, format!("unknown graph view `{view}`")))
     }
 
     /// Optional index of Frames belonging to managed Objects. The index is
@@ -367,25 +367,25 @@ pub trait ConceptDriver: Sized {
     fn object_frame_names(frames: &ConceptFrames) -> Result<Vec<String>, FrameError> {
         let Some(index) = Self::object_frame_index() else { return Ok(Vec::new()); };
         if frames.get(index).is_none() { return Ok(Vec::new()); }
-        frames.require(Self::CONCEPT, &FrameSchema::closed(index, [("name", DataType::String)]))?;
-        let names = frames.rows(Self::CONCEPT, index)?.text("name")?;
+        frames.require(Self::COMPONENT, &FrameSchema::closed(index, [("name", DataType::String)]))?;
+        let names = frames.rows(Self::COMPONENT, index)?.text("name")?;
         let fixed: BTreeSet<_> = Self::schemas().into_iter().chain(Self::optional_schemas()).map(|schema| schema.name().to_owned()).collect();
         if names.windows(2).any(|pair| pair[0] >= pair[1]) || names.iter().any(|name| {
             name.is_empty() || !name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
                 || name == index || fixed.contains(name)
         }) {
-            return Err(FrameError::refused(Self::CONCEPT, "object frame names must be sorted, unique, safe and distinct from fixed frames"));
+            return Err(FrameError::refused(Self::COMPONENT, "object frame names must be sorted, unique, safe and distinct from fixed frames"));
         }
         Ok(names)
     }
 
-    /// The Concept as frames. They must satisfy [`ConceptDriver::schemas`].
+    /// The Component as frames. They must satisfy [`ConceptDriver::schemas`].
     fn to_frames(&self) -> Result<ConceptFrames, FrameError>;
 
-    /// The Concept from frames. Refuses a frame that is missing or malformed, and anything the frames contradict.
+    /// The Component from frames. Refuses a frame that is missing or malformed, and anything the frames contradict.
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError>;
 
-    /// The Concept's frames, made *and checked*: of their declared shape, and such that they read back (a Concept only ever writes what it can
+    /// The Component's frames, made *and checked*: of their declared shape, and such that they read back (a Component only ever writes what it can
     /// read). This is what callers use; `to_frames` is what a driver implements.
     fn frames(&self) -> Result<ConceptFrames, FrameError> {
         let frames = self.to_frames()?;
@@ -397,36 +397,40 @@ pub trait ConceptDriver: Sized {
     /// Every declared frame is present and of its declared shape.
     fn check(frames: &ConceptFrames) -> Result<(), FrameError> {
         for schema in Self::schemas() {
-            frames.require(Self::CONCEPT, &schema)?;
+            frames.require(Self::COMPONENT, &schema)?;
         }
         for schema in Self::optional_schemas() {
             if frames.get(schema.name()).is_some() {
-                frames.require(Self::CONCEPT, &schema)?;
+                frames.require(Self::COMPONENT, &schema)?;
             }
         }
         for name in Self::object_frame_names(frames)? {
             if frames.get(&name).is_none() {
-                return Err(FrameError::MissingFrame { concept: Self::CONCEPT.to_owned(), frame: name });
+                return Err(FrameError::MissingFrame { concept: Self::COMPONENT.to_owned(), frame: name });
             }
         }
         Ok(())
     }
 
-    /// The Concept's content hash: that of its frames, which are checked as they are made.
+    /// The Component's content hash: that of its frames, which are checked as they are made.
     fn fingerprint(&self) -> Result<String, FrameError> {
         Ok(self.frames()?.fingerprint())
     }
 }
 
 // ---------------------------------------------------------------------------
-// The Idea root: an instance, and the fingerprints of its Concepts
+// The Idea root: an instance, and the fingerprints of its Components
 // ---------------------------------------------------------------------------
 
 /// The Frames of the vertical triad, by the name they are written under.
-pub const LEVELS: [&str; 3] = ["bf", "mf", "lf"];
+pub const LEVELS: [&str; 3] = [
+    super::idea::OCULUS.a.level,
+    super::idea::OCULUS.u.level,
+    super::idea::OCULUS.m.level,
+];
 
 /// One Begin:End instance of a Frame at a stage: the Idea's rigid record. It says where the stage began and what it concluded as, and
-/// nothing else; everything else the stage kept is in its Concepts' frames.
+/// nothing else; everything else the stage kept is in its Components' frames.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Instance {
     /// `bf`, `mf` or `lf`.
@@ -439,11 +443,12 @@ pub struct Instance {
     pub mode: Option<String>,
 }
 
-/// The fingerprint a Concept's frames had when the stage was written: the End of a Frame is checked against these, so that a frame altered
-/// after it was written, however well-formed, is found.
+/// The fingerprint a Component's frames had when the stage was written: verification compares this with
+/// the recovered Object Frames, even if their schemas still match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ConceptPrint {
     pub level: String,
+    /// Version 3 calls the Component namespace `concept` on disk.
     pub concept: String,
     pub fingerprint: String,
 }
@@ -564,7 +569,7 @@ impl ConceptPrint {
         (0..levels.len())
             .map(|row| {
                 let need = |value: &Option<String>, what: &str| {
-                    value.clone().ok_or_else(|| root_refused(format!("a Concept print has no {what}")))
+                    value.clone().ok_or_else(|| root_refused(format!("a Component fingerprint has no {what}")))
                 };
                 Ok(ConceptPrint {
                     level: need(&levels[row], "level")?,
@@ -700,7 +705,7 @@ mod tests {
 pub(crate) mod testing {
     use super::*;
 
-    /// A Concept read back from its own frames: made, checked, rebuilt, and given the same fingerprint it had.
+    /// A Component read back from its own frames: made, checked, rebuilt, and given the same fingerprint it had.
     pub fn round_trip<D: ConceptDriver>(concept: &D) -> D {
         let frames = concept.frames().expect("the Concept's frames");
         let back = D::from_frames(&frames).expect("read back");

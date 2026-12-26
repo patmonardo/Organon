@@ -10,6 +10,7 @@ use gds::collections::dataset::{
     core::{
         folder::FrameFolder,
         frame::{ConceptDriver, ConceptFrames},
+        idea::FrameIdea,
     },
     dsl::functions::graph::{matching, node, outgoing},
     feature::{
@@ -165,11 +166,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Other source plans may still refer to external resources.");
 
     println!("\n4. Ask the same questions of the saved Component tables.");
-    read_modeling_objects(
-        &folder.concept_frames::<ModelFrames>("mf", 0)?,
-        &folder.concept_frames::<FeatureFrames>("mf", 0)?,
-        &folder.concept_frames::<PlanFrames>("mf", 0)?,
-    )?;
+    let idea = FrameIdea::of::<FeatureFrames>().expect("Feature belongs to MetaFrame");
+    println!(
+        "{}: {:?}",
+        idea.name,
+        idea.concept.members().map(|d| d.component)
+    );
+    let saved = idea.read(&folder, 0)?;
+    read_modeling_objects(&saved.a, &saved.u, &saved.m)?;
     println!("These queries read saved definitions and records. The Plan runs in the next step.");
 
     println!("\n5. Resume and author the next MetaFrame over the saved appearance.");

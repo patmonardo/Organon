@@ -325,7 +325,7 @@ impl FormCatalogSnapshot {
         });
         entries.sort_by(|a, b| a.name.cmp(&b.name));
         // Preserve the three triads in Frame order, including in filtered views.
-        entries.extend(frame_components().into_iter().map(|component| {
+        entries.extend(frame_components().map(|component| {
             Entry {
                 name: component.name.to_owned(),
                 definition: Definition::Component {

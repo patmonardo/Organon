@@ -143,7 +143,7 @@ impl PlanFrames {
 }
 
 impl ConceptDriver for PlanFrames {
-    const CONCEPT: &'static str = "plan";
+    const COMPONENT: &'static str = "plan";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -212,7 +212,7 @@ impl ConceptDriver for PlanFrames {
                 }
             }
         }
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         Ok(ConceptFrames::new()
             .with_base(
                 PLAN,
@@ -248,7 +248,7 @@ impl ConceptDriver for PlanFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let header = frames.rows(c, PLAN)?;
         header.one()?;
         let name = header.opt_text("name")?.remove(0);
@@ -381,7 +381,7 @@ impl ConceptDriver for PlanFrames {
     {
         if view != "definition" {
             return Err(FrameError::refused(
-                Self::CONCEPT,
+                Self::COMPONENT,
                 format!("unknown graph view `{view}`"),
             ));
         }
@@ -506,7 +506,7 @@ fn definition_graph(
             links.push((id.clone(), relation, reference));
         }
     }
-    let nodes = Table::new(PlanFrames::CONCEPT)
+    let nodes = Table::new(PlanFrames::COMPONENT)
         .text("id", nodes.iter().map(|n| n.0.clone()))
         .text("label", nodes.iter().map(|n| n.1))
         .opt_text("name", nodes.iter().map(|n| n.2.clone()).collect())
@@ -517,7 +517,7 @@ fn definition_graph(
         .opt_text("modality", nodes.iter().map(|n| n.7.clone()).collect())
         .opt_text("subject", nodes.iter().map(|n| n.8.clone()).collect())
         .build_base()?;
-    let links = Table::new(PlanFrames::CONCEPT)
+    let links = Table::new(PlanFrames::COMPONENT)
         .text("id", (0..links.len()).map(|i| format!("link:{i}")))
         .text("source", links.iter().map(|l| l.0.clone()))
         .text("kind", links.iter().map(|l| l.1))

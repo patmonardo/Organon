@@ -55,6 +55,8 @@ The [alignment charter](docs/ALIGNMENT-CHARTER-STATISTICAL-REFLECTION.md)
 sets out the relation between empirical fit, conceptual validity, and
 rationale. The [Intuition Architecture](reality/doc/INTUITION-ARCHITECTURE.md)
 records Organon’s early philosophical framing.
+[The Absolute Idea](gds/doc/ABSOLUTE-IDEA.md) develops the Ocular Idea
+and traces it into the Dataset Kernel.
 
 ## License
 

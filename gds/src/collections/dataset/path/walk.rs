@@ -9,7 +9,7 @@ use crate::collections::dataset::base_frame::kg::KnowledgeGraph;
 use crate::collections::dataset::core::frame::{ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::Table;
 
-const CONCEPT: &str = "path";
+const COMPONENT: &str = "path";
 const PROPERTIES: &str = "properties";
 const STEPS: &str = "steps";
 
@@ -158,7 +158,7 @@ impl PathWalk {
 }
 
 fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::refused(CONCEPT, ground)
+    FrameError::refused(COMPONENT, ground)
 }
 
 pub(super) fn schemas() -> Vec<FrameSchema> {
@@ -191,7 +191,7 @@ pub(super) fn write(
     if walks.is_empty() {
         return Ok(frames);
     }
-    let properties = Table::new(CONCEPT)
+    let properties = Table::new(COMPONENT)
         .text("id", walks.keys().cloned())
         .text("mark", walks.values().map(|walk| walk.mark()))
         .u64(
@@ -215,7 +215,7 @@ pub(super) fn write(
             links.push(step.incoming_link_id.clone());
         }
     }
-    let steps = Table::new(CONCEPT)
+    let steps = Table::new(COMPONENT)
         .text("path_id", ids)
         .u64("position", positions)
         .text("node_id", nodes)
@@ -229,8 +229,8 @@ pub(super) fn read(frames: &ConceptFrames) -> Result<BTreeMap<String, PathWalk>,
     if frames.get(PROPERTIES).is_none() && frames.get(STEPS).is_none() {
         return Ok(BTreeMap::new());
     }
-    let properties = frames.rows(CONCEPT, PROPERTIES)?;
-    let rows = frames.rows(CONCEPT, STEPS)?;
+    let properties = frames.rows(COMPONENT, PROPERTIES)?;
+    let rows = frames.rows(COMPONENT, STEPS)?;
     let mut steps = BTreeMap::<String, Vec<PathStep>>::new();
     for (((id, position), node_id), incoming_link_id) in rows
         .text("path_id")?
@@ -277,7 +277,7 @@ pub(super) fn read(frames: &ConceptFrames) -> Result<BTreeMap<String, PathWalk>,
 
 pub(super) fn graph_sources(frames: &ConceptFrames) -> Result<GraphSources, FrameError> {
     let walks = read(frames)?;
-    let nodes = Table::new(CONCEPT)
+    let nodes = Table::new(COMPONENT)
         .text("id", walks.keys().cloned())
         .text("label", walks.values().map(|_| "Path"))
         .text("mark", walks.values().map(|walk| walk.mark()))
@@ -290,7 +290,7 @@ pub(super) fn graph_sources(frames: &ConceptFrames) -> Result<GraphSources, Fram
             walks.values().map(|walk| walk.total_weight()).collect(),
         )
         .build()?;
-    let links = Table::new(CONCEPT)
+    let links = Table::new(COMPONENT)
         .text("id", Vec::<String>::new())
         .text("source", Vec::<String>::new())
         .text("target", Vec::<String>::new())

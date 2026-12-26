@@ -6,6 +6,10 @@ from their text, and Logic can use a grounded judgment about a document to
 derive another. Dataset gives you a way to inspect the source, the computation,
 and the grounds for the result.
 
+[The Absolute Idea](../../../doc/ABSOLUTE-IDEA.md) states the Ocular Idea
+and traces its sources. [The Kernel declaration](core/idea.rs) gives each
+Frame one Concept articulated by three Drivers.
+
 ## Three Frames
 
 | Frame | Components | What it holds |

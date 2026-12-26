@@ -63,7 +63,7 @@ impl CorpusFrames {
 }
 
 impl ConceptDriver for CorpusFrames {
-    const CONCEPT: &'static str = "corpus";
+    const COMPONENT: &'static str = "corpus";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -111,7 +111,7 @@ impl ConceptDriver for CorpusFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let mut records: Vec<LayerFormRecord> = self
             .layers
             .iter()
@@ -165,7 +165,7 @@ impl ConceptDriver for CorpusFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let base = |name: &str| frames.base(name).expect("checked").clone();
         let corpus = Corpus::from_frames(
             base(SOURCES),
@@ -248,7 +248,7 @@ impl ConceptDriver for CorpusFrames {
 }
 
 fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::refused(CorpusFrames::CONCEPT, ground)
+    FrameError::refused(CorpusFrames::COMPONENT, ground)
 }
 
 /// Build the working text Dataset with one row per Document occurrence.
@@ -256,7 +256,7 @@ pub(super) fn text_dataset(
     entries: impl IntoIterator<Item = (impl Into<String>, impl Into<String>)>,
 ) -> Result<Dataset, FrameError> {
     let (fileids, texts): (Vec<_>, Vec<_>) = entries.into_iter().unzip();
-    Table::new(CorpusFrames::CONCEPT)
+    Table::new(CorpusFrames::COMPONENT)
         .text(DOCUMENT_COL_FILEID, fileids)
         .text("text", texts)
         .build()

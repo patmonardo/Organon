@@ -13,7 +13,7 @@ use crate::collections::dataset::core::frame::{
 const PROPERTIES: &str = "properties";
 
 impl ConceptDriver for Node {
-    const CONCEPT: &'static str = "node";
+    const COMPONENT: &'static str = "node";
 
     fn schemas() -> Vec<FrameSchema> {
         vec![FrameSchema::open(

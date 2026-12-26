@@ -5,18 +5,10 @@ use crate::collections::dataset::{
     base_frame::graph_source::{GraphSources, LinkSource, NodeSource},
     core::{
         folder::{FrameFolder, FrameFolderError},
-        frame::{ConceptDriver, FrameError},
+        frame::FrameError,
+        idea::{Driver, OCULUS},
         table::Table,
     },
-    corpus::CorpusFrames,
-    feature::FeatureFrames,
-    language::LanguageFrames,
-    link::component::Link,
-    logic::LogicFrames,
-    model::ModelFrames,
-    node::component::Node,
-    path::component::Path,
-    plan::PlanFrames,
 };
 use crate::types::graph_store::GraphSnapshotIdentity;
 
@@ -41,11 +33,8 @@ impl GraphFrame {
             end: None,
         });
         let instances = folder.read_instances(stage)?;
-        for (level, name) in [
-            ("bf", "BaseFrame"),
-            ("mf", "MetaFrame"),
-            ("lf", "LogicFrame"),
-        ] {
+        for idea in OCULUS.members() {
+            let (level, name) = (idea.level, idea.name);
             let instance = instances
                 .iter()
                 .find(|instance| instance.level == level)
@@ -64,15 +53,11 @@ impl GraphFrame {
                 .links
                 .push(("stage".into(), "HAS_FRAME", level.into()));
         }
-        graph.add_component::<Node>(folder, "bf", stage)?;
-        graph.add_component::<Link>(folder, "bf", stage)?;
-        graph.add_component::<Path>(folder, "bf", stage)?;
-        graph.add_component::<ModelFrames>(folder, "mf", stage)?;
-        graph.add_component::<FeatureFrames>(folder, "mf", stage)?;
-        graph.add_component::<PlanFrames>(folder, "mf", stage)?;
-        graph.add_component::<CorpusFrames>(folder, "lf", stage)?;
-        graph.add_component::<LanguageFrames>(folder, "lf", stage)?;
-        graph.add_component::<LogicFrames>(folder, "lf", stage)?;
+        for idea in OCULUS.members() {
+            for driver in idea.concept.members() {
+                graph.add_component(folder, idea.level, stage, driver)?;
+            }
+        }
 
         let sources = graph.into_sources().map_err(FrameFolderError::from)?;
         Self::from_store(sources.collect_graph_store(identity)?.store())
@@ -94,20 +79,20 @@ struct StageNode {
 }
 
 impl StageGraph {
-    fn add_component<D: ConceptDriver>(
+    fn add_component(
         &mut self,
         folder: &FrameFolder,
         level: &str,
         stage: usize,
+        driver: &Driver,
     ) -> Result<(), FrameFolderError> {
-        let frames = folder.concept_frames::<D>(level, stage)?;
-        D::from_frames(&frames)?;
-        let component_id = format!("{level}/{}", D::CONCEPT);
+        let frames = (driver.read)(folder, level, stage)?;
+        let component_id = format!("{level}/{}", driver.component);
         self.add_owned(
             level,
             &component_id,
             "Component",
-            D::CONCEPT,
+            driver.component,
             "HAS_COMPONENT",
         );
         for name in frames.names() {

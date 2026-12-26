@@ -167,7 +167,7 @@ fn save_snapshot(
 
 // An example-only adapter makes the absent stage-free save API visible.
 fn round_trip<D: ConceptDriver>(dot: &Path, value: &D) -> Result<D> {
-    let directory = dot.join(D::CONCEPT);
+    let directory = dot.join(D::COMPONENT);
     std::fs::create_dir_all(&directory)?;
     let frames = value.frames()?;
     let mut loaded = ConceptFrames::new();
@@ -180,7 +180,7 @@ fn round_trip<D: ConceptDriver>(dot: &Path, value: &D) -> Result<D> {
     assert_eq!(frames.fingerprint(), loaded.fingerprint());
     println!(
         "  {}: {} object frames checked and read back",
-        D::CONCEPT,
+        D::COMPONENT,
         loaded.names().count()
     );
     Ok(D::from_frames(&loaded)?)

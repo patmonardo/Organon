@@ -84,7 +84,7 @@ impl LogicAdmission {
 fn refusal_table<'a>(
     rows: impl Iterator<Item = (&'a str, &'a str, &'a str)> + Clone,
 ) -> Result<BaseFrame, FrameError> {
-    Table::new(LogicFrames::CONCEPT)
+    Table::new(LogicFrames::COMPONENT)
         .text("module", rows.clone().map(|(module, _, _)| module))
         .text("reason", rows.clone().map(|(_, reason, _)| reason))
         .text("ground", rows.map(|(_, _, ground)| ground))
@@ -92,7 +92,7 @@ fn refusal_table<'a>(
 }
 
 impl ConceptDriver for LogicFrames {
-    const CONCEPT: &'static str = "logic";
+    const COMPONENT: &'static str = "logic";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -136,7 +136,7 @@ impl ConceptDriver for LogicFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let proofs = &self.proofs;
         let (mut owner, mut position, mut assumption) = (vec![], vec![], vec![]);
         for (at, proof) in proofs.iter().enumerate() {
@@ -209,7 +209,7 @@ impl ConceptDriver for LogicFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
 
         let header = frames.rows(c, LOGIC)?;
         header.one()?;
@@ -314,7 +314,7 @@ impl ConceptDriver for LogicFrames {
             "judgments" => false,
             "proof_evidence" => true,
             _ => return Err(FrameError::refused(
-                Self::CONCEPT,
+                Self::COMPONENT,
                 format!("unknown graph view `{view}`"),
             )),
         };
@@ -351,7 +351,7 @@ fn judgments_graph(
     use crate::collections::dataset::base_frame::graph_source::{
         GraphSources, LinkSource, NodeSource,
     };
-    let c = LogicFrames::CONCEPT;
+    let c = LogicFrames::COMPONENT;
     let refused = |message| FrameError::refused(c, message);
     let mut root = JudgmentNode::new("logic", "Logic");
     root.text.insert("fingerprint", record.logic);

@@ -37,7 +37,7 @@ const RUNTIME_MODE: &str = "transcendental-logic";
 pub struct ImageFrames(pub OntologyDataFrameImage);
 
 impl ConceptDriver for ImageFrames {
-    const CONCEPT: &'static str = "image";
+    const COMPONENT: &'static str = "image";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -69,7 +69,7 @@ impl ConceptDriver for ImageFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let image = &self.0;
         let t = &image.tables;
         let (model_owner, model_id) = ontology_pairs(t.models.iter().map(|r| (&r.model_id, &r.ontology_ids)));
@@ -139,7 +139,7 @@ impl ConceptDriver for ImageFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
 
         let head = frames.rows(c, IMAGE)?;
         head.one()?;

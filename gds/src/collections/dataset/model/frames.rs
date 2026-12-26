@@ -95,7 +95,7 @@ impl ModelFrames {
 }
 
 impl ConceptDriver for ModelFrames {
-    const CONCEPT: &'static str = "model";
+    const COMPONENT: &'static str = "model";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -148,7 +148,7 @@ impl ConceptDriver for ModelFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let spec = &self.spec;
         let mut rows = FormRows::default();
         let mut sorts = (Vec::<String>::new(), Vec::<Option<String>>::new());
@@ -209,7 +209,7 @@ impl ConceptDriver for ModelFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
 
         // The spec: exactly one row.
         let model = frames.rows(c, MODEL)?;
@@ -330,7 +330,7 @@ impl ConceptDriver for ModelFrames {
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
         if view == "seed_and_essence" {
             return FeatStructFrames::graph_sources(
-                frames, Self::CONCEPT, STRUCTURE_NODES, STRUCTURE_EDGES,
+                frames, Self::COMPONENT, STRUCTURE_NODES, STRUCTURE_EDGES,
             );
         }
         if view != "form" {
@@ -341,7 +341,7 @@ impl ConceptDriver for ModelFrames {
 }
 
 fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::refused(ModelFrames::CONCEPT, ground)
+    FrameError::refused(ModelFrames::COMPONENT, ground)
 }
 
 // ---- the spec's kind and view, as names ---------------------------------------------------------------------
@@ -514,7 +514,7 @@ fn seed_input_frames(
 /// Read the standing back, checking it as it is read: the evidence must be coherent (a full check saw the whole source; no more rows
 /// seen than the source has), every row listed must be a row that was seen, none twice or in both lists, and the counts must add up.
 fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Result<SeedCheck, SeedReadError>>, FrameError> {
-    let c = ModelFrames::CONCEPT;
+    let c = ModelFrames::COMPONENT;
     let summary = frames.rows(c, SEED_INPUT)?;
     let (outside, unknown) = (frames.rows(c, SEED_OUTSIDE)?, frames.rows(c, SEED_UNKNOWN)?);
     if summary.is_empty() {

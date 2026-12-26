@@ -1,4 +1,8 @@
-//! Dataset core substrate.
+//! Common constitution of the Dataset Frames.
+//!
+//! A responsibility belongs here when assigning it to a single Frame would
+//! lose part of its meaning. [`idea`] declares the triads, [`frame`] defines
+//! the Driver protocol, and [`folder`] preserves their shared stage history.
 //!
 //! Identity, schema, artifact classification, IO errors, metrics,
 //! and small support utilities live here. A Dataset is a folder, a point, and the
@@ -15,6 +19,7 @@ pub mod error;
 pub mod folder;
 pub mod frame;
 pub mod graph;
+pub mod idea;
 pub mod io;
 pub mod metrics;
 pub mod plugin;

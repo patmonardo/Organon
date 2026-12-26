@@ -17,7 +17,18 @@ stage chain and its revision evidence.
 
 ## Pipeline Frames and Persisted Objects
 
-**Pipeline Frame → three Components → each Component's Object Frames.**
+**One Frame, one Concept, three Component Drivers, many Objects.**
+
+[The Absolute Idea](ABSOLUTE-IDEA.md) gives the rationale.
+[OCULUS](../src/collections/dataset/core/idea.rs) declares both triads.
+The Rust name `ConceptDriver::COMPONENT` identifies the individual contribution.
+The version 3 column `concept` retains its historical spelling on disk.
+
+Folder layout and Polars plan compatibility are separate checks. A version 3
+manifest can open even when Polars cannot decode a saved Link computation
+or Path plan. Use `FrameFolder::verify` to check the saved stages. An
+incompatible `DSL_SCHEMA_HASH` requires a compatible Polars reader or a new
+recording from the original source.
 
 BaseFrame, MetaFrame, and LogicFrame are root Pipeline Frames. Each manages its
 three Components: the established Kernel **3 × 3 plane**. Concept determines
@@ -303,23 +314,23 @@ connected to explicit evaluation/replay rather than substituted for it.
    `FrameSchema` and `ConceptDriver` protocol is in `core/frame.rs`.
    `FrameSchema` checks column names and dtypes; `from_frames()` checks the
    stronger conditions, such as a valid Feature status or Plan step.
-3. **The `.frame` layout and stage lifecycle** live in `core/folder.rs`:
-   `LAYOUT`, `FrameFolder::open`, `write_stage`, `read_concept`, `verify`,
+3. **The `.frame` layout and stage lifecycle** use the declaration in
+   `core/idea.rs` through `core/folder.rs`. See `FrameFolder::open`, `write_stage`, `read_concept`, `verify`,
    `resume`, and `replay`. The manifest is `.frame/frame.parquet` with
-   `version`, `level`, and `concept` columns. Each Concept table is written to
-   `.frame/<level>/<concept>/<stage>.<table>.parquet`.
+   `version`, `level`, and `concept` columns. Each Component table is written to
+   `.frame/<level>/<component>/<stage>.<table>.parquet`.
 
 `frame.parquet` is the only file directly inside `.frame/`; it is a layout
 manifest written by `folder.rs`, not a serialization of `core/frame.rs`.
 There is no single `bf.parquet`, `mf.parquet`, or `lf.parquet`. Each level is
-persisted through its Concept tables and its row in the per-stage
+persisted through its Component tables and its row in the per-stage
 `history/<stage>.instance.parquet` record. The matching
-`history/<stage>.concepts.parquet` records Concept fingerprints.
+`history/<stage>.concepts.parquet` records Component and image fingerprints.
 
 `core/schema.rs` defines selector-based `FeatureSchema` and `ModelSchema`;
 it is **not** the authority for the persisted `.frame` table schemas.
 The `FeatureSpecFrame`, `FeatureGrammarFrame`, and `ModelFeatureBindingFrame`
-types live in `feature/scaffolding.rs`. The saved `mf/feature` Concept is
+types live in `feature/scaffolding.rs`. The saved `mf/feature` Component is
 driven by `impl ConceptDriver for FeatureFrames`.
 
 ## Component `frames.rs` convention
@@ -340,7 +351,7 @@ lives in `model/image_frames.rs` because the image is a history record.
 
 ## Where the saved tables come from
 
-| Level / Concept | Schema owner | Tables or content |
+| Level / Component | Schema owner | Tables or content |
 |---|---|---|
 | `bf/node` | `node/frames.rs` | `properties`: the NodeColumn property table with an open schema for varying Feature columns |
 | `bf/link` | `link/frames.rs` | `computation`: serialized deferred Polars plan in a `bytes` column. Optional `properties`: the materialized LinkColumn property table. |

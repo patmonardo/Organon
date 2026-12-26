@@ -38,7 +38,7 @@ use crate::collections::dataset::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 
-const CONCEPT: &str = "path";
+const COMPONENT: &str = "path";
 
 const PLAN: &str = "plan";
 const MANAGED: &str = "managed";
@@ -49,7 +49,7 @@ const PATTERNS: &str = "patterns";
 const OBJECTS: &str = "objects";
 
 impl ConceptDriver for Path {
-    const CONCEPT: &'static str = CONCEPT;
+    const COMPONENT: &'static str = COMPONENT;
 
     fn schemas() -> Vec<FrameSchema> {
         vec![bytes_schema(PLAN)]
@@ -62,7 +62,7 @@ impl ConceptDriver for Path {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let mut frames = ConceptFrames::new().with(PLAN, plan_frame(self.plan(), CONCEPT)?);
+        let mut frames = ConceptFrames::new().with(PLAN, plan_frame(self.plan(), COMPONENT)?);
         if self.graph_sources().is_none()
             && self.patterns().patterns().is_empty()
             && !self.optional_match()
@@ -71,14 +71,14 @@ impl ConceptDriver for Path {
         }
         frames = frames.with(
             MANAGED,
-            Table::new(CONCEPT)
+            Table::new(COMPONENT)
                 .u64("version", vec![1])
                 .bool("has_graph", vec![self.graph_sources().is_some()])
                 .build()?,
         );
         frames = frames.with(
             MATCH_OPTIONS,
-            Table::new(CONCEPT)
+            Table::new(COMPONENT)
                 .bool("optional", vec![self.optional_match()])
                 .build()?,
         );
@@ -86,17 +86,17 @@ impl ConceptDriver for Path {
             frames = frames
                 .with(
                     GRAPH_NODES,
-                    plan_frame(&graph.nodes.scan().plan(), CONCEPT)?,
+                    plan_frame(&graph.nodes.scan().plan(), COMPONENT)?,
                 )
                 .with(
                     GRAPH_LINKS,
-                    plan_frame(&graph.links.scan().plan(), CONCEPT)?,
+                    plan_frame(&graph.links.scan().plan(), COMPONENT)?,
                 );
         }
         let patterns = self.patterns().patterns();
         frames = frames.with(
             PATTERNS,
-            Table::new(CONCEPT)
+            Table::new(COMPONENT)
                 .positions("position", patterns.len())
                 .opt_text(
                     "identifier",
@@ -111,7 +111,7 @@ impl ConceptDriver for Path {
             let prefix = format!("pattern_{p}");
             frames = frames.with(
                 format!("{prefix}_elements"),
-                Table::new(CONCEPT)
+                Table::new(COMPONENT)
                     .positions("position", pattern.chain().len())
                     .text(
                         "kind",
@@ -164,7 +164,7 @@ impl ConceptDriver for Path {
                 frames = frames
                     .with(
                         format!("{prefix}_config"),
-                        Table::new(CONCEPT)
+                        Table::new(COMPONENT)
                             .opt_text("identifier", vec![identifier.map(str::to_owned)])
                             .opt_text("graph", vec![graph.map(str::to_owned)])
                             .bool("all_labels", vec![all_labels])
@@ -177,19 +177,19 @@ impl ConceptDriver for Path {
                     )
                     .with(
                         format!("{prefix}_labels"),
-                        Table::new(CONCEPT)
+                        Table::new(COMPONENT)
                             .text("value", labels.iter().cloned())
                             .build()?,
                     )
                     .with(
                         format!("{prefix}_properties"),
-                        Table::new(CONCEPT)
+                        Table::new(COMPONENT)
                             .text("name", properties.keys().cloned())
                             .build()?,
                     )
                     .with(
                         format!("{prefix}_expressions"),
-                        plan_frame(&properties_plan(properties, identity), CONCEPT)?,
+                        plan_frame(&properties_plan(properties, identity), COMPONENT)?,
                     );
                 frames = match element {
                     PatternElement::Node(node) => {
@@ -198,7 +198,7 @@ impl ConceptDriver for Path {
                     PatternElement::Link(link) => {
                         let mut frames = frames.with(
                             format!("{prefix}_plan"),
-                            plan_frame(&link.lazyframe().plan(), CONCEPT)?,
+                            plan_frame(&link.lazyframe().plan(), COMPONENT)?,
                         );
                         if let Some(data) = link.get_data() {
                             frames = frames
@@ -214,7 +214,7 @@ impl ConceptDriver for Path {
             .filter(|name| *name != PLAN)
             .map(str::to_owned)
             .collect();
-        frames = frames.with(OBJECTS, Table::new(CONCEPT).text("name", names).build()?);
+        frames = frames.with(OBJECTS, Table::new(COMPONENT).text("name", names).build()?);
         walk::write(frames, self.walks())
     }
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -238,11 +238,11 @@ impl ConceptDriver for Path {
                 ),
                 &mut expected,
             )?;
-            let managed = frames.rows(CONCEPT, MANAGED)?;
+            let managed = frames.rows(COMPONENT, MANAGED)?;
             managed.one()?;
             if managed.u64("version")?[0] != 1 {
                 return Err(FrameError::refused(
-                    CONCEPT,
+                    COMPONENT,
                     "unsupported managed-object version",
                 ));
             }
@@ -264,14 +264,14 @@ impl ConceptDriver for Path {
                 ),
                 &mut expected,
             )?;
-            let rows = frames.rows(CONCEPT, PATTERNS)?;
+            let rows = frames.rows(COMPONENT, PATTERNS)?;
             let positions = rows.u64("position")?;
             let identifiers = rows.opt_text("identifier")?;
             let mut patterns = Vec::new();
             for (p, position) in positions.iter().enumerate() {
                 if *position != p as u64 {
                     return Err(FrameError::refused(
-                        CONCEPT,
+                        COMPONENT,
                         "pattern positions are out of order",
                     ));
                 }
@@ -286,31 +286,31 @@ impl ConceptDriver for Path {
                     ),
                     &mut expected,
                 )?;
-                let elements = frames.rows(CONCEPT, &name)?;
+                let elements = frames.rows(COMPONENT, &name)?;
                 let positions = elements.u64("position")?;
                 let kinds = elements.text("kind")?;
                 for (e, position) in positions.iter().enumerate() {
                     if *position != e as u64 {
                         return Err(FrameError::refused(
-                            CONCEPT,
+                            COMPONENT,
                             "element positions are out of order",
                         ));
                     }
                     let prefix = format!("pattern_{p}_element_{e}");
                     let config_name = format!("{prefix}_config");
                     require(frames, config_schema(&config_name), &mut expected)?;
-                    let config = frames.rows(CONCEPT, &config_name)?;
+                    let config = frames.rows(COMPONENT, &config_name)?;
                     config.one()?;
                     let identifier = config.opt_text("identifier")?[0].clone();
                     let graph = config.opt_text("graph")?[0].clone();
                     let all_labels = config.bool("all_labels")?[0];
                     let direction = config.text("direction")?[0].clone();
                     let min = usize::try_from(config.u64("min")?[0])
-                        .map_err(|_| FrameError::refused(CONCEPT, "hop minimum overflows usize"))?;
+                        .map_err(|_| FrameError::refused(COMPONENT, "hop minimum overflows usize"))?;
                     let max = config.opt_i64("max")?[0]
-                        .ok_or_else(|| FrameError::refused(CONCEPT, "null hop maximum"))?;
+                        .ok_or_else(|| FrameError::refused(COMPONENT, "null hop maximum"))?;
                     if max < -1 || (max >= 0 && min as u64 > max as u64) {
-                        return Err(FrameError::refused(CONCEPT, "invalid hop bounds"));
+                        return Err(FrameError::refused(COMPONENT, "invalid hop bounds"));
                     }
                     let has_identity = config.bool("has_identity")?[0];
                     let has_data = config.bool("has_data")?[0];
@@ -320,17 +320,17 @@ impl ConceptDriver for Path {
                         FrameSchema::closed(&labels_name, [("value", DataType::String)]),
                         &mut expected,
                     )?;
-                    let labels = frames.rows(CONCEPT, &labels_name)?.text("value")?;
+                    let labels = frames.rows(COMPONENT, &labels_name)?.text("value")?;
                     let properties_name = format!("{prefix}_properties");
                     require(
                         frames,
                         FrameSchema::closed(&properties_name, [("name", DataType::String)]),
                         &mut expected,
                     )?;
-                    let names = frames.rows(CONCEPT, &properties_name)?.text("name")?;
+                    let names = frames.rows(COMPONENT, &properties_name)?.text("name")?;
                     if names.windows(2).any(|pair| pair[0] >= pair[1]) {
                         return Err(FrameError::refused(
-                            CONCEPT,
+                            COMPONENT,
                             "property names must be unique and sorted",
                         ));
                     }
@@ -343,7 +343,7 @@ impl ConceptDriver for Path {
                         .collect();
                     if expressions.iter().map(|(name, _)| name).ne(wanted.iter()) {
                         return Err(FrameError::refused(
-                            CONCEPT,
+                            COMPONENT,
                             "constraint expressions do not match their names",
                         ));
                     }
@@ -355,7 +355,7 @@ impl ConceptDriver for Path {
                         "node" => {
                             if direction != "" || has_data || min != 0 || max != 1 {
                                 return Err(FrameError::refused(
-                                    CONCEPT,
+                                    COMPONENT,
                                     "Node has Link configuration",
                                 ));
                             }
@@ -382,7 +382,7 @@ impl ConceptDriver for Path {
                         "link" => {
                             if has_identity || all_labels {
                                 return Err(FrameError::refused(
-                                    CONCEPT,
+                                    COMPONENT,
                                     "Link has Node configuration",
                                 ));
                             }
@@ -401,7 +401,7 @@ impl ConceptDriver for Path {
                                 "incoming" => Direction::Incoming,
                                 _ => {
                                     return Err(FrameError::refused(
-                                        CONCEPT,
+                                        COMPONENT,
                                         "invalid Link direction",
                                     ))
                                 }
@@ -415,14 +415,14 @@ impl ConceptDriver for Path {
                                 )?
                                 .clone();
                                 let object = LinkObject::from_dataframe(frame)
-                                    .map_err(|e| FrameError::refused(CONCEPT, e.to_string()))?;
+                                    .map_err(|e| FrameError::refused(COMPONENT, e.to_string()))?;
                                 link.set_data(Some(LinkData::new(object)));
                             }
                             pattern.add_element(link)?;
                         }
                         _ => {
                             return Err(FrameError::refused(
-                                CONCEPT,
+                                COMPONENT,
                                 "unknown pattern element kind",
                             ))
                         }
@@ -443,7 +443,7 @@ impl ConceptDriver for Path {
                     FrameSchema::closed(MATCH_OPTIONS, [("optional", DataType::Boolean)]),
                     &mut expected,
                 )?;
-                let operation = frames.rows(CONCEPT, MATCH_OPTIONS)?;
+                let operation = frames.rows(COMPONENT, MATCH_OPTIONS)?;
                 operation.one()?;
                 path.set_optional_match(operation.bool("optional")?[0]);
             }
@@ -456,7 +456,7 @@ impl ConceptDriver for Path {
             .collect();
         if indexed != wanted {
             return Err(FrameError::refused(
-                CONCEPT,
+                COMPONENT,
                 "object frame index does not match the managed objects",
             ));
         }
@@ -468,7 +468,7 @@ impl ConceptDriver for Path {
         }
         if frames.names().any(|name| !expected.contains(name)) {
             return Err(FrameError::refused(
-                CONCEPT,
+                COMPONENT,
                 "unrecognized managed-object frame",
             ));
         }
@@ -482,7 +482,7 @@ impl ConceptDriver for Path {
         }
         if view != "definition" {
             return Err(FrameError::refused(
-                CONCEPT,
+                COMPONENT,
                 format!("unknown graph view `{view}`"),
             ));
         }
@@ -514,7 +514,7 @@ fn require<'a>(
     expected: &mut BTreeSet<String>,
 ) -> Result<&'a GDSDataFrame, FrameError> {
     expected.insert(schema.name().to_owned());
-    frames.require(CONCEPT, &schema)
+    frames.require(COMPONENT, &schema)
 }
 fn read_plan(
     frames: &ConceptFrames,
@@ -522,7 +522,7 @@ fn read_plan(
     expected: &mut BTreeSet<String>,
 ) -> Result<GDSPlan, FrameError> {
     require(frames, bytes_schema(name), expected)?;
-    plan_from(frames, CONCEPT, name)
+    plan_from(frames, COMPONENT, name)
 }
 fn properties_plan(properties: &BTreeMap<String, GDSExpr>, identity: Option<&GDSExpr>) -> GDSPlan {
     let mut expressions: Vec<_> = properties
@@ -665,7 +665,7 @@ fn definition_graph(path: &Path) -> Result<GraphSources, FrameError> {
             }
         }
     }
-    let table = Table::new(CONCEPT)
+    let table = Table::new(COMPONENT)
         .text("id", nodes.iter().map(|n| n.id.clone()))
         .text("label", nodes.iter().map(|n| n.label.clone()))
         .opt_text("name", nodes.iter().map(|n| n.name.clone()).collect())
@@ -686,7 +686,7 @@ fn definition_graph(path: &Path) -> Result<GraphSources, FrameError> {
         )
         .opt_bool("has_data", nodes.iter().map(|n| n.has_data).collect())
         .build()?;
-    let edges = Table::new(CONCEPT)
+    let edges = Table::new(COMPONENT)
         .text("id", (0..links.len()).map(|i| format!("link:{i}")))
         .text("source", links.iter().map(|l| l.0.clone()))
         .text("kind", links.iter().map(|l| l.1))

@@ -16,7 +16,7 @@ const COMPUTATION: &str = "computation";
 const PROPERTIES: &str = "properties";
 
 impl ConceptDriver for Link {
-    const CONCEPT: &'static str = "link";
+    const COMPONENT: &'static str = "link";
 
     fn schemas() -> Vec<FrameSchema> {
         vec![FrameSchema::closed(
@@ -39,7 +39,7 @@ impl ConceptDriver for Link {
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let mut frames = ConceptFrames::new().with(
             COMPUTATION,
-            plan_frame(&self.lazyframe().plan(), Self::CONCEPT)?,
+            plan_frame(&self.lazyframe().plan(), Self::COMPONENT)?,
         );
         if let Some(column) = self.column() {
             frames = frames.with(PROPERTIES, column.dataframe().clone());
@@ -49,10 +49,10 @@ impl ConceptDriver for Link {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let mut link = Self::new(plan_from(frames, Self::CONCEPT, COMPUTATION)?.lazy());
+        let mut link = Self::new(plan_from(frames, Self::COMPONENT, COMPUTATION)?.lazy());
         if let Some(table) = frames.get(PROPERTIES) {
             let column = LinkColumn::from_dataframe(table.clone())
-                .map_err(|error| FrameError::refused(Self::CONCEPT, error.to_string()))?;
+                .map_err(|error| FrameError::refused(Self::COMPONENT, error.to_string()))?;
             link.set_data(Some(LinkData::from_column(column)));
         }
         Ok(link)

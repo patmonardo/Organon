@@ -46,7 +46,7 @@ pub struct LanguageFrames {
 }
 
 impl ConceptDriver for LanguageFrames {
-    const CONCEPT: &'static str = "language";
+    const COMPONENT: &'static str = "language";
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -103,7 +103,7 @@ impl ConceptDriver for LanguageFrames {
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         let records: Vec<ModuleRecord> = self.modules.iter().map(LanguageModule::to_record).collect();
         let mut ids = BTreeSet::new();
         for record in &records {
@@ -209,7 +209,7 @@ impl ConceptDriver for LanguageFrames {
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
 
         let table = frames.rows(c, MODULES)?;
         table.in_order("position")?;
@@ -428,7 +428,7 @@ impl ConceptDriver for LanguageFrames {
             _ => return Err(refused(format!("unknown graph view `{view}`"))),
         };
         let language = Self::from_frames(frames)?;
-        let c = Self::CONCEPT;
+        let c = Self::COMPONENT;
         // IDs denote local occurrences, not identities across independent views.
         let mut nodes = vec![(
             "language".to_string(),
@@ -617,7 +617,7 @@ impl ConceptDriver for LanguageFrames {
 }
 
 fn refused(ground: impl Into<String>) -> FrameError {
-    FrameError::refused(LanguageFrames::CONCEPT, ground)
+    FrameError::refused(LanguageFrames::COMPONENT, ground)
 }
 
 /// The columns of each frame, collected as the modules are walked.
@@ -673,7 +673,7 @@ impl Sorts {
     /// The edge rows of a hierarchy a module holds (its payload, or a port's tagset).
     fn add(&mut self, module: &str, role: &str, position: Option<u64>, taxonomy: &Taxonomy) -> Result<(), FrameError> {
         let tagset = taxonomy.to_frame().map_err(|e| refused(e.to_string()))?;
-        let rows = Rows::of(LanguageFrames::CONCEPT, SORTS, &tagset);
+        let rows = Rows::of(LanguageFrames::COMPONENT, SORTS, &tagset);
         for (node, above) in rows.text("node")?.into_iter().zip(rows.opt_text("above")?) {
             self.module.push(module.to_string());
             self.role.push(role.to_string());

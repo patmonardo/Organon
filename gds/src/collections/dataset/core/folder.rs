@@ -34,6 +34,7 @@
 //!
 //! `lf/` is populated for stages written with [`FrameFolder::write_logic_frame`].
 
+use super::idea::{check_owner, IMAGE, OCULUS};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -80,23 +81,13 @@ pub const FRAME_DIR: &str = ".frame";
 
 const VERSION: u32 = 3;
 
-/// The three Frames and the folders of each triad.
-const LAYOUT: [(&str, &[&str]); 3] = [
-    ("bf", &["node", "link", "path"]),
-    ("mf", &["model", "feature", "plan"]),
-    ("lf", &["corpus", "language", "logic"]),
-];
-
-/// The layout as `(level, concept)` rows: what the manifest frame holds.
-fn layout_rows(layout: &[(&str, &[&str])]) -> Vec<(String, String)> {
-    layout
-        .iter()
-        .flat_map(|(level, concepts)| {
-            concepts
-                .iter()
-                .map(move |concept| ((*level).to_string(), (*concept).to_string()))
+/// Version 3 stores the Component name in the manifest column `concept`.
+fn layout_rows() -> Vec<(String, String)> {
+    OCULUS.members().into_iter().flat_map(|idea| {
+        idea.concept.members().into_iter().map(move |driver| {
+            (idea.level.to_owned(), driver.component.to_owned())
         })
-        .collect()
+    }).collect()
 }
 
 #[derive(Debug)]
@@ -125,8 +116,8 @@ pub enum FrameFolderError {
         expected: String,
         found: String,
     },
-    /// A Concept's frames no longer give the fingerprint they had when the stage was written (they were altered after, even if
-    /// they still read as the Concept).
+    /// A Component's frames no longer give the fingerprint they had when the stage was written (they were altered after, even if
+    /// they still read as the Component).
     ConceptTampered {
         stage: usize,
         level: String,
@@ -164,7 +155,7 @@ pub enum FrameFolderError {
         goal: String,
         reason: String,
     },
-    /// A Concept's frames could not be made or read back: its own refusal, with its ground.
+    /// A Component's frames could not be made or read back: its own refusal, with its ground.
     Concept(FrameError),
     MetaFrame(MetaFrameError),
     Malformed {
@@ -438,21 +429,19 @@ impl FrameFolder {
                 .zip(concepts)
                 .map(|(level, concept)| (level.unwrap_or_default(), concept.unwrap_or_default()))
                 .collect();
-            if stored != layout_rows(&LAYOUT) || versions.iter().any(|v| *v != Some(VERSION as u64)) {
+            if stored != layout_rows() || versions.iter().any(|v| *v != Some(VERSION as u64)) {
                 return Err(FrameFolderError::Malformed {
                     path: manifest,
                     reason: "the stored layout does not match its version".into(),
                 });
             }
         } else {
-            for (level, components) in LAYOUT {
-                for component in components {
-                    fs::create_dir_all(frame.join(level).join(component))?;
-                }
+            let rows = layout_rows();
+            for (level, component) in &rows {
+                fs::create_dir_all(frame.join(level).join(component))?;
             }
-            fs::create_dir_all(frame.join("history").join("image"))?;
+            fs::create_dir_all(frame.join("history").join(IMAGE.component))?;
 
-            let rows = layout_rows(&LAYOUT);
             let table = DataFrame::new(
                 rows.len(),
                 vec![
@@ -481,7 +470,7 @@ impl FrameFolder {
     /// Physical Object Frames of one Component at one stage. Other stages
     /// share the directory, so discovery is restricted to this stage prefix.
     fn concept_frame_files<D: ConceptDriver>(&self, level: &str, stage: usize) -> Result<Vec<PathBuf>, FrameFolderError> {
-        let anchor = self.file(level, D::CONCEPT, stage, "plan.parquet");
+        let anchor = self.file(level, D::COMPONENT, stage, "plan.parquet");
         let directory = anchor.parent().expect("Component directory");
         if !directory.exists() { return Ok(Vec::new()); }
         let prefix = format!("{stage:04}.");
@@ -500,7 +489,7 @@ impl FrameFolder {
         self.frame.join("history").join(format!("{stage:04}.instance.parquet"))
     }
 
-    /// The fingerprints the stage's Concepts had when it was written.
+    /// The fingerprints the stage's Components had when it was written.
     fn concepts_path(&self, stage: usize) -> PathBuf {
         self.frame.join("history").join(format!("{stage:04}.concepts.parquet"))
     }
@@ -523,7 +512,7 @@ impl FrameFolder {
         self.write_stage_with(materialization, None)
     }
 
-    /// A stage of the Dyad and, when there is one, of the LogicFrame around it, written as one instance: every Concept's frames first
+    /// A stage of the Dyad and, when there is one, of the LogicFrame around it, written as one instance: each Driver's Object Frames first
     /// (noting the fingerprint of each), then the fingerprints, then the instance record, last.
     fn write_stage_with(
         &self,
@@ -547,7 +536,7 @@ impl FrameFolder {
             }
         }
 
-        // bf: the Base, its three members as three Concepts: what appeared, the Features' deferred
+        // bf: the Base, one Concept with three Components: what appeared, the Features' deferred
         // computation of the source, and the lowered plan that realized it.
         let base = materialization.base();
         prints.push(self.write_concept_files("bf", stage, base.node())?);
@@ -626,7 +615,7 @@ impl FrameFolder {
         Ok(stage)
     }
 
-    /// A stage as a record of what it was: assembled from its instance and its Concepts' frames, which are read (and so checked).
+    /// A stage as a record of what it was: assembled from its instance and its Components' checked Object Frames.
     fn record(&self, stage: usize) -> Result<StageEntry, FrameFolderError> {
         let base = self.instance_of(stage, "bf")?;
         let model: ModelFrames = self.read_concept("mf", stage)?;
@@ -695,7 +684,7 @@ impl FrameFolder {
     }
 
     /// The refusals of a stage as a DataFrame with `feature`, `reason`, `ground`: the Features that did not appear, from the Feature
-    /// Concept's frames.
+    /// Component's frames.
     pub fn read_refusals(&self, stage: usize) -> Result<GDSDataFrame, FrameFolderError> {
         let features: FeatureFrames = self.read_concept("mf", stage)?;
         let refusals = features.refusals();
@@ -708,8 +697,8 @@ impl FrameFolder {
         Ok(GDSDataFrame::new(frame))
     }
 
-    /// A Concept's frames, written for a stage under `<level>/<concept>/`, one Parquet file per frame. The stage must already be
-    /// written: a Concept is persisted *with* a stage. The frames are checked against the Concept's schemas as they are made.
+    /// A Component's frames, written for a stage under `<level>/<component>/`, one Parquet file per frame. The stage must already be
+    /// written: a Component is persisted *with* a stage. The frames are checked against the Component's schemas as they are made.
     pub fn write_concept<D: ConceptDriver>(
         &self,
         level: &str,
@@ -724,8 +713,8 @@ impl FrameFolder {
         self.write_concept_files(level, stage, concept).map(|_| ())
     }
 
-    /// The frames of a Concept, written under `<level>/<concept>/`, with no check that the stage has a record yet: a stage's
-    /// own Concepts are written *before* its record (the record is last, so a stage exists when its record does). Returns the
+    /// The frames of a Component, written under `<level>/<component>/`, with no check that the stage has a record yet: a stage's
+    /// own Components are written *before* its record (the record is last, so a stage exists when its record does). Returns the
     /// fingerprint of the frames as written.
     fn write_concept_files<D: ConceptDriver>(
         &self,
@@ -733,18 +722,19 @@ impl FrameFolder {
         stage: usize,
         concept: &D,
     ) -> Result<ConceptPrint, FrameFolderError> {
-        // Only frames that read back are written: a Concept never leaves on disk what it could not read.
+        // Only frames that read back are written: a Component never leaves on disk what it could not read.
+        check_owner::<D>(level)?;
         let frames = concept.frames()?;
         for (name, frame) in frames.bases() {
             parquet::write_table(
-                &self.file(level, D::CONCEPT, stage, &format!("{name}.parquet")),
+                &self.file(level, D::COMPONENT, stage, &format!("{name}.parquet")),
                 frame.dataframe(),
             )?;
         }
         for schema in D::optional_schemas() {
             let name = schema.name();
             if frames.base(name).is_none() {
-                let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+                let path = self.file(level, D::COMPONENT, stage, &format!("{name}.parquet"));
                 match fs::remove_file(path) {
                     Ok(()) => {}
                     Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
@@ -753,20 +743,19 @@ impl FrameFolder {
             }
         }
         if D::object_frame_index().is_some() {
-            let current: Vec<_> = frames.names().map(|name| self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"))).collect();
+            let current: Vec<_> = frames.names().map(|name| self.file(level, D::COMPONENT, stage, &format!("{name}.parquet"))).collect();
             for old in self.concept_frame_files::<D>(level, stage)? {
                 if !current.contains(&old) { fs::remove_file(old)?; }
             }
         }
         Ok(ConceptPrint {
             level: level.to_string(),
-            concept: D::CONCEPT.to_string(),
+            concept: D::COMPONENT.to_string(),
             fingerprint: frames.fingerprint(),
         })
     }
 
-    /// A Concept read back from the frames a stage kept. Reading is checking: a missing file is `Missing`, and a
-    /// frame the Concept refuses is [`FrameFolderError::Concept`] with its ground.
+    /// Reconstruct one Component. For the whole triad use [`super::idea::FrameIdea::read`].
     pub fn read_concept<D: ConceptDriver>(
         &self,
         level: &str,
@@ -787,16 +776,17 @@ impl FrameFolder {
         Ok(self.concept_frames::<D>(level, stage)?.query::<D>(view, query, args)?)
     }
 
-    /// The frames of a Concept as stored: fixed tables and any indexed Object Frames.
+    /// The frames of a Component as stored: fixed tables and any indexed Object Frames.
     pub fn concept_frames<D: ConceptDriver>(
         &self,
         level: &str,
         stage: usize,
     ) -> Result<ConceptFrames, FrameFolderError> {
+        check_owner::<D>(level)?;
         let mut frames = ConceptFrames::new();
         for schema in D::schemas() {
             let name = schema.name();
-            let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+            let path = self.file(level, D::COMPONENT, stage, &format!("{name}.parquet"));
             if path.exists() {
                 frames = frames.with_base(name, BaseFrame::of(parquet::read_table(&path)?));
                 continue;
@@ -805,35 +795,28 @@ impl FrameFolder {
         }
         for schema in D::optional_schemas() {
             let name = schema.name();
-            let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+            let path = self.file(level, D::COMPONENT, stage, &format!("{name}.parquet"));
             if path.exists() {
                 frames = frames.with_base(name, BaseFrame::of(parquet::read_table(&path)?));
             }
         }
         if let Some(index) = D::object_frame_index() {
-            let path = self.file(level, D::CONCEPT, stage, &format!("{index}.parquet"));
+            let path = self.file(level, D::COMPONENT, stage, &format!("{index}.parquet"));
             if path.exists() {
                 frames = frames.with_base(index, BaseFrame::of(parquet::read_table(&path)?));
                 for name in D::object_frame_names(&frames)? {
-                    let path = self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"));
+                    let path = self.file(level, D::COMPONENT, stage, &format!("{name}.parquet"));
                     if !path.exists() { return Err(FrameFolderError::Missing { path }); }
                     frames = frames.with_base(name, BaseFrame::of(parquet::read_table(&path)?));
                 }
             }
-            let current: Vec<_> = frames.names().map(|name| self.file(level, D::CONCEPT, stage, &format!("{name}.parquet"))).collect();
+            let current: Vec<_> = frames.names().map(|name| self.file(level, D::COMPONENT, stage, &format!("{name}.parquet"))).collect();
             if self.concept_frame_files::<D>(level, stage)?.iter().any(|stored| !current.contains(stored)) {
                 if !path.exists() { return Err(FrameFolderError::Missing { path }); }
-                return Err(FrameError::refused(D::CONCEPT, "stored Object Frame is absent from its index").into());
+                return Err(FrameError::refused(D::COMPONENT, "stored Object Frame is absent from its index").into());
             }
         }
         Ok(frames)
-    }
-
-    /// The fingerprint a Concept's stored frames give now, after checking that they still read as the Concept.
-    fn stored_print<D: ConceptDriver>(&self, level: &str, stage: usize) -> Result<String, FrameFolderError> {
-        let frames = self.concept_frames::<D>(level, stage)?;
-        D::from_frames(&frames)?;
-        Ok(frames.fingerprint())
     }
 
     /// A stage's instances, a row per Frame: where each began and what it concluded as.
@@ -854,7 +837,7 @@ impl FrameFolder {
     }
 
     /// One Frame's instance at a stage.
-    fn instance_of(&self, stage: usize, level: &str) -> Result<Instance, FrameFolderError> {
+    pub(super) fn instance_of(&self, stage: usize, level: &str) -> Result<Instance, FrameFolderError> {
         self.read_instances(stage)?
             .into_iter()
             .find(|instance| instance.level == level)
@@ -897,7 +880,7 @@ impl FrameFolder {
         self.write_stage_with(realized, Some(frame))
     }
 
-    /// What the Logic kept at a stage: its outcome (admitted, edges, refused), the formulas and the proofs, from the Logic Concept's
+    /// What the Logic kept at a stage: its outcome (admitted, edges, refused), the formulas and the proofs, from the Logic Component's
     /// frames. (The stage's `lf` Beginning and End are its instance: [`FrameFolder::read_instances`].)
     pub fn read_logic_record(&self, stage: usize) -> Result<LogicFrames, FrameFolderError> {
         self.read_concept("lf", stage)
@@ -1153,8 +1136,8 @@ impl FrameFolder {
         }
     }
 
-    /// Check the whole folder: every stage has its instance, each Concept's frames still give the fingerprint they had when it was
-    /// written (and still read as the Concept), each appearance still has the fingerprint it was recorded with, every proof still
+    /// Check the whole folder: every stage has its instance, each Component's frames still give the fingerprint they had when it was
+    /// written (and still read as the Component), each appearance still has the fingerprint it was recorded with, every proof still
     /// replays, and every Frame began where its last instance ended.
     pub fn verify(&self) -> Result<(), FrameFolderError> {
         let count = self.stage_count()?;
@@ -1179,40 +1162,29 @@ impl FrameFolder {
                 });
             }
 
-            // Every Concept's frames: they read as the Concept, and give the fingerprint they had when written.
+            // Verify the declared triad of each present Frame, plus its stage image.
             let prints = self.read_prints(index)?;
-            let mut expected: Vec<(&str, &str)> = vec![
-                ("bf", "node"),
-                ("bf", "link"),
-                ("bf", "path"),
-                ("mf", "model"),
-                ("mf", "feature"),
-                ("mf", "plan"),
-                ("history", "image"),
-            ];
-            if find("lf").is_some() {
-                expected.extend([("lf", "corpus"), ("lf", "language"), ("lf", "logic")]);
+            let expected: Vec<_> = OCULUS.members().into_iter()
+                .filter(|idea| find(idea.level).is_some())
+                .flat_map(|idea| idea.concept.members().into_iter().map(move |d| (idea.level, d)))
+                .chain([("history", &IMAGE)])
+                .collect();
+            if prints.len() != expected.len() {
+                return Err(FrameFolderError::Malformed {
+                    path: self.concepts_path(index),
+                    reason: format!("expected {} stage fingerprints, found {}", expected.len(), prints.len()),
+                });
             }
-            for (level, concept) in &expected {
+            for &(level, driver) in &expected {
+                let concept = driver.component;
                 let recorded = prints
                     .iter()
-                    .find(|p| p.level == *level && p.concept == *concept)
+                    .find(|p| p.level == level && p.concept == concept)
                     .ok_or_else(|| FrameFolderError::Malformed {
                         path: self.concepts_path(index),
                         reason: format!("no fingerprint was recorded for `{level}/{concept}`"),
                     })?;
-                let found = match (*level, *concept) {
-                    ("bf", "node") => self.stored_print::<Node>(level, index)?,
-                    ("bf", "link") => self.stored_print::<Link>(level, index)?,
-                    ("bf", "path") => self.stored_print::<BasePath>(level, index)?,
-                    ("mf", "model") => self.stored_print::<ModelFrames>(level, index)?,
-                    ("mf", "feature") => self.stored_print::<FeatureFrames>(level, index)?,
-                    ("mf", "plan") => self.stored_print::<PlanFrames>(level, index)?,
-                    ("history", "image") => self.stored_print::<ImageFrames>(level, index)?,
-                    ("lf", "corpus") => self.stored_print::<CorpusFrames>(level, index)?,
-                    ("lf", "language") => self.stored_print::<LanguageFrames>(level, index)?,
-                    _ => self.stored_print::<LogicFrames>(level, index)?,
-                };
+                let found = (driver.read)(self, level, index)?.fingerprint();
                 if found != recorded.fingerprint {
                     return Err(FrameFolderError::ConceptTampered {
                         stage: index,
@@ -1237,20 +1209,6 @@ impl FrameFolder {
                     reason,
                 })?;
             }
-            if let Some(stray) = prints
-                .iter()
-                .find(|print| {
-                    !expected.iter().any(|(level, concept)| {
-                        *level == print.level && *concept == print.concept
-                    })
-                })
-            {
-                return Err(FrameFolderError::Malformed {
-                    path: self.concepts_path(index),
-                    reason: format!("a fingerprint was recorded for `{}/{}`, which this stage does not have", stray.level, stray.concept),
-                });
-            }
-
             // A Corpus written beside a stage that is not a LogicFrame's is checked too.
             if find("lf").is_none() && self.file("lf", "corpus", index, "layer_forms.parquet").exists() {
                 self.read_concept::<CorpusFrames>("lf", index)?;
@@ -1772,6 +1730,35 @@ mod tests {
     }
 
     #[test]
+    fn one_meta_concept_reconstructs_all_three_contributions() {
+        use crate::collections::dataset::core::idea::FrameIdea;
+        let dot = Dot::new();
+        let folder = FrameFolder::open(&dot.0).unwrap();
+        let stage = stage_zero(|plan| plan, [1, 2, 3]);
+        folder.write_stage(&stage).unwrap();
+        let reopened = FrameFolder::open(&dot.0).unwrap();
+        let idea = FrameIdea::of::<FeatureFrames>().unwrap();
+        let saved = idea.read(&reopened, 0).unwrap();
+        assert_eq!(saved.a.fingerprint(), ModelFrames::from_materialization(&stage).fingerprint().unwrap());
+        assert_eq!(saved.u.fingerprint(), FeatureFrames::from_materialization(&stage).fingerprint().unwrap());
+        assert_eq!(saved.m.fingerprint(), PlanFrames::of(stage.meta_frame().plan()).fingerprint().unwrap());
+        assert!(OCULUS.m.read(&reopened, 0).is_err());
+        assert!(matches!(
+            reopened.read_concept::<ModelFrames>("bf", 0),
+            Err(FrameFolderError::Concept(FrameError::Refused { .. }))
+        ));
+        let plan = PlanFrames::of(stage.meta_frame().plan());
+        assert!(matches!(
+            reopened.write_concept("lf", 0, &plan),
+            Err(FrameFolderError::Concept(FrameError::Refused { .. }))
+        ));
+        assert!(!reopened.path().join("lf/plan").exists());
+        reopened.verify().unwrap();
+        fs::remove_file(reopened.file("mf", "plan", 0, "steps.parquet")).unwrap();
+        assert!(matches!(idea.read(&reopened, 0), Err(FrameFolderError::Missing { .. })));
+    }
+
+    #[test]
     fn open_lays_out_the_cube_and_is_idempotent() {
         let dot = Dot::new();
 
@@ -1796,6 +1783,20 @@ mod tests {
         }
         assert!(folder.path().join("history/image").is_dir());
         assert_eq!(folder.stage_count().expect("count"), 0);
+
+        // Freeze the order and wire names independently of the current declaration.
+        assert_eq!(layout_rows(), [
+            ("bf", "node"), ("bf", "link"), ("bf", "path"),
+            ("mf", "model"), ("mf", "feature"), ("mf", "plan"),
+            ("lf", "corpus"), ("lf", "language"), ("lf", "logic"),
+        ].map(|(level, component)| (level.to_owned(), component.to_owned())));
+        let mut directories: Vec<_> = fs::read_dir(folder.path()).unwrap()
+            .map(Result::unwrap)
+            .filter(|entry| entry.file_type().unwrap().is_dir())
+            .map(|entry| entry.file_name().into_string().unwrap())
+            .collect();
+        directories.sort();
+        assert_eq!(directories, ["bf", "history", "lf", "mf"]);
 
         // A layout from the future is refused, not silently reused.
         let manifest = folder.path().join("frame.parquet");
@@ -4166,7 +4167,7 @@ mod tests {
         let written = folder.write_concept_files("bf", 0, &link).unwrap();
         let properties = folder.file("bf", "link", 0, "properties.parquet");
         assert!(properties.is_file());
-        assert_eq!(folder.stored_print::<Link>("bf", 0).unwrap(), written.fingerprint);
+        assert_eq!((OCULUS.a.concept.u.read)(&folder, "bf", 0).unwrap().fingerprint(), written.fingerprint);
 
         let mut restored = folder.read_concept::<Link>("bf", 0).unwrap();
         assert_eq!(restored.column().unwrap().get(1).unwrap().target(), "c");
@@ -4214,7 +4215,7 @@ mod tests {
         let dot = Dot::new();
         let folder = FrameFolder::open(&dot.0).unwrap();
         folder.write_concept_files("bf", 0, &path).unwrap();
-        assert_eq!(folder.stored_print::<BasePath>("bf", 0).unwrap(), path.fingerprint().unwrap());
+        assert_eq!((OCULUS.a.concept.m.read)(&folder, "bf", 0).unwrap().fingerprint(), path.fingerprint().unwrap());
         let mut restored: BasePath = folder.read_concept("bf", 0).unwrap();
         let loaded_graph = restored.graph_sources().unwrap()
             .collect_graph_store(GraphSnapshotIdentity::new("graph", "stored-path", 0)).unwrap();
