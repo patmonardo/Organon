@@ -1,6 +1,6 @@
 # Studio code review · 23 December 2026
 
-This review follows Studio into the Agent, Logic and Rust Kernel. It asks which design produced a call, what the Kernel actually did, and how much of the result the Agent can justify. The Runtime Browser maps all 14 installed Plugins and their 44 registered methods. The findings cover the paths examined below. They remain open.
+This review follows Studio into the Agent, Logic and Rust Kernel. It asks which design produced a call, what the Kernel actually did, and how much of the result the Agent can justify. The Runtime Browser mapped 14 installed Plugins and 44 registered methods at the time of review. See [Pinakes](README.md#pinakes--organon-directory) for the current inventory. Finding 2 was resolved on 26 December.
 
 ## Findings in priority order
 
@@ -12,13 +12,13 @@ A trusted caller can construct `studioApi({ kernel: connectApplicationServer() }
 
 **Scope and remedy.** The ordinary Studio Operations UI uses an isolated CLI catalog. Keep that isolation. Require an explicit inline-graph capability from injected ports or reject the call before dispatch. Test with two different graphs of identical size. Avoid writing the fixed name into a shared catalog.
 
-### 2. Medium · Direct Form API calls can pass a paused Monitor
+### 2. Resolved · Direct Form API calls could pass a paused Monitor
 
-[Studio API construction](app/server/plugin-api.ts#L39) wraps Collections with the supplied Monitor. Its Form helper binds the raw Kernel port. This affects the five [explicit Form methods](app/server/plugin-api.ts#L54), including saving a catalog. The normal [Catalog page](app/model/catalog.ts#L28) separately obtains the active session.
+Studio wrapped Collections with the supplied Monitor but bound the raw Kernel port for the five [explicit Form methods](app/server/plugin-api.ts#L56), including saving a catalog. The normal [Catalog page](app/model/catalog.ts#L28) separately obtains the active session.
 
 **Reproduction.** Pause a new StudioMonitor. Supply it and a counting mock port to `studioApi`, then call `catalog.catalog` with the registry example. The mock received `gds.form_eval.catalog` while the Monitor remained paused with zero exchanges.
 
-**Remedy.** Apply the same admission wrapper to injected Form calls. A regression test should establish a held request, zero invocations before Step, one invocation after Step, and a replayable result.
+**Resolution.** Direct Form and Direct Collect now [bind the same monitored port](app/server/plugin-api.ts#L39) when supplied. The [regression test](../../test/monitor.test.ts#L69) checks the activity ID, zero invocations before Step, one invocation after Step, and local replay without a second invocation.
 
 ### 3. Medium · A DataFrame can compile and then fail on string length
 
@@ -30,7 +30,7 @@ A trusted caller can construct `studioApi({ kernel: connectApplicationServer() }
 
 ### 4. Medium · Internally consistent results can omit rows
 
-[Direct collection](../../src/execution/direct-collect.ts#L17) parses the wire response and runs an Agent verifier. The guarantees differ by Frame.
+[Direct Collect](../../src/execution/direct-collect.ts#L25) parses the wire response and runs an Agent verifier. The guarantees differ by Frame.
 
 | Frame | What a successful verification establishes | Remaining question |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ Open **Runtime → Code map**. Select a concern or Plugin, narrow the view by pa
 | Algorithms | [Selection](operation-graph.ts) → [operation port](app/server/operation-port.ts) → [Rust service](../../../gds/src/applications/algorithms/service.rs) | The CLI’s graph installation is internal to a batch. Monitor records the enclosing operation. |
 | Analytics | [GQL Form](../../src/sdsl/analytics-gql.ts) → [preview and evaluation](app/model/analytics.ts) → [GQL](../../../gds/src/collections/graphframe/plugins/gql.rs) and [SML](../../../gds/src/shell/sml.rs) | Compare the linked Form ID, job status and individual Feature decisions. |
 | Automation | [Task and plan](automation.ts) → [execution](app/model/automation.ts) → [DataFrame compiler](../../src/sdsl/dataframe/script.ts) | Degree plus Form preview/evaluate, or degree plus GraphFrame collect. The final compile is local. |
-| Suppliers | [Record Model](app/model/suppliers.ts) → [Prisma schema](prisma/schema.prisma) → [dashboard transaction](app/model/supplier-dashboard.ts) | PostgreSQL reads follow a separate path from Kernel calls. |
+| Suppliers | [Record Model](app/model/suppliers.ts) → [Prisma schema](prisma/schema.prisma) → [dashboard transaction](app/data/suppliers/dashboard.ts) | PostgreSQL reads follow a separate path from Kernel calls. |
 
 ### Live evidence and limits
 

@@ -2,6 +2,7 @@ import { createLogicApi, mockFormKernel, recordKernel, replayKernel,
   type KernelMonitor, type KernelPort, type KernelRun } from '@organon/logic';
 import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
 import { z } from 'zod';
+import { requestContract } from '../data/pinakes/runtime-contract';
 import { observeCall } from '../data/monitor/frame-observation';
 
 export function localHost(host: string | null) {
@@ -84,7 +85,7 @@ export class StudioMonitor {
       formMode: this.formMode, paused: this.paused, live: Boolean(process.env.ORGANON_APP_TOKEN),
       calls: Array.from(this.calls, ([key, { run, activityId }]) => ({
         activityId,
-        key, model: run.request.model.id, mode: run.mode, port: run.port, status: run.status,
+        key, model: run.request.model.id, api: requestContract(run.request)?.api, mode: run.mode, port: run.port, status: run.status,
         submittedAt: run.submittedAt, startedAt: run.startedAt, origin: run.origin,
         finishedAt: 'finishedAt' in run ? run.finishedAt : undefined,
       })),

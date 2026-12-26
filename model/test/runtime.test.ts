@@ -19,7 +19,6 @@ import { graphframe } from '../examples/studio/graphframe';
 import { catalog } from '../examples/studio/catalog';
 import { monitor } from '../examples/studio/monitor';
 import { operations } from '../examples/studio/plugin-api';
-import { supplierDashboard } from '../examples/studio/supplier-dashboard';
 import { application } from '../examples/studio/app/components';
 import { runtimeModules } from '../examples/studio/app/runtime';
 import { MockFactStore } from '../examples/studio/app/runtime/data';
@@ -176,11 +175,15 @@ it('protects an edited Prisma schema before updating or removing its application
 });
 
 it('links to each installed Plugin from Studio', () => {
-  const installed = { ...studio, components: [monitor, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers, supplierDashboard] };
+  const installed = { ...studio, components: [monitor, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'monitor', kind: 'specialized', name: 'Monitor', href: '/monitor', section: 'System' },
-    { id: 'catalog', kind: 'specialized', name: 'Catalog', href: '/catalog', section: 'System' },
+    { id: 'catalog', kind: 'specialized', name: 'Catalog', href: '/catalog', section: 'System',
+      components: [
+        { id: 'grammar', name: 'Pinakes grammar', href: '/catalog/grammar' },
+        { id: 'logic', name: 'Logic Machine', href: '/catalog/logic' },
+      ] },
     { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
     { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
     { id: 'baseframe', kind: 'specialized', name: 'BaseFrame', href: '/baseframe', section: 'Design' },
@@ -190,11 +193,11 @@ it('links to each installed Plugin from Studio', () => {
     { id: 'algorithms', kind: 'specialized', name: 'Algorithms', href: '/algorithms', section: 'Operations' },
     { id: 'analytics', kind: 'specialized', name: 'Analytics', href: '/analytics', section: 'Operations' },
     { id: 'automation', kind: 'specialized', name: 'Automation', href: '/automation', section: 'Operations' },
-    { id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers' },
-    { id: 'supplier-dashboard', kind: 'specialized', name: 'Supplier dashboard', href: '/supplier-dashboard' },
+    { id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers',
+      components: [{ id: 'dashboard', name: 'Supplier dashboard', href: '/suppliers/dashboard' }] },
   ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('13 plugins installed');
+  expect(html).toContain('12 plugins installed');
   expect(html).toContain('href="/monitor"');
   expect(html).not.toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');
@@ -207,7 +210,7 @@ it('links to each installed Plugin from Studio', () => {
   expect(html).toContain('href="/automation"');
   expect(html).toContain('href="/shell"');
   expect(html).toContain('href="/catalog"');
-  expect(html).toContain('href="/supplier-dashboard"');
+  expect(html).not.toContain('href="/supplier-dashboard"');
   expect(html).toContain('href="/suppliers"');
   expect(html).not.toContain('app/runtime/');
 });
@@ -215,7 +218,7 @@ it('links to each installed Plugin from Studio', () => {
 it('uses the installed schema, React controls and adapter to show the Studio inventory', () => {
   const html = renderToStaticMarkup(RuntimePage());
   expect(html).toContain('/studio/baseframe/collect');
-  expect(html).toContain('gds.collections.baseframeCollect');
+  expect(html).toContain('gds.collections.baseframe.collect');
   expect(html).toContain('/monitor?method=baseframe.collect');
   for (const { path } of runtimeModules) expect(html).toContain(path);
 });

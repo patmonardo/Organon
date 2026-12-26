@@ -5,11 +5,11 @@ type Plugin = Registry[number];
 type Entry = { path: string; name: string; id: string } & (
   | { label: 'Application'; parent: null }
   | { label: 'Plugin'; parent: string; plugin: Plugin }
+  | { label: 'Component'; parent: string; plugin: Plugin; href: string }
   | { label: 'Method'; parent: string; plugin: Plugin; method: Plugin['methods'][number] }
 );
 
-// Containment is a projection of the declarations. Keep the API identity separate
-// from the local name, especially for supplier-dashboard → supplierDashboard.
+// Components and methods have local names within a Plugin.
 export function directoryEntries(registry: Registry) {
   const root: Entry = {
     path: '/' + application.id, name: application.name, id: application.id, label: 'Application', parent: null,
@@ -22,6 +22,10 @@ export function directoryEntries(registry: Registry) {
   for (const plugin of registry) {
     const path = root.path + '/' + plugin.id;
     add({ path, name: plugin.name, id: plugin.id, label: 'Plugin', parent: root.path, plugin });
+    for (const child of plugin.components) {
+      add({ path: path + '/' + child.id, name: child.id, id: plugin.id + '.' + child.id,
+        label: 'Component', parent: path, plugin, href: child.href });
+    }
     for (const method of plugin.methods) {
       add({ path: path + '/' + method.name, name: method.name, id: method.id, label: 'Method',
         parent: path, plugin, method });

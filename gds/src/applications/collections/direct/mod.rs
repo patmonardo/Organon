@@ -13,14 +13,14 @@ use serde_json::Value;
 
 pub(super) fn dispatch(op: &str, program: &Value) -> Option<Value> {
     Some(match op {
-        "dataframeCollect" => run(op, program, "INVALID_DATAFRAME", dataframe::collect),
-        "baseframeCollect" => run(op, program, "INVALID_BASEFRAME", baseframe::collect),
-        "metaframeCollect" => run(op, program, "INVALID_METAFRAME", metaframe::collect),
-        "logicframeCollect" => run(op, program, "INVALID_LOGICFRAME", logicframe::collect),
-        "graphframeCollect" => run(op, program, "INVALID_GRAPHFRAME", graphframe::collect),
-        "logicframeLanguageTokenize" => run(op, program, "INVALID_LANGUAGE", language::tokenize),
-        "logicframeLanguageParse" => run(op, program, "INVALID_LANGUAGE", language::parse),
-        "logicframeCorpusWordIndex" => run(op, program, "INVALID_CORPUS", corpus::word_index),
+        "dataframe.collect" => run(op, program, "INVALID_DATAFRAME", dataframe::collect),
+        "baseframe.collect" => run(op, program, "INVALID_BASEFRAME", baseframe::collect),
+        "metaframe.collect" => run(op, program, "INVALID_METAFRAME", metaframe::collect),
+        "logicframe.collect" => run(op, program, "INVALID_LOGICFRAME", logicframe::collect),
+        "graphframe.collect" => run(op, program, "INVALID_GRAPHFRAME", graphframe::collect),
+        "language.tokenize" => run(op, program, "INVALID_LANGUAGE", language::tokenize),
+        "language.parse" => run(op, program, "INVALID_LANGUAGE", language::parse),
+        "corpus.wordIndex" => run(op, program, "INVALID_CORPUS", corpus::word_index),
         _ => return None,
     })
 }

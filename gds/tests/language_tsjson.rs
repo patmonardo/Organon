@@ -2,22 +2,25 @@ use gds::applications::services::ApplicationServer;
 use serde_json::{json, Value};
 
 fn language(method: &str, program: Value) -> Value {
-    ApplicationServer::new().dispatch(&json!({
-        "facade":"collections", "op":format!("logicframeLanguage{method}"), "program":program,
+    let op = format!("language.{method}");
+    let reply = ApplicationServer::new().dispatch(&json!({
+        "facade":"collections", "op":op, "program":program,
         "user":{"username":"studio"}, "databaseId":"demo"
-    }))
+    }));
+    assert_eq!(reply["op"], op);
+    reply
 }
 
 fn parse(grammar: &str, words: &str) -> Value {
     language(
-        "Parse",
+        "parse",
         json!({"grammar":grammar,"tokens":words.split_whitespace().collect::<Vec<_>>()}),
     )
 }
 
 #[test]
 fn token_spans_address_original_utf8() {
-    let answer = language("Tokenize", json!({"text":" Ça va?"}));
+    let answer = language("tokenize", json!({"text":" Ça va?"}));
     assert_eq!(
         answer["data"]["tokens"],
         json!([

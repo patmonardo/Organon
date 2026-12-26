@@ -12,7 +12,7 @@ export { RecordPlanSchema } from '@sdk/sdsl/record-plan';`,
   sdsl: {
     name: 'SDSL',
     description: 'Model declarations, Features, Plans and queries',
-    source: `export type { Idea, BusinessForm } from '@sdk/sdsl/idea';
+    source: `export type { Idea, BusinessForm, PluginRequest } from '@sdk/sdsl/idea';
 export { recordDesign } from '@sdk/sdsl/record-design';
 export { recordContext } from '@sdk/sdsl/record-context';
 export { prepareRecord, recordValues, type RecordSpec, type RecordDeclaration } from '@sdk/sdsl/record-model';

@@ -17,7 +17,7 @@ fn program() -> Value {
 
 fn collect(program: Value) -> Value {
     ApplicationServer::new().dispatch(&json!({
-        "facade":"collections", "op":"metaframeCollect", "program":program,
+        "facade":"collections", "op":"metaframe.collect", "program":program,
         "user":{"username":"studio"}, "databaseId":"demo"
     }))
 }

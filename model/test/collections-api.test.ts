@@ -33,8 +33,8 @@ it('binds the scope and validates the program before sending a DirectCollect req
   expect(run).not.toHaveBeenCalled();
   const result = await dataframe.collect({ ...scope, program });
   expect(run).toHaveBeenCalledWith(expect.objectContaining({
-    model: { id: 'gds.collections.dataframeCollect' },
-    input: { ...scope, user: { ...scope.user, isAdmin: false }, facade: 'collections', op: 'dataframeCollect', program },
+    model: { id: 'gds.collections.dataframe.collect' },
+    input: { ...scope, user: { ...scope.user, isAdmin: false }, facade: 'collections', op: 'dataframe.collect', program },
   }));
   expect(result).toMatchObject({ ok: true, output, source: { mode: 'mock' } });
   const replay = createAgentApi(replayKernel(recorder.trace())).collections;
@@ -46,7 +46,7 @@ it('binds the scope and validates the program before sending a DirectCollect req
 
 it('routes reusable Language calls and checks UTF-8 spans and the start category', async () => {
   const { language } = createAgentApi(mockKernel(({ model }) => {
-    if (model.id === 'gds.collections.logicframeLanguageTokenize') {
+    if (model.id === 'gds.collections.language.tokenize') {
       return { ok: true, output: { tokens: [{ text: 'Ça', start: 1, end: 4 }] } };
     }
     return { ok: true, output: { readings: [{ features: { TYPE: 'Name' }, tree: '(Name Ça)' }] } };

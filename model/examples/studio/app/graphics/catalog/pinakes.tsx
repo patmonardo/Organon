@@ -81,7 +81,7 @@ function DirectoryTree({ model, plugin, method, navigate, selected, groups }: {
     <div className="border-t border-slate-200 pt-4">
       <h3 className={small + ' mb-2 px-2'}>Method groups</h3>
       {groups.map(group => {
-        const Icon = group.id === 'direct' ? BoltIcon : group.id === 'shared' ? ShareIcon : QueueListIcon;
+        const Icon = group.id === 'all' ? QueueListIcon : group.id === 'shared' ? ShareIcon : BoltIcon;
         return <button key={group.id} onClick={() => navigate('/catalog?set=' + group.id)}
           aria-current={selected === group.id ? 'page' : undefined} className={item}>
           <Icon className="size-4 text-slate-500" />{group.label}
@@ -122,8 +122,8 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
           <SourceMark name={method.source} /><ChevronRightIcon className="size-3.5" />
         </button>
       </div>
-      {contracts.map(({ model, shared }) => <div key={model} className="space-y-2 py-4">
-        <p className={small}>{method.direct ? 'Collections · DirectCollect' : 'Related Kernel contract'}</p>
+      {contracts.map(({ api, model, shared }) => <div key={model} className="space-y-2 py-4">
+        <p className={small}>{api}</p>
         <Link href={'/runtime/map?model=' + model} className={action + ' break-all font-mono text-xs'}>{model}
           <ArrowTopRightOnSquareIcon className="size-4 shrink-0" /></Link>
         {!!shared.length && <><p className="text-sm text-slate-600">Other methods using this contract</p>{links(shared)}</>}
@@ -157,7 +157,8 @@ export function PinakesCatalog({ model }: { model: Directory }) {
   const path = method?.path ?? plugin?.path ?? model.root.path;
   const members = model.methods.filter(m => m.plugin === plugin?.id);
   const groups = methodGroups(model.methods);
-  const group = groups.find(g => g.id === params.get('set'));
+  const set = params.get('set');
+  const group = groups.find(g => g.id === (set === 'direct' ? 'collections' : set));
   const subset = source && plugin ? members : group?.items ?? model.methods;
   const found = findMethods(subset, query, source);
   const filtering = !!(query || source || group);
@@ -233,14 +234,18 @@ export function PinakesCatalog({ model }: { model: Directory }) {
             <p className="leading-6 text-slate-600">{method?.description ?? plugin.description}</p>
             <Link className="inline-block break-all font-mono text-xs text-slate-600 hover:text-blue-700" href={entryHref(path)}>{path}</Link>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              {method?.direct && <Link href={'/monitor?method=' + method.id} className={primary}>Try in Monitor →</Link>}
+              {method?.frameCollector && <Link href={'/monitor?method=' + method.id} className={primary}>Try in Monitor →</Link>}
               <Link className={action} href={plugin.href}>Open {plugin.name} →</Link>
+              <Link className={action} href={'/catalog/grammar?name=' + (method?.id ?? plugin.id)}>Parse name →</Link>
               <Link className={action} href={'/runtime/map?topic=' + plugin.id}>Runtime map →</Link>
             </div>
           </header>
           {method ? <MethodDetails key={method.id} method={method} model={model} navigate={navigate} />
             : <div className="space-y-3">
-              <h3 className="font-semibold">Methods · {members.length}</h3>
+            {plugin.components.map(child => <Link key={child.id} href={child.href} className={action}>
+              Component · {plugin.id}.{child.id} →
+            </Link>)}
+            <h3 className="font-semibold">Methods · {members.length}</h3>
               <Members members={members} navigate={navigate} />
             </div>}
           </> : <>

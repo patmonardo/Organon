@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import type { Overview } from '@/model/supplier-dashboard';
+import type { Overview } from '@/data/suppliers/locations';
 import { H1, LinkRenderer, StatCardRenderer, TableRenderer } from '@/runtime/ui';
 import { StatCardSchema, TableShapeSchema } from '@/runtime/schema';
 import { Locations, Concentration, dashboardLink } from './locations';

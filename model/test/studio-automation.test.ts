@@ -64,7 +64,7 @@ it('composes live Plugin bindings, retains disagreements and compiles a reusable
   const plan = await api.automation.generate({ ...task, graph, evidence: 'relationships' });
   const answer = await api.automation.run(plan);
   expect(run.mock.calls.map(([call]) => call.model.id)).toEqual([
-    'gds.algorithms.degree_centrality', 'gds.collections.graphframeCollect',
+    'gds.algorithms.degree_centrality', 'gds.collections.graphframe.collect',
   ]);
   expect(run.mock.calls[0][0].params?.snapshot).toEqual(graph.snapshot);
   expect(run.mock.calls[1][0].input).toMatchObject({ program: graph });

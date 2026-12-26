@@ -3,7 +3,7 @@ import {
   GdsCorpusOperations as corpus, type KernelRun,
 } from '@organon/logic';
 import { notation } from '@sdk/sdsl/baseframe';
-import { runtimeContract } from '../pinakes/runtime-contract';
+import { requestContract } from '../pinakes/runtime-contract';
 
 type Fact = [label: string, value: string];
 export type FrameObservation = {
@@ -15,13 +15,13 @@ export type FrameObservation = {
 // A request can be inspected while held. A returned result still awaits the
 // Agent's independent checks, so these facts describe the exchange only.
 export function observeCall(run: KernelRun): FrameObservation | undefined {
-  const contract = runtimeContract(run.request.model.id);
+  const contract = requestContract(run.request);
   if (!contract) return;
   const { methods, topic } = contract;
   const { input } = run.request;
   const output = run.status === 'returned' ? run.result.output : undefined;
 
-  if (methods.includes('logicframe.wordIndex')) return { methods, facts: wordIndexFacts(input, output) };
+  if (contract.op === corpus.wordIndex.call.shape.op.value) return { methods, facts: wordIndexFacts(input, output) };
   if (topic === 'logicframe') return { methods, facts: languageFacts(input, output) };
   if (topic === 'baseframe') return { methods, ...graphObservation(input, output) };
   if (topic === 'metaframe') return { methods, facts: featureFacts(input, output) };

@@ -17,15 +17,15 @@ export function SourceMark({ name }: { name: string }) {
 // One spoke per Plugin with one dot for each declared method.
 export function DirectorySeal({ directory }: { directory: Directory }) {
   const { plugins, methods } = directory;
-  return <svg viewBox="-94 -94 188 188" role="img" aria-label="One spoke per Plugin, one dot per method. Gold marks DirectCollect."
+  return <svg viewBox="-94 -94 188 188" role="img" aria-label="One spoke per Plugin, one dot per method. Gold marks Frame collectors."
     className="absolute right-4 top-1/2 hidden size-[7.5rem] -translate-y-1/2 @[40rem]/studio:block">
-    <title>One spoke per Plugin, one dot per method. Gold marks DirectCollect.</title>
+    <title>One spoke per Plugin, one dot per method. Gold marks Frame collectors.</title>
     {[24, 41, 60, 81].map(r => <circle key={r} r={r} fill="none" stroke="#99caff" opacity=".25" strokeDasharray={r === 81 ? '2 4' : undefined} />)}
     {plugins.map((p, i) => <g key={p.id} transform={'rotate(' + (i * 360 / plugins.length) + ')'}>
       <path d="M0 -8 V-78" stroke="#92baff" opacity=".34" />
       <circle cy="-24" r="3.8" fill="#9ac1ff" />
       {methods.filter(m => m.plugin === p.id).map((m, j) =>
-        <circle key={m.id} cy={-35 - j * 8} r="2.5" fill={m.direct ? '#ffca78' : '#71efe1'} />)}
+        <circle key={m.id} cy={-35 - j * 8} r="2.5" fill={m.frameCollector ? '#ffca78' : '#71efe1'} />)}
     </g>)}
     <circle r="8" fill="#84f6e5" /><circle r="4" fill="#ecffff" />
   </svg>;

@@ -56,7 +56,7 @@ fn graph_commands_share_one_catalog_across_collections_form_and_legacy_clients()
     for (facade, op) in [
         ("graph_store", "listGraphs"),
         ("graph_store_catalog", "evaluate"),
-        ("graph_store_catalog", "dataframeCollect"),
+        ("graph_store_catalog", "dataframe.collect"),
         ("collections", "dropGraph"),
         ("form_eval", "graphPut"),
     ] {
@@ -80,7 +80,7 @@ fn observations_and_invalid_envelopes_do_not_initialize_agents() {
     }));
     assert_eq!(unknown["error"]["code"], "UNSUPPORTED_FACADE");
     let missing_db = host.dispatch(&json!({
-        "facade":"collections", "op":"dataframeCollect", "user":{"username":"astra"}
+        "facade":"collections", "op":"dataframe.collect", "user":{"username":"astra"}
     }));
     assert_eq!(missing_db["error"]["code"], "INVALID_REQUEST");
     assert!(host.agents.lock().is_empty());
@@ -90,7 +90,7 @@ fn observations_and_invalid_envelopes_do_not_initialize_agents() {
 fn one_agent_survives_database_and_application_changes_within_a_server() {
     let host = ApplicationServer::new();
     let response = host.dispatch(&json!({
-        "facade":"collections", "op":"dataframeCollect",
+        "facade":"collections", "op":"dataframe.collect",
         "user":{"username":"astra"}, "databaseId":"first",
         "program":{"columns":[{"name":"n","dtype":"i64","values":[42]}],"steps":[]}
     }));

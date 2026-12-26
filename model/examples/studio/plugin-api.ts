@@ -114,8 +114,6 @@ export const operations = registerPlugins({
       z.strictObject({ id, values }), saved, { id: key, values: draft }),
     remove: operation('Repository', 'Delete a Supplier Record by identity.',
       z.strictObject({ id }), z.boolean(), { id: key }),
-  },
-  'supplier-dashboard': {
     overview: operation('Repository', 'Compare Supplier locations and optionally check the state and city pair counts with SML.',
       z.strictObject({ by: grouping, group: name.max(500).optional(), page: z.int().positive().optional(),
         experiment: z.literal('locations').optional() }),

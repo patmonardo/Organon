@@ -275,18 +275,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
 }
 
 // The host stays on the server. Only the Model result and public route go to React.
-export function specializedSources({ id, route, name, title, controller }: SpecializedPlugin) {
-  const page = `import { headers } from 'next/headers';
-import type { PluginRequest } from '@sdk/sdsl/idea';
+export function pluginPage(id: string, title: string, controller?: string, method = 'display', runtime = false) {
+  return `import { headers } from 'next/headers';
+import type { PluginRequest } from '${runtime ? '@/runtime/sdsl' : '@sdk/sdsl/idea'}';
 import { ${controller ?? 'render'} } from '@/controller/${id}';
 
-export const metadata = { title: ${literal(title ?? name)} };
+export const metadata = { title: ${literal(title)} };
 
 export default async function Page({ searchParams }: { searchParams: Promise<PluginRequest['query']> }) {
   const host = (await headers()).get('host');
-  return ${controller ? controller + '.display' : 'render'}({ host, query: await searchParams });
+  return ${controller ? controller + '.' + method : 'render'}({ host, query: await searchParams });
 }
 `;
+}
+
+export function specializedSources({ id, route, name, title, controller }: SpecializedPlugin) {
+  const page = pluginPage(id, title ?? name, controller);
   if (controller) {
     const view = controller.replace(/Controller$/, 'View');
     return {

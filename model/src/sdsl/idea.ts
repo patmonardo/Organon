@@ -2,11 +2,14 @@ import { z } from 'zod';
 import { ApplicationSchema } from '../schema/application';
 import { FormLayoutSchema } from '../schema/shape';
 import { RecordSpecSchema } from './record-model';
+import { PluginName } from './plugin-api';
 
 const route = z.string().regex(/^\/[a-zA-Z0-9-]+(?:\/[a-zA-Z0-9-]+)*$/, 'Expected an application path');
 const slug = z.string().regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/);
 // An Application-owned Controller is a named class exported by app/controller/<id>.ts.
 const controller = z.string().regex(/^[A-Z][A-Za-z0-9]*Controller$/).optional();
+// Local names live under their Plugin. They have no independent installation.
+const components = z.array(z.strictObject({ id: PluginName, name: z.string().trim().min(1) })).optional();
 const edge = z.tuple([z.string().regex(/^[A-Z]$/), z.string().regex(/^[A-Z]$/)]);
 
 export const BusinessFormSchema = z.strictObject({
@@ -29,7 +32,8 @@ const initial = z.array(z.record(z.string(), z.string()).and(z.object({ id: z.st
 const RecordComponentSchema = BusinessFormSchema.safeExtend({
   kind: z.literal('record'),
   controller,
-  id: slug,
+  components,
+  id: PluginName,
   store: z.union([
     z.strictObject({ directory: slug, initial }),
     z.strictObject({ provider: z.literal('prisma'), initial }),
@@ -59,8 +63,9 @@ const RelationSchema = z.strictObject({
 const SpecializedSchema = z.strictObject({
   kind: z.literal('specialized'),
   controller,
+  components,
   section: z.string().trim().min(1).optional(),
-  id: slug,
+  id: PluginName,
   name: z.string().trim().min(1),
   route,
   title: z.string().trim().min(1).optional(),
@@ -83,6 +88,19 @@ export const IdeaSchema = z.strictObject({
   const records = new Set<string>();
   const routes: string[] = [];
   components.forEach(({ id, route, ...component }, i) => {
+    if (component.kind !== 'relation' && component.components?.length) {
+      if (!component.controller) ctx.addIssue({
+        code: 'custom', path: ['components', i, 'controller'], message: 'Local Components require a Plugin Controller',
+      });
+      const seen = new Set(['constructor', 'display', 'prototype', 'name', 'length', 'then']);
+      if (component.kind === 'record') for (const key of ['context', 'create', 'list', 'details', 'save', 'remove', 'cancel']) seen.add(key);
+      component.components.forEach(({ id }, j) => {
+        if (seen.has(id)) ctx.addIssue({
+          code: 'custom', path: ['components', i, 'components', j, 'id'], message: 'Duplicate or reserved local Component name',
+        });
+        seen.add(id);
+      });
+    }
     if (ids.has(id)) ctx.addIssue({
       code: 'custom', path: ['components', i, 'id'], message: 'Duplicate Component id',
     });

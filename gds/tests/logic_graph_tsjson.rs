@@ -18,14 +18,14 @@ fn logic_frame_reproduces_the_feature_interpretation_and_changes_with_the_thresh
         "../fixtures/collections/dataset/logicframe/dataset_lf_logic_feature_fol.json"
     ))
     .unwrap();
-    let result = collect("logicframeCollect", input.clone());
+    let result = collect("logicframe.collect", input.clone());
     assert_eq!(result["data"], expected, "{result}");
     input["threshold"] = json!(8);
-    let none = collect("logicframeCollect", input.clone());
+    let none = collect("logicframe.collect", input.clone());
     assert_eq!(none["data"]["claims"][1]["truth"], false);
     input["formulas"] = json!(["all x.Other(x)"]);
     assert_eq!(
-        collect("logicframeCollect", input)["error"]["code"],
+        collect("logicframe.collect", input)["error"]["code"],
         "INVALID_LOGICFRAME"
     );
 }
@@ -41,7 +41,7 @@ fn graph_frame_preserves_parallel_edges_and_original_ids_in_a_typed_stream() {
         "relationshipTypes":["A"]
     });
     let edge = json!({"sourceNodeId":42,"targetNodeId":7,"relationshipType":"A"});
-    let result = collect("graphframeCollect", input.clone());
+    let result = collect("graphframe.collect", input.clone());
     assert_eq!(
         result["data"],
         json!({"nodeCount":3,"rows":[edge,edge]}),
@@ -49,12 +49,12 @@ fn graph_frame_preserves_parallel_edges_and_original_ids_in_a_typed_stream() {
     );
     input["relationshipTypes"] = json!(["unknown"]);
     assert_eq!(
-        collect("graphframeCollect", input.clone())["data"]["rows"],
+        collect("graphframe.collect", input.clone())["data"]["rows"],
         json!([])
     );
     input["relationshipTypes"] = json!([]);
     assert_eq!(
-        collect("graphframeCollect", input.clone())["data"]["rows"]
+        collect("graphframe.collect", input.clone())["data"]["rows"]
             .as_array()
             .unwrap()
             .len(),
@@ -62,7 +62,7 @@ fn graph_frame_preserves_parallel_edges_and_original_ids_in_a_typed_stream() {
     );
     input["snapshot"]["nodes"] = json!([42, 11]);
     assert_eq!(
-        collect("graphframeCollect", input)["error"]["code"],
+        collect("graphframe.collect", input)["error"]["code"],
         "INVALID_GRAPHFRAME"
     );
 }

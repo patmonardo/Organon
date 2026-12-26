@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GdsTsjsonRequestSchema } from '@organon/logic';
 import { DF } from '../src';
+import { connectApplicationServer } from '../src/execution/application-rest';
 import { initialScript } from '../src/sdsl/dataframe/script';
 import { windowScript } from '../examples/studio/app/data/dataframe/windows';
 import { DoctrineRecordings } from '../examples/studio/app/schema/dataframe';
@@ -106,9 +107,9 @@ describe('DataFrame Plugin', () => {
     monitor.control('pause');
     const pending = api.dataframe.collect(program);
     const [held] = monitor.state().calls;
-    expect(held).toMatchObject({ status: 'held', model: 'gds.collections.dataframeCollect' });
+    expect(held).toMatchObject({ status: 'held', api: 'Direct Collect', model: 'gds.collections.dataframe.collect' });
     const request = monitor.detail(held.key)!.run.request.input;
-    expect(GdsTsjsonRequestSchema.parse(request)).toMatchObject({ op: 'dataframeCollect', program });
+    expect(GdsTsjsonRequestSchema.parse(request)).toMatchObject({ op: 'dataframe.collect', program });
     expect(run).not.toHaveBeenCalled();
     monitor.control('step');
     expect(await pending).toEqual({ source: { port: 'test', mode: 'live' }, ok: true, output });
@@ -131,7 +132,7 @@ describe('DataFrame Plugin', () => {
 
   it('keeps scope and transport local to Studio and checks the REST operation', async () => {
     const send = vi.fn()
-      .mockResolvedValueOnce(Response.json({ ok: true, op: 'dataframeCollect', data: output }))
+      .mockResolvedValueOnce(Response.json({ ok: true, op: 'dataframe.collect', data: output }))
       .mockResolvedValueOnce(Response.json({ ok: true, op: 'other', data: output }));
     vi.stubGlobal('fetch', send);
     vi.stubEnv('ORGANON_APP_TOKEN', 'test-only');
@@ -139,11 +140,15 @@ describe('DataFrame Plugin', () => {
     vi.stubEnv('ORGANON_WORKBENCH_DATABASE', 'test-scope');
     try {
       await expect(studioApi({ host: 'outside.example' }).dataframe.collect(program)).rejects.toThrow(/localhost/);
+      await expect(connectApplicationServer().run({
+        model: { id: 'gds.collections.baseframe.collect' },
+        input: { facade: 'collections', op: 'dataframe.collect', program },
+      })).rejects.toThrow(/model and operation disagree/);
       expect(send).not.toHaveBeenCalled();
       const { dataframe } = studioApi({ host: 'localhost:3001' });
       expect(await dataframe.collect(program)).toMatchObject({ ok: true, source: { port: 'applications-rest' } });
       const [url, request] = send.mock.calls[0];
-      expect(url).toBe('http://127.0.0.1:9900/v0.3/collections/dataframeCollect');
+      expect(url).toBe('http://127.0.0.1:9900/v0.3/collections/dataframe.collect');
       expect(JSON.parse(request.body)).toMatchObject({ databaseId: 'test-scope', program });
       expect(request.body).not.toContain('test-only');
       await expect(dataframe.collect(program)).rejects.toThrow(/Unexpected Collections response/);

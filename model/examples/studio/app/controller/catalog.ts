@@ -2,8 +2,25 @@ import { studioSection } from '@/data/pinakes/studio-links';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { CatalogModel } from '@/model/catalog';
 import { CatalogView } from '@/view/catalog';
+import { grammarProgram } from '@/data/pinakes/grammar';
+import { withApi } from '@/server/with-api';
 
 export class CatalogController {
+  static async logic(request: PluginRequest) {
+    return new CatalogView(await CatalogModel.logic(request)).display();
+  }
+
+  static grammar({ query }: PluginRequest) {
+    const initial = typeof query.name === 'string' ? query.name.slice(0, 96) : 'suppliers.dashboard';
+    return new CatalogView({ ...CatalogModel.grammar(), initial }).display();
+  }
+
+  static checkName(text: string) {
+    if (typeof text !== 'string' || !text.length || text.length > 96) throw new Error('Expected a short Directory name.');
+    const program = grammarProgram(CatalogModel.grammar().lexicon, text);
+    return withApi(api => api.logicframe.parse(program));
+  }
+
   static async display(request: PluginRequest) {
     const { view: mode, group } = request.query;
     if (studioSection(mode, request.query.section)) {

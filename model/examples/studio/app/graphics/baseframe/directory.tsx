@@ -90,27 +90,29 @@ function Browser({ model, path: requested, open }: {
   </p>;
   const study = entryStudy(tree, path);
   const method = entry.label === 'Method';
+  const leaf = method || entry.label === 'Component';
   const parent = entry.parent && tree.entries.get(entry.parent);
   const link = 'font-medium text-blue-700 hover:underline';
   return <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
       <nav aria-label="Directory path" className="flex flex-wrap items-center gap-2">
         {parent && <><button type="button" className={link} onClick={() => open(tree.root.path)}>{tree.root.name}</button> /</>}
-        {method && parent && <><button type="button" className={link} onClick={() => open(parent.path)}>{parent.name}</button> /</>}
+        {leaf && parent && <><button type="button" className={link} onClick={() => open(parent.path)}>{parent.name}</button> /</>}
         <strong aria-current="page">{entry.name}</strong>
         <span className="rounded bg-slate-200 px-2 py-1 text-xs">{entry.label}</span>
       </nav>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <code>{path}</code>
-        {!method && <label className="flex max-w-full flex-wrap items-center gap-2">Open
+        {!leaf && <label className="flex max-w-full flex-wrap items-center gap-2">Open
           <select key={path} aria-label="Open Directory entry" className="max-w-full rounded-lg border-slate-300 text-sm"
             value="" onChange={event => open(event.target.value)}>
-            <option disabled value="">{entry.label === 'Application' ? 'Choose a Plugin' : 'Choose a method'}</option>
+            <option disabled value="">{entry.label === 'Application' ? 'Choose a Plugin' : 'Choose a Component or method'}</option>
             {study.expected.map(row => <option key={row.path} value={row.path}>{tree.entries.get(row.path)?.name}</option>)}
           </select>
         </label>}
       </div>
       {entry.label === 'Plugin' && <p>{entry.plugin.kind} · <Link className={link} href={entry.plugin.href}>Open {entry.plugin.name} →</Link></p>}
+      {entry.label === 'Component' && <Link className={link} href={entry.href}>Open {entry.id} →</Link>}
       {method && <div className="space-y-1">
         <p>API <code>{entry.id}</code> · Source <strong>{entry.method.source}</strong></p>
         <p>{entry.method.description}</p>
@@ -118,7 +120,7 @@ function Browser({ model, path: requested, open }: {
       </div>}
     </div>
     <Query key={path} model={model} study={study} name={path} open={open}
-      summary={method ? 'Parent Plugin' : 'Children of ' + entry.name}
+      summary={leaf ? 'Parent Plugin' : 'Children of ' + entry.name}
       topic={entry.label === 'Application' ? undefined : entry.plugin.id} />
   </>;
 }

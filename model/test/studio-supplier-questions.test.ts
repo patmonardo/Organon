@@ -27,7 +27,7 @@ it('binds only the appropriate entity kind and keeps names out of GQL', () => {
 
 it('refuses competing readings before binding either tool', async () => {
   const kernel = mockKernel(({ model }) => {
-    if (model.id === 'gds.collections.logicframeLanguageTokenize') {
+    if (model.id === 'gds.collections.language.tokenize') {
       return { ok: true, output: { tokens: [{ text: 'paper', start: 0, end: 5 }] } };
     }
     const readings = [paper, paper - 1].map(ID => ({
@@ -97,8 +97,9 @@ it.skipIf(!existsSync(cli))('follows one supplier action from Language through M
   ]);
   await runSupplier(observed, plan);
   const { calls } = monitor.state();
-  expect(calls.slice(2).map(c => c.model)).toEqual([
-    'gds.collections.metaframeCollect', 'gds.form_eval.preview', 'gds.form_eval.evaluate',
+  expect(calls.map(c => c.model)).toEqual([
+    'gds.collections.language.tokenize', 'gds.collections.language.parse',
+    'gds.collections.metaframe.collect', 'gds.form_eval.preview', 'gds.form_eval.evaluate',
   ]);
   expect(calls.every(c => c.activityId === activityId)).toBe(true);
 });

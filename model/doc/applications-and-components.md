@@ -13,22 +13,24 @@ An author ought to be able to see the consequences before generating anything.
 
 ## What Studio does today
 
-The [Studio installation](../examples/studio.ts) lists Suppliers and Supplier
-Dashboard side by side. The [Dashboard declaration](../examples/studio/supplier-dashboard.ts)
-gives it a name, an ID, a route and the designation `specialized`.
-Here is what reading that declaration leaves out.
+The [Studio installation](../examples/studio.ts) installs Suppliers once.
+Its [declaration](../examples/studio/suppliers.ts) owns the local Component
+`dashboard`. The generator gives `suppliers.dashboard` the route
+`/suppliers/dashboard`. The Suppliers Controller opens it through the
+`suppliers.overview` API method. [Pinakes](../examples/studio/app/data/pinakes/grammar.ts)
+can derive both names from the same owner.
 
 | What the user sees | What makes it work |
 | --- | --- |
-| Counts by location | The [Dashboard Model](../examples/studio/app/model/supplier-dashboard.ts) reads addresses through the Suppliers repository and recognizes city and state endings. |
-| Supplier names that open records | The Model takes the directory route from the Suppliers Form. The [React view](../examples/studio/app/graphics/supplier-dashboard/index.tsx) appends the record ID. |
+| Counts by location | The [overview operation](../examples/studio/app/data/suppliers/dashboard.ts) reads addresses through the Suppliers repository and recognizes city and state endings. |
+| Supplier names that open records | The Model takes the directory route from the Suppliers Form. The [React view](../examples/studio/app/graphics/suppliers/dashboard.tsx) appends the record ID. |
 | New supplier | The same React view appends `/create`. The [record Controller](../src/execution/record-controller.ts) checks for a Create Plan. |
 
 The report needs **data**. The links additionally need **destinations and
 operations**. Today the generated Suppliers module supplies both the repository
 and the Form. Removing the editor as a unit takes the report's data access with it.
 
-### Three experiments
+### Three experiments with the earlier standalone Dashboard Plugin
 
 1. **Remove Suppliers.** In a temporary scaffold I installed both declarations
    with their matching API registrations and copied the Dashboard Model and

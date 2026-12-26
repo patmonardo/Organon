@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { gdsApplicationOperationId } from '../../schema/common';
 import { invokeKernelModel, type KernelPort, type KernelRunResult } from '../core/kernel-port';
 import { mockKernel } from '../core/kernel-session';
 import { GdsFormOperations, isGdsFormEvalCall } from '../../schema/program';
@@ -60,7 +61,7 @@ export function mockFormKernel(name: string, replies: FormMock): KernelPort {
     return reply(call, occurrence);
   }
   return mockKernel(({ model, input }) => {
-    if (!isGdsFormEvalCall(input) || model.id !== 'gds.form_eval.' + input.op) {
+    if (!isGdsFormEvalCall(input) || model.id !== gdsApplicationOperationId(input)) {
       throw new Error('Inconsistent Form route ' + model.id);
     }
     return respond(input.op, input);

@@ -112,7 +112,7 @@ export function entryStudy(tree: Entries, path: string) {
   const selected = entries.get(path);
   if (!selected) throw new Error('Unknown Directory path ' + path);
   const { all, nodes, links } = entryGraph(tree);
-  const leaf = selected.label === 'Method';
+  const leaf = selected.label === 'Method' || selected.label === 'Component';
   const matches = leaf ? [entries.get(selected.parent)!] : all.filter(e => e.parent === path);
   const expected = matches.map(e => ({ entry: e.id, path: e.path }));
   return study('Directory entries', nodes, links, `const path = matching(node("here").with_identity(${JSON.stringify(path)}), [

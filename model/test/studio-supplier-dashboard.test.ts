@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { mockFormKernel } from '@organon/logic';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
-import { SupplierDashboardModel } from '../examples/studio/app/model/supplier-dashboard';
-import { summarize } from '../examples/studio/app/data/supplier-dashboard/locations';
+import { loadDashboard } from '../examples/studio/app/data/suppliers/dashboard';
+import { summarize } from '../examples/studio/app/data/suppliers/locations';
 import { operations } from '../examples/studio/plugin-api';
 import { suppliers } from '../examples/studio/suppliers';
 
@@ -19,8 +19,8 @@ it('runs the dashboard Contract with named seed records and counts each pair onc
   const records = suppliers.store.initial.slice(0, 5);
   const selected = records.filter(row => row.address.endsWith('OR'));
   findMany.mockResolvedValueOnce(records).mockResolvedValueOnce(selected);
-  const overview = await SupplierDashboardModel.load(
-    { by: 'unknown', group: ' OR ', page: '-1' }, api.supplierDashboard.overview,
+  const overview = await loadDashboard(
+    { by: 'unknown', group: ' OR ', page: '-1' }, api.suppliers.overview,
   );
   expect(overview).toMatchObject({
     by: 'state', page: 1, group: 'OR', located: 5, matches: 3, rows: selected,
@@ -31,7 +31,7 @@ it('runs the dashboard Contract with named seed records and counts each pair onc
   expect(findMany).toHaveBeenLastCalledWith(expect.objectContaining({
     where: { id: { in: selected.map(row => row.id) } },
   }));
-  await expect(api.supplierDashboard.overview.fromJson({ by: 'state', page: 0 })).rejects.toThrow();
+  await expect(api.suppliers.overview.fromJson({ by: 'state', page: 0 })).rejects.toThrow();
   expect(findMany).toHaveBeenCalledTimes(2);
   for (const id of ['alder', '00000000-0000-4000-8000-000000000001']) {
     expect(operations.suppliers.find.request.parse({ id })).toEqual({ id });
@@ -72,7 +72,7 @@ it('paginates within the selected location while comparing the full population',
 it('keeps both arms on one population even when a directory group is selected and SML is offline', async () => {
   const records = suppliers.store.initial.slice(0, 5);
   findMany.mockResolvedValueOnce(records).mockResolvedValueOnce([records[0]]);
-  const result = await studioApi().supplierDashboard.overview({
+  const result = await studioApi().suppliers.overview({
     by: 'city', group: 'Portland, OR', experiment: 'locations',
   });
   expect(result).toMatchObject({
@@ -114,7 +114,7 @@ it('checks the planned SML Feature and rejects a mismatched result without repla
   const run = async () => {
     const records = suppliers.store.initial.slice(0, 3);
     findMany.mockResolvedValueOnce(records).mockResolvedValueOnce(records);
-    const result = await studioApi({ kernel }).supplierDashboard.overview({ by: 'state', experiment: 'locations' });
+    const result = await studioApi({ kernel }).suppliers.overview({ by: 'state', experiment: 'locations' });
     expect(result.comparison?.state).toMatchObject({ same: 1, total: 3 });
     return result.comparison?.check;
   };

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createFormService } from '@organon/logic';
 import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/server/monitor';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
+import { operations } from '../examples/studio/plugin-api';
 import { observeCall } from '../examples/studio/app/data/monitor/frame-observation';
 import { activitySelection, widgetActivity, type Activity } from '../examples/studio/app/data/monitor/widget-activity';
 
@@ -36,7 +38,7 @@ it('selects only the calls belonging to the selected Widget action', () => {
 });
 
 it('observes a recorded call without dispatching it or treating a pending request as a result', () => {
-  const op = 'logicframeLanguageTokenize';
+  const op = 'language.tokenize';
   const request = { model: { id: 'gds.collections.' + op }, input: {
     ...scope, facade: 'collections', op, program: { text: 'café' },
   } };
@@ -45,6 +47,9 @@ it('observes a recorded call without dispatching it or treating a pending reques
   const result = { ok: true, output: { tokens: [{ text: 'café', start: 0, end: 5 }] } };
   expect(observeCall({ ...run, status: 'returned', finishedAt: 1, result })?.facts).toEqual([['Returned tokens', '1']]);
   expect(observeCall({ ...run, status: 'held', request: { ...request, model: { id: 'other' } } })).toBeUndefined();
+  expect(observeCall({ ...run, status: 'held', request: {
+    ...request, model: { id: 'gds.collections.language.parse' },
+  } })).toBeUndefined();
 });
 
 it('correlates concurrent actions independently and keeps their labels out of requests and replay', async () => {
@@ -60,6 +65,25 @@ it('correlates concurrent actions independently and keeps their labels out of re
 });
 
 describe('Monitor · Absolute Form', () => {
+  it('holds a Direct Form call until Step and replays the reply without another invocation', async () => {
+    const output = { version: 1, entries: [{ type: 'model', name: 'sample', family: 'test' }] };
+    const run = vi.fn(async () => ({ ok: true, output }));
+    const monitor = new StudioMonitor();
+    const activityId = crypto.randomUUID();
+    const api = studioApi({ monitor, activityId, kernel: { name: 'test', mode: 'live', run } });
+    monitor.control('pause');
+    const pending = api.catalog.catalog.fromJson(operations.catalog.catalog.example);
+    expect(run).not.toHaveBeenCalled();
+    const [held] = monitor.state().calls;
+    expect(held).toMatchObject({ activityId, status: 'held', api: 'Direct Form', model: 'gds.form_eval.catalog' });
+    monitor.control('step');
+    await expect(pending).resolves.toMatchObject({ ok: true, output });
+    expect(run).toHaveBeenCalledOnce();
+    monitor.control('resume');
+    await expect(monitor.control('replay', held.key)).resolves.toEqual({ ok: true, output });
+    expect(run).toHaveBeenCalledOnce();
+  });
+
   it('steps in submission order across sources and publishes summaries before dispatch', async () => {
     const run = vi.fn(async () => ({ ok: true, output: { entries: [] } }));
     const wire = new StudioMonitor({ name: 'test', mode: 'live', run });

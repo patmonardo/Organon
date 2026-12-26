@@ -4,7 +4,7 @@ import { installSources, requireApplicationSource, write } from './files';
 import { generateRuntime } from './runtime';
 import { IdeaSchema, type Idea } from '../../sdsl/idea';
 import { applicationSources } from '../template/application';
-import { literal, recordSources, relationSources, specializedSources } from '../template/typescript';
+import { literal, pluginPage, recordSources, relationSources, specializedSources } from '../template/typescript';
 import { prismaSchema } from '../prisma';
 import type { PluginRegistry } from '../../sdsl/plugin-api';
 import { pluginApiSource } from '../plugin-api';
@@ -16,6 +16,9 @@ export function componentSources(input: Idea, { runtime = false, api }: Generati
   const navigation = components.map(c => ({
     id: c.id, kind: c.kind, name: c.kind === 'record' ? c.record.title : c.name, href: c.route,
     section: c.kind === 'specialized' ? c.section : undefined,
+    components: c.kind === 'relation' ? undefined : c.components?.map(child => ({
+      ...child, href: c.route + '/' + child.id,
+    })),
   }));
   const files: Record<string, string> = {
     'app/components.ts': `export const application = ${literal({ id, name, components: navigation })} as const;\n`,
@@ -41,6 +44,13 @@ export function componentSources(input: Idea, { runtime = false, api }: Generati
     });
   }
   for (const component of components) {
+    if (component.kind !== 'relation') for (const child of component.components ?? []) {
+      if (api && Object.prototype.hasOwnProperty.call(api[component.id], child.id)) {
+        throw new Error('Component and method share a Directory name: ' + component.id + '.' + child.id);
+      }
+      files[`app/(controller)${component.route}/${child.id}/page.ts`] =
+        pluginPage(component.id, child.name, component.controller, child.id, runtime);
+    }
     switch (component.kind) {
       case 'record': Object.assign(files, recordSources(component, runtime)); break;
       case 'relation': Object.assign(files, relationSources(component)); break;

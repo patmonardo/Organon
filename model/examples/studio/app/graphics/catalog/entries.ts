@@ -3,6 +3,7 @@ import {
 } from '@heroicons/react/24/outline';
 import type { CatalogEntry } from '@/schema/catalog';
 import type { Catalog } from '@/model/catalog';
+import { directApis } from '../../schema/studio';
 
 export const groups = ['All', 'Algorithms', 'Analytic', 'Synthetic', 'Frame Components', 'Resources'] as const;
 export const badges = {
@@ -69,19 +70,23 @@ export function relatedMethods(methods: Member[], selected: Member) {
   const others = methods.filter(m => m !== selected);
   return {
     peers: others.filter(m => m.name === selected.name),
-    contracts: selected.models.map(model => ({ model, shared: others.filter(m => m.models.includes(model)) })),
+    contracts: selected.contracts.map(({ api, model }) => ({
+      api, model, shared: others.filter(m => m.contracts.some(c => c.model === model)),
+    })),
   };
 }
 
 export function methodGroups(methods: Member[]) {
   const counts = new Map<string, number>();
-  for (const { models } of methods) for (const model of models) {
+  for (const { contracts } of methods) for (const { model } of contracts) {
     counts.set(model, (counts.get(model) ?? 0) + 1);
   }
   return [
     { id: 'all', label: 'All methods', items: methods },
-    { id: 'direct', label: 'DirectCollect', items: methods.filter(m => m.direct) },
-    { id: 'shared', label: 'Shared contracts', items: methods.filter(m => m.models.some(model => counts.get(model)! > 1)) },
+    ...Object.entries(directApis).map(([id, label]) => ({
+      id, label, items: methods.filter(m => m.contracts.some(c => c.api === label)),
+    })),
+    { id: 'shared', label: 'Shared contracts', items: methods.filter(m => m.contracts.some(c => counts.get(c.model)! > 1)) },
   ];
 }
 
@@ -89,7 +94,8 @@ export function findMethods(methods: Member[], query: string, source: string) {
   const words = query.toLowerCase().trim().split(/\s+/);
   return methods.filter(m => {
     if (source && m.source !== source) return false;
-    const text = [m.id, m.path, m.title, m.description, m.source, ...m.models].join(' ').toLowerCase();
+    const text = [m.id, m.path, m.title, m.description, m.source,
+      ...m.contracts.flatMap(c => [c.api, c.model])].join(' ').toLowerCase();
     return words.every(word => text.includes(word));
   });
 }

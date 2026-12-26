@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
+import { GdsTsjsonResponseSchema, kernelApplicationAddress, type KernelPort } from '@organon/logic';
 import type { Program } from '@sdk/sdsl/graphframe';
 import { selectedGraph } from '../../operation-graph';
 import { localHost, type StudioMonitor } from './monitor';
@@ -15,11 +15,13 @@ export function operationPort(graph: Program, host: string | null, monitor?: Stu
   const snapshot = selectedGraph(graph);
   const port: KernelPort = kernel ?? {
     name: 'tsjson_cli', mode: 'live',
-    async run({ input, model }) {
+    async run(request) {
+      const address = kernelApplicationAddress(request);
+      if (!address) throw new Error('Kernel model and operation disagree.');
       const put = { ...scope, facade: 'graph_store', op: 'put', snapshot };
-      const [created, result] = batch.parse(await runCli([put, input]));
+      const [created, result] = batch.parse(await runCli([put, request.input]));
       if (!created.ok) return { ok: false, error: created.error };
-      if (created.op !== 'put' || result.op !== model.id.split('.').at(-1)) throw new Error('Unexpected Kernel operation');
+      if (created.op !== 'put' || result.op !== address.op) throw new Error('Unexpected Kernel operation');
       z.object({
         graphName: z.literal(scope.graphName), nodeCount: z.literal(snapshot.nodes.length),
         relationshipCount: z.literal(snapshot.relationships.length),

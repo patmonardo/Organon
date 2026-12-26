@@ -1,4 +1,10 @@
 import { revalidatePath } from 'next/cache';
+import { createElement, Fragment } from 'react';
+import Link from 'next/link';
+import type { PluginRequest } from '@sdk/sdsl/idea';
+import { loadDashboard } from '@/data/suppliers/dashboard';
+import Dashboard from '@/graphics/suppliers/dashboard';
+import { studioApi } from '@/server/plugin-api';
 import { notFound, redirect } from 'next/navigation';
 import { form, model } from '@/model/suppliers';
 import { SupplierView } from '@/view/suppliers';
@@ -7,11 +13,19 @@ import { recordContext, recordPlanAccess, requireRecordPlan, resolveRecordList }
 import { cancel, remove, save } from '@/(controller)/suppliers/actions';
 
 export class SupplierController {
+  static async dashboard({ host, query }: PluginRequest) {
+    const model = await loadDashboard(query, studioApi({ host }).suppliers.overview);
+    return createElement(Dashboard, { model, route: form.route + '/dashboard' });
+  }
+
   static async list(query = '', page = '1') {
     const search = form.record.plans.some(plan => plan.id === 'search') ? query : '';
     const result = await model.list(resolveRecordList(form.record, search, page));
     const view = new SupplierView({ screen: 'list', ...result });
-    return view.display({ save, remove, cancel });
+    return createElement(Fragment, null,
+      createElement(Link, { href: form.route + '/dashboard', className: 'text-sm font-semibold text-blue-700 hover:underline' },
+        'Supplier dashboard →'),
+      view.display({ save, remove, cancel }));
   }
 
   static createForm() {

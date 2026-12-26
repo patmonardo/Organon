@@ -22,7 +22,7 @@ export function DirectoryMap({ methods }: { methods: Method[] }) {
       <select aria-label="Runtime Plugin" className="rounded-lg border-slate-300 text-sm" value={current.plugin}
         onChange={event => {
           const items = methods.filter(m => m.plugin === event.target.value);
-          select((items.find(m => m.direct) ?? items[0]).id);
+          select((items.find(m => m.frameCollector) ?? items[0]).id);
         }}>
         {plugins.map(id => <option key={id} value={id}>{methods.find(m => m.plugin === id)!.title}</option>)}
       </select>
@@ -41,20 +41,20 @@ export function DirectoryMap({ methods }: { methods: Method[] }) {
         <Link href={methodHref(current.id)} className={link + ' mt-2 block break-all font-mono text-xs'}>{current.id}</Link>
       </li>
       <li className="min-w-0 rounded-lg bg-teal-50 p-4">
-        <p className={label}>03 · {current.direct ? 'DirectCollect' : current.models.length ? 'Related contracts' : 'Source'}</p>
-        {current.models.length ? current.models.map(model => <Link key={model} href={'/runtime/map?model=' + model}
+        <p className={label}>03 · {current.contracts.length ? [...new Set(current.contracts.map(c => c.api))].join(' · ') : 'Source'}</p>
+        {current.contracts.length ? current.contracts.map(({ model }) => <Link key={model} href={'/runtime/map?model=' + model}
           className="mt-2 block break-all font-mono text-xs font-semibold text-teal-900 hover:underline">{model}</Link>)
           : <p className="mt-2 font-semibold text-teal-900">{current.source}</p>}
       </li>
     </ol>
-    <p className="leading-6 text-slate-700">{current.description} {current.direct
+    <p className="leading-6 text-slate-700">{current.description} {current.frameCollector
       ? 'Collect sends the program to Collections. Monitor can pause it before dispatch.'
       : current.source === 'Studio' && current.name === 'compile' ? 'Compilation runs in TypeScript. Choose collect to follow the Kernel call.' : ''}</p>
     <div className="flex flex-wrap gap-x-5 gap-y-2">
       <Link className={link} href={current.href}>Open {current.title} →</Link>
       <Link className={link} href={'/runtime/map?topic=' + current.plugin}>Trace source →</Link>
       <Link className={link} href={methodHref(current.id)}>Catalog entry →</Link>
-      {current.direct && <Link className={link} href={'/monitor?method=' + current.id}>Try in Monitor →</Link>}
+      {current.frameCollector && <Link className={link} href={'/monitor?method=' + current.id}>Try in Monitor →</Link>}
     </div>
   </section>;
 }

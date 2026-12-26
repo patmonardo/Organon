@@ -1,6 +1,6 @@
 import type { StudioApi } from '../../api.generated';
 
-export type OverviewOperation = StudioApi['supplierDashboard']['overview'];
+export type OverviewOperation = StudioApi['suppliers']['overview'];
 export type OverviewRequest = Parameters<OverviewOperation>[0];
 export type Overview = Awaited<ReturnType<OverviewOperation>>;
 type Address = Pick<Overview['rows'][number], 'id' | 'address'>;

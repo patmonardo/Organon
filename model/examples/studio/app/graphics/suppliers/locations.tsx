@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { Overview } from '@/model/supplier-dashboard';
+import type { Overview } from '@/data/suppliers/locations';
 import { H2 } from '@/runtime/ui';
 
 type Props = { model: Overview; route: string };

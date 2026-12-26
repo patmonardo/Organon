@@ -7,4 +7,8 @@ export const catalog = {
   controller: 'CatalogController',
   name: 'Catalog',
   route: '/catalog',
+  components: [
+    { id: 'grammar', name: 'Pinakes grammar' },
+    { id: 'logic', name: 'Logic Machine' },
+  ],
 } satisfies Idea['components'][number];

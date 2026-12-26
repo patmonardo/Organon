@@ -1,9 +1,11 @@
 import { expect, it, vi } from 'vitest';
-import { GdsTsjsonRequestSchema, mockFormKernel, type KernelRunRequest } from '@organon/logic';
+import { GdsTsjsonRequestSchema, mockFormKernel, mockKernel, type KernelRunRequest } from '@organon/logic';
 import lesson from '../../gds/fixtures/collections/shell/shell_oculus_gql.json';
 import { inspectorReads } from '../examples/studio/app/api.generated';
 import { StudioMonitor } from '../examples/studio/app/server/monitor';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
+import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
+import { requestContract, runtimeContracts } from '../examples/studio/app/data/pinakes/runtime-contract';
 import { exampleGraph } from '../examples/studio/operation-graph';
 
 const graphName = 'studio-inline';
@@ -23,7 +25,7 @@ it('holds the algorithm and its exact selected graph together for inspection and
   monitor.control('pause');
   const pending = reads.get('algorithms.pageRank')!(rank);
   const [held] = monitor.state().calls;
-  expect(held).toMatchObject({ status: 'held', model: 'gds.algorithms.pagerank' });
+  expect(held).toMatchObject({ status: 'held', api: 'Direct Compute', model: 'gds.algorithms.pagerank' });
   const request = monitor.detail(held.key)!.run.request;
   expect(GdsTsjsonRequestSchema.parse(request.input)).toMatchObject({
     facade: 'algorithms', op: 'pagerank', mode: 'stream', graphName,
@@ -68,6 +70,36 @@ function evaluation(linkedFormId: string, stage?: unknown) {
     },
   } } };
 }
+
+it('recognizes every registered Kernel method through its actual Studio calls on a mock port', async () => {
+  const { methods } = methodCatalog();
+  const seen = new Set<string>();
+  for (const method of methods.filter(m => m.source === 'Kernel')) {
+    const requests: KernelRunRequest[] = [];
+    const kernel = mockKernel(request => {
+      requests.push(request);
+      // Only query needs a successful preview to reach its second operation.
+      if (method.id === 'analytics.query' && requests.length === 1) return { ok: true, output: preview };
+      return { ok: false, error: 'Observed on the mock port' };
+    });
+    const api = studioApi({ kernel });
+    if (method.plugin === 'catalog') {
+      // The five explicit Form methods are deliberately absent from inspectorReads.
+      await api.catalog[method.name as keyof typeof api.catalog].fromJson(JSON.parse(method.example));
+    } else {
+      const call = inspectorReads(api).get(method.id)!;
+      await call(method.id === 'analytics.query' ? analysis : JSON.parse(method.example));
+    }
+    expect(requests.length, method.id).toBeGreaterThan(0);
+    expect(requests.map(request => {
+      const contract = requestContract(request)!;
+      expect(contract.methods, request.model.id).toContain(method.id);
+      seen.add(contract.model);
+      return { api: contract.api, model: request.model.id };
+    })).toEqual(method.contracts);
+  }
+  expect([...seen].sort()).toEqual(runtimeContracts.map(c => c.model).sort());
+});
 
 it('checks the analytic plan before evaluation and preserves graph and projection evidence', async () => {
   const run = vi.fn(async ({ model, input, params }: KernelRunRequest) => {

@@ -3,7 +3,6 @@ import { componentSources, generateApplication, installComponents } from '../src
 import { generateRuntime } from '../src/generator/application/runtime';
 import { runtimeSources } from '../src/generator/template/runtime';
 import { suppliers } from './studio/suppliers';
-import { supplierDashboard } from './studio/supplier-dashboard';
 import { catalog } from './studio/catalog';
 import { shell } from './studio/shell';
 import { operations } from './studio/plugin-api';
@@ -18,7 +17,7 @@ import { analytics } from './studio/analytics';
 import { graphframe } from './studio/graphframe';
 
 const studio = { id: 'studio', name: 'Studio', components: [] };
-const installed = { ...studio, components: [monitor, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers, supplierDashboard] };
+const installed = { ...studio, components: [monitor, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
 const directory = fileURLToPath(new URL('./studio/', import.meta.url));
 
 switch (process.argv[2] ?? 'scaffold') {

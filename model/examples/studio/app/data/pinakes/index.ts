@@ -1,16 +1,17 @@
 // Pinakes · Organon Directory. Registrations and observations have different lifetimes.
-import { apiName } from '@sdk/sdsl/plugin-api';
+import { pluginMethodId } from '@sdk/sdsl/plugin-api';
 import { application } from '../../components';
 import { compare, type Observation } from './coverage';
 import { operations } from '../../../plugin-api';
 import { algorithmResults } from '../../../algorithms';
 import workflows from '../../../../../../gds/Doctrine/DATASET/shell.json';
 
-// Keep the installed Plugin id distinct from the TypeScript property (supplier-dashboard → supplierDashboard).
+// A local Component belongs to its Plugin and never joins the installation list.
 export const registry = application.components.map(plugin => ({
   ...plugin,
+  components: 'components' in plugin ? plugin.components : [],
   methods: Object.entries(operations[plugin.id]).map(([method, contract]) => ({
-    id: apiName(plugin.id) + '.' + method,
+    id: pluginMethodId(plugin.id, method),
     name: method,
     source: contract.source,
     description: contract.description,
@@ -20,7 +21,7 @@ export const registry = application.components.map(plugin => ({
 // For the first study, the Algorithms result schemas supply the operation and mode.
 // Never infer a Kernel call from a method's spelling or from a Monitor observation.
 const methods = Object.entries(algorithmResults).map(([method, result]) => ({
-  kind: 'Method' as const, name: 'algorithms.' + method,
+  kind: 'Method' as const, name: pluginMethodId('algorithms', method),
   calls: [{ name: result.shape.algorithm.value, mode: result.shape.mode.value }],
 }));
 const consumers = [

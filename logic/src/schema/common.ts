@@ -18,6 +18,17 @@ export type GdsDatabaseId = z.infer<typeof GdsDatabaseIdSchema>;
 export const GdsGraphNameSchema = z.string().min(1);
 export type GdsGraphName = z.infer<typeof GdsGraphNameSchema>;
 
+// The operation is one field even when its owner and method are separated by a dot.
+export const GdsApplicationAddressSchema = z.object({
+  facade: z.string().regex(/^[a-z][a-z0-9_]*$/),
+  op: z.string().min(1),
+});
+export type GdsApplicationAddress = z.infer<typeof GdsApplicationAddressSchema>;
+
+export function gdsApplicationOperationId({ facade, op }: GdsApplicationAddress): string {
+  return `gds.${facade}.${op}`;
+}
+
 /**
  * ApplicationForm (wire/program envelope marker)
  *

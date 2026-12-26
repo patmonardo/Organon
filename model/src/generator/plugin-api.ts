@@ -1,4 +1,4 @@
-import { apiName, type PluginRegistry } from '../sdsl/plugin-api';
+import { apiName, pluginMethodId, type PluginRegistry } from '../sdsl/plugin-api';
 
 // Emit named methods with their actual schema references. Never serialize Zod
 // refinements into source, or import a database or Kernel during generation.
@@ -7,7 +7,7 @@ export function pluginApiSource(registry: PluginRegistry) {
   const plugins = Object.entries(registry).map(([id, methods]) => {
     const key = JSON.stringify(id);
     for (const [method, contract] of Object.entries(methods)) {
-      const name = apiName(id) + '.' + method;
+      const name = pluginMethodId(id, method);
       if (contract.inspectable) reads.push(`    [${JSON.stringify(name)}, api.${name}.fromJson],`);
     }
     const bindings = Object.keys(methods).map(method =>

@@ -6,6 +6,7 @@ export const suppliers = {
   id: 'suppliers',
   controller: 'SupplierController',
   route: '/suppliers',
+  components: [{ id: 'dashboard', name: 'Supplier dashboard' }],
   record: {
     id: 'studio.suppliers',
     title: 'Suppliers',

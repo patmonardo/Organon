@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { GdsApplicationAddressSchema, gdsApplicationOperationId, type GdsApplicationAddress } from '../../schema/common';
 
 // Kernel execution boundary (JSON-first). TS authors requests; adapters run them.
 
@@ -35,10 +36,12 @@ export interface KernelPort {
   run(request: KernelRunRequest): Promise<KernelRunResult>;
 }
 
-export function invokeKernelModel(
-  port: KernelPort,
-  call: { facade: string; op: string } & Record<string, unknown>,
-) {
-  const modelId = `gds.${call.facade}.${call.op}`;
-  return port.run({ model: { id: modelId }, input: call });
+// Read the address from the request and check it against the recorded identity.
+export function kernelApplicationAddress({ model, input }: KernelRunRequest) {
+  const address = GdsApplicationAddressSchema.safeParse(input);
+  if (address.success && model.id === gdsApplicationOperationId(address.data)) return address.data;
+}
+
+export function invokeKernelModel(port: KernelPort, call: GdsApplicationAddress & Record<string, unknown>) {
+  return port.run({ model: { id: gdsApplicationOperationId(call) }, input: call });
 }

@@ -1,6 +1,12 @@
 import type { application } from '../components';
 import type { StudioApi } from '../api.generated';
 
+export const directApis = {
+  algorithms: 'Direct Compute',
+  collections: 'Direct Collect',
+  form_eval: 'Direct Form',
+} as const;
+
 type Frame = Extract<typeof application.components[number], { section: 'Design' }>['id'];
 type Method = { [P in keyof StudioApi]: `${P}.${keyof StudioApi[P] & string}` }[keyof StudioApi];
 

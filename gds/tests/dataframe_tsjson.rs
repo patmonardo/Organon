@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 fn collect(columns: Value, steps: Value) -> Value {
     ApplicationServer::new().dispatch(&json!({
-        "facade":"collections", "op":"dataframeCollect",
+        "facade":"collections", "op":"dataframe.collect",
         "user":{"username":"studio"}, "databaseId":"demo",
         "program":{"columns":columns,"steps":steps}
     }))

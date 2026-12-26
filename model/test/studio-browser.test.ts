@@ -45,14 +45,19 @@ it('only reads exact source paths from the workspace index', async () => {
 
 it('links a Monitor model to the map and registered contracts without guessing its caller', () => {
   for (const [model, topic, related] of [
-    ['gds.collections.baseframeCollect', 'baseframe', ['baseframe.collect']],
+    ['gds.collections.baseframe.collect', 'baseframe', ['baseframe.collect']],
+    ['gds.collections.language.tokenize', 'logicframe', ['logicframe.tokenize']],
+    ['gds.collections.language.parse', 'logicframe', ['logicframe.parse']],
+    ['gds.collections.corpus.wordIndex', 'logicframe', ['logicframe.wordIndex']],
     ['gds.algorithms.degree_centrality', 'algorithms', ['algorithms.degreeCentrality']],
     ['gds.form_eval.preview', 'form', ['catalog.preview', 'analytics.preview', 'analytics.query']],
     ['gds.form_eval.evaluate', 'form', ['catalog.evaluate', 'analytics.query']],
   ] as const) {
-    expect(runtimeContract(model)).toEqual({ model, topic, methods: related });
+    expect(runtimeContract(model)).toMatchObject({ model, topic, methods: related });
     expect(topics.some(t => t.id === topic)).toBe(true);
     for (const id of related) expect(methods).toContain(id);
+    expect(methodCatalog().methods.filter(m => m.contracts.some(c => c.model === model)).map(m => m.id).sort())
+      .toEqual([...related].sort());
   }
   expect(runtimeContract('gds.other.sample')).toBeUndefined();
 });

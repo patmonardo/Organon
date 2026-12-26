@@ -63,9 +63,9 @@ it('holds, steps and replays a single MetaFrame request with the admission recor
   monitor.control('pause');
   const pending = api.metaframe.collect(program);
   const [held] = monitor.state().calls;
-  expect(held).toMatchObject({ status: 'held', model: 'gds.collections.metaframeCollect' });
+  expect(held).toMatchObject({ status: 'held', model: 'gds.collections.metaframe.collect' });
   expect(GdsTsjsonRequestSchema.parse(monitor.detail(held.key)!.run.request.input))
-    .toMatchObject({ op: 'metaframeCollect', program });
+    .toMatchObject({ op: 'metaframe.collect', program });
   const proposal = monitor.detail(held.key)?.observation;
   expect(proposal?.methods).toEqual(['metaframe.collect']);
   expect(proposal?.facts).toContainEqual(['Proposed', 'token_len, is_long, lemma_len, verb_flag']);

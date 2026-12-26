@@ -36,13 +36,15 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
   const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel, activityId);
   const sml = smlApi(inline);
+  function agent(port: KernelPort) {
+    return createAgentApi(monitor?.liveKernel(port, activityId) ?? port);
+  }
   function collections() {
-    const port = kernel ?? framePort(host);
-    return createAgentApi(monitor?.liveKernel(port, activityId) ?? port).collections;
+    return agent(kernel ?? framePort(host)).collections;
   }
   function form() {
     if (!kernel) throw new Error('Provide a Kernel port to invoke Form operations.');
-    return createAgentApi(kernel).form;
+    return agent(kernel).form;
   }
   const api: StudioApi = createStudioApi({
     catalog: {
@@ -136,9 +138,11 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
       create: async values => (await repository()).save(null, values),
       edit: async ({ id, values }) => (await repository()).save(id, values),
       remove: async ({ id }) => (await repository()).remove(id),
-    },
-    'supplier-dashboard': {
-      overview: async input => (await import('../model/supplier-dashboard')).SupplierDashboardModel.overview(input, sml),
+      async overview(input) {
+        const { form, repository } = await import('../model/suppliers');
+        const { overview } = await import('../data/suppliers/dashboard');
+        return overview(input, sml, repository(), form.route);
+      },
     },
   });
   // The handwritten server API can evolve independently of the generated Plugin inventory.

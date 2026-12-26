@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import {
   PureFormSchema, formCall, createLogicApi, KernelMonitor, mockFormKernel,
-  mockKernel, recordKernel, replayKernel, type KernelRunRequest,
+  gdsApplicationOperationId, kernelApplicationAddress, mockKernel, recordKernel, replayKernel, type KernelRunRequest,
 } from '../src';
 
 const input = {
@@ -9,6 +9,18 @@ const input = {
   program: { gdsl: { name: 'form.program' }, morph: { patterns: ['algo.pagerank'] } },
   opInputs: { pagerank: { maxIterations: 6 } }, mode: 'mutate',
 };
+
+it('preserves the entire operation under a single application name', () => {
+  const input = { facade: 'collections', op: 'language.tokenize' };
+  const model = { id: gdsApplicationOperationId(input) };
+  expect(model.id).toBe('gds.collections.language.tokenize');
+  expect(kernelApplicationAddress({ model, input })).toEqual(input);
+  for (const address of [
+    { facade: 'collections.language', op: 'tokenize' },
+    { facade: 'collections', op: 'languageTokenize' },
+    { facade: 'collections', op: 'tokenize' },
+  ]) expect(kernelApplicationAddress({ model, input: address })).toBeUndefined();
+});
 
 it('routes one Program through Absolute Logic without discarding GDSL extensions', async () => {
   const respond = vi.fn(() => ({ ok: true, output: null }));

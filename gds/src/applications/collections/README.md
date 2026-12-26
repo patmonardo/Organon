@@ -54,12 +54,16 @@ The trusted host supplies `port` and `scope` (user and database). A fresh CLI
 process can execute the inline program. To reuse an in-memory compilation,
 use one Application Server or one CLI session.
 
-## Change a Frame operation
+## Change a Frame or Component operation
 
 Start with the [Logic declarations](../../../../logic/src/schema/collections.ts).
 A registration pairs a Zod call schema with its result schema. Its key names
-the Agent method group and the Rust module. The operation name appends
-`Collect`. The generator emits the Agent methods and Rust routes only.
+the Agent method group and the Rust module. DirectCollect addresses use
+`owner.method`. A Frame owns `baseframe.collect`. A Component owns
+`language.tokenize`, even when reached through `collections.logicframe.language.tokenize`.
+TSJSON requests and replies carry the same `op`. REST uses that entire name
+as one path segment, for example `/v0.3/collections/language.tokenize`.
+The generator emits the Agent methods and Rust routes only.
 Rust program types, bounds and execution, TypeScript semantic checks, and
 Studio graphics remain handwritten. Keep the Rust and Zod validation tests
 in sync when the program shape changes.
@@ -74,4 +78,5 @@ node_modules/.bin/tsx model/generate-agent.ts --check
 node_modules/.bin/tsx model/examples/studio.ts check
 cargo test --locked -p gds --lib applications::collections
 cargo test --locked -p gds --test dataframe_tsjson --test baseframe_tsjson --test metaframe_tsjson --test logic_graph_tsjson
+cargo test --locked -p gds --test language_tsjson --test corpus_tsjson
 ```

@@ -52,9 +52,9 @@ for (const [name, program, output] of [
     monitor.control('pause');
     const pending = inspectorReads(api).get(name + '.collect')!(program);
     const [held] = monitor.state().calls;
-    expect(held).toMatchObject({ status: 'held', model: 'gds.collections.' + name + 'Collect' });
+    expect(held).toMatchObject({ status: 'held', model: 'gds.collections.' + name + '.collect' });
     expect(GdsTsjsonRequestSchema.parse(monitor.detail(held.key)!.run.request.input))
-      .toMatchObject({ op: name + 'Collect', program });
+      .toMatchObject({ op: name + '.collect', program });
     expect(run).not.toHaveBeenCalled();
     monitor.control('step');
     expect(await pending).toMatchObject({ ok: true, output });

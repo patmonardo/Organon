@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 fn index(documents: Value) -> Value {
     ApplicationServer::new().dispatch(&json!({
-        "facade":"collections", "op":"logicframeCorpusWordIndex", "program":{"documents":documents},
+        "facade":"collections", "op":"corpus.wordIndex", "program":{"documents":documents},
         "user":{"username":"studio"}, "databaseId":"demo"
     }))
 }

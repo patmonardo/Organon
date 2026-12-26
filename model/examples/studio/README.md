@@ -91,6 +91,13 @@ three events.
 | Choose **Tokenize** | Submit the text. Display the checked spans or the error. | The [Server Function](app/(controller)/logicframe/actions.ts) calls the Controller. The [Plugin API](app/server/plugin-api.ts) delegates to `collections.logicframe.language.tokenize`. The [Agent verifier](../../src/execution/language.ts) checks each span against the input. |
 | Select the second **café** | Keep the same result, change the selected occurrence and redraw the bytes. | No call. The existing spans already distinguish the two occurrences. |
 
+Follow the same exchange in reverse. Monitor records
+`gds.collections.language.tokenize`. The request and Kernel reply both
+carry `language.tokenize`. [Pinakes](app/data/pinakes/runtime-contract.ts)
+uses the [Component registration](../../../logic/src/schema/collections.ts)
+to find the Studio method `logicframe.tokenize`. Several Widgets can share
+that method. The activity ID identifies the particular interaction.
+
 React’s [`'use client'`](https://react.dev/reference/rsc/use-client) marks
 the module boundary at the [LogicFrame graphics entry](app/graphics/logicframe/index.tsx).
 The inspector inherits that boundary. The remote proxy is the reference to
@@ -193,7 +200,7 @@ result and an Agent verification answer different questions.
 | [widgetActivity](app/data/monitor/widget-activity.ts) | Apply one event to the ordered history of Widget actions. | [MonitorPanel](app/graphics/monitor/panel.tsx) |
 | [activitySelection](app/data/monitor/widget-activity.ts) | Select an action and match its ID to zero or more Kernel calls. A local selection has none. | [WidgetTimeline](app/graphics/monitor/widgets.tsx) |
 | [observeCall](app/data/monitor/frame-observation.ts) | Read a Kernel exchange and report the available facts about the request and result. | [StudioMonitor.detail](app/server/monitor.ts) |
-| [summarize](app/data/supplier-dashboard/locations.ts) | Group addresses, count pairs and select the record IDs for one page. | [SupplierDashboardModel](app/model/supplier-dashboard.ts) |
+| [summarize](app/data/suppliers/locations.ts) | Group addresses, count pairs and select the record IDs for one page. | [overview](app/data/suppliers/dashboard.ts) |
 
 Studio owns the design of **RSX** as a language for Data functions. The
 [MetaFrame reader](app/data/metaframe/rsx.ts) already evaluates a specific
@@ -295,6 +302,53 @@ database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack
 
 ## Pinakes · Organon Directory
 
+### Grammar · Follow the owner of a name
+
+Open [Catalog → Grammar](http://localhost:3000/catalog/grammar). Type a name
+or choose one from **Browse names**. The [FeatureGrammar](app/data/pinakes/grammar.ts)
+takes its vocabulary from the installed Plugins, their local Components
+and their API methods. The grammar itself is the Component `catalog.grammar`.
+
+1. Start with `suppliers.dashboard`. Select a chart edge to read the rule
+   that produced it. The two children of the complete Entry must agree on
+   the same owner. **Open component** follows the declared route.
+2. Try `catalog.dashboard`. Both words exist, but the owner features disagree.
+   Try `supplier-dashboard` to see a lexical failure instead.
+3. Try `baseframe.collect`. Five Plugins supply a method called `collect`.
+   Only one owner agrees. Switch from **Bottom up** to **Top down** to
+   compare filling spans by width with requesting cells from the start rule.
+4. **Check with Kernel** sends the same productions and tokens through
+   `language.parse`. Studio compares the complete feature readings with
+   the independent Rust reader. No selected method is invoked by parsing.
+
+A Studio Plugin ID contains only lowercase ASCII letters. The [Suppliers
+declaration](suppliers.ts) supplies a set of local Components. Each gets a
+page beneath the Plugin route and a handler on its Controller. The dashboard
+uses `suppliers.overview`. It has no separate Plugin, MVC classes or navigation
+item. Component and method names must be distinct within a Plugin.
+
+### Logic · Inspect a Form and its compiler
+
+[Catalog → Logic](http://localhost:3000/catalog/logic) opens a read-only
+simulation on the local Studio server. The [reader](app/data/pinakes/workbooks.ts)
+loads the source-guided chapter Workbooks directly under the nine divisions of
+[Being, Essence and Concept](../../../reality/src/logos/hegel-logic). Each entry
+supplies a candidate Form. The Workbook retains its claims and review status.
+Catalog provides the MVC interface. The compiler runs in Studio and returns
+a candidate relation for inspection. Generating TypeScript in
+`logic/src/compiler` and supplying the [dialectical Form engines](../../../logic/src/relative/form/dialectic/)
+remain future work.
+
+1. Start with **Ground**. Expand the source claim to read the cited lines.
+   Follow the relation to concrete existence or select another relation.
+2. Open **Compiler Form** to see the productions used by the
+   [Logic Compiler](app/data/pinakes/logic.ts). **Resolve references** checks
+   the named Workbook, entry identities and cited claim IDs. Change a target
+   claim and inspect the feature chart. **Restore cited claims** restores the original input.
+3. **Examine warrant** shows what the binding establishes. The simulation
+   leaves logical necessity open. **Inspect references** lists pending links
+   and rejected references separately.
+
 ### BIBFRAME · Follow a contribution
 
 Open [BaseFrame → BIBFRAME](http://localhost:3000/baseframe?study=bibframe)
@@ -361,18 +415,29 @@ look for at each boundary.
 
 ```text
 Directory path               Plugin API          Kernel model
-/studio/baseframe/collect → baseframe.collect → gds.collections.baseframeCollect
+/studio/baseframe/collect → baseframe.collect → gds.collections.baseframe.collect
 ```
 
 [Pinakes in Catalog](http://localhost:3000/catalog?view=pinakes&method=baseframe.collect)
 reads the installed method declarations. Search for a Directory path,
-a method or a related Kernel model. Each example is a declared input.
+a method, a Direct API or a related Kernel model. Each example is a declared input.
 This view works independently of the FormServer connection and saved snapshots.
+
+| Method group | Studio method | Kernel model |
+| --- | --- | --- |
+| [Direct Compute](http://localhost:3000/catalog?set=algorithms) | `algorithms.degreeCentrality` | `gds.algorithms.degree_centrality` |
+| [Direct Collect](http://localhost:3000/catalog?set=collections) | `logicframe.tokenize` | `gds.collections.language.tokenize` |
+| [Direct Form](http://localhost:3000/catalog?set=form_eval) | `analytics.query` | `gds.form_eval.preview` and, after successful preparation, `gds.form_eval.evaluate` |
+
+Logic builds the model ID from the application and the complete operation.
+For example, `language.tokenize` stays together as a single operation.
+Pinakes lists the methods that can use each address. Monitor records which
+calls occurred during a particular Widget interaction.
 
 In [Monitor](http://localhost:3000/monitor?method=metaframe.collect), choose
 **Pause** and **Collect example**. Which Features has the Model proposed?
 Choose **Step** and compare the proposals with the admissions and refusals.
-Choose **Resume** before running another example. Only installed DirectCollect
+Choose **Resume** before running another example. Only installed Frame collector
 examples are available here. The server supplies the input and the selected
 Workspace draft stays untouched.
 
@@ -513,7 +578,7 @@ leaves its requirement in the input graph but removes its matching path.
 ## Catalog
 
 [Catalog](http://localhost:3000/catalog) opens the Pinakes Directory. The
-tree follows Studio → Plugin → Method. Sections organize the display and
+tree follows Studio → Plugin → Component or Method. Sections organize the display and
 leave Directory paths unchanged. Select a Plugin for its members, then a
 method for its example, source, related methods and Kernel contracts.
 
@@ -523,7 +588,7 @@ Plugin with one declared source. Select the band or its count in the
 [BaseFrame × Recording](http://localhost:3000/catalog?plugin=baseframe&source=Recording)
 contains the walks and surprisal studies. The radial diagram in the
 header has one spoke per Plugin and one dot per method. Gold dots mark
-DirectCollect.
+the five Frame collectors with runnable Monitor examples.
 
 **Compare two relationships.** The five Frames share the name `collect`.
 Each has its own Kernel contract. By contrast,
@@ -647,7 +712,7 @@ and Core have no instrumentation here yet.
    or refresh Catalog, Last snapshot or Shell. The wire observes their
    Form calls after connection. Recorded Shell data generates no live calls.
 5. On DataFrame, choose **Pause** and then **Collect**. Inspect the program
-   in `gds.collections.dataframeCollect`. **Step** sends it to Rust. Inspect
+   in `gds.collections.dataframe.collect`. **Step** sends it to Rust. Inspect
    **Response** for the columns, rows and plans, then **Resume**.
 
 The [local wire](app/(controller)/monitor/wire/route.ts) streams summaries
@@ -801,7 +866,7 @@ const result = gql_return(graph, path,
 The [Plugin](baseframe.ts) registers
 `baseframe.compile`
 and `baseframe.collect`.
-The latter sends `gds.collections.baseframeCollect` to the
+The latter sends `gds.collections.baseframe.collect` to the
 [BaseFrame runner](../../../gds/src/applications/collections/direct/baseframe.rs).
 Each collection builds a temporary KnowledgeGraph. The inline DSL accepts
 zero to eight directed fixed hops and up to 32 projected fields. Input
@@ -913,7 +978,7 @@ The [Plugin](metaframe.ts) declares
 `metaframe.compile`
 and `metaframe.collect`.
 The editor parses a restricted call grammar into [validated TSJSON](../../../logic/src/schema/metaframe.ts).
-Monitor can pause, step and replay the single `gds.collections.metaframeCollect`
+Monitor can pause, step and replay the single `gds.collections.metaframe.collect`
 call. The [Collections adapter](../../../gds/src/applications/collections/direct/metaframe.rs)
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
@@ -1211,7 +1276,7 @@ from the snapshot. It never registers a graph in the catalog.
 
 Both Plugins use the shared workspace. **Plan** describes the collection steps.
 **View API** opens the generated operation. Pause Monitor before collecting,
-inspect the held `gds.collections.logicframeCollect` or `gds.collections.graphframeCollect`
+inspect the held `gds.collections.logicframe.collect` or `gds.collections.graphframe.collect`
 request, then **Step** to run it. **Resume** releases subsequent calls.
 
 ## Operations
@@ -1288,7 +1353,7 @@ available for review and runs only on request.
 
 ## Inspect the Supplier dashboard
 
-Open [Supplier dashboard](http://localhost:3001/supplier-dashboard) and switch
+Open [Supplier dashboard](http://localhost:3001/suppliers/dashboard) and switch
 between **State** and **City**. Pick two different suppliers uniformly from
 those with a recognized location. How likely are they to share a state or
 city? Expand **How are pairs counted?** to see the arithmetic. With three
@@ -1302,7 +1367,7 @@ an optional ZIP code. Coverage measures this format only.
 
 Under **Experimental Design**, choose **Compare state and city**. Both
 measurements use the same snapshot of all located suppliers, including
-when you filter the directory. The [experiment](app/data/supplier-dashboard/experiment.ts)
+when you filter the directory. The [experiment](app/data/suppliers/experiment.ts)
 sends one count per group to the local SML Kernel. Each supplier in a group
 of size n has n − 1 partners. Studio sums n × partners and divides by two,
 then checks each total against the direct Record calculation. Expand
@@ -1310,12 +1375,12 @@ then checks each total against the direct Record calculation. Expand
 accepts at most 100 groups across both measurements. The direct comparison
 remains available when the Kernel is offline or the check exceeds that limit.
 
-The [Controller](app/controller/supplier-dashboard.ts) passes the query and
-the [overview operation](plugin-api.ts) to `SupplierDashboardModel.load`.
-The [Model](app/model/supplier-dashboard.ts) normalizes the query before
-invoking the operation. Its `overview` method reads addresses and one page
-of matching records in the same Prisma transaction. The [View](app/view/supplier-dashboard.ts)
-renders the [dashboard graphics](app/graphics/supplier-dashboard).
+The [Suppliers Controller](app/controller/suppliers.ts) passes the query and
+the [overview operation](plugin-api.ts) to [loadDashboard](app/data/suppliers/dashboard.ts).
+The operation reads addresses and one page of matching records in the same
+Prisma transaction. The [dashboard graphics](app/graphics/suppliers/dashboard.tsx)
+render the result. Existing `/supplier-dashboard` bookmarks redirect with
+their query parameters.
 
 ## Preview and evaluate an SML count Model
 

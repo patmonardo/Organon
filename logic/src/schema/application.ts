@@ -32,6 +32,4 @@ export type GdsApplicationCall =
   | z.infer<typeof GdsFormGraphCallSchema>
   | GdsCollectionsCall;
 
-export function gdsApplicationOperationId(call: GdsApplicationCall): string {
-  return `gds.${call.facade}.${call.op}`;
-}
+export { gdsApplicationOperationId } from './common';

@@ -61,7 +61,7 @@ Decision:
   - `essence/reflection.txt`
 - lineSpans:
   - `reflection-idea.txt:2-24`
-  - `essence/essence.txt:234-302`
+  - `essence/essence.txt:4-72`
   - `essence/shine.txt:95-215`
   - `essence/reflection.txt:10-65`
 - summary: The opening `essence/` subfolder presents essence as issuing from being, first appearing against shine, then gathering that shine as its own moment in reflection, and finally turning toward foundation.
@@ -146,7 +146,7 @@ Review outcome:
 - sourceFiles:
   - `essence/essence.txt`
 - lineSpans:
-  - `essence/essence.txt:234-302`
+  - `essence/essence.txt:4-72`
 - summary: The first distinction of essential and unessential is shown to depend on an external standpoint and is therefore inadequate to essence in its truth; the deeper determination is absolute negativity, whose opposed immediate survives only as shine.
 
 Key points: (KeyPoint)
@@ -165,7 +165,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - `essence/essence.txt:253-281`
+    - `essence/essence.txt:23-51`
 
 - c2. id: hegel-ess-essential-unessential-c2
   - subject: essence
@@ -174,7 +174,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - `essence/essence.txt:283-296`
+    - `essence/essence.txt:53-66`
 
 - c3. id: hegel-ess-essential-unessential-c3
   - subject: immediate_opposed_to_essence
@@ -183,7 +183,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - `essence/essence.txt:297-302`
+    - `essence/essence.txt:67-72`
 
 Relations: (Relation)
 

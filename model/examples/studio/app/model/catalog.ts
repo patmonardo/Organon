@@ -1,5 +1,8 @@
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
 import { applicationScope } from '@sdk/execution/application-rest';
+import { resolve } from 'node:path';
+import type { LogicStudy } from '../data/pinakes/logic';
+import { logicStudy } from '../data/pinakes/workbooks';
 import { cookies } from 'next/headers';
 import { activeMonitor, livePort, localHost, sessionCookie } from '../server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
@@ -9,6 +12,8 @@ import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
 import { checkout } from '../server/source';
 import { methodCatalog } from '../data/pinakes/methods';
+import { registry as installed } from '../data/pinakes';
+import { pinakesLexicon } from '../data/pinakes/grammar';
 import { studioCatalog } from '../data/pinakes/studio-catalog';
 import { formCatalogSchema } from '@/schema/catalog';
 
@@ -58,6 +63,21 @@ async function inspect(host: string | null, saved: boolean) {
 }
 
 export class CatalogModel {
+  static async logic({ host, query }: PluginRequest): Promise<LogicStudy> {
+    if (!localHost(host)) return { repository: null, error: 'Open this study from the local Studio checkout.' };
+    try {
+      return await logicStudy(resolve(/* turbopackIgnore: true */ process.cwd(), '../../..'),
+        typeof query.form === 'string' ? query.form : undefined,
+        typeof query.relation === 'string' ? query.relation : undefined);
+    } catch (error) {
+      return { repository: null, error: error instanceof SyntaxError ? error.message : 'The Hegel Workbooks are unavailable in this checkout.' };
+    }
+  }
+
+  static grammar() {
+    return { lexicon: pinakesLexicon(installed) };
+  }
+
   static methods() {
     return methodCatalog();
   }

@@ -1,10 +1,7 @@
-import { GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
+import { GdsApplicationAddressSchema, GdsTsjsonResponseSchema, gdsApplicationOperationId, type KernelPort } from '@organon/logic';
 import { z } from 'zod';
 
-const request = z.looseObject({
-  facade: z.string().min(1).optional(),
-  op: z.string().min(1),
-});
+const request = GdsApplicationAddressSchema.partial({ facade: true }).loose();
 
 // The server owns the scope. Browser input cannot choose a user or database.
 export function applicationScope() {
@@ -22,8 +19,11 @@ export function connectApplicationServer(signal?: AbortSignal): KernelPort {
   const base = `http://127.0.0.1:${port}/v0.3`;
   return {
     name: 'applications-rest', mode: 'live',
-    async run({ input }) {
+    async run({ input, model }) {
       const { facade, op, ...params } = request.parse(input);
+      if (facade && model.id !== gdsApplicationOperationId({ facade, op })) {
+        throw new Error('Kernel model and operation disagree.');
+      }
       if (!facade && Object.keys(params).length) {
         throw new Error('REST session observations accept no parameters.');
       }
@@ -35,8 +35,10 @@ export function connectApplicationServer(signal?: AbortSignal): KernelPort {
         redirect: 'error', cache: 'no-store', signal,
       });
       const result = GdsTsjsonResponseSchema.parse(await response.json());
-      if (result.ok && (facade === 'form_eval' || facade === 'collections') && (!response.ok || result.op !== op)) {
-        throw new Error(facade === 'form_eval' ? 'Unexpected Form response' : 'Unexpected Collections response');
+      if (result.ok && (facade === 'form_eval' || facade === 'collections' || facade === 'algorithms')
+          && (!response.ok || result.op !== op)) {
+        const name = { form_eval: 'Form', collections: 'Collections', algorithms: 'Algorithms' }[facade];
+        throw new Error('Unexpected ' + name + ' response');
       }
       return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };
     },

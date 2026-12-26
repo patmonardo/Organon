@@ -12,6 +12,7 @@ export type PluginOperation = {
   preserveInput?: boolean;
 };
 export type PluginRegistry = Record<string, Record<string, PluginOperation>>;
+export const PluginName = z.string().regex(/^[a-z]+$/, 'Use one lowercase word for a Plugin name');
 
 export function operation<const I extends z.ZodType, const O extends z.ZodType>(
   source: string, description: string, request: I, response: O, example: z.input<I>,
@@ -37,13 +38,10 @@ export function wireOperation<const I extends z.ZodType, const O extends z.ZodTy
 const json = z.json();
 
 export function registerPlugins<const R extends PluginRegistry>(registry: R): R {
-  const names = new Set<string>();
   for (const [id, methods] of Object.entries(registry)) {
-    const name = apiName(id);
-    if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id) || name in Object.prototype || names.has(name)) {
+    if (!PluginName.safeParse(id).success || id in Object.prototype) {
       throw new Error('Invalid or duplicate Plugin API name ' + id);
     }
-    names.add(name);
     if (!Object.keys(methods).length) throw new Error('Empty Plugin API ' + id);
     for (const [method, contract] of Object.entries(methods)) {
       if (!/^[a-z][a-zA-Z0-9]*$/.test(method) || method in Object.prototype) {
@@ -56,7 +54,12 @@ export function registerPlugins<const R extends PluginRegistry>(registry: R): R 
 }
 
 export function apiName(id: string) {
-  return id.replace(/-([a-z0-9])/g, (_, c: string) => c.toUpperCase());
+  return PluginName.parse(id);
+}
+
+// The Directory and the generated API use the same Plugin name.
+export function pluginMethodId(plugin: string, method: string) {
+  return apiName(plugin) + '.' + method;
 }
 
 type Request<C extends PluginOperation> = C extends { preserveInput: true }

@@ -77,16 +77,16 @@ mod tests {
         let db = DatabaseId::new("studio");
         let app = CollectionsApplication::new(&user, &db, &service);
         let response = app.execute(
-            "dataframeCollect",
+            "dataframe.collect",
             &json!({"program":{
                 "columns":[{"name":"n","dtype":"i64","values":[42]}],"steps":[]
             }}),
         );
         assert_eq!(response["data"]["rows"], json!([{"n":42}]), "{response}");
         for (op, code) in [
-            ("dataframeCollect", "INVALID_DATAFRAME"),
-            ("baseframeCollect", "INVALID_BASEFRAME"),
-            ("metaframeCollect", "INVALID_METAFRAME"),
+            ("dataframe.collect", "INVALID_DATAFRAME"),
+            ("baseframe.collect", "INVALID_BASEFRAME"),
+            ("metaframe.collect", "INVALID_METAFRAME"),
             ("unknownCollect", "UNSUPPORTED_OP"),
         ] {
             let response = app.execute(op, &json!({}));

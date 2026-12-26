@@ -34,9 +34,24 @@ it('rejects incomplete inventories, invalid examples and ambiguous TypeScript na
   const idea = { id: 'studio', name: 'Studio', components: [shell] };
   expect(() => componentSources(idea, { api: {} })).toThrow(/Missing Plugin API/);
   expect(() => componentSources(idea, { api: operations })).toThrow(/Uninstalled Plugin API/);
-  expect(() => registerPlugins({ 'frame-1': operations.shell, frame1: operations.shell })).toThrow(/duplicate/);
+  for (const id of ['supplier-dashboard', 'frame1', 'Frame', 'supplierDashboard', 'supplier_dashboard']) {
+    expect(() => registerPlugins({ [id]: operations.shell })).toThrow(/Invalid/);
+  }
   expect(() => registerPlugins({ empty: {} })).toThrow(/Empty/);
   expect(() => registerPlugins({ shell: { read: { ...operations.shell.operations, example: { name: 1 } } } })).toThrow();
+});
+
+it('generates local pages under their owner and protects the shared local namespace', () => {
+  const child = { id: 'study', name: 'Study' };
+  const generate = (...components: typeof child[]) => componentSources({
+    id: 'studio', name: 'Studio', components: [{ ...shell, components }],
+  }, { api: { shell: operations.shell } });
+  const files = generate(child, { id: 'notes', name: 'Notes' });
+  expect(files['app/(controller)/shell/study/page.ts']).toContain('ShellController.study(');
+  expect(files['app/(controller)/shell/notes/page.ts']).toContain('ShellController.notes(');
+  expect(files['app/model/study.ts']).toBeUndefined();
+  expect(() => generate(child, child)).toThrow(/Duplicate/);
+  expect(() => generate({ ...child, id: 'operations' })).toThrow(/share a Directory name/);
 });
 
 it('runs Zod checks before dispatch and rejects malformed responses', async () => {

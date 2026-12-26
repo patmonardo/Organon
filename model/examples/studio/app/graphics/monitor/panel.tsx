@@ -22,7 +22,7 @@ export function MonitorConsole({ examples, method }: { examples: { id: string; t
   return <>
     {!wire.studio && <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-blue-50 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="font-semibold">Pinakes · DirectCollect</h2>
+        <h2 className="font-semibold">Pinakes · Frame examples</h2>
         <select aria-label="Frame example" value={id} disabled={pending} onChange={e => choose(e.target.value)}
           className="rounded-lg border-slate-300 py-1.5 text-sm">
           {examples.map(e => <option value={e.id} key={e.id}>{e.title}</option>)}
@@ -179,8 +179,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-teal-200">
           {indicator}Live Wire · {!connected ? 'Offline' : paused ? 'Paused' : 'Connected'}
         </p>
-        <p className="mt-1 text-xs text-slate-300">{current?.model.startsWith('gds.collections.') ? 'Collections'
-          : current?.model.startsWith('gds.algorithms.') ? 'Algorithms' : state?.formMode ?? 'No active mode'} · {held} held</p>
+        <p className="mt-1 text-xs text-slate-300">{current ? current.api ?? 'Unregistered operation' : state?.formMode ?? 'No active mode'} · {held} held</p>
       </div>
       <div className="flex gap-1.5">
         <button className={button} disabled={disabled} onClick={() => control(paused ? 'resume' : 'pause')}>

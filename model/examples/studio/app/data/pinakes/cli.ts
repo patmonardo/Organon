@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { studioApi } from '../../server/plugin-api';
 import { pinakes, registry } from './index';
+import { methods } from './methods';
 import { coverageStudy, registrationStudy } from './baseframe';
 
 async function main() {
@@ -28,7 +29,10 @@ async function main() {
   } else {
     for (const plugin of registry) {
       console.log('\n' + plugin.name + ' · ' + plugin.href);
-      for (const method of plugin.methods) console.log('  ' + method.id.padEnd(36) + method.source);
+      for (const method of methods.filter(m => m.plugin === plugin.id)) {
+        const targets = method.contracts.map(c => c.api + ' · ' + c.model);
+        console.log('  ' + method.id.padEnd(36) + (targets.join(', ') || method.source));
+      }
     }
   }
   if (values.check) {

@@ -307,9 +307,9 @@ describe('BaseFrame Plugin', () => {
     monitor.control('pause');
     const pending = api.baseframe.collect(program);
     const [held] = monitor.state().calls;
-    expect(held).toMatchObject({ status: 'held', model: 'gds.collections.baseframeCollect' });
+    expect(held).toMatchObject({ status: 'held', model: 'gds.collections.baseframe.collect' });
     expect(GdsTsjsonRequestSchema.parse(monitor.detail(held.key)!.run.request.input))
-      .toMatchObject({ op: 'baseframeCollect', program });
+      .toMatchObject({ op: 'baseframe.collect', program });
     expect(run).not.toHaveBeenCalled();
     monitor.control('step');
     expect(await pending).toMatchObject({ ok: true, output });

@@ -1,4 +1,4 @@
-import { apiName } from '@sdk/sdsl/plugin-api';
+import { pluginMethodId } from '@sdk/sdsl/plugin-api';
 import { application } from '../../components';
 import { operations } from '../../../plugin-api';
 
@@ -68,6 +68,7 @@ const system: Topic[] = [
     sections: [
       section('One declaration, two outputs',
         step('logic/src/schema/collections.ts', 'const GdsCollectionsOperations', 'Declare the operations and their result types.'),
+        step('logic/src/schema/collections.ts', 'const GdsComponentOperations', 'Group Component methods under the Frame that exposes them.'),
         step('model/generate-agent.ts', 'const outputs', 'Write or check the TypeScript library and the Rust router together.'),
         step(sdk + 'generator/agent.ts', 'function agentLibrarySource', 'Generate the typed Agent methods.'),
         agent,
@@ -96,7 +97,6 @@ export const summaries: Record<Plugin['id'], string> = {
   catalog: 'Directory lists Plugin methods. Studio catalogs Frames, Widgets and their server actions. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
   suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
-  'supplier-dashboard': 'Compare pairs of Suppliers by city or state and see what changes when you exclude a group.',
 };
 
 const checks = {
@@ -167,7 +167,7 @@ function frame(id: keyof typeof checks): Section {
     step('logic/src/schema/' + schema + '.ts', 'const Program', 'Logic defines the program and result accepted on the wire.'),
     action, agent,
     step(app + 'server/frame-port.ts', 'function framePort', 'Choose the Application Server or local CLI for collection.'),
-    step(direct + 'mod.rs', '"' + id + 'Collect"', 'Dispatch the named operation.'),
+    step(direct + 'mod.rs', '"' + id + '.collect"', 'Dispatch the named operation.'),
     step(direct + id + '.rs', 'fn collect(', 'Execute the program in the Rust Kernel.'),
     verifier(id));
 }
@@ -178,7 +178,7 @@ function trace(id: Plugin['id']): Section {
       step(app + 'graphics/monitor/widgets.tsx', 'function useWidgetMonitor', 'Record a local event or follow one server action across its Kernel calls.'),
       step(app + 'data/monitor/widget-activity.ts', 'function widgetActivity', 'Keep a bounded history in this tab and match completions by action ID.'),
       step(app + 'data/monitor/widget-activity.ts', 'function activitySelection', 'Match the selected Widget action to its Kernel calls. Local events have none.'),
-      step(app + 'data/pinakes/methods.ts', 'function frameExample', 'Resolve a DirectCollect example from the installed declarations.'),
+      step(app + 'data/pinakes/methods.ts', 'function frameExample', 'Resolve a Frame example from the installed declarations.'),
       step(app + 'data/monitor/frame-observation.ts', 'function observeCall', 'Read a selected request and distinguish its submitted program from the returned evidence.'),
       step(app + 'graphics/monitor/panel.tsx', 'function MonitorPanel', 'Keep the session available while navigating between tools.'),
       step(app + 'controller/monitor.ts', 'static stream', 'Stream events to the browser and receive controls by POST.'),
@@ -186,7 +186,10 @@ function trace(id: Plugin['id']): Section {
       step('logic/src/absolute/core/kernel-monitor.ts', 'class KernelMonitor', 'Record the lifecycle of each Kernel request.'),
       step(app + 'data/pinakes/runtime-contract.ts', 'function runtimeContract', 'Resolve the observed model ID to a Browser topic and related Plugin methods.'));
     case 'catalog': return section('Resolve the source',
-      step(app + 'data/pinakes/entries.ts', 'function directoryEntries', 'Follow the installed Plugin and method paths in the Organon Directory.'),
+      step(app + 'data/pinakes/entries.ts', 'function directoryEntries', 'Follow a Plugin to its local Components and methods.'),
+      step(app + 'data/pinakes/grammar.ts', 'function parseName', 'Unify the Plugin and member owners in the parse chart.'),
+      step(app + 'graphics/catalog/grammar.tsx', 'function SpanChart', 'Inspect the chart edges that contribute to a complete reading.'),
+      step(app + 'controller/catalog.ts', 'static checkName', 'Send the same grammar to Language for an independent reading.'),
       step(app + 'data/pinakes/methods.ts', 'function methodCatalog', 'Read example inputs from the declarations without contacting the Kernel.'),
       step(app + 'model/catalog.ts', 'function inspect', 'Select the saved, live or recorded source and report availability.'),
       agent, form, dispatch);
@@ -214,13 +217,13 @@ function trace(id: Plugin['id']): Section {
     case 'suppliers': return section('Read and write records',
       step(sdk + 'graphics/record/page.tsx', 'function RecordPage', 'Render the list or edit screen with the supplied handlers.'),
       step(app + '(controller)/suppliers/actions.ts', 'function save', 'Send changes through the record controller.'),
-      step(studio + 'prisma/schema.prisma', 'model Supplier', 'Define the PostgreSQL record and unique fields.'));
-    case 'supplier-dashboard': return section('Compare supplier locations',
+      step(studio + 'prisma/schema.prisma', 'model Supplier', 'Define the PostgreSQL record and unique fields.'),
+      step(app + 'controller/suppliers.ts', 'static async dashboard', 'Open a local Component through the Suppliers Controller.'),
       step(studio + 'plugin-api.ts', 'overview: operation', 'Validate the grouping, directory and pair counts.'),
-      step(app + 'model/supplier-dashboard.ts', 'static async overview', 'Read addresses and the selected records in one Prisma transaction.'),
-      step(app + 'data/supplier-dashboard/locations.ts', 'function summarize', 'Group recognized locations and select the directory page.'),
-      step(app + 'data/supplier-dashboard/locations.ts', 'function comparePairs', 'Compare same-location pairs with all possible pairs, then repeat without the selected group.'),
-      step(app + 'data/supplier-dashboard/experiment.ts', 'function checkPartners', 'Ask SML for the partners Feature and use it to check the TypeScript pair counts.'),
+      step(app + 'data/suppliers/dashboard.ts', 'function overview', 'Read addresses and the selected records in one Prisma transaction.'),
+      step(app + 'data/suppliers/locations.ts', 'function summarize', 'Group recognized locations and select the directory page.'),
+      step(app + 'data/suppliers/locations.ts', 'function comparePairs', 'Compare same-location pairs with all possible pairs, then repeat without the selected group.'),
+      step(app + 'data/suppliers/experiment.ts', 'function checkPartners', 'Ask SML for the partners Feature and use it to check the TypeScript pair counts.'),
       step(app + 'server/sml.ts', 'function smlApi', 'Preview and evaluate a count Model through the handwritten Studio API.'));
     default: return frame(id);
   }
@@ -239,10 +242,12 @@ function pluginTopic(plugin: Plugin): Topic {
   if (!record) page.steps.push(step(app + 'graphics/' + id + '/index.tsx', 'export default', 'Render the specialized Studio tool.'));
   return {
     id, href, name, group: 'section' in plugin ? plugin.section : 'Examples',
-    summary: summaries[id], methods: Object.keys(operations[id]).map(method => apiName(id) + '.' + method),
+    summary: summaries[id], methods: Object.keys(operations[id]).map(method => pluginMethodId(id, method)),
     sections: [trace(id), ...(id === 'logicframe' ? [section('Read a supplier question',
       step(app + 'data/metaframe/supplier-questions.ts', 'function interpretSupplier', 'Normalize the tokens and require one interpretation.'),
       step('logic/src/schema/collections.ts', 'const GdsLanguageOperations', 'Declare the two Language calls and their results.'),
+      step(direct + 'mod.rs', '"language.tokenize"', 'Dispatch language.tokenize and return its name with the result.'),
+      step(app + 'data/pinakes/runtime-contract.ts', 'function requestContract', 'Find the Studio method from the recorded Kernel model.'),
       step(sdk + 'execution/language.ts', 'const tokenize', 'Check UTF-8 byte ranges and the start category.'),
       step('gds/src/collections/dataset/language/feature_parser.rs', 'impl Language', 'Read the feature grammar and unify the features of complete readings.'),
       step(app + 'data/metaframe/supplier-questions.ts', 'function bindSupplier', 'Check the entity type before binding the MetaFrame filter and GQL projection.'),

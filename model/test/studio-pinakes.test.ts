@@ -1,5 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { readImage, runImage } from '../examples/studio/app/data/pinakes/identity';
 import { browseCatalog } from '../examples/studio/app/data/pinakes/hubs';
 import { browseHubs } from '../examples/studio/app/data/pinakes/bibframe';
@@ -13,6 +15,7 @@ import { runtimeContract } from '../examples/studio/app/data/pinakes/runtime-con
 import { operations } from '../examples/studio/plugin-api';
 import { pinakes, registry } from '../examples/studio/app/data/pinakes';
 import { directoryEntries } from '../examples/studio/app/data/pinakes/entries';
+import { grammarProgram, parseName, pinakesLexicon } from '../examples/studio/app/data/pinakes/grammar';
 import { coverageStudy, entryStudy, registrationStudy, sharedMethods, sharedMethodsStudy } from '../examples/studio/app/data/pinakes/baseframe';
 import recording from '../../gds/fixtures/collections/shell/shell_components.json';
 
@@ -85,16 +88,67 @@ it('walks the installed Directory one level at a time in either direction', () =
   const root = entryStudy(tree, '/studio');
   expect(root.expected).toEqual(registry.map(p => ({ entry: p.id, path: '/studio/' + p.id })));
   expect(root.program.path.links[0]).toMatchObject({ kind: 'CONTAINS', direction: 'outgoing' });
-  const plugin = entryStudy(tree, '/studio/supplier-dashboard');
-  expect(plugin.expected).toEqual([{ entry: 'supplierDashboard.overview', path: '/studio/supplier-dashboard/overview' }]);
-  const owner = entryStudy(tree, '/studio/supplier-dashboard/overview');
+  const plugin = entryStudy(tree, '/studio/suppliers');
+  expect(plugin.expected).toContainEqual({ entry: 'suppliers.dashboard', path: '/studio/suppliers/dashboard' });
+  const owner = entryStudy(tree, '/studio/suppliers/dashboard');
   expect(owner.program.path.links[0].direction).toBe('incoming');
-  expect(owner.expected).toEqual([{ entry: 'supplier-dashboard', path: '/studio/supplier-dashboard' }]);
+  expect(owner.expected).toEqual([{ entry: 'suppliers', path: '/studio/suppliers' }]);
   expect(parseScript(owner.script)).toEqual(owner.program);
   expect(owner.program.nodes).toEqual(root.program.nodes);
   expect(owner.program.links).toEqual(root.program.links);
   expect(() => owner.verify(plugin.expected)).toThrow(/different/);
 });
+
+it('derives each installed Plugin, Component and method under both chart strategies', () => {
+  const words = pinakesLexicon(registry);
+  for (const entry of directoryEntries(registry).entries.values()) {
+    if (entry.label === 'Application') continue;
+    for (const mode of ['Bottom up', 'Top down'] as const) {
+      const chart = parseName(words, entry.id, mode);
+      expect(chart.readings, entry.id).toHaveLength(1);
+      expect(chart.readings[0]).toMatchObject({
+        category: 'Entry', start: 0, end: chart.tokens.length,
+        features: { KIND: entry.label, OWNER: entry.plugin.id, NAME: entry.label === 'Plugin' ? entry.id : entry.name },
+      });
+      if (entry.label === 'Component') expect(chart.target?.href).toBe(entry.href);
+    }
+  }
+});
+
+it('retains competing owners until unification and requires full coverage', () => {
+  const words = pinakesLexicon(registry);
+  const result = parseName(words, 'baseframe.collect', 'Bottom up');
+  expect(result.edges.filter(e => e.category === 'Method')).toHaveLength(5);
+  expect(result.conflicts).toHaveLength(4);
+  expect(result.readings[0].features.OWNER).toBe('baseframe');
+  expect(parseName(words, 'baseframe.collect', 'Top down').cells).toBeLessThan(result.cells);
+  for (const mode of ['Bottom up', 'Top down'] as const) {
+    const wrong = parseName(words, 'catalog.dashboard', mode);
+    expect(wrong.conflicts).toEqual([{ expected: 'catalog', actual: 'suppliers' }]);
+    for (const name of ['catalog.dashboard', 'dashboard', 'supplier-dashboard', 'suppliers..dashboard',
+      'suppliers.dashboard.', 'Suppliers', 'suppliers1', 'suppliers ', 'suppliers/overview', '']) {
+      expect(parseName(words, name, mode).readings, name).toEqual([]);
+    }
+  }
+});
+
+const cli = fileURLToPath(new URL('../../target/debug/tsjson_cli', import.meta.url));
+it.skipIf(!existsSync(cli))('checks the generated Directory grammar against Rust Language', async () => {
+  vi.stubEnv('ORGANON_TSJSON_CLI', cli);
+  vi.stubEnv('ORGANON_APP_TOKEN', '');
+  try {
+    const api = studioApi({ host: 'localhost' });
+    const words = pinakesLexicon(registry);
+    const names = [...directoryEntries(registry).entries.values()].filter(e => e.parent).map(e => e.id);
+    for (const text of [...names, 'catalog.dashboard', 'supplier-dashboard', 'baseframe.grammar']) {
+      const chart = parseName(words, text, 'Bottom up');
+      const result = await api.logicframe.parse(grammarProgram(words, text));
+      if (!result.ok) throw new Error(JSON.stringify(result.error));
+      expect(result.output.readings.map(r => r.features), text).toEqual(
+        chart.readings.map(r => ({ TYPE: 'Entry', ...r.features })));
+    }
+  } finally { vi.unstubAllEnvs(); }
+}, 30000);
 
 it('rejects unknown and duplicate Directory paths', () => {
   expect(() => entryStudy(directoryEntries(registry), '/studio/unknown')).toThrow(/Unknown Directory path/);
@@ -170,16 +224,20 @@ it('joins declared API methods to Directory paths and only runs installed Direct
   expect(methods.map(m => m.id)).toEqual(registry.flatMap(p => p.methods.map(m => m.id)));
   for (const method of methods) {
     expect(entries.get(method.path)?.id).toBe(method.id);
-    for (const model of method.models) expect(runtimeContract(model)?.methods).toContain(method.id);
-    if (method.direct) expect(frameExample(method.id)).toEqual(JSON.parse(method.example));
+    for (const { api, model } of method.contracts) {
+      expect(runtimeContract(model)).toMatchObject({ api, methods: expect.arrayContaining([method.id]) });
+    }
+    if (method.frameCollector) expect(frameExample(method.id)).toEqual(JSON.parse(method.example));
     else expect(frameExample(method.id)).toBeUndefined();
   }
   expect(examples.map(e => e.id)).toEqual(['dataframe.collect', 'baseframe.collect', 'metaframe.collect',
     'logicframe.collect', 'graphframe.collect']);
   expect(frameExample('unknown.collect')).toBeUndefined();
-  expect(methods.find(m => m.id === 'supplierDashboard.overview')?.path).toBe('/studio/supplier-dashboard/overview');
-  expect(methods.find(m => m.id === 'baseframe.compile')?.models).toEqual([]);
-  expect(methods.find(m => m.id === 'analytics.query')?.models).toContain('gds.form_eval.preview');
+  expect(methods.find(m => m.id === 'suppliers.overview')?.path).toBe('/studio/suppliers/overview');
+  expect(methods.find(m => m.id === 'baseframe.compile')?.contracts).toEqual([]);
+  expect(methods.find(m => m.id === 'analytics.query')?.contracts).toContainEqual({
+    api: 'Direct Form', model: 'gds.form_eval.preview',
+  });
 });
 
 it('accounts for each declared method once on both axes of the Catalog map and matrix', () => {
@@ -200,7 +258,7 @@ it('accounts for each declared method once on both axes of the Catalog map and m
   ]);
   const base = methods.filter(m => m.plugin === 'baseframe');
   expect(findMethods(base, '', 'Recording').map(m => m.id)).toEqual(['baseframe.walks', 'baseframe.surprisal']);
-  expect(findMethods(methods, '/studio/supplier-dashboard/overview', '').map(m => m.id)).toEqual(['supplierDashboard.overview']);
+  expect(findMethods(methods, '/studio/suppliers/overview', '').map(m => m.id)).toEqual(['suppliers.overview']);
 });
 
 it('separates a shared method name from a shared Kernel contract', () => {
@@ -208,14 +266,23 @@ it('separates a shared method name from a shared Kernel contract', () => {
   const resolve = (id: string) => relatedMethods(methods, methods.find(m => m.id === id)!);
   const collect = resolve('baseframe.collect');
   expect(collect.peers).toHaveLength(4);
-  expect(collect.contracts).toEqual([{ model: 'gds.collections.baseframeCollect', shared: [] }]);
+  expect(collect.contracts).toEqual([{ api: 'Direct Collect', model: 'gds.collections.baseframe.collect', shared: [] }]);
   const preview = resolve('catalog.preview');
   expect(preview.contracts[0].shared.map(m => m.id)).toEqual(['analytics.preview', 'analytics.query']);
   const groups = methodGroups(methods);
   expect(groups.find(g => g.id === 'shared')?.items.map(m => m.id)).toEqual([
     'catalog.preview', 'catalog.evaluate', 'analytics.preview', 'analytics.query',
   ]);
-  expect(groups.find(g => g.id === 'direct')?.items.map(m => m.id)).toEqual(examples.map(e => e.id));
+  const members = (label: string) => groups.find(g => g.label === label)!.items.map(m => m.id);
+  expect(members('Direct Compute')).toEqual(['algorithms.pageRank', 'algorithms.degreeCentrality', 'algorithms.wcc']);
+  expect(members('Direct Collect').sort()).toEqual([
+    ...examples.map(e => e.id), 'logicframe.tokenize', 'logicframe.parse', 'logicframe.wordIndex',
+  ].sort());
+  expect(members('Direct Form')).toEqual([
+    'catalog.catalog', 'catalog.savedCatalog', 'catalog.saveCatalog', 'catalog.preview', 'catalog.evaluate',
+    'analytics.preview', 'analytics.query',
+  ]);
+  expect(findMethods(methods, 'Direct Collect language.tokenize', '').map(m => m.id)).toEqual(['logicframe.tokenize']);
 });
 
 it('evaluates a finite SML image and retains all witnesses of equal values', () => {

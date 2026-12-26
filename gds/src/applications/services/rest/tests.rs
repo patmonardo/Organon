@@ -65,7 +65,10 @@ fn rest_and_tsjson_share_three_applications_and_the_job_table() {
     let created = post("collections/graphPut", &seed);
     assert_eq!(created["data"]["nodeCount"], 3);
     assert_eq!(post("graph_store/put", &seed)["data"], created["data"]);
+    let mut language = caller.clone();
+    language["program"] = json!({"text":"café"});
     for (service, op, mut params) in [
+        ("collections", "language.tokenize", language),
         ("graph_store_catalog", "graphExists", graph.clone()),
         ("form_eval", "graphExists", graph.clone()),
         ("collections", "streamRelationships", graph.clone()),

@@ -1,8 +1,16 @@
-import { invokeKernelModel, type KernelPort } from '@organon/logic';
+import { GdsDirectCollectionCalls, invokeKernelModel, kernelApplicationAddress, type KernelPort, type KernelRunRequest } from '@organon/logic';
 import type { AgentResult } from '../sdsl/agent-operation';
 
 type Scope = { user: { username: string; isAdmin?: boolean }; databaseId: string };
 type Collect<P, R> = (port: KernelPort, scope: Scope, program: P) => Promise<AgentResult<R>>;
+
+const operations = new Set<string>(GdsDirectCollectionCalls.map(call => call.shape.op.value));
+
+// A recorded model and the request it describes must identify the same operation.
+export function directCollectionOp(request: KernelRunRequest) {
+  const address = kernelApplicationAddress(request);
+  if (address?.facade === 'collections' && operations.has(address.op)) return address.op;
+}
 
 type Contract<P, R> = {
   call: {

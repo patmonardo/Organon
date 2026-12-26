@@ -4,11 +4,16 @@ The Kernel exposes three applications through one [ApplicationServer](../src/app
 The Agent selects an application and an operation. TSJSON and REST share validation,
 catalog selection, dispatch and the [response envelope](../src/applications/response.rs).
 
-| Application | Example operation | Execution |
-| --- | --- | --- |
-| `algorithms` | `pagerank` | Direct Compute through the Eval catalog and ProcedureExecutor |
-| [`collections`](../src/applications/collections/README.md) | `dataframeCollect`, `baseframeCollect`, `metaframeCollect`, `graphPut`, `sampleGraph` | DirectCollect, named Datasets and GraphFrame commands |
-| `form_eval` | `catalog`, `listGraphs`, `preview`, `evaluate` | The AppDaemon supplies the catalog. FormServer prepares Forms. AppFrame controls execution. |
+| Agent entry point | Application | Example operation | What the Agent addresses |
+| --- | --- | --- | --- |
+| Direct Compute | `algorithms` | `pagerank` | A procedure to run on a graph |
+| Direct Collect | [`collections`](../src/applications/collections/README.md) | `baseframe.collect`, `language.tokenize` | A Frame or Component operating on an inline program |
+| Direct Form | `form_eval` | `catalog`, `preview`, `evaluate` | The Form catalog or a Form to prepare or evaluate |
+
+**Direct** describes what the Agent can address in one call. Each application
+retains its own mediation. For Direct Form the AppDaemon supplies the catalog,
+FormServer prepares Forms and AppFrame controls execution. Collections also
+supports named Datasets and GraphFrame commands outside Direct Collect.
 
 [GraphFrame commands](../src/collections/graphframe/commands/README.md) operate on
 graphs. [Form catalog operations](../src/applications/form/graphs.rs) manage their
