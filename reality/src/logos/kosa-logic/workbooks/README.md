@@ -13,6 +13,30 @@ follows two observers of one moon through Basis, Condition and Support.
 Read the Kośa disputes alongside Sāṃkhya on the seer and Yoga on
 one-pointedness, then return to Cetanā and Vijñāna in 3.41.
 
+## Read in Studio
+
+Open **Agent** in a local Studio session. The reader covers Dhātu, Indriya
+and Loka through 3.44. Search by verse, term or claim ID. For example,
+open `/agent?claim=indriya-253-moon-c2` and expand the Bhāṣya citation.
+**Read in context** highlights lines 114–125. Return to **Workbook** to
+follow the relation to 2.34, or choose **Distillation** to read the
+argument about two observers of one moon.
+
+**Review this claim** saves a draft in this browser. **Download review**
+exports Markdown with the claim ID and citations. The source files stay
+unchanged and the claims remain `review_pending`. Studio’s `agent.claim`
+reads one claim by ID. A resolved reference establishes where to check a
+reading. Its warrant remains a question for the reader.
+
+The [graph reader](graph.ts) checks Workbook ownership, grouped claims
+and cited line ranges against the paired studies. From the repository
+root, print the graph as JSON with the following command. Omit `--agency`
+to limit the projection to 1.01–1.08.
+
+```sh
+node_modules/.bin/tsx reality/src/logos/kosa-logic/workbooks/01-dhatu/preview.ts --agency
+```
+
 ## Reading with the essays
 
 Use the [four technical-expression guides](../essays/README.md) alongside

@@ -93,6 +93,7 @@ export const summaries: Record<Plugin['id'], string> = {
   algorithms: 'Run PageRank, degree centrality or weakly connected components over the selected GraphFrame.',
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
   automation: 'Generate a degree check, compare two observations of a graph and compile the comparison into a new DataFrame.',
+  agent: 'Read Kośa Workbooks, examine the evidence for a claim and follow the relations that a proposed revision would affect.',
   monitor: 'Follow Widget activity in the browser and inspect linked Kernel calls. Replay returns recorded evidence without running the Kernel again.',
   catalog: 'Directory lists Plugin methods. Studio catalogs Frames, Widgets and their server actions. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
@@ -207,6 +208,10 @@ function trace(id: Plugin['id']): Section {
       step('gds/src/collections/graphframe/plugins/gql.rs', 'const WORKFLOW_SPEC', 'Bind the GQL workflow to the graph.'),
       step('gds/src/shell/sml.rs', 'enum Model', 'Prepare the optional MetaFrame model over the GQL projection.'),
       step(app + 'model/analytics.ts', 'static async analyze', 'Check the evaluation against the preview and decode both receipts.'));
+    case 'agent': return section('From a Workbook to a judgment',
+      step('reality/src/logos/kosa-logic/workbooks/graph.ts', 'function readKosa', 'Project the Kośa readings while preserving modality and the direction of each relation.'),
+      step('agent/src/schema/graph.ts', 'const KnowledgeGraphSchema', 'Check the projection against the Agent graph schema.'),
+      step(app + 'model/agent.ts', 'static async claim', 'Look up a single claim by its stable ID.'));
     case 'automation': return section('From Task to DataFrame',
       step(studio + 'automation.ts', 'function generateAutomation', 'Select the endpoint and evidence method. A full stream handles selections above the GQL limit.'),
       step(studio + 'automation.ts', 'const Plan', 'Re-derive the steps to validate a submitted plan.'),

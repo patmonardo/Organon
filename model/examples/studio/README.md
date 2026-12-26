@@ -3,6 +3,10 @@
 Studio is the Application. Suppliers is its first Plugin. The Dashboard
 and sidebar both read the generated [Plugin catalog](app/components.ts).
 
+Open [Agent](http://localhost:3000/agent?verse=3.27) to read the
+[Kośa Workbooks](../../../reality/src/logos/kosa-logic/workbooks/README.md#read-in-studio),
+trace a claim to a numbered study and draft a judgment.
+
 ## Studio Catalog
 
 Choose **Browse Studio Catalog** on the Dashboard or open

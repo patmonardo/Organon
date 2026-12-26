@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { generateApplication, installComponents } from '../src/generator/application/idea';
 import { generateRuntime } from '../src/generator/application/runtime';
 import { runtimeSources } from '../src/generator/template/runtime';
+import { agent } from '../examples/studio/agent';
 import { suppliers } from '../examples/studio/suppliers';
 import { shell } from '../examples/studio/shell';
 import { dataframe } from '../examples/studio/dataframe';
@@ -175,7 +176,7 @@ it('protects an edited Prisma schema before updating or removing its application
 });
 
 it('links to each installed Plugin from Studio', () => {
-  const installed = { ...studio, components: [monitor, catalog, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
+  const installed = { ...studio, components: [monitor, catalog, shell, agent, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'monitor', kind: 'specialized', name: 'Monitor', href: '/monitor', section: 'System' },
@@ -185,6 +186,7 @@ it('links to each installed Plugin from Studio', () => {
         { id: 'logic', name: 'Logic Machine', href: '/catalog/logic' },
       ] },
     { id: 'shell', kind: 'specialized', name: 'Shell', href: '/shell', section: 'System' },
+    { id: 'agent', kind: 'specialized', name: 'Agent', href: '/agent', section: 'System' },
     { id: 'dataframe', kind: 'specialized', name: 'DataFrame', href: '/dataframe', section: 'Design' },
     { id: 'baseframe', kind: 'specialized', name: 'BaseFrame', href: '/baseframe', section: 'Design' },
     { id: 'metaframe', kind: 'specialized', name: 'MetaFrame', href: '/metaframe', section: 'Design' },
@@ -197,7 +199,8 @@ it('links to each installed Plugin from Studio', () => {
       components: [{ id: 'dashboard', name: 'Supplier dashboard', href: '/suppliers/dashboard' }] },
   ]);
   const html = renderToStaticMarkup(Home());
-  expect(html).toContain('12 plugins installed');
+  expect(html).toContain('13 plugins installed');
+  expect(html).toContain('href="/agent"');
   expect(html).toContain('href="/monitor"');
   expect(html).not.toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');

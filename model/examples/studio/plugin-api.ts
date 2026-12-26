@@ -15,6 +15,7 @@ import { analyticsOperations } from './analytics';
 import { graphframeOperations } from './graphframe';
 import { baseframeOperations } from './baseframe';
 import { dataframeOperations } from './dataframe';
+import { agentOperations } from './agent';
 import { suppliers } from './suppliers';
 
 const empty = z.strictObject({});
@@ -95,6 +96,7 @@ export const operations = registerPlugins({
       z.strictObject({ name: name.optional(), namespace: name.optional() }),
       z.object({ source: catalogSource, operations: z.array(shellEntry) }), { name: 'pagerank' }),
   },
+  agent: agentOperations,
   dataframe: dataframeOperations,
   baseframe: baseframeOperations,
   metaframe: metaframeOperations,

@@ -14,6 +14,7 @@ import type { StudioMonitor } from './monitor';
 import { operationPort } from './operation-port';
 import { algorithmResults } from '../../algorithms';
 import { generateAutomation } from '../../automation';
+import { AgentModel } from '../model/agent';
 import { AutomationModel } from '../model/automation';
 import { AlgorithmsModel } from '../model/algorithms';
 import { AnalyticsModel } from '../model/analytics';
@@ -47,6 +48,7 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
     return agent(kernel).form;
   }
   const api: StudioApi = createStudioApi({
+    agent: { claim: ({ id }) => AgentModel.claim(host, id) },
     catalog: {
       async read({ saved }) {
         const { CatalogModel } = await import('../model/catalog');
