@@ -66,7 +66,7 @@ export function Workspace({ model, example }: { model: DataFrameInput; example: 
   const basic = example === 'basic';
   return <FrameWorkspace operation={Collect.call.shape.op.value} name="DataFrame" language="DF" model={model}
     engine="Polars" planLabel="Query plan" describe
-    example={basic ? initialScript : windowScript(model.studies.windows, example)}
+    example={basic ? initialScript : windowScript(example)}
     draftId={basic ? undefined : example}
     compile={compile} table={result => result}
     input={program => <FrameInspector frame={preview(program)} title="Input DataFrame" describe />}>

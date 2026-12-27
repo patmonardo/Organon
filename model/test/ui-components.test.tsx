@@ -103,7 +103,7 @@ it('places Catalog before Runtime and Monitor and groups the installed design an
     'Dashboard', 'Catalog', 'Runtime', 'Monitor', 'Logic', 'Model', 'Agent', 'Shell',
   ]);
   expect([...nav.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]))
-    .toEqual(['Design', 'Operations', 'Examples']);
+    .toEqual(['Design', 'Operations']);
 });
 
 it('distinguishes repeated tokens by occurrence and preserves gaps after multibyte text', () => {

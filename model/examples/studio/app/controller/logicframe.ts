@@ -3,11 +3,11 @@ import type { PluginRequest } from '@sdk/sdsl/idea';
 import { LogicFrameModel } from '@/model/logicframe';
 import { LogicFrameView } from '@/view/logicframe';
 import { withApi } from '@/server/with-api';
-import { checkDhatu, parseDhatu, collect, frameComponents, askSupplier, tokenize } from '@/(controller)/logicframe/actions';
+import { checkDhatu, parseDhatu, collect, frameComponents, tokenize } from '@/(controller)/logicframe/actions';
 
 export class LogicFrameController {
   static display(request: PluginRequest) {
-    const view = new LogicFrameView({ ...LogicFrameModel.load(request), checkDhatu, parseDhatu, collect, frameComponents, askSupplier, tokenize });
+    const view = new LogicFrameView({ ...LogicFrameModel.load(request), checkDhatu, parseDhatu, collect, frameComponents, tokenize });
     return view.display();
   }
 
@@ -25,10 +25,6 @@ export class LogicFrameController {
 
   static tokenize(text: string, activityId?: string) {
     return withApi(api => api.logicframe.tokenize({ text }), activityId);
-  }
-
-  static askSupplier(question: string, execute: boolean, activityId?: string) {
-    return withApi(api => LogicFrameModel.askSupplier(api, question, execute), activityId);
   }
 
   static collect(program: Program) {

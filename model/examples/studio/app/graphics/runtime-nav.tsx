@@ -1,14 +1,25 @@
-import Link from 'next/link';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { appHostHref, runtimeHref } from '../data/pinakes/entries';
+import { FrameTools } from './frame-tools';
 import { RuntimeIcon } from './navigation-items';
 
-const pages = [
-  ['Overview', '/runtime'],
-  ['Code map', '/runtime/map'],
-  ['Source', '/runtime/source'],
-  ['Bookmarks', '/runtime/source?bookmarks=1'],
-] as const;
+const browser = { map: 'Code map', source: 'Source', bookmarks: 'Bookmarks' };
+const tools = { workspace: 'Workspace', host: 'AppHost', ...browser };
 
-export function RuntimeNav({ active }: { active: typeof pages[number][0] }) {
+export function RuntimeNav({ active, local, method }: { active: keyof typeof tools; local: boolean; method?: string }) {
+  const router = useRouter();
+  function open(mode: keyof typeof tools) {
+    const pages = {
+      workspace: method ? runtimeHref(method) : '/runtime',
+      host: appHostHref(method),
+      map: '/runtime/map',
+      source: '/runtime/source',
+      bookmarks: '/runtime/source?bookmarks=1',
+    };
+    router.push(pages[mode]);
+  }
   return <header className="flex flex-wrap items-center justify-between gap-4">
     <div className="flex items-center gap-3">
       <span className="rounded-xl bg-cyan-800 p-2.5 text-white"><RuntimeIcon className="size-7"/></span>
@@ -17,12 +28,9 @@ export function RuntimeNav({ active }: { active: typeof pages[number][0] }) {
         <h1 className="text-3xl font-semibold tracking-tight">Runtime</h1>
       </div>
     </div>
-    <nav aria-label="Runtime Browser" className="grid w-full grid-cols-2 rounded-lg bg-slate-100 p-1 text-sm font-medium text-slate-600 @xs/studio:flex @xs/studio:justify-between @md/studio:w-auto">
-      {pages.map(([title, href]) => <Link key={title} href={href} prefetch={false}
-        aria-current={active === title ? 'page' : undefined}
-        className="rounded-md px-1.5 py-2 text-center @md/studio:px-3 hover:text-cyan-800 aria-[current=page]:bg-white aria-[current=page]:text-cyan-800 aria-[current=page]:shadow-sm">
-        {title}
-      </Link>)}
+    <nav aria-label="Runtime Browser">
+      {local ? <FrameTools tools={tools} mode={active} open={open}/>
+        : <FrameTools tools={{ workspace: 'Workspace', ...browser }} mode={active === 'host' ? 'workspace' : active} open={open}/>}
     </nav>
   </header>;
 }

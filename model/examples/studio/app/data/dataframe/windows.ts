@@ -1,14 +1,9 @@
-import type { DoctrineStudies } from '../../schema/dataframe';
-
-// Only observations enter the program. The Kernel recomputes the reference
-// group and predecessor for each event from the editable input.
-export function windowScript({ window_rows }: DoctrineStudies['windows'], placement: 'before' | 'after') {
-  const values = (key: 'event' | 'run' | 'tick' | 'signal') => JSON.stringify(window_rows.map(row => row[key]));
+export function windowScript(placement: 'before' | 'after') {
   return `const df = tbl_def({
-  event: i64(${values('event')}),
-  run: str(${values('run')}),
-  tick: i64(${values('tick')}),
-  signal: i64(${values('signal')}),
+  event: i64([102, 203, 101, 201, 103, 202]),
+  run: str(["red", "blue", "red", "blue", "red", "blue"]),
+  tick: i64([2, 3, 1, 1, 3, 2]),
+  signal: i64([12, 4, 20, 8, 4, 6]),
 });
 
 const keep = col("event").ne(101);

@@ -3,9 +3,9 @@ import {
 } from '@heroicons/react/24/outline';
 import type { CatalogEntry } from '@/schema/catalog';
 import type { Catalog } from '@/model/catalog';
-import { directApis } from '../../schema/studio';
+import { kernelApis } from '../../schema/studio';
 
-export const groups = ['All', 'Algorithms', 'Analytic', 'Synthetic', 'Frame Components', 'Resources'] as const;
+export const groups = ['All', 'Algorithms', 'Analytic', 'Synthetic'] as const;
 export const badges = {
   Algorithms: [ShareIcon, 'bg-blue-50 text-blue-700'],
   Analytic: [CommandLineIcon, 'bg-teal-50 text-teal-700'],
@@ -83,7 +83,7 @@ export function methodGroups(methods: Member[]) {
   }
   return [
     { id: 'all', label: 'All methods', items: methods },
-    ...Object.entries(directApis).map(([id, label]) => ({
+    ...Object.entries(kernelApis).map(([id, label]) => ({
       id, label, items: methods.filter(m => m.contracts.some(c => c.api === label)),
     })),
     { id: 'shared', label: 'Shared contracts', items: methods.filter(m => m.contracts.some(c => counts.get(c.model)! > 1)) },

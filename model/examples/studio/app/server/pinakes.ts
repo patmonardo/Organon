@@ -1,27 +1,28 @@
 import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { studioDataset, verifyDataset, type PinakesDataset } from '../data/pinakes/dataset';
+import { applications } from './applications';
+import { verifyDataset, type StudioDataset, type PinakesDataset } from '../data/pinakes/dataset';
 
 let pending: Promise<PinakesDataset> | undefined;
 
 // The server supplies both the declarations and the executable. Only the local
-// CLI requests a saved stage. Browser navigation is a read of the current build.
+// CLI requests a saved stage. The browser verifies the resident Directory.
 export function loadPinakes() {
-  return pending ??= collect().finally(() => { pending = undefined; });
+  return pending ??= applications.directory.run('Verify Directory', ({ directory }) => collect(directory))
+    .finally(() => { pending = undefined; });
 }
 
-// Separate collections begin with separate declarations. They are independent
-// snapshots, not successive stages of a Plan with a common history.
+// Each save writes an independent snapshot of the resident declarations.
 export async function savePinakes() {
   const root = resolve(/* turbopackIgnore: true */ process.cwd(), '../../../target/pinakes');
   await mkdir(/* turbopackIgnore: true */ root, { recursive: true });
   const path = await mkdtemp(/* turbopackIgnore: true */ root + '/studio-');
-  return { ...await collect(path), path };
+  const result = await applications.directory.run('Save Directory', ({ directory }) => collect(directory, path));
+  return { ...result, path };
 }
 
-function collect(path?: string) {
-  const graph = studioDataset();
+function collect(graph: StudioDataset, path?: string) {
   const binary = resolve(/* turbopackIgnore: true */ process.cwd(), '../../../target/debug/examples/dataset_pinakes');
   const args = path ? [path] : [];
   return new Promise<PinakesDataset>((accept, reject) => {

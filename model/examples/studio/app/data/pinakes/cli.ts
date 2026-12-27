@@ -25,8 +25,7 @@ async function main() {
   if (values.registry && values.without !== undefined) throw new Error('Use --without on the coverage study.');
   if (values.script && values.check) throw new Error('Use --script or --check separately.');
 
-  // A command outside a browser session reads Studio's recorded Shell inventory.
-  const directory = values.registry ? undefined : pinakes(await studioApi().catalog.read({}), values.without);
+  const directory = values.registry ? undefined : pinakes(await studioApi({ host: 'localhost' }).catalog.read({}), values.without);
   const study = directory ? coverageStudy(directory) : registrationStudy(registry);
   if (values.script) return console.log(study.script);
 
@@ -34,7 +33,7 @@ async function main() {
   console.log(registry.length + ' installed Plugins · ' + registry.flatMap(p => p.methods).length + ' registered methods');
   if (directory) {
     const { calls, missing, catalog, without } = directory;
-    console.log('Recorded Shell · ' + catalog.entries.length + ' operations' + (without ? ' · simulation without ' + without : ''));
+    console.log('Kernel · ' + catalog.source + ' · ' + catalog.entries.filter(row => row.type === 'operation').length + ' operations' + (without ? ' · simulation without ' + without : ''));
     for (const row of calls) {
       console.log((row.listed ? '  listed  ' : '  MISSING ') + row.kind.padEnd(10) + row.name.padEnd(30) + row.capability);
     }

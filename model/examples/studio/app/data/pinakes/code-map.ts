@@ -13,6 +13,7 @@ export type Topic = {
 const studio = 'model/examples/studio/';
 const app = studio + 'app/';
 const sdk = 'model/src/';
+const pinakes = 'model/examples/pinakes/index.ts';
 const direct = 'gds/src/applications/collections/direct/';
 const step = (file: string, anchor: string, note: string): Step => ({ file, anchor, note });
 const section = (title: string, ...steps: Step[]): Section => ({ title, steps });
@@ -52,6 +53,24 @@ const system: Topic[] = [
     ],
   },
   {
+    id: 'apphost', name: 'AppHost', group: 'Codebase',
+    summary: 'Studio hosts Pinakes in its Node.js process. Follow a Directory lookup through Collections or trace the separate native check of the whole Dataset.',
+    sections: [
+      section('Registration and lifetime',
+        step(app + 'server/applications.ts', 'host.register(', 'Register Pinakes with the Studio Directory reader.'),
+        step(sdk + 'execution/application-host.ts', 'async function start()', 'Share the first activation across concurrent requests.'),
+        step(pinakes, 'const directory = read()', 'Build the resident Node table from Studio declarations.'),
+        step(sdk + 'execution/application-host.ts', 'async function deactivate()', 'Release the Application once requests finish.')),
+      section('Resolve a name',
+        step(app + '(host)/runtime/host/actions.ts', 'const monitor = activeMonitor', 'Use the caller’s Monitor session and Collections transport.'),
+        step(pinakes, 'await frames.baseframe.collect', 'Find the Nodes with the requested key.'),
+        step(pinakes, 'await frames.metaframe.collect', 'Select candidates by label when BaseFrame found at least one Node.')),
+      section('Verify the Directory',
+        step(app + 'server/pinakes.ts', 'function loadPinakes()', 'Run the native Dataset check on the same Directory.'),
+        step(app + 'data/pinakes/dataset.ts', 'function verifyDataset(', 'Check each returned binding against its declaration.')),
+    ],
+  },
+  {
     id: 'generation', name: 'Generation', group: 'Concerns',
     summary: 'Studio owns its Controllers. The installer connects Next pages to those Controllers and generates Views for the selected Plugins.',
     sections: [
@@ -85,7 +104,7 @@ const system: Topic[] = [
       section('A live collection', action,
         step(app + 'server/frame-port.ts', 'function framePort', 'Use the Application Server when a token is configured. Otherwise invoke the local CLI.'),
         step(sdk + 'execution/application-rest.ts', 'function connectApplicationServer', 'Send the facade and operation in the URL and remaining input fields as the body.'),
-        step(app + 'server/cli.ts', 'function runCli', 'Pass the request as JSON on standard input to tsjson_cli.'),
+        step(sdk + 'execution/kernel-cli.ts', 'function runKernelCli', 'Pass the request as JSON on standard input to tsjson_cli.'),
         step(direct + 'collect.rs', 'fn run', 'Decode the program and wrap the collector’s result.'),
         step(sdk + 'execution/direct-collect.ts', 'function directCollect', 'Parse the reply against Logic’s schema and run the Frame-specific checks.')),
     ],
@@ -93,10 +112,10 @@ const system: Topic[] = [
 ];
 
 export const summaries: Record<Plugin['id'], string> = {
-  dataframe: 'Design typed columns, filter and project them. Recorded lessons and live collection use separate paths.',
-  baseframe: 'Bind Nodes and Links along a Path. Studies compare BIBFRAME Hubs and finite images. Collect submits the authored walk.',
-  metaframe: 'Propose Features and a Plan. Collection returns admissions, refusals and a table. The browser studies reuse BaseFrame evidence.',
-  logicframe: 'Evaluate claims over documents or use the Language Component to read a supplier question.',
+  dataframe: 'Design typed columns, filter and project them.',
+  baseframe: 'Bind Nodes and Links along a Path. Collect submits the authored walk.',
+  metaframe: 'Propose Features and a Plan. Collection returns admissions, refusals and a table.',
+  logicframe: 'Evaluate claims over documents or use the Language Component to inspect tokens.',
   graphframe: 'Stream selected relationships from an inline graph. The result preserves directed edges, original IDs and multiplicity.',
   algorithms: 'Run PageRank, degree centrality or weakly connected components over the selected GraphFrame.',
   analytics: 'Preview a Form, then evaluate GQL with an optional SML measurement. The Agent checks the linked Form and reads the job receipts.',
@@ -105,9 +124,8 @@ export const summaries: Record<Plugin['id'], string> = {
   model: 'Study Kant’s Workbooks on judgment, categories and experience, or inspect the MVC classes of an installed Plugin.',
   agent: 'Read Kośa Workbooks, examine the evidence for a claim and follow the relations that a proposed revision would affect.',
   monitor: 'Follow Widget activity in the browser and inspect linked Kernel calls. Replay returns recorded evidence without running the Kernel again.',
-  catalog: 'Directory lists Plugin methods. Studio catalogs Frames, Widgets and their server actions. FormServer supplies live or saved entries, with a recorded Shell inventory for offline use.',
+  catalog: 'Browse installed Studio declarations alongside Kernel operations, Frame Components and resources.',
   shell: 'Explore the operations exposed by Catalog and compare their modes with the examples from Doctrine.',
-  suppliers: 'Follow a generated record application from a route to PostgreSQL through Prisma.',
 };
 
 const checks = {
@@ -125,10 +143,10 @@ function verifier(id: keyof typeof checks) {
 const concerns: Topic[] = [
   {
     id: 'form', name: 'Form API', group: 'Concerns',
-    summary: 'Catalog and Analytics share Form operations. Monitor can also simulate and replay them. Check the selected request’s port and mode to identify its source.',
+    summary: 'Catalog and Analytics share Form operations. Monitor can record and replay their exchanges. Check the selected request’s port and mode to identify its source.',
     sections: [
       section('Form dispatch', agent, form,
-        step(app + 'server/monitor.ts', 'class StudioMonitor', 'Wrap the live port or prepare the mock preview.'),
+        step(app + 'server/monitor.ts', 'class StudioMonitor', 'Track calls through the Kernel port and retain completed exchanges for replay.'),
         dispatch,
         step(sdk + 'sdsl/agent-operation.ts', 'const formResults', 'Interpret the response for the corresponding Form operation.')),
     ],
@@ -150,12 +168,8 @@ const concerns: Topic[] = [
   },
   {
     id: 'evidence', name: 'Evidence sources', group: 'Concerns',
-    summary: 'Where did a value come from? The same Studio page can present recordings, local calculations and live Kernel results.',
+    summary: 'Trace a local calculation, a Kernel response or a replay to its source.',
     sections: [
-      section('Recorded and local',
-        step(app + 'data/dataframe/index.ts', 'const recordings', 'Load reviewed fixture data for the DataFrame lessons.'),
-        step(app + 'data/baseframe/index.ts', 'const studies', 'Read the recorded Token walks and surprisal study.'),
-        step(app + 'data/metaframe/design.ts', 'function countWalks', 'Apply browser study rules to the recorded walks.')),
       section('Run a local design',
         step(app + 'data/metaframe/index.ts', 'function functionExample', 'Write the SML function and compare its two applications.'),
         step(app + 'model/metaframe.ts', 'const exampleSource', 'Choose the requested example for the Designer.'),
@@ -202,7 +216,7 @@ function trace(id: Plugin['id']): Section {
       step(app + 'graphics/catalog/grammar.tsx', 'function SpanChart', 'Inspect the chart edges that contribute to a complete reading.'),
       step(app + 'controller/catalog.ts', 'static checkName', 'Send the same grammar to Language for an independent reading.'),
       step(app + 'data/pinakes/methods.ts', 'function methodCatalog', 'Read example inputs from the declarations without contacting the Kernel.'),
-      step(app + 'model/catalog.ts', 'function inspect', 'Select the saved, live or recorded source and report availability.'),
+      step(app + 'model/catalog.ts', 'function inspect', 'Read the current catalog or a requested snapshot and report availability.'),
       agent, form, dispatch);
     case 'shell': return section('Build the manual',
       step(app + 'model/catalog.ts', 'function inspect', 'Read the Catalog and retain its source.'),
@@ -239,17 +253,6 @@ function trace(id: Plugin['id']): Section {
       step(app + 'model/automation.ts', 'if (observation.method', 'Read endpoint IDs through Analytics or GraphFrame. Monitor sees these Kernel calls.'),
       step(app + 'model/automation.ts', 'const counts =', 'Count endpoints in node order and compare with the score vector.'),
       step(app + 'model/automation.ts', 'const frame =', 'Compile the comparison locally. Collecting this new DataFrame is a separate action.'));
-    case 'suppliers': return section('Read and write records',
-      step(sdk + 'graphics/record/page.tsx', 'function RecordPage', 'Render the list or edit screen with the supplied handlers.'),
-      step(app + '(controller)/suppliers/actions.ts', 'function save', 'Send changes through the record controller.'),
-      step(studio + 'prisma/schema.prisma', 'model Supplier', 'Define the PostgreSQL record and unique fields.'),
-      step(app + 'controller/suppliers.ts', 'static async dashboard', 'Open a local Component through the Suppliers Controller.'),
-      step(studio + 'plugin-api.ts', 'overview: operation', 'Validate the grouping, directory and pair counts.'),
-      step(app + 'data/suppliers/dashboard.ts', 'function overview', 'Read addresses and the selected records in one Prisma transaction.'),
-      step(app + 'data/suppliers/locations.ts', 'function summarize', 'Group recognized locations and select the directory page.'),
-      step(app + 'data/suppliers/locations.ts', 'function comparePairs', 'Compare same-location pairs with all possible pairs, then repeat without the selected group.'),
-      step(app + 'data/suppliers/experiment.ts', 'function checkPartners', 'Ask SML for the partners Feature and use it to check the TypeScript pair counts.'),
-      step(app + 'server/sml.ts', 'function smlApi', 'Preview and evaluate a count Model through the handwritten Studio API.'));
     default: return frame(id);
   }
 }
@@ -262,32 +265,29 @@ export function mvcSources(id: Plugin['id']) {
 
 function pluginTopic(plugin: Plugin): Topic {
   const { id, href, name } = plugin;
-  const record = plugin.kind === 'record';
   const [model, view, controller] = mvcSources(id);
   const route = app + '(controller)' + href + '/page.ts';
   const page = section('How the page opens',
     step(studio + id + '.ts', 'export const ', 'Name the Plugin, its route and its Controller class.'),
     step(route, 'function Page', 'Receive the page request and pass it to the controller.'),
-    step(controller.file, record ? 'static async list' : 'static ', 'The Studio Controller selects the Model and View and handles actions.'),
+    step(controller.file, 'static ', 'The Studio Controller selects the Model and View and handles actions.'),
     step(model.file, 'export class ', 'Supply data and operations for this Plugin.'),
     step(view.file, 'export class ', 'Render the selected graphics with the data supplied by the Controller.'));
-  if (!record) page.steps.push(step(app + 'graphics/' + id + '/index.tsx', 'export default', 'Render the specialized Studio tool.'));
+  page.steps.push(step(app + 'graphics/' + id + '/index.tsx', 'export default', 'Render the specialized Studio tool.'));
   return {
-    id, href, name, group: 'section' in plugin ? plugin.section : 'Examples',
+    id, href, name, group: plugin.section,
     summary: summaries[id], methods: Object.keys(operations[id]).map(method => pluginMethodId(id, method)),
     sections: [trace(id), ...(id === 'model' ? [section('Read a Kant Workbook',
       step('reality/src/logos/kant-logic/workbooks.ts', 'function readKant', 'Read General Logic, Transcendental Logic and Logogenesis from the checkout.'),
       step(app + 'model/model.ts', 'static async load', 'Choose a Workbook study or the Plugin inspector.'),
       step(app + 'data/model/kant.ts', 'function kantStudy', 'Select a claim and follow the four branches of the judged object.'),
       step(app + 'graphics/model/reader.tsx', 'function Evidence', 'Show the cited passages and mark out-of-range references.'),
-    )] : []), ...(id === 'logicframe' ? [section('Read a supplier question',
-      step(app + 'data/metaframe/supplier-questions.ts', 'function interpretSupplier', 'Normalize the tokens and require one interpretation.'),
+    )] : []), ...(id === 'logicframe' ? [section('Inspect language processing',
       step('logic/src/schema/collections.ts', 'const GdsLanguageOperations', 'Declare the two Language calls and their results.'),
       step(direct + 'mod.rs', '"language.tokenize"', 'Dispatch language.tokenize and return its name with the result.'),
       step(app + 'data/pinakes/runtime-contract.ts', 'function requestContract', 'Find the Studio method from the recorded Kernel model.'),
       step(sdk + 'execution/language.ts', 'const tokenize', 'Check UTF-8 byte ranges and the start category.'),
       step('gds/src/collections/dataset/language/feature_parser.rs', 'impl Language', 'Read the feature grammar and unify the features of complete readings.'),
-      step(app + 'data/metaframe/supplier-questions.ts', 'function bindSupplier', 'Check the entity type before binding the MetaFrame filter and GQL projection.'),
     )] : []), page],
   };
 }

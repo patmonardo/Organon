@@ -2,7 +2,6 @@ import { z } from 'zod';
 import type { KernelPort } from '@organon/logic';
 import type { AgentResult } from '@sdk/sdsl/agent-operation';
 import { createAgentApi } from '@sdk/sdsl/agent.generated';
-import { resolveRecordList } from '@sdk/sdsl/record-plan';
 import { createStudioApi, type StudioApi } from '../api.generated';
 import { parseScript } from '@sdk/sdsl/dataframe';
 import { parseScript as parseBase } from '@sdk/sdsl/baseframe';
@@ -33,9 +32,6 @@ type Context = { host?: string | null; monitor?: StudioMonitor; kernel?: KernelP
 // Only a trusted caller supplies an execution port.
 export function studioApi({ host = null, monitor, kernel, activityId }: Context = {}) {
   const request = { host, query: {} };
-  const frame = async () => (await import('../model/dataframe')).DataFrameModel.load(request);
-  const base = async () => (await import('@/data/baseframe')).lesson.studies;
-  const repository = async () => (await import('../model/suppliers')).model;
   const state = () => monitor ? JSON.parse(JSON.stringify(monitor.state())) : null;
   const inline = (graph: GraphProgram) => operationPort(graph, host, monitor, kernel, activityId);
   const sml = smlApi(inline);
@@ -86,28 +82,17 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
       async collect(program) {
         return reply(collections().dataframe.collect({ ...applicationScope(), program }));
       },
-      arithmetic: async () => (await frame()).arithmetic,
-      selection: async () => (await frame()).selection,
-      labels: async () => (await frame()).labels,
-      nested: async () => (await frame()).nested,
-      studies: async () => (await frame()).studies,
     },
     baseframe: {
       compile: async ({ script }) => parseBase(script),
       async collect(program) {
         return reply(collections().baseframe.collect({ ...applicationScope(), program }));
       },
-      walks: async () => (await base()).walks,
-      surprisal: async () => (await base()).surprisal,
     },
     metaframe: {
       compile: async ({ script }) => parseMeta(script),
       async collect(program) {
         return reply(collections().metaframe.collect({ ...applicationScope(), program }));
-      },
-      async rows() {
-        const { walks, estimates } = (await import('../model/metaframe')).MetaFrameModel.load(request);
-        return { walks, estimates };
       },
     },
     logicframe: {
@@ -135,21 +120,6 @@ export function studioApi({ host = null, monitor, kernel, activityId }: Context 
       query: input => reply(AnalyticsModel.analyze(inline(input.graph), input)),
     },
     automation: { generate: generateAutomation, run: plan => AutomationModel.execute(api, plan) },
-    suppliers: {
-      async list({ search, page }) {
-        const model = await repository();
-        return model.list(resolveRecordList(model.specification, search, String(page ?? 1)));
-      },
-      find: async ({ id }) => (await repository()).find(id),
-      create: async values => (await repository()).save(null, values),
-      edit: async ({ id, values }) => (await repository()).save(id, values),
-      remove: async ({ id }) => (await repository()).remove(id),
-      async overview(input) {
-        const { form, repository } = await import('../model/suppliers');
-        const { overview } = await import('../data/suppliers/dashboard');
-        return overview(input, sml, repository(), form.route);
-      },
-    },
   });
   // The handwritten server API can evolve independently of the generated Plugin inventory.
   return { ...api, analytics: { ...api.analytics, sml } };

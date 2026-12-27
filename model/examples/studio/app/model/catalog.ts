@@ -3,8 +3,6 @@ import { applicationScope } from '@sdk/execution/application-rest';
 import { cookies } from 'next/headers';
 import { activeMonitor, livePort, localHost, sessionCookie } from '../server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
-import { ShellComponentSchema } from '@sdk/sdsl/shell-component';
-import registry from '@gds/fixtures/collections/shell/shell_components.json';
 import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
 import { framePort, frameTransport } from '../server/frame-port';
@@ -14,27 +12,18 @@ import { methodCatalog } from '../data/pinakes/methods';
 import { registry as installed, requirements } from '../data/pinakes';
 import { pinakesLexicon } from '../data/pinakes/grammar';
 import { studioCatalog } from '../data/pinakes/studio-catalog';
-import { formCatalogSchema } from '@/schema/catalog';
 
-// The recorded Shell supplies operation names and modes, never live Config or resources.
 const purposes: Record<string, string> = { ...descriptions };
 for (const workflow of workflows) {
   for (const call of workflow.calls) purposes[call.name] = call.purpose;
 }
-const recorded = formCatalogSchema.parse({
-  version: 1,
-  entries: registry.map(row => ({ ...ShellComponentSchema.parse(row), type: 'operation', defaults: null })),
-}).entries;
-
-export const recordedShell = { source: 'offline' as const, entries: recorded };
-
 // Only the Studio server selects the Kernel, credentials and catalog scope.
 async function formService() {
   const id = (await cookies()).get(sessionCookie)?.value;
   return createAgentApi(activeMonitor(id)?.liveKernel() ?? livePort).form;
 }
 
-async function inspect(host: string | null, saved: boolean, components: boolean) {
+async function inspect(host: string | null, saved: boolean, resources: boolean) {
   const token = localHost(host) && process.env.ORGANON_APP_TOKEN;
   if (saved) {
     if (token) {
@@ -51,17 +40,15 @@ async function inspect(host: string | null, saved: boolean, components: boolean)
     return { source: 'unreadable' as const, entries: [] };
   }
   if (!token) {
-    // A one-shot CLI can report driver declarations. Session resources and
-    // saved catalogs still require the Application Server.
-    if (!components || !localHost(host)) return recordedShell;
+    if (resources || !localHost(host)) return { source: 'offline' as const, entries: [] };
     try {
       const result = await createAgentApi(framePort(host)).form.catalog(applicationScope());
       if (result.ok) {
-        const entries = result.output.entries.filter(row => row.type === 'component');
-        if (entries.length) return { source: 'live' as const, componentsOnly: true, entries };
+        const entries = result.output.entries.filter(row => row.type === 'operation' || row.type === 'component');
+        return { source: 'cli' as const, entries };
       }
-    } catch { /* Keep the recorded Shell available without the executable. */ }
-    return { source: 'unavailable' as const, entries: recorded };
+    } catch { /* No inventory is available when the CLI fails. */ }
+    return { source: 'unavailable' as const, entries: [] };
   }
   try {
     const form = await formService();
@@ -69,7 +56,7 @@ async function inspect(host: string | null, saved: boolean, components: boolean)
     if (!result.ok) throw result.error;
     return { ...result.output, source: 'live' as const };
   } catch {
-    return { source: 'unavailable' as const, entries: recorded };
+    return { source: 'unavailable' as const, entries: [] };
   }
 }
 
@@ -87,22 +74,35 @@ export class CatalogModel {
     }
   }
 
-  static async directory({ query }: PluginRequest) {
+  static async directory({ host, query }: PluginRequest) {
     const { hol } = await import('../server/finite-image');
     const study = query.query;
+    const { source, entries } = await inspect(host, false, false);
     return {
       directory: {
         query: study === 'coverage' || study === 'registry' || study === 'shared' ||
           study === 'distinct' || study === 'counts' || study === 'methods' ? study : 'entries',
         path: typeof query.entry === 'string' ? query.entry : undefined,
-        registry: installed, requirements, catalog: recordedShell,
+        registry: installed, requirements, catalog: { source, entries: entries.filter(row => row.type === 'operation') },
       },
       hol, transport: frameTransport(),
     } as const;
   }
 
-  static methods() {
-    return methodCatalog();
+  static async workspace(request: PluginRequest) {
+    const { group, view } = request.query;
+    const branch: 'operations' | 'components' | 'resources' | undefined = group === 'components' || group === 'resources' || group === 'operations' ? group
+      : view === 'form' || view === 'saved' ? 'operations' : undefined;
+    // The installed Directory is independent of Kernel availability.
+    const studio = methodCatalog();
+    if (!branch) return { studio, kernel: undefined };
+    const catalog = await CatalogModel.load(request);
+    const entries = catalog.entries.filter(row => {
+      if (branch === 'operations') return row.type === 'operation';
+      if (branch === 'components') return row.type === 'component';
+      return row.type !== 'operation' && row.type !== 'component';
+    });
+    return { studio, kernel: { ...catalog, branch, entries, saved: view === 'saved' } };
   }
 
   static async studio(host: string | null) {
@@ -112,11 +112,12 @@ export class CatalogModel {
 
   static async load({ host, query }: PluginRequest) {
     const initialGroup = typeof query.group === 'string' ? query.group : undefined;
-    const catalog = await inspect(host, query.view === 'saved', initialGroup === 'components');
+    const catalog = await inspect(host, query.view === 'saved', initialGroup === 'resources');
     const initialFrame = initialGroup === 'components' && typeof query.frame === 'string' ? query.frame : '';
     const datasetSource = 'datasetSource' in catalog ? catalog.datasetSource : undefined;
-    return { ...catalog, purposes, initialGroup, initialFrame, datasetSource };
+    return { ...catalog, purposes, initialFrame, datasetSource };
   }
 }
 
 export type Catalog = Awaited<ReturnType<typeof CatalogModel.load>>;
+export type Workspace = Awaited<ReturnType<typeof CatalogModel.workspace>>;

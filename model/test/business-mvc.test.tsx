@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, it, vi } from 'vitest';
 import { bindRecord, scaffoldRecord, type RecordStore, type Row } from '../src/generator';
 import { form as supplierForm } from '../workbench/app/model/suppliers';
-import { suppliers } from '../examples/studio/suppliers';
+import { workbench } from '../workbench/idea';
 import { jsonStore } from '../src/generator/component/json-store';
 
 vi.mock('next/navigation', () => ({
@@ -94,11 +94,14 @@ it('checks a directly bound Form before creating a View or accessing data', () =
   expect(store.read).not.toHaveBeenCalled();
 });
 
-it('previews the Studio Prisma Component against a local store without changing its declaration', () => {
+it('previews a Prisma Component against a local store without changing its declaration', () => {
+  const record = workbench.components[0];
+  if (record.kind !== 'record') throw new Error('Expected a Workbench record.');
+  const suppliers = { ...record, store: { provider: 'prisma' as const, initial: record.store.initial } };
   const store = { read: vi.fn(() => suppliers.store.initial), replace: vi.fn() };
   const preview = bindRecord(suppliers, store);
   expect(preview.route).toBe(suppliers.route);
-  expect(preview.design.view.table.layout.addButton?.href).toBe('/suppliers/create');
+  expect(preview.design.view.table.layout.addButton?.href).toBe('/samples/suppliers/create');
   expect(preview.context().schema.id).toBe(suppliers.record.id);
   expect(store.read).not.toHaveBeenCalled();
   expect(preview.controller.open([], 'orders@alder')).toMatchObject({ count: 1 });

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { suppliers } from '../examples/studio/suppliers';
+import { workbench } from '../workbench/idea';
 import { RecordConflict, RepositoryModel } from '../src/data/record-repository';
 import { repositoryController } from '../src/execution/record-controller';
 import { prismaSchema } from '../src/generator/prisma';
 import { RecordRepositorySchema, RecordSpecSchema } from '../src/sdsl/record-model';
 
-const supplier = suppliers.record;
+const record = workbench.components[0];
+if (record.kind !== 'record') throw new Error('Expected a Workbench record.');
+const supplier = RecordSpecSchema.parse(record.record);
 const entry = { id: 'entry', label: 'Entry', identity: 'increment' };
 const reference = {
   id: 'supplierId', modelId: 'entry', label: 'Supplier', required: true,

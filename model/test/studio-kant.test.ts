@@ -62,8 +62,8 @@ it('keeps local Workbook selection separate from the existing Plugin inspector',
     expect((await ModelerModel.load({ host, query: { entry: '../concept.md' } })).error).toMatch(/Unknown/);
     expect((await ModelerModel.load({ host, query: { claim: ['bad'] } })).error).toMatch(/Unknown/);
     expect((await ModelerModel.load({ host: 'example.org', query: {} })).error).toMatch(/local Studio/);
-    const inspector = await ModelerModel.load({ host, query: { plugin: 'suppliers' } });
-    expect(inspector.selected?.id).toBe('suppliers');
+    const inspector = await ModelerModel.load({ host, query: { plugin: 'baseframe' } });
+    expect(inspector.selected?.id).toBe('baseframe');
   } finally {
     cwd.mockRestore();
   }

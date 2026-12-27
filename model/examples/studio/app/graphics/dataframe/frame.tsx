@@ -18,8 +18,7 @@ type FrameProps = {
   select: (row: number, column: number) => void;
 };
 
-// The host owns selection. A graph trace and an arithmetic lesson can both
-// follow a cell without this table knowing what either host does with it.
+// The host owns selection and any trace for the selected cell.
 export function FrameTable({ label, columns, rows, rowLabels, rowHeading, index, column, select }: FrameProps) {
   return <div className="overflow-x-auto">
     <table aria-label={label} className="w-full text-left text-sm tabular-nums">

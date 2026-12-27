@@ -1,6 +1,6 @@
 # Studio code review · 23 December 2026
 
-This review follows Studio into the Agent, Logic and Rust Kernel. It asks which design produced a call, what the Kernel actually did, and how much of the result the Agent can justify. The Runtime Browser mapped 14 installed Plugins and 44 registered methods at the time of review. See [Pinakes](README.md#pinakes--organon-directory) for the current inventory. Finding 2 was resolved on 26 December.
+This review follows Studio into the Agent, Logic and Rust Kernel. It asks which design produced a call, what the Kernel actually did, and how much of the result the Agent can justify. The Runtime Browser mapped 14 installed Plugins and 44 registered methods at the time of review. See [Pinakes CLI](README.md#pinakes-cli) for the current inventory. Finding 2 was resolved on 26 December.
 
 ## Findings in priority order
 
@@ -52,11 +52,10 @@ Open **Runtime → Code map**. Select a concern or Plugin, narrow the view by pa
 | --- | --- | --- |
 | Generation | [Application Idea](../studio.ts) → [templates](../../src/generator/template/typescript.ts) → [generated bindings](app/api.generated.ts) → [handwritten handlers](app/server/plugin-api.ts) | File generation and local compilation run outside Kernel dispatch. |
 | Collections dispatch | [Logic declarations](../../../logic/src/schema/collections.ts) → [generator](../../generate-agent.ts) → [Agent methods](../../src/sdsl/agent.generated.ts) and [Rust router](../../../gds/src/applications/collections/direct/mod.rs) | Collect the five sample programs and compare each model ID with its dispatch arm. |
-| Evidence sources | [BaseFrame recordings](app/data/baseframe/index.ts) → [MetaFrame study](app/data/metaframe/design.ts) | Compare the local study with a live MetaFrame collection. |
+| Evidence sources | [Local RSX evaluation](app/data/metaframe/rsx.ts) and [Frame collection](app/server/frame-port.ts) | Local evaluation stays in the editor. The wire can observe a dispatched collection. |
 | Algorithms | [Selection](operation-graph.ts) → [operation port](app/server/operation-port.ts) → [Rust service](../../../gds/src/applications/algorithms/service.rs) | The CLI’s graph installation is internal to a batch. Monitor records the enclosing operation. |
 | Analytics | [GQL Form](../../src/sdsl/analytics-gql.ts) → [preview and evaluation](app/model/analytics.ts) → [GQL](../../../gds/src/collections/graphframe/plugins/gql.rs) and [SML](../../../gds/src/shell/sml.rs) | Compare the linked Form ID, job status and individual Feature decisions. |
 | Automation | [Task and plan](automation.ts) → [execution](app/model/automation.ts) → [DataFrame compiler](../../src/sdsl/dataframe/script.ts) | Degree plus Form preview/evaluate, or degree plus GraphFrame collect. The final compile is local. |
-| Suppliers | [Record Model](app/model/suppliers.ts) → [Prisma schema](prisma/schema.prisma) → [dashboard transaction](app/data/suppliers/dashboard.ts) | PostgreSQL reads follow a separate path from Kernel calls. |
 
 ### Live evidence and limits
 

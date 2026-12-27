@@ -9,7 +9,7 @@ import { methodHref } from '@/data/pinakes/entries';
 const caption = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
 const link = 'text-sm font-medium text-blue-700 hover:underline';
 const modes = {
-  Recording: 'Recorded data', Kernel: 'Kernel operation', Studio: 'Local Studio', Export: 'Export only', Maxima: 'Local Maxima',
+  Kernel: 'Kernel operation', Studio: 'Local Studio', Export: 'Export only', Maxima: 'Local Maxima',
 };
 type Entry = WidgetCatalogModel['widgets'][number];
 

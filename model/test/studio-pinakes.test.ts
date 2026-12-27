@@ -4,6 +4,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ApplicationHost } from '../src/execution/application-host';
+import { applicationScope } from '../src/execution/application-rest';
+import { createAgentApi } from '../src/sdsl/agent.generated';
+import { pinakes as directoryApp } from '../examples/pinakes';
+import { framePort } from '../examples/studio/app/server/frame-port';
 import { studioDataset, verifyDataset, type StudioDataset } from '../examples/studio/app/data/pinakes/dataset';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { readImage, runImage } from '../examples/studio/app/data/pinakes/identity';
@@ -24,7 +29,7 @@ import { coverageStudy, entryStudy, registrationStudy, sharedMethods, sharedMeth
 import recording from '../../gds/fixtures/collections/shell/shell_components.json';
 
 const catalog = {
-  source: 'offline' as const,
+  source: 'saved' as const,
   entries: formCatalogSchema.parse({
     version: 1,
     entries: recording.map(row => ({
@@ -57,9 +62,9 @@ it('inspects Studio through model.inspect and keeps local Components under their
     expect(self?.mvc.map(c => [c.role, c.symbol, c.generated])).toEqual([
       ['Model', 'ModelerModel', false], ['View', 'ModelerView', true], ['Controller', 'ModelerController', false],
     ]);
-    const suppliers = await model.inspect({ plugin: 'suppliers' });
-    expect(suppliers?.components).toMatchObject([{ id: 'suppliers.dashboard', href: '/suppliers/dashboard' }]);
-    expect(suppliers?.mvc[0]).toMatchObject({ symbol: 'SupplierModel', generated: true });
+    const catalog = await model.inspect({ plugin: 'catalog' });
+    expect(catalog?.components).toContainEqual(expect.objectContaining({ id: 'catalog.grammar', href: '/catalog/grammar' }));
+    expect(await model.inspect({ plugin: 'suppliers' })).toBeNull();
   } finally {
     cwd.mockRestore();
   }
@@ -92,7 +97,7 @@ it('keeps both consumers of one capability and preserves the observed source', (
   expect(() => pinakes(catalog, 'pagerank@typo')).toThrow(/listed requirement/);
 });
 
-it.each(['empty', 'unreadable'] as const)('does not turn %s evidence into missing capabilities', source => {
+it.each(['offline', 'unavailable', 'empty', 'unreadable'] as const)('does not turn %s evidence into missing capabilities', source => {
   expect(() => pinakes({ source, entries: [] })).toThrow(/No Catalog observation/);
 });
 
@@ -113,11 +118,11 @@ it('walks the installed Directory one level at a time in either direction', () =
   const root = entryStudy(tree, '/studio');
   expect(root.expected).toEqual(registry.map(p => ({ entry: p.id, path: '/studio/' + p.id })));
   expect(root.program.path.links[0]).toMatchObject({ kind: 'CONTAINS', direction: 'outgoing' });
-  const plugin = entryStudy(tree, '/studio/suppliers');
-  expect(plugin.expected).toContainEqual({ entry: 'suppliers.dashboard', path: '/studio/suppliers/dashboard' });
-  const owner = entryStudy(tree, '/studio/suppliers/dashboard');
+  const plugin = entryStudy(tree, '/studio/catalog');
+  expect(plugin.expected).toContainEqual({ entry: 'catalog.grammar', path: '/studio/catalog/grammar' });
+  const owner = entryStudy(tree, '/studio/catalog/grammar');
   expect(owner.program.path.links[0].direction).toBe('incoming');
-  expect(owner.expected).toEqual([{ entry: 'suppliers', path: '/studio/suppliers' }]);
+  expect(owner.expected).toEqual([{ entry: 'catalog', path: '/studio/catalog' }]);
   expect(parseScript(owner.script)).toEqual(owner.program);
   expect(owner.program.nodes).toEqual(root.program.nodes);
   expect(owner.program.links).toEqual(root.program.links);
@@ -148,10 +153,10 @@ it('retains competing owners until unification and requires full coverage', () =
   expect(result.readings[0].features.OWNER).toBe('baseframe');
   expect(parseName(words, 'baseframe.collect', 'Top down').cells).toBeLessThan(result.cells);
   for (const mode of ['Bottom up', 'Top down'] as const) {
-    const wrong = parseName(words, 'catalog.dashboard', mode);
-    expect(wrong.conflicts).toEqual([{ expected: 'catalog', actual: 'suppliers' }]);
-    for (const name of ['catalog.dashboard', 'dashboard', 'supplier-dashboard', 'suppliers..dashboard',
-      'suppliers.dashboard.', 'Suppliers', 'suppliers1', 'suppliers ', 'suppliers/overview', '']) {
+    const wrong = parseName(words, 'baseframe.grammar', mode);
+    expect(wrong.conflicts).toEqual([{ expected: 'baseframe', actual: 'catalog' }]);
+    for (const name of ['baseframe.grammar', 'grammar', 'catalog-grammar', 'catalog..grammar',
+      'catalog.grammar.', 'Catalog', 'catalog1', 'catalog ', 'catalog/grammar', '']) {
       expect(parseName(words, name, mode).readings, name).toEqual([]);
     }
   }
@@ -202,6 +207,28 @@ it.skipIf(!existsSync(native))('replays Pinakes in Oculus, saves its Frames and 
 }, 30000);
 
 const cli = fileURLToPath(new URL('../../target/debug/tsjson_cli', import.meta.url));
+it.skipIf(!existsSync(cli))('shares one Pinakes activation across two real Frame lookups', async () => {
+  vi.stubEnv('ORGANON_TSJSON_CLI', cli);
+  vi.stubEnv('ORGANON_APP_TOKEN', '');
+  try {
+    const host = new ApplicationHost();
+    const app = host.register(directoryApp(studioDataset));
+    const { collections } = createAgentApi(framePort('localhost'));
+    const resolve = (label: string) => app.run('Resolve name', api =>
+      api.resolve(collections, applicationScope(), { key: 'baseframe.collect', label }));
+    const requests = Promise.all([resolve('Method'), resolve('Action')]);
+    await expect(app.deactivate()).rejects.toThrow(/busy/);
+    const [method, action] = await requests;
+    expect(method.matches).toEqual([{ kind: 'Method', path: '/studio/baseframe/collect' }]);
+    expect(action.matches).toEqual([{ kind: 'Action', path: '/studio/baseframe/actions/collect' }]);
+    expect(host.inspect()[0].events.filter(e => e.action === 'Activate' && e.outcome === 'completed')).toHaveLength(1);
+    await app.deactivate();
+    expect(app.status().state).toBe('inactive');
+    expect((await resolve('Widget')).matches).toEqual([]);
+    expect(app.status().state).toBe('active');
+  } finally { vi.unstubAllEnvs(); }
+}, 30000);
+
 it.skipIf(!existsSync(cli))('checks the generated Directory grammar against Rust Language', async () => {
   vi.stubEnv('ORGANON_TSJSON_CLI', cli);
   vi.stubEnv('ORGANON_APP_TOKEN', '');
@@ -209,7 +236,7 @@ it.skipIf(!existsSync(cli))('checks the generated Directory grammar against Rust
     const api = studioApi({ host: 'localhost' });
     const words = pinakesLexicon(registry);
     const names = [...directoryEntries(registry).entries.values()].filter(e => e.parent).map(e => e.id);
-    for (const text of [...names, 'catalog.dashboard', 'supplier-dashboard', 'baseframe.grammar']) {
+    for (const text of [...names, 'catalog.unknown', 'catalog-grammar', 'baseframe.grammar']) {
       const chart = parseName(words, text, 'Bottom up');
       const result = await api.logicframe.parse(grammarProgram(words, text));
       if (!result.ok) throw new Error(JSON.stringify(result.error));
@@ -302,10 +329,10 @@ it('joins declared API methods to Directory paths and only runs installed Direct
   expect(examples.map(e => e.id)).toEqual(['dataframe.collect', 'baseframe.collect', 'metaframe.collect',
     'logicframe.collect', 'graphframe.collect']);
   expect(frameExample('unknown.collect')).toBeUndefined();
-  expect(methods.find(m => m.id === 'suppliers.overview')?.path).toBe('/studio/suppliers/overview');
+  expect(methods.find(m => m.id === 'baseframe.collect')?.path).toBe('/studio/baseframe/collect');
   expect(methods.find(m => m.id === 'baseframe.compile')?.contracts).toEqual([]);
   expect(methods.find(m => m.id === 'analytics.query')?.contracts).toContainEqual({
-    api: 'Direct Form', model: 'gds.form_eval.preview',
+    api: 'Form Evaluation', model: 'gds.form_eval.preview',
   });
 });
 
@@ -321,13 +348,9 @@ it('accounts for each declared method once on both axes of the Catalog map and m
       expect(findMethods(owned, '', source.name)).toHaveLength(count);
     }
   }
-  // Full text includes the MetaFrame method that reads BaseFrame evidence.
-  expect(findMethods(methods, 'BaseFrame', 'Recording').map(m => m.id)).toEqual([
-    'baseframe.walks', 'baseframe.surprisal', 'metaframe.rows',
-  ]);
-  const base = methods.filter(m => m.plugin === 'baseframe');
-  expect(findMethods(base, '', 'Recording').map(m => m.id)).toEqual(['baseframe.walks', 'baseframe.surprisal']);
-  expect(findMethods(methods, '/studio/suppliers/overview', '').map(m => m.id)).toEqual(['suppliers.overview']);
+  expect(methods.filter(m => m.source === 'Recording')).toEqual([]);
+  expect(methods.filter(m => m.plugin === 'baseframe').map(m => m.id)).toEqual(['baseframe.compile', 'baseframe.collect']);
+  expect(findMethods(methods, '/studio/baseframe/collect', '').map(m => m.id)).toEqual(['baseframe.collect']);
 });
 
 it('separates a shared method name from a shared Kernel contract', () => {
@@ -347,9 +370,9 @@ it('separates a shared method name from a shared Kernel contract', () => {
   expect(members('Direct Collect').sort()).toEqual([
     ...examples.map(e => e.id), 'logicframe.tokenize', 'logicframe.parse', 'logicframe.wordIndex',
   ].sort());
-  expect(members('Direct Form')).toEqual([
-    'catalog.catalog', 'catalog.savedCatalog', 'catalog.saveCatalog', 'catalog.preview', 'catalog.evaluate',
-    'analytics.preview', 'analytics.query',
+  expect(members('Form Catalog')).toEqual(['catalog.catalog', 'catalog.savedCatalog', 'catalog.saveCatalog']);
+  expect(members('Form Evaluation')).toEqual([
+    'catalog.preview', 'catalog.evaluate', 'analytics.preview', 'analytics.query',
   ]);
   expect(findMethods(methods, 'Direct Collect language.tokenize', '').map(m => m.id)).toEqual(['logicframe.tokenize']);
 });

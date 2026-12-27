@@ -1,7 +1,9 @@
 # @organon/model
 
-The [Organon Platform Manager design](OPM.md) proposes a common way to
-inspect and check Studio and Workbench.
+The [Catalog reboot plan](doc/catalog-reboot.md) records how to separate
+Directory, Catalog, Runtime and Monitor from Studio.
+Run [Pinakes independently](examples/pinakes/README.md)
+to inspect a Directory lookup through BaseFrame and MetaFrame.
 
 Start in the [Workbench](workbench/README.md). Its Relation Study and Suppliers
 use the same [TypeScript Application Generator](src/generator/application/idea.ts).
@@ -15,24 +17,10 @@ the Rust generators or shared components. See [build scopes](examples/README.md#
 
 ## Follow a Record Plan through the Agent
 
-The [Workbench Suppliers declaration](workbench/idea.ts) and
-[Studio Suppliers declaration](examples/studio/suppliers.ts) use the same
+The [Workbench Suppliers declaration](workbench/idea.ts) uses the
 [Business Form schema](src/sdsl/idea.ts). The Application Generator validates
 each Component before emitting source. [bindRecord](src/generator/scaffold/record.ts)
 accepts a Form and a local store for trying the same design in memory.
-For example, preview the Prisma Component from a script in `model/` without opening a connection.
-
-```ts
-import { suppliers } from './examples/studio/suppliers';
-import { bindRecord } from './src/generator';
-
-const preview = bindRecord(suppliers, {
-  read: () => suppliers.store.initial,
-  replace: () => { throw new Error('Read-only preview'); },
-});
-console.log(preview.design.controller.bindings);
-console.log(preview.controller.open([], 'orders@alder'));
-```
 
 For example, restrict the `search` Plan to `featureIds: ['name']`.
 [recordPlanAccess](src/sdsl/record-plan.ts) supplies those reads to the

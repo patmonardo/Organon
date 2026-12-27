@@ -5,7 +5,7 @@ export type Observation = Awaited<ReturnType<StudioApi['catalog']['read']>>;
 
 // Studio and the CLI compare the same declarations without changing the observation.
 export function compare(requirements: readonly Requirement[], catalog: Observation, without?: string) {
-  if (catalog.source === 'empty' || catalog.source === 'unreadable') {
+  if (catalog.source !== 'live' && catalog.source !== 'cli' && catalog.source !== 'saved') {
     throw new Error('No Catalog observation to compare (' + catalog.source + ').');
   }
   const listed = new Set(catalog.entries.flatMap(entry => entry.type === 'operation'

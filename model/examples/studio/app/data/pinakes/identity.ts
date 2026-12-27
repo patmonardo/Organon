@@ -1,11 +1,11 @@
-// A finite SML fragment shared by the Directory, Hub and integer studies.
+// A finite SML fragment shared by the Directory and integer studies.
 // The RSX image groups retain the inverse images as evidence for the count.
 export type Projections<T> = Record<string, (item: T) => string>;
 type Image = readonly ['image', string, 'P'];
 
 export function readImage(source: string): Image {
   const match = /^([a-zA-Z_]\w*)\s*\[\s*P\s*\]$/.exec(source.trim());
-  if (!match) throw new Error('Use a projection of P such as hub[P].');
+  if (!match) throw new Error('Use a projection of P such as square[P].');
   return ['image', match[1], 'P'];
 }
 

@@ -1,16 +1,18 @@
+import type { Workspace } from '@/model/catalog';
 import { widgetHref } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowTopRightOnSquareIcon, ChevronRightIcon, CodeBracketIcon, CubeIcon, FolderIcon, FolderOpenIcon,
-  MagnifyingGlassIcon, Squares2X2Icon, XMarkIcon, QueueListIcon, BoltIcon, ShareIcon,
+  MagnifyingGlassIcon, Squares2X2Icon, XMarkIcon, CommandLineIcon, CubeTransparentIcon, CircleStackIcon,
 } from '@heroicons/react/24/outline';
 import { entryHref, methodHref, runtimeHref } from '@/data/pinakes/entries';
 import { action, eyebrow, findMethods, methodGroups, relatedMethods, type Directory, type Member, type Plugin } from './entries';
 import { DirectorySeal, Relationships, SourceMark } from './relationships';
+import { branches, branchHref, KernelCatalog } from './kernel';
 
-export type MethodCatalog = Directory;
+const icons = { operations: CommandLineIcon, components: CubeTransparentIcon, resources: CircleStackIcon };
 const small = eyebrow + ' text-slate-500';
 const primary = 'inline-flex items-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-800';
 const item = 'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-slate-100 aria-[current=page]:bg-blue-100 aria-[current=page]:font-semibold aria-[current=page]:text-blue-800';
@@ -19,9 +21,9 @@ type Navigate = (path: string) => void;
 const pluginHref = (id: string) => '/catalog?plugin=' + encodeURIComponent(id);
 const sourceHref = (source: string) => '/catalog?source=' + encodeURIComponent(source);
 
-function DirectoryTree({ model, plugin, method, navigate, selected, groups }: {
+function CatalogTree({ model, plugin, method, navigate, filtering, kernel }: {
   model: Directory; plugin?: Plugin; method?: Member; navigate: Navigate;
-  selected?: string; groups: ReturnType<typeof methodGroups>;
+  filtering: boolean; kernel: Workspace['kernel'];
 }) {
   const [sections, setSections] = useState<string[]>([plugin?.section ?? 'Design']);
   const [expanded, setExpanded] = useState<string[]>(plugin ? [plugin.id] : []);
@@ -41,8 +43,8 @@ function DirectoryTree({ model, plugin, method, navigate, selected, groups }: {
       }
     }
   }, [plugin, method, expanded, sections]);
-  return <nav ref={tree} aria-label="Directory tree" className="max-h-80 space-y-2 overflow-y-auto p-3 @[54rem]/studio:max-h-[44rem]">
-    <button onClick={() => navigate('/catalog')} aria-current={!plugin && !selected ? 'page' : undefined} className={item}>
+  return <nav ref={tree} aria-label="Catalog tree" className="max-h-80 space-y-2 overflow-y-auto p-3 @[54rem]/studio:max-h-[44rem]">
+    <button onClick={() => navigate('/catalog')} aria-current={!plugin && !filtering && !kernel ? 'page' : undefined} className={item}>
       <Squares2X2Icon className="size-5 text-blue-700" />{model.root.name}
       <span className="ml-auto text-xs text-slate-500">{model.plugins.length}</span>
     </button>
@@ -79,14 +81,13 @@ function DirectoryTree({ model, plugin, method, navigate, selected, groups }: {
       })}
     </div>)}
     <div className="border-t border-slate-200 pt-4">
-      <h3 className={small + ' mb-2 px-2'}>Method groups</h3>
-      {groups.map(group => {
-        const Icon = group.id === 'all' ? QueueListIcon : group.id === 'shared' ? ShareIcon : BoltIcon;
-        return <button key={group.id} onClick={() => navigate('/catalog?set=' + group.id)}
-          aria-current={selected === group.id ? 'page' : undefined} className={item}>
-          <Icon className="size-4 text-slate-500" />{group.label}
-          <span className="ml-auto text-xs tabular-nums text-slate-500">{group.items.length}</span>
-        </button>;
+      <h3 className={small + ' mb-2 px-2'}>Kernel · Form Catalog</h3>
+      {(Object.keys(branches) as (keyof typeof branches)[]).map(branch => {
+        const Icon = icons[branch];
+        return <Link key={branch} href={branchHref(branch, !!kernel?.saved)} prefetch={false}
+          aria-current={kernel?.branch === branch ? 'page' : undefined} className={item}>
+          <Icon className="size-4 text-blue-700" />{branches[branch]}
+        </Link>;
       })}
     </div>
   </nav>;
@@ -142,7 +143,7 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
     {!!peers.length && <div className="space-y-2">
       <h3 className="font-semibold">Same name in other Plugins</h3>
       {links(peers)}
-      {method.name === 'collect' && <Link className={action} href="/catalog?view=gql&query=counts">Count shared methods in GQL →</Link>}
+      {method.name === 'collect' && <Link className={action} href="/catalog?view=gql&query=counts">Count shared methods →</Link>}
     </div>}
     <details className="rounded-lg border border-slate-200">
       <summary className="cursor-pointer p-3 font-semibold">Example request · TSJSON</summary>
@@ -151,10 +152,12 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
   </>;
 }
 
-export function PinakesCatalog({ model }: { model: Directory }) {
+export function CatalogWorkspace({ studio: model, kernel }: Workspace) {
+  const router = useRouter();
   const params = useSearchParams();
-  const [query, search] = useState(params.get('q') ?? '');
-  useEffect(() => { search(params.get('q') ?? ''); }, [params]);
+  const initial = kernel?.initialFrame ?? params.get('q') ?? '';
+  const [query, search] = useState(initial);
+  useEffect(() => { search(initial); }, [initial]);
   const [showTree, toggle] = useState(false);
   const source = params.get('source') ?? '';
   const method = model.methods.find(m => m.id === params.get('method'));
@@ -171,7 +174,17 @@ export function PinakesCatalog({ model }: { model: Directory }) {
   const Icon = method ? CodeBracketIcon : CubeIcon;
 
   const top = useRef<HTMLDivElement>(null);
+  function filterMethods(methodSet: string, methodSource: string) {
+    const url = new URL('/catalog', location.origin);
+    if (query) url.searchParams.set('q', query);
+    if (methodSet) url.searchParams.set('set', methodSet);
+    if (methodSource) url.searchParams.set('source', methodSource);
+    if (plugin && source && !methodSet) url.searchParams.set('plugin', plugin.id);
+    window.history.pushState(null, '', url);
+    toggle(false);
+  }
   function navigate(href: string) {
+    if (kernel) return router.push(href);
     if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView();
     // Preserve a search when following a result and going Back.
     const previous = new URL(location.href);
@@ -187,33 +200,32 @@ export function PinakesCatalog({ model }: { model: Directory }) {
     <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-50/70 p-3">
       <div className="relative min-w-0 flex-1 basis-60">
         <MagnifyingGlassIcon className="absolute left-3 top-2.5 size-5 text-slate-500" />
-        <input type="search" aria-label="Search Plugin methods" value={query} onChange={e => { search(e.target.value); toggle(false); }}
-          placeholder="Find a method, path or Kernel model" className="h-10 w-full rounded-lg border-slate-300 pl-10 text-sm" />
+        <input type="search" aria-label={kernel ? 'Search ' + branches[kernel.branch] : 'Search Plugin methods'} value={query} onChange={e => { search(e.target.value); toggle(false); }}
+          placeholder={kernel ? 'Search ' + branches[kernel.branch].toLowerCase() : 'Find a method, path or Kernel model'} className="h-10 w-full rounded-lg border-slate-300 pl-10 text-sm" />
       </div>
-      <select aria-label="Method source" value={source} onChange={event => {
-        const value = event.target.value;
-        const url = new URL('/catalog', location.origin);
-        if (query) url.searchParams.set('q', query);
-        if (group) url.searchParams.set('set', group.id);
-        if (plugin && source) url.searchParams.set('plugin', plugin.id);
-        if (value) url.searchParams.set('source', value);
-        window.history.pushState(null, '', url);
-        toggle(false);
-      }} className="h-10 rounded-lg border-slate-300 text-sm">
-        <option value="">All sources</option>
-        {[...new Set(model.methods.map(m => m.source))].sort().map(name => <option key={name}>{name}</option>)}
-      </select>
+      {!kernel && <>
+        <select aria-label="Method group" value={group?.id ?? ''}
+          onChange={event => filterMethods(event.target.value, source)} className="h-10 rounded-lg border-slate-300 text-sm">
+          <option value="">Method group</option>
+          {groups.map(g => <option key={g.id} value={g.id}>{g.label}</option>)}
+        </select>
+        <select aria-label="Method source" value={source} onChange={event => filterMethods(group?.id ?? '', event.target.value)}
+          className="h-10 rounded-lg border-slate-300 text-sm">
+          <option value="">All sources</option>
+          {[...new Set(model.methods.map(m => m.source))].sort().map(name => <option key={name}>{name}</option>)}
+        </select>
+      </>}
       <button className={action + ' @[54rem]/studio:hidden'} aria-expanded={showTree} onClick={() => toggle(!showTree)}>
         <FolderOpenIcon className="size-5" />Browse tree
       </button>
     </div>
     <div className="grid @[54rem]/studio:grid-cols-[15.5rem_minmax(0,1fr)]">
       <div className={'border-slate-200 bg-slate-50/60 @[54rem]/studio:block @[54rem]/studio:border-r ' + (showTree ? 'border-b' : 'hidden')}>
-        <DirectoryTree model={model} plugin={filtering ? undefined : plugin} method={filtering ? undefined : method}
-          groups={groups} selected={group?.id ?? (filtering ? 'search' : undefined)} navigate={navigate} />
+        <CatalogTree model={model} plugin={filtering || kernel ? undefined : plugin} method={filtering || kernel ? undefined : method}
+          filtering={filtering} kernel={kernel} navigate={navigate} />
       </div>
       <article className="min-w-0 space-y-5 p-4 @[40rem]/studio:p-6">
-        {filtering ? <>
+        {kernel ? <KernelCatalog model={kernel} query={query} setQuery={search} /> : filtering ? <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{source && plugin && plugin.name + ' · '}{group?.label ?? ((source || 'All') + ' methods')} <span className="ml-1 text-sm font-normal text-slate-500" aria-live="polite">{found.length} of {model.methods.length}</span></h2>
             <button className={action} onClick={() => navigate('/catalog')}><XMarkIcon className="size-4" />Clear filters</button>
@@ -226,7 +238,7 @@ export function PinakesCatalog({ model }: { model: Directory }) {
             <button onClick={() => navigate('/catalog')} className="hover:text-blue-700">{model.root.name}</button>
             <ChevronRightIcon className="size-3" /><button onClick={() => openPlugin(plugin.id)} className="hover:text-blue-700">{plugin.name}</button>
             {method && <><ChevronRightIcon className="size-3" /><span>{method.name}</span></>}
-            <Link className={action + ' ml-auto'} href={entryHref(path)}>View in GQL <ArrowTopRightOnSquareIcon className="size-4" /></Link>
+            <Link className={action + ' ml-auto'} href={entryHref(path)}>Open in Query <ArrowTopRightOnSquareIcon className="size-4" /></Link>
           </nav>
           <header className="space-y-3 border-b border-slate-200 pb-5">
             <div className="flex items-center gap-3">
@@ -262,7 +274,7 @@ export function PinakesCatalog({ model }: { model: Directory }) {
               <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-blue-100">
                 <span><strong className="text-white">{model.plugins.length}</strong> Plugins</span>
                 <button onClick={() => navigate('/catalog?set=all')} className="hover:underline"><strong className="text-white">{model.methods.length}</strong> methods</button>
-                <Link className="font-medium text-teal-200 hover:underline" href={entryHref(path)}>View in GQL →</Link>
+                <Link className="font-medium text-teal-200 hover:underline" href={entryHref(path)}>Open in Query →</Link>
               </div>
             </header>
             <Relationships directory={model} openPlugin={openPlugin}

@@ -8,7 +8,7 @@ const link = 'font-medium text-cyan-800 hover:underline';
 export function CodeMap({ data }: { data: CodeMapModel }) {
   const { current, topics, groups, model, related, packages, selected, sections, available, sources } = data;
   return <main className="mx-auto w-full max-w-6xl space-y-5">
-    <RuntimeNav active="Code map" />
+    <RuntimeNav active="map" local={data.local} />
     <div className="grid gap-6 @3xl/studio:grid-cols-[11rem_minmax(0,1fr)]">
       <form className="flex items-center gap-2 @3xl/studio:hidden" action="/runtime/map">
         <select key={current.id} name="topic" aria-label="Code map topic" defaultValue={current.id}
@@ -35,6 +35,7 @@ export function CodeMap({ data }: { data: CodeMapModel }) {
         <header className="space-y-3 rounded-xl bg-slate-50 p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl font-semibold tracking-tight">{current.name}</h2>
+            {data.local && current.id === 'apphost' && <Link href="/runtime/host" prefetch={false} className={link + ' text-sm'}>Open AppHost →</Link>}
             {current.href && <Link href={current.href} prefetch={false} className={link + ' text-sm'}>Open {current.name} →</Link>}
           </div>
           {model && <p className="text-sm text-slate-600">Kernel model · <code className="[overflow-wrap:anywhere]">{model}</code>

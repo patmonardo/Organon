@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createContext, useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import {
   ArrowsPointingOutIcon, ChevronRightIcon, ForwardIcon, PauseIcon, PlayIcon,
   SignalIcon, TrashIcon, XMarkIcon,
@@ -12,16 +12,7 @@ import { methodHref, runtimeHref } from '@/data/pinakes/entries';
 import type { StudioMonitor, WireCommand, WireState } from '@/server/monitor';
 import { widgetActivity } from '@/data/monitor/widget-activity';
 import { WidgetRecorder, WidgetTimeline } from './widgets';
-
-const Console = createContext<{
-  views: ReactNode;
-  content: ReactNode;
-  studio: boolean;
-  connected: boolean;
-  paused: boolean;
-  watch: string;
-  control: (command: WireCommand | 'example', method?: string) => Promise<void>;
-} | null>(null);
+import { Console } from './console';
 
 export function MonitorConsole({ examples, method, targets, watch }: {
   examples: { id: string; title: string }[];
@@ -203,7 +194,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
   async function control(command: WireCommand | 'example', method?: string) {
     if (command !== 'example') setBusy(true);
     setError('');
-    if (command === 'mock' || command === 'catalog' || command === 'replay' || command === 'example') select('');
+    if (command === 'catalog' || command === 'replay' || command === 'example') select('');
     try {
       const response = await fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -234,13 +225,12 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
           <ForwardIcon className="size-4" />Step
         </button>
         <span className="mx-1 h-5 border-l border-slate-300" aria-hidden />
-        <button className={button} disabled={disabled} onClick={() => control('mock')}>Mock preview</button>
         <button className={button} disabled={disabled || !state?.live} onClick={() => control('catalog')}>Live catalog</button>
         <button className={button + ' ml-auto'} disabled={disabled || !calls.length || calls.some(c => !c.finishedAt)}
           onClick={() => control('clear')}><TrashIcon className="size-4" />Clear</button>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-        <span>{connected ? (state?.live ? 'Application Server configured' : 'Local Kernel CLI · Live catalog unavailable') : 'No active wire in this tab'}</span>
+        <span>{connected ? (state?.live ? 'Kernel Application Server configured' : 'Local Kernel CLI · Live catalog unavailable') : 'No active wire in this tab'}</span>
         <button className="ml-auto text-xs font-medium text-slate-600 underline underline-offset-2"
           onClick={() => {
             sessionStorage.setItem(storageKey + '.wire', enabled ? 'off' : 'on');
@@ -280,8 +270,8 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
       </section>
       {!current && full && <div className="border-slate-200 p-5 xl:border-l">
         <h3 className="font-semibold">Step through a request</h3>
-        <p className="mt-2 max-w-xl leading-6 text-slate-600">Choose <strong>Pause</strong>, then <strong>Mock preview</strong>. Inspect the request, use <strong>Step</strong> to release it and open Response. Choose <strong>Resume</strong> when done.</p>
-        <p className="mt-2 text-xs leading-5 text-slate-600">Mock preview, Live catalog and Replay always enter the wire, even with a watch selected.</p>
+        <p className="mt-2 max-w-xl leading-6 text-slate-600">Choose <strong>Pause</strong>, then use <strong>Collect</strong> in a Frame editor. Inspect the request, use <strong>Step</strong> to release it and open Response. Choose <strong>Resume</strong> when done.</p>
+        <p className="mt-2 text-xs leading-5 text-slate-600">Live catalog and Replay always enter the wire, even with a watch selected.</p>
       </div>}
       {current && <section className="min-w-0 space-y-3 p-4 xl:border-l xl:border-slate-200" aria-label="Selected request">
         <p className="break-all font-mono text-sm font-semibold">{current.model}</p>
@@ -331,6 +321,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
   </div>;
 
   const scope = 'min-w-0 space-y-1 rounded-xl border border-transparent px-3 py-3 text-left text-white hover:bg-white/10 aria-pressed:border-teal-400/60 aria-pressed:bg-teal-900/70';
+  const wireStatus = !enabled ? 'Disconnected' : !connected ? 'Connecting…' : paused ? 'Paused' : 'Connected';
   const views = <div role="group" aria-label="Monitor views" className="grid grid-cols-2 gap-1 bg-linear-to-br from-slate-950 to-slate-800 p-2">
     <button className={scope} aria-pressed={studio} onClick={() => showStudio(true)}>
       <span className="block text-sm font-semibold">Studio · {events.length}</span>
@@ -343,7 +334,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
     <button className={scope} aria-pressed={!studio} onClick={() => showStudio(false)}>
       <span className="block text-sm font-semibold">Kernel · {calls.length}{held ? ' · ' + held + ' held' : ''}</span>
       <span className="flex items-center gap-2 text-xs text-teal-100">{indicator}
-        {!enabled ? 'Disconnected' : !connected ? 'Connecting…' : paused ? 'Paused' : 'Connected'}
+        {wireStatus}
       </span>
       <span className="block text-xs text-slate-300 [overflow-wrap:anywhere]">Shared session · {connected ? state?.watch || 'All Kernel calls' : 'Offline'}</span>
     </button>
@@ -359,7 +350,8 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
       clear={() => { record({ type: 'clear' }); selectActivity(''); }}
       inspect={id => { select(id); setTab('Request'); showStudio(false); }} /> : kernel}
   </>;
-  return <Console.Provider value={{ views, content, studio, connected: !disabled, paused, watch: state?.watch ?? '', control }}>
+  return <Console.Provider value={{ views, content, studio, wireStatus,
+    inspectKernel: () => { showStudio(false); openMonitor(); }, connected: !disabled, paused, watch: state?.watch ?? '', control }}>
     <WidgetRecorder.Provider value={recording ? { watch, record } : null}>{children}</WidgetRecorder.Provider>
     {!full && <button ref={trigger} aria-expanded={open} aria-controls="logic-monitor" hidden={open}
       onClick={() => openMonitor()}

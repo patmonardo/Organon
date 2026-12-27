@@ -7,7 +7,6 @@ import { chapterRoot, compileRelation, spheres, type FormRepository, type Logica
 import { production } from '@/data/pinakes/grammar';
 import { action, eyebrow } from '../catalog/entries';
 import type { LogicData } from '@/model/logic';
-import { SdslEditor } from './sdsl';
 import { Inferences } from './inferences';
 
 const panel = 'rounded-xl border border-slate-200 bg-white';
@@ -168,7 +167,6 @@ function ChapterStudy({ model }: { model: Study }) {
   return <section className="space-y-4">
     <nav className="flex flex-wrap gap-4">
       <Link className={action} href="/catalog">← Catalog</Link>
-      <Link className={action} href="/logic?view=sdsl">Logic Widgets · SDSL editor →</Link>
       <Link prefetch={false} className={action} href="/logic?study=concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md">Inference studies · Induction →</Link>
       <Link prefetch={false} className={action} href="/logicframe?study=dhatu">LogicFrame Major Mode · Dhātu 1.01 →</Link>
     </nav>
@@ -216,7 +214,6 @@ function ChapterStudy({ model }: { model: Study }) {
 }
 
 export default function Logic({ model }: { model: LogicData; route: string }) {
-  if ('editor' in model) return <SdslEditor />;
   if ('inference' in model) return <Inferences key={model.inference.book.path} study={model.inference}/>;
   if (!model.repository) return <div role="alert" className={panel + ' p-5'}>{model.error}{' '}
     <Link className={action} href="/logic">Open Ground</Link></div>;

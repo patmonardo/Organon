@@ -96,7 +96,7 @@ export class MonitorController {
         return new Response(null, { status: 204, headers });
       }
       // A held call must leave the controls usable. The stream reports completion
-      // and any exception from dispatch, including a cancelled mock or replay.
+      // and any exception from dispatch, including a cancelled call or replay.
       const pending = session.control(body.command, body.key);
       if (pending) void pending.catch(() => {});
       return new Response(null, { status: 202, headers });

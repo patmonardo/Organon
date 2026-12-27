@@ -56,7 +56,7 @@ export function Definition({ row, purposes, source, datasetSource }: Pick<Catalo
               </div>)}
           </dl>
         </details>}
-        {source === 'live' && row.kind === 'algorithm' && !row.defaults &&
+        {(source === 'live' || source === 'cli') && row.kind === 'algorithm' && !row.defaults &&
           <p>This algorithm needs settings before the Kernel can describe its configuration.</p>}
       </>}
       {row.type === 'component' && <>
@@ -82,7 +82,7 @@ export function Definition({ row, purposes, source, datasetSource }: Pick<Catalo
         <p>Config key <code>{row.type === 'model' ? 'modelName' : 'pipeline'}</code></p>
       </>}
       <details className="border-t border-slate-200 pt-4">
-        <summary className="cursor-pointer font-medium">{source === 'live' ? 'Catalog entry' : 'Recorded entry'} · JSON</summary>
+        <summary className="cursor-pointer font-medium">{source === 'saved' ? 'Saved entry' : 'Catalog entry'} · JSON</summary>
         <pre className="mt-3 max-h-80 overflow-auto rounded-lg bg-slate-100 p-3 text-xs">{JSON.stringify(row, null, 2)}</pre>
       </details>
     </div>

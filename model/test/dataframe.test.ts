@@ -4,8 +4,6 @@ import { DF } from '../src';
 import { connectApplicationServer } from '../src/execution/application-rest';
 import { initialScript } from '../src/sdsl/dataframe/script';
 import { windowScript } from '../examples/studio/app/data/dataframe/windows';
-import { DoctrineRecordings } from '../examples/studio/app/schema/dataframe';
-import recording from '../../gds/fixtures/collections/dataframe/dataframe_windows.json';
 import { inspectorReads } from '../examples/studio/app/api.generated';
 import { StudioMonitor } from '../examples/studio/app/server/monitor';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
@@ -23,8 +21,7 @@ const output = {
 };
 
 describe('DataFrame Plugin', () => {
-  it('compiles both live Windows studies from the recorded observations through the typed DF API', async () => {
-    const observations = DoctrineRecordings.shape.windows.parse(recording);
+  it('compiles both window filter placements through the typed DF API', async () => {
     const source = tbl_def({
       event: i64([102, 203, 101, 201, 103, 202]), run: str(['red', 'blue', 'red', 'blue', 'red', 'blue']),
       tick: i64([2, 3, 1, 1, 3, 2]), signal: i64([12, 4, 20, 8, 4, 6]),
@@ -35,7 +32,7 @@ describe('DataFrame Plugin', () => {
       col('event').shift(1).over('run', 'tick').alias('previous'));
     const { dataframe } = studioApi({ kernel: { name: 'test', run: vi.fn() } });
     for (const placement of ['before', 'after'] as const) {
-      const script = windowScript(observations, placement);
+      const script = windowScript(placement);
       const compiled = await dataframe.compile({ script });
       expect(compiled).toEqual(placement === 'before' ? annotate(filter(source, keep)) : filter(annotate(source), keep));
       expect(schemaOf(compiled).slice(-3)).toEqual([

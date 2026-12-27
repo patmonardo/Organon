@@ -9,7 +9,7 @@ import { runtimeSources } from '../src/generator/template/runtime';
 import { logic } from '../examples/studio/logic';
 import { model } from '../examples/studio/model';
 import { agent } from '../examples/studio/agent';
-import { suppliers } from '../examples/studio/suppliers';
+import { workbench } from '../workbench/idea';
 import { shell } from '../examples/studio/shell';
 import { dataframe } from '../examples/studio/dataframe';
 import { baseframe } from '../examples/studio/baseframe';
@@ -79,7 +79,11 @@ it('protects edits before replacing any missing runtime file', () => {
   expect(read('app/runtime/execution.ts')).toBe('// custom execution');
 });
 
-const studio = { ...empty, components: [suppliers] };
+const record = workbench.components[0];
+if (record.kind !== 'record') throw new Error('Expected a Workbench record.');
+const fixture = { ...empty, components: [{
+  ...record, route: '/suppliers', controller: 'SupplierController', store: { provider: 'prisma' as const, initial: [] },
+}] };
 
 function addSupplierController() {
   mkdirSync(join(root, 'app/controller'));
@@ -139,12 +143,12 @@ it('installs Suppliers through the Runtime and removes only its generated files'
   generateApplication(empty, root);
   const shell = read('app/page.tsx');
   const catalog = read('app/components.ts');
-  expect(() => installComponents(studio, root, { runtime: true })).toThrow(/Stale/);
+  expect(() => installComponents(fixture, root, { runtime: true })).toThrow(/Stale/);
   expect(read('app/components.ts')).toBe(catalog);
   generateRuntime(root);
-  expect(() => installComponents(studio, root, { runtime: true })).toThrow(/controller\/suppliers/);
+  expect(() => installComponents(fixture, root, { runtime: true })).toThrow(/controller\/suppliers/);
   addSupplierController();
-  const files = installComponents(studio, root, { runtime: true });
+  const files = installComponents(fixture, root, { runtime: true });
   expect(files).toContain('app/(controller)/suppliers/page.ts');
   expect(read('app/(controller)/suppliers/[id]/edit/page.ts')).toContain('SupplierController.editForm');
   expect(read('app/(controller)/suppliers/context/route.ts')).toContain('SupplierController.context');
@@ -157,7 +161,7 @@ it('installs Suppliers through the Runtime and removes only its generated files'
   expect(read('app/view/suppliers.ts')).toContain('../runtime/ui');
   const edit = 'export class SupplierController { static list() {} }';
   writeFileSync(join(root, 'app/controller/suppliers.ts'), edit);
-  expect(installComponents(studio, root, { runtime: true })).toEqual([]);
+  expect(installComponents(fixture, root, { runtime: true })).toEqual([]);
   installComponents(empty, root, { runtime: true });
   expect(read('app/controller/suppliers.ts')).toBe(edit);
   expect(read('app/page.tsx')).toBe(shell);
@@ -171,17 +175,17 @@ it('protects an edited Prisma schema before updating or removing its application
   generateApplication(empty, root);
   generateRuntime(root);
   addSupplierController();
-  installComponents(studio, root, { runtime: true });
+  installComponents(fixture, root, { runtime: true });
   const path = join(root, 'prisma/schema.prisma');
   writeFileSync(path, read('prisma/schema.prisma') + '// edited\n');
-  for (const selection of [studio, empty]) {
+  for (const selection of [fixture, empty]) {
     expect(() => installComponents(selection, root, { runtime: true })).toThrow(/edited source/);
   }
   expect(read('app/model/suppliers.ts')).toContain('SupplierModel');
 });
 
 it('installs the Studio Plugins and puts studies and Design Frames on Home', () => {
-  const installed = { ...studio, components: [monitor, catalog, logic, model, agent, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
+  const installed = { ...empty, components: [monitor, catalog, logic, model, agent, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'monitor', kind: 'specialized', name: 'Monitor', href: '/monitor', section: 'System' },
@@ -202,8 +206,6 @@ it('installs the Studio Plugins and puts studies and Design Frames on Home', () 
     { id: 'algorithms', kind: 'specialized', name: 'Algorithms', href: '/algorithms', section: 'Operations' },
     { id: 'analytics', kind: 'specialized', name: 'Analytics', href: '/analytics', section: 'Operations' },
     { id: 'automation', kind: 'specialized', name: 'Automation', href: '/automation', section: 'Operations' },
-    { id: 'suppliers', kind: 'record', name: 'Suppliers', href: '/suppliers',
-      components: [{ id: 'dashboard', name: 'Supplier dashboard', href: '/suppliers/dashboard' }] },
   ]);
   const html = renderToStaticMarkup(Home());
   expect(html).toMatch(/<h1[^>]*>Studio<\/h1>/);
@@ -218,7 +220,7 @@ it('installs the Studio Plugins and puts studies and Design Frames on Home', () 
     expect(html).not.toContain('href="/' + page + '"');
   }
   expect(html).toContain('Design Frames');
-  expect(html).toContain('href="/baseframe?study=bibframe&amp;view=corpus&amp;word=Hegel"');
+  expect(html).toContain('href="/baseframe?component=path"');
   expect(html).toContain('href="/logicframe?study=dhatu&amp;mode=grammar"');
   expect(html).not.toContain('href="/generator"');
   expect(html).toContain('href="/dataframe"');
@@ -230,7 +232,8 @@ it('installs the Studio Plugins and puts studies and Design Frames on Home', () 
   expect(html).toContain('href="/analytics"');
   expect(html).toContain('href="/automation"');
   expect(html).not.toContain('href="/supplier-dashboard"');
-  expect(html).toContain('href="/suppliers"');
+  expect(html).not.toContain('href="/suppliers"');
+  expect(html).not.toContain('>Examples<');
   expect(html).not.toContain('app/runtime/');
 });
 

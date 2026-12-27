@@ -3,10 +3,9 @@ import { readImage, runImage, type Projections } from '@/data/pinakes/identity';
 
 const code = 'mt-3 overflow-auto rounded-lg bg-slate-950 p-4 text-sm leading-6 text-cyan-100';
 
-export function ImageStudy<T>({ domain, identity, projections, describe, hol, expected, inspect }: {
+export function ImageStudy<T>({ domain, identity, projections, describe, hol }: {
   domain: readonly T[]; identity: (item: T) => string; projections: Projections<T>;
-  describe: (item: T) => string; hol: string; expected?: Record<string, number>;
-  inspect?: (item: T) => void;
+  describe: (item: T) => string; hol: string;
 }) {
   const [name, project] = useState(Object.keys(projections)[0]);
   const [selected, select] = useState<string>();
@@ -15,7 +14,6 @@ export function ImageStudy<T>({ domain, identity, projections, describe, hol, ex
   const equal = groups.length === domain.length;
   if (!groups.length) return <p>No inputs in this domain.</p>;
   const [value, witnesses] = groups.find(([v]) => v === selected) ?? groups[0];
-  const native = expected?.[name];
   return <section className="min-w-0 space-y-3 text-sm leading-6">
     <div className="flex flex-wrap items-center gap-3 rounded-lg bg-slate-950 p-3 text-white">
       <label className="flex items-center gap-2">SML
@@ -30,9 +28,6 @@ export function ImageStudy<T>({ domain, identity, projections, describe, hol, ex
       <p className="text-lg font-semibold tabular-nums">{domain.length} inputs → {groups.length} distinct outputs</p>
       <p>{equal ? 'Every input has its own output. This map is injective on P.'
         : 'Different inputs share an output. Each output counts once, however many inputs reach it.'}</p>
-      {native !== undefined && (native === groups.length
-        ? <p className="text-teal-800">The Kernel recorded the same count of {native}.</p>
-        : <p role="alert">The Kernel recorded {native}. Check the projection.</p>)}
     </div>
     <div className="rounded-lg bg-slate-50 p-3">
       <label className="flex flex-wrap items-center gap-2">Inspect an output
@@ -42,9 +37,7 @@ export function ImageStudy<T>({ domain, identity, projections, describe, hol, ex
         </select>
       </label>
       <ul className="mt-2 max-h-44 overflow-auto font-mono text-xs leading-6">
-        {witnesses.map(item => <li key={identity(item)}>{inspect
-          ? <button className="text-left text-blue-700 hover:underline" onClick={() => inspect(item)}>{describe(item)} → {value}</button>
-          : describe(item) + ' → ' + value}</li>)}
+        {witnesses.map(item => <li key={identity(item)}>{describe(item)} → {value}</li>)}
       </ul>
     </div>
     <details>
@@ -55,7 +48,7 @@ export function ImageStudy<T>({ domain, identity, projections, describe, hol, ex
         ? 'Try a different projection or domain to find two inputs that break this condition.'
         : 'Choose any output with two inputs above. Those two inputs are witnesses against injectivity.'}</p>
       <pre className={code} tabIndex={0}>{hol}</pre>
-      <p className="mt-2 text-slate-600">The proof covers finite sets. Studio checks the data and the Kernel results separately.</p>
+      <p className="mt-2 text-slate-600">Studio evaluates the selected projection locally. The HOL Light source is shown for reference.</p>
     </details>
   </section>;
 }

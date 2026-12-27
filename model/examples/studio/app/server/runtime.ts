@@ -1,6 +1,8 @@
 import { bootstrap, topics } from '../data/pinakes/code-map';
 import { methods } from '../data/pinakes/methods';
 import { runtimeContract } from '../data/pinakes/runtime-contract';
+import { applications } from './applications';
+import { frameTransport } from './frame-port';
 import { locate, checkout } from './source';
 
 export type SourceQuery = { file?: string; bookmarks?: string };
@@ -16,7 +18,7 @@ export async function sourcePage({ file, bookmarks }: SourceQuery, host: string 
 export type MapQuery = { topic?: string; scope?: string; model?: string };
 
 export async function codeMap(query: MapQuery, host: string | null) {
-  const { repo } = await checkout(host);
+  const { local, repo } = await checkout(host);
   const groups = [...new Set(topics.map(t => t.group))];
   const contract = runtimeContract(query.model);
   const model = contract?.model;
@@ -34,7 +36,7 @@ export async function codeMap(query: MapQuery, host: string | null) {
   for (const { steps } of sections) {
     for (const { file, anchor } of steps) sources.set(file + anchor, locate(filesByPath.get(file) ?? null, anchor));
   }
-  return { current, topics, groups, model, related: contract?.methods ?? current.methods, packages, selected, sections, available: !!repo, sources };
+  return { local, current, topics, groups, model, related: contract?.methods ?? current.methods, packages, selected, sections, available: !!repo, sources };
 }
 
 export type CodeMapModel = Awaited<ReturnType<typeof codeMap>>;
@@ -44,7 +46,7 @@ export type SourceModel = Awaited<ReturnType<typeof sourcePage>>;
 // from the same local checkout and anchors used by the Code map.
 export async function runtimeOverview(method: unknown, host: string | null) {
   const selected = methods.find(m => m.id === (method ?? 'baseframe.collect'));
-  const { repo } = await checkout(host);
+  const { local, repo } = await checkout(host);
   const files = Object.values(bootstrap);
   const sources = new Map(await Promise.all(files.map(async ({ file }) =>
     [file, await repo?.read(file) ?? null] as const)));
@@ -52,6 +54,10 @@ export async function runtimeOverview(method: unknown, host: string | null) {
   const line = selected && locate(sources.get(file) ?? null,
     `bindOperation(operations["${selected.plugin}"].${selected.name},`)?.line;
   return {
+    host: local ? {
+      transport: frameTransport(),
+      residents: applications.host.inspect().map(({ id, name, state, running }) => ({ id, name, state, running })),
+    } : null,
     selected, available: !!repo, binding: line ? { file, line } : null,
     steps: files.map(({ name, file, anchor }) => ({ name, file, line: locate(sources.get(file) ?? null, anchor)?.line })),
   };

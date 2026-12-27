@@ -16,7 +16,6 @@ const examples = z.array(z.object({
 
 export class ShellModel {
   static async load({ host, query }: PluginRequest) {
-    // The Catalog owns the connection and recorded fallback. Shell selects operations only.
     const { entries, source, purposes } = await CatalogModel.load({ host, query: {} });
     const operations = entries.flatMap(row => row.type === 'operation' ? [row] : []);
     const registry = new Map(operations.map(row => [row.name, row]));

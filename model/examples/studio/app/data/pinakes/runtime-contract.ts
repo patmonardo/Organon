@@ -3,13 +3,15 @@ import {
   gdsApplicationOperationId, kernelApplicationAddress, type KernelRunRequest,
 } from '@organon/logic';
 import { pluginMethodId } from '@sdk/sdsl/plugin-api';
-import { directApis } from '../../schema/studio';
+import { kernelApis } from '../../schema/studio';
 import { algorithmResults } from '../../../algorithms';
 
 // A contract can be read in both directions. Related methods never establish
 // the caller of a particular exchange, especially during replay.
-function contract(facade: keyof typeof directApis, op: string, topic: string, methods: string[]) {
-  return { model: gdsApplicationOperationId({ facade, op }), op, api: directApis[facade], topic, methods };
+function contract(group: keyof typeof kernelApis, op: string, topic: string, methods: string[]) {
+  // Catalog and evaluation share a wire facade but have distinct responsibilities.
+  const facade = group === 'catalog' ? 'form_eval' : group;
+  return { model: gdsApplicationOperationId({ facade, op }), op, api: kernelApis[group], topic, methods };
 }
 
 export const frameContracts = Object.entries(GdsCollectionsOperations).map(([frame, { call }]) =>
@@ -25,8 +27,9 @@ export const runtimeContracts = [
   ...Object.entries(GdsFormOperations).map(([method, call]) => {
     const methods = [pluginMethodId('catalog', method)];
     if (method === 'preview') methods.push('analytics.preview');
-    if (method === 'preview' || method === 'evaluate') methods.push('analytics.query');
-    return contract('form_eval', call.shape.op.value, 'form', methods);
+    const evaluation = method === 'preview' || method === 'evaluate';
+    if (evaluation) methods.push('analytics.query');
+    return contract(evaluation ? 'form_eval' : 'catalog', call.shape.op.value, 'form', methods);
   }),
 ];
 

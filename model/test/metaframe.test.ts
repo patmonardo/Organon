@@ -68,8 +68,8 @@ it('distinguishes admission from direct and indirect use by the Plan', async () 
 it('generates MF reads with the same program as the TypeScript builders', async () => {
   const reads = inspectorReads(studioApi());
   expect(() => plan().select_where('').project('token')).toThrow();
-  expect(reads.has('metaframe.collect')).toBe(true);
-  expect(reads.has('metaframe.rows')).toBe(true);
+  expect([...reads.keys()].filter(id => id.startsWith('metaframe.')).sort())
+    .toEqual(['metaframe.collect', 'metaframe.compile']);
   expect(await reads.get('metaframe.compile')!({ script: initialScript })).toEqual(program);
   expect(MF.parseScript(initialScript.replace('.select_where("is_long")', ''))).toEqual({
     ...program, plan: { project: program.plan.project },

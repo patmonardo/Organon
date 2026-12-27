@@ -29,7 +29,6 @@ const queries = { entries: 'Entries', registry: 'Registry', shared: 'Shared meth
 export function Directory({ model }: { model: DirectoryInput }) {
   const [query, select] = useState<keyof typeof queries>(model.directory.query);
   const { registry } = model.directory;
-  const [without, omit] = useState('');
   const [path, setPath] = useState(model.directory.path);
   function navigate(next: keyof typeof queries, entry?: string) {
     select(next);
@@ -39,20 +38,20 @@ export function Directory({ model }: { model: DirectoryInput }) {
     if (next !== 'entries') params.set('query', next);
     window.history.replaceState(null, '', '?' + params);
   }
-  return <section aria-label="Directory GQL" className="space-y-4">
+  return <section aria-label="Query" className="space-y-4">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 className="text-xl font-semibold">Directory GQL</h2>
+        <h2 className="text-xl font-semibold">Query</h2>
         <p className="mt-1 text-sm text-slate-600">{query === 'entries'
-          ? 'Follow the Directory from Studio to a Plugin and its methods. Open a method to trace its owner.'
+          ? 'Browse Studio’s Plugins and methods, or open a method to find its owner.'
           : query === 'shared' ? 'Which other Plugins share method names with BaseFrame?'
           : query === 'distinct' ? 'Which three Plugins come first alphabetically, and which methods do they share with BaseFrame?'
           : query === 'counts' ? 'How many methods does each Plugin share with BaseFrame?'
           : query === 'methods' ? 'Which combinations of Plugin and method names identify an entry?'
-          : query === 'coverage' ? 'Which workflow steps and methods have a matching operation and mode in the recorded Shell?'
+          : query === 'coverage' ? 'Which workflow steps and methods have a matching operation and mode in the current Kernel catalog?'
           : 'Which API methods does each installed Studio Plugin provide?'}</p>
       </div>
-      <Choices label="Directory query" options={queries} value={query} select={next => navigate(next, path)} />
+      <Choices label="Query options" options={queries} value={query} select={next => navigate(next, path)} />
     </header>
     {query === 'entries' && <Browser model={model} path={path} open={value => navigate('entries', value)} />}
     {query === 'registry' && <Query editor="Directory" model={model} study={registrationStudy(registry)} name="registry"
@@ -69,7 +68,7 @@ export function Directory({ model }: { model: DirectoryInput }) {
         Try adding <code>AND b.name = "collect"</code> to WHERE and collect again.
       </p>} />}
     {query === 'methods' && <Methods model={model} />}
-    {query === 'coverage' && <Coverage model={model} without={without} omit={omit} />}
+    {query === 'coverage' && <Coverage model={model} />}
     <div className="flex gap-5 text-sm font-medium text-blue-700">
       <Link href="/runtime/map" className="hover:underline">Runtime map →</Link>
       <Link href="/catalog" className="hover:underline">Open Catalog →</Link>
@@ -77,32 +76,24 @@ export function Directory({ model }: { model: DirectoryInput }) {
   </section>;
 }
 
-function Coverage({ model, without, omit }: {
-  model: DirectoryInput; without: string; omit: (value: string) => void;
-}) {
+function Coverage({ model }: { model: DirectoryInput }) {
   const { catalog, requirements } = model.directory;
-  const baseline = compare(requirements, catalog);
-  const options = [...new Set(baseline.calls.filter(r => r.listed).map(r => r.capability))].sort();
-  const observation = without ? compare(requirements, catalog, without) : baseline;
+  if (catalog.source !== 'live' && catalog.source !== 'cli') {
+    return <p role="status">Coverage is unavailable because Studio could not read the Kernel catalog.</p>;
+  }
+  const observation = compare(requirements, catalog);
   const study = coverageStudy(observation);
   return <>
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-50 px-4 py-3 text-sm">
-      <label className="flex flex-wrap items-center gap-3 font-medium">Omit a listing
-        <select value={without} onChange={event => omit(event.target.value)}
-          className="max-w-full rounded-lg border-slate-300 text-sm">
-          <option value="">None · recorded Shell</option>
-          {options.map(key => <option key={key} value={key}>{key}</option>)}
-        </select>
-      </label>
-      <span>Simulation only. The recording stays intact and no workflow runs.</span>
-    </div>
+    <p className="text-sm text-slate-600">
+      {catalog.source === 'cli' ? 'Kernel · tsjson_cli' : 'Kernel · Application Server'} · Coverage checks declarations. It does not run the workflows.
+    </p>
     {observation.missing.length > 0 && <div role="status" className="rounded-lg bg-amber-50 p-4 text-sm text-amber-950">
       <h3 className="font-semibold">Unmatched requirements</h3>
       {observation.missing.map(r => <p key={r.id} className="mt-1">
         {r.kind} <code>{r.name}</code> requires <code>{r.capability}</code>
       </p>)}
     </div>}
-    <Query editor="Directory" key={without} model={model} study={study} name="coverage"
+    <Query editor="Directory" model={model} study={study} name="coverage"
       summary={study.expected.length + ' of ' + requirements.length + ' requirements listed'} />
   </>;
 }

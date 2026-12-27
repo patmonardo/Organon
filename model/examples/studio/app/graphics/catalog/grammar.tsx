@@ -11,13 +11,13 @@ export type GrammarModel = ReturnType<typeof CatalogModel.grammar> & { initial: 
 type Chart = ReturnType<typeof parseName>;
 const caption = 'text-[0.68rem] font-bold uppercase tracking-[0.14em]';
 const control = 'rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium hover:bg-slate-50 disabled:opacity-40';
-const examples = ['suppliers.dashboard', 'catalog.grammar', 'baseframe.collect', 'catalog.dashboard', 'supplier-dashboard'];
+const examples = ['catalog.grammar', 'baseframe.collect', 'baseframe.grammar', 'catalog-grammar'];
 const modes: Strategy[] = ['Bottom up', 'Top down'];
 
 function explanation(chart: Chart) {
   const { readings, tokens, conflicts, unknown } = chart;
   if (!tokens.length) return 'Enter a Plugin name or a qualified name.';
-  if (tokens.includes('-')) return 'A hyphen cannot join Plugin names. Try suppliers.dashboard to address a local Component.';
+  if (tokens.includes('-')) return 'A hyphen cannot join Plugin names. Try catalog.grammar to address a local Component.';
   if (tokens.length > 3) return 'Use one Plugin and at most one local name.';
   if (unknown.length) return 'Outside the installed vocabulary · ' + unknown.map(t => JSON.stringify(t)).join(', ');
   if (readings.length > 1) return 'Several complete readings remain. Choose a more specific name.';

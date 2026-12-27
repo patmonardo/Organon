@@ -4,7 +4,7 @@ import { ChevronRightIcon, TableCellsIcon, ShareIcon } from '@heroicons/react/20
 import { directorySources, type Directory } from './entries';
 
 const colors: Record<string, string> = {
-  Kernel: '#215ad1', Studio: '#0a897d', Recording: '#8253bf',
+  Kernel: '#215ad1', Studio: '#0a897d',
   Session: '#b36412', Catalog: '#be4971', Repository: '#526580',
 };
 

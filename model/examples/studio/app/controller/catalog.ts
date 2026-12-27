@@ -13,7 +13,7 @@ export class CatalogController {
   }
 
   static grammar({ query }: PluginRequest) {
-    const initial = typeof query.name === 'string' ? query.name.slice(0, 96) : 'suppliers.dashboard';
+    const initial = typeof query.name === 'string' ? query.name.slice(0, 96) : 'catalog.grammar';
     return new CatalogView({ ...CatalogModel.grammar(), initial }).display();
   }
 
@@ -24,14 +24,12 @@ export class CatalogController {
   }
 
   static async display(request: PluginRequest) {
-    const { view: mode, group } = request.query;
+    const { view: mode } = request.query;
     if (mode === 'gql') return new CatalogView({ ...await CatalogModel.directory(request), collect }).display();
     if (mode === 'dataset') return new CatalogView(await CatalogModel.dataset(request.host)).display();
     if (studioSection(mode, request.query.section)) {
       return new CatalogView(await CatalogModel.studio(request.host)).display();
     }
-    const form = mode === 'form' || mode === 'saved' || group === 'components' || group === 'resources';
-    const view = new CatalogView(form ? await CatalogModel.load(request) : CatalogModel.methods());
-    return view.display();
+    return new CatalogView(await CatalogModel.workspace(request)).display();
   }
 }

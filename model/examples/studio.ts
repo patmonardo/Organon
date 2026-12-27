@@ -5,7 +5,6 @@ import { runtimeSources } from '../src/generator/template/runtime';
 import { logic } from './studio/logic';
 import { model } from './studio/model';
 import { agent } from './studio/agent';
-import { suppliers } from './studio/suppliers';
 import { catalog } from './studio/catalog';
 import { shell } from './studio/shell';
 import { operations } from './studio/plugin-api';
@@ -20,7 +19,7 @@ import { analytics } from './studio/analytics';
 import { graphframe } from './studio/graphframe';
 
 const studio = { id: 'studio', name: 'Studio', components: [] };
-const installed = { ...studio, components: [monitor, catalog, logic, model, agent, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
+const installed = { ...studio, components: [monitor, catalog, logic, model, agent, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation] };
 const directory = fileURLToPath(new URL('./studio/', import.meta.url));
 
 switch (process.argv[2] ?? 'scaffold') {

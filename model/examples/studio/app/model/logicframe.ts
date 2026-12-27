@@ -5,9 +5,6 @@ import { dhatuSource, parseDhatu, runDhatu } from '../server/dhatu';
 import { localHost } from '../server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { frameTransport } from '../server/frame-port';
-import type { StudioApi } from '../api.generated';
-import { interpretSupplier, runSupplier } from '@/data/metaframe/supplier-questions';
-import { languageStudies } from '@/data/baseframe';
 
 const methods = Object.entries(logicframeOperations).map(([method, { source, description }]) => ({
   id: pluginMethodId(logicframe.id, method), source, description,
@@ -39,17 +36,10 @@ export class LogicFrameModel {
   }
 
   static load({ host, query }: PluginRequest) {
-    const studies = languageStudies(query);
     const workspaceExample = query.example === 'repeated' || query.example === 'boundary' ? query.example : 'terms';
-    const mode = query.study === 'dhatu' || query.study === 'tokens' || query.study === 'suppliers'
-      ? query.study : studies.showStudies ? 'studies' : 'workspace';
-    return { ...studies, methods, mode, workspaceExample, grammarOpen: mode === 'dhatu' && query.mode === 'grammar', dhatu: study(host), transport: frameTransport() } as const;
-  }
-
-  static async askSupplier(api: StudioApi, question: string, execute: boolean) {
-    const plan = await interpretSupplier(api, question);
-    const evidence = execute === true ? await runSupplier(api, plan) : undefined;
-    return { ok: true as const, plan, evidence };
+    const mode = query.study === 'dhatu' || query.study === 'tokens'
+      ? query.study : 'workspace';
+    return { methods, mode, workspaceExample, grammarOpen: mode === 'dhatu' && query.mode === 'grammar', dhatu: study(host), transport: frameTransport() } as const;
   }
 }
 

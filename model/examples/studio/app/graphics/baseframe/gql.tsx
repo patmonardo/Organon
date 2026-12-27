@@ -93,7 +93,7 @@ export function Query({ model, study, summary, examples, openRow, hint, name, ed
             <PlayIcon className="size-4" />{busy ? 'Collecting…' : 'Collect'}
           </button>
         </header>
-        <textarea aria-label={editor + ' GQL'} rows={Math.max(7, initial.split('\n').length + 1)} value={source} spellCheck={false} readOnly={busy}
+        <textarea aria-label={'GQL query for ' + editor} rows={Math.max(7, initial.split('\n').length + 1)} value={source} spellCheck={false} readOnly={busy}
           className="block w-full resize-y border-0 bg-slate-950 p-4 font-mono text-sm leading-6 text-slate-100 focus:ring-inset"
           onChange={event => edit(event.target.value)}
           onKeyDown={event => {

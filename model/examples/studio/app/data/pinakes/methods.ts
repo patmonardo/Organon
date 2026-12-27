@@ -31,7 +31,7 @@ export function methodCatalog() {
     plugins: [...entries.values()].flatMap(entry => {
       if (entry.label !== 'Plugin') return [];
       const { id, name, kind, href } = entry.plugin;
-      const section = 'section' in entry.plugin ? entry.plugin.section : 'Examples';
+      const section = entry.plugin.section;
       return [{ id, name, kind, href, components: entry.plugin.components, path: entry.path, section, description: summaries[id] }];
     }),
     methods: methods.map(method => {

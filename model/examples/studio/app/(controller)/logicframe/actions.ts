@@ -17,10 +17,6 @@ export async function tokenize(text: string, activityId?: string) {
   return LogicFrameController.tokenize(text, activityId);
 }
 
-export async function askSupplier(question: string, execute: boolean, activityId?: string) {
-  return LogicFrameController.askSupplier(question, execute, activityId);
-}
-
 export async function checkDhatu(draft: Draft) {
   return LogicFrameController.checkDhatu((await headers()).get('host'), draft);
 }

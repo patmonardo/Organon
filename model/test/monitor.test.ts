@@ -10,13 +10,13 @@ import { activitySelection, widgetActivity, type Activity } from '../examples/st
 const scope = { user: { username: 'tester' }, databaseId: 'demo' };
 
 it('watches instrumented Widgets and matches Server Actions by their declared event', () => {
-  expect(watchWidget('concordance')).toBeUndefined();
-  expect(watchWidget('logicframe.askSupplier')?.id).toBe('questions');
-  expect(watchesEvent('questions', 'questions', 'Inspect grammar input')).toBe(true);
-  expect(watchesEvent('logicframe.askSupplier', 'questions', 'Read question')).toBe(true);
-  expect(watchesEvent('logicframe.askSupplier', 'questions', 'Inspect grammar input')).toBe(false);
-  expect(watchesEvent('logicframe.tokenize', 'questions', 'Read question')).toBe(false);
-  expect(watchesEvent('tokens', 'questions', 'Run in Oculus')).toBe(false);
+  expect(watchWidget('path')).toBeUndefined();
+  expect(watchWidget('logicframe.tokenize')?.id).toBe('tokens');
+  expect(watchesEvent('tokens', 'tokens', 'Select token')).toBe(true);
+  expect(watchesEvent('logicframe.tokenize', 'tokens', 'Tokenize')).toBe(true);
+  expect(watchesEvent('logicframe.tokenize', 'tokens', 'Select token')).toBe(false);
+  expect(watchesEvent('logicframe.tokenize', 'dhatu', 'Check study')).toBe(false);
+  expect(watchesEvent('tokens', 'dhatu', 'Check study')).toBe(false);
   expect(watchesEvent('', 'tokens', 'Select token')).toBe(true);
 });
 
@@ -102,7 +102,7 @@ it('correlates concurrent actions independently and keeps their labels out of re
 });
 
 describe('Monitor · Absolute Form', () => {
-  it('holds a Direct Form call until Step and replays the reply without another invocation', async () => {
+  it('holds a Form Catalog call until Step and replays the reply without another invocation', async () => {
     const output = { version: 1, entries: [{ type: 'model', name: 'sample', family: 'test' }] };
     const run = vi.fn(async () => ({ ok: true, output }));
     const monitor = new StudioMonitor();
@@ -112,7 +112,7 @@ describe('Monitor · Absolute Form', () => {
     const pending = api.catalog.catalog.fromJson(operations.catalog.catalog.example);
     expect(run).not.toHaveBeenCalled();
     const [held] = monitor.state().calls;
-    expect(held).toMatchObject({ activityId, status: 'held', api: 'Direct Form', model: 'gds.form_eval.catalog' });
+    expect(held).toMatchObject({ activityId, status: 'held', api: 'Form Catalog', model: 'gds.form_eval.catalog' });
     monitor.control('step');
     await expect(pending).resolves.toMatchObject({ ok: true, output });
     expect(run).toHaveBeenCalledOnce();
@@ -121,31 +121,31 @@ describe('Monitor · Absolute Form', () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
-  it('steps in submission order across sources and publishes summaries before dispatch', async () => {
+  it('steps in submission order and publishes summaries before dispatch', async () => {
     const run = vi.fn(async () => ({ ok: true, output: { entries: [] } }));
     const wire = new StudioMonitor({ name: 'test', mode: 'live', run });
     const statuses: string[] = [];
     wire.subscribe(() => statuses.push(wire.state().calls.map(c => c.status).join(',')));
     const form = createFormService(wire.liveKernel());
     wire.control('pause');
-    const preview = wire.control('mock');
+    const first = form.catalog({ ...scope, databaseId: 'first' });
     const catalog = form.catalog(scope);
     const { calls, formMode } = wire.state();
     expect(formMode).toBe('Absolute Form');
-    expect(calls.map(c => c.mode)).toEqual(['mock', 'live']);
+    expect(calls.map(c => c.mode)).toEqual(['live', 'live']);
     expect(calls[0]).not.toHaveProperty('request');
-    expect(wire.detail(calls[0].key)?.run.request.input).toMatchObject({ op: 'preview' });
+    expect(wire.detail(calls[0].key)?.run.request.input).toMatchObject({ op: 'catalog', databaseId: 'first' });
     expect(wire.detail(calls[1].key)?.trace).toBeUndefined();
     expect(() => wire.control('clear')).toThrow(/pending/);
     wire.control('step');
-    await preview;
-    expect(run).not.toHaveBeenCalled();
+    await first;
+    expect(run).toHaveBeenCalledOnce();
     expect(wire.state().paused).toBe(true);
     expect(statuses).toContain('running,held');
     expect(statuses).toContain('returned,held');
     wire.control('resume');
     await catalog;
-    expect(run).toHaveBeenCalledTimes(1);
+    expect(run).toHaveBeenCalledTimes(2);
     expect(wire.detail(calls[1].key)?.trace).toHaveLength(2);
     expect(wire.state().paused).toBe(false);
   });
@@ -169,15 +169,16 @@ describe('Monitor · Absolute Form', () => {
   });
 
   it('cancels a selected request and keeps held requests during history rotation', async () => {
-    const wire = new StudioMonitor();
+    const wire = new StudioMonitor({ name: 'test', run: async () => ({ ok: false, error: { message: 'Unavailable' } }) });
+    const form = createFormService(wire.liveKernel());
     wire.control('pause');
-    const pending = Array.from({ length: 32 }, () => wire.control('mock'));
+    const pending = Array.from({ length: 32 }, () => form.catalog(scope));
     const [first, second] = wire.state().calls;
-    expect(() => wire.control('mock')).toThrow(/pending/);
+    await expect(form.catalog(scope)).rejects.toThrow(/pending/);
     wire.control('cancel', second.key);
     await expect(pending[1]).rejects.toThrow(/Cancelled/);
     expect(wire.detail(second.key)?.run.status).toBe('cancelled');
-    const last = wire.control('mock');
+    const last = form.catalog(scope);
     expect(wire.detail(second.key)).toBeUndefined();
     expect(wire.detail(first.key)?.run.status).toBe('held');
     expect(wire.state().calls).toHaveLength(32);
@@ -194,7 +195,7 @@ describe('Monitor · Absolute Form', () => {
     expect(separate.id).not.toBe('unrecognized');
     const wire = first.session;
     wire.control('pause');
-    const pending = wire.control('mock');
+    const pending = createFormService(wire.liveKernel()).catalog(scope);
     first.close();
     expect(activeMonitor(first.id)).toBe(second.session);
     expect(second.session.state().paused).toBe(true);

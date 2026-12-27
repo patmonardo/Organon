@@ -1,10 +1,11 @@
 import type { application } from '../components';
 import type { StudioApi } from '../api.generated';
 
-export const directApis = {
+export const kernelApis = {
   algorithms: 'Direct Compute',
   collections: 'Direct Collect',
-  form_eval: 'Direct Form',
+  catalog: 'Form Catalog',
+  form_eval: 'Form Evaluation',
 } as const;
 
 // Studio hosts the catalog. Each Widget belongs to its own Plugin.
@@ -31,7 +32,7 @@ export type Widget = {
   name: string;
   question: string;
   query: string;
-  model: { input: string; mode: 'Recording' | 'Kernel' | 'Studio' | 'Maxima' | 'Export' };
+  model: { input: string; mode: 'Kernel' | 'Studio' | 'Maxima' | 'Export' };
   view: { file: string; component: string };
   controller: readonly [Interaction, ...Interaction[]];
   try: string;

@@ -61,10 +61,11 @@ function ShellManualView({ manual }: { manual: ShellManual }) {
     <header className="flex flex-wrap items-baseline justify-between gap-2">
       <H1 className="text-3xl font-semibold md:text-3xl">Shell</H1>
       <Small className="text-slate-600">
-        {source === 'live' ? 'Kernel connected' : source === 'unavailable' ? 'Kernel unavailable · Recorded Shell' : 'Recorded Shell'}
-        {' · '}{components.length} components
+        {source === 'live' ? 'Kernel · Application Server' : source === 'cli' ? 'Kernel · tsjson_cli' : 'Kernel unavailable'}
+        {(source === 'live' || source === 'cli') && ' · ' + components.length + ' components'}
       </Small>
     </header>
+    {source !== 'live' && source !== 'cli' ? <p role="status">Could not read the Kernel catalog. Check the local Kernel CLI or Application Server.</p> : <>
     {guides.length > 0 && <section aria-label="Worked pipelines" className="space-y-2">
       <h2 className={label}>Worked pipelines</h2>
       <ShellPipelines guides={guides} active={guide} choose={choose} />
@@ -107,5 +108,6 @@ function ShellManualView({ manual }: { manual: ShellManual }) {
           </div>}
       </div>
     </div>
+    </>}
   </main>;
 }

@@ -1,4 +1,4 @@
-import { createLogicApi, mockFormKernel, recordKernel, replayKernel,
+import { createLogicApi, recordKernel, replayKernel,
   type KernelMonitor, type KernelPort, type KernelRun } from '@organon/logic';
 import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
 import { z } from 'zod';
@@ -15,40 +15,25 @@ export const livePort: KernelPort = {
   run: request => connectApplicationServer(AbortSignal.timeout(5000)).run(request),
 };
 
-const sample = {
-  user: { username: 'example' }, databaseId: 'demo',
-  program: { shape: { required_fields: ['email'] }, morph: { patterns: ['form.return'] } },
-};
-
 type Exchange = { run: KernelRun; monitor: KernelMonitor; activityId?: string };
 type Listener = () => void;
 const activity = z.uuid().optional();
 export type WireState = ReturnType<StudioMonitor['state']>;
-export type WireCommand = 'watch' | 'pause' | 'resume' | 'step' | 'cancel' | 'clear' | 'mock' | 'catalog' | 'replay';
+export type WireCommand = 'watch' | 'pause' | 'resume' | 'step' | 'cancel' | 'clear' | 'catalog' | 'replay';
 
 // Form mode identifies the Logic API under observation. Each exchange has
-// its own source (live, mock or replay) within that mode.
+// its own source (live or replay) within that mode.
 export class StudioMonitor {
   readonly formMode = 'Absolute Form' as const;
   private readonly calls = new Map<string, Exchange>();
   private readonly listeners = new Set<Listener>();
   private readonly live: KernelPort;
-  private readonly mock: KernelPort;
   private paused = false;
   private watch = '';
   private expiry?: NodeJS.Timeout;
 
   constructor(port: KernelPort = livePort) {
     this.live = port;
-    this.mock = mockFormKernel('Contact preview', {
-      preview: {
-        ok: true, output: {
-          version: 1, operator: 'form_server.prepare', linkedFormId: 'mock-contact',
-          state: 'ready_for_evaluation', selectedForms: ['Contact'], logicBinding: null,
-          graph: null, task: null,
-        },
-      },
-    });
   }
 
   // Each exchange owns its recording. Evicting a completed exchange releases
@@ -150,8 +135,6 @@ export class StudioMonitor {
         break;
       case 'clear':
         return this.clear();
-      case 'mock':
-        return createLogicApi(this.record(this.mock)).form.preview(sample);
       case 'catalog':
         if (!process.env.ORGANON_APP_TOKEN) throw new Error('No live Kernel configured.');
         return createLogicApi(this.record(this.live)).form.catalog(applicationScope());

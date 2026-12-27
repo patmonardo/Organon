@@ -1,55 +1,54 @@
-import { expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { FormDB, formCall, GdsTsjsonResponseSchema } from '@organon/logic';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { studioApi } from '../examples/studio/app/server/plugin-api';
-import { fields, openSdsl, readSdsl, specificationFields } from '../examples/studio/app/data/logic/sdsl';
-import { dataModel, species, formDBPairs, formDBProgram, formDBQueries, formDBStudy, inspectPillar } from '../examples/studio/app/data/baseframe/formdb';
 import { createAgentApi } from '../src/sdsl/agent.generated';
 import { RecordedFormSchema } from '../src/sdsl/form-reflection';
-import { parseGql } from '../src/sdsl/baseframe';
-import { componentSources } from '../src/generator/application/idea';
-import { modelDataFor, RecordSpecSchema, recordShape } from '../src/sdsl/record';
+import { notation, parseGql } from '../src/sdsl/baseframe';
+import { modelDataFor } from '../src/sdsl/record';
 import { inspectFormPillar, ModelFormDB } from '../src/sdsl/formdb';
-import { supplierRepository } from '../examples/studio/supplier-form';
-import declaration from '../examples/studio/suppliers.sdsl.json';
 import pillars from '../../logic/examples/formdb.json';
-import { suppliers } from '../examples/studio/suppliers';
+import { workbench } from '../workbench/idea';
 
+const record = workbench.components[0];
+if (record.kind !== 'record') throw new Error('Expected a Workbench record.');
+const declaration = { ...record.record, requiresModelData: true };
+const supplierRepository = new ModelFormDB({
+  ...pillars,
+  sdsl: [declaration],
+  givenForms: pillars.givenForms.map(form => ({ ...form, sdsl: declaration.id })),
+});
 const example = supplierRepository.toJSON();
-const views = Object.keys(formDBQueries) as (keyof typeof formDBQueries)[];
+const source = supplierRepository.givenForm('supplier.contact')!;
+const species = source.sdsl!;
+const formDBProgram = supplierRepository.program(source.given.id);
 const cli = resolve('../target/debug/tsjson_cli');
-
-it('edits the SDSL for a detached GivenForm and projects the same change into Model and BaseFrame', () => {
-  expect(fields(specificationFields).map(f => f.key)).toEqual(expect.arrayContaining(['models', 'features', 'plans']));
-  const draft = structuredClone(species);
-  draft.id = 'sandbox.suppliers';
-  Object.assign(draft.features[1], { label: 'Dispatch email', maxLength: 180 });
-  const study = openSdsl(draft);
-  expect(study.repository.givenForm('supplier.contact')?.sdsl).toEqual(study.spec);
-  expect(study.program.gdsl?.attributes?.['form.logic']).toBe(draft.id);
-  expect(study.schema).toContain('email String @unique @db.VarChar(180)');
-  expect(formDBStudy('species', study).expected).toContainEqual(expect.objectContaining({ feature: 'Dispatch email' }));
-  expect(study.program.applicationForms?.[0].specifications).toEqual(formDBProgram.applicationForms?.[0].specifications);
-  expect(species.features[1].maxLength).toBe(254);
-  expect(formDBProgram.gdsl?.attributes?.['form.logic']).toBe('studio.suppliers');
+const agent = createAgentApi({
+  name: 'tsjson_cli', mode: 'live',
+  async run({ input }) {
+    const reply = execFileSync(cli, [], { input: JSON.stringify(input), encoding: 'utf8' });
+    const result = GdsTsjsonResponseSchema.parse(JSON.parse(reply));
+    return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };
+  },
 });
 
-it('reports SDSL validation separately from a Model Data diagnostic and preserves arbitrary metadata', () => {
-  const draft = structuredClone(species);
-  draft.features[1].modelId = 'missing';
-  expect(readSdsl(draft).error).toContain('Unknown SDSL Feature Model');
-  draft.features[1].modelId = 'supplier';
-  draft.features[1].datatype = 'integer';
-  expect(openSdsl(draft).modelError).toContain('Only string Features');
-  expect(openSdsl({ ...draft, requiresModelData: false })).toMatchObject({ modelError: undefined, schema: undefined });
-  expect(readSdsl({ ...species, typo: true }).error).toContain('typo');
-  expect(openSdsl({ ...species, meta: { custom: true } }).spec.meta).toEqual({ custom: true });
-});
+const paths = [
+  `MATCH (s:FormShape)-[a:PRINCIPLE]->(c:Context)-[b:PRINCIPLE]->(m:Morph)
+        -[r:CORRESPONDS_TO]->(x:Aspect)<-[d:LAW]-(p:Property)<-[e:LAW]-(n:Entity)
+        WHERE a.givenForm = b.givenForm AND b.givenForm = r.givenForm
+          AND r.givenForm = d.givenForm AND d.givenForm = e.givenForm
+        RETURN s.name AS form, c.name AS context, m.name AS morph,
+          n.name AS entity, p.name AS property, x.name AS aspect`,
+  `MATCH (s)-[r:CORRESPONDS_TO]->(t)
+        RETURN s.name AS principle, t.name AS effect, r.reason AS reason`,
+  `MATCH (s:FormShape)-[r:HAS_SDSL]->(d:Entity)-[m:HAS_MODEL]->(p:Property)-[f:HAS_FEATURE]->(x:Property)
+        RETURN d.name AS specification, p.name AS model, x.name AS feature, x.required AS required`,
+  `MATCH (s:FormShape)-[r:HAS_FIELD]->(f:FormField)
+        RETURN s.name AS form, f.key AS field, f.required AS required, f.maxLength AS maximum`,
+].map(query => parseGql(query, supplierRepository.baseFrame()));
 
 it('inspects the requested GivenForm by identity in a multi-application Program', () => {
-  const source = supplierRepository.givenForm('supplier.contact')!;
   const app = formDBProgram.applicationForms![0];
   const other = { ...app, name: 'other', specifications: {} };
   const program = { ...formDBProgram, applicationForms: [other, app] };
@@ -61,22 +60,22 @@ it('inspects the requested GivenForm by identity in a multi-application Program'
 });
 
 it('shows each Pillar alongside its counterpart and its part of the GDSL Program', () => {
-  for (const { principleStage, lawStage } of formDBPairs) {
-    const principle = inspectPillar(principleStage);
-    const effect = inspectPillar(lawStage);
+  for (const { principleStage, lawStage } of source.given.correspondences) {
+    const principle = inspectFormPillar(source, formDBProgram, principleStage);
+    const effect = inspectFormPillar(source, formDBProgram, lawStage);
     expect(principle.counterpart).toBe(lawStage);
     expect(effect.counterpart).toBe(principleStage);
     for (const reading of [principle, effect]) {
-      const excerpt = JSON.parse(reading.projection);
+      const excerpt = reading.projection;
       expect(formDBProgram).toMatchObject(excerpt);
-      expect(excerpt.applicationForms[0].specifications[reading.key]).toBe(JSON.parse(reading.record).id);
+      expect(excerpt.applicationForms[0].specifications[reading.key]).toBe(reading.record.id);
     }
   }
 });
 
 it.skipIf(!existsSync(cli))('prepares the GivenForm in the Rust Form Server', () => {
   const request = formCall('preview', {
-    user: { username: 'studio' }, databaseId: 'formdb', program: formDBProgram,
+    user: { username: 'tester' }, databaseId: 'formdb', program: formDBProgram,
   });
   const result = execFileSync(cli, [], { input: JSON.stringify(request), encoding: 'utf8' });
   expect(GdsTsjsonResponseSchema.parse(JSON.parse(result))).toMatchObject({
@@ -93,16 +92,8 @@ it.skipIf(!existsSync(cli))('prepares the GivenForm in the Rust Form Server', ()
 });
 
 it.skipIf(!existsSync(cli))('retains the FormDB references in the evaluated Form and its recording', async () => {
-  const agent = createAgentApi({
-    name: 'tsjson_cli', mode: 'live',
-    async run({ input }) {
-      const reply = execFileSync(cli, [], { input: JSON.stringify(input), encoding: 'utf8' });
-      const result = GdsTsjsonResponseSchema.parse(JSON.parse(reply));
-      return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };
-    },
-  });
   const result = await agent.form.evaluate({
-    user: { username: 'studio' }, databaseId: 'formdb', graphName: 'orders', program: formDBProgram,
+    user: { username: 'tester' }, databaseId: 'formdb', graphName: 'orders', program: formDBProgram,
   });
   if (!result.ok) throw result.error;
   const record = RecordedFormSchema.parse(result.output);
@@ -121,7 +112,7 @@ it.skipIf(!existsSync(cli))('retains the FormDB references in the evaluated Form
 it.skipIf(!existsSync(cli))('refuses incomplete or silently normalized FormDB references at the Rust gateway', () => {
   for (const value of [undefined, ' email ', '']) {
     const request = formCall('preview', {
-      user: { username: 'studio' }, databaseId: 'formdb', program: structuredClone(formDBProgram),
+      user: { username: 'tester' }, databaseId: 'formdb', program: structuredClone(formDBProgram),
     });
     const specs = request.program.applicationForms![0].specifications!;
     if (value === undefined) delete specs['effect.property'];
@@ -131,30 +122,21 @@ it.skipIf(!existsSync(cli))('refuses incomplete or silently normalized FormDB re
   }
 });
 
-it.skipIf(!existsSync(cli))('checks every FormDB study against Rust BaseFrame paths', async () => {
-  vi.stubEnv('ORGANON_TSJSON_CLI', cli);
-  vi.stubEnv('ORGANON_APP_TOKEN', '');
-  try {
-    const api = studioApi({ host: 'localhost' });
-    for (const view of views) {
-      const study = formDBStudy(view);
-      const result = await api.baseframe.collect(study.program);
-      if (!result.ok) throw new Error(JSON.stringify(result.error));
-      study.verifyResult(result.output);
-      expect(result.output.bindings).toHaveLength(study.expected.length);
-    }
-  } finally { vi.unstubAllEnvs(); }
-}, 30000);
-
-it('generates the installed Supplier Model and Prisma schema from the FormDB Species', () => {
-  const files = componentSources({ id: 'studio', name: 'Studio', components: [suppliers] }, { runtime: true });
-  expect(files['prisma/schema.prisma']).toBe(dataModel);
-  for (const path of ['prisma/schema.prisma', 'app/model/suppliers.ts']) {
-    const installed = readFileSync(resolve('examples/studio', path), 'utf8');
-    expect(files[path]).toBe(installed.slice(installed.indexOf('\n') + 1));
+it.skipIf(!existsSync(cli))('collects the six pillars and their correspondences, fields and SDSL through Rust', async () => {
+  const counts = [1, source.given.correspondences.length, source.form.fields.length, species.features.length];
+  for (const [i, program] of paths.entries()) {
+    const result = await agent.collections.baseframe.collect({ user: { username: 'tester' }, databaseId: 'formdb', program });
+    if (!result.ok) throw result.error;
+    expect(result.output.table.rows).toHaveLength(counts[i]);
+    expect(result.output.bindings).toHaveLength(counts[i]);
+    if (i === 0) expect(result.output.table.rows[0]).toEqual({
+      form: source.form.name, context: source.context.name, morph: source.morph.name,
+      entity: source.entity.name, property: source.property.name, aspect: source.aspect.name,
+    });
   }
-  expect(dataModel).toContain('email String @unique @db.VarChar(254)');
-  expect(dataModel).not.toContain('search');
+});
+
+it('keeps analysis plans out of the record repository', () => {
   const withAnalysis = modelDataFor({ ...species, plans: [{ id: 'fit', modelId: 'supplier', label: 'Fit' }] });
   expect(withAnalysis?.repository.plans).toEqual([]);
   expect(withAnalysis?.declaration.plans?.[0].id).toBe('fit');
@@ -162,24 +144,11 @@ it('generates the installed Supplier Model and Prisma schema from the FormDB Spe
   expect(modelDataFor({ ...species, requiresModelData: undefined })).toBeUndefined();
 });
 
-it('keeps the sample Shape in sync with the Studio Supplier field declaration', () => {
-  const { fields } = recordShape(RecordSpecSchema.parse(suppliers.record));
-  const study = formDBStudy('fields');
-  expect(study.expected).toEqual(fields.map(f => ({
-    form: 'Supplier', field: f.id, required: f.required, maximum: f.validation?.maxLength,
-  })));
-});
-
-it('walks all six Pillars in a single GivenForm and checks all three correspondences', () => {
-  for (const view of views) {
-    const study = formDBStudy(view);
-    expect(parseGql(study.gql, study.program)).toEqual(study.program);
-    expect(() => study.verifyResult({ table: { rows: [] } })).toThrow(/FormDB/);
-  }
-  const { path } = formDBStudy('pillars').program;
+it('walks all six Pillars in a single GivenForm', () => {
+  for (const program of paths) expect(parseGql(notation(program), program)).toEqual(program);
+  const { path } = paths[0];
   expect([path.start.label, ...path.links.map(h => h.target.label)])
     .toEqual(['FormShape', 'Context', 'Morph', 'Aspect', 'Property', 'Entity']);
-  expect(formDBStudy('correspondence').expected).toHaveLength(3);
 });
 
 // Opt in explicitly. Only the supplied fixture is staged. No seed, reset or
@@ -190,8 +159,6 @@ it.skipIf(process.env.ORGANON_FORMDB_NEO4J !== '1')('compares Neo4j Cypher with 
   const scope = crypto.randomUUID();
   const session = defaultConnection.getSession();
   const tx = session.beginTransaction({ timeout: 20000 });
-  vi.stubEnv('ORGANON_TSJSON_CLI', cli);
-  vi.stubEnv('ORGANON_APP_TOKEN', '');
   try {
     for (const label of new Set(nodes.map(node => node.label))) {
       expect(label).toMatch(/^[a-zA-Z]+$/);
@@ -205,21 +172,18 @@ it.skipIf(process.env.ORGANON_FORMDB_NEO4J !== '1')('compares Neo4j Cypher with 
         CREATE (a)-[r:${kind}]->(b) SET r = row`,
         { rows: links.filter(link => link.kind === kind), scope });
     }
-    const api = studioApi({ host: 'localhost' });
-    for (const view of views) {
-      const study = formDBStudy(view);
-      const scoped = study.gql.replace(/^MATCH \(s(:FormShape)?\)/, 'MATCH (s$1:FormDBStudy {scope:$scope})');
-      expect(scoped).not.toBe(study.gql);
+    for (const program of paths) {
+      const gql = notation(program);
+      const scoped = gql.replace(/^MATCH \(s(:FormShape)?\)/, 'MATCH (s$1:FormDBStudy {scope:$scope})');
+      expect(scoped).not.toBe(gql);
       const neo = await tx.run(scoped, { scope });
-      const result = await api.baseframe.collect(study.program);
+      const result = await agent.collections.baseframe.collect({ user: { username: 'tester' }, databaseId: 'formdb', program });
       if (!result.ok) throw new Error(JSON.stringify(result.error));
-      study.verifyResult(result.output);
       const rows = neo.records.map(record => record.toObject());
       expect(rows).toHaveLength(result.output.table.rows.length);
       expect(rows).toEqual(expect.arrayContaining(result.output.table.rows));
     }
   } finally {
-    vi.unstubAllEnvs();
     try { await tx.rollback(); }
     finally { await session.close(); await defaultConnection.close(); }
   }

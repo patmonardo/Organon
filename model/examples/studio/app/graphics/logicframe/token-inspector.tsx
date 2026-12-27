@@ -8,7 +8,7 @@ import { useWidgetMonitor } from '../monitor/widgets';
 
 const examples = [
   ['Repeated words', 'café, tea, café.'],
-  ['Punctuation', 'What does Alder Paper Co. supply?'],
+  ['Punctuation', 'Wait, is that “café” or “cafe”?'],
   ['Mixed scripts', 'Yoga · योग · λόγος'],
 ];
 const card = 'min-w-0 space-y-4 rounded-xl border border-slate-200 bg-white p-5';
@@ -102,7 +102,6 @@ export function TokenInspector({ tokenize }: Pick<LogicFrameInput, 'tokenize'>) 
       </> : <p role="status">No tokens. Whitespace separates tokens and still takes up bytes.</p>}
       <Json title="Inspect the Kernel response" value={reply.output} />
     </div>}
-    <p className="text-slate-600">Studio checks every returned span against the source and computes the byte display locally.
-      See how <Link className="text-blue-700 underline" href="/logicframe?study=suppliers">Supplier questions</Link> prepares these tokens for a grammar.</p>
+    <p className="text-slate-600">Studio checks every returned span against the source and computes the byte display locally.</p>
   </section>;
 }

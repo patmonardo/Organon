@@ -42,7 +42,7 @@ export type Plugin = typeof application.components[number];
 export function navigationItems(plugins: readonly Plugin[]) {
   const items = plugins.map(plugin => ({
     id: plugin.id, name: plugin.name, href: plugin.href, icon: icons[plugin.id] ?? PluginIcon,
-    section: 'section' in plugin ? plugin.section : 'Examples',
+    section: plugin.section,
   }));
   return [
     ...items.filter(item => item.id === 'catalog'),

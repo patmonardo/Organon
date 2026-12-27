@@ -8,7 +8,7 @@ import { localHost } from '../server/monitor';
 
 const root = () => resolve(/* turbopackIgnore: true */ process.cwd(), '../../..');
 const corpus = () => readHegel(resolve(/* turbopackIgnore: true */ root(), chapterRoot));
-export type LogicData = LogicStudy | { editor: 'sdsl' } | { inference: InferenceStudy };
+export type LogicData = LogicStudy | { inference: InferenceStudy };
 
 export class LogicModel {
   static async inference(host: string | null, id: string, without?: string) {
@@ -21,7 +21,6 @@ export class LogicModel {
 
   static async load({ host, query }: PluginRequest): Promise<LogicData> {
     if (!localHost(host)) return { repository: null, error: 'Open this study from the local Studio checkout.' };
-    if (query.view === 'sdsl') return { editor: 'sdsl' };
     try {
       if (typeof query.study === 'string') {
         const inference = selectStudy(await corpus(), query.study);

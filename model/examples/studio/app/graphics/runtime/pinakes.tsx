@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRightIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import type { Method } from '../../data/pinakes/methods';
 import type { RuntimeOverview } from '../../server/runtime';
-import { entryHref, methodHref, runtimeHref } from '../../data/pinakes/entries';
+import { appHostHref, entryHref, methodHref, runtimeHref } from '../../data/pinakes/entries';
 
 const link = 'font-medium text-cyan-800 hover:underline';
 const label = 'text-[.68rem] font-semibold uppercase tracking-[.12em] text-slate-500';
@@ -56,7 +56,7 @@ function MethodList({ methods, current }: { methods: Method[]; current?: string 
   </div>;
 }
 
-export function DirectoryMap({ methods, selected, binding }: { methods: Method[] } & Pick<RuntimeOverview, 'selected' | 'binding'>) {
+export function DirectoryMap({ methods, selected, binding, local }: { methods: Method[]; local: boolean } & Pick<RuntimeOverview, 'selected' | 'binding'>) {
   return <section aria-label="Plugin API" className="grid overflow-hidden rounded-2xl border border-slate-200 text-sm @2xl/studio:grid-cols-[15rem_minmax(0,1fr)] @4xl/studio:grid-cols-[17rem_minmax(0,1fr)]">
     <MethodList methods={methods} current={selected?.id}/>
     {!selected ? <p role="alert" className="p-5">Unknown Plugin method. Select an installed method to inspect its binding.</p> :
@@ -87,6 +87,8 @@ export function DirectoryMap({ methods, selected, binding }: { methods: Method[]
           </div>)}
         </dl>
         <nav aria-label="Method links" className="flex flex-wrap gap-x-5 gap-y-2">
+          {local && <Link className={link} prefetch={false}
+            href={appHostHref(selected.id)}>Resolve in AppHost →</Link>}
           <Link className={link} prefetch={false} href={methodHref(selected.id)}>Catalog entry →</Link>
           <Link className={link} prefetch={false} href={'/model?plugin=' + selected.plugin}>Inspect MVC →</Link>
           <Link className={link} prefetch={false} href={'/runtime/map?topic=' + selected.plugin}>Trace source →</Link>

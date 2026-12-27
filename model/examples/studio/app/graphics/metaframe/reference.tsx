@@ -12,12 +12,6 @@ const studies = {
     exercise: <>In <strong>Feature</strong>, select <code>selected</code> and change <code>intersection</code> to <code>union</code>.
       Apply and collect again. Expand the image for <code>selected</code>. Five Tokens map to four Words because “judgment” occurs twice.</>,
   },
-  offers: {
-    expected: <>The three active suppliers cover five products. They leave “Boxes” uncovered.</>,
-    exercise: <>In <strong>Plan</strong>, change the mapping from <code>relation</code> to <code>image</code>.
-      Apply and collect again. The Kernel rejects the repeated supplier ID because one supplier can offer several products.
-      Undo the edit to restore the relation.</>,
-  },
 } satisfies Record<Example, { expected: React.ReactNode; exercise: React.ReactNode }>;
 
 export function LanguageReference({ example, script }: { example: Example; script: string }) {
@@ -32,7 +26,7 @@ export function LanguageReference({ example, script }: { example: Example; scrip
     </div>
     <div>
       <dt>Choose a Model</dt>
-      <dd>Choose <code>model("offers")</code> or <code>tagger("terms", "noun")</code>.
+      <dd>Choose <code>model("readings")</code> or <code>tagger("terms", "noun")</code>.
         The tagger declares a fixed <code>noun</code> or <code>verb</code> mark for the Model.</dd>
       <dd className="mt-2">Compose <code>logic(model, features, plan)</code> and attach the table
         with <code>bind(terms, design)</code>. The one-step form is <code>meta_frame(terms, model, features, plan)</code>.</dd>
@@ -52,7 +46,7 @@ export function LanguageReference({ example, script }: { example: Example; scrip
       <dd>Start with <code>plan()</code>. Optionally keep matching rows with <code>select_where("is_long")</code>,
         then add a mapping if needed. Finish with <code>project("token", "token_len")</code> to choose the columns and their order.</dd>
       <dd className="mt-2">Use <code>image("id", "word", "a")</code> for unique input IDs or
-        {' '}<code>relation("supplier", "product", "active")</code> for many-to-many links.
+        {' '}<code>relation("token", "word", "selected")</code> for many-to-many links.
         Project both text columns and each Boolean predicate. Repeated inputs must agree on each predicate.</dd>
     </div>
     <div>

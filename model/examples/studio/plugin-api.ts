@@ -1,12 +1,9 @@
 import { z } from 'zod';
 import { GdsFormOperations } from '@organon/logic/dist/schema/program.js';
 import { agentResult, inspectorRead, operation, registerPlugins, wireOperation } from '../../src/sdsl/plugin-api';
-import { FeatureProposal } from '../../src/sdsl/analytics-sml';
 import { formCatalogSchema, savedCatalogSchema, saveCatalogSchema } from '../../src/sdsl/form-catalog';
 import { FormPreviewSchema } from '../../src/sdsl/form-preview';
 import { RecordedFormSchema } from '../../src/sdsl/form-reflection';
-import { recordValues, RecordSpecSchema } from '../../src/sdsl/record-model';
-import { ChartShapeSchema } from '../../src/schema/graphic';
 import { metaframeOperations } from './metaframe';
 import { logicframeOperations } from './logicframe';
 import { algorithmsOperations } from './algorithms';
@@ -18,14 +15,13 @@ import { dataframeOperations } from './dataframe';
 import { logicOperations } from './logic';
 import { modelOperations } from './model';
 import { agentOperations } from './agent';
-import { suppliers } from './suppliers';
 
 const empty = z.strictObject({});
 const name = z.string().min(1);
 const count = z.int().nonnegative();
 const scope = { user: { username: 'example' }, databaseId: 'demo', facade: 'form_eval' } as const;
 const program = { morph: { patterns: ['algo.pagerank'] } };
-const catalogSource = z.enum(['live', 'offline', 'unavailable', 'saved', 'empty', 'unreadable']);
+const catalogSource = z.enum(['live', 'cli', 'offline', 'unavailable', 'saved', 'empty', 'unreadable']);
 const catalog = z.object({
   source: catalogSource,
   entries: z.union([formCatalogSchema.shape.entries, z.tuple([])]),
@@ -42,33 +38,7 @@ const wire = z.object({
     origin: z.object({ port: name, mode: name, traceId: name.optional(), runId: name }).optional(),
   })),
 });
-const values = recordValues<'name' | 'email' | 'address'>(RecordSpecSchema.parse(suppliers.record));
-// Seeded Suppliers have stable names. Prisma assigns UUIDs to new records.
-const id = z.union([z.uuid(), z.enum(suppliers.store.initial.map(supplier => supplier.id))]);
-const grouping = z.enum(['city', 'state']);
-const locationChart = ChartShapeSchema.extend({
-  series: z.array(ChartShapeSchema.shape.series.element.extend({ value: count, pairs: count })).min(1),
-});
-const pairs = z.object({
-  same: count, total: count, probability: z.number().min(0).max(1).nullable(),
-});
-const comparison = z.object({
-  state: pairs, city: pairs,
-  check: z.discriminatedUnion('ok', [
-    z.object({
-      ok: z.literal(true), model: name, order: z.array(name), jobId: name,
-      proposal: FeatureProposal, partners: z.array(count), stateGroups: count,
-    }),
-    z.object({ ok: z.literal(false), reason: name }),
-  ]),
-});
-const row = values.extend({ id });
-const saved = z.discriminatedUnion('ok', [
-  z.object({ ok: z.literal(true), id }),
-  z.object({ ok: z.literal(false), errors: z.record(z.string(), z.array(z.string())) }),
-]);
-const draft = { name: 'Sample', email: 'sample@example.org', address: '' };
-const key = '00000000-0000-4000-8000-000000000001';
+
 export const operations = registerPlugins({
   monitor: {
     state: inspectorRead('Session', 'Inspect the connected Monitor. A disconnected session returns null.',
@@ -110,25 +80,4 @@ export const operations = registerPlugins({
   algorithms: algorithmsOperations,
   analytics: analyticsOperations,
   automation: automationOperations,
-  suppliers: {
-    list: operation('Repository', 'List or search Supplier Records using the declared Record Plans.',
-      z.strictObject({ search: z.string().optional(), page: z.int().positive().optional() }),
-      z.object({ rows: z.array(row), count, totalPages: count }), { page: 1 }),
-    find: operation('Repository', 'Find a Supplier Record by identity.',
-      z.strictObject({ id }), row.nullable(), { id: key }),
-    create: operation('Repository', 'Create a Supplier Record from its editable Features.', values, saved, draft),
-    edit: operation('Repository', 'Replace the editable Features of a Supplier Record.',
-      z.strictObject({ id, values }), saved, { id: key, values: draft }),
-    remove: operation('Repository', 'Delete a Supplier Record by identity.',
-      z.strictObject({ id }), z.boolean(), { id: key }),
-    overview: operation('Repository', 'Compare Supplier locations and optionally check the state and city pair counts with SML.',
-      z.strictObject({ by: grouping, group: name.max(500).optional(), page: z.int().positive().optional(),
-        experiment: z.literal('locations').optional() }),
-      z.object({
-        total: count, located: count, states: count, cities: count, by: grouping,
-        chart: locationChart.nullable(), pairs, withoutGroup: pairs.nullable(), comparison: comparison.optional(),
-        group: name.nullable(), matches: count, page: z.int().positive(), totalPages: count,
-        directory: name, rows: z.array(row.extend({ address: z.string().nullable() })),
-      }), { by: 'state', group: 'OR' }),
-  },
 });

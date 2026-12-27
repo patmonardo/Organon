@@ -3,7 +3,6 @@ import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { PrinterIcon } from '@heroicons/react/24/outline';
 import { CountBars } from '@sdk/graphics/chart/count-bars';
-import { methodHref } from '@/data/pinakes/entries';
 import type { WidgetCatalogModel } from '@/data/pinakes/widget-catalog';
 import { examples, inspectSchema, sampleAt } from '@/data/metaframe/sml';
 import { ClaimCase } from '../metaframe/claim-case';
@@ -11,7 +10,6 @@ import css from './widget-sheets.module.css';
 
 type Entry = WidgetCatalogModel['widgets'][number];
 const modes = {
-  Recording: 'Inspect a saved result. Selection can change locally.',
   Kernel: 'A Rust operation supplies evidence. Studio may reuse a cached result.',
   Studio: 'TypeScript computes or changes the view locally.',
   Maxima: 'Run a symbolic operation with the local Maxima executable.',
@@ -22,7 +20,7 @@ function Source({ file, children }: { file: string; children: ReactNode }) {
   return <Link prefetch={false} href={{ pathname: '/runtime/source', query: { file } }}>{children}</Link>;
 }
 
-const sections = ['Read', 'Choose', 'Trace', 'Build', 'Design', 'MVC'] as const;
+const sections = ['Read', 'Choose', 'Build', 'Design', 'MVC'] as const;
 function Sheet({ name, title, children }: {
   name: typeof sections[number]; title: string; children: ReactNode;
 }) {
@@ -46,7 +44,7 @@ function Read({ widgets }: WidgetCatalogModel) {
       you can try, inspect and reuse. Pick a bar to see which widgets use that kind of computation.</p>
     <div className={css.pair}>
       <div><h4>Where the result comes from</h4>
-        <CountBars label="Examples by execution mode" items={items} selected={mode} onSelect={select} />
+        <CountBars label="Widgets by execution mode" items={items} selected={mode} onSelect={select} />
       </div>
       <div aria-live="polite">
         <h4>{mode} · {matches.length} of {widgets.length} examples</h4>
@@ -64,7 +62,7 @@ function Read({ widgets }: WidgetCatalogModel) {
       <div><dt>Concept · Controller</dt><dd>The bar reports its ID. The parent changes the selection and supplies both views with the new state.</dd></div>
     </dl>
     <div className={css.note}><strong>What can we reuse?</strong> The same <code>CountBars</code> control
-      selects a Plugin in the Widget Browser and a word in BIBFRAME. The parent decides what the ID means.
+      selects a Plugin in the Widget Browser and a mode on this sheet. The parent decides what the ID means.
       Use Tab to reach a bar and Enter to select it.</div>
     <p className={css.small}>The Catalog indexes working examples. An entry can describe a single control, a view or a whole study.
       Only some controls already live in the shared graphics library.</p>
@@ -92,93 +90,8 @@ function Choose({ widgets }: WidgetCatalogModel) {
 }
 
 const app = 'model/examples/studio/app/';
-function Trace() {
-  return <Sheet name="Trace" title="Three mentions, two Hubs">
-    <p><Link prefetch={false} href={widgetHref({ widget: 'concordance' })}>Open the concordance card</Link> and choose
-      <strong> Open example</strong>. Search for <strong>Hegel</strong> with all four fields selected.
-      Leave “Only Hubs tagged English” off. Predict which count will change if you exclude MARC headings.</p>
-    <div className={css.pair}>
-      <div>
-        <h4>All fields · 3 mentions</h4>
-        <p><code>n187579</code>　Title</p>
-        <p><code>n187579</code>　MARC heading</p>
-        <p><code>n316074</code>　Citation</p>
-      </div>
-      <div>
-        <h4>Without headings · 2 mentions</h4>
-        <p><code>n187579</code>　Title</p>
-        <p className={css.small}>The title still identifies the first Hub.</p>
-        <p><code>n316074</code>　Citation</p>
-      </div>
-    </div>
-    <div className={css.note}><strong>Two Hubs in both cases.</strong> A mention counts one occurrence in a field.
-      A distinct Hub counts one ID across all selected fields. The title and heading share an ID.
-      These results describe the Studio recording of Library of Congress Hubs.</div>
-    <h4>Follow the evidence back to the Kernel</h4>
-    <p>Pick a frequent word. Follow the same word from the event to the highlighted text.
-      The links open the implementation in a local checkout.</p>
-    <dl>
-      <div><dt><Source file={app + 'graphics/baseframe/hub-corpus.tsx'}>1　HubCorpus</Source></dt>
-        <dd>The bar sends a word to the parent. It keeps the field and language filters, changes the word and returns to page one.</dd></div>
-      <div><dt><Source file={app + 'controller/baseframe.ts'}>2　findMentions</Source></dt>
-        <dd>The BaseFrame Controller passes the query and Studio API to the data model.</dd></div>
-      <div><dt><Source file={app + 'data/pinakes/hub-corpus.ts'}>3　readHubCorpus</Source></dt>
-        <dd>Studio builds an index for each field on first use. Subsequent searches reuse the indexes, so a click can produce no new Kernel request.</dd></div>
-      <div><dt><Source file="gds/src/applications/collections/direct/corpus.rs">4　word_index</Source></dt>
-        <dd>Rust returns terms and positions. Each position gives the term ID and two UTF-8 byte offsets. Studio uses those offsets to highlight the original text.</dd></div>
-    </dl>
-    <p className={css.small}>Compare the <Link prefetch={false} href={methodHref('logicframe.wordIndex')}>logicframe.wordIndex contract</Link> with
-      the two views. Frequency ranks spellings. Concordance shows occurrences. The same index supports both.</p>
-    <h4>Try a second change</h4>
-    <p>Open Hub <code>n187579</code> from the title. Switch from Record to Graph and back.
-      Compare the title and the destination of the Library of Congress link. Choose “Back to Hegel in context”. What stayed put?</p>
-    <p className={css.small}>Both views point to the same Hub. The concordance keeps your word and field selection.
-      Those are two different kinds of identity for a widget designer to preserve.</p>
-  </Sheet>;
-}
-
-const products = [
-  { id: 'paper', label: 'Paper', count: 2 },
-  { id: 'ink', label: 'Ink', count: 0 },
-];
-
-function ProductCounts() {
-  const [id, select] = useState('paper');
-  const product = products.find(p => p.id === id)!;
-  return <>
-    <CountBars label="Suppliers per product" items={products} selected={id} onSelect={select} />
-    <p role="status">{product.label} · {product.count} suppliers</p>
-  </>;
-}
-
 function Build() {
-  return <Sheet name="Build" title="How much do I need to build?">
-    <p>Start with a decision a person can make. For example, which product should I inspect first
-      if I want to find a gap in the supplier list?</p>
-    <h4>Reuse the interaction</h4>
-    <p>Here is a small TSX example with illustrative counts. The parent supplies the rows and keeps the selected product.
-      A zero count stays selectable.</p>
-    <div className={css.pair + ' ' + css.demo}><ProductCounts /></div>
-    <pre>{`'use client'
-import { useState } from 'react'
-import { CountBars } from '@sdk/graphics/chart/count-bars'
-
-const products = [
-  { id: 'paper', label: 'Paper', count: 2 },
-  { id: 'ink', label: 'Ink', count: 0 },
-]
-
-export function ProductCounts() {
-  const [id, select] = useState('paper')
-  const product = products.find(p => p.id === id)!
-  return <>
-    <CountBars label="Suppliers per product" items={products}
-      selected={id} onSelect={select} />
-    <p role="status">{product.label} · {product.count} suppliers</p>
-  </>
-}`}</pre>
-    <p>Try <strong>Ink</strong>. The callback receives <code>ink</code> and the status reads “Ink · 0 suppliers”.
-      Compare with <Link prefetch={false} href={widgetHref({ widget: 'coverage' })}>Supplier coverage</Link> for a working study with a Kernel check.</p>
+  return <Sheet name="Build" title="Building a Widget">
     <h4>Choose what to share</h4>
     <dl>
       <div><dt>Same interaction</dt><dd>Reuse <Source file="model/src/graphics/chart/count-bars.tsx">CountBars</Source> for counts or
@@ -272,8 +185,6 @@ function Mvc() {
         Studio evaluates the polynomials locally. Rust never receives this text.</dd></div>
       <div><dt><Link href="/metaframe?study=rsx&example=functions" prefetch={false}>RSX Designer</Link></dt><dd>Parses a separate set language.
         {' '}<Source file={app + 'data/metaframe/rsx.ts'}>evaluateStudy</Source> runs it in TypeScript over observations.</dd></div>
-      <div><dt><Link href="/baseframe?study=bibframe" prefetch={false}>BIBFRAME</Link></dt><dd>Choose RSX · RustScript to see a fixed Rust program.
-        Collect &amp; verify runs the compiled example against local Parquet files.</dd></div>
     </dl>
   </Sheet>;
 }
@@ -287,7 +198,6 @@ export function WidgetSheets({ widgets, back }: WidgetCatalogModel & { back: str
     </nav>
     <Read widgets={widgets} />
     <Choose widgets={widgets} />
-    <Trace />
     <Build />
     <DesignStudy />
     <Mvc />

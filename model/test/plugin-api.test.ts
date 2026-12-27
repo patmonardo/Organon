@@ -18,6 +18,7 @@ it('keeps registered contracts, examples and generated methods aligned with inst
   expect(Object.keys(operations)).toEqual(application.components.map(c => c.id));
   expect(Object.keys(api)).toEqual(Object.keys(operations).map(apiName));
   expect(api).not.toHaveProperty('generator');
+  expect(api).not.toHaveProperty('suppliers');
   for (const [plugin, methods] of Object.entries(operations)) {
     for (const [name, contract] of Object.entries(methods)) {
       expect(api).toHaveProperty([apiName(plugin), name, 'fromJson'], expect.any(Function));
@@ -69,7 +70,8 @@ it('keeps inspector reads explicit and validates without sending writes or contr
   const api = studioApi({ monitor });
   const reads = inspectorReads(api);
   expect(reads.has('shell.operations')).toBe(true);
-  expect(reads.has('dataframe.selection')).toBe(true);
+  expect(reads.has('dataframe.compile')).toBe(true);
+  expect(reads.has('dataframe.selection')).toBe(false);
   for (const name of ['suppliers.remove', 'catalog.saveCatalog', 'catalog.evaluate', 'monitor.control']) {
     expect(reads.has(name)).toBe(false);
   }
@@ -78,13 +80,6 @@ it('keeps inspector reads explicit and validates without sending writes or contr
   expect(await api.monitor.control({ command: 'pause' })).toMatchObject({ paused: true });
   expect(await reads.get('monitor.state')!({})).toMatchObject({ paused: true });
   await expect(api.shell.operations.fromJson({ name: 3 })).rejects.toMatchObject({ issues: [{ path: ['name'] }] });
-});
-
-it('uses the Record declaration for Supplier validation without opening a database', () => {
-  const { request } = operations.suppliers.create;
-  const payload = { name: '  Acme ', email: 'A@example.org', address: '' };
-  expect(request.parse(payload)).toEqual({ ...payload, name: 'Acme', email: 'a@example.org' });
-  expect(request.safeParse({ ...payload, id: 'injected' }).success).toBe(false);
 });
 
 it('routes the GDSL request through the Agent and preserves its source and projection on replay', async () => {

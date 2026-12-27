@@ -24,7 +24,7 @@ const featured = [
   },
 ] as const;
 
-const featuredWidgets: WidgetId[] = ['filter', 'concordance', 'algebra', 'grammar', 'topology'];
+const featuredWidgets: WidgetId[] = ['table', 'path', 'algebra', 'grammar', 'topology'];
 const columns = 'grid gap-x-3 @xl/studio:grid-cols-3 @3xl/studio:gap-x-5';
 
 function Welcome() {
@@ -75,7 +75,6 @@ export function Dashboard({ plugins }: { plugins: readonly Plugin[] }) {
   const items = navigationItems(plugins);
   const frames = items.filter(item => item.section === 'Design');
   const operations = items.filter(item => item.section === 'Operations');
-  const examples = items.filter(item => item.section === 'Examples');
 
   return <main className="mx-auto flex w-full max-w-6xl grow flex-col gap-5 pb-10">
     <Welcome/>
@@ -101,10 +100,9 @@ export function Dashboard({ plugins }: { plugins: readonly Plugin[] }) {
           </div>;
         })}
       </nav>
-      <div className={columns + ' mt-4 gap-y-7'}>
+      <div className="mt-4 grid gap-x-5 gap-y-7 @xl/studio:grid-cols-2">
         <Directory title="Design Frames" items={frames}/>
         <Directory title="Operations" items={operations}/>
-        <Directory title="Examples" items={examples}/>
       </div>
     </> : <EmptyDashboard description="No Studio Plugins are installed."/>}
   </main>;
