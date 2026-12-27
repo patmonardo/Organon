@@ -29,7 +29,7 @@ function collect(path?: string) {
       { encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024 }, (error, stdout, stderr) => {
         if (error) return reject(new Error(error.code === 'ENOENT'
           ? 'Build the Kernel study with cargo build --locked -p gds --example dataset_pinakes.'
-          : 'Pinakes collection failed. ' + stderr.slice(-400)));
+          : 'Directory collection failed. ' + stderr.slice(-400)));
         try { accept(verifyDataset(graph, JSON.parse(stdout))); } catch (cause) { reject(cause); }
       });
     child.stdin?.on('error', (error: NodeJS.ErrnoException) => { if (error.code !== 'EPIPE') reject(error); });

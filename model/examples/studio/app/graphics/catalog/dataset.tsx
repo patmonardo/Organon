@@ -22,7 +22,7 @@ export function Dataset({ model }: { model: DatasetModel }) {
   }
   return <section className="space-y-4 [overflow-wrap:anywhere]">
     <header className="space-y-3 rounded-xl bg-slate-950 p-5 text-white">
-      <p className={eyebrow + ' text-teal-300'}>Oculus · Dataset · {data.dataset}</p>
+      <p className={eyebrow + ' text-teal-300'}>Oculus · Directory Dataset</p>
       <h2 className="text-2xl font-semibold">Who owns this name?</h2>
       <div className="grid gap-3 text-sm @3xl/studio:grid-cols-3">
         <section><h3 className="font-semibold text-teal-200">BaseFrame</h3>{data.nodes} names · {data.rows.length} links · Path replayed</section>

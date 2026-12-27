@@ -475,7 +475,7 @@ Directory path               Plugin API          Kernel model
 /studio/baseframe/collect → baseframe.collect → gds.collections.baseframe.collect
 ```
 
-[Pinakes in Catalog](http://localhost:3000/catalog?method=baseframe.collect)
+[Catalog → Directory](http://localhost:3000/catalog?method=baseframe.collect)
 reads the installed method declarations. Search for a Directory path,
 a method, a Direct API or a related Kernel model. Each example is a declared input.
 This view works independently of the FormServer connection and saved snapshots.
@@ -488,7 +488,7 @@ This view works independently of the FormServer connection and saved snapshots.
 
 Logic builds the model ID from the application and the complete operation.
 For example, `language.tokenize` stays together as a single operation.
-Pinakes lists the methods that can use each address. Monitor records which
+The Directory lists the methods that can use each address. Monitor records which
 calls occurred during a particular Widget interaction.
 
 In [Monitor](http://localhost:3000/monitor?method=metaframe.collect), choose
@@ -505,7 +505,7 @@ Expand the GQL to find the grouping key. The request identifies a Kernel
 contract. Several methods can share it, and a replay reuses a recorded reply.
 The Agent checks the reply separately after the wire returns.
 
-### Pinakes Dataset
+### Directory Dataset
 
 Studio builds the
 [graph](app/data/pinakes/dataset.ts) from installed Plugins, local Components,
@@ -772,7 +772,7 @@ follow the same names through a running example.
 | --- | --- | --- |
 | [Studio → Widgets → Token inspector](http://localhost:3000/catalog?view=studio&section=widgets&widget=tokens) → **Watch in Monitor** | Instrumented actions for this Widget, including local selections | This tab |
 | [Studio → Server actions](http://localhost:3000/catalog?view=studio&section=actions) → **Watch in Monitor** beside `logicframe.tokenize` | Only Widget events bound to this Server Action | This tab |
-| [Pinakes → logicframe.tokenize](http://localhost:3000/catalog?method=logicframe.tokenize) → **Watch Kernel calls** → **Apply watch** | Calls matching `gds.collections.language.tokenize` on the Studio wire | The browser session |
+| [Catalog → Directory → logicframe.tokenize](http://localhost:3000/catalog?method=logicframe.tokenize) → **Watch Kernel calls** → **Apply watch** | Calls matching `gds.collections.language.tokenize` on the Studio wire | The browser session |
 
 Open **Monitor** at the bottom right of any local Studio page or use the
 [full inspector](http://localhost:3000/monitor). First opening starts both

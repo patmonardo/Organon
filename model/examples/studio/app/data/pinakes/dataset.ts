@@ -92,7 +92,7 @@ export function verifyDataset(graph: StudioDataset, value: unknown) {
   if (result.nodes !== nodes.size || result.rows.length !== graph.links.length || rows.size !== result.rows.length ||
     new Set(result.rows.map(r => r.document)).size !== rows.size || result.all !== result.rows.every(r => r.agrees) ||
     !['primary', 'links', 'bindings', 'resolution', 'judgment'].every(id => result.artifacts.includes(id))) {
-    throw new Error('Incomplete Pinakes Dataset.');
+    throw new Error('Incomplete Directory Dataset.');
   }
   const bindings = graph.links.map((link, index) => {
     const row = rows.get(link.id);
@@ -102,7 +102,7 @@ export function verifyDataset(graph: StudioDataset, value: unknown) {
     const text = JSON.stringify([nodes.get(source), { id, source, target, kind, declared, event }, nodes.get(target)]);
     const witness = 'sha256:' + createHash('sha256').update(text).digest('hex');
     if (!row || row.document !== 'doc/' + index || row.witness !== witness || row.source !== link.source || row.target !== link.target || row.resolved !== expected ||
-      row.agrees !== (link.declared === expected)) throw new Error('Inconsistent Pinakes binding ' + link.id);
+      row.agrees !== (link.declared === expected)) throw new Error('Inconsistent Directory binding ' + link.id);
     return { ...link, ...row };
   });
   return { ...result, rows: bindings, names: graph.nodes };

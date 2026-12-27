@@ -21,7 +21,8 @@ import { Grammar, type GrammarModel } from './grammar';
 type Props = { model: CatalogModel; route: string };
 
 export default function Catalog({ model, route }: { model: CatalogModel | DirectoryInput | DatasetModel | MethodCatalog | StudioCatalogModel | GrammarModel; route: string }) {
-  const current = 'dataset' in model ? 'Dataset' : 'lexicon' in model ? 'Grammar' : 'frames' in model ? 'Studio' : 'methods' in model || 'directory' in model ? 'Directory' : 'FormServer';
+  const current = 'lexicon' in model ? 'Grammar' : 'frames' in model ? 'Studio'
+    : 'methods' in model || 'directory' in model || 'dataset' in model ? 'Directory' : 'FormServer';
   return <main className="mx-auto w-full max-w-6xl space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">

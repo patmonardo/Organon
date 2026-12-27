@@ -190,7 +190,7 @@ it.skipIf(!existsSync(native))('replays Pinakes in Oculus, saves its Frames and 
     reply.rows.reverse();
     expect(verifyDataset(graph, reply)).toEqual(actual);
     reply.rows[0].witness = reply.rows[1].witness;
-    expect(() => verifyDataset(graph, reply)).toThrow(/Inconsistent Pinakes binding/);
+    expect(() => verifyDataset(graph, reply)).toThrow(/Inconsistent Directory binding/);
     const link = graph.links.find(l => l.kind === 'CONTAINS' && l.target === '/studio/model/inspect')!;
     link.source = '/studio/logic';
     const changed = verifyDataset(graph, run(graph));

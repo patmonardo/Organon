@@ -79,11 +79,11 @@ export class CatalogModel {
   }
 
   static async dataset(host: string | null) {
-    if (!localHost(host)) return { dataset: null, error: 'Open the Pinakes Dataset from the local Studio checkout.' };
+    if (!localHost(host)) return { dataset: null, error: 'Open the Directory Dataset from the local Studio checkout.' };
     try {
       return { dataset: await loadPinakes() };
     } catch (cause) {
-      return { dataset: null, error: cause instanceof Error ? cause.message : 'The Pinakes Dataset is unavailable.' };
+      return { dataset: null, error: cause instanceof Error ? cause.message : 'The Directory Dataset is unavailable.' };
     }
   }
 
