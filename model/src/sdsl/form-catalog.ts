@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FrameComponentSchema } from '@organon/logic/dist/schema/oculus.js';
 import { ShellComponentSchema } from './shell-component';
 
 const name = z.string().min(1);
@@ -11,18 +12,9 @@ const operation = z.intersection(ShellComponentSchema, z.object({
   .refine(row => row.operator === row.declared, 'Operator does not match its Shell Component')
   .transform(({ type, name, kind, intension, modes, operator, defaults }) =>
     ({ type, name, kind, intension, modes, operator, defaults }));
-const component = z.object({
-  type: z.literal('component'), name,
-  frame: z.enum(['BaseFrame', 'MetaFrame', 'LogicFrame']),
-  tables: z.array(z.object({
-    name, optional: z.boolean(), open: z.boolean(),
-    columns: z.array(z.tuple([name, name])),
-  })),
-  objectIndex: name.nullable(),
-});
 const entry = z.union([
   operation,
-  component,
+  FrameComponentSchema,
   z.object({
     type: z.literal('dataset'), name, format: name, columnCount: count.nullable(),
     fileStatus: z.enum(['present', 'missing', 'unchecked']).optional(),

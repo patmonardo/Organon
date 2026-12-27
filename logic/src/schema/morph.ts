@@ -49,7 +49,7 @@ export type MorphFacets = z.infer<typeof MorphFacets>;
 
 // Record-style Morph shape for repositories and engines
 export const MorphShapeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   type: Type,
   name: Label.optional(),
   description: z.string().optional(),

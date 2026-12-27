@@ -95,7 +95,7 @@ export type PropertyFacets = z.infer<typeof PropertyFacets>;
 // PROPERTY SHAPE (Pure Form for Neo4j)
 // ==========================================
 export const PropertyShapeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   type: Type,
   name: Label.optional(),
 

@@ -137,7 +137,7 @@ once we name the population.
 
 ## In Studio, what does the 2 mean?
 
-Open [Pinakes · Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+Open [Pinakes · Method counts](http://localhost:3000/catalog?view=gql&query=counts)
 and choose **Collect**. Select the **2** beside DataFrame. Switch between
 **Path 1** and **Path 2**. One pairs the two declarations of `compile`.
 The other pairs the two declarations of `collect`.

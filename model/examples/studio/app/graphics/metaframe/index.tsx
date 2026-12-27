@@ -10,6 +10,7 @@ import {
 import { H1, Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
 import { lessons } from '../logicframe/graph';
+import { FrameTools } from '../frame-tools';
 import { Workspace } from './workspace';
 import { SupplierCoverage } from './supplier-coverage';
 import { SmlDesigner } from './sml-designer';
@@ -103,6 +104,11 @@ function MeasureStudy({ rows, selected, select }: Selection & { rows: Estimates 
   </>;
 }
 
+const tools = {
+  workspace: 'Workspace', sml: 'SML Designer', rsx: 'RSX Designer',
+  sets: 'Typed sets', relations: 'Relations', studies: 'Studies',
+};
+
 export default function MetaFrame({ model, route }: { model: MetaFrameInput; route: string }) {
   const [mode, show] = useState(model.mode);
   const [{ study, index }, setSelection] = useState(model.initial);
@@ -112,16 +118,17 @@ export default function MetaFrame({ model, route }: { model: MetaFrameInput; rou
   }
   const select = (row: number) => choose(study, row);
 
-  return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900 [overflow-wrap:anywhere]">
+  function open(next: typeof mode) {
+    show(next);
+    const query = next === 'workspace' ? '' : next === 'studies'
+      ? '?study=' + study + '&row=' + index : '?study=' + next;
+    window.history.replaceState(null, '', route + query);
+  }
+
+  return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-4 text-slate-900 [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
-      <Choices label="MetaFrame mode" options={{ workspace: 'Workspace', sml: 'SML Designer', rsx: 'RSX Designer', sets: 'Typed sets', relations: 'Relations', studies: 'Studies' }}
-        value={mode} select={next => {
-          show(next);
-          const query = next === 'workspace' ? '' : next === 'studies'
-            ? '?study=' + study + '&row=' + index : '?study=' + next;
-          window.history.replaceState(null, '', route + query);
-        }} />
+      <FrameTools tools={tools} mode={mode} open={open} />
     </header>
     <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
     <div hidden={mode !== 'sml'}><SmlDesigner maxima={model.maxima} perspective={model.perspective} /></div>

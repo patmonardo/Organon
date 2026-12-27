@@ -10,6 +10,7 @@ import { entryKey } from '@/schema/catalog';
 import type { Catalog as CatalogModel } from '@/model/catalog';
 import { action, badges, category, eyebrow, group, groups, searchText } from './entries';
 import { Definition } from './definition';
+import { Directory, type DirectoryInput } from './directory';
 import { Dataset, type DatasetModel } from './dataset';
 import { PinakesCatalog, type MethodCatalog } from './pinakes';
 import type { StudioCatalogModel } from '@/data/pinakes/studio-catalog';
@@ -19,15 +20,14 @@ import { Grammar, type GrammarModel } from './grammar';
 
 type Props = { model: CatalogModel; route: string };
 
-export default function Catalog({ model, route }: { model: CatalogModel | DatasetModel | MethodCatalog | StudioCatalogModel | GrammarModel; route: string }) {
-  const current = 'dataset' in model ? 'Dataset' : 'lexicon' in model ? 'Grammar' : 'frames' in model ? 'Studio' : 'methods' in model ? 'Directory' : 'FormServer';
+export default function Catalog({ model, route }: { model: CatalogModel | DirectoryInput | DatasetModel | MethodCatalog | StudioCatalogModel | GrammarModel; route: string }) {
+  const current = 'dataset' in model ? 'Dataset' : 'lexicon' in model ? 'Grammar' : 'frames' in model ? 'Studio' : 'methods' in model || 'directory' in model ? 'Directory' : 'FormServer';
   return <main className="mx-auto w-full max-w-6xl space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
       <div className="flex items-center gap-3">
         <span className="rounded-xl bg-blue-700 p-2.5 text-white"><RectangleGroupIcon className="size-7" /></span>
         <div>
-          <Link href="/catalog?view=dataset" prefetch={false} title="Inspect the Oculus Dataset"
-            className={eyebrow + ' text-blue-700 hover:underline'}>Pinakes · Organon Directory</Link>
+          <Link href="/catalog?view=dataset" prefetch={false} className="block text-xs font-semibold tracking-wider text-blue-700 uppercase">Organon Studio</Link>
           <h1 className="text-3xl font-semibold tracking-tight">Catalog</h1>
         </div>
       </div>
@@ -41,8 +41,9 @@ export default function Catalog({ model, route }: { model: CatalogModel | Datase
     {'dataset' in model ? <Dataset model={model} /> :
       'lexicon' in model ? <Grammar key={model.initial} model={model} /> :
       'frames' in model ? <StudioCatalog model={model} /> :
+      'directory' in model ? <Directory model={model} /> :
       'methods' in model ? <PinakesCatalog model={model} /> :
-      <CatalogBrowser key={[model.source, model.initialGroup].join('/')} model={model} route={route} />}
+      <CatalogBrowser key={[model.source, model.initialGroup, model.initialFrame].join('/')} model={model} route={route} />}
   </main>;
 }
 
@@ -54,7 +55,7 @@ function CatalogBrowser({ model, route }: Props) {
   const [filter, setFilter] = useState<typeof groups[number]>(
     recorded ? 'All' : initialGroup === 'components' ? 'Frame Components' : initialGroup === 'resources' ? 'Resources' : 'All',
   );
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(recorded ? '' : model.initialFrame);
   const [selected, select] = useState('');
   if (source === 'empty' || source === 'unreadable') {
     return <section className="space-y-4">
@@ -65,6 +66,7 @@ function CatalogBrowser({ model, route }: Props) {
       <Link href={route + '?view=form'} className={action}>Return to FormServer</Link>
     </section>;
   }
+  const cli = 'componentsOnly' in model && model.componentsOnly === true;
   const live = source === 'live';
   const partial = datasetSource === 'unavailable' || datasetSource === 'unconfigured';
   const matches = entries.filter(row => searchText(row, purposes).includes(query.trim().toLowerCase()));
@@ -72,13 +74,13 @@ function CatalogBrowser({ model, route }: Props) {
   const current = visible.find(row => entryKey(row) === selected) ?? visible[0];
   return <section className="space-y-5">
     <header className="flex flex-wrap items-center justify-between gap-4">
-      <h2 className="text-lg font-semibold">{recorded ? 'Shell operations' : 'Operations, components and resources'}</h2>
+      <h2 className="text-lg font-semibold">{cli ? 'Frame Components' : recorded ? 'Shell operations' : 'Operations, components and resources'}</h2>
       <div className="flex flex-wrap items-center gap-4">
         <span className="flex items-center gap-2 text-sm text-slate-600">
           <span className={cn('size-2 rounded-full', live ? 'bg-teal-500' : 'bg-amber-500')} />
-          {live ? 'Kernel connected' : recorded ? 'Recorded Shell' : 'Saved snapshot'}
+          {cli ? 'Kernel · tsjson_cli' : live ? 'Kernel connected' : recorded ? 'Recorded Shell' : 'Saved snapshot'}
         </span>
-        {!recorded && <Link prefetch={false} href={live ? route + '?view=saved' : route + '?view=form'} className={action}>
+        {!recorded && !cli && <Link prefetch={false} href={live ? route + '?view=saved' : route + '?view=form'} className={action}>
           {live ? 'Last snapshot' : 'Live catalog'}
         </Link>}
         <button type="button" disabled={refreshing} onClick={() => startTransition(() => router.refresh())} className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm hover:bg-slate-50">
@@ -98,7 +100,9 @@ function CatalogBrowser({ model, route }: Props) {
       {source === 'offline' ? 'No local Kernel connection is configured.' : 'The live Catalog is unavailable.'}
       {' '}This recording includes Shell operations only. Connect the Kernel for Frame schemas, defaults and session resources.
     </p>}
-    <CatalogFilters matches={matches} recorded={recorded} query={query} filter={filter}
+    {cli && <p className="text-sm text-slate-600">The local Kernel reports Object Frame schemas. Open the{' '}
+      <Link className={action} href={route + '?view=form'}>Shell catalog</Link> for operations.</p>}
+    <CatalogFilters componentsOnly={cli} matches={matches} recorded={recorded} query={query} filter={filter}
       onQuery={value => { setQuery(value); select(''); }}
       onFilter={value => { setFilter(value); select(''); }} />
     {current ? <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">

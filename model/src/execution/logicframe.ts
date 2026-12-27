@@ -1,5 +1,4 @@
-import { GdsCollectionsOperations } from '@organon/logic';
-import type { Program, Result } from '../sdsl/logicframe';
+import { Collect, type Program, type Result } from '../sdsl/logicframe';
 import { directCollect } from './direct-collect';
 
 function verify({ documents, threshold, formulas }: Program, { rows, claims }: Result) {
@@ -18,4 +17,4 @@ function verify({ documents, threshold, formulas }: Program, { rows, claims }: R
   }
 }
 
-export const collect = directCollect(GdsCollectionsOperations.logicframe, verify);
+export const collect = directCollect(Collect, verify);

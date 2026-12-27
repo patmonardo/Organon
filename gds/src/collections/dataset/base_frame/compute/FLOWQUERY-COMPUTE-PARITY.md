@@ -471,7 +471,7 @@ expressions through this same Runner. See `../FLOWQUERY-EXPRESSION-PARITY.md`.
 
 ## Inline fixed-hop expansion
 
-The [Studio Directory](http://localhost:3000/baseframe?study=directory)
+The [Studio Directory](http://localhost:3000/catalog?view=gql)
 provides a reproducible question. Which methods belong to each installed
 Plugin? Choose **Try two hops**, then **Collect**.
 
@@ -537,7 +537,7 @@ cargo test -p gds --test baseframe_tsjson
 
 ## Target filtering before expansion
 
-In [Directory Entries](http://localhost:3000/baseframe?study=directory),
+In [Directory Entries](http://localhost:3000/catalog?view=gql),
 choose **Find collect** and **Collect**.
 
 ```gql

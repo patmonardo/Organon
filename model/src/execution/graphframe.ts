@@ -1,5 +1,4 @@
-import { GdsCollectionsOperations } from '@organon/logic';
-import type { Program, Result } from '../sdsl/graphframe';
+import { Collect, type Program, type Result } from '../sdsl/graphframe';
 import { directCollect } from './direct-collect';
 
 function verify({ snapshot, relationshipTypes }: Program, { nodeCount, rows }: Result) {
@@ -21,4 +20,4 @@ function verify({ snapshot, relationshipTypes }: Program, { nodeCount, rows }: R
   if (remaining.size || nodeCount !== snapshot.nodes.length) throw new Error('Incomplete GraphFrame topology');
 }
 
-export const collect = directCollect(GdsCollectionsOperations.graphframe, verify);
+export const collect = directCollect(Collect, verify);

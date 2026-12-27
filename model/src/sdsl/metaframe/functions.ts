@@ -1,7 +1,7 @@
-import { Feature, Plan, Program, Tagger, type Pos, type SetOperation } from '@organon/logic/dist/schema/metaframe.js';
+import { Logic, Feature, Plan, Program, Tagger, type Pos, type SetOperation } from './schema';
 import { Expr, type Program as Frame } from '../dataframe';
 
-export * from '@organon/logic/dist/schema/metaframe.js';
+export * from './schema';
 export { tbl_def, i64, f64, str, bool, col, lit } from '../dataframe/functions';
 
 export function model(id: string) { return { id }; }
@@ -41,7 +41,15 @@ export function plan() {
   return { ...mapping({}), select_where: (predicate: string) => mapping({ select_where: predicate }) };
 }
 
-export function meta_frame(source: Frame, model: Program['model'], features: Feature[], plan: Program['plan']) {
+export function logic(model: Logic['model'], features: Feature[], plan: Plan) {
+  return Logic.parse({ model, features, plan });
+}
+
+export function bind(source: Frame, { model, features, plan }: Logic) {
   if (source.steps.length) throw new Error('MetaFrame requires an inline source table');
   return Program.parse({ columns: source.columns, model, features, plan });
+}
+
+export function meta_frame(source: Frame, model: Logic['model'], features: Feature[], plan: Plan) {
+  return bind(source, { model, features, plan });
 }

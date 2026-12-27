@@ -137,11 +137,18 @@ pub struct GivenFormSevenFoldTrace {
 impl GivenFormSevenFoldTrace {
     fn from_given_form(given_form: crate::form::GivenFormEnvelope) -> Self {
         let perfected = given_form.into_perfected();
+        let app = perfected.envelope.principled_effect.application_form;
+        let principle = |key: &str| {
+            app.specifications
+                .get(key)
+                .cloned()
+                .unwrap_or_else(|| key.to_owned())
+        };
         Self {
-            application_form: perfected.envelope.principled_effect.application_form.name,
-            principle_shape: "principle.shape".to_string(),
-            principle_context: "principle.context".to_string(),
-            principle_morph: "principle.morph".to_string(),
+            application_form: app.name,
+            principle_shape: principle("principle.shape"),
+            principle_context: principle("principle.context"),
+            principle_morph: principle("principle.morph"),
             effect_entity: perfected.entity,
             effect_property: perfected.property,
             effect_aspect: perfected.aspect,

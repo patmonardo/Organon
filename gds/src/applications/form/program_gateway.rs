@@ -110,11 +110,30 @@ pub fn parse_program_spec(program_value: &Value) -> Result<ProgramSpec, String> 
                         .to_string();
                     let features = as_string_vec(obj.and_then(|o| o.get("features")));
                     let form_patterns = as_string_vec(obj.and_then(|o| o.get("patterns")));
-                    let specifications = as_string_map(obj.and_then(|o| o.get("specifications")));
-                    ApplicationForm::new(name, domain, features, form_patterns, specifications)
+                    let raw = obj.and_then(|o| o.get("specifications"));
+                    let specifications = as_string_map(raw);
+                    // A reference must survive parsing exactly. The generic
+                    // metadata reader trims strings and skips non-strings.
+                    for key in ApplicationForm::FORM_DB_PILLARS {
+                        if let Some(value) = raw.and_then(|specs| specs.get(key)) {
+                            if value.as_str().is_none()
+                                || value.as_str() != specifications.get(key).map(String::as_str)
+                            {
+                                return Err(format!("invalid FormDB reference {key} for {name}"));
+                            }
+                        }
+                    }
+                    Ok(ApplicationForm::new(
+                        name,
+                        domain,
+                        features,
+                        form_patterns,
+                        specifications,
+                    ))
                 })
-                .collect::<Vec<_>>()
+                .collect::<Result<Vec<_>, String>>()
         })
+        .transpose()?
         .unwrap_or_default();
 
     let selected_forms = as_string_vec(

@@ -1,8 +1,10 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import { gdsApplicationOperationId } from '../../schema/common';
 import { invokeKernelModel, type KernelPort, type KernelRunResult } from '../core/kernel-port';
+import { createCollectionService } from '../collections';
 import { mockKernel } from '../core/kernel-session';
-import { GdsFormOperations, isGdsFormEvalCall } from '../../schema/program';
+import { agreesWithFormDB, GivenFormSevenFoldTraceSchema, hasFormDBReferences, PreparedGivenFormsSchema } from '../../schema/form-trace';
+import { GdsFormOperations, isGdsFormEvalCall, LogicBindingSchema, matchesLogicBinding } from '../../schema/program';
 
 // Preserve the original routed call type for existing Absolute Form clients.
 export type FormEvalCall = z.input<typeof GdsFormOperations.evaluate>;
@@ -27,16 +29,61 @@ export function formCall<Op extends FormOperation>(op: Op, input: FormInput<Op>)
   return call;
 }
 
+const previewTrace = z.object({
+  givenForms: PreparedGivenFormsSchema,
+  logicBinding: LogicBindingSchema.nullish(),
+  selectedForms: z.array(z.string()),
+});
+const evaluationTrace = z.object({ proof: z.object({ programForm: z.object({
+  pre_eval: z.object({ given_forms: z.array(GivenFormSevenFoldTraceSchema) }),
+  linked_form: z.object({ linkReport: z.object({ logicBinding: LogicBindingSchema.optional() }) }).optional(),
+}) }) });
+
+// Capture the submitted identities before dispatch. An editor can change
+// the Program while a remote request is pending or paused in the Monitor.
+function reflection(op: 'preview' | 'evaluate', program: FormInput<'preview'>['program']) {
+  const { applicationForms = [], selectedForms } = program;
+  const bound = applicationForms.some(app => hasFormDBReferences(app.specifications) &&
+    (!selectedForms?.length || (app.name && selectedForms.includes(app.name))));
+  if (!bound) return;
+  const target = program.gdsl?.attributes?.['form.logic'];
+  const sdsl = program.sdsl?.map(({ name, version }) => ({ name, version }));
+  const selected = selectedForms?.slice();
+  const apps = applicationForms.map(({ name, specifications }) => ({ name, specifications: { ...specifications } }));
+  return (output: unknown) => {
+    const preview = op === 'preview' ? previewTrace.parse(output) : undefined;
+    const evaluated = op === 'evaluate' ? evaluationTrace.parse(output).proof.programForm : undefined;
+    const binding = preview?.logicBinding ?? evaluated?.linked_form?.linkReport.logicBinding;
+    if (target && !matchesLogicBinding(target, sdsl, binding)) {
+      throw new Error('The Kernel binding disagrees with the submitted SDSL declaration.');
+    }
+    const rows = preview?.givenForms ?? evaluated!.pre_eval.given_forms;
+    if (preview && (preview.selectedForms.length !== rows.length ||
+        rows.some((row, i) => row.application_form !== preview.selectedForms[i]))) {
+      throw new Error('The preview trace disagrees with the selected Application Forms.');
+    }
+    if (!agreesWithFormDB(apps, selected, rows)) {
+      throw new Error('The Kernel trace disagrees with the submitted FormDB declaration.');
+    }
+  };
+}
+
 export function createFormService(port: KernelPort): FormService {
-  function bind<Op extends FormOperation>(op: Op) {
-    return async (input: FormInput<Op>) => invokeKernelModel(port, formCall(op, input));
+  function bind<Op extends FormOperation>(op: Op, check?: (input: FormInput<Op>) => ((output: unknown) => void) | undefined) {
+    return async (input: FormInput<Op>) => {
+      const call = formCall(op, input);
+      const verify = check?.(input);
+      const result = await invokeKernelModel(port, call);
+      if (result.ok) verify?.(result.output);
+      return result;
+    };
   }
   return {
     catalog: bind('catalog'),
     savedCatalog: bind('savedCatalog'),
     saveCatalog: bind('saveCatalog'),
-    preview: bind('preview'),
-    evaluate: bind('evaluate'),
+    preview: bind('preview', input => reflection('preview', input.program)),
+    evaluate: bind('evaluate', input => reflection('evaluate', input.program)),
   };
 }
 
@@ -68,8 +115,12 @@ export function mockFormKernel(name: string, replies: FormMock): KernelPort {
   }, name);
 }
 
-export type LogicApi<Port extends KernelPort = KernelPort> = { readonly kernel: Port; form: FormService };
+export type LogicApi<Port extends KernelPort = KernelPort> = {
+  readonly kernel: Port;
+  form: FormService;
+  collections: ReturnType<typeof createCollectionService>;
+};
 
 export function createLogicApi<Port extends KernelPort>(kernel: Port): LogicApi<Port> {
-  return { kernel, form: createFormService(kernel) };
+  return { kernel, form: createFormService(kernel), collections: createCollectionService(kernel) };
 }

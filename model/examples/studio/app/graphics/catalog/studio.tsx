@@ -1,3 +1,4 @@
+import { componentLinks } from '@/data/frame-components';
 import { monitoredActions } from '@/data/pinakes/widgets';
 import { actionSourceHref, studioHref, studioSection, widgetHref, widgetQuery } from '@/data/pinakes/studio-links';
 import Link from 'next/link';
@@ -43,10 +44,15 @@ function Frames({ model }: { model: StudioCatalogModel }) {
     <p className="text-sm text-slate-600">Open a Design Frame to work in it, or choose a Widget to see its example and design.</p>
     {model.frames.map(frame => {
       const entries = model.widgets.filter(w => w.owner === frame.id);
-      return <article key={frame.id} className="grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2">
+      const parts = componentLinks(frame.name);
+      return <article id={frame.id} key={frame.id} className="scroll-mt-20 grid gap-4 rounded-xl border border-slate-200 bg-white p-5 md:grid-cols-2">
         <div>
           <h3 className="text-lg font-semibold"><Link className="hover:text-blue-700" prefetch={false} href={frame.href}>{frame.name} ↗</Link></h3>
           <p className="mt-1 text-sm leading-6 text-slate-600">{frame.summary}</p>
+          {parts.length > 0 && <nav aria-label={frame.name + ' Components'} className="mt-3 flex flex-wrap gap-3 text-sm">
+            <span className="text-slate-500">Frame Components</span>
+            {parts.map(({ title, href }) => <Link key={href} className={link} prefetch={false} href={href}>{title}</Link>)}
+          </nav>}
         </div>
         <div>
           <Link className={link} prefetch={false} href={widgetHref({ frame: frame.id })}>

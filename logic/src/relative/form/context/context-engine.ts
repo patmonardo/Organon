@@ -58,6 +58,7 @@ type ContextStore = {
 };
 
 export class ContextEngine {
+  private cacheRevision = -1;
   private readonly contexts = new Map<string, FormContext>();
 
   constructor(
@@ -71,6 +72,11 @@ export class ContextEngine {
   }
 
   async getContext(id: string): Promise<FormContext | undefined> {
+    if (this.repo && 'formDBRevision' in this.repo && typeof this.repo.formDBRevision === 'number'
+        && this.cacheRevision !== this.repo.formDBRevision) {
+      this.contexts.clear();
+      this.cacheRevision = this.repo.formDBRevision;
+    }
     const cached = this.contexts.get(id);
     if (cached) return cached;
     if (!this.repo) return undefined;
@@ -158,8 +164,8 @@ export class ContextEngine {
       case 'context.create': {
         const { payload } = cmd as ContextCreateCmd;
         const ctx = FormContext.create(payload);
-        this.contexts.set(ctx.id, ctx);
         await this.persist(ctx);
+        this.contexts.set(ctx.id, ctx);
         return [
           this.emit(base, 'context.create', {
             id: ctx.id,
@@ -171,8 +177,8 @@ export class ContextEngine {
 
       case 'context.delete': {
         const { id } = (cmd as ContextDeleteCmd).payload;
-        const existed = this.contexts.delete(id);
-        if (this.repo?.deleteContext) await this.repo.deleteContext(id);
+        const existed = this.repo?.deleteContext ? await this.repo.deleteContext(id) : this.contexts.has(id);
+        this.contexts.delete(id);
         return [this.emit(base, 'context.delete', { id, ok: existed })];
       }
 
@@ -281,8 +287,8 @@ export class ContextEngine {
           },
         } as any);
 
-        this.contexts.set(ctx.id, ctx);
         await this.persist(ctx);
+        this.contexts.set(ctx.id, ctx);
 
         return [
           this.emit(base, 'dialectic.evaluated', {

@@ -102,7 +102,7 @@ export function Dashboard({ plugins }: { plugins: readonly Plugin[] }) {
         })}
       </nav>
       <div className={columns + ' mt-4 gap-y-7'}>
-        <Directory title="Oculus Frames" items={frames}/>
+        <Directory title="Design Frames" items={frames}/>
         <Directory title="Operations" items={operations}/>
         <Directory title="Examples" items={examples}/>
       </div>

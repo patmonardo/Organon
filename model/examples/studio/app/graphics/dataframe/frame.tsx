@@ -58,9 +58,28 @@ export function SeriesDetails({ field, children }: {
   </div>;
 }
 
-export function FrameInspector({ frame, title, trace }: {
+// Describe the selected Series from the displayed rows, excluding nulls.
+function SeriesStats({ field, rows }: { field: Field; rows: FrameProps['rows'] }) {
+  const values = rows.map(row => row[field.name]).filter(value => value !== null);
+  if (!values.length) return null;
+  if (field.dtype === 'bool') {
+    const count = values.filter(Boolean).length;
+    return <p>{count} true · {values.length - count} false</p>;
+  }
+  if (field.dtype === 'str') {
+    const lengths = values.map(value => Array.from(String(value)).length);
+    return <p>Length · min {Math.min(...lengths)} · max {Math.max(...lengths)}</p>;
+  }
+  const numbers = values.filter(value => typeof value === 'number');
+  if (numbers.length !== values.length) return null;
+  const mean = numbers.reduce((total, value) => total + value, 0) / numbers.length;
+  return <p className="tabular-nums">Min {Math.min(...numbers)}{Number.isFinite(mean) && <> · Mean {Number(mean.toPrecision(8))}</>} · Max {Math.max(...numbers)}</p>;
+}
+
+export function FrameInspector({ frame, title, trace, describe }: {
   frame: { columns: Profile; rows: FrameProps['rows'] }; title: string;
   trace?: (row: number) => ReactNode;
+  describe?: boolean;
 }) {
   const [[i, j], select] = useState([0, 0]);
   const { columns, rows } = frame;
@@ -76,6 +95,7 @@ export function FrameInspector({ frame, title, trace }: {
     </div>
     {row && trace?.(i)}
     {row ? <SeriesDetails field={field}>
+      {describe && <SeriesStats field={field} rows={rows} />}
       <p className="break-words border-t border-slate-200 pt-2 font-mono">Row {i + 1} · {JSON.stringify(row[field.name])}</p>
     </SeriesDetails> : <p className="text-sm text-slate-600">No rows in this DataFrame.</p>}
   </div>;

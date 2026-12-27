@@ -110,7 +110,7 @@ export type AspectFacets = z.infer<typeof AspectFacets>;
 // ASPECT SHAPE (Pure Form for Neo4j)
 // ==========================================
 export const AspectShapeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   type: Type,
   name: Label.optional(),
 

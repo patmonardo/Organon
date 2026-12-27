@@ -108,9 +108,9 @@ export function Grammar({ model }: { model: GrammarModel }) {
   const change = (value: string) => { setText(value); setIndex(undefined); };
   const ready = !!target;
   const grammar = grammarProgram(model.lexicon, text).grammar;
-  return <section aria-label="Pinakes FeatureGrammar" className="space-y-4 text-slate-900">
+  return <section aria-label="Catalog FeatureGrammar" className="space-y-4 text-slate-900">
     <div className="rounded-xl bg-[#112648] p-5 text-white sm:p-6">
-      <p className={caption + ' text-teal-300'}>Pinakes · FeatureGrammar</p>
+      <p className={caption + ' text-teal-300'}>Catalog · FeatureGrammar</p>
       <h2 className="mt-1 text-2xl font-semibold tracking-tight">Who owns this name?</h2>
       <p className="mt-1 text-sm text-blue-100">A Plugin is one lowercase word. Its Components and methods live under that name.</p>
       <div className="mt-5 flex flex-wrap gap-3">

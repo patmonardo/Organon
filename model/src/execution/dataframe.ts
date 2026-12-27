@@ -1,5 +1,4 @@
-import { GdsCollectionsOperations } from '@organon/logic';
-import { schemaOf, type Program, type Result } from '../sdsl/dataframe';
+import { Collect, schemaOf, type Program, type Result } from '../sdsl/dataframe';
 import { directCollect } from './direct-collect';
 
 function verify(input: Program, output: Result) {
@@ -10,5 +9,5 @@ function verify(input: Program, output: Result) {
   }
 }
 
-export const collect = directCollect(GdsCollectionsOperations.dataframe, verify);
+export const collect = directCollect(Collect, verify);
 export { collect as collectFrame };

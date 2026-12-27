@@ -2,8 +2,8 @@ import type { Command, Event } from '@absolute';
 import type { EventBus } from '@absolute';
 import { InMemoryEventBus } from '@absolute';
 import { startTrace, childSpan } from '@absolute';
-import { InMemoryRepository } from '@repository';
-import { FormShapeRepository } from '@repository';
+import { InMemoryRepository } from '@repository/memory';
+import type { FormShapeRepository } from '@repository';
 import type { FormShapeRepo } from '@schema/form';
 import { FormShapeSchema } from '@schema/form';
 import { FormShape } from './shape-form';
@@ -91,12 +91,12 @@ export type ShapeCommand =
   | ShapeDescribeCmd
   | DialecticCommand;
 
-// Direct wiring: accept FormShapeRepository (Neo4j) or InMemoryRepository<FormShape> (testing)
 type FormShapeStore =
-  | FormShapeRepository
+  | Pick<FormShapeRepository, 'getFormById' | 'saveForm' | 'deleteForm'>
   | InMemoryRepository<typeof FormShapeSchema>;
 
 export class ShapeEngine {
+  private cacheRevision = -1;
   private readonly shapes = new Map<string, FormShape>();
 
   constructor(
@@ -110,7 +110,11 @@ export class ShapeEngine {
   }
 
   async getShape(id: string): Promise<FormShape | undefined> {
-    // Check in-memory cache first
+    if (this.repo && 'formDBRevision' in this.repo && typeof this.repo.formDBRevision === 'number'
+        && this.cacheRevision !== this.repo.formDBRevision) {
+      this.shapes.clear();
+      this.cacheRevision = this.repo.formDBRevision;
+    }
     const cached = this.shapes.get(id);
     if (cached) return cached;
 
@@ -129,8 +133,7 @@ export class ShapeEngine {
   private async loadFromRepo(id: string): Promise<FormShape | undefined> {
     if (!this.repo) return undefined;
 
-    // Check if it's FormShapeRepository (Neo4j)
-    if (this.repo instanceof FormShapeRepository) {
+    if ('getFormById' in this.repo) {
       const repoShape = await this.repo.getFormById(id);
       if (!repoShape) return undefined;
       // Convert repository FormShape to dialectical FormShape class
@@ -218,8 +221,7 @@ export class ShapeEngine {
     // Convert dialectical FormShape to repository FormShape
     const repoShape = this.formShapeToRepoRecord(s);
 
-    // Check if it's FormShapeRepository (Neo4j)
-    if (this.repo instanceof FormShapeRepository) {
+    if ('getFormById' in this.repo) {
       await this.repo.saveForm(repoShape);
       return;
     }
@@ -229,9 +231,9 @@ export class ShapeEngine {
       const id = s.id;
       const current = await this.repo.get(id);
       if (current) {
-        await this.repo.update(id, repoShape as any);
+        await this.repo.update(id, repoShape);
       } else {
-        await this.repo.create(repoShape as any);
+        await this.repo.create(repoShape);
       }
     }
   }
@@ -253,8 +255,8 @@ export class ShapeEngine {
       case 'shape.create': {
         const { payload } = cmd as ShapeCreateCmd;
         const shape = FormShape.create(payload);
-        this.shapes.set(shape.id, shape);
         await this.persist(shape);
+        this.shapes.set(shape.id, shape);
         return [
           this.emit(base, 'shape.create', {
             id: shape.id,
@@ -266,14 +268,15 @@ export class ShapeEngine {
 
       case 'shape.delete': {
         const { id } = (cmd as ShapeDeleteCmd).payload;
-        const existed = this.shapes.delete(id);
+        let existed = this.shapes.has(id);
         if (this.repo) {
-          if (this.repo instanceof FormShapeRepository) {
-            await this.repo.deleteForm(id);
+          if ('getFormById' in this.repo) {
+            existed = await this.repo.deleteForm(id);
           } else if (this.repo instanceof InMemoryRepository) {
             await this.repo.delete(id);
           }
         }
+        this.shapes.delete(id);
         return [this.emit(base, 'shape.delete', { id, ok: existed })];
       }
 
@@ -553,8 +556,8 @@ export class ShapeEngine {
 
         shape.setSignature(momentsSignature);
 
-        this.shapes.set(shape.id, shape);
         await this.persist(shape);
+        this.shapes.set(shape.id, shape);
 
         return [
           this.emit(base, 'dialectic.evaluated', {

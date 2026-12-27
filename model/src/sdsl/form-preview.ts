@@ -1,4 +1,4 @@
-import { createLogicApi, type FormInput, type KernelPort } from '@organon/logic';
+import { LogicBindingSchema, PreparedGivenFormsSchema, createLogicApi, type FormInput, type KernelPort } from '@organon/logic';
 import { z } from 'zod';
 import { contextFromFactTrace, type FactTraceEvent } from './fact-trace';
 import { ModelReviewSchema } from './analytics-sml';
@@ -7,11 +7,7 @@ import { ComponentPlanSchema } from './task-snapshot';
 const count = z.number().int().nonnegative();
 const name = z.string().min(1);
 
-export const LogicBindingSchema = z.object({
-  name,
-  version: z.string().nullable(),
-  sourceFeature: z.object({ origin: z.literal('sdsl'), index: count }),
-});
+export { LogicBindingSchema };
 
 // A preview describes one compilation. The Kernel releases the AppFrame
 // immediately, so it cannot supply a run handle, a job or a return judgment.
@@ -21,6 +17,7 @@ export const FormPreviewSchema = z.object({
   linkedFormId: name,
   state: z.literal('ready_for_evaluation'),
   selectedForms: z.array(name),
+  givenForms: PreparedGivenFormsSchema.optional(),
   logicBinding: LogicBindingSchema.nullable(),
   // Older previews only described the graph on the task.
   graph: z.object({ name, nodes: count, links: count }).nullable().optional(),

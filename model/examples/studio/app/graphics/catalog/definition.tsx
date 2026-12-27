@@ -1,7 +1,30 @@
+import Link from 'next/link';
+import { componentLinks } from '@/data/frame-components';
+import { Component } from '@sdk/sdsl/metaframe/schema';
+import { objects } from '@/data/metaframe/components';
+import { ObjectFrames } from '../object-frames';
 import { cn } from '@sdk/graphics/lib/utils';
 import type { CatalogEntry } from '@/schema/catalog';
 import type { Catalog } from '@/model/catalog';
 import { badges, category, datasetStatus, eyebrow, group } from './entries';
+
+function FrameObject({ row }: { row: Extract<CatalogEntry, { type: 'component' }> }) {
+  const part = componentLinks(row.frame).find(part => part.name === row.name);
+  if (!part) return null;
+  const open = <Link href={part.href} prefetch={false} className="font-medium text-blue-700 hover:underline">
+    Open {row.frame}.{part.title} →
+  </Link>;
+  const component = Component.safeParse(row);
+  if (!component.success) return open;
+  const object = objects[component.data.name];
+  return <section aria-label="MetaFrame Object" className="space-y-2 rounded-lg bg-slate-50 p-4 leading-6">
+    <h3 className="font-semibold text-slate-950">Saved Oculus stage</h3>
+    <p>{object.saved}</p>
+    <h3 className="pt-1 font-semibold text-slate-950">Inline collection</h3>
+    <p>{object.inline}</p>
+    {open}
+  </section>;
+}
 
 export function Definition({ row, purposes, source, datasetSource }: Pick<Catalog, 'purposes' | 'source' | 'datasetSource'> & { row: CatalogEntry }) {
   const [Icon] = badges[group(row)];
@@ -37,22 +60,8 @@ export function Definition({ row, purposes, source, datasetSource }: Pick<Catalo
           <p>This algorithm needs settings before the Kernel can describe its configuration.</p>}
       </>}
       {row.type === 'component' && <>
-        <h3 className="font-semibold text-slate-950">Object Frames · {row.tables.length}</h3>
-        <div className="divide-y divide-slate-200">
-          {row.tables.map((table, index) => <details key={table.name} open={index === 0} className="py-3 first:pt-0">
-            <summary className="cursor-pointer break-words font-mono text-slate-900">{table.name}
-              <span className="ml-2 font-sans text-xs text-slate-500">{[table.optional && 'optional', table.open && 'open schema',
-                table.columns.length + ' declared columns'].filter(Boolean).join(' · ')}</span>
-            </summary>
-            <dl className="mt-2 rounded-lg bg-slate-50 px-3 py-1 font-mono text-xs">
-              {table.columns.map(([name, dtype]) => <div key={name} className="flex flex-wrap justify-between gap-2 py-1.5 [overflow-wrap:anywhere]">
-                <dt>{name}</dt><dd className="text-blue-800">{dtype}</dd>
-              </div>)}
-              {table.open && <div className="py-2 font-sans"><dt>Open schema</dt><dd>Additional columns depend on the supplied data.</dd></div>}
-            </dl>
-          </details>)}
-        </div>
-        {row.objectIndex && <p>Additional tables are listed in <code>{row.objectIndex}</code>.</p>}
+        <FrameObject row={row} />
+        <ObjectFrames row={row} />
       </>}
       {row.type === 'dataset' && source === 'saved' && <p>
         At capture · {datasetStatus(row)} · {row.format} · {row.columnCount === null ? 'Schema unavailable' : row.columnCount + ' columns'}

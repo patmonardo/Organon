@@ -1,0 +1,52 @@
+{
+  "givenForms": [{
+    "id": "supplier.contact",
+    "principle": { "form": "supplier", "context": "ordering", "morph": "normalize" },
+    "law": { "entity": "supplier", "property": "email", "aspect": "contact" }
+  }],
+  "forms": [{
+    "id": "supplier", "name": "Supplier",
+    "fields": [
+      { "id": "name", "label": "Supplier name", "type": "text", "required": true, "validation": { "maxLength": 120 } },
+      { "id": "email", "label": "Order email", "type": "email", "required": true, "validation": { "maxLength": 254 } },
+      { "id": "address", "label": "Address", "type": "textarea", "validation": { "maxLength": 500 } }
+    ],
+    "layout": {
+      "id": "editor", "columns": "single",
+      "sections": [{ "id": "details", "title": "Details", "fields": ["name", "email", "address"] }],
+      "actions": [{ "id": "submit", "type": "submit", "label": "Save" }]
+    }
+  }],
+  "contexts": [{
+    "id": "ordering", "type": "order.context", "name": "Ordering",
+    "entities": [{ "id": "supplier", "type": "order.supplier" }],
+    "facets": { "conditions": [{ "id": "required", "constraint": "An order requires a contact email" }] }
+  }],
+  "morphs": [{
+    "id": "normalize", "type": "email.normalize", "name": "Normalize email",
+    "config": { "patterns": ["form.return"] },
+    "facets": { "transformation": { "mechanism": "Trim and lowercase the order email", "transitions": [{ "from": "draft", "to": "normalized" }] } }
+  }],
+  "entities": [{
+    "id": "supplier", "type": "order.supplier", "name": "Order supplier", "formId": "supplier"
+  }],
+  "properties": [{
+    "id": "email", "type": "order.email", "name": "Order email",
+    "facets": {
+      "mediates": { "fromEntities": ["supplier"], "toAspects": ["contact"] },
+      "law": {
+        "universality": "conditional",
+        "invariants": [{ "id": "required", "constraint": "Order email must be present", "universality": "conditional" }]
+      }
+    }
+  }],
+  "aspects": [{
+    "id": "contact", "type": "order.contact", "name": "Contact for orders",
+    "facets": {
+      "essentialRelation": {
+        "groundedIn": "normalize", "spectrum": {}, "appearing": {},
+        "connections": [{ "from": "supplier", "to": "email", "type": "contact" }]
+      }
+    }
+  }]
+}

@@ -4,13 +4,18 @@ import type { PluginRequest } from '@sdk/sdsl/idea';
 import { MetaFrameModel } from '@/model/metaframe';
 import { MetaFrameView } from '@/view/metaframe';
 import { withApi } from '@/server/with-api';
-import { collect, maxima } from '@/(controller)/metaframe/actions';
+import { collect, frameComponents, maxima } from '@/(controller)/metaframe/actions';
 import { collect as collectBase } from '@/(controller)/baseframe/actions';
 
 export class MetaFrameController {
   static display(request: PluginRequest) {
-    const view = new MetaFrameView({ ...MetaFrameModel.load(request), collect, collectBase, maxima });
+    const view = new MetaFrameView({ ...MetaFrameModel.load(request), collect, collectBase, frameComponents, maxima });
     return view.display();
+  }
+
+  static async frameComponents() {
+    const { headers } = await import('next/headers');
+    return MetaFrameModel.frameComponents((await headers()).get('host'));
   }
 
   static maxima(source: string, formula: string, op: Operation) {

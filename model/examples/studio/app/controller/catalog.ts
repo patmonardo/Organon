@@ -1,3 +1,4 @@
+import { collect } from '@/(controller)/baseframe/actions';
 import { LogicController } from './logic';
 import { studioSection } from '@/data/pinakes/studio-links';
 import type { PluginRequest } from '@sdk/sdsl/idea';
@@ -24,6 +25,7 @@ export class CatalogController {
 
   static async display(request: PluginRequest) {
     const { view: mode, group } = request.query;
+    if (mode === 'gql') return new CatalogView({ ...await CatalogModel.directory(request), collect }).display();
     if (mode === 'dataset') return new CatalogView(await CatalogModel.dataset(request.host)).display();
     if (studioSection(mode, request.query.section)) {
       return new CatalogView(await CatalogModel.studio(request.host)).display();

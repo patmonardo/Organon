@@ -180,14 +180,14 @@ it('protects an edited Prisma schema before updating or removing its application
   expect(read('app/model/suppliers.ts')).toContain('SupplierModel');
 });
 
-it('installs the Studio Plugins and puts studies and Oculus Frames on Home', () => {
+it('installs the Studio Plugins and puts studies and Design Frames on Home', () => {
   const installed = { ...studio, components: [monitor, catalog, logic, model, agent, shell, dataframe, baseframe, metaframe, logicframe, graphframe, algorithms, analytics, automation, suppliers] };
   expect(installComponents(installed, join(__dirname, '../examples/studio'), { runtime: true, api: operations, check: true })).toEqual([]);
   expect(application.components).toEqual([
     { id: 'monitor', kind: 'specialized', name: 'Monitor', href: '/monitor', section: 'System' },
     { id: 'catalog', kind: 'specialized', name: 'Catalog', href: '/catalog', section: 'System',
       components: [
-        { id: 'grammar', name: 'Pinakes grammar', href: '/catalog/grammar' },
+        { id: 'grammar', name: 'Catalog grammar', href: '/catalog/grammar' },
         { id: 'logic', name: 'Logic', href: '/catalog/logic' },
       ] },
     { id: 'logic', kind: 'specialized', name: 'Logic', href: '/logic', section: 'System' },
@@ -217,7 +217,7 @@ it('installs the Studio Plugins and puts studies and Oculus Frames on Home', () 
   for (const page of ['catalog', 'runtime', 'monitor', 'shell']) {
     expect(html).not.toContain('href="/' + page + '"');
   }
-  expect(html).toContain('Oculus Frames');
+  expect(html).toContain('Design Frames');
   expect(html).toContain('href="/baseframe?study=bibframe&amp;view=corpus&amp;word=Hegel"');
   expect(html).toContain('href="/logicframe?study=dhatu&amp;mode=grammar"');
   expect(html).not.toContain('href="/generator"');

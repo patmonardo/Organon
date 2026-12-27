@@ -1,7 +1,7 @@
 import type { Cell, Program as Frame } from '../dataframe/schema';
-import { Program, type Comparison, type Node, type Hop, type Projection, type Path, type SortKey } from '@organon/logic/dist/schema/baseframe.js';
+import { Program, type Comparison, type Node, type Hop, type Projection, type Path, type SortKey } from './schema';
 
-export * from '@organon/logic/dist/schema/baseframe.js';
+export * from './schema';
 export { tbl_def, i64, f64, str, bool } from '../dataframe/functions';
 
 export function knowledge_graph(nodes: Frame, links?: Frame) {

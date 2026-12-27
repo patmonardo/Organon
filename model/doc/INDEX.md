@@ -1,7 +1,7 @@
 # @organon/model
 
-The Model package extends the [Logic SDK's SDSL](../../logic/src/schema/sdsl.ts)
-for the TypeScript Agent. Its record SDSL specializes Models and Features,
+Model defines [SDSL](../src/sdsl/specification.ts) for the TypeScript Agent
+and projects it into [Logic's GDSL](../../logic/src/schema/program.ts). Its record SDSL specializes Models and Features,
 then adds Plans for controller operations. The [Organon Dashboard](../workbench/README.md) is the
 React and Next.js application for the Organon platform.
 

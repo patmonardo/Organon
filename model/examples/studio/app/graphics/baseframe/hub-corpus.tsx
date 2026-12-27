@@ -157,7 +157,6 @@ export function HubCorpus({ initialWord, remember }: { initialWord: string; reme
           The frequency chart filters to words of four or more letters. The concordance includes short words and numbers.</p>
         <p className="mt-2">MARC tags and subfield codes are masked during indexing. Original headings appear here unchanged.
           Studio translations are excluded. A language tag applies to the Hub, so individual fields can be multilingual.</p>
-        <a className={link} href="/catalog?view=pinakes&method=logicframe.wordIndex">Inspect the Corpus contract →</a>
       </details>
     </>}
   </div>;

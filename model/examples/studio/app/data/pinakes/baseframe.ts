@@ -18,7 +18,7 @@ export type DirectoryStudy = ReturnType<typeof study>;
 
 function study<T extends Record<string, string | number>>(title: string, nodes: Node[], links: Link[], query: string, expected: T[],
   checkPaths?: (result: Result) => void) {
-  const script = `// Pinakes · ${title}
+  const script = `// Organon Catalog · ${title}
 const nodes = ${table(nodes)};
 const links = ${table(links)};
 const graph = knowledge_graph(nodes, links);

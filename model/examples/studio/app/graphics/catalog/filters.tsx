@@ -5,7 +5,8 @@ import { group, groups } from './entries';
 
 type Group = typeof groups[number];
 
-export function CatalogFilters({ matches, recorded, filter, query, onQuery, onFilter }: {
+export function CatalogFilters({ componentsOnly, matches, recorded, filter, query, onQuery, onFilter }: {
+  componentsOnly: boolean;
   matches: CatalogEntry[];
   recorded: boolean;
   filter: Group;
@@ -21,7 +22,7 @@ export function CatalogFilters({ matches, recorded, filter, query, onQuery, onFi
         value={query} onChange={event => onQuery(event.target.value)} />
       {query && <button type="button" aria-label="Clear search" onClick={() => onQuery('')} className="absolute right-3 top-3 text-slate-600"><XMarkIcon className="size-5" /></button>}
     </div>
-    <div role="group" aria-label="Filter catalog" className="flex flex-wrap gap-2">
+    {!componentsOnly && <div role="group" aria-label="Filter catalog" className="flex flex-wrap gap-2">
       {groups.map(label => {
         if (recorded && (label === 'Frame Components' || label === 'Resources')) return null;
         const count = label === 'All' ? matches.length : matches.filter(row => group(row) === label).length;
@@ -31,6 +32,6 @@ export function CatalogFilters({ matches, recorded, filter, query, onQuery, onFi
           {label} <span className="ml-1 tabular-nums opacity-80">{count}</span>
         </button>;
       })}
-    </div>
+    </div>}
   </div>;
 }

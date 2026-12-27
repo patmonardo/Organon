@@ -142,7 +142,7 @@ function MethodDetails({ method, model, navigate }: { method: Member; model: Dir
     {!!peers.length && <div className="space-y-2">
       <h3 className="font-semibold">Same name in other Plugins</h3>
       {links(peers)}
-      {method.name === 'collect' && <Link className={action} href="/baseframe?study=directory&query=counts">Count shared methods in GQL →</Link>}
+      {method.name === 'collect' && <Link className={action} href="/catalog?view=gql&query=counts">Count shared methods in GQL →</Link>}
     </div>}
     <details className="rounded-lg border border-slate-200">
       <summary className="cursor-pointer p-3 font-semibold">Example request · TSJSON</summary>

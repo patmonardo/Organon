@@ -334,7 +334,7 @@ explore the Visualizer or use the SQL console. The command connects to
 It overrides `DATABASE_URL` for Prisma Studio only. Edits affect the local
 database immediately. To use another port, run `PRISMA_STUDIO_PORT=5556 corepack pnpm db:studio`.
 
-## Pinakes · Organon Directory
+## Organon Catalog
 
 ### Grammar · Follow the owner of a name
 
@@ -408,7 +408,7 @@ warrant open. The operation never edits the Workbook.
 
 ### BIBFRAME · Follow a contribution
 
-Open [BaseFrame → BIBFRAME](http://localhost:3000/baseframe?study=bibframe)
+Open [BaseFrame → Tools → BIBFRAME](http://localhost:3000/baseframe?study=bibframe)
 from Catalog. The recording covers the Library of Congress Hubs sample in
 [Step 16](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-ROADMAP.md#16--rdf-into-native-baseframe-gql).
 
@@ -460,7 +460,7 @@ repository root for local use. Studio caches the index in the server process.
    **Only Hubs tagged English** uses the catalog language Link.
 4. Open a Hub to see its contributors and Graph, then use **Back** to
    return to the same page. The highlighted source text excludes Studio
-   translations. Inspect the [Component contract](http://localhost:3000/catalog?view=pinakes&method=logicframe.wordIndex)
+   translations. Inspect the [Component contract](http://localhost:3000/catalog?method=logicframe.wordIndex)
    for the document and position formats.
 
 ### Follow one method
@@ -475,7 +475,7 @@ Directory path               Plugin API          Kernel model
 /studio/baseframe/collect → baseframe.collect → gds.collections.baseframe.collect
 ```
 
-[Pinakes in Catalog](http://localhost:3000/catalog?view=pinakes&method=baseframe.collect)
+[Pinakes in Catalog](http://localhost:3000/catalog?method=baseframe.collect)
 reads the installed method declarations. Search for a Directory path,
 a method, a Direct API or a related Kernel model. Each example is a declared input.
 This view works independently of the FormServer connection and saved snapshots.
@@ -499,7 +499,7 @@ examples are available here. The server supplies the input and the selected
 Workspace draft stays untouched.
 
 For a second experiment, minimize the connected Monitor and collect
-[Method counts](http://localhost:3000/baseframe?study=directory&query=counts).
+[Method counts](http://localhost:3000/catalog?view=gql&query=counts).
 Reopen Monitor and compare **Returned rows** with **Contributing paths**.
 Expand the GQL to find the grouping key. The request identifies a Kernel
 contract. Several methods can share it, and a replay reuses a recorded reply.
@@ -507,8 +507,7 @@ The Agent checks the reply separately after the wire returns.
 
 ### Pinakes Dataset
 
-Select **Pinakes · Organon Directory** above the Catalog title to open
-[the Dataset](http://localhost:3000/catalog?view=dataset). Studio builds the
+Studio builds the
 [graph](app/data/pinakes/dataset.ts) from installed Plugins, local Components,
 methods, MVC source paths, Widgets and their declared actions. Paths distinguish
 the API method `/studio/baseframe/collect` from the server action
@@ -549,8 +548,8 @@ mode each Shell workflow step and each Algorithms method requires.
 The CLI uses the recorded Shell inventory. A match establishes that the
 recording lists that mode. It says nothing about permission or success at runtime.
 
-Open [BaseFrame → Directory](http://localhost:3000/baseframe?study=directory).
-**Entries** starts at `/studio`. Choose [Algorithms](http://localhost:3000/baseframe?study=directory&entry=/studio/algorithms)
+Open [Catalog → Directory → View in GQL](http://localhost:3000/catalog?view=gql).
+**Entries** starts at `/studio`. Choose [Algorithms](http://localhost:3000/catalog?view=gql&entry=/studio/algorithms)
 and then **pageRank**. The first query follows `CONTAINS` down to the methods.
 The second follows it back to the parent Plugin. The [Directory paths](app/data/pinakes/entries.ts)
 come from installed declarations. A path such as `/studio/algorithms/pageRank`
@@ -563,9 +562,13 @@ and checks every returned path against that preview. Select a cell to trace
 the bound Nodes and Links. In Coverage, omit a listing to change the graph
 while keeping the query fixed. Choose **None** to restore the recording.
 
+[Method identity](http://localhost:3000/catalog?view=gql&query=methods)
+projects eight matching entries to two names or four Plugins. Collect
+**Counts by Plugin** to check the declarations against the Kernel.
+
 ### Edit Directory GQL
 
-Open [Registry](http://localhost:3000/baseframe?study=directory&query=registry)
+Open [Registry](http://localhost:3000/catalog?view=gql&query=registry)
 and try this query. Use **Collect** or Ctrl/⌘ + Enter. Select a result cell
 to see which Nodes and Link produced it.
 
@@ -584,7 +587,7 @@ Plugin to every method. **Reset** restores the selected entry's query.
 A bare variable returns its id. A property without AS gets a column name
 such as `m_id`. Aggregation and updates are outside this subset.
 
-Open [Shared methods](http://localhost:3000/baseframe?study=directory&query=shared).
+Open [Shared methods](http://localhost:3000/catalog?view=gql&query=shared).
 Choose **Collect**, then select a result cell to see the values compared
 by `WHERE a.name = b.name` and both Method identities. Try adding
 `AND b.name = "collect"` to the WHERE line and collect again. **Reset**
@@ -595,7 +598,7 @@ numeric comparisons. Combine up to eight comparisons with AND.
 [Step 13](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-EXPRESSION-PARITY.md#inline-where-comparisons)
 describes the BF equivalent, null handling and FlowQuery checks.
 
-[Distinct Plugins](http://localhost:3000/baseframe?study=directory&query=distinct)
+[Distinct Plugins](http://localhost:3000/catalog?view=gql&query=distinct)
 keeps the Shared methods walk and changes the end of the query.
 
 ```gql
@@ -613,14 +616,14 @@ After DISTINCT each sort key must appear in the projection.
 [Step 14](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-EXPRESSION-PARITY.md#ordered-directory-results)
 explains the binding groups and BF script.
 
-[Step 15 · Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+[Step 15 · Method counts](http://localhost:3000/catalog?view=gql&query=counts)
 groups the same matches by Plugin. Choose **Collect**, select DataFrame's
 count and compare the Method ids on **Path 1** and **Path 2**.
 [Exemplar 034](../../../gds/Doctrine/EXEMPLARS/dataset/034-baseframe-gql.md#in-studio-what-does-the-2-mean)
 explains what each path contributes. See [grouped WITH](../../../gds/src/collections/dataset/base_frame/FLOWQUERY-EXPRESSION-PARITY.md#inline-grouped-with)
 for the equivalent BF script.
 
-In [Entries](http://localhost:3000/baseframe?study=directory), choose
+In [Entries](http://localhost:3000/catalog?view=gql), choose
 **Find collect** and **Collect**. Change the method name to `compile` and
 collect again. Select a row to inspect both Links.
 
@@ -669,7 +672,7 @@ leaves its requirement in the input graph but removes its matching path.
 
 ## Catalog
 
-[Catalog](http://localhost:3000/catalog) opens the Pinakes Directory. The
+[Catalog](http://localhost:3000/catalog) opens on the Directory view. The
 tree follows Studio → Plugin → Component or Method. Sections organize the display and
 leave Directory paths unchanged. Select a Plugin for its members, then a
 method for its example, source, related methods and Kernel contracts.
@@ -710,6 +713,11 @@ on the current result. Expand an entry to inspect the JSON.
   for scope. Both default to `contact-demo`.
 - **Last snapshot** reads `form_eval.savedCatalog` for that scope.
   A missing snapshot and an unavailable snapshot have separate displays.
+
+On localhost, [Frame Components](http://localhost:3001/catalog?view=form&group=components)
+can also read driver schemas through `tsjson_cli` without an Application Server.
+This one-shot process only supplies Component declarations to the view.
+Session resources and saved catalogs still use the server.
 
 ## Plugin API
 
@@ -764,7 +772,7 @@ follow the same names through a running example.
 | --- | --- | --- |
 | [Studio → Widgets → Token inspector](http://localhost:3000/catalog?view=studio&section=widgets&widget=tokens) → **Watch in Monitor** | Instrumented actions for this Widget, including local selections | This tab |
 | [Studio → Server actions](http://localhost:3000/catalog?view=studio&section=actions) → **Watch in Monitor** beside `logicframe.tokenize` | Only Widget events bound to this Server Action | This tab |
-| [Pinakes → logicframe.tokenize](http://localhost:3000/catalog?view=pinakes&method=logicframe.tokenize) → **Watch Kernel calls** → **Apply watch** | Calls matching `gds.collections.language.tokenize` on the Studio wire | The browser session |
+| [Pinakes → logicframe.tokenize](http://localhost:3000/catalog?method=logicframe.tokenize) → **Watch Kernel calls** → **Apply watch** | Calls matching `gds.collections.language.tokenize` on the Studio wire | The browser session |
 
 Open **Monitor** at the bottom right of any local Studio page or use the
 [full inspector](http://localhost:3000/monitor). First opening starts both
@@ -885,6 +893,8 @@ the second step to WCC. The [declaration](shell.ts) names the
 ## DataFrame
 
 [DataFrame](http://localhost:3001/dataframe) opens the [DF workspace](app/graphics/dataframe/workspace.tsx).
+Use **Tools** for the two window examples and **Studies**. **← Workspace**
+returns to the main script and its last collected table.
 The [Plugin declaration](dataframe.ts) supplies the contracts for
 `dataframe.compile`
 and `dataframe.collect`.
@@ -916,7 +926,9 @@ const result = select(filter(df, high), col("id"), col("score").mul(2).alias("do
 The example returns IDs 2 and 3 with doubles 50 and 80. Change the threshold
 to 30 to keep only ID 3. **TSJSON** shows the compiled program. **Schema**
 shows the projected fields before collection and verifies them against the
-Kernel result afterward. Select a cell to inspect its series. Editing clears
+Kernel result afterward. Select a cell to inspect its Series. Studio summarizes
+the displayed non-null values with numeric min, mean and max, string lengths
+or Boolean counts. Editing clears
 the previous result. BaseFrame uses the same column profiles and table for
 its source nodes, links and result projections.
 
@@ -929,7 +941,7 @@ Choose **Collect** in each. The five visible events stay in arrival order.
 Event 102 has signal 12 in both results. When event 101 contributes to the
 window, the red mean is 12 and the previous event is 101. Excluding 101
 first lowers the mean to 8 and leaves 102 without a predecessor.
-Compare the placement of FILTER and SELECT in **Plan**. Each example
+Compare the placement of FILTER and SELECT in **Query plan**. Each example
 keeps a separate draft, and **Reset** applies to the open example.
 
 Inside `select`, these DF expressions attach a value to each input row.
@@ -956,8 +968,8 @@ const reply = await api.dataframe.collect(program);
 ```
 
 The [wire schema](../../../logic/src/schema/dataframe.ts) accepts 1–32
-equal-length columns, 1–1,000 rows, up to 16 steps and 8 operators per
-expression. Columns support nullable `i64` (safe JS integers), `f64`, `str`
+columns. The [Model SDK](../../src/sdsl/dataframe/schema.ts) checks that lengths agree. Each column has
+1–1,000 rows. A program can contain up to 16 steps and 8 operators per expression. Columns support nullable `i64` (safe JS integers), `f64`, `str`
 and `bool` values. Arithmetic produces `f64`. A filter retains true rows.
 Profiles count null as a distinct value.
 
@@ -982,6 +994,16 @@ mean to each event.
 It uses the same local Kernel setup, script editor, per-tab draft storage,
 table inspector and Monitor controls as DataFrame. Each Frame has
 its own draft. **Reset** restores the Token and Lemma example.
+Open **Tools** for BIBFRAME, FormDB and Studies. Choose
+**← Workspace** to return to the script and its last result.
+
+The three Frame Components edit the same inline program. Open
+[Node](http://localhost:3001/baseframe?component=node) to edit identities, labels and properties.
+[Link](http://localhost:3001/baseframe?component=link) connects existing Nodes.
+[Path](http://localhost:3001/baseframe?component=path) edits the GQL pattern and projection.
+**Apply to script** writes standard BF source, replacing custom formatting, comments
+and declaration names. **Undo last edit** restores the previous source. **Collect**
+runs the applied program. These edits affect the workspace draft only.
 
 The [BF API](../../src/sdsl/baseframe/functions.ts) accepts two inline DataFrame
 tables. Declare Nodes with unique string `id` and a `label`. Links require a
@@ -1036,10 +1058,7 @@ and a fixed choice of projections.
    to the second Agent and explain why all 109 paths survive projection.
    Open **Collections Components** below the witnesses to inspect both
    result Nodes, the lazy Links and the replayed Paths.
-2. [Pinakes methods](http://localhost:3000/baseframe?study=studies&topic=methods).
-   Project eight matching entries to two names or four Plugins. Collect
-   **Counts by Plugin** to check the declarations against the Kernel.
-3. [Integer squares](http://localhost:3000/baseframe?study=studies&topic=squares).
+2. [Integer squares](http://localhost:3000/baseframe?study=studies&topic=squares).
    Compare the squares of −4 and 4. Remove negative inputs and try again.
    Which property changed when the function stayed the same?
 
@@ -1110,7 +1129,7 @@ all complete readings within the search limits or reports a limit error.
 Studio requires exactly one reading and checks the tool and entity kind.
 The [NLTK reference](app/data/metaframe/supplier-grammar.py) runs only in the
 optional comparison test. This controlled parser supports a subset of NLTK feature grammars.
-Open [Catalog](http://localhost:3000/catalog?view=pinakes&method=logicframe.parse)
+Open [Catalog](http://localhost:3000/catalog?method=logicframe.parse)
 for the declared example. With Monitor connected, **Read question** records
 both Language calls. **Run in Oculus** reads the question again on the server
 before it runs the bound data operations.
@@ -1139,6 +1158,16 @@ calls the [BaseFrame recording route](app/(controller)/baseframe/context/route.t
 ## MetaFrame
 
 [MetaFrame](http://localhost:3001/metaframe) opens a live [MF workspace](app/graphics/metaframe/workspace.tsx).
+Select **Model**, **Feature** or **Plan** above the script to compare the
+current declaration with its Oculus storage schema. The Kernel catalog supplies
+the table definitions on demand. Editing and collection work independently of
+that catalog lookup. Select the same Component again to close its details.
+
+**Studio.Frames** returns to the MetaFrame entry in Catalog. Its Component
+links open these same details in the workspace. **Tools** contains the SML
+and RSX designers, Typed sets, Relations and Studies. Use **← Workspace**
+to return to the current script and result.
+
 The experimental [TypeScript API](../../src/sdsl/metaframe/functions.ts) covers one inline
 DataFrame, a tagger Model, 1–16 additive Features and a Plan. The tagger declares
 a part of speech for the experiment. It does no automatic tagging.
@@ -1146,7 +1175,7 @@ a part of speech for the experiment. It does no automatic tagging.
 1. **Collect** the [opening script](../../src/sdsl/metaframe/script.ts).
    The Kernel admits `token_len` and `is_long`. The Plan returns “judgment”
    and “syllogism”. Inspect **Result** for the grounds of each refusal and
-   **Plan** for the authored and optimized Polars plans.
+   **Execution** for the authored and optimized Polars plans.
 2. Change only `tagger("terms", "noun")` to `tagger("terms", "verb")`.
    Collect again. The Kernel now admits `verb_flag`. The output rows stay
    the same because the Plan uses neither its value nor its name.
@@ -1162,6 +1191,57 @@ Monitor can pause, step and replay the single `gds.collections.metaframe.collect
 call. The [Collections adapter](../../../gds/src/applications/collections/direct/metaframe.rs)
 uses Rust's `MetaFrame::build` and `materialize` in Fit mode, following
 [dataset_meta_frame](../../../gds/examples/dataset_meta_frame.rs).
+
+### MetaFrame Objects and the Model SDK
+
+[Absolute Logic](../../../logic/src/schema/collections.ts) publishes `Program`,
+`Result` and `Collect` for DataFrame, BaseFrame, MetaFrame, LogicFrame and
+GraphFrame. The Oculus 3×3 covers BaseFrame, MetaFrame and LogicFrame.
+Those three Frames have Component declarations in the
+[Kernel catalog](http://localhost:3001/catalog?view=form&group=components&frame=MetaFrame).
+The catalog describes table layouts. Reading a saved stage requires the
+stage identity and its records.
+
+| MetaFrame Component | What Oculus saves for one stage | What Studio authors for inline collection |
+| --- | --- | --- |
+| [Model](../../../gds/src/collections/dataset/model/frames.rs) | Specification, Form, seed and its input evidence, resulting essence | Identifier and optional tagger mark |
+| [Feature](../../../gds/src/collections/dataset/feature/frames.rs) | Ordered proposals with modality, requirement, subject, marks, dependencies and admission or refusal grounds | Named expressions with optional marks |
+| [Plan](../../../gds/src/collections/dataset/plan/frames.rs) | Name, ordered steps, projection columns and subsort inferences. A raw step retains only its kind. | Optional filter and image, plus projection |
+
+In [stage 0002](../../../gds/fixtures/collections/dataset/dataset_frame_folder/.frame/mf)
+the Form of `model:judge` permits `sg` and `pl`. The seed says `sg`.
+The Feature record retains both refusals. The mark `pl` contradicts the
+accumulated essence, while `dual` is outside the Form. The Kernel admitted
+`fine` and recorded an unnamed Plan with zero steps. For replay,
+[FrameFolder](../../../gds/src/collections/dataset/core/folder.rs) recovers
+executed Feature expressions from the lowered plan in BaseFrame Path.
+Refused proposals have no executed expression to recover.
+
+The [Model SDK](../../src/sdsl/metaframe/functions.ts) separates a design
+from its source. The original `meta_frame` spelling remains available.
+
+```ts
+import { MetaFrame, createLogicApi } from '@organon/logic';
+import { MF, createAgentApi } from '@organon/model';
+
+const design = MF.logic(MF.model('terms'), [
+  MF.feature('length', MF.len_chars('word')),
+], MF.plan().project('word', 'length'));
+const program = MF.bind(MF.tbl_def({ word: MF.str(['term']) }), design);
+const input = { user: { username: 'studio' }, databaseId: 'studio', program };
+
+// Pick one route for a collection. Both use the same TSJSON.
+const raw = () => createLogicApi(port).collections(MetaFrame.Collect, input);
+const checked = () => createAgentApi(port).collections.metaframe.collect(input);
+```
+
+Logic validates the wire fields and result shape. The SDK checks references,
+predicts columns and verifies the returned decisions against the submitted
+Plan. `MF.inspect(program)` describes the proposal. With a successful reply,
+`MF.inspect(program, reply.output)` also reports admissions and grounds.
+Inline collection does not write a FrameFolder. On the Relative Logic side,
+[`inspectFormPillar`](../../src/sdsl/formdb.ts) connects a GivenForm's record,
+its counterpart and the corresponding reference in an Application Form.
 
 ### SML Designer
 
@@ -1430,6 +1510,22 @@ into the predicate `Long(x)` over document IDs. In the [LF script](../../src/sds
 the second argument is a strict length threshold. Input shows a browser preview.
 **Collect** asks the [Kernel](../../../gds/src/applications/collections/direct/logicframe.rs)
 to realize the Feature, build its interpretation and evaluate the requested claims.
+
+The Component editors share the LF script. The **Oculus storage schema**
+beside each editor shows the tables and columns declared by its Kernel driver.
+Opening an editor reads the declarations without collecting or saving the program.
+[Corpus](http://localhost:3001/logicframe?component=corpus) edits documents by position.
+[Language](http://localhost:3001/logicframe?component=language) sets the threshold for
+`Long(x)` and can tokenize the selected document separately.
+[Logic](http://localhost:3001/logicframe?component=logic) selects the quantified claims
+and shows the evidence after collection. **Apply to script** updates the draft.
+Open **LF language reference and API** to inspect each declared method in Runtime.
+**TSJSON** shows the compiled program. After collection, expand **Inspect logicframe.collect output** for the verified rows and claims.
+
+**Tools** opens Major Mode, Language studies, Token inspector and Supplier questions.
+[Dhātu Major Mode](http://localhost:3001/logicframe?study=dhatu) keeps its own draft.
+Its local NLTK check distinguishes a proof from the parsed sentence from truth
+under the supplied valuation. It runs independently of `logicframe.collect`.
 
 1. Collect with the opening threshold of 7. Two of the four documents satisfy
    `Long(x)`. Select a row to see a witness or counterexample.

@@ -7,6 +7,7 @@ Purpose: fast re-entry guide for the two central artifacts.
 - `logic/doc/COMMON-LANGUAGE-CORE-v0.md`
 - `logic/doc/V0-COMPILER-RUNTIME-CONTRACT.md`
 - `logic/src/schema/root-shapes.ts`
+- `model/src/sdsl/root-shapes.ts`
 
 ## 10-Minute Read Order
 
@@ -42,12 +43,15 @@ Purpose: fast re-entry guide for the two central artifacts.
 - `Three-Store Semantics`: conjunction + modeling overlay is non-ground.
 - `SDSL and GDSL Roles`: many SDSL models, one GDSL; isomorphic claim required.
 
-### `root-shapes.ts`
+### [GDSL root shapes](../src/schema/root-shapes.ts)
 
 - `RootPrincipleEvolutionSchema`: validates form/context/morph linkage.
 - `RootLawEvolutionSchema`: validates entity/property/aspect linkage.
 - `RootPrincipleLawBridgeSchema`: stage correspondence laws.
-- `SdslGdslIsomorphicClaimSchema`: runtime-enforceable shape-sharing contract.
+
+### [SDSL mappings](../../model/src/sdsl/root-shapes.ts)
+
+- `SdslGdslIsomorphicClaimSchema` checks the target root, compatible stage and payload restrictions.
 
 ### `V0-COMPILER-RUNTIME-CONTRACT.md`
 

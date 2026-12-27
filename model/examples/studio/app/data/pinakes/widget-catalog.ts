@@ -11,7 +11,8 @@ export async function widgetCatalog(repo: Awaited<ReturnType<typeof workspace>> 
     const source = await files.get(file) ?? null;
     const anchor = 'function ' + widget.view.component;
     const line = locate(source, anchor + '(')?.line ?? locate(source, anchor + '<')?.line;
-    return { ...widget, file, line, plugin: owner.name, href: owner.href + (widget.query ? '?' + widget.query : '') };
+    const family = owner.id === 'catalog' ? 'Studio' : owner.name;
+    return { ...widget, file, line, family, plugin: owner.name, href: owner.href + (widget.query ? '?' + widget.query : '') };
   }));
   return { widgets: entries };
 }

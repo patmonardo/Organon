@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import { ArrowPathIcon, CodeBracketIcon, PlayIcon } from '@heroicons/react/24/outline';
-import { schemaOf, type Cell, type Program, type Result } from '@sdk/sdsl/dataframe';
+import { Collect, schemaOf, type Cell, type Program, type Result } from '@sdk/sdsl/dataframe';
 import { initialScript, parseScript } from '@sdk/sdsl/dataframe/script';
 import type { DataFrameInput } from './index';
 import { windowScript } from '@/data/dataframe/windows';
@@ -58,20 +58,23 @@ function Plans({ result }: { result: Inspection }) {
 
 function compile(script: string) {
   const program = parseScript(script);
-  const n = program.steps.length;
-  return { program, schema: schemaOf(program), summary: n + (n === 1 ? ' step' : ' steps') };
+  const summary = program.steps.map(step => step.op).join(' → ') || 'Source table';
+  return { program, schema: schemaOf(program), summary };
 }
 
 export function Workspace({ model, example }: { model: DataFrameInput; example: DataFrameInput['example'] }) {
   const basic = example === 'basic';
-  return <FrameWorkspace name="DataFrame" language="DF" model={model}
+  return <FrameWorkspace operation={Collect.call.shape.op.value} name="DataFrame" language="DF" model={model}
+    engine="Polars" planLabel="Query plan" describe
     example={basic ? initialScript : windowScript(model.studies.windows, example)}
     draftId={basic ? undefined : example}
     compile={compile} table={result => result}
-    input={program => <FrameInspector frame={preview(program)} title="Input DataFrame" />}>
+    input={program => <FrameInspector frame={preview(program)} title="Input DataFrame" describe />}>
     <details className="rounded-lg border border-slate-200 p-4 text-sm text-slate-600">
       <summary className="cursor-pointer font-medium text-slate-900">DF language reference</summary>
       <div className="mt-3 space-y-2 leading-6">
+        <p>Write a query with the TypeScript DF functions. <strong>Collect</strong> runs it in Polars.
+          Open <strong>Query plan</strong> to compare the authored and optimized plans.</p>
         <p>Declare an inline table with <code>tbl_def</code> and equal-length <code>i64</code>, <code>f64</code>, <code>str</code> or <code>bool</code> columns. Values may include <code>null</code>.</p>
         <p>Use <code>filter</code> and <code>select</code> with <code>col("name")</code>. Compare with <code>eq, ne, gt, ge, lt, le</code> or calculate with <code>add, sub, mul, div</code>. Use <code>alias</code> to name an output column.</p>
         <p>In <code>select</code>, use <code>.mean().over("run")</code> or <code>.count().over("run")</code> for a numeric mean or a non-null count per run. <code>.shift(1).over("run", "tick")</code> finds the preceding value by ascending tick within each run. All three keep the input row order.</p>
@@ -81,7 +84,10 @@ export function Workspace({ model, example }: { model: DataFrameInput; example: 
   </FrameWorkspace>;
 }
 
+export type ScriptEditor = { script: string; busy: boolean; apply: (script: string) => void };
+
 type WorkspaceProps<P, R> = {
+  operation: string;
   name: string;
   language: string;
   example: string;
@@ -93,6 +99,11 @@ type WorkspaceProps<P, R> = {
   compile: (script: string) => {
     program: P; schema: { name: string; dtype: string }[]; summary: string; notation?: string;
   };
+  overview?: (program: P | undefined, result: R | undefined, editor: ScriptEditor) => ReactNode;
+  pending?: boolean;
+  engine?: string;
+  planLabel?: string;
+  describe?: boolean;
   input: (program: P) => ReactNode;
   table: (result: R, program: P) => Inspection;
   report?: (program: P, result: R) => ReactNode;
@@ -100,7 +111,7 @@ type WorkspaceProps<P, R> = {
   children: ReactNode;
 };
 
-export function FrameWorkspace<P extends object, R extends object>({ name, language, example, draftId, model, compile, input, table, report, trace, children }: WorkspaceProps<P, R>) {
+export function FrameWorkspace<P extends object, R extends object>({ operation, name, language, example, draftId, model, compile, overview, pending, engine, planLabel, describe, input, table, report, trace, children }: WorkspaceProps<P, R>) {
   const scriptKey = 'studio.' + name.toLowerCase() + '.script' + (draftId ? '.' + draftId : '');
   const editorHeight = example.split('\n').length > 14 ? 'h-80 @4xl/studio:h-[35rem]' : 'h-80';
   const [script, setScript] = useState(example);
@@ -141,7 +152,7 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
   }
 
   async function collect() {
-    if (!draft.program || busy) return;
+    if (!draft.program || busy || pending) return;
     setBusy(true);
     setResult(undefined);
     setView('Input');
@@ -155,6 +166,7 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
   }
 
   const program = draft.program;
+  const status = result ? 'Collected' : engine ?? 'Kernel';
   return <div className="space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-950 px-4 py-3 text-white">
       <div className="flex items-center gap-3">
@@ -162,11 +174,11 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
         <div>
           <h2 className="text-sm font-semibold">{language} · TypeScript</h2>
           <p className="text-xs text-slate-300" role="status">{busy ? 'Awaiting Kernel · check Monitor if paused'
-            : result ? 'Collected · ' + model.transport : 'Kernel · ' + model.transport}</p>
+            : status + ' · ' + model.transport}</p>
         </div>
       </div>
       <div className="flex items-center gap-4">
-        <button onClick={collect} disabled={!draft.program || busy}
+        <button onClick={collect} disabled={!draft.program || busy || pending}
           className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">
           <PlayIcon className="size-4" />{busy ? 'Collecting…' : 'Collect'}
         </button>
@@ -178,11 +190,11 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
           <button className={tab} aria-pressed={source === 'Script'} onClick={() => setSource('Script')}>Script</button>
           <button className={tab} aria-pressed={source === 'TSJSON'} disabled={!draft.program} onClick={() => setSource('TSJSON')}>TSJSON</button>
           {draft.notation && <button className={tab} aria-pressed={source === 'GQL'} onClick={() => setSource('GQL')}>GQL</button>}
-          <button disabled={busy || script === example} className="ml-auto flex items-center gap-1 text-xs text-blue-700 disabled:text-slate-400"
+          <button disabled={busy || pending || script === example} className="ml-auto flex items-center gap-1 text-xs text-blue-700 disabled:text-slate-400"
             onClick={() => { setSource('Script'); edit(example); }}><ArrowPathIcon className="size-3.5" />Reset</button>
         </div>
         {source !== 'Script' ? <pre className={editorHeight + ' overflow-auto bg-slate-950 p-4 font-mono text-xs leading-5 text-slate-100'}>{source === 'GQL' ? draft.notation : JSON.stringify(draft.program, null, 2)}</pre>
-          : <textarea aria-label={name + ' script'} value={script} readOnly={busy} spellCheck={false} wrap="off"
+          : <textarea aria-label={name + ' script'} value={script} readOnly={busy || pending} spellCheck={false} wrap="off"
               className={editorHeight + ' block w-full resize-y border-0 bg-slate-950 p-4 font-mono text-sm leading-6 text-slate-100 focus:ring-inset'}
               onChange={event => edit(event.target.value)}
               onKeyDown={event => {
@@ -195,7 +207,7 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
           <span className={draft.program ? 'text-teal-800' : 'text-rose-700'}>{draft.program
             ? 'Valid · ' + draft.summary
             : 'Invalid program'}</span>
-          <span>Ctrl / ⌘ + Enter to collect</span>
+          {source === 'TSJSON' ? <code>collections · {operation}</code> : <span>Ctrl / ⌘ + Enter to collect</span>}
         </div>
         {storageUnavailable && <p role="status" className="px-4 pb-3 text-xs text-amber-800">
           Browser storage unavailable. Copy your script before leaving this page.
@@ -205,13 +217,13 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
         <div className="flex gap-4 border-b border-slate-200 px-4">
           {(['Input', 'Schema', 'Result', 'Plan'] as const).map(name =>
             <button key={name} aria-pressed={view === name} disabled={!result && (name === 'Result' || name === 'Plan')}
-              className={tab + ' disabled:text-slate-400'} onClick={() => setView(name)}>{name}</button>)}
+              className={tab + ' disabled:text-slate-400'} onClick={() => setView(name)}>{name === 'Plan' && planLabel ? planLabel : name}</button>)}
         </div>
         <div className="space-y-4 p-4">
           {(draft.error || error) && <p role="alert" className="break-words rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{draft.error || error}</p>}
           {view === 'Input' && draft.program && <div key={script}>{input(draft.program)}</div>}
           {view === 'Result' && result && program && report?.(program, result)}
-          {view === 'Result' && result && program && <FrameInspector frame={table(result, program)} title={'Collected ' + name}
+          {view === 'Result' && result && program && <FrameInspector frame={table(result, program)} title={'Collected ' + name} describe={describe}
             trace={trace ? row => trace(program, result, row) : undefined} />}
           {view === 'Plan' && result && program && <Plans result={table(result, program)} />}
           {view === 'Schema' && draft.schema && <>
@@ -224,6 +236,7 @@ export function FrameWorkspace<P extends object, R extends object>({ name, langu
         </div>
       </section>
     </div>
+    {overview?.(program, result, { script, busy, apply: edit })}
     {children}
   </div>;
 }

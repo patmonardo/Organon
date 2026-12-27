@@ -1,8 +1,6 @@
 import { z } from 'zod';
 
-import type { EntityShapeRepo } from './entity';
-import type { PropertyShapeRepo } from './property';
-import type { AspectShapeRepo } from './aspect';
+import type { EntityShapeRepo, PropertyShapeRepo, AspectShapeRepo } from '@organon/logic';
 
 export const SdslClassificationSchema = z.object({
   genus: z.string().min(1),
@@ -10,10 +8,19 @@ export const SdslClassificationSchema = z.object({
 });
 export type SdslClassification = z.infer<typeof SdslClassificationSchema>;
 
+// Model Data is an explicit requirement of a Species. A computational
+// Feature can have a semantic kind without declaring a stored column.
+export const SdslIdentitySchema = z.enum(['uuid', 'assigned', 'increment']);
+export const SdslDatatypeSchema = z.enum(['string', 'integer', 'float', 'boolean', 'datetime', 'json']);
+export const SdslReferenceSchema = z.strictObject({
+  modelId: z.string().min(1), field: z.string().min(1), inverse: z.string().min(1),
+});
+
 export const SdslModelSpecSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
   kind: z.string().optional(),
+  identity: SdslIdentitySchema.optional(),
 });
 export type SdslModelSpec = z.infer<typeof SdslModelSpecSchema>;
 
@@ -22,6 +29,11 @@ export const SdslFeatureSpecSchema = z.object({
   label: z.string().min(1),
   modelId: z.string().min(1).optional(),
   kind: z.string().optional(),
+  required: z.boolean().optional(),
+  unique: z.boolean().optional(),
+  maxLength: z.int().positive().optional(),
+  datatype: SdslDatatypeSchema.optional(),
+  references: SdslReferenceSchema.optional(),
 });
 export type SdslFeatureSpec = z.infer<typeof SdslFeatureSpecSchema>;
 
@@ -104,9 +116,44 @@ export const SdslSpecificationSchema = z.object({
   udts: z.array(SdslUdtSpecSchema).default([]),
   udfs: z.array(SdslUdfSpecSchema).default([]),
   tags: z.array(z.string()).default([]),
+  requiresModelData: z.boolean().optional(),
+  // Species own the operation-specific fields of their Plans.
+  plans: z.array(z.looseObject({
+    id: z.string().min(1), modelId: z.string().min(1), label: z.string().min(1),
+  })).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
 });
 export type SdslSpecification = z.infer<typeof SdslSpecificationSchema>;
+
+// An SDSL may describe Models without requiring empirical data. Only an
+// explicit request enters the Model SDK's Repository and generator contracts.
+export const FormDBSpecificationSchema = SdslSpecificationSchema.superRefine((spec, ctx) => {
+  const models = new Set(spec.models.map(m => m.id));
+  if (models.size !== spec.models.length) ctx.addIssue({ code: 'custom', path: ['models'], message: 'Duplicate SDSL Model' });
+  if (spec.requiresModelData && (!models.size || !spec.features.length)) {
+    ctx.addIssue({ code: 'custom', path: ['requiresModelData'], message: 'Model Data requires Models and Features' });
+  }
+  const keys = new Set<string>();
+  for (const [i, feature] of spec.features.entries()) {
+    const path = ['features', i];
+    const key = JSON.stringify([feature.modelId, feature.id]);
+    if (keys.has(key)) ctx.addIssue({ code: 'custom', path, message: 'Duplicate SDSL Feature' });
+    keys.add(key);
+    if ((feature.modelId && !models.has(feature.modelId)) || (spec.requiresModelData && !feature.modelId)) {
+      ctx.addIssue({ code: 'custom', path, message: 'Unknown SDSL Feature Model' });
+    }
+    if (spec.requiresModelData && feature.required === undefined) {
+      ctx.addIssue({ code: 'custom', path, message: 'Model Data must declare whether the Feature is required' });
+    }
+    if (feature.references && !models.has(feature.references.modelId)) {
+      ctx.addIssue({ code: 'custom', path, message: 'Unknown referenced Model' });
+    }
+  }
+  spec.plans?.forEach((plan, i) => {
+    if (!models.has(plan.modelId)) ctx.addIssue({ code: 'custom', path: ['plans', i], message: 'Unknown SDSL Plan Model' });
+  });
+});
+export type FormDBSpecification = z.input<typeof FormDBSpecificationSchema>;
 
 export type SdslDesignSurfacePayload = {
   entity: Partial<EntityShapeRepo>;
@@ -114,15 +161,14 @@ export type SdslDesignSurfacePayload = {
   aspects: Array<Partial<AspectShapeRepo>>;
 };
 
-export function specificationToDesignSurface(
-  specInput: SdslSpecification,
-): SdslDesignSurfacePayload {
+export function specificationToDesignSurface(specInput: SdslSpecification) {
   const spec = SdslSpecificationSchema.parse(specInput);
   const now = Date.now();
   const specTag = `sdsl.spec:${spec.id}`;
+  const scope = encodeURIComponent(spec.id);
 
-  const entity: Partial<EntityShapeRepo> = {
-    id: `sdsl:spec:${spec.id}`,
+  const entity = {
+    id: `sdsl:spec:${scope}`,
     type: 'sdsl.Specification',
     formId: 'form:sdsl-specification',
     name: spec.title,
@@ -149,9 +195,9 @@ export function specificationToDesignSurface(
     updatedAt: now,
   };
 
-  const properties: Array<Partial<PropertyShapeRepo>> = [
+  const properties = [
     ...spec.models.map((model) => ({
-      id: `sdsl:model:${spec.id}:${model.id}`,
+      id: `sdsl:model:${scope}:${encodeURIComponent(model.id)}`,
       type: 'sdsl.ModelSpec',
       name: model.label,
       tags: [specTag, 'sdsl', 'model-spec'],
@@ -166,7 +212,7 @@ export function specificationToDesignSurface(
       updatedAt: now,
     })),
     ...spec.features.map((feature) => ({
-      id: `sdsl:feature:${spec.id}:${feature.id}`,
+      id: `sdsl:feature:${scope}:${feature.modelId ? encodeURIComponent(feature.modelId) + ':' : ''}${encodeURIComponent(feature.id)}`,
       type: 'sdsl.FeatureSpec',
       name: feature.label,
       tags: [specTag, 'sdsl', 'feature-spec'],
@@ -183,9 +229,9 @@ export function specificationToDesignSurface(
     })),
   ];
 
-  const aspects: Array<Partial<AspectShapeRepo>> = [
+  const aspects = [
     {
-      id: `sdsl:aspect:${spec.id}:engine-intent`,
+      id: `sdsl:aspect:${scope}:engine-intent`,
       type: 'sdsl.EngineIntentAspect',
       name: `${spec.title} Engine Intent`,
       tags: [specTag, 'sdsl', 'engine-aspect'],
@@ -201,7 +247,7 @@ export function specificationToDesignSurface(
       updatedAt: now,
     },
     {
-      id: `sdsl:aspect:${spec.id}:classification`,
+      id: `sdsl:aspect:${scope}:classification`,
       type: 'sdsl.ClassificationAspect',
       name: `${spec.title} Classification`,
       tags: [specTag, 'sdsl', 'classification-aspect'],
@@ -217,7 +263,7 @@ export function specificationToDesignSurface(
       updatedAt: now,
     },
     {
-      id: `sdsl:aspect:${spec.id}:ontology`,
+      id: `sdsl:aspect:${scope}:ontology`,
       type: 'sdsl.OntologyAspect',
       name: `${spec.title} Ontology`,
       tags: [specTag, 'sdsl', 'ontology-aspect'],
@@ -237,5 +283,5 @@ export function specificationToDesignSurface(
     entity,
     properties,
     aspects,
-  };
+  } satisfies SdslDesignSurfacePayload;
 }

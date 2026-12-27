@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { FormSpecificationsSchema, GivenFormSevenFoldTraceSchema, agreesWithFormDB,
+  matchesLogicBinding, MonadicEvaluationSchema } from '@organon/logic';
 import { LogicBindingSchema } from './form-preview';
 import { contextFromFactTrace, type FactTraceEvent } from './fact-trace';
 
 const names = z.array(z.string());
-const evaluation = z.enum(['Pending', 'Succeeded', 'Failed']);
 const count = z.number().int().nonnegative();
 const attributes = z.record(z.string(), z.string());
 // Older Dashboard recordings retained only the specification name.
@@ -38,19 +39,6 @@ const operation = z.object({
   ]),
 });
 
-// The VM projects the same principle through each selected ApplicationForm.
-// These are the seven coordinates recorded by GivenFormSevenFoldTrace.
-const projection = z.object({
-  application_form: z.string(),
-  principle_shape: z.literal('principle.shape'),
-  principle_context: z.literal('principle.context'),
-  principle_morph: z.literal('principle.morph'),
-  effect_entity: z.string(),
-  effect_property: z.string(),
-  effect_aspect: z.string(),
-  monadic_evaluation: evaluation,
-});
-
 const programForm = z.object({
   contract: z.object({
     gdsl: specification,
@@ -69,11 +57,11 @@ const programForm = z.object({
     }),
     application_forms: z.array(z.object({
       name: z.string(), domain: z.string(), features: names, patterns: names,
-      specifications: attributes.optional(),
+      specifications: FormSpecificationsSchema.optional(),
     })),
   }),
-  pre_eval: z.object({ given_forms: z.array(projection) }),
-  evaluation_slot: z.object({ state: evaluation }),
+  pre_eval: z.object({ given_forms: z.array(GivenFormSevenFoldTraceSchema) }),
+  evaluation_slot: z.object({ state: MonadicEvaluationSchema }),
   organic_unity: z.object({ status: z.enum(['Coherent', 'Illusory']), reasons: names }),
   operation_receipts: z.array(z.object({
     operationSequence: count, operation: z.string(), evidenceKind: z.string(),
@@ -107,10 +95,15 @@ const programForm = z.object({
       missingEvidenceKinds: names, rationale: z.string(),
     }).nullable(),
   }),
-});
+}).refine(({ contract, pre_eval }) => agreesWithFormDB(
+  contract.application_forms, contract.selected_forms, pre_eval.given_forms,
+), 'The sevenfold trace differs from the Application Form.').refine(({ contract, linked_form }) => {
+  const target = contract.gdsl.attributes?.['form.logic'];
+  return !target || matchesLogicBinding(target, contract.sdsl, linked_form?.linkReport.logicBinding);
+}, 'The recorded SDSL differs from the governing logic.');
 
 // A recorded projection can be read without retaining the full Kernel response.
-export const RecordedFormSchema = programForm.extend({
+export const RecordedFormSchema = programForm.safeExtend({
   graph: z.object({ name: z.string(), nodes: count, links: count }),
 });
 

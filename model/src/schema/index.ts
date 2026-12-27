@@ -1,8 +1,11 @@
 /**
- * Model SDK contracts. Logic supplies the GDSL and SDSL declarations.
+ * Model SDK contracts. Logic supplies GDSL. Model owns the SDSL declarations.
  * Model specializes those declarations and projects them into data and views.
  * This entry point can be used without a React runtime.
  */
+
+export * from '../sdsl/specification';
+export * from '../sdsl/root-shapes';
 
 // Core MVC schemas
 export * from './model';

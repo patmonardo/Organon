@@ -84,7 +84,7 @@ export type ContextFacets = z.infer<typeof ContextFacets>;
 
 // Representation record (live schema shape)
 export const ContextShapeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   type: Type,
   name: Label.optional(),
   description: z.string().optional(),
@@ -92,7 +92,7 @@ export const ContextShapeSchema = z.object({
   entities: z.array(EntityRef).optional().default([]),
   relations: z.array(Id).optional().default([]),
   signature: z.record(z.string(), z.any()).optional(),
-  facets: z.record(z.string(), z.any()).optional(),
+  facets: ContextFacets.optional(),
   createdAt: z
     .number()
     .optional()

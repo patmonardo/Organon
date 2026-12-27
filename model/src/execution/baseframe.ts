@@ -1,6 +1,5 @@
-import { GdsCollectionsOperations } from '@organon/logic';
 import { directCollect } from './direct-collect';
-import { type Comparison, type Program, type Result, pathsForRow, schemaOf } from '../sdsl/baseframe';
+import { Collect, type Comparison, type Program, type Result, pathsForRow, schemaOf } from '../sdsl/baseframe';
 import type { Cell, Column } from '../sdsl/dataframe';
 
 function source(columns: Column[]) {
@@ -124,5 +123,5 @@ function verify(program: Program, result: Result) {
   });
 }
 
-export const collect = directCollect(GdsCollectionsOperations.baseframe, verify);
+export const collect = directCollect(Collect, verify);
 export { collect as collectBaseFrame };

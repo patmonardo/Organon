@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { GdsCollectionsOperations, mockKernel, recordKernel, replayKernel } from '@organon/logic';
-import { createAgentApi, DF } from '../src';
+import { createAgentApi, DF, BF, MF, LF, GF } from '../src';
 import { collectionsRouterSource } from '../src/generator/agent';
 import { operations } from '../examples/studio/plugin-api';
 
@@ -12,10 +12,20 @@ it('keeps the Rust Frame routes, Agent methods and Studio schemas on the same de
   expect(readFileSync(file, 'utf8')).toBe(collectionsRouterSource());
   const { collections } = createAgentApi(mockKernel(() => ({ ok: false })));
   expect(Object.keys(collections)).toEqual(Object.keys(GdsCollectionsOperations));
+  const sdk = { dataframe: DF, baseframe: BF, metaframe: MF, logicframe: LF, graphframe: GF };
   for (const key of Object.keys(collections) as (keyof typeof collections)[]) {
-    const { call } = GdsCollectionsOperations[key];
-    expect(operations[key].collect.request).toBe(call.shape.program);
-    expect(operations[key].compile.response).toBe(call.shape.program);
+    const raw = GdsCollectionsOperations[key];
+    const { Program, Collect } = sdk[key];
+    // The SDK can refine the whole program. Every wire field still comes from Logic.
+    expect(Collect.call.shape.op).toBe(raw.call.shape.op);
+    expect(Collect.result).toBe(raw.result);
+    expect(Collect.call.shape.program).toBe(Program);
+    expect(Object.keys(Program.shape)).toEqual(Object.keys(raw.call.shape.program.shape));
+    for (const [field, schema] of Object.entries(raw.call.shape.program.shape)) {
+      expect(Reflect.get(Program.shape, field)).toBe(schema);
+    }
+    expect(operations[key].collect.request).toBe(Program);
+    expect(operations[key].compile.response).toBe(Program);
   }
 });
 

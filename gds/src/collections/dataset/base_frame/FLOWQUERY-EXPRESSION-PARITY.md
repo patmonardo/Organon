@@ -37,7 +37,7 @@ binding dependencies underneath them.
 ## Inline WHERE comparisons
 
 Step 13 brings a subset of the Kernel expression language into
-[Studio](http://localhost:3000/baseframe?study=directory&query=shared).
+[Studio](http://localhost:3000/catalog?view=gql&query=shared).
 The Agent asks which other Plugins share method names with BaseFrame.
 
 ```gql
@@ -662,7 +662,7 @@ pages of first-word counts with the contributing sentence IDs and Path replay.
 ## Ordered Directory results
 
 Step 14 uses the [Step 13 walk](#inline-where-comparisons) with a different
-projection. Open [Distinct Plugins](http://localhost:3000/baseframe?study=directory&query=distinct)
+projection. Open [Distinct Plugins](http://localhost:3000/catalog?view=gql&query=distinct)
 and choose **Collect**.
 
 ```gql
@@ -716,7 +716,7 @@ cargo test --locked -p gds --lib collections::dataset::base_frame::compute::prov
 ## Inline grouped WITH
 
 Step 15 keeps the [Shared methods walk](#inline-where-comparisons) through
-WHERE. [Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+WHERE. [Method counts](http://localhost:3000/catalog?view=gql&query=counts)
 finishes it with
 
 ```gql

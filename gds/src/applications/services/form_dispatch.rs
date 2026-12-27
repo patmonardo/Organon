@@ -79,7 +79,7 @@ fn preview_form(prepared: &PreparedForm<'_>) -> Value {
         }
         task
     });
-    serde_json::json!({
+    let mut preview = serde_json::json!({
         "version": 1,
         "operator": "form_server.prepare",
         "linkedFormId": eval.linked_form_id,
@@ -88,7 +88,16 @@ fn preview_form(prepared: &PreparedForm<'_>) -> Value {
         "logicBinding": prepared.logic_binding(),
         "graph": graph,
         "task": task,
-    })
+    });
+    // Report the actual VM decomposition, including its pending seventh
+    // moment. Old Programs retain their original preview shape.
+    if eval.contract.application_forms.iter().any(|app| {
+        app.specifications.contains_key("principle.shape")
+            && eval.plan.selected_forms.contains(&app.name)
+    }) {
+        preview["givenForms"] = serde_json::json!(eval.pre_eval.given_forms);
+    }
+    preview
 }
 
 pub(in crate::applications) fn handle_form_eval(

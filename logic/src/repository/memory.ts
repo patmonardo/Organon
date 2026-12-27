@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { Base } from "../schema";
+import type { RepositoryDocument } from "./repo";
 import {
   Repository,
   FindOptions,
@@ -9,8 +9,8 @@ import {
   getTags,
 } from "./repo";
 
-type AnySchema = z.ZodTypeAny;
-type DocOf<S extends AnySchema> = z.infer<S> & Base;
+type AnySchema = z.ZodType<RepositoryDocument>;
+type DocOf<S extends AnySchema> = z.output<S>;
 
 type Index = {
   byType: Map<string, Set<string>>;
@@ -21,21 +21,24 @@ export class InMemoryRepository<S extends AnySchema>
   implements Repository<DocOf<S>>
 {
   private store = new Map<string, DocOf<S>>();
+  // Flat records have no Base header. Keep concurrency metadata out of their schema.
+  private revisions = new Map<string, number>();
   private index: Index = { byType: new Map(), byTag: new Map() };
 
   constructor(private readonly schema: S) {}
 
   async get(id: string): Promise<DocOf<S> | null> {
-    return this.store.get(id) ?? null;
+    return structuredClone(this.store.get(id) ?? null);
   }
 
-  async create(doc: DocOf<S>): Promise<DocOf<S>> {
-    const parsed = this.schema.parse(doc) as DocOf<S>;
+  async create(doc: z.input<S> | DocOf<S>): Promise<DocOf<S>> {
+    const parsed = structuredClone(this.schema.parse(doc)) as DocOf<S>;
     const id = getId(parsed);
     if (this.store.has(id)) throw new Error(`conflict: id exists (${id})`);
     this.store.set(id, parsed);
+    this.revisions.set(id, "shape" in parsed ? parsed.revision : 0);
     this.addToIndex(parsed);
-    return parsed;
+    return structuredClone(parsed);
   }
 
   async update(
@@ -45,31 +48,35 @@ export class InMemoryRepository<S extends AnySchema>
   ): Promise<DocOf<S>> {
     const current = this.store.get(id);
     if (!current) throw new Error(`not found: ${id}`);
+    const revision = this.revisions.get(id)!;
     if (
       opts?.expectedRevision !== undefined &&
-      current.revision !== opts.expectedRevision
+      revision !== opts.expectedRevision
     ) {
       throw new Error(
-        `conflict: revision ${current.revision} !== expected ${opts.expectedRevision}`
+        `conflict: revision ${revision} !== expected ${opts.expectedRevision}`
       );
     }
     const next =
       typeof patch === "function"
-        ? patch(current)
+        ? patch(structuredClone(current))
         : ({ ...current, ...patch } as DocOf<S>);
-    const candidate = { ...next, revision: current.revision + 1 } as DocOf<S>;
-    const parsed = this.schema.parse(candidate) as DocOf<S>;
+    const candidate = "shape" in current ? { ...next, revision: revision + 1 } : next;
+    const parsed = structuredClone(this.schema.parse(candidate)) as DocOf<S>;
+    if (getId(parsed) !== id) throw new Error("Cannot change repository id");
+    this.revisions.set(id, revision + 1);
 
     this.removeFromIndex(current);
     this.store.set(id, parsed);
     this.addToIndex(parsed);
-    return parsed;
+    return structuredClone(parsed);
   }
 
   async delete(id: string): Promise<boolean> {
     const curr = this.store.get(id);
     if (!curr) return false;
     this.removeFromIndex(curr);
+    this.revisions.delete(id);
     return this.store.delete(id);
   }
 
@@ -98,7 +105,7 @@ export class InMemoryRepository<S extends AnySchema>
   private slice(arr: DocOf<S>[], opts?: FindOptions) {
     const o = opts?.offset ?? 0;
     const l = opts?.limit ?? arr.length;
-    return arr.slice(o, o + l);
+    return structuredClone(arr.slice(o, o + l));
   }
 
   private addToIndex(doc: DocOf<S>) {

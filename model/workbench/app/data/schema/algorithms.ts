@@ -39,8 +39,8 @@ export const directResult = z.object({
   algorithm: z.string(), graphName: z.string(), mode,
   configuration: object, result: z.unknown(),
 });
-// Keep only the same validated Form fields used by the Forms inspector.
-export const pipelineIr = RecordedFormSchema.omit({
+// Partial IR may lack the contract or the trace needed by the full Form check.
+export const pipelineIr = z.object(RecordedFormSchema.shape).omit({
   graph: true, run_report: true, task_job_receipt: true,
 }).partial();
 export const pipelineResult = z.object({

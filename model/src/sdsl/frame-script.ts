@@ -10,8 +10,9 @@ export function frameScript(text: string) {
   const tokens = [...text.matchAll(token)].filter(([s]) => !/^\s|^\/\//.test(s));
   let pos = 0;
   const peek = (offset = 0) => tokens[pos + offset]?.[0];
+  const offset = () => tokens[pos]?.index ?? text.length;
   function fail(message: string): never {
-    const line = text.slice(0, tokens[pos]?.index ?? text.length).split('\n').length;
+    const line = text.slice(0, offset()).split('\n').length;
     throw new Error('Line ' + line + ' · ' + message);
   }
   function take(expected?: string) {
@@ -62,5 +63,5 @@ export function frameScript(text: string) {
     });
     return Program.parse({ columns, steps: [] });
   }
-  return { peek, fail, take, identifier, literal, scalar, list, table };
+  return { peek, offset, fail, take, identifier, literal, scalar, list, table };
 }

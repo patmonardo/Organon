@@ -1,5 +1,5 @@
 import { runCli } from './cli';
-import { GdsTsjsonResponseSchema, type KernelPort } from '@organon/logic';
+import { GdsTsjsonResponseSchema, GdsFormOperations, kernelApplicationAddress, type KernelPort } from '@organon/logic';
 import { directCollectionOp } from '@sdk/execution/direct-collect';
 import { livePort, localHost } from './monitor';
 
@@ -8,8 +8,11 @@ import { livePort, localHost } from './monitor';
 const cli: KernelPort = {
   name: 'tsjson_cli', mode: 'live',
   async run(request) {
-    const op = directCollectionOp(request);
-    if (!op) throw new Error('Expected a Frame collection request.');
+    const address = kernelApplicationAddress(request);
+    const form = address?.facade === 'form_eval' ? address.op : undefined;
+    const op = form === 'preview' || form === 'catalog'
+      ? GdsFormOperations[form].parse(request.input).op : directCollectionOp(request);
+    if (!op) throw new Error('Expected a Frame collection, Form catalog or Form preview request.');
     const result = GdsTsjsonResponseSchema.parse(await runCli(request.input));
     if (result.op !== op) throw new Error('Unexpected Kernel operation');
     return result.ok ? { ok: true, output: result.data } : { ok: false, error: result.error };

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic';
+import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/model/sdsl/specification';
 import { RecordPlanSchema } from '@organon/model/sdsl/record-plan';
 
 const Model = SdslModelSpecSchema.extend({ route: z.string().regex(/^[a-z]+$/) });

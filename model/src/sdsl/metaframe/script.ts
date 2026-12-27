@@ -1,6 +1,6 @@
 import { frameScript } from '../frame-script';
 import { Expr, Operator, name, type Expression } from '../dataframe';
-import { Pos, SetOperation, feature, len_chars, meta_frame, model, plan, set_op, tagger } from './functions';
+import { Pos, SetOperation, bind, feature, len_chars, logic, model, plan, set_op, tagger } from './functions';
 
 export { Script } from '../frame-script';
 
@@ -9,8 +9,7 @@ export const initialScript = `const terms = tbl_def({
   token: str(["concept", "judgment", "syllogism"]),
 });
 
-const result = meta_frame(
-  terms,
+const design = logic(
   tagger("terms", "noun"),
   [
     feature("token_len", len_chars("token")),
@@ -20,7 +19,9 @@ const result = meta_frame(
   ],
   plan().select_where("is_long")
     .project("id", "token", "token_len"),
-);`;
+);
+
+const result = bind(terms, design);`;
 
 // One inline source and one Model–Feature–Plan composition. Parse data only.
 export function parseScript(text: string) {
@@ -77,12 +78,22 @@ export function parseScript(text: string) {
   const frame = table();
   take(')');
   if (peek() === ';') take();
-  if (peek() === 'const') {
+  function declaration(previous?: string) {
+    if (peek() !== 'const') return;
     take();
-    if (identifier() === source) fail('Duplicate source name');
+    const key = identifier();
+    if (key === source || key === previous) fail('Duplicate declaration ' + key);
     take('=');
+    return key;
   }
-  take('meta_frame'); take('('); take(source); take(',');
+  const variable = declaration();
+  const standalone = peek() === 'logic';
+  if (standalone) {
+    if (!variable) fail('Give the Logic a name before binding it');
+    take('logic'); take('(');
+  } else {
+    take('meta_frame'); take('('); take(source); take(',');
+  }
   const plain = peek() === 'model';
   take(plain ? 'model' : 'tagger'); take('(');
   const id = field();
@@ -114,6 +125,11 @@ export function parseScript(text: string) {
   if (peek() === ',') take();
   take(')');
   if (peek() === ';') take();
-  if (peek()) fail('Unexpected statement after meta_frame');
-  return meta_frame(frame, spec, features, output);
+  if (standalone) {
+    declaration(variable);
+    take('bind'); take('('); take(source); take(','); take(variable); take(')');
+    if (peek() === ';') take();
+  }
+  if (peek()) fail('Unexpected statement after MetaFrame program');
+  return bind(frame, logic(spec, features, output));
 }

@@ -1,7 +1,11 @@
 /**
- * The Model SDSL extends Logic specifications with record validation,
+ * Model defines SDSL over Logic's GDSL, including record validation,
  * Form MVC and Agent MVC. Import React renderers separately from ./react.
  */
+
+export * from './specification';
+export * from './root-shapes';
+export * from './formdb';
 
 // Core SDSL (semantic modeling)
 export {

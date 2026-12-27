@@ -164,7 +164,8 @@ it('loads the installed Directory and distinguishes a Widget action from the sam
   for (const path of directoryEntries(registry).entries.keys()) expect(ids.has(path), path).toBe(true);
   expect(graph.nodes.filter(n => n.label === 'MVC')).toHaveLength(3 * registry.length);
   expect(graph.nodes.filter(n => n.key === 'baseframe.collect').map(n => n.label)).toEqual(['Method', 'Action']);
-  const links = graph.links.filter(l => l.source === '/studio/baseframe/widgets/directory');
+  expect(ids.has('/studio/baseframe/widgets/directory')).toBe(false);
+  const links = graph.links.filter(l => l.source === '/studio/catalog/widgets/directory');
   expect(links).toContainEqual(expect.objectContaining({ kind: 'HANDLES', target: '/studio/baseframe/actions/collect' }));
   expect(links).toContainEqual(expect.objectContaining({ kind: 'RELATED', target: '/studio/baseframe/collect' }));
   expect(new Set(graph.links.map(l => l.id)).size).toBe(graph.links.length);

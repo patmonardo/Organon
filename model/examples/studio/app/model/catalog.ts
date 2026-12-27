@@ -7,10 +7,11 @@ import { ShellComponentSchema } from '@sdk/sdsl/shell-component';
 import registry from '@gds/fixtures/collections/shell/shell_components.json';
 import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
+import { framePort, frameTransport } from '../server/frame-port';
 import { loadPinakes } from '../server/pinakes';
 import { checkout } from '../server/source';
 import { methodCatalog } from '../data/pinakes/methods';
-import { registry as installed } from '../data/pinakes';
+import { registry as installed, requirements } from '../data/pinakes';
 import { pinakesLexicon } from '../data/pinakes/grammar';
 import { studioCatalog } from '../data/pinakes/studio-catalog';
 import { formCatalogSchema } from '@/schema/catalog';
@@ -33,7 +34,7 @@ async function formService() {
   return createAgentApi(activeMonitor(id)?.liveKernel() ?? livePort).form;
 }
 
-async function inspect(host: string | null, saved: boolean) {
+async function inspect(host: string | null, saved: boolean, components: boolean) {
   const token = localHost(host) && process.env.ORGANON_APP_TOKEN;
   if (saved) {
     if (token) {
@@ -49,7 +50,19 @@ async function inspect(host: string | null, saved: boolean) {
     }
     return { source: 'unreadable' as const, entries: [] };
   }
-  if (!token) return recordedShell;
+  if (!token) {
+    // A one-shot CLI can report driver declarations. Session resources and
+    // saved catalogs still require the Application Server.
+    if (!components || !localHost(host)) return recordedShell;
+    try {
+      const result = await createAgentApi(framePort(host)).form.catalog(applicationScope());
+      if (result.ok) {
+        const entries = result.output.entries.filter(row => row.type === 'component');
+        if (entries.length) return { source: 'live' as const, componentsOnly: true, entries };
+      }
+    } catch { /* Keep the recorded Shell available without the executable. */ }
+    return { source: 'unavailable' as const, entries: recorded };
+  }
   try {
     const form = await formService();
     const result = await form.catalog(applicationScope());
@@ -74,6 +87,20 @@ export class CatalogModel {
     }
   }
 
+  static async directory({ query }: PluginRequest) {
+    const { hol } = await import('../server/finite-image');
+    const study = query.query;
+    return {
+      directory: {
+        query: study === 'coverage' || study === 'registry' || study === 'shared' ||
+          study === 'distinct' || study === 'counts' || study === 'methods' ? study : 'entries',
+        path: typeof query.entry === 'string' ? query.entry : undefined,
+        registry: installed, requirements, catalog: recordedShell,
+      },
+      hol, transport: frameTransport(),
+    } as const;
+  }
+
   static methods() {
     return methodCatalog();
   }
@@ -84,10 +111,11 @@ export class CatalogModel {
   }
 
   static async load({ host, query }: PluginRequest) {
-    const catalog = await inspect(host, query.view === 'saved');
     const initialGroup = typeof query.group === 'string' ? query.group : undefined;
+    const catalog = await inspect(host, query.view === 'saved', initialGroup === 'components');
+    const initialFrame = initialGroup === 'components' && typeof query.frame === 'string' ? query.frame : '';
     const datasetSource = 'datasetSource' in catalog ? catalog.datasetSource : undefined;
-    return { ...catalog, purposes, initialGroup, datasetSource };
+    return { ...catalog, purposes, initialGroup, initialFrame, datasetSource };
   }
 }
 

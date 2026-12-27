@@ -38,6 +38,13 @@ export class BaseFrameController {
     return BaseFrameModel.findAgents(search, page);
   }
 
+  static async previewFormDB(input?: unknown) {
+    const { headers, cookies } = await import('next/headers');
+    const { activeMonitor, sessionCookie } = await import('@/server/monitor');
+    const monitor = activeMonitor((await cookies()).get(sessionCookie)?.value);
+    return BaseFrameModel.previewFormDB((await headers()).get('host'), monitor, input);
+  }
+
   static async checkHubs() {
     const { headers } = await import('next/headers');
     const { localHost } = await import('@/server/monitor');

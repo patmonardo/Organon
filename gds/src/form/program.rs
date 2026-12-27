@@ -435,15 +435,30 @@ pub struct PerfectedGivenForm {
 
 impl PerfectedGivenForm {
     pub fn from_envelope(envelope: GivenFormEnvelope) -> Self {
-        let form_name = envelope.principled_effect.application_form.name.clone();
-        let entity = format!("entity::{form_name}");
-        let property = format!("property::{form_name}");
-        let aspect = envelope
-            .principled_effect
-            .appearance
-            .clone()
-            .map(|appearance| format!("aspect::{appearance}"))
-            .unwrap_or_else(|| format!("aspect::{form_name}"));
+        let effect = &envelope.principled_effect;
+        let app = &effect.application_form;
+        // FormDB names its own effect. An appearance is only a fallback
+        // for programs without a declaration from Logic.
+        let entity = app
+            .specifications
+            .get("effect.entity")
+            .cloned()
+            .unwrap_or_else(|| format!("entity::{}", app.name));
+        let property = app
+            .specifications
+            .get("effect.property")
+            .cloned()
+            .unwrap_or_else(|| format!("property::{}", app.name));
+        let aspect = app
+            .specifications
+            .get("effect.aspect")
+            .cloned()
+            .unwrap_or_else(|| {
+                format!(
+                    "aspect::{}",
+                    effect.appearance.as_ref().unwrap_or(&app.name)
+                )
+            });
 
         Self {
             envelope,
@@ -467,6 +482,21 @@ impl PerfectedGivenForm {
 }
 
 impl ApplicationForm {
+    pub(crate) const FORM_DB_PILLARS: [&'static str; 6] = [
+        "principle.shape",
+        "principle.context",
+        "principle.morph",
+        "effect.entity",
+        "effect.property",
+        "effect.aspect",
+    ];
+
+    pub(crate) fn has_form_db_refs(&self) -> bool {
+        Self::FORM_DB_PILLARS
+            .iter()
+            .any(|key| self.specifications.contains_key(*key))
+    }
+
     /// Canonical applied Form for Organon platform mediation.
     ///
     /// The descriptor names capability lanes only. Their concrete GraphFrame,
@@ -1429,6 +1459,17 @@ impl ApplicationFormRegistry {
         let mut ordered_names = Vec::with_capacity(forms.len());
 
         for form in forms {
+            if form.has_form_db_refs() {
+                for key in ApplicationForm::FORM_DB_PILLARS {
+                    if !form
+                        .specifications
+                        .get(key)
+                        .is_some_and(|id| !id.is_empty() && id.trim() == id)
+                    {
+                        return Err(ProgramSpecError::InvalidPillar(form.name, key));
+                    }
+                }
+            }
             if registry.contains_key(&form.name) {
                 return Err(ProgramSpecError::DuplicateApplicationForm(form.name));
             }
@@ -1512,6 +1553,7 @@ pub enum ProgramSpecError {
     EmptyLogicTarget,
     UnknownLogicTarget(String),
     AmbiguousLogicTarget(String),
+    InvalidPillar(String, &'static str),
     DuplicateApplicationForm(String),
     UnknownApplicationForm(String),
     DuplicateFormSelection(String),
@@ -1526,6 +1568,9 @@ impl fmt::Display for ProgramSpecError {
             }
             Self::AmbiguousLogicTarget(name) => {
                 write!(f, "form.logic matches multiple SDSL declarations: {name}")
+            }
+            Self::InvalidPillar(name, key) => {
+                write!(f, "invalid or missing FormDB reference {key} for {name}")
             }
             Self::DuplicateApplicationForm(name) => {
                 write!(f, "duplicate application form registered: {name}")

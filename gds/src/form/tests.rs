@@ -203,6 +203,49 @@ fn evaluates_program_into_plan_and_contract() {
 }
 
 #[test]
+fn formdb_binds_each_selected_application_before_evaluation() {
+    let mut program = sample_program();
+    let app = &mut program.application_forms[0];
+    app.specifications = HashMap::from([
+        ("principle.shape".into(), "network".into()),
+        ("principle.context".into(), "referrals".into()),
+        ("principle.morph".into(), "rank".into()),
+        ("effect.entity".into(), "contact".into()),
+        ("effect.property".into(), "score".into()),
+        ("effect.aspect".into(), "influence".into()),
+    ]);
+    let mut second = app.clone();
+    second.name = "review".into();
+    second
+        .specifications
+        .insert("effect.aspect".into(), "reviewed".into());
+    program.application_forms.push(second);
+    program.selected_forms.insert(0, "review".into());
+
+    let result = FormEvaluator::new()
+        .evaluate_with_appearance(FormEvalRequest::new(program.clone()), Some("orders".into()))
+        .unwrap();
+    let rows = result.pre_eval.given_forms;
+    assert_eq!(rows[0].application_form, "review");
+    assert_eq!(rows[0].effect_aspect, "reviewed");
+    assert_eq!(rows[1].principle_shape, "network");
+    assert_eq!(rows[1].principle_context, "referrals");
+    assert_eq!(rows[1].principle_morph, "rank");
+    assert_eq!(rows[1].effect_entity, "contact");
+    assert_eq!(rows[1].effect_property, "score");
+    assert_eq!(rows[1].effect_aspect, "influence");
+    assert_eq!(rows[1].monadic_evaluation, MonadicEvaluationState::Pending);
+
+    program.application_forms[0]
+        .specifications
+        .remove("effect.aspect");
+    assert!(matches!(
+        program.given_forms(None),
+        Err(ProgramSpecError::InvalidPillar(_, "effect.aspect"))
+    ));
+}
+
+#[test]
 fn round_trips_contract_to_program_spec() {
     let program = sample_program();
     let contract = FormContract::from_program_spec(&program);

@@ -1,3 +1,4 @@
+import { collectionOperation } from './collection-operation';
 import { z } from 'zod';
 import { GraphSnapshotSchema } from './graphframe';
 
@@ -30,3 +31,5 @@ export const Result = z.strictObject({
   })),
 });
 export type Result = z.infer<typeof Result>;
+
+export const Collect = collectionOperation('graphframe.collect', Program, Result);

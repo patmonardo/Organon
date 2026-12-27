@@ -553,7 +553,7 @@ From this package, `corepack pnpm run lint` checks the application, `corepack pn
 
 Start with [Model, Features & Plans](http://127.0.0.1:3000/contacts/design) to inspect the design, then open the [directory](http://127.0.0.1:3000/contacts). Contacts are separate from billing customers. The demo requires a name and a unique email, normalizes email to lowercase, and accepts a multiline postal address.
 
-The [Contact declaration](app/data/schema/contact.ts) uses [defineRecord](../src/sdsl/record.ts) to specialize the [Logic SDSL schemas](../../logic/src/schema/sdsl.ts). The ordered Features determine the Zod validator, Form Shape and table columns. Each [Plan](../src/sdsl/record-plan.ts) belongs to the same Model and describes one controller operation.
+The [Contact declaration](app/data/schema/contact.ts) uses [defineRecord](../src/sdsl/record.ts) to specialize the [Model SDSL schemas](../src/sdsl/specification.ts). The ordered Features determine the Zod validator, Form Shape and table columns. Each [Plan](../src/sdsl/record-plan.ts) belongs to the same Model and describes one controller operation.
 
 | Plan | What the Dashboard does |
 | --- | --- |

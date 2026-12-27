@@ -9,6 +9,10 @@ export async function collect(program: Program) {
   return LogicFrameController.collect(program);
 }
 
+export async function frameComponents() {
+  return LogicFrameController.frameComponents((await headers()).get('host'));
+}
+
 export async function tokenize(text: string, activityId?: string) {
   return LogicFrameController.tokenize(text, activityId);
 }

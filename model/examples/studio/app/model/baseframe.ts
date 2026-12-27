@@ -3,29 +3,19 @@ import type { CorpusQuery } from '@/data/pinakes/hub-corpus';
 import type { HubQuery } from '@/data/pinakes/hubs';
 import { contextFromFactTrace } from '@sdk/sdsl/fact-trace';
 import { lesson, selection } from '@/data/baseframe';
-import { frameTransport } from '../server/frame-port';
+import { previewForm } from '@sdk/sdsl/form-preview';
+import { applicationScope } from '@sdk/execution/application-rest';
+import type { StudioMonitor } from '../server/monitor';
+import { framePort, frameTransport } from '../server/frame-port';
 import type { PluginRequest } from '@sdk/sdsl/idea';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { registry, requirements } from '@/data/pinakes';
-import { recordedShell } from './catalog';
-
-const hol = readFileSync(resolve(process.cwd(), '../../../gds/examples/dataset_bf_identity.ml'), 'utf8');
+import { hol } from '../server/finite-image';
 
 export class BaseFrameModel {
   static load({ query }: PluginRequest) {
-    const topic = query.topic === 'methods' || query.topic === 'squares' ? query.topic : 'hubs';
-    const directoryQuery = query.query === 'coverage' || query.query === 'registry' ||
-      query.query === 'shared' || query.query === 'distinct' || query.query === 'counts' ? query.query : 'entries';
+    const topic = query.topic === 'squares' ? query.topic : 'hubs';
     const word = typeof query.word === 'string' ? query.word.trim().slice(0, 80) : '';
     return { hol, topic, corpusWord: query.view === 'corpus' ? word || 'Hegel' : undefined,
-      bibframe: query.study === 'bibframe', showStudies: query.study === 'studies',
-      directory: {
-        active: query.study === 'directory',
-        query: directoryQuery,
-        path: typeof query.entry === 'string' ? query.entry : undefined,
-        registry, requirements, catalog: recordedShell,
-      } as const,
+      formdb: query.study === 'formdb', sdsl: query.view === 'sdsl' || query.view === 'species', localSdsl: query.source === 'local', bibframe: query.study === 'bibframe', showStudies: query.study === 'studies',
       transport: frameTransport() } as const;
   }
 
@@ -60,6 +50,17 @@ export class BaseFrameModel {
   static async findAgents(search: string, page: number) {
     const { browseHubs } = await import('@/data/pinakes/bibframe');
     return browseHubs(search, page);
+  }
+
+  static async previewFormDB(host: string | null, monitor?: StudioMonitor, input?: unknown) {
+    const { openSdsl, original } = await import('@/data/logic/sdsl');
+    const port = framePort(host);
+    const preview = await previewForm(monitor?.liveKernel(port) ?? port, {
+      ...applicationScope(), program: (input === undefined ? original : openSdsl(input)).program,
+    });
+    const row = preview.givenForms?.[0];
+    if (!row || !preview.logicBinding) throw new Error('Missing FormDB trace or governing SDSL');
+    return { row, binding: preview.logicBinding };
   }
 
   static async checkHubs() {

@@ -1,6 +1,166 @@
 # FormDB Architecture - Tags, Facets, Signatures
 
-## Overview
+## GivenForm in Logic and BaseFrame
+
+[FormDB](../src/repository/formdb.ts) holds the records of all six Form Engines.
+A [GivenForm declaration](../src/schema/formdb.ts) names one record at each
+position. [Root Shapes](../src/schema/root-shapes.ts) supplies the transitions
+within each triad and the reasons for the correspondences across them.
+
+| Principle | Corresponds to | Law (Principled Effect) |
+| --- | --- | --- |
+| Shape (`FormShape`) | Identity | Entity |
+| Context | Scope of validity | Property |
+| Morph | Ground of the relation | Aspect |
+
+The [Supplier contact example](../examples/formdb.json) declares the six
+Pillars in Logic. [Studio](../../model/examples/studio/supplier-form.ts)
+selects the [Supplier SDSL](../../model/examples/studio/suppliers.sdsl.json)
+when it opens the same GivenForm in Model.
+Open [Studio → BaseFrame → FormDB](http://localhost:3000/baseframe?study=formdb).
+Select a Pillar to highlight its counterpart. Switch between **Record** and
+**GDSL** to compare the declaration with its part of the TSJSON Program.
+Select **Preview in Kernel** to compare all six IDs with the prepared Form.
+Select another Pillar to inspect its returned ID. The seventh moment, Evaluation,
+is still pending. Collect **Six Pillars** to check the graph independently.
+Follow the Principle forward, cross from Morph to
+Aspect, and traverse the Law backwards to Entity. **Correspondences** exposes
+the reasons for the three links. **Form fields** inspects one part of Shape.
+
+```ts
+import { FormDB, formCall } from '@organon/logic';
+import { BF } from '@organon/model';
+
+const db = new FormDB(JSON.parse(text));
+const contact = db.givenForm('supplier.contact');
+const request = formCall('preview', {
+  user: { username: 'studio' }, databaseId: 'formdb', program: db.program('supplier.contact'),
+});
+const query = BF.parseGql(
+  'MATCH (s)-[r:CORRESPONDS_TO]->(t) RETURN s.name AS principle, t.name AS effect, r.reason AS reason',
+  db.baseFrame(),
+);
+```
+
+- `givenForm(id)` resolves all six records together. `graph()` exposes the
+  logical graph. Keys are local to a Pillar and child IDs include their owner.
+  The GivenForm links carry `givenForm` and `reason`. Match the same
+  `givenForm` across hops when several declarations share a Pillar.
+- The Form Engines can share one FormDB. A save replaces a complete record.
+  The repository checks the proposed graph before advancing its local revision.
+  A failed save leaves the previous graph available. Save with `JSON.stringify(db)`
+  and reload with the constructor. Snapshots contain declarations, without
+  runtime handlers, cache state or empirical Entity values.
+- `program(id)` uses [Logic's GDSL schema](../src/schema/program.ts) to build
+  the Program for `form_eval`. It projects field requirements, JSON validation
+  descriptors, Context conditions and explicit `Morph.config.patterns`.
+  The selected Application Form carries the six IDs in `specifications`.
+  A preview of this example prepares `form.return` only. Its descriptive
+  Morph and validation metadata do not implement email normalization.
+- `baseFrame()` projects a detached copy of the cached Node and Link columns.
+  A committed edit invalidates those columns. Call it again for a fresh snapshot.
+  The inline transport accepts up to 1,000 rows per table and 256 characters
+  per string. The Rust collector builds its KnowledgeGraph per request.
+- A successful walk verifies the projected relationships. The Kernel owns
+  [PureForm and evaluation](../../gds/src/form/program.rs). The six records
+  describe the two triads of a GivenForm. They carry no evaluation verdict or
+  HOL theorem.
+
+### Six Pillar repositories
+
+The [in-memory factories](../src/repository/pillars.ts) and the six
+[Neo4j repositories](../src/repository/index.ts) use the flat representation
+records. The local FormDB checks references across those records in a single
+snapshot. A Neo4j save checks its own record and, for Shape, the fields in
+each section. It does not synchronize a whole GivenForm automatically.
+
+### SDSL and Model Data
+
+Logic owns the GDSL schema, the six Pillars and the Program binding.
+Model owns the [SDSL specification](../../model/src/sdsl/specification.ts)
+and the [mapping to GDSL root shapes](../../model/src/sdsl/root-shapes.ts).
+Use `FormDB` from `@organon/logic` for the six Pillars alone. For a snapshot
+containing SDSL declarations, use [ModelFormDB](../../model/src/sdsl/formdb.ts)
+from `@organon/model`. It extends the same repository, validates the SDSL
+table and supplies the graph and Program projections. Existing combined
+snapshots retain their JSON format.
+
+A GivenForm can select one SDSL by ID. Model projects the specification as
+Entity, Models and Features as Properties, and classification, engine intent
+and ontology as Aspects. In BaseFrame, select **SDSL** to collect the path.
+
+Shape owns its fields. The SDSL owns its Model, Feature and Plan declarations.
+The GivenForm supplies the selection recorded on the `HAS_SDSL` link.
+For example, `email` is a field on the Supplier Shape. The selected SDSL
+declares a Feature named `supplier.email`. Their matching names establish
+no binding. Changing the Feature leaves the Shape's validation rules intact.
+Neither declaration instantiates [Content](../src/schema/content.ts).
+
+Studio hosts the [SDSL editor](../../model/examples/studio/app/graphics/logic/sdsl.tsx)
+as a Logic Widget at `/logic?view=sdsl`. Its controls come from
+`FormDBSpecificationSchema`. Editing the declaration of `supplier.contact`
+rebuilds a local ModelFormDB with the same six Pillars. Model validates
+the SDSL and supplies its classification and qualified Feature names.
+Logic checks the GivenForm and builds the GDSL Program. Model previews
+the Data Model when requested. **Save locally** keeps the
+SDSL in this browser. **Open in BaseFrame** uses that copy for graph queries
+and Kernel preview. The installed Supplier Plugin and its records stay unchanged.
+
+```cypher
+MATCH (s:FormShape)-[r:HAS_SDSL]->(d:Entity)-[m:HAS_MODEL]->(p:Property)-[f:HAS_FEATURE]->(x:Property)
+RETURN d.name AS specification, p.name AS model, x.name AS feature, x.required AS required
+```
+
+The GDSL selector `form.logic` names the governing SDSL. The Kernel reports
+that declaration as a Program Feature with origin `sdsl`. The Application
+Form carries the qualified Features such as `supplier.email`. Logic checks
+the selected name, version and source position on preview and evaluation.
+A stored specification enters a Program only when the GivenForm selects it.
+
+For `studio.suppliers`, `requiresModelData: true` asks the SDK for a
+[Record Repository declaration](../../model/src/sdsl/record-model.ts).
+The [Studio Supplier Plugin](../../model/examples/studio/suppliers.ts)
+uses that Species for its existing Generator. Models and Features determine
+the Prisma schema. The editor checks the access Plans. The Plugin owns its
+route, provider and initial rows. An absent or false flag skips the data
+projection. Generating the schema applies no database migration.
+
+The [Dataset ToolChain](../../gds/src/collections/dataset/lab/toolchain.rs)
+also names an SDSL, Models and Features by ID. These IDs are candidates
+for relating declarations to [Oculus](../../gds/src/collections/dataset/oculus.rs)
+work. The current check covers the Form Server and BaseFrame. It does
+not synchronize Dataset artifacts, SML Plans or execution history.
+
+### Reflection at the Form service
+
+Logic defines the [six references and sevenfold trace](../src/schema/form-trace.ts).
+Supplying any of the six reserved keys in an Application Form binds all six.
+The Kernel uses those IDs in its own decomposition. Programs without them
+retain the generic Principle and the effects derived from the application
+and its appearance.
+
+For a selected FormDB declaration, the [Form service](../src/absolute/form/service.ts)
+compares the returned trace with the submitted Program in selection order.
+Preview reports `givenForms` with `monadic_evaluation` pending. Evaluation
+uses the existing `proof.programForm.pre_eval.given_forms` evidence.
+Studio also checks saved evaluations against the contract in the recording.
+Agreement establishes which Pillars the Kernel used. The transitions, reasons
+and facets remain in Logic. The Kernel still owns the return judgment.
+
+### Compare Neo4j and BaseFrame
+
+With Logic built and the local `tsjson_cli` available, run the opt-in check
+from the repository root against the configured Neo4j database.
+
+```sh
+ORGANON_FORMDB_NEO4J=1 corepack pnpm --filter @organon/model exec vitest run test/formdb.test.ts
+```
+
+The test stages the example under a unique scope in one transaction, runs
+the four Studio queries against Neo4j and Rust, and rolls back. Studio
+continues to load its JSON declaration. No database reset is needed.
+
+## Neo4j repository
 
 FormDB (Neo4j) stores **Rational structure** - the blueprint/schema. The core structure (FormField, FormLayout, FormSection, FormAction) is **protected** and kept separate from AI-generated metadata.
 

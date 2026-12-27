@@ -93,8 +93,12 @@ it('locates every indexed widget and keeps the links to Pinakes methods reciproc
     widgets.flatMap(w => w.controller.filter(c => c.target !== 'local').map(c => [c.target, w.id, c.event])).sort());
   const catalog = methodCatalog();
   expect(new Set(widgets.map(w => w.id)).size).toBe(widgets.length);
-  expect(new Set(widgets.map(w => w.owner))).toEqual(new Set(application.components
-    .filter(p => 'section' in p && p.section === 'Design').map(p => p.id)));
+  expect(new Set(widgets.map(w => w.owner))).toEqual(new Set([...frames.map(p => p.id), 'catalog', 'logic', 'model', 'agent']));
+  for (const [id, owner, family] of [
+    ['widget-browser', 'catalog', 'Studio'], ['sdsl', 'logic', 'Logic'],
+    ['plugin-inspector', 'model', 'Model'], ['claim-review', 'agent', 'Agent'],
+  ]) expect(widgets.find(w => w.id === id)).toMatchObject({ owner, family });
+  expect(widgets.find(w => w.id === 'sdsl')?.href).toBe('/logic?view=sdsl');
   for (const widget of widgets) {
     expect(new Set(widget.controller.map(c => c.event)).size).toBe(widget.controller.length);
     for (const { target } of widget.controller) {

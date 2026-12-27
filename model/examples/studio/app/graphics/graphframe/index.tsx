@@ -1,7 +1,7 @@
 'use client';
 
 import { Topology } from './topology';
-import { initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/graphframe';
+import { Collect, initialScript, parseScript, type Program, type Result } from '@sdk/sdsl/graphframe';
 import type { GraphFrameData } from '@/model/graphframe';
 import { H1 } from '@/runtime/ui';
 import { FrameInspector } from '../dataframe/frame';
@@ -41,7 +41,7 @@ function graph({ snapshot }: Program, result?: Result) {
 export default function GraphFrame({ model }: { model: GraphFrameInput; route: string }) {
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-5 text-slate-900">
     <H1 className="text-3xl font-semibold md:text-3xl">GraphFrame</H1>
-    <FrameWorkspace name="GraphFrame" language="GF" example={initialScript} model={model}
+    <FrameWorkspace operation={Collect.call.shape.op.value} name="GraphFrame" language="GF" example={initialScript} model={model}
       compile={compile} table={table} report={graph}
       input={program => <div className="space-y-4">
         {graph(program)}

@@ -1,16 +1,20 @@
 import { makeInMemoryRepository } from './memory';
 import {
-  MorphSchema,
-  EntitySchema,
+  FormDBFormSchema,
+  ContextShapeSchema,
+  MorphShapeSchema,
+  FormDBEntitySchema,
   PropertyShapeSchema,
-  AspectSchema,
+  AspectShapeSchema,
   DialecticalFormSchema,
 } from '../schema';
 
 export const Repos = {
-  morph: () => makeInMemoryRepository(MorphSchema),
-  entity: () => makeInMemoryRepository(EntitySchema),
+  form: () => makeInMemoryRepository(FormDBFormSchema),
+  context: () => makeInMemoryRepository(ContextShapeSchema),
+  morph: () => makeInMemoryRepository(MorphShapeSchema),
+  entity: () => makeInMemoryRepository(FormDBEntitySchema),
   property: () => makeInMemoryRepository(PropertyShapeSchema),
-  aspect: () => makeInMemoryRepository(AspectSchema),
+  aspect: () => makeInMemoryRepository(AspectShapeSchema),
   dialecticalForm: () => makeInMemoryRepository(DialecticalFormSchema),
 };

@@ -120,7 +120,7 @@ repeated Node bindings and replay remain covered.
 
 [Inline WHERE comparisons](FLOWQUERY-EXPRESSION-PARITY.md#inline-where-comparisons)
 connect the Studio GQL reader and BF scripts to the Kernel's existing
-`where_expr` operation. The [Shared methods study](http://localhost:3000/baseframe?study=directory&query=shared)
+`where_expr` operation. The [Shared methods study](http://localhost:3000/catalog?view=gql&query=shared)
 compares two Method names and preserves the four Links behind each row.
 Admission still counts path prefixes before WHERE.
 
@@ -128,13 +128,13 @@ Admission still counts path prefixes before WHERE.
 
 [Ordered Directory results](FLOWQUERY-EXPRESSION-PARITY.md#ordered-directory-results)
 connect the inline query to the Kernel's existing projection, grouping,
-stable sort and limit operations. [Distinct Plugins](http://localhost:3000/baseframe?study=directory&query=distinct)
+stable sort and limit operations. [Distinct Plugins](http://localhost:3000/catalog?view=gql&query=distinct)
 returns three Plugin names and retains the two contributing paths for each.
 Selecting a path shows the original method identities and predicate values.
 
 ## 15 · Grouped WITH and COUNT
 
-[Method counts](http://localhost:3000/baseframe?study=directory&query=counts)
+[Method counts](http://localhost:3000/catalog?view=gql&query=counts)
 groups the Step 13 walk by Plugin name. Select a number to inspect the
 group key, each count input and the original paths. The Agent checks the
 Kernel result against the Plugin declarations.

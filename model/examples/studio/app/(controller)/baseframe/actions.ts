@@ -13,6 +13,10 @@ export async function findAgents(search: string, page: number) {
   return BaseFrameController.findAgents(search, page);
 }
 
+export async function previewFormDB(input?: unknown) {
+  return BaseFrameController.previewFormDB(input);
+}
+
 export async function checkHubs() {
   return BaseFrameController.checkHubs();
 }

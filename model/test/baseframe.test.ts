@@ -330,3 +330,19 @@ describe('BaseFrame Plugin', () => {
     await expect(api.baseframe.collect(program)).rejects.toThrow(/binding per result/);
   });
 });
+
+describe('BF source from Component edits', () => {
+  it('reproduces the starting script', () => {
+    expect(BF.formatScript(BF.parseScript(initialScript))).toBe(initialScript);
+  });
+
+  it.each([
+    'MATCH (t:Token {id: "t1", form: "runs"}) RETURN t.id AS token LIMIT 0',
+    'MATCH (m:Lemma)<-[r:HAS_LEMMA]-(t) WHERE t.id <> m.id AND t.form = "ran" RETURN DISTINCT t.form AS word ORDER BY t.form DESC LIMIT 2',
+    'MATCH (t)-[r]->(m)<-[s]-(t) WITH t.form AS word, count(r.id) AS n RETURN word, n ORDER BY n DESC, word',
+    'MATCH (n) WHERE n.form = null RETURN n.id AS id',
+  ])('round trips %s', text => {
+    const query = BF.parseGql(text, program);
+    expect(BF.parseScript(BF.formatScript(query))).toEqual(query);
+  });
+});

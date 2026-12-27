@@ -186,3 +186,44 @@ export function parseScript(text: string): Program {
   }
   return fail('Finish the script with a projection, order_by or limit');
 }
+
+// Render the executable program as BF source. This is a canonical form, so a
+// caller editing handwritten source should keep the original available for undo.
+export function formatScript(program: Program): string {
+  const { nodes, links, path, returns, distinct, orderBy, limit } = program;
+  const quote = (value: unknown) => JSON.stringify(value);
+  function table(name: string, columns: Program['nodes']) {
+    return 'const ' + name + ' = tbl_def({\n' +
+      columns.map(c => '  ' + c.name + ': ' + c.dtype + '([' + c.values.map(quote).join(', ') + ']),').join('\n') + '\n});';
+  }
+  function vertex(n: Program['path']['start']) {
+    return 'node(' + quote(n.variable) + ')' + (n.label ? '.with_label(' + quote(n.label) + ')' : '') +
+      (n.identity ? '.with_identity(' + quote(n.identity) + ')' : '') +
+      (n.properties ?? []).map(p => '.with_property(' + quote(p.name) + ', ' + quote(p.value) + ')').join('');
+  }
+  function field(f: { variable: string; property: string }) {
+    return 'gql_col(' + quote(f.variable) + ', ' + quote(f.property) + ')';
+  }
+  const lines = [table('nodes', nodes)];
+  if (links.length) lines.push(table('links', links));
+  lines.push('const graph = knowledge_graph(' + (links.length ? 'nodes, links' : 'nodes') + ');');
+  const hops = path.links.map(h => '  ' + h.direction + '(' + quote(h.variable) + ', ' + vertex(h.target) + ')' +
+    (h.kind ? '\n    .with_type(' + quote(h.kind) + ')' : '') + ',');
+  lines.push('const path = matching(' + vertex(path.start) + (hops.length ? ', [\n' + hops.join('\n') + '\n]' : '') + ');');
+  if (path.where?.length) {
+    const methods = { '=': 'eq', '<>': 'ne', '<': 'lt', '<=': 'le', '>': 'gt', '>=': 'ge' };
+    lines.push('const filtered = gql_where(path,',
+      ...path.where.map(({ left, op, right }) => '  ' + field(left) + '.' + methods[op] + '(' +
+        (right !== null && typeof right === 'object' ? field(right) : quote(right)) + '),'), ');');
+  }
+  lines.push('const result = ' + (distinct ? 'gql_return_distinct' : 'gql_return') +
+    '(graph, ' + (path.where?.length ? 'filtered' : 'path') + ',',
+    ...returns.map(p => '  ' + field(p) + (p.aggregate ? '.count()' : '') + '.alias(' + quote(p.alias) + '),'), ');');
+  if (orderBy) {
+    const keys = orderBy.map(({ key, descending }) => (descending ? 'desc' : 'asc') +
+      '(' + (typeof key === 'string' ? quote(key) : field(key)) + ')');
+    lines.push('const ordered = order_by(result, ' + keys.join(', ') + ');');
+  }
+  if (limit !== undefined) lines.push('limit(' + (orderBy ? 'ordered' : 'result') + ', ' + limit + ');');
+  return lines.join('\n');
+}

@@ -42,7 +42,7 @@ function Read({ widgets }: WidgetCatalogModel) {
   });
   const matches = widgets.filter(w => w.model.mode === mode);
   return <Sheet name="Read" title="What happens when I click?">
-    <p>Read Pinakes as a knowledge base of <strong>Studio technē</strong>. Each example teaches a technique
+    <p>Read the Catalog as a knowledge base of <strong>Studio technē</strong>. Each example teaches a technique
       you can try, inspect and reuse. Pick a bar to see which widgets use that kind of computation.</p>
     <div className={css.pair}>
       <div><h4>Where the result comes from</h4>
@@ -64,9 +64,9 @@ function Read({ widgets }: WidgetCatalogModel) {
       <div><dt>Concept · Controller</dt><dd>The bar reports its ID. The parent changes the selection and supplies both views with the new state.</dd></div>
     </dl>
     <div className={css.note}><strong>What can we reuse?</strong> The same <code>CountBars</code> control
-      selects a Frame in the Widget Browser and a word in BIBFRAME. The parent decides what the ID means.
+      selects a Plugin in the Widget Browser and a word in BIBFRAME. The parent decides what the ID means.
       Use Tab to reach a bar and Enter to select it.</div>
-    <p className={css.small}>Pinakes indexes working examples. An entry can describe a single control, a view or a whole study.
+    <p className={css.small}>The Catalog indexes working examples. An entry can describe a single control, a view or a whole study.
       Only some controls already live in the shared graphics library.</p>
     <div className={css.key}>
       {items.map(({ id }) => <p key={id}><strong>{id}</strong>　{modes[id]}</p>)}
@@ -77,10 +77,10 @@ function Read({ widgets }: WidgetCatalogModel) {
 function Choose({ widgets }: WidgetCatalogModel) {
   return <Sheet name="Choose" title="Which widget answers my question?">
     <p>Choose the question to open the study. Choose the widget name for instructions, expected evidence and source.</p>
-    {[...new Set(widgets.map(w => w.plugin))].map(plugin =>
-      <section className={css.group} key={plugin}>
-        <h4>{plugin}</h4>
-        {widgets.filter(w => w.plugin === plugin).map(w => <div key={w.id}>
+    {[...new Set(widgets.map(w => w.family))].map(family =>
+      <section className={css.group} key={family}>
+        <h4>{family}</h4>
+        {widgets.filter(w => w.family === family).map(w => <div key={w.id}>
           <Link prefetch={false} href={w.href}>{w.question}</Link>
           <Link prefetch={false} href={widgetHref({ widget: w.id })}>{w.name}</Link>
           <span>{w.model.mode}</span>
@@ -185,7 +185,7 @@ export function ProductCounts() {
         {' '}<Source file={app + 'graphics/dataframe/frame.tsx'}>FrameTable</Source> for cells. FrameTable lives in the DataFrame Plugin.</dd></div>
       <div><dt>New perspective</dt><dd>Prepare typed rows under <code>app/data/</code>. Compose the view under <code>app/graphics/</code>.
         Keep stable IDs and clear stale evidence when the input changes.</dd></div>
-      <div><dt>New computation</dt><dd>Inspect Pinakes for an existing Component method. Add a Kernel operation only when the needed evidence is missing. Check the reply and show failures.</dd></div>
+      <div><dt>New computation</dt><dd>Check the Catalog for an existing Component method. Add a Kernel operation only when the needed evidence is missing. Check the reply and show failures.</dd></div>
       <div><dt>Ready to publish</dt><dd>Add a <Source file={app + 'data/pinakes/widgets.ts'}>widget entry</Source> with the question, deep link, source, mode, input, action and expected result. Registration indexes existing code. App generation remains separate.</dd></div>
     </dl>
   </Sheet>;

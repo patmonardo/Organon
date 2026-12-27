@@ -6,3 +6,7 @@ export { FormShapeRepository } from './form';
 export { DialecticalFormRepository } from './dialectical-form';
 export { EntityShapeRepository } from './entity';
 export { ContextRepository } from './context';
+export { MorphRepository } from './morph';
+export { PropertyShapeRepository } from './property';
+export { AspectShapeRepository } from './aspect';
+export { FormDB } from './formdb';

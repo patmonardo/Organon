@@ -14,7 +14,7 @@ const modes = {
 type Entry = WidgetCatalogModel['widgets'][number];
 
 function Declaration({ item }: { item: Entry }) {
-  const { file, line, plugin, href, ...design } = item;
+  const { file, line, plugin, family, href, ...design } = item;
   const source = "import type * as Studio from '@/schema/studio'\n\nexport const widget = " +
     JSON.stringify(design, null, 2) + ' satisfies Studio.Widget';
   const [status, report] = useState('Copy TypeScript');
@@ -35,7 +35,7 @@ function Example({ item, design, toggle }: { item: Entry; design: boolean; toggl
   return <article aria-label="Widget example" className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
     <header className="space-y-4 bg-slate-900 p-5 text-white sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-widest text-teal-200">{item.plugin}</span>
+        <span className="text-xs font-semibold uppercase tracking-widest text-teal-200">{item.family} Widget{item.family !== item.plugin && ' · ' + item.plugin}</span>
         <span className="rounded-full bg-white/10 px-3 py-1 text-xs">{modes[item.model.mode]}</span>
       </div>
       <h2 className="text-2xl font-semibold tracking-tight">{item.name}</h2>
@@ -105,7 +105,7 @@ export function WidgetCatalog({ widgets, query }: WidgetCatalogModel & { query: 
   }, [query.q]);
   const words = search.trim().toLowerCase().split(/\s+/);
   const matches = widgets.filter(w => {
-    const text = [w.name, w.question, w.plugin, w.view.component, modes[w.model.mode], w.model.input, w.try, w.evidence,
+    const text = [w.name, w.question, w.family + ' Widget', w.plugin, w.view.component, modes[w.model.mode], w.model.input, w.try, w.evidence,
       ...w.controller.flatMap(c => [c.event, c.target]), ...w.related].join(' ').toLowerCase();
     return words.every(word => text.includes(word));
   });
@@ -126,11 +126,11 @@ export function WidgetCatalog({ widgets, query }: WidgetCatalogModel & { query: 
     setSearch(q);
     window.history.replaceState(null, '', widgetHref({ q, frame: owner, widget, design: showDesign }));
   }
-  return <section aria-label="Studio widgets" className="min-w-0 space-y-4 [overflow-wrap:anywhere]">
+  return <section aria-label="Widget catalog" className="min-w-0 space-y-4 [overflow-wrap:anywhere]">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h3 className="text-lg font-semibold">Widget Browser</h3>
-        <p className="mt-1 text-sm text-slate-600">Find an example or open the <Link href={sheets} prefetch={false} className={link}>Widget cheat sheets →</Link></p>
+        <p className="mt-1 text-sm text-slate-600">Browse by Plugin or open the <Link href={sheets} prefetch={false} className={link}>Widget cheat sheets →</Link></p>
       </div>
       <label className="relative w-full sm:w-80">
         <MagnifyingGlassIcon className="absolute top-3 left-3 size-4 text-slate-500" />
@@ -143,10 +143,10 @@ export function WidgetCatalog({ widgets, query }: WidgetCatalogModel & { query: 
       <div className="min-w-0 space-y-4">
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
           <div className="flex items-center justify-between">
-            <h3 className={caption}>Filter by Frame</h3>
+            <h3 className={caption}>Filter by Plugin</h3>
             <button className={link} onClick={() => update('', '')}>Reset</button>
           </div>
-          <CountBars label="Widgets by Frame" items={counts} selected={filter}
+          <CountBars label="Widgets by Plugin" items={counts} selected={filter}
             onSelect={owner => update(search, filter === owner ? '' : owner)} />
         </div>
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -155,7 +155,7 @@ export function WidgetCatalog({ widgets, query }: WidgetCatalogModel & { query: 
             {results.map(w => <button key={w.id} aria-pressed={selected === w}
               className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-slate-100 aria-pressed:bg-blue-50 aria-pressed:text-blue-900"
               onClick={() => update(search, filter, w.id)}>
-              <span className="font-medium">{w.name}</span><span className="shrink-0 text-xs text-slate-500">{w.plugin}</span>
+              <span className="font-medium">{w.name}</span><span className="shrink-0 text-xs text-slate-500">{w.family}</span>
             </button>)}
           </div>
         </div>

@@ -83,13 +83,13 @@ export type EntityFacets = z.infer<typeof EntityFacets>;
 // Entity is the reciprocation of Form (Rational) and Data (Empirical)
 // It holds formId (reference to Principle) and values (actual data)
 export const EntityShapeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   type: Type,
   name: Label.optional(),
   description: z.string().optional(),
 
   // Reference to Form Principle (Form:Entity relationship)
-  formId: z.string(), // Required - every Entity has a Form
+  formId: z.string().min(1), // Required - every Entity has a Form
 
   // Particulars: sublated particulars linked to this Entity
   // These are condensed, contextualized instances that have been

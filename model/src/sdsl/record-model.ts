@@ -1,12 +1,14 @@
 import { z } from 'zod';
-// This schema also validates browser previews. The Logic barrel loads Node adapters.
-import { SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema } from '@organon/logic/dist/schema/sdsl.js';
+import {
+  SdslFeatureSpecSchema, SdslModelSpecSchema, SdslSpecificationSchema,
+  SdslIdentitySchema, SdslDatatypeSchema, SdslReferenceSchema, type SdslSpecification,
+} from './specification';
 import { RecordPlanSchema, type RecordPlan } from './record-plan';
 
 // The existing Form editor handles one Model with string values.
 // A Feature's semantic kind is independent of its storage type.
 const identifier = z.string().regex(/^[a-z][a-zA-Z0-9_]*$/);
-export const RecordFeatureSchema = SdslFeatureSpecSchema.extend({
+export const RecordFeatureSchema = SdslFeatureSpecSchema.omit({ references: true }).extend({
   id: identifier.refine(id => id !== 'id', 'id is reserved for record identity'),
   modelId: z.string().min(1),
   kind: z.enum(['text', 'email', 'address']),
@@ -20,15 +22,15 @@ export const RecordFeatureSchema = SdslFeatureSpecSchema.extend({
 // from editable Features. Existing string Records use a UUID by default.
 const RepositoryModel = SdslModelSpecSchema.extend({
   id: identifier,
-  identity: z.enum(['uuid', 'assigned', 'increment']).default('uuid'),
+  identity: SdslIdentitySchema.default('uuid'),
 }).strict();
 
 const RepositoryFeature = RecordFeatureSchema.extend({
-  datatype: z.enum(['string', 'integer', 'float', 'boolean', 'datetime', 'json']).default('string'),
+  datatype: SdslDatatypeSchema.default('string'),
   kind: SdslFeatureSpecSchema.shape.kind,
   maxLength: z.int().positive().optional(),
   // The Feature holds the referenced id. Name both directions explicitly.
-  references: z.strictObject({ modelId: identifier, field: identifier, inverse: identifier }).optional(),
+  references: SdslReferenceSchema.extend({ modelId: identifier, field: identifier, inverse: identifier }).optional(),
 }).strict();
 
 type Declarations = {
@@ -134,6 +136,18 @@ export const RecordRepositorySchema = SdslSpecificationSchema.extend({
 export type RecordRepositorySpec = z.infer<typeof RecordRepositorySchema>;
 
 export type RecordSpec = z.infer<typeof RecordSpecSchema>;
+
+// A Species opts into the existing Repository generator. Keep the authored
+// fields for the Record editor, which has its own, narrower Feature contract.
+export function modelDataFor(specification?: SdslSpecification) {
+  if (!specification?.requiresModelData) return;
+  const { requiresModelData, ...declaration } = specification;
+  // Storage depends only on Models and Features. Each Species checks
+  // its own Plans, including operations outside the Record editor.
+  const { id, title, classification, models, features } = declaration;
+  const repository = RecordRepositorySchema.parse({ id, title, classification, models, features });
+  return { declaration, repository };
+}
 
 function valueSchema(feature: RecordSpec['features'][number]): z.ZodType<string> {
   const { label, required, maxLength, kind } = feature;

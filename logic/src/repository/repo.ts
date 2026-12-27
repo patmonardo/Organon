@@ -13,7 +13,9 @@ export interface Concurrency {
   expectedRevision?: number;
 }
 
-export interface Repository<TDoc extends Base> {
+export type RepositoryDocument = Base | { id: string; type?: string; tags?: unknown[] };
+
+export interface Repository<TDoc extends RepositoryDocument> {
   get(id: IdLike): Promise<TDoc | null>;
   create(doc: TDoc): Promise<TDoc>;
   update(
@@ -27,17 +29,19 @@ export interface Repository<TDoc extends Base> {
   byTag(tag: z.infer<typeof Label>, opts?: FindOptions): Promise<TDoc[]>;
 }
 
-// Accessors for BaseSchema-shaped docs
-export function getId<T extends Base>(doc: T): string {
-  return doc.shape.core.id;
+// Base documents have a header. Pillar representations carry their own keys.
+export function getId(doc: RepositoryDocument): string {
+  return "shape" in doc ? doc.shape.core.id : doc.id;
 }
-export function getType<T extends Base>(doc: T): string {
-  return doc.shape.core.type as unknown as string;
+export function getType(doc: RepositoryDocument): string {
+  if ("shape" in doc) return doc.shape.core.type;
+  return doc.type ?? ("fields" in doc ? "FormShape" : "DialecticalForm");
 }
-
-// Optional tags accessor (absent in skeletal schemas)
-// Indexer will treat missing/non-array as empty.
-export function getTags<T extends Base>(doc: T): string[] {
-  const tags = (doc.shape as any)?.state?.tags;
-  return Array.isArray(tags) ? tags.filter((t) => typeof t === "string") : [];
+export function getTags(doc: RepositoryDocument): string[] {
+  const tags = "shape" in doc ? doc.shape.state.tags : doc.tags;
+  if (!Array.isArray(tags)) return [];
+  return tags.flatMap(tag => {
+    const value = typeof tag === 'string' ? tag : tag?.value;
+    return typeof value === 'string' ? [value] : [];
+  });
 }

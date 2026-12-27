@@ -14,3 +14,5 @@ export * from './absolute/core/kernel-trace';
 export * from './absolute/core/kernel-session';
 export * from './absolute/form';
 export { inspectInference } from './relative/inference';
+export { FormDB } from './repository/formdb';
+export * from './absolute/collections';

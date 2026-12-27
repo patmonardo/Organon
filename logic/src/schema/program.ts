@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FormSpecificationsSchema } from './form-trace';
 
 import {
   GdsApplicationFormKindSchema,
@@ -111,6 +112,22 @@ export const PureFormSchema = z
   });
 export type PureForm = z.infer<typeof PureFormSchema>;
 
+// The Kernel identifies the governing SDSL by declaration position. A
+// listed SDSL has no authority until the GDSL selects it through form.logic.
+export const LogicBindingSchema = z.object({
+  name: z.string().min(1),
+  version: z.string().nullable(),
+  sourceFeature: z.object({ origin: z.literal('sdsl'), index: z.number().int().nonnegative() }),
+});
+export function matchesLogicBinding(
+  target: string, sdsl: { name: string; version?: string | null }[] | undefined,
+  binding: z.output<typeof LogicBindingSchema> | null | undefined,
+) {
+  const declaration = binding && sdsl?.[binding.sourceFeature.index];
+  return !!declaration && declaration.name === target && binding.name === target &&
+    binding.version === (declaration.version ?? null) && sdsl?.filter(s => s.name === target).length === 1;
+}
+
 const specification = z.looseObject({
   name: z.string().min(1),
   version: z.string().nullable().optional(),
@@ -121,7 +138,7 @@ const application = z.looseObject({
   domain: z.string().optional(),
   features: z.array(z.string()).optional(),
   patterns: z.array(GdslFormOpSchema).optional(),
-  specifications: z.record(z.string(), z.string()).optional(),
+  specifications: FormSpecificationsSchema.optional(),
 });
 
 // Keep the flat TSJSON spelling consumed by the Rust Program gateway.

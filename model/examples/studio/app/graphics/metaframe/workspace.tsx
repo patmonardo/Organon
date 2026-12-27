@@ -1,6 +1,7 @@
 'use client';
 
-import { parseScript, schemaOf, type Program, type Result } from '@sdk/sdsl/metaframe';
+import { FrameComponents } from './components';
+import { Collect, Idea, inspect, parseScript, schemaOf, type Program, type Result } from '@sdk/sdsl/metaframe';
 import { initialScript } from '@sdk/sdsl/metaframe/script';
 import type { MetaFrameInput } from './index';
 import { FrameInspector } from '../dataframe/frame';
@@ -13,27 +14,34 @@ function compile(script: string) {
 }
 
 function Design({ program, result }: { program: Program; result?: Result }) {
-  const { model, features, plan } = program;
+  const { model, features, plan } = inspect(program, result);
   return <section aria-label={result ? 'Kernel admission' : 'Proposed Features'}
     className="overflow-hidden rounded-lg border border-slate-200 text-sm">
     <header className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2">
-      <h3 className="font-semibold">{result ? 'Kernel admission' : ('pos' in model ? 'Tagger · ' : 'Model · ') + model.id}</h3>
+      <h3 className="font-semibold">Model · {model.id}{'pos' in model && ' · ' + model.pos}</h3>
       <span className="text-xs font-medium text-slate-600">{result
         ? result.admitted.length + ' admitted · ' + result.refused.length + ' refused'
-        : 'pos' in model ? 'Model · pos = ' + model.pos : 'Feature Model'}</span>
+        : features.filter(f => f.requiredByPlan).length + ' of ' + features.length + ' Features used by Plan'}</span>
     </header>
     <ul className="divide-y divide-slate-100">
-      {features.map(({ name, expr, pos }) => {
+      {features.map(({ feature: { name, expr, pos }, inputs, uses, usedBy, requiredByPlan, refusal }) => {
         const source = 'len_chars' in expr ? expr.len_chars
           : 'set_op' in expr ? [expr.left, expr.set_op, expr.right].join(' ') : expr.column;
-        const refusal = result?.refused.find(r => r.feature === name);
-        return <li key={name} className="px-3 py-2">
+        const missing = inputs.filter(input => input.kind === 'missing');
+        return <li key={name} className="px-3 py-2 [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <code className="text-xs font-semibold">{name}<span className="font-normal text-slate-500"> ← {source}{pos && ' · ' + pos}</span></code>
             {result && (refusal
               ? <span className="text-xs font-medium text-amber-800">Refused · {refusal.reason}</span>
               : <span className="text-xs font-medium text-teal-700">Admitted</span>)}
           </div>
+          <p className="mt-1 text-xs text-slate-600">
+            {uses.length ? 'Plan · ' + uses.join(', ') : requiredByPlan ? 'Plan · indirect' : 'Outside Plan'}
+            {usedBy.length > 0 && <> · Used by <code>{usedBy.join(', ')}</code></>}
+          </p>
+          {!result && missing.length > 0 && <p className="mt-1 text-xs text-amber-800">
+            Missing input · {missing.map(input => input.name).join(', ')}
+          </p>}
           {refusal && <p className="mt-1 text-xs leading-5 text-slate-600">{refusal.ground}</p>}
         </li>;
       })}
@@ -56,7 +64,9 @@ function Design({ program, result }: { program: Program; result?: Result }) {
 }
 
 export function Workspace({ model }: { model: MetaFrameInput }) {
-  return <FrameWorkspace name="MetaFrame" language="MF" example={initialScript} model={model}
+  return <FrameWorkspace operation={Collect.call.shape.op.value} name={Idea.name} language="MF" example={initialScript} model={model}
+    planLabel="Execution" overview={(program, result) =>
+      <FrameComponents load={model.frameComponents} program={program} result={result} />}
     compile={compile} table={result => result.table}
     input={program => <div className="space-y-4">
       <Design program={program} />
@@ -72,8 +82,10 @@ export function Workspace({ model }: { model: MetaFrameInput }) {
         <div className="mt-3 space-y-2">
           <p>Begin with one inline <code>tbl_def</code> table of up to 1,000 rows and 32 columns.
             Use <code>i64</code>, <code>f64</code>, <code>str</code> or <code>bool</code> with equal-length arrays.</p>
-          <p><code>meta_frame</code> takes the source, a <code>model</code> or <code>tagger</code>, 1–16 Features and a Plan.
+          <p>Declare <code>logic(model, features, plan)</code> with a <code>model</code> or <code>tagger</code> and 1–16 Features.
             Only the tagger declares a part of speech. It does no linguistic inference.</p>
+          <p>Use <code>bind(terms, design)</code> to check that Logic against the source.
+            The inline spelling <code>meta_frame(terms, model, features, plan)</code> produces the same TSJSON.</p>
           <p>Each <code>feature</code> adds a named column. Use <code>len_chars</code> on text, or
             {' '}<code>col</code> with DF comparisons and arithmetic on source columns or prior Features.
             A third argument requires a matching <code>noun</code> or <code>verb</code> mark.</p>

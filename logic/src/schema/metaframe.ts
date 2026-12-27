@@ -1,12 +1,27 @@
+import { collectionOperation } from './collection-operation';
 import { z } from 'zod';
-import { Expression, Program as DataFrame, Result as Table, expressionType, name, schemaOf as source } from './dataframe';
+import { Expression, Program as DataFrame, Result as Table, name } from './dataframe';
+import { FrameComponentSchema, Oculus } from './oculus';
 
+export const Idea = Oculus.u;
+// The Form catalog describes the Object tables of a stage. Its entries carry
+// column declarations only. A trained model resource has a different type.
+export const Component = FrameComponentSchema.safeExtend({
+  frame: z.literal(Idea.name),
+  name: z.enum([Idea.logic.a, Idea.logic.u, Idea.logic.m]),
+});
+export type Component = z.infer<typeof Component>;
+
+// Inline inputs accepted by metaframe.collect. The Kernel materializes
+// these without requiring an Oculus folder or a saved stage.
 export const Pos = z.enum(['noun', 'verb']);
 export type Pos = z.infer<typeof Pos>;
 export const Tagger = z.strictObject({ id: name, pos: Pos });
+export const ModelInput = z.union([Tagger, z.strictObject({ id: name })]);
+export type ModelInput = z.infer<typeof ModelInput>;
 export const SetOperation = z.enum(['intersection', 'union', 'difference', 'symmetric']);
 export type SetOperation = z.infer<typeof SetOperation>;
-export const Feature = z.strictObject({
+export const FeatureInput = z.strictObject({
   name,
   expr: z.union([
     z.strictObject({ len_chars: name }),
@@ -15,8 +30,8 @@ export const Feature = z.strictObject({
   ]),
   pos: Pos.optional(),
 });
-export type Feature = z.infer<typeof Feature>;
-export const Plan = z.strictObject({
+export type FeatureInput = z.infer<typeof FeatureInput>;
+export const PlanInput = z.strictObject({
   select_where: name.optional(),
   image: z.strictObject({
     input: name, output: name, relation: z.literal(true).optional(),
@@ -24,59 +39,15 @@ export const Plan = z.strictObject({
   }).optional(),
   project: z.array(name).min(1).max(32),
 });
-const program = z.strictObject({
+export type PlanInput = z.infer<typeof PlanInput>;
+
+export const Program = z.strictObject({
   columns: DataFrame.shape.columns,
-  model: z.union([Tagger, z.strictObject({ id: name })]),
-  features: z.array(Feature).min(1).max(16),
-  plan: Plan,
+  model: ModelInput,
+  features: z.array(FeatureInput).min(1).max(16),
+  plan: PlanInput,
 });
-export type Program = z.infer<typeof program>;
-
-// Prediction only. The Kernel decides which proposed Features appear.
-export function schemaOf({ columns, model, features, plan }: Program) {
-  const fields = new Map(source({ columns, steps: [] }).map(f => [f.name, f.dtype]));
-  for (const { name, expr, pos } of features) {
-    if (pos && !('pos' in model)) throw new Error('A part-of-speech mark requires a tagger');
-    if (fields.has(name)) throw new Error('Features must add new columns · ' + name);
-    if ('len_chars' in expr) {
-      // An absent text source is a meaningful admission experiment.
-      if (fields.has(expr.len_chars) && fields.get(expr.len_chars) !== 'str') {
-        throw new Error('len_chars requires a string column');
-      }
-      fields.set(name, 'i64');
-    } else if ('set_op' in expr) {
-      if (fields.get(expr.left) !== 'bool' || fields.get(expr.right) !== 'bool') {
-        throw new Error('set_op requires two Boolean columns');
-      }
-      fields.set(name, 'bool');
-    } else fields.set(name, expressionType(fields, expr));
-  }
-  if (plan.select_where && fields.get(plan.select_where) !== 'bool') {
-    throw new Error('select_where requires a Boolean column');
-  }
-  if (new Set(plan.project).size !== plan.project.length) throw new Error('Duplicate projection');
-  if (plan.image) {
-    const { input, output, predicates } = plan.image;
-    if (input === output || [input, output].some(key =>
-      key === 'is_member' || !plan.project.includes(key) || fields.get(key) !== 'str')) {
-      throw new Error('image requires distinct projected text columns other than is_member');
-    }
-    if (new Set(predicates).size !== predicates.length ||
-      predicates.some(key => !plan.project.includes(key) || fields.get(key) !== 'bool')) {
-      throw new Error('image requires distinct projected Boolean predicates');
-    }
-  }
-  return plan.project.map(name => {
-    const dtype = fields.get(name);
-    if (!dtype) throw new Error('Unknown projection ' + name);
-    return { name, dtype };
-  });
-}
-
-export const Program = program.superRefine((input, ctx) => {
-  try { schemaOf(input); }
-  catch (error) { ctx.addIssue({ code: 'custom', message: error instanceof Error ? error.message : 'Invalid Plan' }); }
-});
+export type Program = z.infer<typeof Program>;
 
 export const Result = z.strictObject({
   table: Table,
@@ -91,3 +62,5 @@ export const Result = z.strictObject({
   })).max(16),
 });
 export type Result = z.infer<typeof Result>;
+
+export const Collect = collectionOperation('metaframe.collect', Program, Result);

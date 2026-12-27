@@ -2,8 +2,8 @@ import type { Command, Event } from '@absolute';
 import type { EventBus } from '@absolute';
 import { InMemoryEventBus } from '@absolute';
 import { startTrace, childSpan } from '@absolute';
-import { InMemoryRepository } from '@repository';
-import { EntityShapeRepository } from '@repository';
+import { InMemoryRepository } from '@repository/memory';
+import type { EntityShapeRepository } from '@repository';
 import { toDialecticalInfo, type DiscursiveRuleTag } from '@schema';
 import { EntityShapeSchema, type EntityShapeRepo } from '@schema/entity';
 import * as active from '@schema';
@@ -86,12 +86,12 @@ export type EntityCommand =
   | EntityMergeSignatureCmd
   | DialecticCommand;
 
-// Direct wiring: accept EntityShapeRepository (Neo4j) or InMemoryRepository<EntityShape> (testing)
 type EntityStore =
-  | EntityShapeRepository
+  | Pick<EntityShapeRepository, 'getEntityById' | 'saveEntity' | 'deleteEntity'>
   | InMemoryRepository<typeof EntityShapeSchema>;
 
 export class EntityEngine {
+  private cacheRevision = -1;
   private readonly entities = new Map<string, FormEntity>();
 
   constructor(
@@ -105,11 +105,16 @@ export class EntityEngine {
   }
 
   async getEntity(id: string): Promise<FormEntity | undefined> {
+    if (this.repo && 'formDBRevision' in this.repo && typeof this.repo.formDBRevision === 'number'
+        && this.cacheRevision !== this.repo.formDBRevision) {
+      this.entities.clear();
+      this.cacheRevision = this.repo.formDBRevision;
+    }
     const cached = this.entities.get(id);
     if (cached) return cached;
     if (!this.repo) return undefined;
 
-    if (this.repo instanceof EntityShapeRepository) {
+    if ('getEntityById' in this.repo) {
       const entityShape = await this.repo.getEntityById(id);
       if (!entityShape) return undefined;
       const ent = this.repoRecordToFormEntity(entityShape as EntityShapeRepo);
@@ -244,8 +249,7 @@ export class EntityEngine {
 
     const entityShape = this.formEntityToRepoRecord(e);
 
-    // Check if it's EntityShapeRepository (Neo4j)
-    if (this.repo instanceof EntityShapeRepository) {
+    if ('getEntityById' in this.repo) {
       await this.repo.saveEntity(entityShape);
       return;
     }
@@ -255,9 +259,9 @@ export class EntityEngine {
       const id = e.id;
       const current = await this.repo.get(id);
       if (current) {
-        await this.repo.update(id, entityShape as any);
+        await this.repo.update(id, entityShape);
       } else {
-        await this.repo.create(entityShape as any);
+        await this.repo.create(entityShape);
       }
     }
   }
@@ -277,8 +281,8 @@ export class EntityEngine {
       case 'entity.create': {
         const { payload } = cmd as EntityCreateCmd;
         const ent = FormEntity.create(payload as any);
-        this.entities.set(ent.id, ent);
         await this.persist(ent);
+        this.entities.set(ent.id, ent);
         return [
           this.emit(base, 'entity.create', {
             id: ent.id,
@@ -292,12 +296,13 @@ export class EntityEngine {
         const { id } = (cmd as EntityDeleteCmd).payload;
         let existed = false;
         if (this.repo) {
-          if (this.repo instanceof EntityShapeRepository) {
+          if ('getEntityById' in this.repo) {
             existed = await this.repo.deleteEntity(id);
           } else if (this.repo instanceof InMemoryRepository) {
             existed = await this.repo.delete(id);
           }
         }
+        this.entities.delete(id);
         return [this.emit(base, 'entity.delete', { id, ok: existed })];
       }
 

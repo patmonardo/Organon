@@ -1,4 +1,16 @@
+import { collectionOperation } from './collection-operation';
 import { z } from 'zod';
+import { FrameComponentSchema, Oculus } from './oculus';
+
+export const Idea = Oculus.m;
+
+// Oculus declarations describe stored Object tables independently of the
+// documents, predicate and claims accepted by the inline collector.
+export const Component = FrameComponentSchema.safeExtend({
+  frame: z.literal(Idea.name),
+  name: z.enum([Idea.logic.a, Idea.logic.u, Idea.logic.m]),
+});
+export type Component = z.infer<typeof Component>;
 
 // The first interpretation has one unary predicate over document IDs.
 export const Formula = z.enum(['all x.Long(x)', 'exists x.Long(x)']);
@@ -44,3 +56,12 @@ export const WordIndex = z.strictObject({
   terms: z.array(z.string().min(1)).max(250000),
   positions: z.array(z.array(z.int().nonnegative()).max(12288)).max(25000),
 });
+
+export const Collect = collectionOperation('logicframe.collect', Program, Result);
+export const Language = {
+  tokenize: collectionOperation('language.tokenize', Tokenize, Tokens),
+  parse: collectionOperation('language.parse', Parse, Readings),
+};
+export const Corpus = {
+  wordIndex: collectionOperation('corpus.wordIndex', IndexDocuments, WordIndex),
+};

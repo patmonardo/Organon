@@ -15,6 +15,13 @@ export class MetaFrameModel {
     return { initial, mode, perspective, exampleSource, transport: frameTransport(), walks: studies.walks.rows, estimates: studies.surprisal.rows } as const;
   }
 
+  static async frameComponents(host: string | null) {
+    const { CatalogModel } = await import('./catalog');
+    const { componentEntries } = await import('@/data/metaframe/components');
+    const catalog = await CatalogModel.load({ host, query: { group: 'components' } });
+    return componentEntries(catalog.entries);
+  }
+
   static maxima(source: string, formula: string, op: Operation) {
     return runMaxima(source, formula, op);
   }

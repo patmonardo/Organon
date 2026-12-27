@@ -1,8 +1,8 @@
 /**
  * @organon/model — schema-driven Form and Agent MVC.
  *
- * Specialize @organon/logic specifications into Models and Features,
- * then project them into forms, React views and Agent contexts.
+ * Define SDSL Models, Features and Plans over Logic's GDSL and project
+ * them into forms, React views and Agent contexts.
  * The Organon Dashboard owns its PostgreSQL persistence.
  */
 export * from './model';

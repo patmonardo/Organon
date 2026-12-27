@@ -1,40 +1,12 @@
 import { useState } from 'react';
 import type { BaseFrameInput } from './index';
-import { sharedMethods, sharedMethodsStudy } from '@/data/pinakes/baseframe';
 import { Bibframe } from './bibframe';
 import { Choices } from './choices';
 import { ImageStudy } from './image-study';
-import { Query } from './gql';
 
-const topics = { hubs: 'BIBFRAME Hubs', methods: 'Pinakes methods', squares: 'Integer squares' };
+const topics = { hubs: 'BIBFRAME Hubs', squares: 'Integer squares' };
 const panel = 'min-w-0 space-y-3 rounded-xl border border-slate-200 bg-white p-5';
 const hint = 'text-sm leading-6 text-slate-600';
-
-function Methods({ model }: { model: BaseFrameInput }) {
-  const registry = model.directory.registry;
-  const matches = sharedMethodsStudy(registry);
-  const counts = sharedMethodsStudy(registry, 'counts');
-  const [view, choose] = useState<'matches' | 'counts'>('counts');
-  return <>
-    <section className={panel}>
-      <h2 className="text-xl font-semibold">Does a method name identify one Directory entry?</h2>
-      <p className={hint}>Pinakes organizes Studio into Plugins and their methods. Start with BaseFrame and find methods
-        with the same name in other Plugins. P is this set of matches from the Registry.
-        Try <code>method[P]</code>, then <code>plugin[P]</code>. Only the pair tells us which entry to open.</p>
-      <ImageStudy hol={model.hol} domain={sharedMethods(registry)} identity={m => m.id}
-        projections={{ method: m => m.method, plugin: m => m.plugin, entry: m => m.id }}
-        describe={m => m.id} />
-    </section>
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h3 className="font-semibold">Check the Registry prediction with a GQL walk</h3>
-      <Choices label="Method query" options={{ matches: 'Matches', counts: 'Counts by Plugin' }} value={view} select={choose} />
-    </div>
-    <p className={hint}>Collect the original query to check it against the declarations. Select a count to follow the paths behind it.
-      Edits below run separately from the Registry example above.</p>
-    <Query key={view} model={model} study={view === 'counts' ? counts : matches} name={'study-' + view}
-      summary={view === 'counts' ? 'Matching methods per Plugin' : 'One row per matching method'} />
-  </>;
-}
 
 function Squares({ hol }: { hol: string }) {
   const [signed, choose] = useState(true);
@@ -61,7 +33,6 @@ export function Studies({ model, topic, choose }: {
       <Choices label="BaseFrame study" options={topics} value={topic} select={choose} />
     </div>
     {topic === 'hubs' && <Bibframe hol={model.hol} />}
-    {topic === 'methods' && <Methods model={model} />}
     {topic === 'squares' && <Squares hol={model.hol} />}
   </div>;
 }

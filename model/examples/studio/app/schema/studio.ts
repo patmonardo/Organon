@@ -7,7 +7,10 @@ export const directApis = {
   form_eval: 'Direct Form',
 } as const;
 
-type Frame = Extract<typeof application.components[number], { section: 'Design' }>['id'];
+// Studio hosts the catalog. Each Widget belongs to its own Plugin.
+// The browser itself is a Studio Widget in the Catalog Plugin.
+type WidgetOwner = Extract<typeof application.components[number],
+  { section: 'Design' } | { id: 'catalog' | 'logic' | 'model' | 'agent' }>['id'];
 type Method = { [P in keyof StudioApi]: `${P}.${keyof StudioApi[P] & string}` }[keyof StudioApi];
 
 // Type-only imports keep the Server Functions out of the browser declaration.
@@ -24,7 +27,7 @@ type Interaction = { event: string; target: 'local' | ServerAction };
 export type Widget = {
   monitored?: true;
   id: string;
-  owner: Frame;
+  owner: WidgetOwner;
   name: string;
   question: string;
   query: string;

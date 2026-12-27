@@ -364,7 +364,7 @@ export const FormMetaSchema = z.object({
 });
 
 export const FormShapeSchema = z.object({
-  id: z.string(),
+  id: z.string().min(1),
   name: z.string(),
   title: z.string().optional(),
   description: z.string().optional(),

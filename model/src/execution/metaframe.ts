@@ -1,17 +1,10 @@
-import { GdsCollectionsOperations } from '@organon/logic';
 import { directCollect } from './direct-collect';
-import { type Program, type Result, schemaOf } from '../sdsl/metaframe';
+import { Collect, type Program, type Result, inspect, schemaOf } from '../sdsl/metaframe';
 
-function verify(program: Program, { admitted, refused, table, images }: Result) {
-  const remaining = new Set(program.features.map(f => f.name));
-  for (const key of [...admitted, ...refused.map(r => r.feature)]) {
-    if (!remaining.delete(key)) throw new Error('Unexpected admission record for ' + key);
-  }
-  if (remaining.size) throw new Error('Incomplete MetaFrame admission record');
-  const { project, select_where } = program.plan;
-  if (refused.some(r => r.feature === select_where || project.includes(r.feature))) {
-    throw new Error('Plan used a refused Feature');
-  }
+function verify(program: Program, result: Result) {
+  inspect(program, result);
+  const { table, images } = result;
+  const { select_where } = program.plan;
   const requested = program.plan.image?.predicates ?? [];
   if ((images?.length ?? 0) !== requested.length ||
     images?.some((image, i) => image.predicate !== requested[i])) {
@@ -48,5 +41,5 @@ function verify(program: Program, { admitted, refused, table, images }: Result) 
   }
 }
 
-export const collect = directCollect(GdsCollectionsOperations.metaframe, verify);
+export const collect = directCollect(Collect, verify);
 export { collect as collectMetaFrame };

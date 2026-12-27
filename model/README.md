@@ -110,8 +110,11 @@ the Zod definitions for a concept and any projection a component needs.
 The [FactStore contracts](src/schema/fact.ts) and the display projections
 can both be used without loading React.
 
-The [record SDSL](src/sdsl/record-model.ts) specializes the
-[Logic specification](../logic/src/schema/sdsl.ts).
+Logic owns [GDSL and the six Pillars](../logic/src/schema/formdb.ts).
+Model owns the [SDSL specification](src/sdsl/specification.ts).
+[ModelFormDB](src/sdsl/formdb.ts) extends Logic's FormDB to store SDSL
+declarations alongside their GivenForms and project them into GDSL.
+The [record SDSL](src/sdsl/record-model.ts) specializes that specification.
 [recordShape](src/sdsl/record.ts) uses the [Logic Form extensions](src/sdsl/types.ts)
 to expose fields to Form MVC. The editor uses [recordField](src/schema/form.ts)
 to project each field into a control. The editor also reuses the SDK's
