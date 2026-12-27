@@ -87,3 +87,4 @@ export * as BF from './baseframe';
 export * as MF from './metaframe';
 export * as LF from './logicframe';
 export * as GF from './graphframe';
+export * as HOL from './hol';

@@ -11,6 +11,7 @@ import { H1, Small } from '@/runtime/ui';
 import { Choices } from '../baseframe/choices';
 import { lessons } from '../logicframe/graph';
 import { FrameTools } from '../frame-tools';
+import type { Example } from '@/data/metaframe/programs';
 import { Workspace } from './workspace';
 import { SupplierCoverage } from './supplier-coverage';
 import { SmlDesigner } from './sml-designer';
@@ -111,6 +112,14 @@ const tools = {
 
 export default function MetaFrame({ model, route }: { model: MetaFrameInput; route: string }) {
   const [mode, show] = useState(model.mode);
+  const [example, selectExample] = useState<Example>(model.workspaceExample);
+  function workspaceUrl(key: Example) {
+    return route + (key === 'terms' ? '' : '?example=' + key);
+  }
+  function chooseExample(key: Example) {
+    selectExample(key);
+    window.history.replaceState(null, '', workspaceUrl(key));
+  }
   const [{ study, index }, setSelection] = useState(model.initial);
   function choose(next: typeof study, row: number) {
     setSelection({ study: next, index: row });
@@ -122,7 +131,7 @@ export default function MetaFrame({ model, route }: { model: MetaFrameInput; rou
     show(next);
     const query = next === 'workspace' ? '' : next === 'studies'
       ? '?study=' + study + '&row=' + index : '?study=' + next;
-    window.history.replaceState(null, '', route + query);
+    window.history.replaceState(null, '', next === 'workspace' ? workspaceUrl(example) : route + query);
   }
 
   return <main className="mx-auto w-full min-w-0 max-w-7xl space-y-4 text-slate-900 [overflow-wrap:anywhere]">
@@ -130,7 +139,7 @@ export default function MetaFrame({ model, route }: { model: MetaFrameInput; rou
       <H1 className="text-3xl font-semibold md:text-3xl">MetaFrame</H1>
       <FrameTools tools={tools} mode={mode} open={open} />
     </header>
-    <div hidden={mode !== 'workspace'}><Workspace model={model} /></div>
+    <div hidden={mode !== 'workspace'}><Workspace key={example} model={model} example={example} choose={chooseExample} /></div>
     <div hidden={mode !== 'sml'}><SmlDesigner maxima={model.maxima} perspective={model.perspective} /></div>
     <div hidden={mode !== 'rsx'}><RsxDesigner exampleSource={model.exampleSource} /></div>
     <div hidden={mode !== 'sets'}><TypedSets model={model} /></div>

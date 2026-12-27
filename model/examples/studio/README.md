@@ -1158,18 +1158,25 @@ calls the [BaseFrame recording route](app/(controller)/baseframe/context/route.t
 ## MetaFrame
 
 [MetaFrame](http://localhost:3001/metaframe) opens a live [MF workspace](app/graphics/metaframe/workspace.tsx).
-Select **Model**, **Feature** or **Plan** above the script to compare the
-current declaration with its Oculus storage schema. The Kernel catalog supplies
-the table definitions on demand. Editing and collection work independently of
-that catalog lookup. Select the same Component again to close its details.
+Choose a program beside **Collect**. Each example keeps its own draft in
+the current browser tab. The examples use sample data. Collect sends the
+current program to the Kernel.
 
-**Studio.Frames** returns to the MetaFrame entry in Catalog. Its Component
-links open these same details in the workspace. **Tools** contains the SML
-and RSX designers, Typed sets, Relations and Studies. Use **← Workspace**
-to return to the current script and result.
+| Example | Experiment |
+| --- | --- |
+| [Terms](http://localhost:3001/metaframe?component=model) | Change the Model's part of speech while keeping its Features and Plan fixed. |
+| [Reader agreement](http://localhost:3001/metaframe?example=readings&component=feature) | Change the `selected` Feature from intersection to union. Compare the Word image with its Token preimage. |
+| [Supplier coverage](http://localhost:3001/metaframe?example=offers&component=plan) | Change the supplier-to-product mapping from relation to image and see why a repeated input matters. |
+
+Select **Model**, **Feature** or **Plan** below the editor. The left side
+edits the inline proposal. The right side reads the saved stage's storage
+schema from the Kernel catalog on demand. Collection works independently
+of this lookup. **Apply to script** updates the draft and clears the old
+result. **Undo last edit** restores the previous source. Recollect to see
+the Kernel's decisions.
 
 The experimental [TypeScript API](../../src/sdsl/metaframe/functions.ts) covers one inline
-DataFrame, a tagger Model, 1–16 additive Features and a Plan. The tagger declares
+DataFrame, a plain or tagger Model, 1–16 additive Features and a Plan. The tagger declares
 a part of speech for the experiment. It does no automatic tagging.
 
 1. **Collect** the [opening script](../../src/sdsl/metaframe/script.ts).
@@ -1235,6 +1242,25 @@ const raw = () => createLogicApi(port).collections(MetaFrame.Collect, input);
 const checked = () => createAgentApi(port).collections.metaframe.collect(input);
 ```
 
+[Revise](../../src/sdsl/metaframe/revise.ts) a typed proposal without parsing text.
+The following edit renames the first Feature and its reference in the projection.
+The original program remains available for comparison.
+
+```ts
+const next = MF.revise(program, {
+  component: 'feature', index: 0,
+  feature: MF.feature('characters', MF.len_chars('word')),
+});
+const fields = MF.fieldsOf(next);     // word, characters
+const script = MF.formatScript(next); // editable MF source
+```
+
+`MF.fieldsOf(program, index)` gives the inputs visible before a Feature.
+`MF.revise` can replace a Model or Plan, append a Feature at the current
+length or remove an unused Feature with `feature: null`. Renaming updates
+later references and the Plan. `MF.editScript` applies the same edit to a
+handwritten draft, rewriting only the affected declarations.
+
 Logic validates the wire fields and result shape. The SDK checks references,
 predicts columns and verifies the returned decisions against the submitted
 Plan. `MF.inspect(program)` describes the proposal. With a successful reply,
@@ -1275,8 +1301,9 @@ claim
    `MPLUS` lists inside `MTIMES`. The Maxima result keeps the product while
    Studio expands it to compare exact coefficients. A match checks the
    calculation independently of HOL.
-5. **Pure RSX** displays the nested reading. **HOL Light** exports a separate
-   goal with the original arithmetic and typed lambdas. Save schema keeps one
+5. **Pure RSX** displays the nested reading. In **HOL Light** switch between
+   **Goal command** and **Proof command**. The plan changes the command around
+   the same quantified claim. Save schema keeps one
    browser-local draft. The scratch expression is temporary.
 
 The [algebra](app/data/metaframe/polynomial.ts) uses exact rational coefficients,
@@ -1292,6 +1319,14 @@ and starts `maxima` from the server PATH with initialization files disabled.
 The returned Lisp tree is decoded as polynomial arithmetic. The check compares
 coefficients with the input polynomial or its derivative. Each run has a fresh
 session and an eight-second limit. Sage is independent of this study.
+
+The [HOL API](../../src/sdsl/hol.ts) in `@organon/model` defines a Model with
+one real variable, unary Features, assumptions and a claim. Each Feature
+can use its own parameter and earlier Features. The default plan exports an
+open goal. Studio selects `REAL_FIELD` for polynomial identities. Both plans
+export unchecked commands. From the repository root, run
+`corepack pnpm exec tsx model/examples/hol.ts` for a [reciprocal example](../hol.ts)
+that constructs the Model directly, outside the polynomial reader.
 
 To reproduce the proof check, open HOL Light and paste the **HOL Light**
 export of each of **New pairs**, **Odd numbers** and **Sum of cubes**.
@@ -1505,11 +1540,12 @@ The [React component](app/graphics/metaframe/index.tsx) connects the
 
 ## LogicFrame
 
-[LogicFrame](http://localhost:3001/logicframe) turns a Boolean MetaFrame Feature
-into the predicate `Long(x)` over document IDs. In the [LF script](../../src/sdsl/logicframe.ts),
-the second argument is a strict length threshold. Input shows a browser preview.
+[LogicFrame](http://localhost:3001/logicframe) takes a Corpus, a length threshold
+and quantified claims in one [LF script](../../src/sdsl/logicframe.ts).
+Input shows a browser preview. The second argument is a strict length threshold.
 **Collect** asks the [Kernel](../../../gds/src/applications/collections/direct/logicframe.rs)
-to realize the Feature, build its interpretation and evaluate the requested claims.
+to realize the Boolean Feature internally, interpret `Long(x)` over the document IDs
+and evaluate the requested claims. Result shows the extension of Long and the evidence for each claim.
 
 The Component editors share the LF script. The **Oculus storage schema**
 beside each editor shows the tables and columns declared by its Kernel driver.
@@ -1519,7 +1555,9 @@ Opening an editor reads the declarations without collecting or saving the progra
 `Long(x)` and can tokenize the selected document separately.
 [Logic](http://localhost:3001/logicframe?component=logic) selects the quantified claims
 and shows the evidence after collection. **Apply to script** updates the draft.
-Open **LF language reference and API** to inspect each declared method in Runtime.
+The [LF language reference](http://localhost:3001/logicframe#lf-reference) below the three
+Components shares the selected example's starting script, expected result and exercise.
+Each example keeps a separate draft in this tab. The API links open Runtime.
 **TSJSON** shows the compiled program. After collection, expand **Inspect logicframe.collect output** for the verified rows and claims.
 
 **Tools** opens Major Mode, Language studies, Token inspector and Supplier questions.
@@ -1527,13 +1565,13 @@ Open **LF language reference and API** to inspect each declared method in Runtim
 Its local NLTK check distinguishes a proof from the parsed sentence from truth
 under the supplied valuation. It runs independently of `logicframe.collect`.
 
-1. Collect with the opening threshold of 7. Two of the four documents satisfy
+1. **Terms** starts at threshold 7. Two of the four documents satisfy
    `Long(x)`. Select a row to see a witness or counterexample.
-2. Change the threshold to 3 and collect again. The universal claim becomes true.
-   At 9 even the existential claim is false.
-3. Inspect the [LogicFrame contracts](logicframe.ts). LF currently accepts just these two formulas.
-   The Kernel counts Unicode code points. Documents are limited to 4,096 UTF-16
-   code units each and the domain to 256 documents.
+2. [Repeated texts](http://localhost:3001/logicframe?example=repeated#lf-reference)
+   gives two copies of “river” distinct IDs. Change only the first copy and collect again.
+3. [Unicode boundary](http://localhost:3001/logicframe?example=boundary#lf-reference)
+   starts with an empty extension. Each document contains one Unicode code point.
+   Lower the threshold to 0 and every ID enters the extension.
 
 ## GraphFrame
 

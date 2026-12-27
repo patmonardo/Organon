@@ -89,7 +89,7 @@ export function LogicFrameComponents({ program, result, editor, draft, change, t
             onClick={() => change({ component: 'corpus', index: row, text: null })}>Delete document</button>
         </>}
       </div>
-      {!program ? <p>Fix the LF script below to edit this Component.</p> : active === 'corpus' ?
+      {!program ? <p>Fix the LF script above to edit this Component.</p> : active === 'corpus' ?
         text === null ? <p>Remove doc/{row}? Later documents will be renumbered.</p> :
           <label className="block font-medium">Document text
             <textarea aria-label="Document text" dir="auto" className={field} rows={3} value={text}
@@ -103,7 +103,7 @@ export function LogicFrameComponents({ program, result, editor, draft, change, t
               value={Number.isFinite(threshold) ? threshold : ''}
               onChange={e => change({ component: 'language', threshold: e.target.valueAsNumber })} />
           </label>
-          <p>Interpret the MetaFrame Feature <code>long</code> as <strong>Long(x)</strong> when the document exceeds this many Unicode code points.</p>
+          <p><strong>Long(x)</strong> holds when a document exceeds this many Unicode code points.</p>
           <p className="text-slate-600">doc/{row} · {Array.from(docs[row]).length} code points. Token spans use UTF-8 bytes.</p>
         </div>
         <DocumentTokens key={row + ':' + docs[row]} text={docs[row]} tokenize={tokenize} />

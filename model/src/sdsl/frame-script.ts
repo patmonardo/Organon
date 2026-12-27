@@ -63,5 +63,6 @@ export function frameScript(text: string) {
     });
     return Program.parse({ columns, steps: [] });
   }
-  return { peek, offset, fail, take, identifier, literal, scalar, list, table };
+  const end = () => (tokens[pos - 1]?.index ?? 0) + (peek(-1)?.length ?? 0);
+  return { peek, offset, end, fail, take, identifier, literal, scalar, list, table };
 }

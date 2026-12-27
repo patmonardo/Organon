@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUturnLeftIcon, BookmarkIcon, ClipboardDocumentIcon } from '@heroicons/react/24/outline';
+import * as HOL from '@sdk/sdsl/hol';
 import { calculate, examples, inspectSchema, sampleAt, type Design } from '@/data/metaframe/sml';
 import { ClaimCase, type CaseSelection } from './claim-case';
 import { useWidgetMonitor } from '../monitor/widgets';
@@ -141,11 +142,30 @@ function Cases({ design: d, row: selected, choose }: CaseSelection & { design: D
   </div>;
 }
 
+function HolExport({ design }: { design: Design }) {
+  const [plan, select] = useState<HOL.Plan>(design.holPlan);
+  const monitor = useWidgetMonitor('hol');
+  let command: string;
+  try { command = HOL.light(design.holModel, plan); }
+  catch (error) { return <p role="alert" className={hint}>{(error as Error).message}</p>; }
+  return <div className="space-y-3">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="font-semibold">Model · {design.holModel.name}</h3>
+      <Choices label="HOL Light plan" options={{ goal: 'Goal command', REAL_FIELD: 'Proof command' }}
+        value={plan} select={next => {
+          select(next);
+          monitor.local('Change HOL plan', next);
+        }} />
+    </div>
+    <Output key={plan} text={command} hol />
+  </div>;
+}
+
 function Output({ text, hol }: { text: string; hol: boolean }) {
   const [status, show] = useState('Copy');
   return <div className="space-y-3">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className={hint}>{hol ? 'HOL Light export · Studio does not execute proofs. A prove command attempts the identity. A g command opens an unchecked goal.'
+      <p className={hint}>{hol ? 'Copy the command into HOL Light. Studio exports the claim without checking it. Run g to open a goal or prove to attempt the proof.'
         : 'Local RSX reading · The schema, assumptions and claim are displayed as nested expressions.'}</p>
       <button className={action + ' bg-slate-100'} onClick={async () => {
         try { await navigator.clipboard.writeText(text); show('Copied'); } catch { show('Select the text to copy'); }
@@ -346,8 +366,9 @@ export function SmlDesigner({ maxima, perspective }: MaximaProps & { perspective
       <div hidden={tab !== 'algebra'}><Algebra key={example + revision} design={d} pairs={source === examples.pairs.source} {...selection} /></div>
       {tab === 'maxima' && <MaximaStudy key={source} source={source} design={d} maxima={maxima} />}
       {tab === 'cases' && <Cases design={d} {...selection} />}
-      {(tab === 'hol' || tab === 'rsx') && <Output key={tab + source} text={tab === 'hol' ? d.hol : d.rsx} hol={tab === 'hol'} />}
+      {tab === 'hol' && <HolExport key={source} design={d} />}
       {tab === 'rsx' && <>
+        <Output key={source} text={d.rsx} hol={false} />
         <p className={hint}>Studio evaluates both sides from the SML model. Change the input here and follow it into Cases or Algebra. The RSX text stays fixed.</p>
         <ClaimCase design={d} {...selection} />
       </>}

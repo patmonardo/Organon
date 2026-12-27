@@ -1,3 +1,4 @@
 export * from './functions';
 export { inspect } from './inspect';
-export { parseScript, Script } from './script';
+export { revise, type Edit } from './revise';
+export { editScript, formatCalculation, formatScript, parseScript, Script } from './script';

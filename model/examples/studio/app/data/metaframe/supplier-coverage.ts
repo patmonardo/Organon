@@ -34,7 +34,7 @@ export function coverage(active: readonly string[]) {
 
 export const initial = ['alder', 'birch', 'cedar'];
 
-function query(input: 'supplier' | 'product', selected: ReadonlySet<string>) {
+export function coverageProgram(input: 'supplier' | 'product', selected: ReadonlySet<string>) {
   const output = input === 'supplier' ? 'product' : 'supplier';
   const predicate = input === 'supplier' ? 'active' : 'missing';
   const terms = MF.tbl_def({
@@ -57,9 +57,9 @@ export async function checkCoverage(collect: Collect, active: readonly string[])
     if (!image) throw new Error('The Plan returned no relation image.');
     return { program, image };
   }
-  const covered = await run(query('supplier', new Set(active)));
+  const covered = await run(coverageProgram('supplier', new Set(active)));
   const missing = catalog.filter(product => !covered.image.values.includes(product));
-  const backups = await run(query('product', new Set(missing)));
+  const backups = await run(coverageProgram('product', new Set(missing)));
   const preview = coverage(active);
   const same = (a: string[], b: string[]) => a.length === b.length && b.every(v => a.includes(v));
   if (!same(covered.image.values, catalog.filter(p => !preview.gaps.includes(p))) ||

@@ -1,3 +1,4 @@
+import * as HOL from '@sdk/sdsl/hol';
 import { add, at, constant, divide, multiply, power, substitute, variable, zero, type Polynomial } from './polynomial';
 
 export const examples = {
@@ -53,17 +54,15 @@ claim
 };
 
 // Keep applications and grouping intact even when the polynomial simplifies.
-export type Term = string | bigint | ['apply', string, Term] | ['neg', Term] |
-  ['pow', Term, number] | [keyof typeof operators, Term, Term];
-type Expression = { poly: Polynomial; tree: Term; hol: string };
+export type Term = HOL.Term;
+type Expression = { poly: Polynomial; tree: Term };
 type Definition = Expression & { name: string; parameter: string; body: string };
 const definition = /^([A-Za-z]\w*)\s*:\s*real\s*→\s*real\s*:=\s*λ\s*([A-Za-z]\w*)\s*\.\s*(.+)$/;
 const reserved = new Set(['schema', 'claim', 'where', 'real', 'lambda', 'define', 'given', 'assume', 'add', 'sub', 'mul', 'div', 'neg', 'pow']);
-const holName = (name: string) => 'v_' + name;
 const operators = { '+': 'add', '-': 'sub', '*': 'mul', '/': 'div' } as const;
 
 export function rsxTerm(t: Term): string {
-  if (!Array.isArray(t)) return String(t);
+  if (typeof t === 'string' || typeof t === 'bigint') return String(t);
   if (t[0] === 'apply') return '(' + t[1] + ' ' + rsxTerm(t[2]) + ')';
   if (t[0] === 'neg') return '(neg ' + rsxTerm(t[1]) + ')';
   if (t[0] === 'pow') return '(pow ' + rsxTerm(t[1]) + ' ' + t[2] + ')';
@@ -93,34 +92,32 @@ function expression(text: string, name: string, functions: Definition[]): Expres
     if (/^\d+$/.test(t)) {
       if (t.length > 32) throw new Error('Use at most 32 digits per integer.');
       const n = BigInt(t);
-      return { poly: constant(n), tree: n, hol: '&' + n };
+      return { poly: constant(n), tree: n };
     }
-    if (t === name) return { poly: variable, tree: name, hol: holName(name) };
+    if (t === name) return { poly: variable, tree: name };
     const fn = functions.find(f => f.name === t);
     if (!fn) throw new Error('Unknown symbol “' + t + '”. The variable here is ' + name + '.');
     const parens = accept('(');
     const arg = parens ? sum() : atom();
     if (parens) close();
-    const hol = '((\\' + holName(fn.parameter) + ':real. ' + fn.hol + ') ' + arg.hol + ')';
-    if (hol.length > 16000) throw new Error('The expanded HOL term is too large.');
-    return { poly: substitute(fn.poly, arg.poly), hol, tree: ['apply', t, arg.tree] };
+    return { poly: substitute(fn.poly, arg.poly), tree: ['apply', t, arg.tree] };
   }
   function factor(): Expression {
     if (accept('-')) {
       const v = factor();
-      return { poly: multiply(constant(-1n), v.poly), tree: ['neg', v.tree], hol: '(-- ' + v.hol + ')' };
+      return { poly: multiply(constant(-1n), v.poly), tree: ['neg', v.tree] };
     }
     const v = atom();
     if (!accept('^')) return v;
     const exponent = tokens[pos++];
     if (!/^\d+$/.test(exponent ?? '') || Number(exponent) > 24) throw new Error('Use an integer exponent from 0 to 24.');
     const n = Number(exponent);
-    return { poly: power(v.poly, n), tree: ['pow', v.tree, n], hol: '(' + v.hol + ' pow ' + n + ')' };
+    return { poly: power(v.poly, n), tree: ['pow', v.tree, n] };
   }
   function combine(a: Expression, op: keyof typeof operators, b: Expression): Expression {
     const poly = op === '*' ? multiply(a.poly, b.poly) : op === '/' ? divide(a.poly, b.poly)
       : add(a.poly, b.poly, op === '-' ? -1n : 1n);
-    return { poly, tree: [op, a.tree, b.tree], hol: '(' + a.hol + ' ' + op + ' ' + b.hol + ')' };
+    return { poly, tree: [op, a.tree, b.tree] };
   }
   function product() {
     let v = factor();
@@ -176,7 +173,7 @@ export function readSchema(source: string) {
     }
     let lower = -6, upper = 12;
     const assumptions: string[] = [];
-    const predicates: string[] = [];
+    const predicates: HOL.Predicate[] = [];
     const conditions: string[] = [];
     if (lines[i]?.text === 'where') {
       i++;
@@ -184,9 +181,9 @@ export function readSchema(source: string) {
         const [, v, op, literal] = take(/^([A-Za-z]\w*)\s*(≥|≤|<|>)\s*(-?\d{1,4})$/, 'Use a bound such as ' + name + ' ≥ 0.');
         if (v !== name) throw new Error('The bound must use ' + name + '.');
         const n = Number(literal);
-        const symbol = op === '≥' ? '>=' : op === '≤' ? '<=' : op;
+        const symbol = op === '≥' ? '>=' : op === '≤' ? '<=' : op === '<' ? '<' : '>';
         assumptions.push(v + ' ' + op + ' ' + n);
-        predicates.push(holName(v) + ' ' + symbol + ' ' + (n < 0 ? '(-- &' + -n + ')' : '&' + n));
+        predicates.push([symbol, v, BigInt(n)]);
         conditions.push('(' + symbol + ' ' + v + ' ' + n + ')');
         if (op === '≥' || op === '>') lower = Math.max(lower, n + Number(op === '>'));
         else upper = Math.min(upper, n - Number(op === '<'));
@@ -207,11 +204,15 @@ export function readSchema(source: string) {
     const rsx = ['(schema ' + schema, '  (given ' + name + ' real)',
       ...functions.map(f => '  (define ' + f.name + ' (lambda (' + f.parameter + ':real) ' + rsxTerm(f.tree) + '))'),
       ...conditions.map(s => '  (assume ' + s + ')'), '  (claim (= ' + rsxTerm(left.tree) + ' ' + rsxTerm(right.tree) + ')))'].join('\n');
-    const goal = '!' + holName(name) + ':real. ' + [...predicates, left.hol + ' = ' + right.hol].join(' ==> ');
-    const hol = identical ? 'prove\n (`' + goal + '`,\n  REPEAT STRIP_TAC THEN BETA_TAC THEN CONV_TAC REAL_FIELD);;'
-      : 'g `' + goal + '`;;';
+    const holModel: HOL.Model = {
+      name: schema, variable: name, assumptions: predicates,
+      features: functions.map(({ name, parameter, tree }) => ({ name, parameter, body: tree })),
+      claim: ['=', left.tree, right.tree],
+    };
+    const holPlan: HOL.Plan = identical ? 'REAL_FIELD' : 'goal';
     return { schema, name, functions, assumptions, claim: lines[i - 1].text, left, right, residual,
-      identical, samples, counterexample, rsx, hol };
+      identical, samples, counterexample, rsx, holModel, holPlan,
+      get hol() { return HOL.light(holModel, holPlan); } };
   } catch (e) {
     throw new Error('Line ' + (lines[Math.max(0, i - 1)]?.line ?? source.split('\n').length) + ' · ' + (e as Error).message);
   }

@@ -29,12 +29,12 @@ export const Logic = design.superRefine((input, ctx) => {
   catch (error) { ctx.addIssue({ code: 'custom', message: error instanceof Error ? error.message : 'Invalid Logic' }); }
 });
 
-// Prediction only. The Kernel decides which proposed Features appear.
-export function schemaOf(input: Program) {
-  checkLogic(input);
-  const { columns, features, plan } = input;
+// Source fields and earlier proposals visible at a Feature or at the Plan.
+// The Kernel decides which proposals actually appear.
+export function fieldsOf({ columns, features }: Pick<Program, 'columns' | 'features'>, before = features.length) {
+  if (!Number.isInteger(before) || before < 0 || before > features.length) throw new Error('Unknown Feature position');
   const fields = new Map(source({ columns, steps: [] }).map(f => [f.name, f.dtype]));
-  for (const { name, expr } of features) {
+  for (const { name, expr } of features.slice(0, before)) {
     if (fields.has(name)) throw new Error('Features must add new columns · ' + name);
     if ('len_chars' in expr) {
       // An absent text source is a meaningful admission experiment.
@@ -49,6 +49,13 @@ export function schemaOf(input: Program) {
       fields.set(name, 'bool');
     } else fields.set(name, expressionType(fields, expr));
   }
+  return fields;
+}
+
+export function schemaOf(input: Program) {
+  checkLogic(input);
+  const { plan } = input;
+  const fields = fieldsOf(input);
   if (plan.select_where && fields.get(plan.select_where) !== 'bool') {
     throw new Error('select_where requires a Boolean column');
   }

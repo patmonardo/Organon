@@ -101,6 +101,7 @@ type WorkspaceProps<P, R> = {
   };
   overview?: (program: P | undefined, result: R | undefined, editor: ScriptEditor) => ReactNode;
   pending?: boolean;
+  actions?: (disabled: boolean) => ReactNode;
   engine?: string;
   planLabel?: string;
   describe?: boolean;
@@ -111,7 +112,7 @@ type WorkspaceProps<P, R> = {
   children: ReactNode;
 };
 
-export function FrameWorkspace<P extends object, R extends object>({ operation, name, language, example, draftId, model, compile, overview, pending, engine, planLabel, describe, input, table, report, trace, children }: WorkspaceProps<P, R>) {
+export function FrameWorkspace<P extends object, R extends object>({ operation, name, language, example, draftId, model, compile, overview, pending, actions, engine, planLabel, describe, input, table, report, trace, children }: WorkspaceProps<P, R>) {
   const scriptKey = 'studio.' + name.toLowerCase() + '.script' + (draftId ? '.' + draftId : '');
   const editorHeight = example.split('\n').length > 14 ? 'h-80 @4xl/studio:h-[35rem]' : 'h-80';
   const [script, setScript] = useState(example);
@@ -177,7 +178,8 @@ export function FrameWorkspace<P extends object, R extends object>({ operation, 
             : status + ' · ' + model.transport}</p>
         </div>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        {actions?.(busy || !!pending)}
         <button onClick={collect} disabled={!draft.program || busy || pending}
           className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold hover:bg-blue-500 disabled:opacity-50">
           <PlayIcon className="size-4" />{busy ? 'Collecting…' : 'Collect'}

@@ -1,8 +1,8 @@
 import { Program } from '@organon/logic/dist/schema/logicframe.js';
-import { frameScript } from './frame-script';
+import { frameScript, Script } from './frame-script';
 
 export * from '@organon/logic/dist/schema/logicframe.js';
-export { Script } from './frame-script';
+export { Script };
 
 export function logic_frame(documents: string[], threshold: number) {
   return {
@@ -12,14 +12,24 @@ export function logic_frame(documents: string[], threshold: number) {
   };
 }
 
-export const initialScript = `// Long(x) means length above the threshold
+function formatFormulas(formulas: Program['formulas']) {
+  return formulas.map(formula => JSON.stringify(formula)).join(',\n  ');
+}
+
+export function formatScript(program: Program) {
+  const { documents, threshold, formulas } = Program.parse(program);
+  return Script.parse(`// Long(x) means length above the threshold
 const result = logic_frame(
-  ["café", "judgment", "syllogism", "idea"],
-  7,
+  [${documents.map(text => JSON.stringify(text)).join(', ')}],
+  ${threshold},
 ).evaluate([
-  "all x.Long(x)",
-  "exists x.Long(x)",
-]);`;
+  ${formatFormulas(formulas)},
+]);`);
+}
+
+export const initialScript = formatScript(
+  logic_frame(['café', 'judgment', 'syllogism', 'idea'], 7).evaluate(['all x.Long(x)', 'exists x.Long(x)']),
+);
 
 function readScript(text: string) {
   const { peek, take, identifier, list, scalar, fail, offset } = frameScript(text);
@@ -68,8 +78,7 @@ export function editScript(text: string, edit: Edit) {
   }
   if (edit.component === 'logic') {
     Program.shape.formulas.parse(edit.formulas);
-    return replace(formulas[0].start, formulas[formulas.length - 1].end,
-      edit.formulas.map(f => JSON.stringify(f)).join(',\n  '));
+    return replace(formulas[0].start, formulas[formulas.length - 1].end, formatFormulas(edit.formulas));
   }
   const { index } = edit;
   if (index === documents.length && edit.text !== null) {

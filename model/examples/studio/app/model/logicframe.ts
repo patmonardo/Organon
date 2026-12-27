@@ -40,9 +40,10 @@ export class LogicFrameModel {
 
   static load({ host, query }: PluginRequest) {
     const studies = languageStudies(query);
+    const workspaceExample = query.example === 'repeated' || query.example === 'boundary' ? query.example : 'terms';
     const mode = query.study === 'dhatu' || query.study === 'tokens' || query.study === 'suppliers'
       ? query.study : studies.showStudies ? 'studies' : 'workspace';
-    return { ...studies, methods, mode, grammarOpen: mode === 'dhatu' && query.mode === 'grammar', dhatu: study(host), transport: frameTransport() } as const;
+    return { ...studies, methods, mode, workspaceExample, grammarOpen: mode === 'dhatu' && query.mode === 'grammar', dhatu: study(host), transport: frameTransport() } as const;
   }
 
   static async askSupplier(api: StudioApi, question: string, execute: boolean) {
