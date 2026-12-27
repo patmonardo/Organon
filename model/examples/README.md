@@ -1,5 +1,8 @@
 # Model examples
 
+[Pinakes · From a word to a Directory path](pinakes/README.md) is a standalone
+TypeScript example of the five Oculus Frames working together.
+
 For the TypeScript Generator, use the [Workbench](../workbench/README.md).
 Its [Idea](../workbench/idea.ts) installs Relation Study and Suppliers.
 The standalone packages below are for work on the Rust generators.

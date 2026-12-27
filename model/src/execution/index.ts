@@ -1,3 +1,4 @@
+export { ApplicationHost, type ResidentApplication, type ApplicationStatus } from './application-host';
 export { collect as collectLogicFrame } from './logicframe';
 export { collect as collectGraphFrame } from './graphframe';
 export { collectMetaFrame } from './metaframe';

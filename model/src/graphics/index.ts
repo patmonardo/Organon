@@ -13,6 +13,7 @@ export { CountBars, type CountBar } from './chart/count-bars';
 
 // List Components
 export * from './list/list';
+export { DirectoryList, type DirectoryItem } from './list/directory';
 export * from './list/breadcrumbs';
 export * from './list/pagination';
 export * from './list/navlinks';

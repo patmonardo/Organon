@@ -78,10 +78,15 @@ export type PluginRequest = {
 
 export type SpecializedPlugin = z.output<typeof SpecializedSchema>;
 
-// One Application owns the route namespace and the generated module names.
-export const IdeaSchema = z.strictObject({
+// A resident Application can share the same identity without declaring routes.
+export const ApplicationIdentitySchema = z.strictObject({
   id: slug,
   name: ApplicationSchema.shape.name.trim().min(1),
+});
+export type ApplicationIdentity = z.infer<typeof ApplicationIdentitySchema>;
+
+// One Application owns the route namespace and the generated module names.
+export const IdeaSchema = ApplicationIdentitySchema.extend({
   components: z.array(z.discriminatedUnion('kind', [RecordComponentSchema, RelationSchema, SpecializedSchema])),
 }).superRefine(({ components }, ctx) => {
   const ids = new Set<string>();
