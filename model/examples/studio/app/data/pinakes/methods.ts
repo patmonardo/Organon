@@ -6,7 +6,7 @@ import { directoryEntries } from './entries';
 import { widgetLinks } from './widgets';
 import { registry } from './index';
 
-const { entries, root } = directoryEntries(registry);
+const { entries, app } = directoryEntries(registry);
 const declarations: PluginRegistry = operations;
 
 // Resolve the Directory path, API identity and Kernel contracts independently.
@@ -27,7 +27,7 @@ export const examples = methods.filter(m => m.frameCollector).map(({ id, title }
 
 export function methodCatalog() {
   return {
-    root: { name: root.name, path: root.path },
+    application: { name: app.name, path: app.path },
     plugins: [...entries.values()].flatMap(entry => {
       if (entry.label !== 'Plugin') return [];
       const { id, name, kind, href } = entry.plugin;

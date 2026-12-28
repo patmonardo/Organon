@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import type { CatalogModel } from '@/model/catalog';
 import { ImageStudy } from '../baseframe/image-study';
@@ -105,18 +105,24 @@ function Browser({ model, path: requested, open }: {
   const path = requested ?? tree.root.path;
   const entry = tree.entries.get(path);
   if (!entry) return <p role="alert">Unknown Directory path <code>{path}</code>.{' '}
-    <button type="button" className="text-blue-700 hover:underline" onClick={() => open(tree.root.path)}>Return to Studio</button>
+    <button type="button" className="text-blue-700 hover:underline" onClick={() => open(tree.root.path)}>Return to Directory</button>
   </p>;
   const study = entryStudy(tree, path);
   const method = entry.label === 'Method';
   const leaf = method || entry.label === 'Component';
-  const parent = entry.parent && tree.entries.get(entry.parent);
+  const ancestors = [];
+  for (let path = entry.parent; path; ) {
+    const parent = tree.entries.get(path)!;
+    ancestors.unshift(parent);
+    path = parent.parent;
+  }
   const link = 'font-medium text-blue-700 hover:underline';
   return <>
     <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
       <nav aria-label="Directory path" className="flex flex-wrap items-center gap-2">
-        {parent && <><button type="button" className={link} onClick={() => open(tree.root.path)}>{tree.root.name}</button> /</>}
-        {leaf && parent && <><button type="button" className={link} onClick={() => open(parent.path)}>{parent.name}</button> /</>}
+        {ancestors.map(parent => <Fragment key={parent.path}>
+          <button type="button" className={link} onClick={() => open(parent.path)}>{parent.name}</button> /
+        </Fragment>)}
         <strong aria-current="page">{entry.name}</strong>
         <span className="rounded bg-slate-200 px-2 py-1 text-xs">{entry.label}</span>
       </nav>
@@ -125,7 +131,7 @@ function Browser({ model, path: requested, open }: {
         {!leaf && <label className="flex max-w-full flex-wrap items-center gap-2">Open
           <select key={path} aria-label="Open Directory entry" className="max-w-full rounded-lg border-slate-300 text-sm"
             value="" onChange={event => open(event.target.value)}>
-            <option disabled value="">{entry.label === 'Application' ? 'Choose a Plugin' : 'Choose a Component or method'}</option>
+            <option disabled value="">{entry.label === 'Directory' ? 'Choose an entry' : entry.label === 'Application' ? 'Choose a Plugin' : 'Choose a Component or method'}</option>
             {study.expected.map(row => <option key={row.path} value={row.path}>{tree.entries.get(row.path)?.name}</option>)}
           </select>
         </label>}

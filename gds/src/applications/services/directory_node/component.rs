@@ -1,0 +1,151 @@
+//! Read-only projections for Pinakes. Addresses name declared tables, never files.
+use super::error;
+use crate::collections::{
+    dataframe::pl::AnyValue,
+    dataset::{
+        base_frame::api::{Link, Node, Path},
+        core::{idea::FrameIdea, ComponentTable, ConceptDriver, FrameFolder},
+        corpus::CorpusFrames,
+        feature::{format_featstruct, FeatureFrames},
+        language::LanguageFrames,
+        logic::LogicFrames,
+        model::ModelFrames,
+        plan::PlanFrames,
+    },
+};
+use serde_json::{json, Value};
+
+const PAGE_SIZE: usize = 20;
+
+pub(super) fn inspect(
+    folder: &FrameFolder,
+    path: &str,
+    view: &str,
+    offset: u32,
+) -> napi::Result<Value> {
+    let parts = path.split('/').collect::<Vec<_>>();
+    let ["", "schemas", frame, component, table] = parts.as_slice() else {
+        return Err(error("Expected a Component table path"));
+    };
+    let address = Address {
+        folder,
+        frame,
+        table,
+        view,
+        offset: offset as usize,
+    };
+    match *component {
+        Node::COMPONENT => address.read::<Node>(|o| json!({
+            "rows": o.row_count(), "columns": o.column_names()
+        })),
+        Link::COMPONENT => address.read::<Link>(|o| json!({
+            "stored_links": o.column().map(|c| c.len()), "computation_loaded": true
+        })),
+        Path::COMPONENT => address.read::<Path>(|o| json!({
+            "graph_sources_bound": o.graph_sources().is_some(),
+            "patterns": o.patterns().patterns().len(), "walks": o.walks().len()
+        })),
+        ModelFrames::COMPONENT => address.read::<ModelFrames>(|o| json!({
+            "model_id": o.spec.id.0, "description": o.spec.description,
+            "form_attributes": o.schema.as_ref().map(|s| s.entries().keys().cloned().collect::<Vec<_>>()),
+            "seed": o.seed.as_ref().map(format_featstruct), "seed_force": o.seed_force.as_str(),
+            "essence": o.essence.as_ref().map(format_featstruct)
+        })),
+        FeatureFrames::COMPONENT => address.read::<FeatureFrames>(|o| json!({
+            "features": o.features.len(), "refusals": o.refusals().len(),
+            "marks": o.features.iter().filter(|f| f.mark.is_some()).count()
+        })),
+        PlanFrames::COMPONENT => address.read::<PlanFrames>(|o| json!({
+            "name": o.name, "steps": o.steps.len(), "unrestorable_steps": o.unrestorable().len()
+        })),
+        CorpusFrames::COMPONENT => address.read::<CorpusFrames>(|o| json!({
+            "documents": o.corpus.document_count(), "layer_forms": o.layers.len()
+        })),
+        LanguageFrames::COMPONENT => address.read::<LanguageFrames>(|o| json!({
+            "modules": o.modules.len(), "first_module": o.modules.first().map(|m| m.id())
+        })),
+        LogicFrames::COMPONENT => address.read::<LogicFrames>(|o| json!({
+            "admitted_modules": o.admitted.len(), "refused_modules": o.refused.len(),
+            "formulas": o.formulas.len(), "proof_attempts": o.proofs.len(),
+            "recorded_proofs": o.proofs.iter().filter(|p| p.proved).count()
+        })),
+        _ => Err(error("Unknown Component")),
+    }
+}
+
+struct Address<'a> {
+    folder: &'a FrameFolder,
+    frame: &'a str,
+    table: &'a str,
+    view: &'a str,
+    offset: usize,
+}
+
+impl Address<'_> {
+    fn read<D: ConceptDriver>(&self, describe: impl FnOnce(&D) -> Value) -> napi::Result<Value> {
+        if FrameIdea::of::<D>().map(|f| f.name) != Some(self.frame) {
+            return Err(error("Wrong Frame for this Component"));
+        }
+        if self.view == "object" {
+            if !D::schemas()
+                .iter()
+                .chain(&D::optional_schemas())
+                .any(|s| s.name() == self.table)
+            {
+                return Err(error("Unknown Component table"));
+            }
+            return Ok(match self.folder.collect_optional::<D>().map_err(error)? {
+                None => json!({"state": "absent"}),
+                Some(object) => {
+                    json!({"state": "object", "component": D::COMPONENT, "facts": describe(&object)})
+                }
+            });
+        }
+        if self.view != "data" {
+            return Err(error("Unknown Component view"));
+        }
+        match self
+            .folder
+            .table_page::<D>(self.table, self.offset, PAGE_SIZE)
+            .map_err(error)?
+        {
+            ComponentTable::AbsentComponent => Ok(json!({"state": "absent"})),
+            ComponentTable::OmittedOptionalTable => Ok(json!({"state": "omitted"})),
+            ComponentTable::Page { total, base } => {
+                let columns = base.dataframe().dataframe().columns();
+                let headers: Vec<_> = columns
+                    .iter()
+                    .map(|c| json!({"name": c.name().as_str(), "dtype": c.dtype().to_string()}))
+                    .collect();
+                let rows: Vec<_> = (0..base.row_count())
+                    .map(|i| {
+                        columns
+                            .iter()
+                            .map(|c| c.get(i).map(cell).map_err(error))
+                            .collect::<napi::Result<Vec<_>>>()
+                    })
+                    .collect::<napi::Result<_>>()?;
+                Ok(
+                    json!({"state":"data", "component": D::COMPONENT, "table": self.table,
+                    "offset": self.offset, "total": total, "limit": PAGE_SIZE,
+                    "columns": headers, "rows": rows}),
+                )
+            }
+        }
+    }
+}
+
+// Preserve integer text across the JS boundary. Never send an executable plan.
+fn cell(value: AnyValue<'_>) -> Option<String> {
+    Some(match value {
+        AnyValue::Null => return None,
+        AnyValue::String(s) => s.to_owned(),
+        AnyValue::StringOwned(s) => s.to_string(),
+        AnyValue::Binary(bytes) => format!("{} bytes", bytes.len()),
+        AnyValue::BinaryOwned(bytes) => format!("{} bytes", bytes.len()),
+        AnyValue::Int64(v) => v.to_string(),
+        AnyValue::UInt64(v) => v.to_string(),
+        AnyValue::Float64(v) => v.to_string(),
+        other => other.to_string(),
+    })
+}

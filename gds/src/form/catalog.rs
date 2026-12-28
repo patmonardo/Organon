@@ -9,7 +9,7 @@ use super::FormServer;
 use crate::collections::dataset::core::catalog::{
     dataset_file_status, frame_components, DatasetCatalogSlot, DatasetFileStatus, DatasetSource,
 };
-use crate::collections::dataset::core::frame::FrameSchema;
+use crate::collections::dataset::core::catalog::{object_table, ObjectTable};
 use crate::collections::graphframe::SharedGraphStore;
 use crate::procedures::pipelines::{catalog::GmlCatalog, LocalPipelinesProcedureFacade};
 use crate::projection::eval::algorithm::algorithm;
@@ -143,27 +143,6 @@ enum Definition {
     Model {
         family: String,
     },
-}
-
-#[derive(Debug, Serialize, Deserialize)]
-struct ObjectTable {
-    name: String,
-    optional: bool,
-    open: bool,
-    columns: Vec<(String, String)>,
-}
-
-fn table(schema: FrameSchema, optional: bool) -> ObjectTable {
-    ObjectTable {
-        name: schema.name().to_owned(),
-        optional,
-        open: schema.is_open(),
-        columns: schema
-            .columns()
-            .iter()
-            .map(|(name, dtype)| (name.clone(), dtype.to_string()))
-            .collect(),
-    }
 }
 
 /// Shell Components use `shell.<name>`. Preserve the earlier Procedure spelling
@@ -330,12 +309,7 @@ impl FormCatalogSnapshot {
                 name: component.name.to_owned(),
                 definition: Definition::Component {
                     frame: component.frame.to_owned(),
-                    tables: component
-                        .required
-                        .into_iter()
-                        .map(|s| table(s, false))
-                        .chain(component.optional.into_iter().map(|s| table(s, true)))
-                        .collect(),
+                    tables: component.tables().map(|(s, optional)| object_table(s, optional)).collect(),
                     object_index: component.object_index.map(str::to_owned),
                 },
             }

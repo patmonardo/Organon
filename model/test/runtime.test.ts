@@ -243,7 +243,7 @@ it('keeps Runtime navigation and contracts readable without checkout access', as
   expect(html).toContain('Source location unavailable');
   expect(html).toContain('href="/runtime?method=agent.claim"');
   expect(html).toContain('href="/model?plugin=baseframe"');
-  expect(html).toContain('/studio/baseframe/collect');
+  expect(html).toContain('/applications/studio/baseframe/collect');
   expect(html).toContain('gds.collections.baseframe.collect');
   expect(html).toContain('/monitor?method=baseframe.collect');
   for (const { path } of runtimeModules) expect(html).toContain(path);

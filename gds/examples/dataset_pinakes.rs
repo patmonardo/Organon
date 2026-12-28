@@ -1,4 +1,4 @@
-//! Kernel curation of Studio's declared names. Read one graph on stdin.
+//! Kernel curation of Directory declarations. Read one graph on stdin.
 //! The judgment concerns name binding. Execution of a Widget is a different observation.
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -49,13 +49,9 @@ struct Directory {
 fn curate(directory: Directory, save: Option<&Path>) -> Result<Value> {
     let Directory { nodes, links } = directory;
     let entries: BTreeMap<_, _> = nodes.iter().map(|n| (n.id.as_str(), n)).collect();
-    let root = entries.get("/studio").ok_or("missing Studio")?;
-    if root.label != "Application"
-        || root.key != "studio"
-        || nodes.len() < 2
-        || entries.len() != nodes.len()
-    {
-        return Err("invalid Studio directory".into());
+    let root = entries.get("/").ok_or("missing Directory root")?;
+    if root.label != "Directory" || nodes.len() < 2 || entries.len() != nodes.len() {
+        return Err("invalid Directory".into());
     }
     let mut owned = BTreeSet::new();
     let mut documents = Vec::new();
@@ -67,8 +63,21 @@ fn curate(directory: Directory, save: Option<&Path>) -> Result<Value> {
         let valid = match link.kind.as_str() {
             "CONTAINS" => {
                 let compatible = match to.label.as_str() {
-                    "Plugin" => from.id == root.id,
-                    "Method" | "Component" | "Widget" | "Action" | "MVC" => from.label == "Plugin",
+                    // Only Directory entries can nest recursively. Each step
+                    // adds one path segment, so a detached cycle cannot own itself.
+                    "Directory" | "Application" => {
+                        from.label == "Directory"
+                            && (to.label != "Application" || from.id != root.id)
+                            && to.id.rsplit_once('/').is_some_and(|(parent, name)| {
+                                !name.is_empty() && parent == from.id.trim_end_matches('/')
+                            })
+                    }
+                    "Frame" => from.id == "/collections" && from.label == "Directory",
+                    "Operation" => matches!(from.label.as_str(), "Frame" | "Component"),
+                    "Component" => matches!(from.label.as_str(), "Frame" | "Plugin"),
+                    "Plugin" => from.label == "Application",
+                    "Method" => matches!(from.label.as_str(), "Application" | "Plugin"),
+                    "Widget" | "Action" | "MVC" => from.label == "Plugin",
                     _ => false,
                 };
                 compatible && owned.insert(&to.id)
@@ -85,7 +94,7 @@ fn curate(directory: Directory, save: Option<&Path>) -> Result<Value> {
         documents.push(serde_json::to_string(&(from, link, to))?);
     }
     if owned.len() + 1 != nodes.len() {
-        return Err("every Studio member needs exactly one owner".into());
+        return Err("every entry below the Directory root needs exactly one owner".into());
     }
     let corpus = Corpus::from_texts(&documents)?;
     let fileids: Vec<_> = corpus

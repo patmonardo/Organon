@@ -2,17 +2,15 @@ import { z } from 'zod';
 import type { CollectionScope } from '@organon/logic';
 import type { AgentApi } from '../../src/sdsl/agent.generated';
 import * as DF from '../../src/sdsl/dataframe';
-import { logic_frame } from '../../src/sdsl/logicframe';
 import { edge, graph_frame } from '../../src/sdsl/graphframe';
-import type { directoryFromApplications } from './entries';
-import { keyLimit } from './index';
+import { DirectoryKind, type DirectoryNode } from './schema';
 
 const row = z.object({
-  path: z.string(), key: z.string(), kind: z.string(), name: z.string(), parent: z.string().nullable(),
+  path: z.string(), key: z.string(), kind: DirectoryKind, name: z.string(), parent: z.string().nullable(),
 });
 
 export async function collectDirectory(
-  frames: AgentApi['collections'], scope: CollectionScope, { nodes }: ReturnType<typeof directoryFromApplications>,
+  frames: AgentApi['collections'], scope: CollectionScope, { nodes }: { nodes: DirectoryNode[] },
 ) {
   // Keep the exact paths as identities. Ordinals exist only inside this collection.
   const table = DF.tbl_def({
@@ -24,9 +22,12 @@ export async function collectDirectory(
   if (!data.ok) throw data.error;
   const rows = data.output.rows.map(r => row.parse(r));
   const ids = new Map(rows.map((r, i) => [r.path, i]));
-  if (ids.size !== nodes.length || rows.length !== nodes.length || nodes.some(n => !ids.has(n.id))) {
-    throw new Error('Directory paths changed during collection.');
-  }
+  if (ids.size !== nodes.length || rows.length !== nodes.length || nodes.some(n => {
+    const i = ids.get(n.id);
+    if (i === undefined) return true;
+    const r = rows[i];
+    return n.key !== r.key || n.label !== r.kind || n.name !== r.name || n.parent !== r.parent;
+  })) throw new Error('Directory entries changed during collection.');
   const edges = rows.flatMap(({ parent }, i) => {
     if (parent === null) return [];
     const owner = ids.get(parent);
@@ -34,22 +35,22 @@ export async function collectDirectory(
     return [edge(owner, i, 'CONTAINS')];
   });
   const graph = graph_frame([...ids.values()], edges).stream_relationships(['CONTAINS']);
-  const keys = logic_frame(rows.map(r => r.key), keyLimit).evaluate(['exists x.Long(x)']);
   const documents = rows.map(r => r.name);
-  const [topology, limits, corpus] = await Promise.all([
+  const [topology, corpus] = await Promise.all([
     frames.graphframe.collect({ ...scope, program: graph }),
-    frames.logicframe.collect({ ...scope, program: keys }),
     frames.logicframe.corpus.wordIndex({ ...scope, program: { documents } }),
   ]);
   if (!topology.ok) throw topology.error;
-  if (!limits.ok) throw limits.error;
   if (!corpus.ok) throw corpus.error;
 
   const owners = new Map(topology.output.rows.map(link => [link.targetNodeId, rows[link.sourceNodeId].path]));
+  if (owners.size !== edges.length || rows.some((r, i) => (owners.get(i) ?? null) !== r.parent)) {
+    throw new Error('Directory ownership changed during collection.');
+  }
   const { terms, positions } = corpus.output;
   return {
     source: data.source, profile: data.output.columns, graph: topology.output,
-    limit: limits.output, terms,
+    terms,
     entries: rows.map((r, i) => ({
       ...r, owner: owners.get(i), positions: positions[i],
     })),

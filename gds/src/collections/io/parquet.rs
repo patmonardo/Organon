@@ -26,6 +26,20 @@ pub fn read_table(path: &Path) -> Result<GDSDataFrame, PolarsError> {
     read_table_with_options(path, ParquetScanConfig::default())
 }
 
+/// Read a slice and its total row count from the same open file.
+pub(crate) fn read_page(
+    path: &Path,
+    offset: usize,
+    limit: usize,
+) -> Result<(GDSDataFrame, usize), PolarsError> {
+    use polars::prelude::{ParquetReader, SerReader};
+    let mut reader = ParquetReader::new(File::open(path)?);
+    let total = reader.num_rows()?;
+    let slice = (offset.min(total), limit.min(total.saturating_sub(offset)));
+    let page = reader.with_slice(Some(slice)).finish()?;
+    Ok((GDSDataFrame::new(page), total))
+}
+
 /// Read Parquet file metadata.
 pub fn read_metadata(path: &Path) -> Result<FileMetadata, PolarsError> {
     let mut file = File::open(path)?;

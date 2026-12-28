@@ -92,6 +92,20 @@ Shell registers `analytics.gql` for execution. The
 [control flow](../../../doc/OCULUS-CONTROL-FLOW.md#control-in-the-current-kernel)
 shows how native Statements and Dashboard queries reach this API.
 
+### The Directory Dataset
+
+The [Directory](../../../doc/DIRECTORY.md) stores its type declarations as a
+BaseFrame. The [writer](../../../examples/dataset_directory.rs) creates it
+once. [Populate](../../bin/directory_populate.rs) derives Models, Features,
+Plans and LogicFrame records from the declarations and Component sources.
+
+Read the saved declarations from Rust with the [discovery example](../../../examples/dataset_directory_discover.rs)
+or open the [Type System](../../../../model/examples/type-system/README.md).
+
+```sh
+cargo run -p gds --example dataset_directory_discover
+```
+
 ## Run a complete cognitive cycle
 
 Run the example from the repository root.

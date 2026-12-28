@@ -261,10 +261,18 @@ pub(super) fn inline_frame(inputs: Vec<InputColumn>) -> Result<GDSDataFrame, Str
 }
 
 pub(super) fn collect(program: Program) -> Result<Value, String> {
+    collect_checked(program, |_| Ok(()))
+}
+
+pub(super) fn collect_checked(
+    program: Program,
+    check: impl FnOnce(&GDSDataFrame) -> Result<(), String>,
+) -> Result<Value, String> {
     if program.steps.len() > 16 {
         return Err("Expected at most 16 steps".into());
     }
     let frame = inline_frame(program.columns)?;
+    check(&frame)?;
     let mut fields: Fields = frame
         .dataframe()
         .columns()

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { directoryEntries, methodHref } from './entries';
+import { directoryEntries, entryHref, methodHref } from './entries';
 import { mvcSources } from './code-map';
 import { registry } from './index';
 import { widgets } from './widgets';
@@ -15,7 +15,7 @@ type Relation = {
 // Directory paths distinguish e.g. a server action and a method with the same spelling.
 // Never add either the browser's search text or a result of a previous run to the input.
 export function studioDataset() {
-  const { root, entries } = directoryEntries(registry);
+  const { app, entries } = directoryEntries(registry);
   const nodes = new Map<string, Name>();
   const links: Relation[] = [];
   function connect(kind: Relation['kind'], source: string, target: string, declared: string, event = '') {
@@ -24,13 +24,22 @@ export function studioDataset() {
   function add(node: Name, parent?: string) {
     if (nodes.has(node.id)) throw new Error('Duplicate Studio path ' + node.id);
     nodes.set(node.id, node);
-    if (parent) connect('CONTAINS', parent, node.id, node.label === 'Plugin' ? root.id : node.key.split('.')[0]);
+    if (parent) {
+      const owner = nodes.get(parent);
+      if (!owner) throw new Error('Missing Directory owner ' + parent);
+      const declared = node.label === 'Plugin' ? app.id
+        : node.label === 'Directory' || node.label === 'Application' ? owner.key : node.key.split('.')[0];
+      connect('CONTAINS', parent, node.id, declared);
+    }
   }
   for (const entry of entries.values()) {
     const { path: id, label, id: key } = entry;
     switch (entry.label) {
+      case 'Directory':
+        add({ id, label, key, detail: entry.name, href: entryHref(id) }, entry.parent ?? undefined);
+        break;
       case 'Application':
-        add({ id, label, key, detail: entry.name, href: '/' });
+        add({ id, label, key, detail: entry.name, href: '/' }, entry.parent);
         break;
       case 'Plugin':
         add({ id, label, key, detail: entry.name, href: entry.plugin.href }, entry.parent);
@@ -47,7 +56,7 @@ export function studioDataset() {
     }
   }
   for (const widget of widgets) {
-    const parent = root.path + '/' + widget.owner;
+    const parent = app.path + '/' + widget.owner;
     const id = parent + '/widgets/' + widget.id;
     const key = widget.owner + '.' + widget.id;
     add({ id, label: 'Widget', key, detail: widget.name + ' · ' + widget.question,
@@ -58,14 +67,14 @@ export function studioDataset() {
         continue;
       }
       const [owner, action] = target.split('.');
-      const plugin = root.path + '/' + owner;
+      const plugin = app.path + '/' + owner;
       const path = plugin + '/actions/' + action;
       if (!nodes.has(path)) add({ id: path, label: 'Action', key: target, detail: 'Server action',
         href: '/runtime/source?file=' + encodeURIComponent('model/examples/studio/app/(controller)/' + owner + '/actions.ts') }, plugin);
       connect('HANDLES', id, path, target, event);
     }
     for (const method of widget.related) {
-      const path = root.path + '/' + method.replace('.', '/');
+      const path = app.path + '/' + method.replace('.', '/');
       if (nodes.get(path)?.label !== 'Method') throw new Error('Unknown Widget method ' + method);
       connect('RELATED', id, path, method);
     }

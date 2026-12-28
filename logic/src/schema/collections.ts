@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { collectionOperation } from './collection-operation';
+import { FrameComponentSchema, Oculus } from './oculus';
 import { GdsGraphFrameCallSchema } from './graphframe';
 import * as DataFrame from './dataframe';
 import * as BaseFrame from './baseframe';
@@ -30,9 +32,34 @@ export const GdsCollectionsOperations = {
 export const GdsLanguageOperations = LogicFrame.Language;
 export const GdsCorpusOperations = LogicFrame.Corpus;
 
+// Collect a Component's declarations, or check and query one supplied Object table.
+// The registered operation selects the owner. A program cannot select a folder.
+export const ComponentProgram = z.strictObject({
+  table: DataFrame.name.optional(),
+  field: DataFrame.name.optional(),
+  input: DataFrame.Program.optional(),
+}).refine(p => !p.input || !!p.table, 'Inline data needs a Component table');
+export const ComponentResult = FrameComponentSchema.safeExtend({ data: DataFrame.Result.optional() });
+
+function componentCollect<const N extends string>(name: N) {
+  return collectionOperation(`${name}.collect`, ComponentProgram, ComponentResult);
+}
+
+const { a: bf, u: mf, m: lf } = Oculus;
+export const GdsComponentCollectors = {
+  node: componentCollect(bf.logic.a), link: componentCollect(bf.logic.u), path: componentCollect(bf.logic.m),
+  model: componentCollect(mf.logic.a), feature: componentCollect(mf.logic.u), plan: componentCollect(mf.logic.m),
+  corpus: componentCollect(lf.logic.a), language: componentCollect(lf.logic.u), logic: componentCollect(lf.logic.m),
+} as const;
+
 export const GdsComponentOperations = [
-  { frame: 'logicframe', name: 'language', methods: Object.entries(GdsLanguageOperations) },
-  { frame: 'logicframe', name: 'corpus', methods: Object.entries(GdsCorpusOperations) },
+  ...Object.values(bf.logic).map(name => ({ frame: 'baseframe', name,
+    methods: Object.entries({ collect: GdsComponentCollectors[name] }) })),
+  ...Object.values(mf.logic).map(name => ({ frame: 'metaframe', name,
+    methods: Object.entries({ collect: GdsComponentCollectors[name] }) })),
+  { frame: 'logicframe', name: 'corpus', methods: Object.entries({ collect: GdsComponentCollectors.corpus, ...GdsCorpusOperations }) },
+  { frame: 'logicframe', name: 'language', methods: Object.entries({ collect: GdsComponentCollectors.language, ...GdsLanguageOperations }) },
+  { frame: 'logicframe', name: 'logic', methods: Object.entries({ collect: GdsComponentCollectors.logic }) },
 ] as const;
 
 export const GdsDirectCollectionCalls = [

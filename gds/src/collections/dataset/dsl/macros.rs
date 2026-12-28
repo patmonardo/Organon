@@ -14,6 +14,18 @@
 //! (`select!`, `filter!`, `sel!`, `expr!`, etc.), since `Dataset` exposes
 //! DataFrame-like methods.
 
+/// Declare a named, closed FrameSchema in column order.
+/// Declare fields as `frame_schema! { Schema { id: String, name: String, form: String } }`.
+#[macro_export]
+macro_rules! frame_schema {
+    ($name:ident { $($field:ident : $dtype:ident),+ $(,)? }) => {
+        $crate::collections::dataset::core::FrameSchema::closed(
+            stringify!($name),
+            [$( (stringify!($field), $crate::collections::dataframe::pl::DataType::$dtype) ),+],
+        )
+    };
+}
+
 /// IO shorthand for loading a `Dataset` from common formats.
 ///
 /// This keeps *format* vocabulary (`csv`, `parquet`, …) out of the core `ds!`

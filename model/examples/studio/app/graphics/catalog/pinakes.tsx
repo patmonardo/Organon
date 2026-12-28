@@ -45,7 +45,7 @@ function CatalogTree({ model, plugin, method, navigate, filtering, kernel }: {
   }, [plugin, method, expanded, sections]);
   return <nav ref={tree} aria-label="Catalog tree" className="max-h-80 space-y-2 overflow-y-auto p-3 @[54rem]/studio:max-h-[44rem]">
     <button onClick={() => navigate('/catalog')} aria-current={!plugin && !filtering && !kernel ? 'page' : undefined} className={item}>
-      <Squares2X2Icon className="size-5 text-blue-700" />{model.root.name}
+      <Squares2X2Icon className="size-5 text-blue-700" />{model.application.name}
       <span className="ml-auto text-xs text-slate-500">{model.plugins.length}</span>
     </button>
     {[...new Set(model.plugins.map(p => p.section))].map(section => <div key={section}>
@@ -162,7 +162,7 @@ export function CatalogWorkspace({ studio: model, kernel }: Workspace) {
   const source = params.get('source') ?? '';
   const method = model.methods.find(m => m.id === params.get('method'));
   const plugin = model.plugins.find(p => p.id === (method?.plugin ?? params.get('plugin')));
-  const path = method?.path ?? plugin?.path ?? model.root.path;
+  const path = method?.path ?? plugin?.path ?? model.application.path;
   const members = model.methods.filter(m => m.plugin === plugin?.id);
   const groups = methodGroups(model.methods);
   const set = params.get('set');
@@ -235,7 +235,7 @@ export function CatalogWorkspace({ studio: model, kernel }: Workspace) {
         </> : missing ? <p role="alert">This Directory entry is not installed. <button className={action} onClick={() => navigate('/catalog')}>Return to Directory</button></p>
         : plugin ? <>
           <nav aria-label="Directory path" className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
-            <button onClick={() => navigate('/catalog')} className="hover:text-blue-700">{model.root.name}</button>
+            <button onClick={() => navigate('/catalog')} className="hover:text-blue-700">{model.application.name}</button>
             <ChevronRightIcon className="size-3" /><button onClick={() => openPlugin(plugin.id)} className="hover:text-blue-700">{plugin.name}</button>
             {method && <><ChevronRightIcon className="size-3" /><span>{method.name}</span></>}
             <Link className={action + ' ml-auto'} href={entryHref(path)}>Open in Query <ArrowTopRightOnSquareIcon className="size-4" /></Link>
@@ -270,7 +270,7 @@ export function CatalogWorkspace({ studio: model, kernel }: Workspace) {
             <header className="relative isolate overflow-hidden rounded-xl bg-gradient-to-br from-[#101e40] via-[#183772] to-[#075878] p-5 text-white @[40rem]/studio:pr-48">
               <DirectorySeal directory={model} />
               <p className={eyebrow + ' text-teal-200'}>Application</p>
-              <h2 className="mt-1 text-2xl font-semibold tracking-tight">{model.root.name}</h2>
+              <h2 className="mt-1 text-2xl font-semibold tracking-tight">{model.application.name}</h2>
               <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-blue-100">
                 <span><strong className="text-white">{model.plugins.length}</strong> Plugins</span>
                 <button onClick={() => navigate('/catalog?set=all')} className="hover:underline"><strong className="text-white">{model.methods.length}</strong> methods</button>

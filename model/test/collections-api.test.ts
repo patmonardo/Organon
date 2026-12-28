@@ -83,3 +83,37 @@ it('checks Corpus word positions against each document, including identical sour
   await expect(run([[0, 0, 2], [0, 0, 3]])).rejects.toThrow(/span/);
   await expect(run([[0, 0, 3, 0, 0, 3], [0, 0, 3]])).rejects.toThrow(/span/);
 });
+
+it('routes all nine Component collectors independently of the Frame collectors', async () => {
+  const owners = {
+    BaseFrame: ['node', 'link', 'path'],
+    MetaFrame: ['model', 'feature', 'plan'],
+    LogicFrame: ['corpus', 'language', 'logic'],
+  };
+  const run = vi.fn((request: { model: { id: string } }) => {
+    const name = request.model.id.split('.')[2];
+    const frame = Object.keys(owners).find(k => owners[k as keyof typeof owners].includes(name));
+    return { ok: true, output: { type: 'component', name, frame, objectIndex: null, tables: [] } };
+  });
+  const { baseframe, metaframe, logicframe } = createAgentApi(mockKernel(run)).collections;
+  for (const component of [baseframe.node, baseframe.link, baseframe.path, metaframe.model,
+    metaframe.feature, metaframe.plan, logicframe.corpus, logicframe.language, logicframe.logic]) {
+    await expect(component.collect({ ...scope, program: { field: 'unknown' } })).resolves.toMatchObject({ ok: true });
+  }
+  expect(run.mock.calls.map(([call]) => call.model.id)).toEqual(Object.values(owners).flat()
+    .map(owner => 'gds.collections.' + owner + '.collect'));
+});
+
+it('checks the Component owner, table and projection against the submitted program', async () => {
+  const feature = { type: 'component', frame: 'MetaFrame', name: 'feature', objectIndex: null,
+    tables: [{ name: 'dependencies', optional: false, open: false, columns: [['node', 'str'], ['above', 'str']] }] };
+  const collect = (output: unknown) => createAgentApi(mockKernel(() => ({ ok: true, output })))
+    .collections.metaframe.feature.collect;
+  const program = { table: 'dependencies', field: 'above' };
+  await expect(collect(feature)({ ...scope, program })).resolves.toMatchObject({ ok: true, output: feature });
+  await expect(collect({ ...feature, name: 'plan' })({ ...scope, program })).rejects.toThrow(/owner/);
+  await expect(collect(feature)({ ...scope, program: { field: 'invalid' } })).rejects.toThrow(/selection/);
+  const input = DF.tbl_def({ node: DF.str(['b']), above: DF.str(['a']) });
+  await expect(collect(feature)({ ...scope, program: { input } })).rejects.toThrow(/table/);
+  await expect(collect(feature)({ ...scope, program: { ...program, input } })).rejects.toThrow(/data/);
+});

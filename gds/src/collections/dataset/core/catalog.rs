@@ -5,7 +5,7 @@
 //! family/split registry used by examples and planning code.
 
 use once_cell::sync::OnceCell;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
@@ -31,6 +31,34 @@ pub(crate) struct FrameComponent {
     pub required: Vec<FrameSchema>,
     pub optional: Vec<FrameSchema>,
     pub object_index: Option<&'static str>,
+}
+
+impl FrameComponent {
+    pub(crate) fn tables(&self) -> impl Iterator<Item = (&FrameSchema, bool)> {
+        self.required.iter().map(|s| (s, false))
+            .chain(self.optional.iter().map(|s| (s, true)))
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub(crate) struct ObjectTable {
+    name: String,
+    optional: bool,
+    open: bool,
+    columns: Vec<(String, String)>,
+}
+
+pub(crate) fn object_table(schema: &FrameSchema, optional: bool) -> ObjectTable {
+    ObjectTable {
+        name: schema.name().to_owned(),
+        optional,
+        open: schema.is_open(),
+        columns: schema
+            .columns()
+            .iter()
+            .map(|(name, dtype)| (name.clone(), dtype.to_string()))
+            .collect(),
+    }
 }
 
 /// Preserve the order of both triads when a client filters the catalog.

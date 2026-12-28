@@ -394,8 +394,8 @@ Collection crosses into the Kernel. The three panels give the names to
 look for at each boundary.
 
 ```text
-Directory path               Plugin API          Kernel model
-/studio/baseframe/collect → baseframe.collect → gds.collections.baseframe.collect
+Directory path                            Plugin API          Kernel model
+/applications/studio/baseframe/collect → baseframe.collect → gds.collections.baseframe.collect
 ```
 
 [Catalog → Workspace](http://localhost:3000/catalog?method=baseframe.collect)
@@ -451,8 +451,8 @@ This host runs trusted TypeScript in process, with no sandbox or dedicated daemo
 
 1. Open Monitor and connect the Kernel wire. Resolve `baseframe.collect` as
    an **Action**. BaseFrame returns two paths. MetaFrame selects
-   `/studio/baseframe/actions/collect`. Switch to **Method** to select
-   `/studio/baseframe/collect`. Follow the resolved path to its registered
+   `/applications/studio/baseframe/actions/collect`. Switch to **Method** to select
+   `/applications/studio/baseframe/collect`. Follow the resolved path to its registered
    destination. Neither lookup invokes the target.
 2. Try a missing key. BaseFrame returns zero rows and Pinakes skips MetaFrame.
 3. **Verify Directory** checks the complete Dataset against the installed
@@ -471,8 +471,8 @@ Restarting Studio clears them. A CLI invocation has its own process and lifetime
 Studio builds the
 [graph](app/data/pinakes/dataset.ts) from installed Plugins, local Components,
 methods, MVC source paths, Widgets and their declared actions. Paths distinguish
-the API method `/studio/baseframe/collect` from the server action
-`/studio/baseframe/actions/collect`. Open the Method to inspect its Catalog entry or the Action to read its source.
+the API method `/applications/studio/baseframe/collect` from the server action
+`/applications/studio/baseframe/actions/collect`. Open the Method to inspect its Catalog entry or the Action to read its source.
 
 Build the [Rust study](../../../gds/examples/dataset_pinakes.rs) from the
 workspace root. Run the optional CLI commands from the Studio directory.
@@ -509,10 +509,10 @@ mode each Shell workflow step and each Algorithms method requires.
 The CLI reads the Kernel catalog. A match establishes that the Kernel lists that mode. It says nothing about permission or success at runtime.
 
 Open [Catalog → Tools → Query](http://localhost:3000/catalog?view=gql).
-**Entries** starts at `/studio`. Choose [Algorithms](http://localhost:3000/catalog?view=gql&entry=/studio/algorithms)
+**Entries** starts at `/`. Open **Applications**, then **Studio**. Choose [Algorithms](http://localhost:3000/catalog?view=gql&entry=/applications/studio/algorithms)
 and then **pageRank**. The first query follows `CONTAINS` down to the methods.
 The second follows it back to the parent Plugin. The [Directory paths](app/data/pinakes/entries.ts)
-come from installed declarations. A path such as `/studio/algorithms/pageRank`
+come from installed declarations. A path such as `/applications/studio/algorithms/pageRank`
 and its API name `algorithms.pageRank` identify the same method in different ways.
 
 **Registry** follows each Plugin to its methods via `PROVIDES`. **Coverage**

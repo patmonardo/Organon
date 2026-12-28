@@ -35,7 +35,10 @@ export default function Catalog({ model, route }: { model: Workspace | Directory
           <h1 className="text-3xl font-semibold tracking-tight">Catalog</h1>
         </div>
       </div>
-      <nav aria-label="Catalog views">
+      <nav aria-label="Catalog views" className="flex flex-wrap items-center gap-4">
+        {process.env.NODE_ENV === 'development' &&
+          <a href="http://127.0.0.1:3387/models" className="text-sm font-medium text-blue-700 hover:underline"
+            target="_blank" rel="noopener noreferrer">Type System ↗</a>}
         {mode === 'dataset'
           ? <FrameTools tools={{ ...tools, dataset: 'Directory Dataset' }} mode={mode} open={open}/>
           : <FrameTools tools={tools} mode={mode} open={open}/>}

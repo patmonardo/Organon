@@ -32,9 +32,10 @@
 //! again, [`Resumed::restore`] runs it over new data under the Persistent Model, and
 //! [`FrameFolder::replay`] runs the whole stream over a new source.
 //!
-//! `lf/` is populated for stages written with [`FrameFolder::write_logic_frame`].
+//! Standalone Component objects use `base.*` files in their owning Frame.
+//! [`FrameFolder::collect`] reconstructs one of them without consulting history.
 
-use super::idea::{check_owner, IMAGE, OCULUS};
+use super::idea::{check_owner, FrameIdea, IMAGE, OCULUS};
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -324,6 +325,14 @@ pub struct StageEntry {
 #[derive(Debug, Clone)]
 pub struct FrameFolder {
     frame: PathBuf,
+    model_key: Option<String>,
+}
+
+/// A saved table with zero rows is still a Page with its column types.
+pub enum ComponentTable {
+    AbsentComponent,
+    OmittedOptionalTable,
+    Page { total: usize, base: Box<BaseFrame> },
 }
 
 /// A checked, read-only view of a persisted dot. Build it with
@@ -410,7 +419,16 @@ impl std::fmt::Display for FrameInspection {
 impl FrameFolder {
     /// Open the `.frame/` folder of `dot`, laying it out if it is not there yet.
     pub fn open(dot: impl AsRef<Path>) -> Result<Self, FrameFolderError> {
-        let frame = dot.as_ref().join(FRAME_DIR);
+        Self::open_folder(dot.as_ref(), true)
+    }
+
+    /// Open a saved Dataset without creating or repairing any part of its layout.
+    pub fn open_existing(dot: impl AsRef<Path>) -> Result<Self, FrameFolderError> {
+        Self::open_folder(dot.as_ref(), false)
+    }
+
+    fn open_folder(dot: &Path, create: bool) -> Result<Self, FrameFolderError> {
+        let frame = dot.join(FRAME_DIR);
         let manifest = frame.join("frame.parquet");
         if manifest.exists() {
             let found = parquet::read_table(&manifest)?;
@@ -435,6 +453,8 @@ impl FrameFolder {
                     reason: "the stored layout does not match its version".into(),
                 });
             }
+        } else if !create {
+            return Err(FrameFolderError::Missing { path: manifest });
         } else {
             let rows = layout_rows();
             for (level, component) in &rows {
@@ -452,7 +472,7 @@ impl FrameFolder {
             )?;
             parquet::write_table(&manifest, &GDSDataFrame::new(table))?;
         }
-        Ok(Self { frame })
+        Ok(Self { frame, model_key: None })
     }
 
     /// The `.frame/` directory.
@@ -460,20 +480,59 @@ impl FrameFolder {
         &self.frame
     }
 
-    fn file(&self, frame: &str, folder: &str, stage: usize, extension: &str) -> PathBuf {
-        self.frame
-            .join(frame)
-            .join(folder)
-            .join(format!("{stage:04}.{extension}"))
+    // Standalone Components and numbered history share the Component codecs.
+    // Their filenames are disjoint, including indexed Path object tables.
+    fn prefix(stage: Option<usize>) -> String {
+        match stage {
+            Some(index) => format!("{index:04}."),
+            None => "base.".into(),
+        }
     }
 
-    /// Physical Object Frames of one Component at one stage. Other stages
-    /// share the directory, so discovery is restricted to this stage prefix.
-    fn concept_frame_files<D: ConceptDriver>(&self, level: &str, stage: usize) -> Result<Vec<PathBuf>, FrameFolderError> {
-        let anchor = self.file(level, D::COMPONENT, stage, "plan.parquet");
-        let directory = anchor.parent().expect("Component directory");
-        if !directory.exists() { return Ok(Vec::new()); }
-        let prefix = format!("{stage:04}.");
+    /// Select a named standalone Model, Feature and Plan together. The default
+    /// MetaFrame, numbered history, BaseFrame and LogicFrame keep their paths.
+    /// Selecting a key never creates files.
+    pub fn for_model(&self, key: &str) -> Result<Self, FrameFolderError> {
+        if key.is_empty() || key.len() > 128 ||
+            !key.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-')) {
+            return Err(FrameError::refused("model", "invalid Model key").into());
+        }
+        Ok(Self { frame: self.frame.clone(), model_key: Some(key.into()) })
+    }
+
+    /// Discover additional standalone Models without reading their tables.
+    pub fn model_keys(&self) -> Result<Vec<String>, FrameFolderError> {
+        let mut keys = Vec::new();
+        for entry in fs::read_dir(self.frame.join("mf/model"))? {
+            let entry = entry?;
+            if !entry.file_type()?.is_dir() { continue; }
+            let key = entry.file_name().to_string_lossy().into_owned();
+            if !self.for_model(&key)?.concept_frame_files::<ModelFrames>("mf", None)?.is_empty() {
+                keys.push(key);
+            }
+        }
+        keys.sort();
+        Ok(keys)
+    }
+
+    fn component_directory(&self, level: &str, folder: &str, stage: Option<usize>) -> PathBuf {
+        let directory = self.frame.join(level).join(folder);
+        match (&self.model_key, level, stage) {
+            (Some(key), "mf", None) => directory.join(key),
+            _ => directory,
+        }
+    }
+
+    fn file(&self, frame: &str, folder: &str, stage: impl Into<Option<usize>>, extension: &str) -> PathBuf {
+        let stage = stage.into();
+        self.component_directory(frame, folder, stage).join(format!("{}{extension}", Self::prefix(stage)))
+    }
+
+    fn concept_frame_files<D: ConceptDriver>(&self, level: &str, stage: impl Into<Option<usize>>) -> Result<Vec<PathBuf>, FrameFolderError> {
+        let stage = stage.into();
+        let directory = self.component_directory(level, D::COMPONENT, stage);
+        if !directory.try_exists()? { return Ok(Vec::new()); }
+        let prefix = Self::prefix(stage);
         let mut files = Vec::new();
         for entry in fs::read_dir(directory)? {
             let entry = entry?;
@@ -719,12 +778,16 @@ impl FrameFolder {
     fn write_concept_files<D: ConceptDriver>(
         &self,
         level: &str,
-        stage: usize,
+        stage: impl Into<Option<usize>>,
         concept: &D,
     ) -> Result<ConceptPrint, FrameFolderError> {
+        let stage = stage.into();
         // Only frames that read back are written: a Component never leaves on disk what it could not read.
         check_owner::<D>(level)?;
         let frames = concept.frames()?;
+        if self.model_key.is_some() && level == "mf" && stage.is_none() {
+            fs::create_dir_all(self.component_directory(level, D::COMPONENT, stage))?;
+        }
         for (name, frame) in frames.bases() {
             parquet::write_table(
                 &self.file(level, D::COMPONENT, stage, &format!("{name}.parquet")),
@@ -781,6 +844,14 @@ impl FrameFolder {
         &self,
         level: &str,
         stage: usize,
+    ) -> Result<ConceptFrames, FrameFolderError> {
+        self.component_tables::<D>(level, Some(stage))
+    }
+
+    fn component_tables<D: ConceptDriver>(
+        &self,
+        level: &str,
+        stage: Option<usize>,
     ) -> Result<ConceptFrames, FrameFolderError> {
         check_owner::<D>(level)?;
         let mut frames = ConceptFrames::new();
@@ -1045,6 +1116,79 @@ impl FrameFolder {
     /// The Features' deferred computation of a stage's source, before the Plan.
     pub fn read_lazyframe(&self, stage: usize) -> Result<GDSLazyFrame, FrameFolderError> {
         Ok(self.read_concept::<Link>("bf", stage)?.into_lazyframe())
+    }
+
+    fn component_level<D: ConceptDriver>() -> Result<&'static str, FrameError> {
+        FrameIdea::of::<D>().map(|idea| idea.level)
+            .ok_or_else(|| FrameError::refused(D::COMPONENT, "expected an Oculus Component"))
+    }
+
+    /// Save one standalone Component using its own driver. No stage is created.
+    pub fn store_component<D: ConceptDriver>(&self, component: &D) -> Result<(), FrameFolderError> {
+        self.write_concept_files(Self::component_level::<D>()?, None, component)?;
+        Ok(())
+    }
+
+    /// Read only this Component's standalone tables and reconstruct its typed object.
+    /// Missing tables are errors even if a numbered stage exists.
+    pub fn collect<D: ConceptDriver>(&self) -> Result<D, FrameFolderError> {
+        let frames = self.component_tables::<D>(Self::component_level::<D>()?, None)?;
+        Ok(D::from_frames(&frames)?)
+    }
+
+    /// Distinguish an absent standalone Component from a partial or invalid one.
+    pub fn collect_optional<D: ConceptDriver>(&self) -> Result<Option<D>, FrameFolderError> {
+        if self.concept_frame_files::<D>(Self::component_level::<D>()?, None)?.is_empty() {
+            return Ok(None);
+        }
+        self.collect::<D>().map(Some)
+    }
+
+    /// Read one declared standalone table without loading the Component's
+    /// other tables or interpreting its stored computation. Use collect::<D>()
+    /// for the full object and its cross-table checks.
+    pub fn table_page<D: ConceptDriver>(
+        &self,
+        name: &str,
+        offset: usize,
+        limit: usize,
+    ) -> Result<ComponentTable, FrameFolderError> {
+        let level = Self::component_level::<D>()?;
+        let (schema, optional) = D::schemas().into_iter().map(|s| (s, false))
+            .chain(D::optional_schemas().into_iter().map(|s| (s, true)))
+            .find(|(s, _)| s.name() == name)
+            .ok_or_else(|| FrameError::refused(D::COMPONENT, format!("unknown table {name}")))?;
+        let path = self.file(level, D::COMPONENT, None, &format!("{}.parquet", schema.name()));
+        if !path.try_exists()? {
+            if self.concept_frame_files::<D>(level, None)?.is_empty() {
+                return Ok(ComponentTable::AbsentComponent);
+            }
+            if optional {
+                return Ok(ComponentTable::OmittedOptionalTable);
+            }
+            return Err(FrameFolderError::Missing { path });
+        }
+        let (rows, total) = parquet::read_page(&path, offset, limit)?;
+        schema.check(&rows).map_err(|ground| FrameError::Schema {
+            concept: D::COMPONENT.to_owned(), frame: name.to_owned(), ground,
+        })?;
+        Ok(ComponentTable::Page { total, base: Box::new(BaseFrame::of(rows)) })
+    }
+
+    /// Store a standalone BaseFrame without a Plan round or stage record.
+    pub fn store_base(&self, base: &BaseFrame) -> Result<(), FrameFolderError> {
+        self.store_component(base.node())?;
+        self.store_component(base.link())?;
+        self.store_component(base.path())
+    }
+
+    /// Reopen the Dataset's standalone BaseFrame without consulting history.
+    pub fn load_base(&self) -> Result<BaseFrame, FrameFolderError> {
+        Ok(BaseFrame::from_components(
+            self.collect::<Node>()?,
+            self.collect::<Link>()?,
+            self.collect::<BasePath>()?,
+        ))
     }
 
     /// Reconstruct the Base's Node, Link, and Path for a saved stage.

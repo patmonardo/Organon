@@ -8,7 +8,7 @@ const panel = 'min-w-0 rounded-xl border border-slate-200 bg-white p-4';
 
 export function Dataset({ model }: { model: DatasetModel }) {
   const [filter, setFilter] = useState('');
-  const [focus, select] = useState('/studio/baseframe/collect');
+  const [focus, select] = useState('/');
   const data = model.dataset;
   if (!data) return <p role="alert" className={panel}>{model.error}</p>;
   const names = new Map(data.names.map(n => [n.id, n]));

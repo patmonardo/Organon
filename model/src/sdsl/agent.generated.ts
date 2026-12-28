@@ -2,13 +2,14 @@
 import { createLogicApi, type KernelPort } from '@organon/logic';
 import { agentOperation, formResults } from './agent-operation';
 import { bindCollect } from '../execution/direct-collect';
+import { componentCollect } from '../execution/component';
 import { collect as dataframe } from '../execution/dataframe';
 import { collect as baseframe } from '../execution/baseframe';
 import { collect as metaframe } from '../execution/metaframe';
 import { collect as logicframe } from '../execution/logicframe';
 import { collect as graphframe } from '../execution/graphframe';
-import * as language from '../execution/language';
 import * as corpus from '../execution/corpus';
+import * as language from '../execution/language';
 
 export function createAgentApi(port: KernelPort) {
   const logic = createLogicApi(port);
@@ -22,16 +23,43 @@ export function createAgentApi(port: KernelPort) {
     },
     collections: {
       dataframe: { collect: bindCollect(port, dataframe) },
-      baseframe: { collect: bindCollect(port, baseframe) },
-      metaframe: { collect: bindCollect(port, metaframe) },
+      baseframe: {
+        collect: bindCollect(port, baseframe),
+        node: {
+          collect: bindCollect(port, componentCollect('node')),
+        },
+        link: {
+          collect: bindCollect(port, componentCollect('link')),
+        },
+        path: {
+          collect: bindCollect(port, componentCollect('path')),
+        },
+      },
+      metaframe: {
+        collect: bindCollect(port, metaframe),
+        model: {
+          collect: bindCollect(port, componentCollect('model')),
+        },
+        feature: {
+          collect: bindCollect(port, componentCollect('feature')),
+        },
+        plan: {
+          collect: bindCollect(port, componentCollect('plan')),
+        },
+      },
       logicframe: {
         collect: bindCollect(port, logicframe),
+        corpus: {
+          collect: bindCollect(port, componentCollect('corpus')),
+          wordIndex: bindCollect(port, corpus.wordIndex),
+        },
         language: {
+          collect: bindCollect(port, componentCollect('language')),
           tokenize: bindCollect(port, language.tokenize),
           parse: bindCollect(port, language.parse),
         },
-        corpus: {
-          wordIndex: bindCollect(port, corpus.wordIndex),
+        logic: {
+          collect: bindCollect(port, componentCollect('logic')),
         },
       },
       graphframe: { collect: bindCollect(port, graphframe) },

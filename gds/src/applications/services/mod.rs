@@ -2,6 +2,8 @@
 
 pub mod applications_dispatch;
 pub mod collections_dispatch;
+#[cfg(feature = "node")]
+pub mod directory_node;
 pub mod context;
 pub(super) mod form_dispatch;
 pub mod logging;

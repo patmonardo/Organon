@@ -2,8 +2,8 @@
 
 The [Catalog reboot plan](doc/catalog-reboot.md) records how to separate
 Directory, Catalog, Runtime and Monitor from Studio.
-Run [Pinakes independently](examples/pinakes/README.md)
-to inspect a Directory lookup through BaseFrame and MetaFrame.
+Open the standalone [Type System](examples/type-system/README.md) to inspect
+the Directory’s types, Models, Features and Plans.
 
 Start in the [Workbench](workbench/README.md). Its Relation Study and Suppliers
 use the same [TypeScript Application Generator](src/generator/application/idea.ts).

@@ -114,7 +114,7 @@ export function HostInspector({ initial, method }: { initial: ApplicationStatus;
               </label>
               <label className="text-sm font-medium">Node label
                 <select className={field} value={label} onChange={e => { setLabel(e.target.value); setResult(undefined); }}>
-                  {['Action', 'Method', 'Widget', 'Plugin', 'Application', 'Component', 'MVC'].map(n => <option key={n}>{n}</option>)}
+                  {['Action', 'Method', 'Widget', 'Plugin', 'Directory', 'Application', 'Component', 'MVC'].map(n => <option key={n}>{n}</option>)}
                 </select>
               </label>
               <button disabled={!key.trim()} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60">Resolve</button>

@@ -20,7 +20,9 @@ export const frameContracts = Object.entries(GdsCollectionsOperations).map(([fra
 export const runtimeContracts = [
   ...frameContracts,
   ...GdsComponentOperations.flatMap(({ frame, methods }) =>
-    methods.map(([method, { call }]) =>
+    // A Component collector is an Agent operation. Only methods exposed by
+    // the Studio Plugin belong to its runtime contract.
+    methods.filter(([method]) => method !== 'collect').map(([method, { call }]) =>
       contract('collections', call.shape.op.value, frame, [pluginMethodId(frame, method)]))),
   ...Object.entries(algorithmResults).map(([method, result]) =>
     contract('algorithms', result.shape.algorithm.value, 'algorithms', [pluginMethodId('algorithms', method)])),

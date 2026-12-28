@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { keyLimit } from './schema';
 import * as BF from '../../src/sdsl/baseframe';
 import * as MF from '../../src/sdsl/metaframe';
 import type { AgentApi } from '../../src/sdsl/agent.generated';
@@ -6,10 +7,23 @@ import type { CollectionScope } from '@organon/logic';
 
 export const identity = { id: 'pinakes', name: 'Pinakes' } as const;
 
+// Optional declaration for the standalone server’s Directory methods.
+export const resolveName = { id: 'resolve', name: 'Resolve a name' } as const;
+export const collectNames = { id: 'collect', name: 'Collect Directory' } as const;
+export const inspectSchema = { id: 'schema', name: 'Inspect a schema' } as const;
+export const application = {
+  ...identity, methods: [resolveName, collectNames, inspectSchema],
+  requires: [
+    '/collections/baseframe/collect', '/collections/metaframe/collect',
+    '/collections/dataframe/collect',
+    '/collections/logicframe/corpus/wordIndex', '/collections/graphframe/collect',
+  ],
+} as const;
+
 type Directory = { nodes: { id: string; key: string; label: string }[] };
 type Frames = Pick<AgentApi['collections'], 'baseframe' | 'metaframe'>;
 const entry = z.object({ path: z.string(), kind: z.string() });
-export const keyLimit = 160;
+
 export const lookup = z.strictObject({ key: z.string().trim().min(1).max(keyLimit), label: z.string().trim().min(1).max(64) });
 
 // The host supplies the declarations. A running instance retains the Directory,
@@ -19,12 +33,12 @@ export function pinakes<D extends Directory>(read: () => D) {
     ...identity,
     activate() {
       const directory = read();
-      const { nodes } = directory;
-      const graph = BF.knowledge_graph(BF.tbl_def({
-        id: BF.str(nodes.map(n => n.id)), label: BF.str(nodes.map(n => n.label)), key: BF.str(nodes.map(n => n.key)),
-      }));
-
       async function resolve(frames: Frames, scope: CollectionScope, query: z.input<typeof lookup>) {
+        // Capture one snapshot for both Frames even if registrations change during collection.
+        const { nodes } = directory;
+        const graph = BF.knowledge_graph(BF.tbl_def({
+          id: BF.str(nodes.map(n => n.id)), label: BF.str(nodes.map(n => n.label)), key: BF.str(nodes.map(n => n.key)),
+        }));
         const { key, label } = lookup.parse(query);
         const path = BF.matching(BF.node('n').with_property('key', key));
         const program = BF.gql_return(graph, path,

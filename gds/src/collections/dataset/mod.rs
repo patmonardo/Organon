@@ -63,6 +63,7 @@
 pub mod base_frame;
 pub mod core;
 pub mod corpus;
+pub mod directory;
 pub mod dsl;
 pub mod feature;
 pub mod lab;

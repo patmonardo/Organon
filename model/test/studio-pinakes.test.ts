@@ -115,14 +115,16 @@ it('keeps the GQL pattern fixed when a Directory listing is omitted', () => {
 
 it('walks the installed Directory one level at a time in either direction', () => {
   const tree = directoryEntries(registry);
-  const root = entryStudy(tree, '/studio');
-  expect(root.expected).toEqual(registry.map(p => ({ entry: p.id, path: '/studio/' + p.id })));
+  const root = entryStudy(tree, '/');
+  expect(root.expected).toEqual([{ entry: 'applications', path: '/applications' }]);
+  expect(entryStudy(tree, '/applications').expected).toEqual([{ entry: 'studio', path: '/applications/studio' }]);
+  expect(entryStudy(tree, '/applications/studio').expected).toEqual(registry.map(p => ({ entry: p.id, path: '/applications/studio/' + p.id })));
   expect(root.program.path.links[0]).toMatchObject({ kind: 'CONTAINS', direction: 'outgoing' });
-  const plugin = entryStudy(tree, '/studio/catalog');
-  expect(plugin.expected).toContainEqual({ entry: 'catalog.grammar', path: '/studio/catalog/grammar' });
-  const owner = entryStudy(tree, '/studio/catalog/grammar');
+  const plugin = entryStudy(tree, '/applications/studio/catalog');
+  expect(plugin.expected).toContainEqual({ entry: 'catalog.grammar', path: '/applications/studio/catalog/grammar' });
+  const owner = entryStudy(tree, '/applications/studio/catalog/grammar');
   expect(owner.program.path.links[0].direction).toBe('incoming');
-  expect(owner.expected).toEqual([{ entry: 'catalog', path: '/studio/catalog' }]);
+  expect(owner.expected).toEqual([{ entry: 'catalog', path: '/applications/studio/catalog' }]);
   expect(parseScript(owner.script)).toEqual(owner.program);
   expect(owner.program.nodes).toEqual(root.program.nodes);
   expect(owner.program.links).toEqual(root.program.links);
@@ -132,7 +134,7 @@ it('walks the installed Directory one level at a time in either direction', () =
 it('derives each installed Plugin, Component and method under both chart strategies', () => {
   const words = pinakesLexicon(registry);
   for (const entry of directoryEntries(registry).entries.values()) {
-    if (entry.label === 'Application') continue;
+    if (!('plugin' in entry)) continue;
     for (const mode of ['Bottom up', 'Top down'] as const) {
       const chart = parseName(words, entry.id, mode);
       expect(chart.readings, entry.id).toHaveLength(1);
@@ -169,10 +171,10 @@ it('loads the installed Directory and distinguishes a Widget action from the sam
   for (const path of directoryEntries(registry).entries.keys()) expect(ids.has(path), path).toBe(true);
   expect(graph.nodes.filter(n => n.label === 'MVC')).toHaveLength(3 * registry.length);
   expect(graph.nodes.filter(n => n.key === 'baseframe.collect').map(n => n.label)).toEqual(['Method', 'Action']);
-  expect(ids.has('/studio/baseframe/widgets/directory')).toBe(false);
-  const links = graph.links.filter(l => l.source === '/studio/catalog/widgets/directory');
-  expect(links).toContainEqual(expect.objectContaining({ kind: 'HANDLES', target: '/studio/baseframe/actions/collect' }));
-  expect(links).toContainEqual(expect.objectContaining({ kind: 'RELATED', target: '/studio/baseframe/collect' }));
+  expect(ids.has('/applications/studio/baseframe/widgets/directory')).toBe(false);
+  const links = graph.links.filter(l => l.source === '/applications/studio/catalog/widgets/directory');
+  expect(links).toContainEqual(expect.objectContaining({ kind: 'HANDLES', target: '/applications/studio/baseframe/actions/collect' }));
+  expect(links).toContainEqual(expect.objectContaining({ kind: 'RELATED', target: '/applications/studio/baseframe/collect' }));
   expect(new Set(graph.links.map(l => l.id)).size).toBe(graph.links.length);
   for (const link of graph.links) {
     expect(ids.has(link.source) && ids.has(link.target), link.id).toBe(true);
@@ -196,8 +198,8 @@ it.skipIf(!existsSync(native))('replays Pinakes in Oculus, saves its Frames and 
     expect(verifyDataset(graph, reply)).toEqual(actual);
     reply.rows[0].witness = reply.rows[1].witness;
     expect(() => verifyDataset(graph, reply)).toThrow(/Inconsistent Directory binding/);
-    const link = graph.links.find(l => l.kind === 'CONTAINS' && l.target === '/studio/model/inspect')!;
-    link.source = '/studio/logic';
+    const link = graph.links.find(l => l.kind === 'CONTAINS' && l.target === '/applications/studio/model/inspect')!;
+    link.source = '/applications/studio/logic';
     const changed = verifyDataset(graph, run(graph));
     expect(changed.all).toBe(false);
     expect(changed.rows.filter(r => !r.agrees)).toMatchObject([{ declared: 'model', resolved: 'logic' }]);
@@ -219,8 +221,8 @@ it.skipIf(!existsSync(cli))('shares one Pinakes activation across two real Frame
     const requests = Promise.all([resolve('Method'), resolve('Action')]);
     await expect(app.deactivate()).rejects.toThrow(/busy/);
     const [method, action] = await requests;
-    expect(method.matches).toEqual([{ kind: 'Method', path: '/studio/baseframe/collect' }]);
-    expect(action.matches).toEqual([{ kind: 'Action', path: '/studio/baseframe/actions/collect' }]);
+    expect(method.matches).toEqual([{ kind: 'Method', path: '/applications/studio/baseframe/collect' }]);
+    expect(action.matches).toEqual([{ kind: 'Action', path: '/applications/studio/baseframe/actions/collect' }]);
     expect(host.inspect()[0].events.filter(e => e.action === 'Activate' && e.outcome === 'completed')).toHaveLength(1);
     await app.deactivate();
     expect(app.status().state).toBe('inactive');
@@ -235,7 +237,7 @@ it.skipIf(!existsSync(cli))('checks the generated Directory grammar against Rust
   try {
     const api = studioApi({ host: 'localhost' });
     const words = pinakesLexicon(registry);
-    const names = [...directoryEntries(registry).entries.values()].filter(e => e.parent).map(e => e.id);
+    const names = [...directoryEntries(registry).entries.values()].filter(e => 'plugin' in e).map(e => e.id);
     for (const text of [...names, 'catalog.unknown', 'catalog-grammar', 'baseframe.grammar']) {
       const chart = parseName(words, text, 'Bottom up');
       const result = await api.logicframe.parse(grammarProgram(words, text));
@@ -247,14 +249,15 @@ it.skipIf(!existsSync(cli))('checks the generated Directory grammar against Rust
 }, 30000);
 
 it('rejects unknown and duplicate Directory paths', () => {
-  expect(() => entryStudy(directoryEntries(registry), '/studio/unknown')).toThrow(/Unknown Directory path/);
+  expect(() => entryStudy(directoryEntries(registry), '/applications/studio/unknown')).toThrow(/Unknown Directory path/);
   expect(() => directoryEntries([...registry, registry[0]])).toThrow(/Duplicate Directory path/);
 });
 
 it('compiles editable Directory GQL to the same programs as the original BF scripts', () => {
   const entries = directoryEntries(registry);
   for (const study of [
-    entryStudy(entries, '/studio'), entryStudy(entries, '/studio/algorithms/pageRank'),
+    entryStudy(entries, '/'), entryStudy(entries, '/applications'),
+    entryStudy(entries, '/applications/studio'), entryStudy(entries, '/applications/studio/algorithms/pageRank'),
     registrationStudy(registry), coverageStudy(pinakes(catalog)), coverageStudy(pinakes(catalog, 'wcc@stream')),
   ]) expect(parseGql(study.gql, study.program)).toEqual(study.program);
 
@@ -329,7 +332,7 @@ it('joins declared API methods to Directory paths and only runs installed Direct
   expect(examples.map(e => e.id)).toEqual(['dataframe.collect', 'baseframe.collect', 'metaframe.collect',
     'logicframe.collect', 'graphframe.collect']);
   expect(frameExample('unknown.collect')).toBeUndefined();
-  expect(methods.find(m => m.id === 'baseframe.collect')?.path).toBe('/studio/baseframe/collect');
+  expect(methods.find(m => m.id === 'baseframe.collect')?.path).toBe('/applications/studio/baseframe/collect');
   expect(methods.find(m => m.id === 'baseframe.compile')?.contracts).toEqual([]);
   expect(methods.find(m => m.id === 'analytics.query')?.contracts).toContainEqual({
     api: 'Form Evaluation', model: 'gds.form_eval.preview',
@@ -337,9 +340,9 @@ it('joins declared API methods to Directory paths and only runs installed Direct
 });
 
 it('accounts for each declared method once on both axes of the Catalog map and matrix', () => {
-  const { plugins, methods, root } = methodCatalog();
+  const { plugins, methods, application } = methodCatalog();
   const sources = directorySources(methods);
-  expect(plugins.map(p => p.path)).toEqual(registry.map(p => root.path + '/' + p.id));
+  expect(plugins.map(p => p.path)).toEqual(registry.map(p => application.path + '/' + p.id));
   expect(sources.reduce((n, source) => n + source.count, 0)).toBe(methods.length);
   for (const plugin of plugins) {
     const owned = methods.filter(m => m.plugin === plugin.id);
@@ -350,7 +353,7 @@ it('accounts for each declared method once on both axes of the Catalog map and m
   }
   expect(methods.filter(m => m.source === 'Recording')).toEqual([]);
   expect(methods.filter(m => m.plugin === 'baseframe').map(m => m.id)).toEqual(['baseframe.compile', 'baseframe.collect']);
-  expect(findMethods(methods, '/studio/baseframe/collect', '').map(m => m.id)).toEqual(['baseframe.collect']);
+  expect(findMethods(methods, '/applications/studio/baseframe/collect', '').map(m => m.id)).toEqual(['baseframe.collect']);
 });
 
 it('separates a shared method name from a shared Kernel contract', () => {

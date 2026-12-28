@@ -7,47 +7,13 @@ Catalog should be able to tell **who supplied these entries, for which scope,
 and when they were read**. A person closing Studio should still be able to
 read the same source from another client.
 
-## First independent application experiment
+## Independent Directory reader
 
-Before rebuilding Studio at the repository root, use [Pinakes](../examples/pinakes/index.ts)
-to find out what a second application needs. Keep the existing Studio and
-Workbench available for comparison. The proposed Catalog landing page below
-is still pending.
-
-Follow the [Pinakes expository example](../examples/pinakes/README.md)
-to run the application and trace a word through the five Frames.
-
-The Ocular API question is how a client should carry document identity,
-byte positions and graph endpoints across calls. Today Pinakes makes that
-connection in memory by path and row position. A search recollects all
-declarations. The inline graph and quantified claim each accept at most
-256 nodes or documents. There is no saved index or persistent graph.
-
-The [Directory list](../src/graphics/list/directory.tsx) accepts display
-data and links from its caller. Pinakes supplies the links, the application
-host and the lookup. Model supplies the Widget, the host implementation,
-the Frame APIs and the [CLI transport](../src/execution/kernel-cli.ts).
-Studio uses the same [path builder](../examples/pinakes/entries.ts) for
-its own declarations. Pinakes can run without importing either prior app.
-
-For a separate compatibility check, pass trusted generated declarations
-at startup. The command executes these TypeScript modules locally.
-
-```sh
-PINAKES_PORT=3388 node_modules/.bin/tsx model/examples/pinakes/server.tsx \
-  model/workbench/app/components.ts model/examples/studio/app/components.ts
-```
-
-On port 3388, resolve `relation-study` as a Plugin and `catalog.grammar` as
-a Component. Restart without the Studio module and repeat. Only the Workbench
-path should remain from those two queries. This changes the startup inputs.
-It does not uninstall a Plugin or modify a database.
-
-**Open questions for the new Studio.** Can a second application reuse one
-interactive Widget with its own action bindings? Can it install and remove a
-Plugin independently of the Directory? This experiment reads declarations
-in memory. It provides no persisted registration, runtime withdrawal or
-service discovery.
+The [Type System](../examples/type-system/README.md) opens the saved
+[Oculus Directory](../../gds/doc/DIRECTORY.md) through the Rust Node addon.
+It presents the type declarations and their stored Models, Features and Plans.
+The [Pinakes application](../examples/pinakes/index.ts) remains a separate
+experiment for application declarations.
 
 ## Where the confusion starts
 
@@ -61,8 +27,11 @@ The [Studio adapter](../examples/studio/app/data/pinakes/entries.ts) supplies
 Studio's identity and registry to the shared path builder. The
 [host](../examples/studio/app/server/applications.ts) gives Pinakes only
 [studioDataset](../examples/studio/app/data/pinakes/dataset.ts). This explains
-why everything starts at `/studio`. Those paths identify one application's
-declarations. They say nothing about other applications or current availability.
+why Studio's own inspector sees only the `/applications/studio` branch below
+`/applications`. Its paths identify local declarations. For example,
+`/applications/studio/baseframe/collect` is a Plugin method that can call
+the operation at `/collections/baseframe/collect`. Neither path establishes
+runtime availability.
 
 ## Stop adding unsupported claims now
 

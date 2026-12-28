@@ -40,6 +40,14 @@ a realized document Feature as a unary relation and evaluates quantified claims.
 snapshot and streams relationships by type. The named [GraphFrame commands](graph/mod.rs)
 remain separate and can reuse catalog state.
 
+The [Component collector](direct/component.rs) also serves Node, Link, Path,
+Model, Feature, Plan, Corpus, Language and Logic. For example,
+`agent.collections.metaframe.feature.collect({ ...scope, program: { field: 'node_id' } })`
+returns Feature's matching table declarations. Supply `table` and `input`
+to validate an inline table before filtering or projecting its rows.
+For a typed object saved in a Dataset, use the Rust
+[`FrameFolder::collect` reader](../../../doc/DIRECTORY.md#what-does-a-component-declare-and-what-has-it-stored).
+
 The Agent can call the same method independently of Studio.
 
 ```ts
