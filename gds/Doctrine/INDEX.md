@@ -15,7 +15,7 @@ Oculus brings three Frames together in an Organon Dataset.
 ### [Open a Dataset](EXEMPLARS/dataset/000-open-a-dataset.md)
 
 The [Rust example](../examples/dataset_directory.rs) asks for the fields of
-`/schemas/Field`. In the [saved Dataset](../fixtures/collections/dataset/directory/),
+`/schemas/Field`. In the [saved Dataset](../fixtures/dataset/directory/),
 the field named `position` has a position of its own. Replaying the Path must
 return the same three fields in the same order.
 

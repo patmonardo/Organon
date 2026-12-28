@@ -34,7 +34,8 @@ the claim; the example executes it; the fixture preserves its evidence.
 
 The new examples must therefore document namespaces directly. Every example
 should name the namespace it is exercising and persist fixtures under the same
-short stem.
+short stem. Split at the first underscore to get the two fixture folders.
+For example, `dataset_directory.rs` uses `fixtures/dataset/directory/`.
 
 Rules:
 
@@ -60,10 +61,10 @@ the immediate register body. Dataset is the mediated semantic controller.
 
 | Root | Role | Example Prefix | Fixture Prefix |
 |---|---|---|---|
-| `form` | PureForm, ProgramFeature, principle-gated return | `form_*` | `fixtures/collections/form/<example-stem>` |
-| `shell` | unified protocol over immediate and mediated registers | `shell_*` | `fixtures/collections/shell/<example-stem>` |
-| `dataframe` | executable Frame:Series::Expr body | `dataframe_*` | `fixtures/collections/dataframe/<example-stem>` |
-| `dataset` | mediated Dataset grammar and artifact production | `dataset_*` | `fixtures/collections/dataset/<example-stem>` |
+| `form` | PureForm, ProgramFeature, principle-gated return | `form_*` | `fixtures/form/<name>` |
+| `shell` | unified protocol over immediate and mediated registers | `shell_*` | `fixtures/shell/<name>` |
+| `dataframe` | executable Frame:Series::Expr body | `dataframe_*` | `fixtures/dataframe/<name>` |
+| `dataset` | mediated Dataset grammar and artifact production | `dataset_*` | `fixtures/dataset/<name>` |
 
 These roots must match across Doctrine exemplars, references, runnable examples,
 and fixtures. Do not create a combined DataFrame/Dataset authority. DataFrame
@@ -163,13 +164,9 @@ Every normative namespace needs one of three coverage states:
 | `planned` | Doctrine names the namespace and assigns an example stem |
 | `external` | textual DSL or external adapter example, explicitly marked |
 
-The initial spine covers the three folds:
-
-| Fold | Example | Fixture Root | State |
-|---|---|---|---|
-| `Frame:Series::Expr` | `dataframe_intuition.rs` | `fixtures/collections/dataframe/dataframe_intuition` | `covered` |
-| `Model:Feature::Plan` | `dataset_mf_model_feature_plan.rs` | `fixtures/collections/dataset/dataset_model_feature_plan` | `covered` |
-| `Corpus:LM::SemDataset` | `dataset_sem_meta_pipeline.rs` | `fixtures/collections/dataset/dataset_sem_meta_pipeline` | `covered` |
+The Directory study covers the Dataset namespace with
+[`dataset_directory.rs`](../../../examples/dataset_directory.rs) and its
+[fixture](../../../fixtures/dataset/directory/).
 
 Remaining namespace examples should be added in small batches, with Doctrine
 and fixtures updated together.

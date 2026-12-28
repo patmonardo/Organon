@@ -489,9 +489,7 @@ DataFrame -> TaskFrame through shell_ -> proc_ -> eval_
 The shell track is the center of that mediation because it binds declarative
 plan language to procedure runtime and then publishes an eval-readable return.
 
-Primary artifact root for this path:
-
-- `gds/fixtures/collections/shell/shell_compute_protocol`
+The archived shell study used `gds/fixtures.old/collections/shell/shell_compute_protocol`.
 
 ## Runnable Modes
 
@@ -525,16 +523,16 @@ Mode intent:
 - `cheap-shell`: built-in low-cost version of `shell`
 - `cheap-example <name>`: built-in low-cost single-example run
 
-Each run also emits a session map artifact:
-
-- `gds/fixtures/collections/doctrine/doctrine_workbench_session/00-session-map.txt`
+The legacy Workbench modes keep their session map outside the fixtures,
+under `$XDG_STATE_HOME/organon/doctrine/00-session-map.txt` (by default
+`~/.local/state/organon/doctrine/00-session-map.txt`).
 
 ## Budget Controls
 
 To reduce repeated compile cost:
 
-- default behavior prebuilds examples once per run and then executes binaries directly
-- set `DOCTRINE_WORKBENCH_BUILD=0` to skip prebuild and run existing binaries only
+- Cargo builds each selected example on demand
+- set `DOCTRINE_WORKBENCH_BUILD=0` to skip compilation and run existing binaries only
 - set `DOCTRINE_WORKBENCH_REFRESH=0` to skip artifact listing output
 
 Examples:

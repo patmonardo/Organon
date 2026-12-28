@@ -8,7 +8,10 @@ use std::{env, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dataset = env::args_os().nth(1).map(PathBuf::from).unwrap_or_else(|| {
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/collections/dataset/directory")
+        let fixture = env!("CARGO_CRATE_NAME").replacen('_', "/", 1);
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("fixtures")
+            .join(fixture)
     });
 
     // Give the Directory a persistent BaseFrame. Never replace an existing one.

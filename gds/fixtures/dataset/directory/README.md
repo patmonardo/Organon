@@ -4,7 +4,7 @@ A Directory lists the fields of a Schema in declaration order.
 Where does it keep that order? In a field named `position`.
 
 Ask the Directory to describe [Field](/schemas/Field) itself.
-The [Rust example](../../../../examples/dataset_directory.rs) follows
+The [Rust example](../../../examples/dataset_directory.rs) follows
 `HAS_FIELD` from the Schema to each Field, then `OF_TYPE` to its type.
 
 ## Expected answer

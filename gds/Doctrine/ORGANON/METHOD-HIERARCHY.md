@@ -46,7 +46,9 @@ It also defines the rationale for a Doctrine First Methodology, whose operationa
 
 5. Fixtures
 
-- Location: `gds/fixtures/collections/**`
+Split the example name at its first underscore. The fixture for
+`dataset_directory.rs` lives in `gds/fixtures/dataset/directory/`.
+
 - Role: persisted evidence and replay artifacts.
 - Rule: fixtures are evidence, not replacement doctrine.
 

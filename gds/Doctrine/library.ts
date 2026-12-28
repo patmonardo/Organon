@@ -4,13 +4,14 @@ import { fileURLToPath } from 'node:url';
 
 const gds = fileURLToPath(new URL('../', import.meta.url));
 export const index = '/Doctrine/INDEX.md';
-export const example = '/examples/dataset_directory.rs';
-export const fixture = '/fixtures/collections/dataset/directory/README.md';
+const name = 'dataset_directory';
+export const example = '/examples/' + name + '.rs';
+export const fixture = '/fixtures/' + name.replace('_', '/') + '/README.md';
 export const dataset = join(gds, dirname(fixture));
 export const exemplar = '/Doctrine/EXEMPLARS/dataset/000-open-a-dataset.md';
 export const types = '/schemas/Field';
 export const typeRoute = /^\/(schemas|models)(\/|$)/;
-export const results = '/results/dataset_directory';
+export const results = '/results/' + name;
 const folders = ['ORGANON', 'EXEMPLARS', 'REFERENCES', ''];
 
 // Only Doctrine texts and the three sources linked from the Organon guide.

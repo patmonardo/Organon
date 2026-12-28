@@ -1,11 +1,42 @@
 import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { documents, example, exemplar, fixture, guide, index, listings, readDocument, results, types } from './library.js';
 import { Reader } from './reader.js';
 import { Study } from './study.js';
 
 const paths = documents();
+
+test('each example has one two-level fixture folder, split at the first underscore', () => {
+  const gds = fileURLToPath(new URL('../', import.meta.url));
+  const expected = [];
+  for (const file of readdirSync(join(gds, 'examples'), { withFileTypes: true })) {
+    if (file.isDirectory() && !existsSync(join(file.parentPath, file.name, 'main.rs'))) continue;
+    if (file.isFile() && !file.name.endsWith('.rs')) continue;
+    const name = file.name.replace(/\.rs$/, '');
+    assert.match(name, /^[^_]+_.+$/, `Expected <group>_<name> in examples/${file.name}`);
+    expected.push(name.replace('_', '/'));
+  }
+
+  const actual = [];
+  const entries = (path: string) => readdirSync(join(gds, 'fixtures', path), { withFileTypes: true });
+  for (const group of entries('')) {
+    assert.ok(group.isDirectory(), `Unexpected fixtures/${group.name}`);
+    for (const item of entries(group.name)) {
+      const path = group.name + '/' + item.name;
+      assert.ok(item.isDirectory(), `Expected a fixture folder at fixtures/${path}`);
+      for (const child of entries(path)) {
+        assert.ok(child.isFile() || (child.isDirectory() && child.name === '.frame'),
+          `Unexpected third level at fixtures/${path}/${child.name}`);
+      }
+      actual.push(path);
+    }
+  }
+  assert.deepEqual(actual.sort(), expected.sort());
+});
 
 test('the first Dataset study connects the source, fixture, results and Type System', () => {
   const page = renderToStaticMarkup(<>
@@ -25,7 +56,7 @@ test('the Organon guide opens its sources and section anchors', () => {
   assert.doesNotMatch(text, /## Method and history/);
   const html = renderToStaticMarkup(<Reader path={index} text={text} paths={paths} />);
   assert.match(html, /href="\/examples\/dataset_directory.rs"/);
-  assert.match(html, /href="\/fixtures\/collections\/dataset\/directory\/README.md"/);
+  assert.match(html, /href="\/fixtures\/dataset\/directory\/README.md"/);
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
     const [path, fragment] = href.split('#');
     assert.ok(paths.has(path), path);

@@ -51,39 +51,6 @@ apply_cheap_mode() {
   refresh_flag="0"
 }
 
-prepare_examples() {
-  if [[ "$build_flag" == "1" ]]; then
-    echo
-    echo "== Doctrine Workbench Build =="
-    echo "prebuilding gds examples once for this session"
-    cargo +stable build -p gds --examples
-  else
-    echo
-    echo "== Doctrine Workbench Build =="
-    echo "skipped (DOCTRINE_WORKBENCH_BUILD=0)"
-  fi
-}
-
-run_one_example() {
-  local example_name="$1"
-  require_current_example "$example_name"
-  local example_bin="target/debug/examples/${example_name}"
-
-  echo
-  echo "-> ${example_name}"
-
-  if [[ -x "$example_bin" ]]; then
-    "$example_bin"
-  elif [[ "$build_flag" == "0" ]]; then
-    echo "missing binary: ${example_bin}" >&2
-    echo "run once with DOCTRINE_WORKBENCH_BUILD=1 to build examples" >&2
-    exit 1
-  else
-    # Fallback if a binary was not emitted for any reason.
-    cargo +stable run -p gds --example "${example_name}"
-  fi
-}
-
 run_examples() {
   local title="$1"
   shift
@@ -91,12 +58,12 @@ run_examples() {
   echo
   echo "== Doctrine Workbench: ${title} =="
   for example_name in "$@"; do
-    run_one_example "$example_name"
+    (run_manual_example "$example_name")
   done
 }
 
 write_session_map() {
-  local session_root="gds/fixtures/collections/doctrine/doctrine_workbench_session"
+  local session_root="${XDG_STATE_HOME:-$HOME/.local/state}/organon/doctrine"
   local session_file="${session_root}/00-session-map.txt"
   mkdir -p "$session_root"
 
@@ -109,11 +76,8 @@ write_session_map() {
     echo "hierarchy: Doctrine -> References -> Exemplars -> Examples -> Fixtures"
     echo "mediation: DataFrame -> TaskFrame through shell_ -> proc_ -> eval_"
     echo
-    echo "artifact roots:"
-    echo "- gds/fixtures/collections/shell/shell_compute_protocol"
-    echo "- gds/fixtures/collections/eval/eval_shell_taskframe_projection"
-    echo "- gds/fixtures/task/workbench/taskframe_shell_model_feature_plan"
-    echo "- gds/fixtures/procedures/032-pathfinding-procedure-facade"
+    echo "fixture roots:"
+    find gds/fixtures -mindepth 2 -maxdepth 2 -type d | sort
   } > "$session_file"
 
   echo
@@ -124,12 +88,7 @@ write_session_map() {
 print_artifacts() {
   echo
   echo "== Doctrine Workbench Artifacts =="
-  find gds/fixtures -maxdepth 5 -type f \
-    \( -path "*collections/shell/shell_compute_protocol*" \
-    -o -path "*collections/eval/eval_shell_taskframe_projection*" \
-    -o -path "*task/workbench/taskframe_shell_model_feature_plan*" \
-    -o -path "*procedures/032-pathfinding-procedure-facade*" \) \
-    | sort
+  find gds/fixtures -mindepth 3 -maxdepth 3 -type f | sort
 }
 
 list_examples() {
@@ -218,7 +177,6 @@ case "$mode" in
     exit 2
     ;;
   quick)
-    prepare_examples
     run_examples \
       "Quick Orientation (DataFrame -> TaskFrame)" \
       "dataframe_intuition" \
@@ -227,7 +185,6 @@ case "$mode" in
     ;;
   cheap)
     apply_cheap_mode
-    prepare_examples
     run_examples \
       "Cheap Orientation (DataFrame -> TaskFrame)" \
       "dataframe_intuition" \
@@ -235,7 +192,6 @@ case "$mode" in
       "shell_compute_protocol"
     ;;
   mediation)
-    prepare_examples
     run_examples \
       "Mediation Spine (shell_ -> proc_ -> eval_)" \
       "shell_compute_protocol" \
@@ -244,7 +200,6 @@ case "$mode" in
     ;;
   cheap-mediation)
     apply_cheap_mode
-    prepare_examples
     run_examples \
       "Cheap Mediation Spine (shell_ -> proc_ -> eval_)" \
       "shell_compute_protocol" \
@@ -252,7 +207,6 @@ case "$mode" in
       "eval_shell_taskframe_projection"
     ;;
   shell)
-    prepare_examples
     run_examples \
       "Shell Canonical Slice" \
       "shell_model_first" \
@@ -262,7 +216,6 @@ case "$mode" in
     ;;
   cheap-shell)
     apply_cheap_mode
-    prepare_examples
     run_examples \
       "Cheap Shell Canonical Slice" \
       "shell_model_first" \
@@ -271,7 +224,6 @@ case "$mode" in
       "shell_compute_protocol"
     ;;
   full)
-    prepare_examples
     run_examples \
       "Systematic Spine (Doctrine -> Runnable Evidence)" \
       "dataset_dsl_frame" \
@@ -301,7 +253,6 @@ case "$mode" in
       exit 1
     fi
 
-    prepare_examples
     run_examples \
       "Single Example (${target_example})" \
       "$target_example"
@@ -314,7 +265,6 @@ case "$mode" in
     fi
 
     apply_cheap_mode
-    prepare_examples
     run_examples \
       "Cheap Single Example (${target_example})" \
       "$target_example"
