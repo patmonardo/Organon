@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { addonPath, openRustDirectory } from '../examples/type-system/rust-directory';
+import { addonPath, openRustDirectory } from './rust-directory.js';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 const writer = fileURLToPath(new URL('../../target/debug/examples/dataset_directory', import.meta.url));

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { ModelReading, RustReading } from './rust-directory';
+import type { ModelReading, RustReading } from './rust-directory.js';
 
 export function Type({ entry, reading }: {
   entry: RustReading; reading?: ModelReading;

@@ -2,6 +2,8 @@ packages:
   - logic
   - model
   - agent
+  - gds/Directory
+  - gds/Doctrine
   - logic/examples
   - model/workbench
   - model/examples/business-dashboard

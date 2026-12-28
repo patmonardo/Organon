@@ -8,7 +8,7 @@ only if it can distinguish the alternatives.
 
 Start with the [DataFrame lesson](http://127.0.0.1:3000/dataframe) **Price
 an order** or read its [recording](../../../fixtures.old/collections/dataframe/dataframe_nested.json).
-A plain roll costs $2. A seeded roll costs $3. The new
+A plain roll costs \$2. A seeded roll costs \$3. The new
 [RustScript study](../../../examples.old/dataframe_type_judgment.rs) keeps the
 first order and adds an order with one of each variety.
 
@@ -21,8 +21,8 @@ let seeded = orders.column("seeded")?;
 let named = plain.mul(2_i64)?.add(seeded.mul(3_i64)?)?;
 ```
 
-Read the second order first. We know the total is $5. Can this observation
-tell us which variety costs $3?
+Read the second order first. We know the total is \$5. Can this observation
+tell us which variety costs \$3?
 
 ## LazyFrame · Replace names with positions
 
@@ -67,8 +67,8 @@ assert_eq!(expected.resolve(&field)?, DataType::Int64);
 
 | Plain | Seeded | By name | Prices [2, 3] | Prices [3, 2] |
 |---:|---:|---:|---:|---:|
-| 1 | 1 | $5 | $5 | $5 |
-| 2 | 1 | $7 | $7 | $8 |
+| 1 | 1 | \$5 | \$5 | \$5 |
+| 2 | 1 | \$7 | \$7 | \$8 |
 
 For counts `p` and `s`, the swapped total minus the intended total is
 `(3p + 2s) − (2p + 3s) = p − s`. Every order with equal counts conceals

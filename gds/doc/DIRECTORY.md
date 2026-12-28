@@ -1,6 +1,6 @@
 # The Organon Directory
 
-Open the [Type System](../../model/examples/type-system/README.md) and choose
+Open the [Type System](../Directory/README.md) and choose
 [Models](http://127.0.0.1:3387/models). Type System reads one saved table,
 `.frame/mf/model/base.model.parquet`, for every Model in the Dataset. Choose the ID `/schemas/Field` to see how a
 type declaration and a Model work together.

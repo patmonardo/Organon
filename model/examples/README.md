@@ -2,13 +2,11 @@
 
 | Project | Purpose |
 | --- | --- |
-| [Type System](type-system/README.md) | Read the Oculus Directory from its saved `.frame` through Rust. |
 | [Studio](studio/README.md) | Explore the Kernel through Plugins and widgets. |
 
-Start the Directory reader from `model/examples/type-system` with `tsx server.tsx`.
-The [setup guide](type-system/README.md) covers the Rust addon and Dataset.
+The [Directory reader](../../gds/Directory/README.md) and [Doctrine](../../gds/Doctrine/README.md) are standalone GDS tools.
 
-From the repository root, `corepack pnpm check:examples` checks Type System types and verifies Studio's generated Runtime and Plugins.
+From the repository root, `corepack pnpm check:examples` verifies Studio's generated Runtime and Plugins.
 
 [Business Dashboard](business-dashboard/README.md) is a legacy installation.
 Its generator is archived and its Contact design is absent. Keep any local

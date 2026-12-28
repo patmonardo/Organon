@@ -1,17 +1,23 @@
-# GDS Doctrine — Index and Navigation
+# Index · Organon and the earlier curriculum
 
-Welcome. This is the Doctrine of the GDS Knowledge Agent system. It is the constitution
-of the platform.
+[Organon](#organon) · [Method](#method-and-history) · [Exemplars](#the-exemplars-the-core-curriculum) · [References](#the-references)
 
----
+## Organon
 
-## Oculus
+Oculus brings three Frames together in an Organon Dataset.
 
-**How does the Directory describe a Field?** The [Rust study](../examples/dataset_directory.rs)
-opens a saved Directory, asks for the fields of `/schemas/Field`, then
-replays the Path. The field named `position` has a position of its own.
-The [Dataset](../fixtures/collections/dataset/directory/) records the graph
-that answers the question.
+| Frame | Components | Question |
+| --- | --- | --- |
+| BaseFrame | Node · Link · Path | How was this result computed? |
+| MetaFrame | Model · Feature · Plan | What determines its form? |
+| LogicFrame | Corpus · Language · Logic | What grounds the judgment? |
+
+### [Open a Dataset](EXEMPLARS/dataset/000-open-a-dataset.md)
+
+The [Rust example](../examples/dataset_directory.rs) asks for the fields of
+`/schemas/Field`. In the [saved Dataset](../fixtures/collections/dataset/directory/),
+the field named `position` has a position of its own. Replaying the Path must
+return the same three fields in the same order.
 
 ```sh
 cargo run -p gds --example dataset_directory
@@ -19,34 +25,25 @@ cargo run -p gds --example dataset_directory
 
 | Question | Reading |
 | --- | --- |
-| What does each of the nine Components do? | [Oculus, §2](OCULUS/Oculus.md#2-frame-dataframe-and-the-three-frames) |
+| What does each of the nine Components do? | [Oculus, §2](ORGANON/Oculus.md#2-frame-dataframe-and-the-three-frames) |
 | How does a graph query become a replayable result? | [Node, Link and Path](REFERENCES/dataset/baseframe.md) |
 | Why is Plan the middle term in Path : Plan and Plan : Logic? | [The Turning of the Two Wheels](../doc/ABSOLUTE-IDEA.md#planlogic-and-the-turning-of-the-two-wheels) |
-| What distinguishes a Plan from its realization? | [Vijñāna, Plan, and manodhātu](OCULUS/oculus-metaframe-handoff.md#vijñāna-plan-and-manodhātu) |
+| What distinguishes a Plan from its realization? | [Vijñāna, Plan, and manodhātu](ORGANON/oculus-metaframe-handoff.md#vijñāna-plan-and-manodhātu) |
 | How far does a refusal travel? | [Exemplar 038](EXEMPLARS/dataset/038-feature-dependencies.md) |
 | What ties a judgment to a document? | [Exemplar 040](EXEMPLARS/dataset/040-language-witness.md) |
 
-The earlier curriculum remains below. Its example commands refer to the
-[archived sources](../examples.old/) and [recordings](../fixtures.old/).
-Only [current examples](../examples/) are Cargo targets. Some earlier
-texts use `SemDataset` for the end of the pipeline. The current LogicFrame
-has Corpus, Language and Logic.
-
 ## Method and history
 
-1. [FOUNDING-CHARTER.md](FOUNDING-CHARTER.md) — Why the Doctrine exists and what it replaces
-2. [PRINCIPLE-FOUNDATION.md](PRINCIPLE-FOUNDATION.md) — The high principle in one page
-3. [WORKBENCH.md](WORKBENCH.md) — [Shell manual](WORKBENCH.md#shell-manual) and [BaseFrame collection](WORKBENCH.md#the-baseframe-collection)
-4. [METHOD-HIERARCHY.md](METHOD-HIERARCHY.md) — Canonical Doctrine -> References -> Exemplars -> Examples -> Fixtures hierarchy
-5. [WORKBENCH-SERVER.md](WORKBENCH-SERVER.md) — Server-side app direction for the Workbench
+[Founding Charter](ORGANON/FOUNDING-CHARTER.md) · [The High Principle](ORGANON/PRINCIPLE-FOUNDATION.md) · [Doctrinal Method](ORGANON/METHOD-HIERARCHY.md)
 
-For a speculative visit to an Organon classroom, read
-[The apostrophe survives](OCULUS/the-apostrophe-survives.md), an essay on
-SML, RSX, RustScript and the Logic of Experience.
+The [Workbench](WORKBENCH.md) includes the [Shell manual](WORKBENCH.md#shell-manual)
+and the [BaseFrame collection](WORKBENCH.md#the-baseframe-collection).
+[The apostrophe survives](ORGANON/the-apostrophe-survives.md) explores SML, RSX
+and RustScript through a classroom story.
 
-Then study the exemplars in order (see section below).
-
----
+**Earlier curriculum.** The following studies describe an earlier design.
+Their examples and fixtures were archived. Older texts use `SemDataset`
+where the current account discusses LogicFrame.
 
 ## The High Principle
 
@@ -420,19 +417,6 @@ without marshaling. This is where Principle is evaluated and Concept is permitte
 3. Is provenance preserved?
 4. Is the ZeroCopy boundary still clean?
 5. Does it read as Doctrine, or as scattered notes?
-
----
-
-## Archived Documentation
-
-The previous `/gds/doc` directory contained ~100 scattered working notes, proposals, and
-project-specific reviews. These have been archived in `doc_archive/` with an index.
-
-If you are looking for old documentation:
-
-- See `doc_archive/INDEX.md` for a mapping of old doc names to new Doctrine locations
-- Most old docs have been distilled into exemplars or reference docs
-- Some old docs are project-specific and have been kept as-is in the archive
 
 ---
 

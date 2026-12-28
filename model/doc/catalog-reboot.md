@@ -9,7 +9,7 @@ read the same source from another client.
 
 ## Independent Directory reader
 
-The [Type System](../examples/type-system/README.md) opens the saved
+The [Type System](../../gds/Directory/README.md) opens the saved
 [Oculus Directory](../../gds/doc/DIRECTORY.md) through the Rust Node addon.
 It presents the type declarations and their stored Models, Features and Plans.
 The [Directory application](../src/execution/application-directory.ts) resolves names in application declarations supplied by the host.

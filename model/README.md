@@ -2,7 +2,7 @@
 
 The [Catalog reboot plan](doc/catalog-reboot.md) records how to separate
 Directory, Catalog, Runtime and Monitor from Studio.
-Open the standalone [Type System](examples/type-system/README.md) to inspect
+Open the standalone [Type System](../gds/Directory/README.md) to inspect
 the Directory’s types, Models, Features and Plans.
 
 Start in the [Workbench](workbench/README.md). Its Relation Study and Suppliers
@@ -42,10 +42,10 @@ the generated unique constraint for Studio.
 | Generated MVC Components | [SDSL Idea](workbench/idea.ts), [TypeScript templates](src/generator/template/typescript.ts) and [regeneration guide](workbench/README.md#one-application-and-its-generated-components) |
 | Workbench home | [Model declaration](workbench/app/model/workbench.ts), [component bindings](workbench/app/view/workbench.ts) and [Workbench Builder](src/generator/scaffold/workbench.ts) |
 | Generator graphics | [Zod declarations](src/schema/graphic.ts), [View template](src/generator/template/graphic.ts) and [Workbench relation study](workbench/app/model/relation-study.ts) |
-| Oculus Directory | [Type System](examples/type-system/README.md) |
+| Oculus Directory | [Type System](../gds/Directory/README.md) |
 | Studio name resolution | [Directory](src/execution/application-directory.ts) |
 | Shared React components and theme | [Model Graphics](src/graphics/README.md) and [Zod Shapes](src/schema) |
-| Doctrine studies | [Doctrine](../gds/Doctrine/INDEX.md#oculus) |
+| Doctrine studies | [Doctrine](../gds/Doctrine/INDEX.md#organon) |
 
 ## Which TypeScript sources participate?
 

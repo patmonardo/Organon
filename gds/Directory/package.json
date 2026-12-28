@@ -1,0 +1,29 @@
+{
+  "name": "@organon/directory",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./reader": "./rust-directory.ts",
+    "./view": "./view.tsx",
+    "./style.css": "./style.css"
+  },
+  "scripts": {
+    "start": "tsx server.tsx",
+    "watch": "tsx watch server.tsx",
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.15.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

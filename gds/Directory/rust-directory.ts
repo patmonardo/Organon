@@ -39,7 +39,7 @@ const savedModel = z.object({
 });
 
 export const addonPath = process.env.ORGANON_GDS_NODE ||
-  fileURLToPath(new URL('../../../target/debug/gds.node', import.meta.url));
+  fileURLToPath(new URL('../../target/debug/gds.node', import.meta.url));
 
 export const datasetFolder = process.env.ORGANON_DIRECTORY ||
   join(homedir(), '.local', 'share', 'organon', 'directory');

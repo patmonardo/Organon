@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { ComponentReading, ViewLinks } from './component';
-import type { ComponentResult, ComponentView, RustReading } from './rust-directory';
+import { ComponentReading, ViewLinks } from './component.js';
+import type { ComponentResult, ComponentView, RustReading } from './rust-directory.js';
 
 const primary: Record<string, string> = {
   node: 'properties', link: 'properties', path: 'plan',

@@ -1,0 +1,28 @@
+{
+  "name": "@organon/doctrine",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx server.tsx",
+    "watch": "tsx watch server.tsx",
+    "build": "tsc",
+    "test": "tsx --test *.test.tsx"
+  },
+  "dependencies": {
+    "@organon/directory": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-katex": "^7.0.1",
+    "rehype-slug": "^6.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.15.7",
+    "typescript": "^7.0.2"
+  }
+}

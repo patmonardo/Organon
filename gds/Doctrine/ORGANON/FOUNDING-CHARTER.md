@@ -21,8 +21,10 @@ The new Doctrine lives under `Doctrine/` with this shape:
 ```
 gds/
   Doctrine/
-    FOUNDING-CHARTER.md          ← This file
-    PRINCIPLE-FOUNDATION.md      ← The high principle (Reflection→Principle→Concept→Procedure)
+    ORGANON/
+      FOUNDING-CHARTER.md        ← This file
+      PRINCIPLE-FOUNDATION.md    ← The high principle (Reflection→Principle→Concept→Procedure)
+      METHOD-HIERARCHY.md        ← The Doctrinal Method
 
     EXEMPLARS/
       form/                      ← PureForm and return shape

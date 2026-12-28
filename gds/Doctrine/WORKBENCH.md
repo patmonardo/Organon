@@ -1,4 +1,9 @@
-# Doctrine Workbench
+# Workbench · Practical studies
+
+[Model builder](#build-a-live-metaframe) · [Three Frames](#one-document-three-frames) · [Shell manual](#shell-manual) · [BaseFrame collection](#the-baseframe-collection)
+
+These exercises belong to the earlier Workbench. Some commands depend on archived
+examples and fixtures. The [Organon reading guide](INDEX.md#organon) links to the current Rust example.
 
 ## Build a live MetaFrame
 
@@ -543,10 +548,6 @@ bash gds/Doctrine/workbench.sh cheap-mediation
 bash gds/Doctrine/workbench.sh cheap-example shell_compute_protocol
 ```
 
-For the broader operating method under monthly budget pressure:
-
-- [BUDGET-METHOD.md](BUDGET-METHOD.md)
-
 ## Reading Contract
 
 The numbered recordings in the Shell track follow this convention.
@@ -567,22 +568,3 @@ Invariant checks:
 - empirical adequacy
 - reflexive consistency
 - dialectical mediation
-
-## For Researchers New to the Platform
-
-Suggested first sequence:
-
-1. Read `INDEX.md` and `PRINCIPLE-FOUNDATION.md`
-2. Run `bash gds/Doctrine/workbench.sh quick`
-3. Inspect `gds/fixtures/collections/shell/shell_compute_protocol/README.txt`
-4. Run `bash gds/Doctrine/workbench.sh mediation`
-5. Read `EXEMPLARS/shell/029-shell-compute-protocol.md`
-
-This workflow is intentionally notebook-like, but backed by real executable
-examples and persisted fixtures.
-
-## Server-Side Direction
-
-The Dashboard reads the Shell manual, BaseFrame collection and recorded
-evidence. The broader server proposal covers track execution, run state
-and artifact APIs in [WORKBENCH-SERVER.md](WORKBENCH-SERVER.md).

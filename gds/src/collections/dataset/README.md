@@ -100,7 +100,7 @@ once. [Populate](../../bin/directory_populate.rs) derives Models, Features,
 Plans and LogicFrame records from the declarations and Component sources.
 
 Read the saved declarations from Rust with the [discovery example](../../../examples/dataset_directory_discover.rs)
-or open the [Type System](../../../../model/examples/type-system/README.md).
+or open the [Type System](../../../Directory/README.md).
 
 ```sh
 cargo run -p gds --example dataset_directory_discover

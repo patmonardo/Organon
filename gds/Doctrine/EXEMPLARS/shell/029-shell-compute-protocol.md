@@ -152,7 +152,7 @@ Canonical code surfaces taught here:
 Canonical doctrine surfaces reinforced here:
 
 - `Doctrine/WORKBENCH.md`
-- `Doctrine/METHOD-HIERARCHY.md`
+- [Doctrine/ORGANON/METHOD-HIERARCHY.md](../../ORGANON/METHOD-HIERARCHY.md)
 - `Doctrine/REFERENCES/gds-kernel/end-state-and-closed-specification.md`
 
 This exemplar should not be read through compatibility shims or old facade vocabulary first.

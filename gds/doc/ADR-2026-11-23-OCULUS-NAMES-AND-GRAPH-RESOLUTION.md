@@ -4,7 +4,7 @@
 - Status: Proposed research direction; no new runtime or persistence contract.
 - Layer: Kernel and Logic; the Agent can inspect and orchestrate their results.
 - Target: conceptual validity, with empirical adequacy for name resolution and rationale coherence for admission.
-- Related: [Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md), [Oculus MetaFrame handoff](../Doctrine/OCULUS/oculus-metaframe-handoff.md), and Relate's `docs/adr/0509-smallname-front-name-representation.md` in `ref/relate`.
+- Related: [Frame Components as Object Containers](ADR-2026-11-17-FRAME-COMPONENT-OBJECT-CONTAINERS.md), [Oculus MetaFrame handoff](../Doctrine/ORGANON/oculus-metaframe-handoff.md), and Relate's `docs/adr/0509-smallname-front-name-representation.md` in `ref/relate`.
 
 ## Context
 

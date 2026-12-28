@@ -100,7 +100,7 @@ Three things had drifted:
 - **Nonappearance is kept with its reason.** `Admission` records each refused
   Feature as a `Refusal` (`ContradictsEssence`, `Unrealizable`, `Deferred`) with
   its ground, and `refusals_frame()` returns them as a DataFrame Polars can
-  query. This is the abhāva queue of `Doctrine/OCULUS/oculus-metaframe-handoff.md`,
+  query. This is the abhāva queue of `Doctrine/ORGANON/oculus-metaframe-handoff.md`,
   under an engineering name per that document's vocabulary boundary. A Plan that
   reads a refused Feature's column fails at `materialize` naming the refusal.
 - **The interchange trait is `InterchangeDataFrame`**, renamed at its definition.

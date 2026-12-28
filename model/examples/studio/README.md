@@ -1230,7 +1230,7 @@ the scores and results. The two orders differ in 6 of these 16 cases.
 Change the body to `x & y` for 2 differences or `x | y` for none. These
 counts describe this finite experiment.
 
-[The apostrophe survives](../../../gds/Doctrine/OCULUS/the-apostrophe-survives.md)
+[The apostrophe survives](../../../gds/Doctrine/ORGANON/the-apostrophe-survives.md)
 imagines how the six Tokens in this study could become a first lesson in
 writing experiments with SML and RSX.
 

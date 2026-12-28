@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { componentView, type ComponentResult, type ComponentView } from './rust-directory';
+import { componentView, type ComponentResult, type ComponentView } from './rust-directory.js';
 
 export function ViewLinks({ href, view }: { href: string; view: ComponentView }) {
   return <nav className="view-links" aria-label="Component view">

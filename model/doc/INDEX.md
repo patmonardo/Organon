@@ -12,7 +12,7 @@ See [the two SDSL views](form-sdk-mvc.md#one-declaration-two-views) for the spli
 
 ## Model examples
 
-The [Type System](../examples/type-system/README.md) reads an Oculus Directory.
+The [Type System](../../gds/Directory/README.md) reads an Oculus Directory.
 [Directory](../src/execution/application-directory.ts) resolves names for Studio.
 The [example guide](../examples/README.md) lists the current studies.
 

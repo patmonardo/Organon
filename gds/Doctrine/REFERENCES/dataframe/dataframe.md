@@ -197,7 +197,7 @@ assert_eq!(table.column("total")?.first(false), AnyValue::UInt32(7));
 assert_eq!(table.column("total")?.last(false), AnyValue::UInt32(0));
 ```
 
-The first order has two plain rolls at $2 each and one seeded roll at $3.
+The first order has two plain rolls at \$2 each and one seeded roll at \$3.
 The dot product pairs each count with the price in the same position.
 The empty order still has a price of zero. In **Price an order** on the
 Dashboard, switch between the four shapes to see the same order at each
