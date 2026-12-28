@@ -52,7 +52,7 @@ preview and live evidence available for inspection.
 
 ## Does the counting rule change every citation count?
 
-Run the [RustScript experiment](../examples/dataset_mf_plan_experiment.rs)
+Run the [RustScript experiment](../examples.old/dataset_mf_plan_experiment.rs)
 from the repository root.
 
 ```sh
@@ -127,7 +127,7 @@ This choice fixes which stage the query sees regardless of its score.
 
 ### Run the RustScript study
 
-The [factorial example](../examples/dataset_mf_plan_factorial.rs) uses the
+The [factorial example](../examples.old/dataset_mf_plan_factorial.rs) uses the
 same starting question with a GQL roster. Run it from the repository root.
 
 ```sh
@@ -205,12 +205,12 @@ and the nine Components can participate in different combinations.
 
 | Frame | What to inspect | Further exercises |
 | --- | --- | --- |
-| BaseFrame | The row, its source and the filter that kept it | [Node](../examples/dataset_bf_node_gql.rs), [Link](../examples/dataset_bf_link_gql.rs), [Path](../examples/dataset_bf_path_gql_catalog.rs) |
-| MetaFrame | The Boolean Feature and the ground for refusing a different proposal | [Model](../examples/dataset_mf_model_gql_form_revision.rs), [Feature](../examples/dataset_mf_feature_dag.rs), [Plan](../examples/dataset_mf_plan_gql.rs) |
-| LogicFrame | The premise, rule and conclusion for the selected document | [Corpus](../examples/dataset_lf_corpus_curation.rs), [Language](../examples/dataset_lf_language_gql_witnesses.rs), [Logic](../examples/dataset_lf_logic_feature_fol.rs) |
+| BaseFrame | The row, its source and the filter that kept it | [Node](../examples.old/dataset_bf_node_gql.rs), [Link](../examples.old/dataset_bf_link_gql.rs), [Path](../examples.old/dataset_bf_path_gql_catalog.rs) |
+| MetaFrame | The Boolean Feature and the ground for refusing a different proposal | [Model](../examples.old/dataset_mf_model_gql_form_revision.rs), [Feature](../examples.old/dataset_mf_feature_dag.rs), [Plan](../examples.old/dataset_mf_plan_gql.rs) |
+| LogicFrame | The premise, rule and conclusion for the selected document | [Corpus](../examples.old/dataset_lf_corpus_curation.rs), [Language](../examples.old/dataset_lf_language_gql_witnesses.rs), [Logic](../examples.old/dataset_lf_logic_feature_fol.rs) |
 
 The [Agent evidence](http://127.0.0.1:3000/doctrine/documents/context?document=02-cat.txt&premise=dog)
-and Dashboard use the same [recording](../fixtures/collections/dataset/dataset_oculus/document-subsort.json).
+and Dashboard use the same [recording](../fixtures.old/collections/dataset/dataset_oculus/document-subsort.json).
 The Rust example computes both fits. The Shell binds the Dog workflow.
 The Dashboard lets you inspect the recorded evidence without running a job.
 
@@ -245,7 +245,7 @@ switch quantifiers and find the document that decides each claim.
 
 Each study opens its own Corpus. The tabs connect the questions. They
 do not pass a result from one run to the next. The page and **Agent
-evidence** use the same selection and [recordings](../fixtures/collections/dataset/logicframe).
+evidence** use the same selection and [recordings](../fixtures.old/collections/dataset/logicframe).
 For example, compare [the existential claim](http://127.0.0.1:3000/doctrine/logicframe/logic?select=exists)
 with [the Agent’s evidence](http://127.0.0.1:3000/doctrine/logicframe/logic/context?select=exists).
 
@@ -275,15 +275,15 @@ they reuse the debug binary in `CARGO_TARGET_DIR` or `target`.
 
 | Invocation | What to inspect |
 | --- | --- |
-| `run cluster` | [FastRP → K-Means](../examples/shell_successor_graph.rs) reads its calls from Doctrine. The working graph gains an embedding. The original stays unchanged. |
-| `run classify` | [Train → predict](../examples/taskframe_shell_analytic_pipeline.rs) shows why TaskFrame trains first even when the Form asks for prediction first. |
+| `run cluster` | [FastRP → K-Means](../examples.old/shell_successor_graph.rs) reads its calls from Doctrine. The working graph gains an embedding. The original stays unchanged. |
+| `run classify` | [Train → predict](../examples.old/taskframe_shell_analytic_pipeline.rs) shows why TaskFrame trains first even when the Form asks for prediction first. |
 | `run gql` | [Query referral links](REFERENCES/shell/analytics-gql.md) through the Form Application. Compare the [Analytics GQL](http://127.0.0.1:3000/analytics/gql) with the Form receipt. |
-| `run documents` | [Analyze documents](../examples/dataset_dsl_oculus.rs) uses a bound Corpus. Each run prints the path of a newly saved Learning stage in the temporary directory. |
+| `run documents` | [Analyze documents](../examples.old/dataset_dsl_oculus.rs) uses a bound Corpus. Each run prints the path of a newly saved Learning stage in the temporary directory. |
 | [Open in Automation](http://127.0.0.1:3000/automation?pipeline=referrals) | Inspect PageRank → WCC on five synthetic contacts. Live use requires an explicit preview and run. Offline you see the recording. |
 
 The [Agent context](http://127.0.0.1:3000/doctrine/shell/context) and Shell page
 share the [worked calls](DATASET/shell.json), [short descriptions](DATASET/shell-index.json)
-and [recorded registry](../fixtures/collections/shell/shell_components.json).
+and [recorded registry](../fixtures.old/collections/shell/shell_components.json).
 The registry tells you which modes the Rust Shell declares.
 
 ### One algorithm, two ways to run it
@@ -364,7 +364,7 @@ bash gds/Doctrine/workbench.sh run types 1 3
 same orders under two price assignments. Read `orders` for the difference
 between the totals and `fields` for the difference between Polars and
 the catalog. The command prints fresh results and leaves the checked-in
-[recording](../fixtures/collections/dataframe/dataframe_type_judgment.json)
+[recording](../fixtures.old/collections/dataframe/dataframe_type_judgment.json)
 alone. Refresh it from the repository root with
 `cargo run --locked -p gds --example dataframe_type_judgment -- --record`.
 
@@ -377,7 +377,7 @@ bash gds/Doctrine/workbench.sh run clock small
 bash gds/Doctrine/workbench.sh run clock
 ```
 
-Refresh the [clock recording](../fixtures/collections/dataframe/dataframe_clock.json)
+Refresh the [clock recording](../fixtures.old/collections/dataframe/dataframe_clock.json)
 with `cargo run --locked -p gds --example dataframe_clock -- --record`.
 
 In [Exemplar 044](EXEMPLARS/dataframe/044-predicates.md), change the
@@ -389,7 +389,7 @@ bash gds/Doctrine/workbench.sh run predicates both
 bash gds/Doctrine/workbench.sh run predicates either
 ```
 
-Refresh the [two-detector recording](../fixtures/collections/dataframe/dataframe_predicates.json)
+Refresh the [two-detector recording](../fixtures.old/collections/dataframe/dataframe_predicates.json)
 with `cargo run --locked -p gds --example dataframe_predicates -- --record`.
 
 [Exemplar 045](EXEMPLARS/dataframe/045-scope.md) asks whether one
@@ -401,7 +401,7 @@ bash gds/Doctrine/workbench.sh run scope eligible
 bash gds/Doctrine/workbench.sh run scope all
 ```
 
-Refresh the [scope recording](../fixtures/collections/dataframe/dataframe_scope.json)
+Refresh the [scope recording](../fixtures.old/collections/dataframe/dataframe_scope.json)
 with `cargo run --locked -p gds --example dataframe_scope -- --record`.
 
 [Exemplar 046](EXEMPLARS/dataframe/046-windows.md) brings a run mean
@@ -413,7 +413,7 @@ bash gds/Doctrine/workbench.sh run windows after
 bash gds/Doctrine/workbench.sh run windows before
 ```
 
-Refresh the [window recording](../fixtures/collections/dataframe/dataframe_windows.json)
+Refresh the [window recording](../fixtures.old/collections/dataframe/dataframe_windows.json)
 with `cargo run --locked -p gds --example dataframe_windows -- --record`.
 
 ## The BaseFrame collection
@@ -449,9 +449,9 @@ compares only the pending examples, their positions and the catalog size.
 2. Write a short exemplar in [EXEMPLARS/dataset](EXEMPLARS/dataset) with a
    `## Principle` paragraph. Link to the example and the observation that
    would let a reader challenge its conclusion.
-3. Use the [fixture writer](../examples/support/doctrine_fixture.rs) and
+3. Use the [fixture writer](../examples.old/support/doctrine_fixture.rs) and
    run the example with `-- --record`. Inspect the resulting JSON in
-   [the BaseFrame collection](../fixtures/collections/dataset/baseframe).
+   [the BaseFrame collection](../fixtures.old/collections/dataset/baseframe).
 4. Add the exemplar filename to its catalog row and index the reading in
    [Doctrine](INDEX.md). Regenerate the review and run the Dashboard tests
    from the Organon root.
@@ -463,7 +463,6 @@ pnpm --filter dashboard-v4 test
 
 The Dashboard reads checked-in files at build time. Restart development
 or rebuild after changing the collection. No browser action executes Cargo.
-The [archive](ARCHIVE/baseframe/README.md) preserves the earlier recordings.
 
 ## Terminal workbenches
 

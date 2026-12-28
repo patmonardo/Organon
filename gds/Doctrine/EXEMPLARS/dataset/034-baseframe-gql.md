@@ -64,7 +64,7 @@ plan reproduce the table? The Runner holds the original binding evidence.
 
 ## 3. What does a bit of surprisal measure?
 
-The [unigram example](../../../examples/dataset_bf_path_gql_surprisal.rs)
+The [unigram example](../../../examples.old/dataset_bf_path_gql_surprisal.rs)
 starts a **second, independent** experiment. Its eight Nodes are observed
 Tokens. Each contributes once, including every repetition of the same word.
 
@@ -115,7 +115,7 @@ Open **BaseFrame** in the Organon Dashboard. Select a path to follow its
 Links, then select **Unigram surprisal** and trace a word to its Tokens.
 Compare the two Polars plans and expand **Path replay**. The Dashboard
 reads the two GQL blocks above as notation and displays the
-[recorded Rust results](../../../fixtures/collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json).
+[recorded Rust results](../../../fixtures.old/collections/dataset/baseframe/dataset_bf_path_gql_surprisal.json).
 
 From the Organon root, run the witness comparison and then the estimator.
 
@@ -125,7 +125,7 @@ cargo run --locked -p gds --example dataset_bf_path_gql_surprisal
 ```
 
 Append `-- --record` to the second command to replace the Dashboard
-recording. The [recorder](../../../examples/support/baseframe_recording.rs)
+recording. The [recorder](../../../examples.old/support/baseframe_recording.rs)
 executes both Statements, captures their plans and checks each Path replay.
 The live traversal comparison belongs to the separate Rust test.
 
@@ -137,7 +137,7 @@ once we name the population.
 
 ## In Studio, what does the 2 mean?
 
-Open [Pinakes · Method counts](http://localhost:3000/catalog?view=gql&query=counts)
+Open [Directory · Method counts](http://localhost:3000/catalog?view=gql&query=counts)
 and choose **Collect**. Select the **2** beside DataFrame. Switch between
 **Path 1** and **Path 2**. One pairs the two declarations of `compile`.
 The other pairs the two declarations of `collect`.
@@ -160,7 +160,7 @@ analysis Links and Tokens.
 which column will change and which path will remain. Collect again, then
 choose **Reset** to compare with the original Plugin declarations.
 
-**Next reading.** [The Path example](../../../examples/dataset_bf_path_gql.rs)
+**Next reading.** [The Path example](../../../examples.old/dataset_bf_path_gql.rs)
 queries the definition of a Pattern before executing it. Compare the
 definition, the matches and the restored Path with the
 [BaseFrame reference](../../REFERENCES/dataset/baseframe.md).

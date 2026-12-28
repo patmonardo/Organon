@@ -11,8 +11,8 @@ bash gds/Doctrine/workbench.sh run predicates either
 ```
 
 Find event **3** in each result. The readings stay fixed. The rule
-changes. Follow the [RustScript](../../../examples/dataframe_predicates.rs)
-or inspect the [recording for both detectors](../../../fixtures/collections/dataframe/dataframe_predicates.json).
+changes. Follow the [RustScript](../../../examples.old/dataframe_predicates.rs)
+or inspect the [recording for both detectors](../../../fixtures.old/collections/dataframe/dataframe_predicates.json).
 
 ## Frame · Preserve the question on every row
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { studioHref } from '@/data/pinakes/studio-links';
+import { studioHref } from '@/data/directory/studio-links';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { RectangleGroupIcon } from '@heroicons/react/24/outline';
@@ -8,8 +8,8 @@ import type { Workspace } from '@/model/catalog';
 import { FrameTools } from '../frame-tools';
 import { Directory, type DirectoryInput } from './directory';
 import { Dataset, type DatasetModel } from './dataset';
-import { CatalogWorkspace } from './pinakes';
-import type { StudioCatalogModel } from '@/data/pinakes/studio-catalog';
+import { CatalogWorkspace } from './workspace';
+import type { StudioCatalogModel } from '@/data/directory/studio-catalog';
 import { StudioCatalog } from './studio';
 import { Grammar, type GrammarModel } from './grammar';
 

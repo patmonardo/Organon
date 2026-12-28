@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { TokenStrip, type TokenSpan } from '@sdk/graphics/text/token-strip';
 import type { LogicFrameInput } from './index';
-import { methodHref } from '@/data/pinakes/entries';
+import { methodHref } from '@/data/directory/entries';
 import { field, Json, message, primary, secondary } from '../operations';
 import { useWidgetMonitor } from '../monitor/widgets';
 

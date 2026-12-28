@@ -671,7 +671,7 @@ ORDER BY plugin ASC
 LIMIT 3
 ```
 
-The [BF script](../../../../../model/examples/studio/app/data/pinakes/baseframe.ts)
+The [BF script](../../../../../model/examples/studio/app/data/directory/baseframe.ts)
 names the filtered walk `shared`. Its last three statements are
 
 ```ts

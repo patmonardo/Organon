@@ -62,15 +62,9 @@ reality/src/logos/sankara/translation/workbench/md
 reality/src/logos/sankara/workbench/md
 reality/src/logos/open-logic
 logic/src/compiler.old
-gds/examples.old
 ref/
-gds/fixtures/collections/dataset/*
-!gds/fixtures/collections/dataset/dataset_frame_folder/
-!gds/fixtures/collections/dataset/dataset_logic_frame_folder/
-!gds/fixtures/collections/dataset/dataset_oculus/
-!gds/fixtures/collections/dataset/dataset_model_gql/
-!gds/fixtures/collections/dataset/baseframe/
-/gds/fixtures/collections/dataset/baseframe/hubs-sample.nt
-!gds/fixtures/collections/dataset/metaframe/
-!gds/fixtures/collections/dataset/logicframe/
-gds/fixtures/collections/dataset/dataset_oculus/.frame/
+
+/gds/fixtures/**/.frame/
+# Local downloads and generated Datasets stay local after the archive move.
+/gds/fixtures.old/
+/gds/examples.old/

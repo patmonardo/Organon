@@ -3,6 +3,7 @@
  * Form MVC and Agent MVC. Import React renderers separately from ./react.
  */
 
+export { applicationEntries } from './application-entries';
 export * from './specification';
 export * from './root-shapes';
 export * from './formdb';

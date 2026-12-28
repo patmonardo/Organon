@@ -1,8 +1,12 @@
 # Business Dashboard
 
+This is a legacy installation. The commands below date from before the MVC
+generator was archived and the Contact design removed. The current example
+checks leave this installation alone.
+
 Start with [dashboard.gdsl](dashboard.gdsl). This design imports
-[the MVC language](../../../gds/examples/dataset_mvc/mvc.gdsl) and
-[the Contact program](../business-forms/contact.gdsl). It adds the Customer
+[the MVC language](../../../gds/examples.old/dataset_mvc/mvc.gdsl) and
+the former Contact program. It adds the Customer
 and Invoice editors, their relationship, an independent Revenue series
 and the original Dashboard's business navigation.
 
@@ -113,10 +117,10 @@ derive Agent.Gallery = Gallery Agent.Navigation Agent.Form Agent.Table Agent.Ove
 Change the first list to select or reorder the examples. The Kernel checks
 the names and rejects duplicates. The second declaration installs the route
 and its navigation link. Omit it to build without the gallery. The
-[generator](../../../gds/examples/dataset_mvc/dashboard/gallery.rs) takes
+[generator](../../../gds/examples.old/dataset_mvc/dashboard/gallery.rs) takes
 each source from its provider's emitted files before writing the app.
 `MVC.Dashboard` records the selection and `MVC.Application` records
-`Agent.Gallery`, including `app/data/gallery.json`. The [Zod schema](../../../gds/examples/dataset_mvc/dashboard/templates/gallery/schema.ts.in)
+`Agent.Gallery`, including `app/data/gallery.json`. The [Zod schema](../../../gds/examples.old/dataset_mvc/dashboard/templates/gallery/schema.ts.in)
 checks that manifest before the Next page prepares the previews.
 
 ## Shared table components
@@ -137,14 +141,14 @@ shows initials when a picture is absent or fails to load.
 ### How a table action gets its appearance
 
 Open [Contacts](http://127.0.0.1:3011/contacts) and tab to the trash icon.
-The Contact Delete Plan supplies its label. The [table template](../../../gds/examples/dataset_mvc/templates/table.tsx.in)
+The Contact Delete Plan supplies its label. The [table template](../../../gds/examples.old/dataset_mvc/templates/table.tsx.in)
 selects the `danger` variant. The [Button renderer](../../src/graphics/button/renderer.tsx)
 keeps the link and its accessible name, and uses Radix Tooltip to show
 the label on focus or hover. Escape dismisses it.
 
 To change the scarlet used by destructive actions, edit `--color-danger`
 in the [Dashboard theme](../../src/graphics/theme/theme.css).
-The [shared Agent.Form target](../../../gds/examples/dataset_mvc/form_target.rs)
+The [shared Agent.Form target](../../../gds/examples.old/dataset_mvc/form_target.rs)
 records that stylesheet in the generated Dataset for each app. Preview
 the result before regenerating. Each app's Tailwind 4 entry point scans
 its own generated TypeScript, including files ignored by Git.
@@ -167,13 +171,13 @@ architecture and the generated files. The application directory holds
 | `MVC.Dashboard` | The additional business fields, Plans, dependencies, reports and composition |
 | `MVC.Application` | The source files grouped by Agent component |
 
-The [design reader](../../../gds/examples/dataset_mvc/dashboard/design.rs)
-checks fields and Plans. [Business](../../../gds/examples/dataset_mvc/dashboard/business.rs)
+The [design reader](../../../gds/examples.old/dataset_mvc/dashboard/design.rs)
+checks fields and Plans. [Business](../../../gds/examples.old/dataset_mvc/dashboard/business.rs)
 projects the additional Models and report Plans. The generator compares that
 saved specification with the admitted composition before emitting it as
-`app/data/business.json`. The [Agent program](../../../gds/examples/dataset_mvc/dashboard/templates/business-program.ts.in)
+`app/data/business.json`. The [Agent program](../../../gds/examples.old/dataset_mvc/dashboard/templates/business-program.ts.in)
 imports the original Contact specification and validates all four Models together.
-The [shared study components](../../../gds/examples/dataset_mvc/dashboard/study.rs)
+The [shared study components](../../../gds/examples.old/dataset_mvc/dashboard/study.rs)
 bind model IDs to Next routes. The editor patterns preserve the authored
 Dashboard Forms. The read-only Revenue target only provides a monthly query.
 

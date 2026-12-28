@@ -10,24 +10,11 @@ and generated applications.
 
 See [the two SDSL views](form-sdk-mvc.md#one-declaration-two-views) for the split between the display and the Agent.
 
-## Business Forms
+## Model examples
 
-The [example guide](../examples/README.md) maps each generated app to
-its design and component sources and explains how to review changes.
-
-The [standalone MVC example](../examples/business-forms/README.md) keeps
-the GDSL program, Oculus Dataset and runnable TypeScript application in one
-directory. It uses the record SDK and its own PostgreSQL database.
-
-The [Business Dashboard](../examples/business-dashboard/README.md) reuses
-that Contact program in a [GDSL composition](../examples/business-dashboard/dashboard.gdsl)
-with Customers, Invoices, monthly Revenue and the business overview.
-[Business models](http://127.0.0.1:3011/dashboard/design) connects each
-Model, Feature and Plan to its declaration and Agent trace.
-
-[Organon Doctrine](../examples/organon-doctrine/README.md) uses the same
-React Form components in a separate Next app. Its [GDSL design](../examples/organon-doctrine/doctrine.gdsl)
-binds an editable declaration to Kernel review and optional Fit.
+The [Type System](../examples/type-system/README.md) reads an Oculus Directory.
+[Directory](../src/execution/application-directory.ts) resolves names for Studio.
+The [example guide](../examples/README.md) lists the current studies.
 
 ## Start with a Contact in the original Dashboard
 

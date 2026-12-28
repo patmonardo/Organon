@@ -7,8 +7,8 @@ import {
   ArrowsPointingOutIcon, ChevronRightIcon, ForwardIcon, PauseIcon, PlayIcon,
   SignalIcon, TrashIcon, XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { watchWidget } from '@/data/pinakes/widgets';
-import { methodHref, runtimeHref } from '@/data/pinakes/entries';
+import { watchWidget } from '@/data/directory/widgets';
+import { methodHref, runtimeHref } from '@/data/directory/entries';
 import type { StudioMonitor, WireCommand, WireState } from '@/server/monitor';
 import { widgetActivity } from '@/data/monitor/widget-activity';
 import { WidgetRecorder, WidgetTimeline } from './widgets';
@@ -49,7 +49,7 @@ export function MonitorConsole({ examples, method, targets, watch }: {
           : 'Record new calls through the Studio wire.'} Changes affect recording and Pause across connected tabs. History stays available.
       </p>
     </section>}
-    {!wire.studio && <section aria-label="Pinakes examples" className="space-y-2 border-b border-slate-200 bg-slate-50 p-4 text-sm">
+    {!wire.studio && <section aria-label="Directory examples" className="space-y-2 border-b border-slate-200 bg-slate-50 p-4 text-sm">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-semibold">Frame example</h2>
         <select aria-label="Frame example" value={id} disabled={pending} onChange={e => choose(e.target.value)}
@@ -292,7 +292,7 @@ function Wire({ children, route, full }: { children: ReactNode; route: string; f
         </div>
         {observation && <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs [overflow-wrap:anywhere]">
           <div className="flex flex-wrap gap-2">
-            <span className="font-semibold">Related Pinakes methods</span>
+            <span className="font-semibold">Related Directory methods</span>
             {observation.methods.map(id => <span key={id} className="flex gap-2">
               <Link className="font-mono text-blue-700 hover:underline" href={methodHref(id)}>{id}</Link>
               <Link className="text-blue-700 hover:underline" href={runtimeHref(id)}>Binding →</Link>

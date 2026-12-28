@@ -70,7 +70,7 @@ From a Dataset perspective, DataFrame behavior is therefore double:
 - for Dataset: immediate field of determination to be reflected into mediation
 
 For the fuller ordinary and doctrinal account, see
-[Doctrine of the DataFrame](dataframe.md).
+[Doctrine of the DataFrame](../dataframe/dataframe.md).
 
 ---
 

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { SignalIcon } from '@heroicons/react/24/outline';
 import { H1 } from '@/runtime/ui';
 import type { MonitorData } from '@/model/monitor';
-import { examples, methods } from '@/data/pinakes/methods';
+import { examples, methods } from '@/data/directory/methods';
 import { MonitorConsole } from './panel';
 
 const targets = methods.filter(m => m.contracts.length).map(({ id, contracts }) =>

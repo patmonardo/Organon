@@ -1,10 +1,10 @@
 import { collect } from '@/(controller)/baseframe/actions';
 import { LogicController } from './logic';
-import { studioSection } from '@/data/pinakes/studio-links';
+import { studioSection } from '@/data/directory/studio-links';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { CatalogModel } from '@/model/catalog';
 import { CatalogView } from '@/view/catalog';
-import { grammarProgram } from '@/data/pinakes/grammar';
+import { grammarProgram } from '@/data/directory/grammar';
 import { withApi } from '@/server/with-api';
 
 export class CatalogController {

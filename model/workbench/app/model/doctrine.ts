@@ -69,6 +69,6 @@ export function doctrineReading(page: keyof typeof topics) {
     lesson: 'exemplar' in topic ? readLesson(root, topic.exemplar) : undefined,
     heading: heading.replace(/^# /, ''),
     introduction: introduction.replaceAll('**', ''),
-    evidence: readFileSync(join(root, 'fixtures', topic.fixture), 'utf8').trim(),
+    evidence: readFileSync(join(root, 'fixtures.old', topic.fixture), 'utf8').trim(),
   };
 }

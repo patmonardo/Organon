@@ -2,8 +2,8 @@ import { resolve } from 'node:path';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import { inspectInference } from '../../../../../logic/src/relative/inference';
 import { readHegel, selectStudy, type InferenceStudy } from '../../../../../reality/src/logos/hegel-logic/inference';
-import { chapterRoot, type LogicStudy } from '../data/pinakes/logic';
-import { logicStudy } from '../data/pinakes/workbooks';
+import { chapterRoot, type LogicStudy } from '../data/directory/logic';
+import { logicStudy } from '../data/directory/workbooks';
 import { localHost } from '../server/monitor';
 
 const root = () => resolve(/* turbopackIgnore: true */ process.cwd(), '../../..');

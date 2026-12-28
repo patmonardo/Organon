@@ -2,9 +2,9 @@ import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import type { CatalogModel } from '@/model/catalog';
 import { ImageStudy } from '../baseframe/image-study';
-import { directoryEntries, methodHref } from '@/data/pinakes/entries';
-import { coverageStudy, entryStudy, registrationStudy, sharedMethods, sharedMethodsStudy } from '@/data/pinakes/baseframe';
-import { compare } from '@/data/pinakes/coverage';
+import { directoryEntries, methodHref } from '@/data/directory/entries';
+import { coverageStudy, entryStudy, registrationStudy, sharedMethods, sharedMethodsStudy } from '@/data/directory/baseframe';
+import { compare } from '@/data/directory/coverage';
 import { Choices } from '../baseframe/choices';
 import { Query } from '../baseframe/gql';
 

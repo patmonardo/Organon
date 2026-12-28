@@ -1,6 +1,0 @@
-import { study } from '@controller/business';
-import { ModelDesign } from '@graphics/design/model';
-
-export default function Page() {
-  return <ModelDesign {...study('{{model}}')} />;
-}

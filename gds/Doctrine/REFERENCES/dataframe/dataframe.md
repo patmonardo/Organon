@@ -80,7 +80,7 @@ Change the right operand to change how values are paired.
 
 Use `plain.div(4_f64)?` to include fractional bags. With two integer operands,
 Polars' Rust division returns an integer. An unknown count stays null.
-The [arithmetic example](../../../examples/dataframe_arithmetic.rs) uses
+The [arithmetic example](../../../examples.old/dataframe_arithmetic.rs) uses
 floating-point columns so you can compare the two divisions. It leaves
 Wednesday's seeded count missing to show how that uncertainty travels.
 
@@ -131,7 +131,7 @@ assert_eq!(summary.column("average")?.first(false), AnyValue::Float64(21.0));
 ```
 
 Try **Compare, filter & summarize** on the DataFrame dashboard. Its
-[worked example](../../../examples/dataframe_selection.rs) checks the
+[worked example](../../../examples.old/dataframe_selection.rs) checks the
 Series and LazyFrame summaries against each other. For a different scope,
 `list_ns(col("batches")).filter(element().gt_eq(lit(14)))` filters the
 values inside each list. An empty list still occupies its original row.
@@ -163,7 +163,7 @@ merges the three rye labels. Unicode normalization then merges the two
 café labels. The last batch has no recorded label, so it forms a separate
 group. Choosing which distinctions to preserve is part of the question.
 
-The [worked example](../../../examples/dataframe_labels.rs) expresses the
+The [worked example](../../../examples.old/dataframe_labels.rs) expresses the
 same operations on a LazyFrame and checks every stage against the
 serialized Plan. Open **Clean & count labels** on the DataFrame dashboard
 to follow one batch through those stages.
@@ -201,7 +201,7 @@ The first order has two plain rolls at $2 each and one seeded roll at $3.
 The dot product pairs each count with the price in the same position.
 The empty order still has a price of zero. In **Price an order** on the
 Dashboard, switch between the four shapes to see the same order at each
-step. The [Rust example](../../../examples/dataframe_nested.rs) checks
+step. The [Rust example](../../../examples.old/dataframe_nested.rs) checks
 the eager Series against a replayed Plan.
 
 Inside a struct, `field("plain")` reads the count. `col("plain")` reads a
@@ -213,7 +213,7 @@ namespace opens the fields as columns of a Frame.
 
 ## One judgment, two applications
 
-Run the [standalone example](../../../examples/dataframe_root.rs) from the
+Run the [standalone example](../../../examples.old/dataframe_root.rs) from the
 workspace root with `cargo run --locked -p gds --example dataframe_root`.
 
 ```rust

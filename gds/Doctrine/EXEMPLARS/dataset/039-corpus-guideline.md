@@ -12,7 +12,7 @@ Read “a cat purrs loudly”. What does *loudly* tell you about the purring?
 Now ask a narrower question. Which tag does the dictionary supply for that
 word?
 
-The [lookup example](../../../examples/dataset_lf_corpus_curation.rs) knows
+The [lookup example](../../../examples.old/dataset_lf_corpus_curation.rs) knows
 *cat* and *purrs*. It has no entry for *loudly*. The tagger returns
 `UNK`. The layer reads the part after the slash in `loudly/UNK` and checks
 that value against the tagset. Nine of ten annotations pass. The refusal
@@ -25,7 +25,7 @@ switching guidelines, predict what will happen to the stored tag. The
 curator adds `UNK` under `word`. That gives the tagger a licensed way to
 express ignorance. We still have no adverb analysis from this dictionary.
 
-Compare the two version stamps in the [recording](../../../fixtures/collections/dataset/logicframe/dataset_lf_corpus_curation.json).
+Compare the two version stamps in the [recording](../../../fixtures.old/collections/dataset/logicframe/dataset_lf_corpus_curation.json).
 The new guideline accepts all ten annotations. The older stamp remains on
 the evidence. The Kernel checks the old version, the compatibility of the
 change and every refusal before reporting that the layer is stale by

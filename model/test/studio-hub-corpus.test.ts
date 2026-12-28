@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { readHubCorpus, type CorpusQuery } from '../examples/studio/app/data/pinakes/hub-corpus';
+import { readHubCorpus, type CorpusQuery } from '../examples/studio/app/data/directory/hub-corpus';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
 
 const cli = resolve('../target/debug/tsjson_cli');

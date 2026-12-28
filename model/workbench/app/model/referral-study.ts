@@ -12,7 +12,7 @@ const evidence = z.object({ mutate: snapshot, stream: snapshot });
 // Automation. Only the Kernel supplies the edges shown in the lesson.
 export function referralStudy(root: string, steps: Step[]) {
   const reference = 'Doctrine/REFERENCES/shell/referral-plans.md';
-  const fixture = 'fixtures/collections/shell/referral_plans.json';
+  const fixture = 'fixtures.old/collections/shell/referral_plans.json';
   const text = readFileSync(join(root, reference), 'utf8').replaceAll('\r\n', '\n');
   const [title, principle] = text.split('\n\n');
   function paragraph(heading: string) {

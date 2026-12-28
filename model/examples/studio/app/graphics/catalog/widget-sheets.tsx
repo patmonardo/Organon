@@ -1,9 +1,9 @@
-import { widgetHref } from '@/data/pinakes/studio-links';
+import { widgetHref } from '@/data/directory/studio-links';
 import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { PrinterIcon } from '@heroicons/react/24/outline';
 import { CountBars } from '@sdk/graphics/chart/count-bars';
-import type { WidgetCatalogModel } from '@/data/pinakes/widget-catalog';
+import type { WidgetCatalogModel } from '@/data/directory/widget-catalog';
 import { examples, inspectSchema, sampleAt } from '@/data/metaframe/sml';
 import { ClaimCase } from '../metaframe/claim-case';
 import css from './widget-sheets.module.css';
@@ -99,7 +99,7 @@ function Build() {
       <div><dt>New perspective</dt><dd>Prepare typed rows under <code>app/data/</code>. Compose the view under <code>app/graphics/</code>.
         Keep stable IDs and clear stale evidence when the input changes.</dd></div>
       <div><dt>New computation</dt><dd>Check the Catalog for an existing Component method. Add a Kernel operation only when the needed evidence is missing. Check the reply and show failures.</dd></div>
-      <div><dt>Ready to publish</dt><dd>Add a <Source file={app + 'data/pinakes/widgets.ts'}>widget entry</Source> with the question, deep link, source, mode, input, action and expected result. Registration indexes existing code. App generation remains separate.</dd></div>
+      <div><dt>Ready to publish</dt><dd>Add a <Source file={app + 'data/directory/widgets.ts'}>widget entry</Source> with the question, deep link, source, mode, input, action and expected result. Registration indexes existing code. App generation remains separate.</dd></div>
     </dl>
   </Sheet>;
 }

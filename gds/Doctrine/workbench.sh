@@ -9,6 +9,8 @@ set -euo pipefail
 # - run a canonical mediation path anchored in TaskFrame reasoning
 #
 # Usage:
+#   bash gds/Doctrine/workbench.sh oculus [dataset-folder]
+# Earlier sessions below require their examples to be restored.
 #   bash gds/Doctrine/workbench.sh man [component]
 #   bash gds/Doctrine/workbench.sh run cluster|classify|documents|gql|types|clock|predicates|scope|windows
 #   bash gds/Doctrine/workbench.sh quick
@@ -27,13 +29,22 @@ set -euo pipefail
 #   DOCTRINE_WORKBENCH_BUILD=0   # skip prebuild and run existing binaries only
 #   DOCTRINE_WORKBENCH_REFRESH=0 # skip artifact listing for faster terminal output
 
-mode="${1:-quick}"
+mode="${1:-oculus}"
 target_example="${2:-}"
 build_flag="${DOCTRINE_WORKBENCH_BUILD:-1}"
 refresh_flag="${DOCTRINE_WORKBENCH_REFRESH:-1}"
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$repo_root"
+
+# An archived example may still have an executable from a previous build.
+require_current_example() {
+  local name="$1"
+  if [[ ! "$name" =~ ^[a-zA-Z0-9_-]+$ ]] || [[ ! -f "gds/examples/$name.rs" && ! -f "gds/examples/$name/main.rs" ]]; then
+    echo "No current example named $name. See gds/Doctrine/INDEX.md." >&2
+    exit 1
+  fi
+}
 
 apply_cheap_mode() {
   build_flag="0"
@@ -55,6 +66,7 @@ prepare_examples() {
 
 run_one_example() {
   local example_name="$1"
+  require_current_example "$example_name"
   local example_bin="target/debug/examples/${example_name}"
 
   echo
@@ -122,7 +134,10 @@ print_artifacts() {
 
 list_examples() {
   cat <<'EOF'
-Doctrine Workbench Modes
+Current study
+- oculus [dataset-folder]
+
+Historical Doctrine Workbench modes
 - run windows [before|after] (DataFrame window expressions)
 - run scope [eligible|all] (DataFrame quantification)
 - run predicates [both|either] (DataFrame detector rules)
@@ -153,6 +168,7 @@ EOF
 # Manual commands build only the requested example and leave the session map alone.
 run_manual_example() {
   local example="$1"
+  require_current_example "$example"
   shift
   if [[ "$build_flag" == "0" ]]; then
     exec "${CARGO_TARGET_DIR:-target}/debug/examples/$example" "$@"
@@ -162,6 +178,9 @@ run_manual_example() {
 }
 
 case "$mode" in
+  oculus)
+    run_manual_example dataset_directory "${@:2}"
+    ;;
   man)
     if (( $# == 1 )); then
       run_manual_example shell_components --list

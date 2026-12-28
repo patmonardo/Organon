@@ -123,7 +123,7 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
         assert_eq!(object.fingerprint()?, saved.fingerprint()?);
         Ok(())
     }
-    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/collections/dataset");
+    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures.old/collections/dataset");
     let source = FrameFolder::open_existing(fixtures.join("dataset_logic_frame_folder"))?;
     let dot = std::env::temp_dir().join(format!("component-{}", uuid::Uuid::new_v4()));
     let folder = FrameFolder::open(&dot)?;

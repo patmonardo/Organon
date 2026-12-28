@@ -16,9 +16,9 @@ it('keeps all nine reading questions paired with their Rust examples and checks 
   const entries = chapters.flatMap(c => c.entries);
   expect(entries.map(e => e.component)).toEqual(['Node', 'Link', 'Path', 'Model', 'Feature', 'Plan', 'Corpus', 'Language', 'Logic']);
   expect(new Set(entries.map(e => e.example)).size).toBe(9);
-  for (const entry of entries) expect(existsSync('../../gds/examples/' + entry.example + '.rs')).toBe(true);
+  for (const entry of entries) expect(existsSync('../../gds/examples.old/' + entry.example + '.rs')).toBe(true);
   expect(lesson.text).toContain(fixture);
-  const root = '../../gds/fixtures/collections/dataset/dataset_oculus/';
+  const root = '../../gds/fixtures.old/collections/dataset/dataset_oculus/';
   const lines = ['fileid\tis_mammal'];
   for (const doc of documents.documents) {
     const text = readFileSync(root + 'sources/' + doc.id, 'utf8');

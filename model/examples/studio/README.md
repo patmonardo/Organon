@@ -41,12 +41,12 @@ Studio is a top-level catalog namespace. Its catalogs share the existing declara
 - **Studio.Widgets** contains one entry per `Studio.Widget` declaration.
 - **Studio.ServerActions** groups declared Widget events by server action. Monitor shows recorded calls.
 
-[Studio Catalog](app/data/pinakes/studio-catalog.ts) reads the installed Design plugins
+[Studio Catalog](app/data/directory/studio-catalog.ts) reads the installed Design plugins
 and the Widget declarations. Each server action links back to the Widget events
 that name it. Follow **Studio.ServerActions → logicframe.tokenize → Token inspector**
 to see the TSX interaction and its local selection alongside the server call.
 
-Use [Studio links](app/data/pinakes/studio-links.ts) for navigation.
+Use [Studio links](app/data/directory/studio-links.ts) for navigation.
 `studioHref('actions')` opens the action list. `widgetHref({ widget: 'tokens', design: true })`
 opens the design card. Older `?view=widgets` bookmarks and printed links still work.
 
@@ -75,7 +75,7 @@ mode, the TSX View and the Controller events. Each event stays local or names
 an exported Server Function. For example, the Token inspector declares a
 remote Tokenize action and a local Select token event.
 
-The [Pinakes declarations](app/data/pinakes/widgets.ts) supply the Widget IDs
+The [Directory declarations](app/data/directory/widgets.ts) supply the Widget IDs
 and event names checked by the Monitor hook. TSX still binds the actual
 handlers. Copying a declaration creates a starting point for another design.
 The Browser does not install it or execute the copied code.
@@ -89,7 +89,7 @@ The Browser does not install it or execute the copied code.
 | Studio data and Model | Select a domain, interpret fields and prepare a small display model | [BaseFrame components](app/data/baseframe/components.ts) |
 | Controller and parent View | Mediate events, own the selection and coordinate perspectives | [BaseFrame controller](app/controller/baseframe.ts) and [workspace](app/graphics/baseframe/workspace.tsx) |
 | Widget | Render typed values and report the selected identity | [CountBars](../../src/graphics/chart/count-bars.tsx) |
-| Pinakes | Make a working example discoverable | [Widget entries](app/data/pinakes/widgets.ts) |
+| Directory | Make a working example discoverable | [Widget entries](app/data/directory/widgets.ts) |
 
 The unit of design is a question a person can answer. A single Plugin can
 host many widgets. A single Component method can supply many perspectives.
@@ -119,7 +119,7 @@ three events.
 
 Follow the same exchange in reverse. Monitor records
 `gds.collections.language.tokenize`. The request and Kernel reply both
-carry `language.tokenize`. [Pinakes](app/data/pinakes/runtime-contract.ts)
+carry `language.tokenize`. [Directory](app/data/directory/runtime-contract.ts)
 uses the [Component registration](../../../logic/src/schema/collections.ts)
 to find the Studio method `logicframe.tokenize`. Several Widgets can share
 that method. The activity ID identifies the particular interaction.
@@ -158,7 +158,7 @@ ideas.
    Kernel response, external calculation and unchecked export. Preserve
    refusals. A sample agreement, a polynomial identity and a HOL theorem
    answer different questions. Replace stale results when inputs change.
-6. **Register the example.** Add an entry in [widgets.ts](app/data/pinakes/widgets.ts).
+6. **Register the example.** Add an entry in [widgets.ts](app/data/directory/widgets.ts).
    Include the question, an installed Frame, a stable ID, the query that opens the example,
    the TSX file stem and function name, and the input, action and expected
    observation. Both directions of related method links come from this entry.
@@ -273,7 +273,7 @@ use another Kernel port. Both processes share a temporary token. Stopping the
 launcher ends the Kernel session. For an existing server use `dev` with the
 matching token and port as described under [Kernel branches](#kernel-branches-in-the-catalog-workspace).
 
-Studio’s **AppHost** runs TypeScript Applications such as Pinakes inside Next.js.
+Studio’s **AppHost** runs TypeScript Applications such as Directory inside Next.js.
 It works with either Kernel transport. The CLI handles individual calls while the
 Kernel Application Server keeps resources available across calls.
 
@@ -306,7 +306,7 @@ code under a saved line number.
 
 The reader is read-only and intended for localhost. It uses the [source
 index](app/server/source.ts) and skips symlinks, hidden directories and
-files larger than 512 KiB. The [map](app/data/pinakes/code-map.ts) associates
+files larger than 512 KiB. The [map](app/data/directory/code-map.ts) associates
 source anchors with the installed Plugins. The [browser tests](../../test/studio-browser.test.ts)
 check those anchors and method names against the checkout.
 
@@ -321,7 +321,7 @@ opens Operations, Frame Components and Resources under **Kernel · Form Catalog*
 ### Grammar · Follow the owner of a name
 
 Open [Catalog → Tools → Grammar](http://localhost:3000/catalog/grammar). Type a name
-or choose one from **Browse names**. The [FeatureGrammar](app/data/pinakes/grammar.ts)
+or choose one from **Browse names**. The [FeatureGrammar](app/data/directory/grammar.ts)
 takes its vocabulary from the installed Plugins, their local Components
 and their API methods. The grammar itself is the Component `catalog.grammar`.
 
@@ -344,7 +344,7 @@ method names must be distinct within a Plugin.
 ### Logic · Inspect a Form and its compiler
 
 [Logic](http://localhost:3000/logic) opens a read-only
-simulation on the local Studio server. The [reader](app/data/pinakes/workbooks.ts)
+simulation on the local Studio server. The [reader](app/data/directory/workbooks.ts)
 loads the source-guided chapter Workbooks directly under the nine divisions of
 [Being, Essence and Concept](../../../reality/src/logos/hegel-logic). Each entry
 supplies a candidate Form. The Workbook retains its claims and review status.
@@ -357,7 +357,7 @@ remain future work.
 1. Start with **Ground**. Expand the source claim to read the cited lines.
    Follow the relation to concrete existence or select another relation.
 2. Open **Compiler Form** to see the productions used by the
-   [Logic Compiler](app/data/pinakes/logic.ts). **Resolve references** checks
+   [Logic Compiler](app/data/directory/logic.ts). **Resolve references** checks
    the named Workbook, entry identities and cited claim IDs. Change a target
    claim and inspect the feature chart. **Restore cited claims** restores the original input.
 3. **Examine warrant** shows what the binding establishes. The simulation
@@ -443,9 +443,9 @@ share the same ID and name schema. A resident Application supplies an activation
 function that returns its API and an optional cleanup function. It needs no page,
 Plugin or Widget.
 
-[Studio](app/server/applications.ts) registers [Pinakes](../pinakes/index.ts)
-once per Node.js process. The first call reads the installed Directory. Concurrent
-calls share that activation. Pinakes holds only the declarations and their Node
+[Studio](app/server/applications.ts) registers [Directory](../../src/execution/application-directory.ts)
+once per Node.js process. The first call reads Studio’s declarations. Concurrent
+calls share that activation. The resolver holds only the declarations and their Node
 table. Studio supplies the caller’s Collections scope and Monitor for each request.
 This host runs trusted TypeScript in process, with no sandbox or dedicated daemon.
 
@@ -454,14 +454,9 @@ This host runs trusted TypeScript in process, with no sandbox or dedicated daemo
    `/applications/studio/baseframe/actions/collect`. Switch to **Method** to select
    `/applications/studio/baseframe/collect`. Follow the resolved path to its registered
    destination. Neither lookup invokes the target.
-2. Try a missing key. BaseFrame returns zero rows and Pinakes skips MetaFrame.
-3. **Verify Directory** checks the complete Dataset against the installed
-   declarations and reports the number of Links that agree.
-4. **Deactivate** releases the Directory once idle. Open the
-   [Directory Dataset](http://localhost:3000/catalog?view=dataset) in another
-   tab, then refresh host status. The native verification also activates Pinakes.
-   This separate executable reports activity in the host history, outside the
-   DirectCollect Monitor wire.
+2. Try a missing key. BaseFrame returns zero rows and the resolver skips MetaFrame.
+3. **Deactivate** releases the Directory once idle. Resolve a name again
+   to see a new activation in the host history.
 
 The last 24 lifecycle and operation events are shared by tabs on this process.
 Restarting Studio clears them. A CLI invocation has its own process and lifetime.
@@ -469,40 +464,19 @@ Restarting Studio clears them. A CLI invocation has its own process and lifetime
 ### Directory Dataset
 
 Studio builds the
-[graph](app/data/pinakes/dataset.ts) from installed Plugins, local Components,
+[graph](app/data/directory/dataset.ts) from installed Plugins, local Components,
 methods, MVC source paths, Widgets and their declared actions. Paths distinguish
 the API method `/applications/studio/baseframe/collect` from the server action
 `/applications/studio/baseframe/actions/collect`. Open the Method to inspect its Catalog entry or the Action to read its source.
 
-Build the [Rust study](../../../gds/examples/dataset_pinakes.rs) from the
-workspace root. Run the optional CLI commands from the Studio directory.
-
-```sh
-cargo build --locked -p gds --example dataset_pinakes
-cd model/examples/studio
-corepack pnpm pinakes --dataset
-corepack pnpm pinakes --dataset --save
-```
-
-The local Studio server passes the current graph to a fixed native executable.
-A named `pinakes` Dataset holds the Nodes, Links and three live Frame artifacts.
-
-- BaseFrame follows each directed Link and preserves its identity and Path.
-- MetaFrame compares the declared owner with the source of a containment Link.
-  For a Widget reference it compares the declared name with the destination.
-- LogicFrame admits the resulting Boolean Feature over one Corpus Document
-  per Link. Each Document records both endpoints and the declaration. The
-  sentence `all x.Agrees(x)` ranges over these declarations. Execution of
-  a Widget or a Kernel operation needs separate evidence.
-
-Studio checks every result against its original Link and Corpus source hash.
-Browsing leaves the checkout unchanged. Each `--save` writes a separate
-verified stage under `target/pinakes/studio-*/.frame`. This preserves the
-Frame records for inspection. Live objects last for one native run.
+The [native verification study](../../../gds/examples.old/dataset_pinakes.rs)
+is archived. **Verify Directory** and the CLI's `--dataset` mode require
+its legacy binary. Name lookup and the registry check use the live
+Collections API and work independently of that binary.
 
 ### Registry and coverage
 
-[Pinakes](app/data/pinakes/index.ts) compares Studio declarations with a
+[Directory](app/data/directory/index.ts) compares Studio declarations with a
 Catalog observation. The Registry identifies each installed Plugin and its
 registered API methods. The first coverage study asks which operation and
 mode each Shell workflow step and each Algorithms method requires.
@@ -511,7 +485,7 @@ The CLI reads the Kernel catalog. A match establishes that the Kernel lists that
 Open [Catalog → Tools → Query](http://localhost:3000/catalog?view=gql).
 **Entries** starts at `/`. Open **Applications**, then **Studio**. Choose [Algorithms](http://localhost:3000/catalog?view=gql&entry=/applications/studio/algorithms)
 and then **pageRank**. The first query follows `CONTAINS` down to the methods.
-The second follows it back to the parent Plugin. The [Directory paths](app/data/pinakes/entries.ts)
+The second follows it back to the parent Plugin. The [Directory paths](app/data/directory/entries.ts)
 come from installed declarations. A path such as `/applications/studio/algorithms/pageRank`
 and its API name `algorithms.pageRank` identify the same method in different ways.
 
@@ -604,14 +578,14 @@ and Directory entry path. **Reset** restores the current study query.
 The **Original BaseFrame script** includes the source tables. **Compiled
 BaseFrame · TSJSON** shows the current pattern and projections.
 
-### Pinakes CLI
+### Directory CLI
 
 From `model/examples/studio`:
 
 ```sh
-corepack pnpm pinakes --registry
-corepack pnpm pinakes
-corepack pnpm pinakes --without pagerank@mutate --check
+corepack pnpm directory --registry
+corepack pnpm directory
+corepack pnpm directory --without pagerank@mutate --check
 ```
 
 The last command removes one listing in memory. The referrals workflow
@@ -620,10 +594,10 @@ loses its first requirement while `algorithms.pageRank` still finds
 Neither experiment executes a workflow or edits the Kernel catalog.
 
 Use `--check` on either study to compare the TypeScript result with the
-paths returned by the [BaseFrame Kernel](app/data/pinakes/baseframe.ts).
+paths returned by the [BaseFrame Kernel](app/data/directory/baseframe.ts).
 The check uses the same Collections transport as Studio. To inspect the
-graph yourself, run `corepack pnpm --silent pinakes --script` or
-`corepack pnpm --silent pinakes --registry --script` and paste the output into
+graph yourself, run `corepack pnpm --silent directory --script` or
+`corepack pnpm --silent directory --registry --script` and paste the output into
 [BaseFrame](http://localhost:3000/baseframe). Select **GQL** to inspect the
 pattern and **Collect** to see the matching paths. The coverage graph
 includes only the capabilities required by the study. A missing listing
@@ -653,7 +627,7 @@ Use Monitor to inspect a particular exchange.
 
 ### Kernel branches in the Catalog workspace
 
-The tree brings two sources together. Pinakes reads the installed Studio
+The tree brings two sources together. Directory reads the installed Studio
 declarations independently. Selecting a Kernel branch requests the corresponding
 inventory and scopes search to that branch.
 
@@ -745,24 +719,24 @@ The two status buttons show the current selections and switch views.
 The Studio and Kernel selections are independent. Changing either affects
 new activity and keeps the earlier history.
 
-**Studio** reads the [Widget declarations](app/data/pinakes/widgets.ts).
+**Studio** reads the [Widget declarations](app/data/directory/widgets.ts).
 Choose **All instrumented Widgets**, one Widget or a declared Server Action.
 **Stop recording** affects only this tab's Widget history. **Disconnect wire**
 ends this tab's Kernel subscription. These choices survive reloading and
 reopening Monitor in the same tab. Use **Start recording** and **Connect wire**
 to restore them. The tab stores preferences in session storage.
 
-**Kernel** reads the [method directory](app/data/pinakes/methods.ts).
+**Kernel** reads the [method directory](app/data/directory/methods.ts).
 A link from Catalog or Runtime proposes a method. Review the models and
 choose **Apply watch** in the full inspector to change the shared session.
 Use **All Kernel calls** to reset it. Resume before changing the watch.
-The server checks the [application address and contract](app/data/pinakes/runtime-contract.ts)
+The server checks the [application address and contract](app/data/directory/runtime-contract.ts)
 when each call arrives. Other calls run normally, bypassing recording and
 Pause. A Frame example must match the active watch. Explicit **Live catalog** and **Replay** commands always enter Monitor.
 
 A shared contract limits what we can infer. For example, both
 `analytics.query` and `catalog.preview` can issue `gds.form_eval.preview`.
-Either method's watch can capture that request. **Related Pinakes methods**
+Either method's watch can capture that request. **Related Directory methods**
 lists possible callers. To follow a particular interaction, use the action
 ID linking the two histories.
 
@@ -789,7 +763,7 @@ and **Clear events** apply to this history only. Source text stays out of
 these summaries. Kernel request details can contain the original input.
 
 To instrument a Widget, set `monitored: true` on its declaration and use
-`useWidgetMonitor(widgetId)` with the Pinakes entry ID. Call `local` in
+`useWidgetMonitor(widgetId)` with the Directory entry ID. Call `local` in
 the user handler or wrap the Server Function with `rpc`. For Kernel work,
 forward the optional action ID through the Controller to `withApi`. The
 Monitor matches IDs within the session. Unlinked, cleared or evicted requests

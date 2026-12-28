@@ -21,10 +21,10 @@ No biological observation has taken place.
 
 ## BaseFrame · What is present?
 
-Compare [01-dog.txt](../../../fixtures/collections/dataset/dataset_oculus/sources/01-dog.txt)
-with [03-dog.txt](../../../fixtures/collections/dataset/dataset_oculus/sources/03-dog.txt).
+Compare [01-dog.txt](../../../fixtures.old/collections/dataset/dataset_oculus/sources/01-dog.txt)
+with [03-dog.txt](../../../fixtures.old/collections/dataset/dataset_oculus/sources/03-dog.txt).
 They occupy two places in the Corpus and share one source hash. The file ID
-keeps the judgments distinct. With [02-cat.txt](../../../fixtures/collections/dataset/dataset_oculus/sources/02-cat.txt)
+keeps the judgments distinct. With [02-cat.txt](../../../fixtures.old/collections/dataset/dataset_oculus/sources/02-cat.txt)
 there are three documents and two distinct sources.
 
 The realized BaseFrame carries rows keyed by file ID. The Link holds the
@@ -39,7 +39,7 @@ The Model places dog and cat under mammal. It licenses the attribute
 `text` for that family. A Feature compares the text with one of the two
 labels. Its mark declares the sort that the Feature intends.
 
-The [example](../../../examples/dataset_dsl_oculus.rs) also proposes
+The [example](../../../examples.old/dataset_dsl_oculus.rs) also proposes
 `is_bird`. Both runs refuse it. Try to locate the refusal in the table of
 Boolean values. You cannot. The schema rejected the proposal before it
 could supply a column. Adding a document would leave that schema unchanged.
@@ -70,7 +70,7 @@ document from the dog rule. Both judgments are sound.
 
 ## Reproduce the comparison
 
-The [recording](../../../fixtures/collections/dataset/dataset_oculus/document-subsort.json)
+The [recording](../../../fixtures.old/collections/dataset/dataset_oculus/document-subsort.json)
 comes from two direct fits on the same Corpus. The Shell workflow uses
 the Dog premise, saves a Learning stage and resumes it for review.
 

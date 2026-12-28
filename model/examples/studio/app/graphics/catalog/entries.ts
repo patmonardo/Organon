@@ -52,7 +52,7 @@ export function searchText(row: CatalogEntry, purposes: Catalog['purposes']) {
   return terms.join(' ').toLowerCase();
 }
 
-export type Directory = ReturnType<typeof import('../../data/pinakes/methods').methodCatalog>;
+export type Directory = ReturnType<typeof import('../../data/directory/methods').methodCatalog>;
 export type Member = Directory['methods'][number];
 export type Plugin = Directory['plugins'][number];
 

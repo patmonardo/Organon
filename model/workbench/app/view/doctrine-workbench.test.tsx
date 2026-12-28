@@ -11,10 +11,12 @@ afterEach(() => { cleanup(); localStorage.clear(); });
 const collection = doctrineCollection();
 const click = (name: RegExp | string) => fireEvent.click(screen.getByRole('button', { name }));
 
-it('covers every BaseFrame example exactly once and gives each lesson one current recording', () => {
-  const examples = readdirSync('../../gds/examples').filter(f => /^dataset_bf_.*\.rs$/.test(f)).sort();
-  expect(catalog.map(r => r.example + '.rs').sort()).toEqual(examples);
-  const fixtures = readdirSync('../../gds/fixtures/collections/dataset/baseframe').sort();
+it('accounts for each archived BaseFrame study and pairs each Workbench lesson with its recording', () => {
+  const examples = readdirSync('../../gds/examples.old').filter(f => /^dataset_bf_.*\.rs$/.test(f)).sort();
+  // Studio's BIBFRAME study has its own RDF source and compressed Hubs recording.
+  expect([...catalog.map(r => r.example + '.rs'), 'dataset_bf_rdf.rs'].sort()).toEqual(examples);
+  const fixtures = readdirSync('../../gds/fixtures.old/collections/dataset/baseframe')
+    .filter(f => f.endsWith('.json')).sort();
   const lessons = collection.entries.filter(e => e.exemplar);
   expect(lessons.map(e => e.example + '.json').sort()).toEqual(fixtures);
   for (const e of lessons) {

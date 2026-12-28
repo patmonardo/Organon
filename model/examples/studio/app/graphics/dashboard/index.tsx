@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 import { application } from '../../components';
-import { widgets, type WidgetId } from '../../data/pinakes/widgets';
+import { widgets, type WidgetId } from '../../data/directory/widgets';
 import { EmptyDashboard } from '../../runtime/ui';
 import { navigationItems, type NavigationItem, type Plugin } from '../navigation-items';
 import { StudioMark } from './artwork';

@@ -15,7 +15,7 @@ fn logic_frame_reproduces_the_feature_interpretation_and_changes_with_the_thresh
         "formulas":["all x.Long(x)", "exists x.Long(x)"]
     });
     let expected: Value = serde_json::from_str(include_str!(
-        "../fixtures/collections/dataset/logicframe/dataset_lf_logic_feature_fol.json"
+        "../fixtures.old/collections/dataset/logicframe/dataset_lf_logic_feature_fol.json"
     ))
     .unwrap();
     let result = collect("logicframe.collect", input.clone());

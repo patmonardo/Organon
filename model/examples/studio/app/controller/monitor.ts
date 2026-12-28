@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { activeMonitor, connectMonitor, localHost, sessionCookie } from '@/server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
-import { frameExample } from '@/data/pinakes/methods';
+import { frameExample } from '@/data/directory/methods';
 import { inspectorReads } from '@/api.generated';
 import { studioApi } from '@/server/plugin-api';
 import { MonitorModel } from '@/model/monitor';

@@ -63,7 +63,7 @@ cannot establish that agreement.
    the Node. When capture is enabled, the Runner separates hidden evidence
    columns from the result and keeps the provenance alongside the BaseFrame.
 
-For example, after the [unigram query](../../../examples/dataset_bf_path_gql_surprisal.rs)
+For example, after the [unigram query](../../../examples.old/dataset_bf_path_gql_surprisal.rs)
 has bound `base`, inspect the plan that produced the four rows.
 
 ```rust

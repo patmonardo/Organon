@@ -19,7 +19,7 @@ value = 2                             ↘
              plus = 3  ───────────────↗
 ```
 
-The [example](../../../examples/dataset_mf_feature_dag.rs) proposes
+The [example](../../../examples.old/dataset_mf_feature_dag.rs) proposes
 `quad` first. Try computing its value before `double` exists. The
 Plan reads the dependencies and places providers before readers.
 Where either order would work, it respects the order of writing.
@@ -41,10 +41,10 @@ select **report**. What did the three earlier Features need from it?
 
 ## Two checks on one network
 
-The [recording helper](../../../examples/support/feature_recording.rs)
+The [recording helper](../../../examples.old/support/feature_recording.rs)
 asks the dependency graph which Features are downstream before each fit.
 After execution it compares that prediction, including the chosen Feature,
-with the actual refusal set. The [recording](../../../fixtures/collections/dataset/metaframe/dataset_mf_feature_dag.json)
+with the actual refusal set. The [recording](../../../fixtures.old/collections/dataset/metaframe/dataset_mf_feature_dag.json)
 keeps the input proposal, the returned columns, the missing providers
 and the ground of each refusal.
 

@@ -22,7 +22,7 @@ stream and preview again. Which entry in the plan changed for WCC?
 
 ## Read the evidence
 
-The [two recorded previews](../../../fixtures/collections/shell/referral_plans.json)
+The [two recorded previews](../../../fixtures.old/collections/shell/referral_plans.json)
 pair each session-free request with the returned `task.gdsl` plan.
 In the [compiler](../../../src/shell/graph.rs), a mutation preserves
 the order of calls on either side of the change. In the plan each
@@ -35,5 +35,5 @@ from **Pipeline IR** before preview, then copy **AppFrame → task → gdsl**
 after preview. Keep the sample graph and settings. The editor removes
 `mutateProperty` when you switch to `stream`. Neither preview submits a job.
 
-For a different kind of dependency, follow the [FastRP and K-Means example](../../../examples/shell_successor_graph.rs).
+For a different kind of dependency, follow the [FastRP and K-Means example](../../../examples.old/shell_successor_graph.rs).
 K-Means actually reads the embedding FastRP writes.

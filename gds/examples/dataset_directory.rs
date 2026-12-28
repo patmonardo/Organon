@@ -1,27 +1,51 @@
-//! Write the Directory Dataset once. Pinakes opens the same folder read-only.
-//! cargo run -p gds --example dataset_directory -- /path/to/directory
-use gds::collections::dataset::{core::FrameFolder, directory};
-use std::path::PathBuf;
+//! Oculus · How does the Directory describe a Field?
+//! cargo run -p gds --example dataset_directory
+use gds::collections::dataset::{
+    core::{FrameFolder, Rows},
+    directory,
+};
+use std::{env, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let dot = PathBuf::from(
-        std::env::args_os()
-            .nth(1)
-            .ok_or("Supply a Dataset folder")?,
-    );
-    if dot.join(".frame").exists() {
-        return Err("This Dataset already exists. Supply a new folder.".into());
+    let dataset = env::args_os().nth(1).map(PathBuf::from).unwrap_or_else(|| {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/collections/dataset/directory")
+    });
+
+    // Give the Directory a persistent BaseFrame. Never replace an existing one.
+    if !dataset.join(".frame").try_exists()? {
+        FrameFolder::open(&dataset)?.store_base(&directory::build()?)?;
     }
-    let base = directory::build()?;
-    FrameFolder::open(&dot)?.store_base(&base)?;
-    let saved = FrameFolder::open_existing(&dot)?;
-    let base = saved.load_base()?;
+
+    // Ask the saved graph itself. Follow Schema → HAS_FIELD → Field → OF_TYPE → Schema.
+    let folder = FrameFolder::open_existing(&dataset)?;
+    let base = folder.load_base()?;
+    let answer = directory::fields(&base, "/schemas/Field")?;
+    let rows = Rows::of_base("Directory", "fields", &answer);
+    let names = rows.text("field")?;
+    let types = rows.text("type_id")?;
+    let positions = rows.opt_i64("position")?;
+    println!("{}\n/schemas/Field", folder.path().display());
+    for ((position, name), ty) in positions.iter().zip(&names).zip(&types) {
+        println!(
+            "  {}  {name}  {ty}",
+            position.ok_or("missing field position")?
+        );
+    }
+
+    // The Field named 'position' has a position of its own.
+    assert_eq!(names, ["id", "name", "position"]);
+    assert_eq!(positions, [Some(0), Some(1), Some(2)]);
+    assert_eq!(
+        types,
+        ["/schemas/String", "/schemas/String", "/schemas/Int"]
+    );
+
+    // Realize the query again through its Path and compare the whole Node.
+    let replay = answer.path().collect()?;
+    assert!(replay.dataframe().equals(answer.node().dataframe()));
     println!(
-        "{} · {} nodes · {} schemas · {} stages",
-        saved.path().display(),
-        base.row_count(),
-        directory::schemas(&base)?.row_count(),
-        saved.stage_count()?,
+        "Path replay reproduced all {} fields in order.",
+        names.len()
     );
     Ok(())
 }

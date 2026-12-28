@@ -21,11 +21,11 @@ type Entry = CatalogRow & {
 
 export function doctrineCollection() {
   const entries = catalog.map<Entry>((row, sourceIndex) => {
-    const source = readFileSync(join(root, 'examples', row.example + '.rs'), 'utf8');
+    const source = readFileSync(join(root, 'examples.old', row.example + '.rs'), 'utf8');
     if (!row.exemplar) return { ...row, sourceIndex, source };
     const lesson = readLesson(root, 'dataset/' + row.exemplar);
     const fixture = 'collections/dataset/baseframe/' + row.example + '.json';
-    const evidence = readFileSync(join(root, 'fixtures', fixture), 'utf8').trim();
+    const evidence = readFileSync(join(root, 'fixtures.old', fixture), 'utf8').trim();
     return { ...row, sourceIndex, source, lesson, fixture, evidence, batches: batchEvidence(row.example, JSON.parse(evidence)) };
   });
   const study = entries.find(row => row.example === 'dataset_bf_framing_curation');

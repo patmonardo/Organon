@@ -108,14 +108,12 @@ record being written last is not a claim of general transactional guarantees.
 ## From Model Form through Language and back
 
 The Kernel can use an admitted Language Module to extend the next Model's
-Form. The [Feature inference example](../examples/logic_frame_feature_inference.rs)
-runs this cycle over three Corpus documents. With no arguments it inspects
-the saved fixture if readable. If the fixture is missing or incompatible,
-it runs both stages in a temporary Dataset and prints its location. To keep
-both stages in a folder of your choice, pass a fresh destination.
+Form. The [archived study](../examples.old/logic_frame_feature_inference.rs)
+illustrates this cycle over three Corpus documents. The [Oculus tests](../tests/oculus_frames.rs)
+check the return both live and after reopening a Dataset.
 
 ```sh
-cargo run -p gds --example logic_frame_feature_inference -- --save ./animal-judgments
+cargo test -p gds --test oculus_frames module_form
 ```
 
 | Step | What the example does |
@@ -200,7 +198,7 @@ definition and source selection still need to be implemented and measured.
 
 The existing execution path takes a `GraphSources` pair and runs
 `Statement::run_base`. The returned BaseFrame holds the requested result
-and its executable Path. [The Nodes lesson](../examples/dataset_bf_node_gql.rs)
+and its executable Path. [The Nodes lesson](../examples.old/dataset_bf_node_gql.rs)
 demonstrates this with explicit in-memory sources. The same execution
 interface can accept graph sources composed from multiple Components.
 
@@ -211,7 +209,7 @@ sources that represent the state before the transaction's writes.
 
 The proposed flow is to resolve the Ocular Graph or a selected subgraph,
 build a GraphStore projection, and supply its registered name to a GML
-pipeline. [The GML Shell example](../examples/taskframe_shell_analytic_pipeline.rs)
+pipeline. [The GML Shell example](../examples.old/taskframe_shell_analytic_pipeline.rs)
 already projects explicit Dataset sources and registers a `graphName`.
 [DirectCompute](../src/projection/eval/form/mediation.rs) dispatches against
 the supplied graph catalog. Resolving the Ocular Graph is the missing step.
@@ -227,16 +225,16 @@ before deciding whether to reuse a projected store.
 
 ## GQL lessons
 
-Run each example with the VS Code Run arrow or with
-`cargo run -p gds --example <name>`. Use this order to go from a graph
-binding to a judgment that can be reopened and inspected.
+These archived studies follow a graph binding through to a judgment
+that can be reopened and inspected. The [Doctrine index](../Doctrine/INDEX.md)
+lists the current Oculus study.
 
 | Question | Example |
 |---|---|
-| How do we bind Nodes and follow Links? | [Nodes](../examples/dataset_bf_node_gql.rs), [Links](../examples/dataset_bf_link_gql.rs), [expressions](../examples/dataset_bf_path_gql_expressions.rs) |
-| What does analytical CRUD change, and what survives reopening? | [RAM writes and explicit snapshots](../examples/dataset_bf_path_gql_write_set.rs), [Node table CRUD](../examples/dataset_bf_node_gql_crud.rs), [Link table CRUD](../examples/dataset_bf_link_gql_crud.rs) |
-| What determines a Feature's admission or realization? | [MetaFrame mediation](../examples/dataset_mf_gql.rs), [appropriateness](../examples/dataset_mf_feature_gql_appropriateness.rs), [policies](../examples/dataset_mf_feature_gql_policies.rs), [Form revision](../examples/dataset_mf_model_gql_form_revision.rs), [two Bases](../examples/dataset_mf_gql_two_bases.rs) |
-| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples/dataset_mf_gql_saved.rs), [LogicFrame save and verification](../examples/dataset_lf_logic_gql.rs) |
+| How do we bind Nodes and follow Links? | [Nodes](../examples.old/dataset_bf_node_gql.rs), [Links](../examples.old/dataset_bf_link_gql.rs), [expressions](../examples.old/dataset_bf_path_gql_expressions.rs) |
+| What does analytical CRUD change, and what survives reopening? | [RAM writes and explicit snapshots](../examples.old/dataset_bf_path_gql_write_set.rs), [Node table CRUD](../examples.old/dataset_bf_node_gql_crud.rs), [Link table CRUD](../examples.old/dataset_bf_link_gql_crud.rs) |
+| What determines a Feature's admission or realization? | [MetaFrame mediation](../examples.old/dataset_mf_gql.rs), [appropriateness](../examples.old/dataset_mf_feature_gql_appropriateness.rs), [policies](../examples.old/dataset_mf_feature_gql_policies.rs), [Form revision](../examples.old/dataset_mf_model_gql_form_revision.rs), [two Bases](../examples.old/dataset_mf_gql_two_bases.rs) |
+| Can we query the same modeling objects in RAM and on disk? | [MetaFrame save and continuation](../examples.old/dataset_mf_gql_saved.rs), [LogicFrame save and verification](../examples.old/dataset_lf_logic_gql.rs) |
 
 The write-set lesson applies create, update, and delete batches to an in-memory
 graph, reads each result through GQL, and separately saves each version as a pair
@@ -280,8 +278,8 @@ Model shows why admission depends on context.
    `ConceptFrames`, and `ConceptFrames::query`.
 2. [`core/folder.rs`](../src/collections/dataset/core/folder.rs): layout,
    `write_stage_with`, `read_concept`, `verify`, and `resume`.
-3. [`dataset_mf_feature_frames.rs`](../examples/dataset_mf_feature_frames.rs):
+3. [`dataset_mf_feature_frames.rs`](../examples.old/dataset_mf_feature_frames.rs):
    Component frames and the Feature dependency view.
-4. [`dataset_dsl_frame_folder.rs`](../examples/dataset_dsl_frame_folder.rs) and
-   [`dataset_dsl_oculus.rs`](../examples/dataset_dsl_oculus.rs): saved stages and an
+4. [`dataset_dsl_frame_folder.rs`](../examples.old/dataset_dsl_frame_folder.rs) and
+   [`dataset_dsl_oculus.rs`](../examples.old/dataset_dsl_oculus.rs): saved stages and an
    Oculus example. See the schema map for further Component GQL examples.

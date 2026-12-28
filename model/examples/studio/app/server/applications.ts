@@ -1,10 +1,10 @@
 import { ApplicationHost } from '@sdk/execution/application-host';
-import { pinakes } from '../../../pinakes';
-import { studioDataset } from '../data/pinakes/dataset';
+import { applicationDirectory } from '@sdk/execution/application-directory';
+import { studioDataset } from '../data/directory/dataset';
 
 function install() {
   const host = new ApplicationHost();
-  const directory = host.register(pinakes(studioDataset));
+  const directory = host.register(applicationDirectory(studioDataset));
   return { host, directory };
 }
 

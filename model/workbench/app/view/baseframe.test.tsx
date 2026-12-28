@@ -14,7 +14,7 @@ const context = () => {
 };
 afterEach(cleanup);
 
-it('keeps the recorded studies distinct when Pinakes exercises move or readings are missing', () => {
+it('keeps the recorded studies distinct when Directory exercises move or readings are missing', () => {
   const queries = reading.lesson!.queries;
   expect(observationNotation([...queries].reverse())).toEqual(notation);
   expect(() => observationNotation([notation.walks])).toThrow(/unigram/);

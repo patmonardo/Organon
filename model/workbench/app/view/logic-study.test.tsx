@@ -45,7 +45,7 @@ it('keeps the lessons paired with their producers and rejects inconsistent evide
     const { lesson, fixture } = logicStudy(slug)!;
     expect(lesson.text).toContain(example + '.rs');
     expect(lesson.text).toContain(fixture);
-    return JSON.parse(readFileSync('../../gds/fixtures/' + fixture, 'utf8'));
+    return JSON.parse(readFileSync('../../gds/fixtures.old/' + fixture, 'utf8'));
   });
   const [corpus, language, logic] = recordings;
   corpus.revised.stale = [];

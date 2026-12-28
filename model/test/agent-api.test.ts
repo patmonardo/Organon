@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { mockKernel, recordKernel, replayKernel } from '@organon/logic';
-import response from '../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json';
+import response from '../../gds/fixtures.old/collections/form/form_pureform_shell_dispatch/02-form-response.json';
 import { createAgentApi } from '../src';
 import { agentLibrarySource } from '../src/generator/agent';
 

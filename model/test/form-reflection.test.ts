@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import response from '../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json';
+import response from '../../gds/fixtures.old/collections/form/form_pureform_shell_dispatch/02-form-response.json';
 import { formContext, FormReflectionSchema } from '../src/sdsl/form-reflection';
 
 it('projects the sevenfold Kernel record as a single observed fact without the raw hooks or task payload', () => {

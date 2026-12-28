@@ -2,7 +2,7 @@
   "name": "studio",
   "private": true,
   "scripts": {
-    "pinakes": "tsx app/data/pinakes/cli.ts",
+    "directory": "tsx app/data/directory/cli.ts",
     "dev": "next dev --hostname 127.0.0.1",
     "dev:kernel": "bash scripts/dev-kernel.sh",
     "build": "next build",

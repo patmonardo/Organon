@@ -140,4 +140,4 @@ A Dataset Plan is the Middle Layer of the semantic system. It must answer:
 If these questions are invisible, the change belongs in DataFrame, not in Dataset.
 
 For the ordinary Polars-facing doctrine of `Plan` as deferred reflection over
-DataFrame immediacy, see [Doctrine of the Plan](plan.md).
+DataFrame immediacy, see [Doctrine of the Plan](../dataframe/plan.md).

@@ -8,7 +8,7 @@ const root = join(process.cwd(), '../../gds');
 export { exercise };
 export const lesson = readLesson(root, 'dataset/038-feature-dependencies.md');
 export const fixture = 'collections/dataset/metaframe/' + exercise.example + '.json';
-export const study = FeatureStudy.parse(JSON.parse(readFileSync(join(root, 'fixtures', fixture), 'utf8')));
+export const study = FeatureStudy.parse(JSON.parse(readFileSync(join(root, 'fixtures.old', fixture), 'utf8')));
 
 // Use authored positions as stable node IDs. Only the recorded topology is
 // projected into GraphStore. MetaFrame derives its own DAG from the proposals.

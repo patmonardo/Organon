@@ -4,8 +4,8 @@ import { kantStudy } from '../data/model/kant';
 import { localHost } from '../server/monitor';
 import type { PluginRequest } from '@sdk/sdsl/idea';
 import type { Inspection } from '../../model';
-import { registry } from '../data/pinakes';
-import { mvcSources, summaries } from '../data/pinakes/code-map';
+import { registry } from '../data/directory';
+import { mvcSources, summaries } from '../data/directory/code-map';
 import { checkout, locate } from '../server/source';
 
 export class ModelerModel {

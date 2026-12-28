@@ -7,9 +7,9 @@ an order.** An observation teaches us something about the pricing rule
 only if it can distinguish the alternatives.
 
 Start with the [DataFrame lesson](http://127.0.0.1:3000/dataframe) **Price
-an order** or read its [recording](../../../fixtures/collections/dataframe/dataframe_nested.json).
+an order** or read its [recording](../../../fixtures.old/collections/dataframe/dataframe_nested.json).
 A plain roll costs $2. A seeded roll costs $3. The new
-[RustScript study](../../../examples/dataframe_type_judgment.rs) keeps the
+[RustScript study](../../../examples.old/dataframe_type_judgment.rs) keeps the
 first order and adds an order with one of each variety.
 
 ## Frame · Establish the rule by name
@@ -43,7 +43,7 @@ let prices = GDSSeries::from("prices", &rates[..]).reshape(&[1, 2])?;
 let total = arr_ns(col("counts")).dot(&prices).alias("total");
 ```
 
-Before collecting, inspect the four fields in the [recording](../../../fixtures/collections/dataframe/dataframe_type_judgment.json).
+Before collecting, inspect the four fields in the [recording](../../../fixtures.old/collections/dataframe/dataframe_type_judgment.json).
 The two calculations agree on all four. Try to locate the price rule in
 the type of `total`. Then locate it in the expression and its operands.
 

@@ -3,7 +3,7 @@ import {
   GdsCorpusOperations as corpus, type KernelRun,
 } from '@organon/logic';
 import { notation } from '@sdk/sdsl/baseframe';
-import { requestContract } from '../pinakes/runtime-contract';
+import { requestContract } from '../directory/runtime-contract';
 
 type Fact = [label: string, value: string];
 export type FrameObservation = {

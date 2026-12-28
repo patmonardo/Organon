@@ -1,5 +1,9 @@
 # Organon Type System
 
+With the Rust addon installed, start the Directory reader here with
+`tsx server.tsx`. Studio uses the [Model SDK](../../src/execution/application-directory.ts)
+to resolve names in its own application declarations.
+
 Open [Schema](http://127.0.0.1:3387/) to see the fields of a type alongside
 the Form of its saved Model. Open [Models](http://127.0.0.1:3387/models)
 to read one shared Model table. The Form, Feature and Plan tables are shared

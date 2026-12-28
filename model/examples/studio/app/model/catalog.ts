@@ -6,12 +6,12 @@ import type { PluginRequest } from '@sdk/sdsl/idea';
 import descriptions from '@gds/Doctrine/DATASET/shell-index.json';
 import workflows from '@gds/Doctrine/DATASET/shell.json';
 import { framePort, frameTransport } from '../server/frame-port';
-import { loadPinakes } from '../server/pinakes';
+import { loadDirectory } from '../server/directory';
 import { checkout } from '../server/source';
-import { methodCatalog } from '../data/pinakes/methods';
-import { registry as installed, requirements } from '../data/pinakes';
-import { pinakesLexicon } from '../data/pinakes/grammar';
-import { studioCatalog } from '../data/pinakes/studio-catalog';
+import { methodCatalog } from '../data/directory/methods';
+import { registry as installed, requirements } from '../data/directory';
+import { directoryLexicon } from '../data/directory/grammar';
+import { studioCatalog } from '../data/directory/studio-catalog';
 
 const purposes: Record<string, string> = { ...descriptions };
 for (const workflow of workflows) {
@@ -62,13 +62,13 @@ async function inspect(host: string | null, saved: boolean, resources: boolean) 
 
 export class CatalogModel {
   static grammar() {
-    return { lexicon: pinakesLexicon(installed) };
+    return { lexicon: directoryLexicon(installed) };
   }
 
   static async dataset(host: string | null) {
     if (!localHost(host)) return { dataset: null, error: 'Open the Directory Dataset from the local Studio checkout.' };
     try {
-      return { dataset: await loadPinakes() };
+      return { dataset: await loadDirectory() };
     } catch (cause) {
       return { dataset: null, error: cause instanceof Error ? cause.message : 'The Directory Dataset is unavailable.' };
     }

@@ -3,13 +3,13 @@ import {
   ArrowRightIcon, ArrowUpRightIcon, CodeBracketIcon, CommandLineIcon, CubeTransparentIcon, RectangleGroupIcon, ServerStackIcon,
 } from '@heroicons/react/24/outline';
 import { application } from '../../components';
-import { appHostHref } from '../../data/pinakes/entries';
-import { methods } from '../../data/pinakes/methods';
+import { appHostHref } from '../../data/directory/entries';
+import { methods } from '../../data/directory/methods';
 import { runtimeModules } from '../../runtime';
 import type { RuntimeOverview } from '../../server/runtime';
 import { RuntimeNav } from '../runtime-nav';
 import { KernelMonitorButton } from '../monitor/console';
-import { DirectoryMap } from './pinakes';
+import { DirectoryMap } from './directory-map';
 
 const icons = [CubeTransparentIcon, CommandLineIcon, RectangleGroupIcon, CodeBracketIcon];
 

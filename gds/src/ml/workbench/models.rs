@@ -45,39 +45,39 @@ use std::time::Instant;
 
 const LOGISTIC_SEPARATED_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/logistic-separated.json"
+    "/fixtures.old/ml-models/logistic-separated.json"
 ));
 const LOGISTIC_THREE_CLASS_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/logistic-three-class.json"
+    "/fixtures.old/ml-models/logistic-three-class.json"
 ));
 const LOGISTIC_THREE_CLASS_OVERLAP_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/logistic-three-class-overlap.json"
+    "/fixtures.old/ml-models/logistic-three-class-overlap.json"
 ));
 const LOGISTIC_THREE_CLASS_LARGE_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/logistic-three-class-large.json"
+    "/fixtures.old/ml-models/logistic-three-class-large.json"
 ));
 const LINEAR_AFFINE_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/linear-affine.json"
+    "/fixtures.old/ml-models/linear-affine.json"
 ));
 const LOGISTIC_SEPARATED_LARGE_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/logistic-separated-large.json"
+    "/fixtures.old/ml-models/logistic-separated-large.json"
 ));
 const LINEAR_AFFINE_LARGE_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/linear-affine-large.json"
+    "/fixtures.old/ml-models/linear-affine-large.json"
 ));
 const SEMANTIC_LOGISTIC_PROTOTYPE_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/semantic-logistic-prototype.json"
+    "/fixtures.old/ml-models/semantic-logistic-prototype.json"
 ));
 const NONLINEAR_XOR_FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/fixtures/ml-models/nonlinear-xor.json"
+    "/fixtures.old/ml-models/nonlinear-xor.json"
 ));
 
 #[derive(Clone, Debug, Serialize)]
@@ -479,55 +479,55 @@ pub fn fixture_catalog() -> &'static [FixtureSummary] {
             id: "logistic-separated",
             name: "Separated Binary Classification",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/logistic-separated.json",
+            source_path: "gds/fixtures.old/ml-models/logistic-separated.json",
         },
         FixtureSummary {
             id: "logistic-three-class",
             name: "Three-Class Spiral Classification",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/logistic-three-class.json",
+            source_path: "gds/fixtures.old/ml-models/logistic-three-class.json",
         },
         FixtureSummary {
             id: "logistic-three-class-overlap",
             name: "Three-Class Overlap Classification",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/logistic-three-class-overlap.json",
+            source_path: "gds/fixtures.old/ml-models/logistic-three-class-overlap.json",
         },
         FixtureSummary {
             id: "logistic-three-class-large",
             name: "Three-Class Noisy Classification (Large)",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/logistic-three-class-large.json",
+            source_path: "gds/fixtures.old/ml-models/logistic-three-class-large.json",
         },
         FixtureSummary {
             id: "linear-affine",
             name: "Affine Regression Line",
             task: "regression",
-            source_path: "gds/fixtures/ml-models/linear-affine.json",
+            source_path: "gds/fixtures.old/ml-models/linear-affine.json",
         },
         FixtureSummary {
             id: "logistic-separated-large",
             name: "Separated Binary Classification (Large)",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/logistic-separated-large.json",
+            source_path: "gds/fixtures.old/ml-models/logistic-separated-large.json",
         },
         FixtureSummary {
             id: "linear-affine-large",
             name: "Affine Regression Line (Large)",
             task: "regression",
-            source_path: "gds/fixtures/ml-models/linear-affine-large.json",
+            source_path: "gds/fixtures.old/ml-models/linear-affine-large.json",
         },
         FixtureSummary {
             id: "semantic-logistic-prototype",
             name: "Semantic Sidecar Binary Classification Prototype",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/semantic-logistic-prototype.json",
+            source_path: "gds/fixtures.old/ml-models/semantic-logistic-prototype.json",
         },
         FixtureSummary {
             id: "nonlinear-xor",
             name: "Nonlinear XOR Classification",
             task: "classification",
-            source_path: "gds/fixtures/ml-models/nonlinear-xor.json",
+            source_path: "gds/fixtures.old/ml-models/nonlinear-xor.json",
         },
     ]
 }
@@ -2592,7 +2592,7 @@ mod tests {
     fn nonlinear_xor_fixture_loads() {
         let fixture: ClassificationFixture = serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/fixtures/ml-models/nonlinear-xor.json"
+            "/fixtures.old/ml-models/nonlinear-xor.json"
         )))
         .expect("nonlinear-xor fixture should be valid JSON");
         assert_eq!(fixture.id, "nonlinear-xor");

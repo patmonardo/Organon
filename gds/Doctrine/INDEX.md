@@ -5,9 +5,34 @@ of the platform.
 
 ---
 
-## Start Here
+## Oculus
 
-**New to GDS?** Read these in order:
+**How does the Directory describe a Field?** The [Rust study](../examples/dataset_directory.rs)
+opens a saved Directory, asks for the fields of `/schemas/Field`, then
+replays the Path. The field named `position` has a position of its own.
+The [Dataset](../fixtures/collections/dataset/directory/) records the graph
+that answers the question.
+
+```sh
+cargo run -p gds --example dataset_directory
+```
+
+| Question | Reading |
+| --- | --- |
+| What does each of the nine Components do? | [Oculus, §2](OCULUS/Oculus.md#2-frame-dataframe-and-the-three-frames) |
+| How does a graph query become a replayable result? | [Node, Link and Path](REFERENCES/dataset/baseframe.md) |
+| Why is Plan the middle term in Path : Plan and Plan : Logic? | [The Turning of the Two Wheels](../doc/ABSOLUTE-IDEA.md#planlogic-and-the-turning-of-the-two-wheels) |
+| What distinguishes a Plan from its realization? | [Vijñāna, Plan, and manodhātu](OCULUS/oculus-metaframe-handoff.md#vijñāna-plan-and-manodhātu) |
+| How far does a refusal travel? | [Exemplar 038](EXEMPLARS/dataset/038-feature-dependencies.md) |
+| What ties a judgment to a document? | [Exemplar 040](EXEMPLARS/dataset/040-language-witness.md) |
+
+The earlier curriculum remains below. Its example commands refer to the
+[archived sources](../examples.old/) and [recordings](../fixtures.old/).
+Only [current examples](../examples/) are Cargo targets. Some earlier
+texts use `SemDataset` for the end of the pipeline. The current LogicFrame
+has Corpus, Language and Logic.
+
+## Method and history
 
 1. [FOUNDING-CHARTER.md](FOUNDING-CHARTER.md) — Why the Doctrine exists and what it replaces
 2. [PRINCIPLE-FOUNDATION.md](PRINCIPLE-FOUNDATION.md) — The high principle in one page
@@ -182,6 +207,9 @@ that shows what a stage of the arc teaches.
 25. **[025-graphframe-catalog-write.md](EXEMPLARS/dataset/025-graphframe-catalog-write.md)**
     File: `gds/examples/dataset_io_catalog_graphframe.rs`
     Teaches: GraphFrame catalog writes as graph artifacts.
+
+26. **[026-semantic-meta-pipeline.md](EXEMPLARS/dataset/026-semantic-meta-pipeline.md)**
+    Earlier account of the relation between Corpus and Language Model.
 
 27. **[027-model-feature-plan-middle.md](EXEMPLARS/dataset/027-model-feature-plan-middle.md)**
     File: `gds/examples/dataset_mf_model_feature_plan.rs`

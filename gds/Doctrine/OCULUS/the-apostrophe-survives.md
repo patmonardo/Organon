@@ -149,7 +149,7 @@ the differences in the people being taught.
 I would keep the name. I want to be able to sit down in Rust and write
 an experiment as directly as I can write one at the Studio prompt.
 
-In our [RustScript recognition study](../../examples/dataset_mf_plan_factorial.rs)
+In our [RustScript recognition study](../../examples.old/dataset_mf_plan_factorial.rs)
 the three spellings are *Apple.*, *Word.* and *Apple*. The first two
 have periods. The last is the name of the company. We vary two rules,
 lowercasing and removal of the final period. Leave the periods in place
@@ -201,10 +201,9 @@ A new reading of old evidence and a new observation under the old
 reading are two different events in the life of a science. An
 Experiential FactStore ought to let us tell which one happened.
 
-We can begin with [Prisma Records](../../../model/examples/studio/prisma/schema.prisma).
-Our [Supplier study](../../../model/examples/studio/app/model/supplier-dashboard.ts)
-already holds one snapshot of the located suppliers fixed while we
-change the meaning of *same place* from state to city. The records
+We can begin with Prisma Records. In the earlier Studio Supplier study
+we held one snapshot of the located suppliers fixed while we
+changed the meaning of *same place* from state to city. The records
 provide addresses. We supply the relation. A student can reasonably
 ask us to defend both the relation and our decision to exclude an
 address we could not read.
@@ -308,7 +307,7 @@ decisive test of conceptual validity is whether she can use all three
 to show her teacher exactly where he went wrong.
 
 That would be my first afternoon of work on the RSX Designer. Begin
-with the [six tokens](../../../model/examples/studio/app/model/metaframe-sets.ts)
+with the [six tokens](../../../model/examples/studio/app/data/metaframe/sets.ts)
 we already have. Make one definition of *agreement* editable. Let the
 student save both readings, close Studio and come back tomorrow. When
 she selects “judgment,” let Studio light up the two occurrences. Ask

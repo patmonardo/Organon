@@ -1,6 +1,6 @@
-import { bootstrap, topics } from '../data/pinakes/code-map';
-import { methods } from '../data/pinakes/methods';
-import { runtimeContract } from '../data/pinakes/runtime-contract';
+import { bootstrap, topics } from '../data/directory/code-map';
+import { methods } from '../data/directory/methods';
+import { runtimeContract } from '../data/directory/runtime-contract';
 import { applications } from './applications';
 import { frameTransport } from './frame-port';
 import { locate, checkout } from './source';

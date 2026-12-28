@@ -2,7 +2,7 @@ import { createLogicApi, recordKernel, replayKernel,
   type KernelMonitor, type KernelPort, type KernelRun } from '@organon/logic';
 import { applicationScope, connectApplicationServer } from '@sdk/execution/application-rest';
 import { z } from 'zod';
-import { requestContract, runtimeContracts } from '../data/pinakes/runtime-contract';
+import { requestContract, runtimeContracts } from '../data/directory/runtime-contract';
 import { observeCall } from '../data/monitor/frame-observation';
 
 export function localHost(host: string | null) {

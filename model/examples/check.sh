@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
-# Check fresh generated sources independently of any installed demos.
+# Check the TypeScript readers and Studio declarations without generating apps.
 set -euo pipefail
 cd "$(dirname "$0")"
-bash scaffold.sh --build-drivers
-export ORGANON_SCAFFOLD_PREBUILT=1
-for example in business-forms business-dashboard organon-doctrine; do
-  echo "Checking $example"
-  (cd "$example" && bash ../scaffold.sh --check-build)
-done
+echo "Checking Type System"
+../node_modules/.bin/tsc --noEmit -p type-system
+../../node_modules/.bin/tsx --tsconfig tsconfig.json studio.ts check

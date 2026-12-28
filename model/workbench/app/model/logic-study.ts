@@ -12,7 +12,7 @@ export function logicStudy(component: string, select?: string | string[]) {
   if (!exercise || Array.isArray(select)) return;
   const fixture = 'collections/dataset/logicframe/' + exercise.example + '.json';
   const lesson = readLesson(root, 'dataset/' + exercise.exemplar);
-  const recording = JSON.parse(readFileSync(join(root, 'fixtures', fixture), 'utf8'));
+  const recording = JSON.parse(readFileSync(join(root, 'fixtures.old', fixture), 'utf8'));
   const common = { exercise, fixture, lesson };
 
   if (component === 'corpus') {

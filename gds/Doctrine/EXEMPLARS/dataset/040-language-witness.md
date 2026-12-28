@@ -9,7 +9,7 @@ save the judgment.
 ## Three answers to a length test
 
 Open [Language](http://127.0.0.1:3000/doctrine/logicframe/language). The
-[Feature](../../../examples/dataset_lf_language_gql_witnesses.rs) tests
+[Feature](../../../examples.old/dataset_lf_language_gql_witnesses.rs) tests
 whether a text contains more than seven Unicode scalar values.
 * Café, written `café` in the Corpus, has four. Its value is false.
 * The eight letters of `judgment` make its value true.
@@ -38,7 +38,7 @@ RETURN v.document, v.value, w.value
 This is the abbreviated reading of the Rust query. The example queries
 the live Language, writes a LogicFrame, verifies the folder and reads
 both the Language and Corpus back. It checks the query fingerprint and
-all three rows before writing the [recording](../../../fixtures/collections/dataset/logicframe/dataset_lf_language_gql_witnesses.json).
+all three rows before writing the [recording](../../../fixtures.old/collections/dataset/logicframe/dataset_lf_language_gql_witnesses.json).
 
 ## Reproduce
 

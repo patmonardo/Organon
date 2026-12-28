@@ -1,5 +1,5 @@
-import response from '../../../../gds/fixtures/collections/form/form_pureform_shell_dispatch/02-form-response.json';
-import request from '../../../../gds/fixtures/collections/form/form_pureform_shell_dispatch/01-form-request.json';
+import response from '../../../../gds/fixtures.old/collections/form/form_pureform_shell_dispatch/02-form-response.json';
+import request from '../../../../gds/fixtures.old/collections/form/form_pureform_shell_dispatch/01-form-request.json';
 import { contact } from '../data/schema/contact';
 import { contactProgram } from '../data/contact-program';
 import { z } from 'zod';

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpenIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { methodHref } from '@/data/pinakes/entries';
+import { methodHref } from '@/data/directory/entries';
 import type { AgentBook, AgentData } from '@/model/agent';
 import type { Workbook, Claim, Passage } from '@/data/agent/kosa';
 import { TransitionStudy } from './inquiry';

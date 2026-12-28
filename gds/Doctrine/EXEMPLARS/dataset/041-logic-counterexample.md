@@ -8,7 +8,7 @@ supply a witness for an existential claim.
 
 ## Fix the domain before changing the question
 
-The [Rust example](../../../examples/dataset_lf_logic_feature_fol.rs)
+The [Rust example](../../../examples.old/dataset_lf_logic_feature_fol.rs)
 starts a separate Corpus containing exactly `café` and `judgment`. Each
 document has a Boolean value for the Feature `long`. The example checks
 every document before constructing the unary relation Long. Missing
@@ -30,7 +30,7 @@ The document that settles the question changes.
 
 The evaluator checks each closed sentence. Separately, the example asks
 for the assignments satisfying `Long(x)` and its negation. It checks the
-two truth values against those sets before saving the [recording](../../../fixtures/collections/dataset/logicframe/dataset_lf_logic_feature_fol.json).
+two truth values against those sets before saving the [recording](../../../fixtures.old/collections/dataset/logicframe/dataset_lf_logic_feature_fol.json).
 These are judgments in a finite model. They say nothing about documents
 outside it.
 

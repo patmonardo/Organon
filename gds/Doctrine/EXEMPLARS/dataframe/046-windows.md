@@ -1,7 +1,7 @@
 # Exemplar 046 — How does the run return to the event?
 
-**Resume here.** Open the [RustScript](../../../examples/dataframe_windows.rs)
-beside the [recording](../../../fixtures/collections/dataframe/dataframe_windows.json).
+**Resume here.** Open the [RustScript](../../../examples.old/dataframe_windows.rs)
+beside the [recording](../../../fixtures.old/collections/dataframe/dataframe_windows.json).
 Find event 102. Its signal is 12. Is that above the mean of its run?
 
 ```sh

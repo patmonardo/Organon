@@ -8,9 +8,9 @@ each boundary. A count of ten would also admit one missing row and one duplicate
 
 ## Read the evidence
 
-The [example](../../../examples/dataset_bf_streaming_procedure.rs) gives ten
+The [example](../../../examples.old/dataset_bf_streaming_procedure.rs) gives ten
 observations consecutive IDs. Read the two lines of the
-[recording](../../../fixtures/collections/dataset/baseframe/dataset_bf_streaming_procedure.json)
+[recording](../../../fixtures.old/collections/dataset/baseframe/dataset_bf_streaming_procedure.json)
 as two executions over the same source.
 
 | Choice | First batch | Second | Third | Fourth |

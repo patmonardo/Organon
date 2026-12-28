@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ArrowRightIcon, CheckCircleIcon, ChevronLeftIcon, ChevronRightIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { checkName } from '@/(controller)/catalog/actions';
-import { grammarProgram, parseName, type Edge, type Strategy } from '@/data/pinakes/grammar';
+import { grammarProgram, parseName, type Edge, type Strategy } from '@/data/directory/grammar';
 import type { CatalogModel } from '@/model/catalog';
 
 export type GrammarModel = ReturnType<typeof CatalogModel.grammar> & { initial: string };

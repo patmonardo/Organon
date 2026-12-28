@@ -1,6 +1,6 @@
 # Studio code review · 23 December 2026
 
-This review follows Studio into the Agent, Logic and Rust Kernel. It asks which design produced a call, what the Kernel actually did, and how much of the result the Agent can justify. The Runtime Browser mapped 14 installed Plugins and 44 registered methods at the time of review. See [Pinakes CLI](README.md#pinakes-cli) for the current inventory. Finding 2 was resolved on 26 December.
+This review follows Studio into the Agent, Logic and Rust Kernel. It asks which design produced a call, what the Kernel actually did, and how much of the result the Agent can justify. The Runtime Browser mapped 14 installed Plugins and 44 registered methods at the time of review. See [Directory CLI](README.md#directory-cli) for the current inventory. Finding 2 was resolved on 26 December.
 
 ## Findings in priority order
 

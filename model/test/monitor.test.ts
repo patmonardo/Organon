@@ -3,7 +3,7 @@ import { createFormService } from '@organon/logic';
 import { activeMonitor, connectMonitor, localHost, StudioMonitor } from '../examples/studio/app/server/monitor';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
 import { operations } from '../examples/studio/plugin-api';
-import { watchWidget, watchesEvent } from '../examples/studio/app/data/pinakes/widgets';
+import { watchWidget, watchesEvent } from '../examples/studio/app/data/directory/widgets';
 import { observeCall } from '../examples/studio/app/data/monitor/frame-observation';
 import { activitySelection, widgetActivity, type Activity } from '../examples/studio/app/data/monitor/widget-activity';
 

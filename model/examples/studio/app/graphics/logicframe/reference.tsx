@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { examples, type Example } from '@/data/logicframe/programs';
-import { runtimeHref } from '@/data/pinakes/entries';
+import { runtimeHref } from '@/data/directory/entries';
 import type { LogicFrameData } from '@/model/logicframe';
 import { FrameReference } from '../frame-reference';
 

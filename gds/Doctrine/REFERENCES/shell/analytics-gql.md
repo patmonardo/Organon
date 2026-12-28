@@ -21,7 +21,7 @@ bash gds/Doctrine/workbench.sh run gql
 ```
 
 The [Analytics GQL](http://127.0.0.1:3000/analytics/gql) and the
-[Rust example](../../../examples/shell_oculus_gql.rs) use the same
+[Rust example](../../../examples.old/shell_oculus_gql.rs) use the same
 [Doctrine query](../../DATASET/shell.json). The Agent submits the following
 Form in a session with a graph named `contact-referrals`. Use `preview`
 first and `evaluate` to run it. REST uses `POST /v0.3/form_eval/preview`
@@ -55,7 +55,7 @@ and trailing clauses are outside this view.
 | Where does each link end? | `MATCH (a)-[e]->(b) RETURN e.target` |
 
 Count the occurrences of each returned ID independently of ordering.
-The [recording](../../../fixtures/collections/shell/shell_oculus_gql.json)
+The [recording](../../../fixtures.old/collections/shell/shell_oculus_gql.json)
 contains five matches. ID 0 occurs three times. IDs 1 and 2 occur once each.
 An absent link type returns zero matches. An unknown field fails preparation.
 

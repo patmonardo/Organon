@@ -83,12 +83,12 @@ function Reading({ entry, saved, toggle, collection, review }: {
     </details>}
     <details className="border-t py-3 text-sm">
       <summary className="cursor-pointer font-medium">Rust source</summary>
-      <p className="mt-2 font-mono text-xs text-slate-500">gds/examples/{example}.rs</p>
+      <p className="mt-2 font-mono text-xs text-slate-500">gds/examples.old/{example}.rs</p>
       <pre tabIndex={0} className={code}>{source}</pre>
     </details>
     {fixture && <details className="border-t py-3 text-sm">
       <summary className="cursor-pointer font-medium">Recorded evidence</summary>
-      <p className="mt-2 font-mono text-xs text-slate-500">gds/fixtures/{fixture}</p>
+      <p className="mt-2 font-mono text-xs text-slate-500">gds/fixtures.old/{fixture}</p>
       <pre tabIndex={0} className={code}>{evidence}</pre>
     </details>}
   </article>;

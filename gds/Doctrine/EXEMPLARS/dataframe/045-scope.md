@@ -17,8 +17,8 @@ bash gds/Doctrine/workbench.sh run scope eligible
 bash gds/Doctrine/workbench.sh run scope all
 ```
 
-Follow the [RustScript](../../../examples/dataframe_scope.rs) and the
-[recorded readings](../../../fixtures/collections/dataframe/dataframe_scope.json).
+Follow the [RustScript](../../../examples.old/dataframe_scope.rs) and the
+[recorded readings](../../../fixtures.old/collections/dataframe/dataframe_scope.json).
 The readings are synthetic. We know the answers for the split run
 before we ask Polars.
 

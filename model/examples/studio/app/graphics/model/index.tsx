@@ -2,7 +2,7 @@ import { RectangleStackIcon } from '@heroicons/react/24/outline';
 import { KantReader } from './reader';
 import Link from 'next/link';
 import type { ModelData } from '@/model/model';
-import { methodHref } from '../../data/pinakes/entries';
+import { methodHref } from '../../data/directory/entries';
 
 const link = 'text-sm font-medium text-blue-700 hover:underline';
 const caption = 'text-xs font-semibold uppercase tracking-wider';

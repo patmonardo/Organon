@@ -7,10 +7,10 @@ statement about the source. Confusing them loses every later match.
 
 ## Read the evidence
 
-The [example](../../../examples/dataset_bf_streaming_lazy.rs) starts with eight
+The [example](../../../examples.old/dataset_bf_streaming_lazy.rs) starts with eight
 scores and attaches a lazy transform to a StreamingDataset. Add one to each
 score, keep adjusted scores greater than 20 and return the ID and adjusted score.
-Predict the first batch before opening the [recording](../../../fixtures/collections/dataset/baseframe/dataset_bf_streaming_lazy.json).
+Predict the first batch before opening the [recording](../../../fixtures.old/collections/dataset/baseframe/dataset_bf_streaming_lazy.json).
 
 | Input IDs | Scores | Surviving pairs of ID and adjusted score |
 |---|---|---|

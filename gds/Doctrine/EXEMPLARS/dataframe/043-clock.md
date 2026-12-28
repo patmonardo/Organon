@@ -12,8 +12,8 @@ bash gds/Doctrine/workbench.sh run clock small
 bash gds/Doctrine/workbench.sh run clock
 ```
 
-Read the [RustScript experiment](../../../examples/dataframe_clock.rs)
-alongside the [large-clock recording](../../../fixtures/collections/dataframe/dataframe_clock.json).
+Read the [RustScript experiment](../../../examples.old/dataframe_clock.rs)
+alongside the [large-clock recording](../../../fixtures.old/collections/dataframe/dataframe_clock.json).
 All readings are synthetic. This Kernel study tests empirical adequacy
 against known intervals and conceptual validity against a change of origin.
 

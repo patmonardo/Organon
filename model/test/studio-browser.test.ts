@@ -1,10 +1,10 @@
 import { resolve } from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { runtimeContract } from '../examples/studio/app/data/pinakes/runtime-contract';
-import { studioHref, studioSection, widgetHref, widgetQuery } from '../examples/studio/app/data/pinakes/studio-links';
-import { studioCatalog } from '../examples/studio/app/data/pinakes/studio-catalog';
-import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
-import { topics } from '../examples/studio/app/data/pinakes/code-map';
+import { runtimeContract } from '../examples/studio/app/data/directory/runtime-contract';
+import { studioHref, studioSection, widgetHref, widgetQuery } from '../examples/studio/app/data/directory/studio-links';
+import { studioCatalog } from '../examples/studio/app/data/directory/studio-catalog';
+import { methodCatalog } from '../examples/studio/app/data/directory/methods';
+import { topics } from '../examples/studio/app/data/directory/code-map';
 import { codeMap, runtimeOverview } from '../examples/studio/app/server/runtime';
 import { locate, workspace } from '../examples/studio/app/server/source';
 import { application } from '../examples/studio/app/components';
@@ -83,7 +83,7 @@ it('keeps Widget selection, search and design when opening and leaving the sheet
   expect(widgetHref({ q: '', frame: '', design: false })).toBe(studioHref('widgets'));
 });
 
-it('locates every indexed widget and keeps the links to Pinakes methods reciprocal', async () => {
+it('locates every indexed widget and keeps the links to Directory methods reciprocal', async () => {
   const repo = await workspace(studio);
   const { frames, widgets, serverActions } = await studioCatalog(repo);
   expect(frames.map(f => f.id)).toEqual(application.components

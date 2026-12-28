@@ -97,7 +97,7 @@ export function HostInspector({ initial, method }: { initial: ApplicationStatus;
           </button>
         </div>
       </div>
-      <p className="mt-4 text-sm leading-6 text-cyan-50">Pinakes reads the Studio Directory on first use. Its copy stays in this server process until deactivation or restart.</p>
+      <p className="mt-4 text-sm leading-6 text-cyan-50">The resolver reads Studio’s declarations on first use. Its copy stays in this server process until deactivation or restart.</p>
       <p className="mt-2 text-xs text-cyan-200">TypeScript · {status.running} {status.running === 1 ? 'request' : 'requests'} in progress{status.activatedAt && ' · Active since ' + timestamp(status.activatedAt) + ' UTC'}</p>
     </section>
     {error && <p role="alert" className="rounded-lg bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
@@ -122,7 +122,7 @@ export function HostInspector({ initial, method }: { initial: ApplicationStatus;
           </form>
           {pending === 'resolve' ? <p role="status" className="text-sm text-slate-600">Waiting for the host. Check Monitor if paused.</p>
             : result ? <ResolutionView result={result} />
-            : <p className="text-sm text-slate-600">Resolve activates Pinakes and looks up the name without invoking the target.</p>}
+            : <p className="text-sm text-slate-600">Resolve activates the Directory and looks up the name without invoking the target.</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-sm text-cyan-800">
             <KernelMonitorButton/>
             <Link prefetch={false} className={link} href="/runtime/map?topic=apphost">Trace services →</Link>
@@ -159,7 +159,7 @@ export function HostInspector({ initial, method }: { initial: ApplicationStatus;
         </ol> : <p className="text-sm text-slate-600">Registered. No activity in this process yet.</p>}
         <p className="border-t border-slate-200 pt-3 text-xs leading-5 text-slate-600">Refresh for activity from other tabs. Connect Monitor before resolving to inspect each Kernel call.</p>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <Link prefetch={false} className={link} href="/runtime/source?file=model/examples/pinakes/index.ts">App source →</Link>
+          <Link prefetch={false} className={link} href="/runtime/source?file=model/src/execution/application-directory.ts">App source →</Link>
           <Link prefetch={false} className={link} href="/runtime/source?file=model/src/execution/application-host.ts">Host source →</Link>
         </div>
       </aside>

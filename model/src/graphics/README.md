@@ -7,10 +7,7 @@ keeps the shared Form, Table and Shape APIs available to existing callers.
 Each component group lives directly under `src/graphics`. Its Zod contracts live
 in [schema](../schema). The original
 [Dashboard](../../workbench/app/graphics) re-exports these files through its
-existing imports. The [Rust component map](../../../gds/examples/dataset_mvc/form_target.rs)
-selects source files by Agent component and installs copies under each
-generated app's `app/graphics`. Use [preview](../../examples/README.md#review-a-change)
-to review changes before regenerating an example.
+existing imports.
 
 ## Where to edit
 
@@ -23,7 +20,7 @@ to review changes before regenerating an example.
 | Agent.Overview | [Summary cards](card/summary.tsx) |
 
 The Dashboard owns Customer image selection, business tables, Revenue,
-server Form adapters and routes. Doctrine owns its [study components](../../examples/organon-doctrine/components).
+server Form adapters and routes.
 The SDK also exports navigation, skeletons, text and card primitives. Each app
 selects its own subset of the library.
 

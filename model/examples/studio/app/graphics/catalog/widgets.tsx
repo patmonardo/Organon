@@ -1,10 +1,10 @@
-import { actionSourceHref, widgetHref, type WidgetQuery } from '@/data/pinakes/studio-links';
+import { actionSourceHref, widgetHref, type WidgetQuery } from '@/data/directory/studio-links';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRightIcon, CodeBracketIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { CountBars } from '@sdk/graphics/chart/count-bars';
-import type { WidgetCatalogModel } from '@/data/pinakes/widget-catalog';
-import { methodHref } from '@/data/pinakes/entries';
+import type { WidgetCatalogModel } from '@/data/directory/widget-catalog';
+import { methodHref } from '@/data/directory/entries';
 
 const caption = 'text-xs font-semibold uppercase tracking-widest text-slate-500';
 const link = 'text-sm font-medium text-blue-700 hover:underline';

@@ -1,3 +1,0 @@
-batch_count=3
-total_rows_after_filter=5
-shapes=[(0, 3), (3, 3), (2, 3)]

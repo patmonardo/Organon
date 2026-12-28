@@ -1,3 +1,0 @@
-import { schema } from '@controller/business';
-
-export function GET() { return Response.json(schema('{{model}}')); }

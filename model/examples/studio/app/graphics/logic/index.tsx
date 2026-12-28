@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRightIcon, BookOpenIcon, CodeBracketIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
-import { chapterRoot, compileRelation, spheres, type FormRepository, type LogicalForm, type LogicStudy, type Relation } from '@/data/pinakes/logic';
-import { production } from '@/data/pinakes/grammar';
+import { chapterRoot, compileRelation, spheres, type FormRepository, type LogicalForm, type LogicStudy, type Relation } from '@/data/directory/logic';
+import { production } from '@/data/directory/grammar';
 import { action, eyebrow } from '../catalog/entries';
 import type { LogicData } from '@/model/logic';
 import { Inferences } from './inferences';
@@ -172,7 +172,7 @@ function ChapterStudy({ model }: { model: Study }) {
     </nav>
     <div className="rounded-xl bg-slate-950 p-5 text-white">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div><p className={eyebrow + ' text-teal-300'}>Pinakes · BEC · Studio simulation</p>
+        <div><p className={eyebrow + ' text-teal-300'}>Directory · BEC · Studio simulation</p>
           <h2 className="mt-1 text-2xl font-semibold">Logic</h2></div>
         <p className="text-sm text-slate-300">{new Set(repo.forms.map(f => f.path)).size} Workbooks · {repo.forms.length} candidate Forms · {results.length} relations</p>
       </div>

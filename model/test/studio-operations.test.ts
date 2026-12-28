@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import { GdsTsjsonRequestSchema, mockFormKernel, mockKernel, type KernelRunRequest } from '@organon/logic';
-import lesson from '../../gds/fixtures/collections/shell/shell_oculus_gql.json';
+import lesson from '../../gds/fixtures.old/collections/shell/shell_oculus_gql.json';
 import { inspectorReads } from '../examples/studio/app/api.generated';
 import { StudioMonitor } from '../examples/studio/app/server/monitor';
 import { studioApi } from '../examples/studio/app/server/plugin-api';
-import { methodCatalog } from '../examples/studio/app/data/pinakes/methods';
-import { requestContract, runtimeContracts } from '../examples/studio/app/data/pinakes/runtime-contract';
+import { methodCatalog } from '../examples/studio/app/data/directory/methods';
+import { requestContract, runtimeContracts } from '../examples/studio/app/data/directory/runtime-contract';
 import { exampleGraph } from '../examples/studio/operation-graph';
 
 const graphName = 'studio-inline';

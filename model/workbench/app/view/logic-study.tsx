@@ -156,7 +156,7 @@ export function LogicInvestigation({ study }: { study: Investigation }) {
           <summary className="cursor-pointer font-medium text-blue-700">Read Exemplar {number}</summary>
           <pre tabIndex={0} className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-xs leading-5">{lesson.text}</pre>
         </details>
-        <p className="text-xs text-slate-600">Rust recording · gds/fixtures/{fixture}</p>
+        <p className="text-xs text-slate-600">Rust recording · gds/fixtures.old/{fixture}</p>
         <code className="block select-all rounded-lg bg-slate-100 p-3 text-xs">cargo run --locked -p gds --example {exercise.example}</code>
       </section>
     </div>

@@ -1,9 +1,9 @@
 'use client';
 
-import { widgetHref } from '@/data/pinakes/studio-links';
+import { widgetHref } from '@/data/directory/studio-links';
 import Link from 'next/link';
 import { createContext, useContext, type Dispatch } from 'react';
-import { widgets, monitoredWidgets, monitoredActions, watchWidget, watchesEvent, type MonitoredWidgetId, type LocalEvent, type ServerEvent } from '@/data/pinakes/widgets';
+import { widgets, monitoredWidgets, monitoredActions, watchWidget, watchesEvent, type MonitoredWidgetId, type LocalEvent, type ServerEvent } from '@/data/directory/widgets';
 import { activityLimit, activitySelection, type Activity, type ActivityChange } from '@/data/monitor/widget-activity';
 import type { WireState } from '@/server/monitor';
 

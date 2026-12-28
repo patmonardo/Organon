@@ -25,7 +25,7 @@ const workflows = z.array(z.object({
 
 const root = join(process.cwd(), '../../gds');
 const rows = registry.parse(JSON.parse(readFileSync(
-  join(root, 'fixtures/collections/shell/shell_components.json'), 'utf8',
+  join(root, 'fixtures.old/collections/shell/shell_components.json'), 'utf8',
 )));
 const guides = workflows.parse(JSON.parse(readFileSync(
   join(root, 'Doctrine/DATASET/shell.json'), 'utf8',

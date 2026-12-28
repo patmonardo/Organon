@@ -1,2 +1,0 @@
-next_example: gds/examples/dataset_mf_model_feature_plan.rs
-method: Model:Feature::Plan form one arc; dataset_mf_model_feature_plan materializes it.

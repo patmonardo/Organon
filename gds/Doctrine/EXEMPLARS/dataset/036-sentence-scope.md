@@ -28,7 +28,7 @@ This tells us what each sentence says. Whether birds can fly is another question
 
 ## Read the match
 
-The [Rust example](../../../examples/dataset_bf_path_gql_scope.rs) builds
+The [Rust example](../../../examples.old/dataset_bf_path_gql_scope.rs) builds
 three patterns. Read the first two together to get the candidates.
 
 ```gql
@@ -49,7 +49,7 @@ RETURN s.text, v.text
 ```
 
 The example collects the two answers side by side. Its
-[recording](../../../fixtures/collections/dataset/baseframe/dataset_bf_path_gql_scope.json)
+[recording](../../../fixtures.old/collections/dataset/baseframe/dataset_bf_path_gql_scope.json)
 pairs the projected words with the Link IDs from the Runner's witnesses.
 Open **Agent evidence** for the selected pair and compare the endpoints of
 the three Links. Which one changes when you hold the sentence fixed and

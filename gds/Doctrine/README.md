@@ -1,5 +1,10 @@
 # Welcome to GDS Doctrine
 
+[Oculus study and reading guide](INDEX.md#oculus) · [Current Rust example](../examples/dataset_directory.rs)
+
+The earlier curriculum is preserved below. Its examples and fixtures
+are archived. The current exercise opens an Oculus Dataset on disk.
+
 **The exemplars are the canonical exposition. Runnable examples and fixtures are their executable evidence.**
 
 **Doctrine is the developer knowledge base of the platform: reference, curriculum, runtime evidence, and workbench in one coherent method surface.**

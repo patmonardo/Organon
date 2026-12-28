@@ -406,7 +406,7 @@ mod shell {
     #[test]
     fn form_reproduces_doctrine_feature_judgments_without_gql() -> Result<()> {
         let recorded: serde_json::Value = serde_json::from_str(include_str!(
-            "../fixtures/collections/dataset/metaframe/dataset_mf_feature_dag.json"
+            "../fixtures.old/collections/dataset/metaframe/dataset_mf_feature_dag.json"
         ))?;
         let catalog = Arc::new(InMemoryGraphCatalog::new());
         catalog.set("notes", store());

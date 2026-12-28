@@ -94,28 +94,28 @@ We call the unity of these two movements **the Absolute Idea**. Knowing
 can make its own way of knowing an Object of investigation. That is the
 Ocular Idea. It is also why Organon needs an Experiential Logic.
 
-## The Oculus Bus reflects itself into Pinakes
+## The Oculus Bus reflects itself into the Directory
 
 **The synthesis a priori is the unity of address and recognition.** We
 give the system the power to address a Component and, in the same act,
-the power to recognize what it has addressed. In Pinakes, Oculus can
+the power to recognize what it has addressed. In the Directory, Oculus can
 take its own power of acting as an Object of knowledge.
 
-Before anyone presses **Tokenize**, Pinakes can already say what the
+Before anyone presses **Tokenize**, the Directory can already say what the
 action addresses. Whether anyone pressed it, what text they submitted,
 and whether the returned spans fit that text are questions of Experience.
 
 Take the Token Inspector. Going out, the Studio method `logicframe.tokenize`
 addresses the Language Component as `language.tokenize`. Coming back, the
 Kernel returns that same operation name with the token spans. From the
-recorded model `gds.collections.language.tokenize`, [Pinakes](../../model/examples/studio/app/data/pinakes/runtime-contract.ts)
+recorded model `gds.collections.language.tokenize`, [the Directory](../../model/examples/studio/app/data/directory/runtime-contract.ts)
 can recover the Studio method through the same [declaration](../../logic/src/schema/collections.ts)
 that generated the route. To learn *which Widget acted*, we also need
 the activity that occasioned the call. Many Widgets can use one method.
 
 The TypeScript model of the Oculus Bus starts with this relation. The
 [Agent](../../logic/src/absolute/core/kernel-port.ts) addresses an application
-and an operation. Pinakes relates each such address to the Studio methods
+and an operation. The Directory relates each such address to the Studio methods
 that can use it. The same relation can be read in either direction.
 
 | Studio method | Direct API | Application | Operation |
@@ -134,8 +134,7 @@ Bus in its own way.
 
 In this architectural reading, **Bhavāgra** names the point at which the
 system can take the whole order of its own determinations as its Object.
-Pinakes is the Organon Directory in that sense. Its present reach is the
-registered Studio API. The full Oculus Bus remains a design project.
+The Directory currently covers the registered Studio API. The full Oculus Bus remains a design project.
 
 ## The textual grounds
 
@@ -375,7 +374,7 @@ has a static type identity within the running Kernel. The folder accepts
 the nine declared Drivers in their proper Frames and the image under
 history. A type that merely reuses a name has no standing there.
 
-The [saved MetaFrame study](../examples/dataset_mf_gql_saved.rs) starts
+The [saved MetaFrame study](../examples.old/dataset_mf_gql_saved.rs) starts
 from the Feature Driver, recovers its Idea, reopens all three contributions
 and asks GQL questions of them. It then makes the first Model's evidenced
 Essence the Seed of the next. This is one concrete way an End becomes a

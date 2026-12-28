@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { localHost } from '@/server/monitor';
 import { applications } from '@/server/applications';
-import { methods } from '@/data/pinakes/methods';
+import { methods } from '@/data/directory/methods';
 import { HostInspector } from '@/graphics/runtime/host';
 
 export const metadata = { title: 'Application Host' };

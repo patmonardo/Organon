@@ -17,7 +17,7 @@ The [Studio installation](../examples/studio.ts) installs Suppliers once.
 Its [declaration](../examples/studio/suppliers.ts) owns the local Component
 `dashboard`. The generator gives `suppliers.dashboard` the route
 `/suppliers/dashboard`. The Suppliers Controller opens it through the
-`suppliers.overview` API method. [Pinakes](../examples/studio/app/data/pinakes/grammar.ts)
+`suppliers.overview` API method. [Directory](../examples/studio/app/data/directory/grammar.ts)
 can derive both names from the same owner.
 
 | What the user sees | What makes it work |

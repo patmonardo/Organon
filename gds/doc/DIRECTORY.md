@@ -1,7 +1,7 @@
 # The Organon Directory
 
 Open the [Type System](../../model/examples/type-system/README.md) and choose
-[Models](http://127.0.0.1:3387/models). Pinakes reads one saved table,
+[Models](http://127.0.0.1:3387/models). Type System reads one saved table,
 `.frame/mf/model/base.model.parquet`, for every Model in the Dataset. Choose the ID `/schemas/Field` to see how a
 type declaration and a Model work together.
 
@@ -105,8 +105,8 @@ assert_eq!(seed.map(format_featstruct).as_deref(), Some("[position=0]"));
 let page = folder.table_page::<FeatureFrames>("features", 0, 20)?;
 ```
 
-The [discovery reader](../examples/dataset_directory_discover.rs) prints
-the table declarations. Rust can register a new application schema with
+The [Directory study](../examples/dataset_directory.rs) reads the Field
+declaration and replays its Path. Rust can register a new application schema with
 `directory::register(&folder, schema)` and edit it with
 `directory::revise(&folder, replacement)`. These calls change the
 BaseFrame. Saved Models describe the data at the time of their fit.
@@ -116,14 +116,14 @@ BaseFrame. Saved Models describe the data at the time of their fit.
 The Model, Feature and Plan schemas changed together. Earlier Datasets
 with Model folders or Model-owned trees need a fresh recording.
 There is no automatic migration.
-The existing BaseFrame can still be inspected independently.
+The study uses a local fixture by default.
 
 ```sh
-cargo run -p gds --example dataset_directory_discover
+cargo run -p gds --example dataset_directory
 ```
 
-For a fresh Dataset, run the [BaseFrame writer](../examples/dataset_directory.rs)
-once. It refuses an existing `.frame`.
+Supply a folder to open the Directory used by Type System. The example creates
+a BaseFrame if the folder has no `.frame` and reads an existing one unchanged.
 
 ```sh
 export ORGANON_DIRECTORY="$HOME/.local/share/organon/directory"

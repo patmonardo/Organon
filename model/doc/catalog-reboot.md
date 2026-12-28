@@ -1,6 +1,6 @@
 # Reboot the Catalog from the Kernel outward
 
-27 December 2026 · Agent layer · Proposed work, with a CLI baseline and a Pinakes experiment
+27 December 2026 · Agent layer · Proposed work, with a CLI baseline and a Directory experiment
 
 The target is conceptual validity and empirical adequacy. A person opening
 Catalog should be able to tell **who supplied these entries, for which scope,
@@ -12,21 +12,20 @@ read the same source from another client.
 The [Type System](../examples/type-system/README.md) opens the saved
 [Oculus Directory](../../gds/doc/DIRECTORY.md) through the Rust Node addon.
 It presents the type declarations and their stored Models, Features and Plans.
-The [Pinakes application](../examples/pinakes/index.ts) remains a separate
-experiment for application declarations.
+The [Directory application](../src/execution/application-directory.ts) resolves names in application declarations supplied by the host.
 
 ## Where the confusion starts
 
 At `/catalog`, [CatalogModel.workspace](../examples/studio/app/model/catalog.ts)
-returns [methodCatalog()](../examples/studio/app/data/pinakes/methods.ts)
-without asking the Kernel anything. The [tree](../examples/studio/app/graphics/catalog/pinakes.tsx)
+returns [methodCatalog()](../examples/studio/app/data/directory/methods.ts)
+without asking the Kernel anything. The [tree](../examples/studio/app/graphics/catalog/workspace.tsx)
 starts at Studio. Choosing Operations, Frame Components or Resources finally
 requests the Form Catalog. Choosing Studio opens a second inventory of Studio.
 
-The [Studio adapter](../examples/studio/app/data/pinakes/entries.ts) supplies
+The [Studio adapter](../examples/studio/app/data/directory/entries.ts) supplies
 Studio's identity and registry to the shared path builder. The
-[host](../examples/studio/app/server/applications.ts) gives Pinakes only
-[studioDataset](../examples/studio/app/data/pinakes/dataset.ts). This explains
+[host](../examples/studio/app/server/applications.ts) gives Directory only
+[studioDataset](../examples/studio/app/data/directory/dataset.ts). This explains
 why Studio's own inspector sees only the `/applications/studio` branch below
 `/applications`. Its paths identify local declarations. For example,
 `/applications/studio/baseframe/collect` is a Plugin method that can call
@@ -64,7 +63,7 @@ runtime availability.
    the same transport and scope. Disconnect that source and refresh. A
    working Studio menu must never make a failed Catalog read look successful.
 
-2. **Directory and Plugins.** Keep [Pinakes](../examples/pinakes/index.ts)
+2. **Directory and Plugins.** Keep [Directory](../src/execution/application-directory.ts)
    in TypeScript. Pass application identities and their declarations into
    the Directory. Let Studio contribute its own branch. Resolve names
    without importing Studio, React or Next. Keep the Plugin generator for

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { appHostHref, runtimeHref } from '../data/pinakes/entries';
+import { appHostHref, runtimeHref } from '../data/directory/entries';
 import { FrameTools } from './frame-tools';
 import { RuntimeIcon } from './navigation-items';
 

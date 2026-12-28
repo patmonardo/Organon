@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { runtimeHref } from '../../data/pinakes/entries';
+import { runtimeHref } from '../../data/directory/entries';
 import { RuntimeNav } from '../runtime-nav';
 import type { CodeMapModel } from '../../server/runtime';
 

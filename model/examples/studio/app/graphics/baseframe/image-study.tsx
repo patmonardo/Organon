@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { readImage, runImage, type Projections } from '@/data/pinakes/identity';
+import { readImage, runImage, type Projections } from '@/data/directory/identity';
 
 const code = 'mt-3 overflow-auto rounded-lg bg-slate-950 p-4 text-sm leading-6 text-cyan-100';
 

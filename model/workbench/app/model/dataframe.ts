@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { DoctrineRecordings, ArithmeticRecording, LabelRecording, NestedRecording, SelectionRecording } from '@data/schema/dataframe';
 
 function recording(name: string): unknown {
-  const file = join(process.cwd(), '../../gds/fixtures/collections/dataframe', name);
+  const file = join(process.cwd(), '../../gds/fixtures.old/collections/dataframe', name);
   return JSON.parse(readFileSync(file, 'utf8'));
 }
 

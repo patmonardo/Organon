@@ -1,9 +1,9 @@
 import { componentLinks } from '@/data/frame-components';
-import { monitoredActions } from '@/data/pinakes/widgets';
-import { actionSourceHref, studioHref, studioSection, widgetHref, widgetQuery } from '@/data/pinakes/studio-links';
+import { monitoredActions } from '@/data/directory/widgets';
+import { actionSourceHref, studioHref, studioSection, widgetHref, widgetQuery } from '@/data/directory/studio-links';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import type { StudioCatalogModel } from '@/data/pinakes/studio-catalog';
+import type { StudioCatalogModel } from '@/data/directory/studio-catalog';
 import { WidgetCatalog } from './widgets';
 import { WidgetSheets } from './widget-sheets';
 
