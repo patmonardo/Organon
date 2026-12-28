@@ -52,7 +52,10 @@ A standalone Directory needs no execution history to read its FeatStructs.
 
 ## What does a Component declare, and what has it stored?
 
-**Schema** shows columns declared by the Component. **Data** reads saved
+**Schema** shows columns declared by the Component. For an open schema, it
+also lists additional columns saved in this Dataset. For example, Corpus
+declares `source` on `documents` and its usual writer also stores `fileid`.
+Rust reads the column names and types with a zero-row slice. **Data** reads saved
 rows. **Object** asks the Rust driver to reconstruct the Component and
 check its tables together. A declared table can be empty, optional and
 omitted, or belong to a Component that has never been saved.

@@ -103,12 +103,16 @@ impl Address<'_> {
                 }
             });
         }
-        if self.view != "data" {
-            return Err(error("Unknown Component view"));
-        }
+        // An open schema can have extra saved columns. Request a zero-row
+        // slice for their names and dtypes, even for whole-document text.
+        let limit = match self.view {
+            "schema" => 0,
+            "data" => PAGE_SIZE,
+            _ => return Err(error("Unknown Component view")),
+        };
         match self
             .folder
-            .table_page::<D>(self.table, self.offset, PAGE_SIZE)
+            .table_page::<D>(self.table, self.offset, limit)
             .map_err(error)?
         {
             ComponentTable::AbsentComponent => Ok(json!({"state": "absent"})),
@@ -119,6 +123,10 @@ impl Address<'_> {
                     .iter()
                     .map(|c| json!({"name": c.name().as_str(), "dtype": c.dtype().to_string()}))
                     .collect();
+                if self.view == "schema" {
+                    return Ok(json!({"state": "schema", "component": D::COMPONENT,
+                        "table": self.table, "columns": headers}));
+                }
                 let rows: Vec<_> = (0..base.row_count())
                     .map(|i| {
                         columns

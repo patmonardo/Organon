@@ -11,9 +11,11 @@ const schema = z.object({
 const field = z.object({ field: z.string(), typeId: z.string(), dtype: z.string() });
 export const componentView = z.enum(['schema', 'data', 'object']);
 export type ComponentView = z.infer<typeof componentView>;
+const columns = z.array(z.object({ name: z.string(), dtype: z.string() }));
 const componentResult = z.discriminatedUnion('state', [
   z.object({ state: z.literal('absent') }),
   z.object({ state: z.literal('omitted') }),
+  z.object({ state: z.literal('schema'), component: z.string(), table: z.string(), columns }).strict(),
   z.object({
     state: z.literal('object'), component: z.string(),
     facts: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).nullable()),
@@ -21,7 +23,7 @@ const componentResult = z.discriminatedUnion('state', [
   z.object({
     component: z.string(), table: z.string(),
     state: z.literal('data'), total: z.int().nonnegative(), offset: z.int().nonnegative(), limit: z.int().positive(),
-    columns: z.array(z.object({ name: z.string(), dtype: z.string() })),
+    columns,
     rows: z.array(z.array(z.string().nullable())),
   }),
 ]);
@@ -71,17 +73,18 @@ export function openRustDirectory(folder = datasetFolder) {
     if (object && object.id !== id) throw new Error('Unexpected Model ID');
     return { object, mark };
   }
-  function component(path: string, view: 'data' | 'object', offset = 0) {
+  function component(path: string, view: ComponentView, offset = 0) {
     const parts = path.split('/');
     if (!byPath.has(path) || parts.length !== 5) throw new Error('Unknown Component table');
     const result = componentResult.parse(directory.component(path, view, z.uint32().parse(offset)));
     if ('component' in result && result.component !== parts[3]) throw new Error('Unexpected Component owner');
+    if ('table' in result && result.table !== parts[4]) throw new Error('Unexpected Component table');
+    if (result.state === 'absent' || (result.state === 'omitted' && view !== 'object')) return result;
+    if (result.state !== view) throw new Error('Unexpected Component result');
     if (result.state === 'data') {
-      if (view !== 'data' || result.table !== parts[4] || result.offset !== offset ||
+      if (result.offset !== offset ||
         result.rows.length !== Math.min(result.limit, Math.max(0, result.total - offset)) ||
         result.rows.some(row => row.length !== result.columns.length)) throw new Error('Unexpected Component page');
-    } else if (result.state !== 'absent' && (result.state === 'object') !== (view === 'object')) {
-      throw new Error('Unexpected Component result');
     }
     return result;
   }

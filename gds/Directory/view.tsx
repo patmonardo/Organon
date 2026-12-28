@@ -29,6 +29,18 @@ export function typeSystemView(directory: ReturnType<typeof openRustDirectory>, 
     const reading = entry.selected.form === 'object' ? directory.model(path, mark) : undefined;
     return send(<Type entry={entry} reading={reading} />);
   }
-  const result = view.data === 'schema' ? undefined : directory.component(path, view.data, Number(offset));
+  if (view.data === 'schema') {
+    // A missing or damaged table must not hide its Directory declaration.
+    let result;
+    if (entry.selected.open) {
+      try {
+        result = directory.component(path, 'schema');
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    return send(<Table {...entry} view="schema" result={result} />);
+  }
+  const result = directory.component(path, view.data, Number(offset));
   return send(<Table {...entry} view={view.data} result={result} />);
 }

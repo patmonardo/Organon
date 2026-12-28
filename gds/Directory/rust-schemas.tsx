@@ -50,6 +50,8 @@ export function Table({ schemas, selected, fields, view, result }: RustReading &
     return table.name === 'model' ? '/models' : '/models/tables/' + table.name;
   }
   const href = address(selected);
+  const extra = result?.state === 'schema'
+    ? result.columns.filter(c => !fields.some(f => f.field === c.name)) : [];
   return <div id="table">
     <small>{frame} / {component}</small>
     <h1>{component === 'model' && selected.name === 'model' ? 'models' : selected.name}</h1>
@@ -62,11 +64,20 @@ export function Table({ schemas, selected, fields, view, result }: RustReading &
       <code>{selected.path}</code>
       {component && <p>{selected.optional ? 'Optional' : 'Required'} table · {selected.open ? 'Open' : 'Closed'} schema</p>}
       {fields.length ? <table>
-        <thead><tr><th>Field</th><th>Type</th><th>Polars</th></tr></thead>
+        <thead><tr><th>Declared field</th><th>Type</th><th>Polars</th></tr></thead>
         <tbody>{fields.map(f => <tr key={f.field}>
           <td><code>{f.field}</code></td><td><a href={f.type.path}>{f.type.name}</a></td><td>{f.dtype}</td>
         </tr>)}</tbody>
       </table> : <p>{selected.form === 'object' ? 'No prescribed columns.' : 'Primitive type · ' + selected.form}</p>}
+      {extra.length > 0 && <table>
+        <thead><tr><th>Additional saved column</th><th>Polars</th></tr></thead>
+        <tbody>{extra.map(c => <tr key={c.name}>
+          <td><code>{c.name}</code></td><td>{c.dtype}</td>
+        </tr>)}</tbody>
+      </table>}
+      {result?.state === 'absent' && <p className="source">No {component} tables are saved in this Dataset.</p>}
+      {result?.state === 'omitted' && <p className="source">This optional table was omitted.</p>}
+      {selected.open && !result && <p role="alert">Could not read the saved columns.</p>}
     </>}
   </div>;
 }

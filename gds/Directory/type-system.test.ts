@@ -3,6 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { addonPath, openRustDirectory } from './rust-directory.js';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { typeSystemView } from './view.js';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 const writer = fileURLToPath(new URL('../../target/debug/examples/dataset_directory', import.meta.url));
@@ -40,6 +42,11 @@ it.skipIf(!existsSync(writer) || !existsSync(addonPath))('reads a Rust-written B
     expect(reader.inspect('/schemas/BaseFrame/link/properties')?.fields.map(f => f.field))
       .toEqual(['id', 'source', 'target']);
     expect(reader.inspect('/schemas/BaseFrame/node/properties')?.fields).toEqual([]);
+    const documents = '/schemas/LogicFrame/corpus/documents';
+    expect(reader.component(documents, 'schema')).toEqual({ state: 'absent' });
+    const html = renderToStaticMarkup(typeSystemView(reader, new URL(documents, 'http://localhost')).body);
+    expect(html).toContain('<code>source</code>');
+    expect(html).not.toContain('Additional saved column');
     expect(reader.inspect('/schemas/absent')).toBeUndefined();
     const reopened = openRustDirectory(folder);
     expect(reopened.schemas).toEqual(reader.schemas);
@@ -121,6 +128,14 @@ it.skipIf(![writer, populate, addonPath].every(file => existsSync(file)))(
       expect(reader.model('/schemas/Field', '[position=0]').object?.check).toMatchObject({ grounds: [] });
       expect(reader.model('/schemas/Field', '[position=bad]').object?.check).toMatchObject({ grounds: [expect.stringContaining('position')] });
       expect(reader.model('Field').object).toBeNull();
+      const documents = '/schemas/LogicFrame/corpus/documents';
+      const schema = reader.component(documents, 'schema');
+      expect(schema).toEqual({
+        state: 'schema', component: 'corpus', table: 'documents',
+        columns: [{ name: 'fileid', dtype: 'str' }, { name: 'source', dtype: 'str' }],
+      });
+      const html = renderToStaticMarkup(typeSystemView(reader, new URL(documents, 'http://localhost')).body);
+      expect(html).toMatch(/Declared field.*<code>source<\/code>.*Additional saved column.*<code>fileid<\/code>/);
       for (const [path, total] of [['corpus/documents', 9], ['language/modules', 3], ['logic/admitted', 3]]) {
         expect(reader.component('/schemas/LogicFrame/' + path, 'data')).toMatchObject({ total });
       }
