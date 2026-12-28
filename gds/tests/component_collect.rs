@@ -56,7 +56,7 @@ fn all_component_routes_agree_with_the_directory_on_field_types() -> Result {
         let rows = Rows::of_base("Directory", "field_types", &result);
         assert_eq!(rows.text_pairs("path", "dtype")?, found);
         if field == "node_id" {
-            assert_eq!(rows.text("dtype")?, ["str", "u64", "u64"]);
+            assert_eq!(rows.text("dtype")?, ["str", "u64"]);
         }
     }
     Ok(())
@@ -143,15 +143,42 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
         base.path().fingerprint()?,
         reopened.collect::<Path>()?.fingerprint()?
     );
-    save::<ModelFrames>(&folder, &source, "mf")?;
-    save::<FeatureFrames>(&folder, &source, "mf")?;
-    save::<PlanFrames>(&folder, &source, "mf")?;
+    // Build this schema's MetaFrame from a real Directory projection. The
+    // older fixture still supplies the unrelated LogicFrame components.
+    use gds::collections::dataframe::{col, lit};
+    use gds::collections::dataset::{
+        feature::{Feature, parse_featstruct},
+        meta_frame::MetaFrame,
+        model::{MeaningSchema, ModelSpec, SeedForce},
+        plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
+    };
+    let mark = parse_featstruct("[form='object']").unwrap();
+    let meta = MetaFrame::build_seeded(
+        ModelSpec::features("/schemas/Schema"),
+        "is_table",
+        SeedForce::Focus,
+        vec![JudgmentInput::optional(
+            Feature::additive("is_table", col("form").eq(lit("object"))),
+            mark.clone(),
+        ).of_each_row()],
+        Plan::from_base(directory::schemas(&base)?).select_where("is_table"),
+    )?.with_schema(MeaningSchema::new().atoms("form", ["object"]));
+    let stage = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
+    let current = FrameFolder::open(dot.join("source"))?;
+    current.write_stage(&stage)?;
+    save::<ModelFrames>(&folder, &current, "mf")?;
+    save::<FeatureFrames>(&folder, &current, "mf")?;
+    save::<PlanFrames>(&folder, &current, "mf")?;
+    let model = reopened.collect::<ModelFrames>()?.into_single()?;
+    let features = reopened.collect::<FeatureFrames>()?;
+    assert_eq!(model.seed_feature(), Some(("is_table", SeedForce::Focus)));
+    assert_eq!(model.resolve_seed(&features)?, Some(&mark));
+    assert!(!folder.path().join("mf/model/base.structure_nodes.parquet").exists());
+    assert!(folder.path().join("mf/feature/base.featstruct_nodes.parquet").is_file());
     save::<CorpusFrames>(&folder, &source, "lf")?;
     save::<LanguageFrames>(&folder, &source, "lf")?;
     save::<LogicFrames>(&folder, &source, "lf")?;
-    let marked = FrameFolder::open_existing(fixtures.join("dataset_frame_folder"))?;
-    assert!(marked.collect::<FeatureFrames>().is_err());
-    save::<FeatureFrames>(&folder, &marked, "mf")?;
+    assert!(current.collect::<FeatureFrames>().is_err());
     let logic = folder.collect::<LogicFrames>()?.fingerprint()?;
     directory::register(&folder, gds::frame_schema! { Section { name: String } })?;
     directory::revise(
@@ -162,8 +189,8 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
     std::fs::remove_file(folder.path().join("bf/node/base.properties.parquet"))?;
     let feature = folder.collect::<FeatureFrames>()?;
     assert_eq!(
-        format_featstruct(feature.features[0].mark.as_ref().unwrap()),
-        "[num=sg]"
+        format_featstruct(feature.features[0].featstruct.as_ref().unwrap()),
+        "[form=object]"
     );
     assert_eq!(folder.stage_count()?, 0);
     std::fs::remove_dir_all(dot)?;
@@ -206,7 +233,7 @@ fn edit_a_saved_application_schema_and_reopen_it() -> Result {
         book.columns()
     );
     assert!(directory::schema(&saved, "/schemas/BaseFrame/node/properties")?.is_open());
-    assert_eq!(directory::field_types(&saved, "node_id")?.row_count(), 3);
+    assert_eq!(directory::field_types(&saved, "node_id")?.row_count(), 2);
     assert_eq!(reopened.stage_count()?, 0);
     std::fs::remove_dir_all(dot)?;
     Ok(())
@@ -253,6 +280,81 @@ fn table_pages_use_the_named_driver_and_read_only_the_selected_table() -> Result
     assert!(folder.table_page::<Link>("computation", 0, 2).is_err());
     assert!(folder.collect_optional::<Link>().is_err());
     assert_eq!(folder.stage_count()?, 0);
+    std::fs::remove_dir_all(dot)?;
+    Ok(())
+}
+
+#[test]
+fn three_models_share_one_saved_feature_and_plan() -> Result {
+    use gds::collections::dataframe::{col, lit};
+    use gds::collections::dataset::{
+        feature::{parse_featstruct, Feature},
+        meta_frame::MetaFrame,
+        model::{MeaningSchema, ModelFeatureRole, ModelSpec, SeedForce},
+        plan::{EvalMode, JudgmentInput, Plan, PlanEnv},
+    };
+    let dot = std::env::temp_dir().join(format!("shared-{}", uuid::Uuid::new_v4()));
+    let folder = FrameFolder::open(&dot)?;
+    let base = directory::build()?;
+    folder.store_base(&base)?;
+    let mark = parse_featstruct("[form='object']").unwrap();
+    let meta = MetaFrame::build_seeded(
+        ModelSpec::features("focus"),
+        "is_table",
+        SeedForce::Focus,
+        vec![JudgmentInput::optional(
+            Feature::additive("is_table", col("form").eq(lit("object"))),
+            mark.clone(),
+        ).of_each_row()],
+        Plan::from_base(directory::schemas(&base)?).named("tables").select_where("is_table"),
+    )?.with_schema(MeaningSchema::new().atoms("form", ["object"]));
+    let stage = meta.materialize(&PlanEnv::new(), EvalMode::Fit)?;
+    let mut models = ModelFrames::from_materialization(&stage);
+    for (id, role) in [
+        ("axiom", ModelFeatureRole::Seed(SeedForce::Axiom)),
+        ("ordinary", ModelFeatureRole::Uses),
+    ] {
+        let mut model = models.models[0].clone();
+        model.spec = ModelSpec::features(id);
+        model.features[0].role = role;
+        models.models.push(model);
+    }
+    let feature = FeatureFrames::from_materialization(&stage);
+    let mut conflict = feature.clone();
+    conflict.features[0].featstruct = None;
+    assert!(FeatureFrames::merge([feature.clone(), conflict]).is_err());
+    let features = FeatureFrames::merge([feature.clone(), feature.clone(), feature])?;
+    folder.store_component(&features)?;
+    folder.store_component(&models)?;
+    folder.store_component(&PlanFrames::of(meta.plan()))?;
+
+    let saved = FrameFolder::open_existing(&dot)?;
+    let features = saved.collect::<FeatureFrames>()?;
+    let models = saved.collect::<ModelFrames>()?;
+    let plans = saved.collect::<PlanFrames>()?;
+    assert_eq!(models.models.len(), 3);
+    assert_eq!(features.features.len(), 1);
+    assert_eq!(plans.plans.len(), 1);
+    let seed = features.features[0].featstruct.as_ref().unwrap();
+    for model in &models.models {
+        assert_eq!(model.features[0].feature_id.as_str(), "is_table");
+        assert_eq!(model.plan_id.as_deref(), Some("tables"));
+        let resolved = model.resolve_seed(&features)?;
+        if model.spec.id.0 == "ordinary" {
+            assert_eq!(resolved, None);
+        } else {
+            assert!(std::ptr::eq(resolved.unwrap(), seed));
+        }
+    }
+    let graph = PlanFrames::mediation_sources(&plans.frames()?, &models.frames()?, &features.frames()?)?
+        .collect_graph()?;
+    let links = Rows::of("plan", "links", graph.links());
+    let kinds = links.text("kind")?;
+    assert_eq!(kinds.iter().filter(|k| *k == "CONSIDERS").count(), 1);
+    assert_eq!(kinds.iter().filter(|k| *k == "UNDER_MODEL").count(), 3);
+    assert_eq!(kinds.iter().filter(|k| *k == "USES").count(), 1);
+    assert_eq!(links.opt_text("force")?.into_iter().flatten().collect::<Vec<_>>(), ["focus", "axiom"]);
+    assert_eq!(saved.stage_count()?, 0);
     std::fs::remove_dir_all(dot)?;
     Ok(())
 }

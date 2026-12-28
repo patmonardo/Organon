@@ -1236,7 +1236,7 @@ mod tests {
                 .expect("feature");
             (
                 marked.modality != Modality::Impossible,
-                schema.admits(marked.structure.as_ref().expect("mark")),
+                schema.admits(marked.featstruct.as_ref().expect("mark")),
             )
         };
 

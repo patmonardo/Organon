@@ -5,7 +5,7 @@
 //!
 //! In the Dataset design, a Component determines a subgraph as its Mark.
 //! The Form view defines the Nodes and Links of the Model Mark for MATCH.
-//! Their identities are local to this view of one Model.
+//! Shared views distinguish equal Form paths by Model ID.
 
 use std::collections::BTreeSet;
 
@@ -179,14 +179,14 @@ impl Model {
     fn predicate_frame(&self) -> Result<MetaFrame, MetaFrameError> {
         let name = &self.spec.id.0;
         let (schema, predicate) = self.row_predicate(name)?;
-        let frame = MetaFrame::build(
+        let frame = MetaFrame::build_seeded(
             self.spec.clone(),
-            self.essence.clone(),
+            name,
+            self.seed_force,
             vec![predicate],
             Plan::from_var("cases").named(name),
         )?
-        .with_schema(schema.clone())
-        .with_seed_force(self.seed_force);
+        .with_schema(schema.clone());
         Ok(frame.require_prediction(name))
     }
 }
@@ -204,6 +204,12 @@ impl Determination for Model {
 impl Model {
     /// Supply the Form subgraph as Node and Link sources for MATCH.
     pub fn form_sources(&self) -> Result<GraphSources, FrameError> {
+        Self::form_graph(std::iter::once((&self.spec, self.schema.as_ref(), self.essence.as_ref().map(|_| self.seed_force))))
+    }
+
+    pub(super) fn form_graph<'a>(
+        models: impl ExactSizeIterator<Item = (&'a ModelSpec, Option<&'a MeaningSchema>, Option<SeedForce>)>,
+    ) -> Result<GraphSources, FrameError> {
         let mut ids = Vec::<String>::new();
         let mut labels = Vec::<String>::new();
         let mut names = Vec::<String>::new();
@@ -214,145 +220,151 @@ impl Model {
         let mut sources = Vec::<String>::new();
         let mut targets = Vec::<String>::new();
         let mut relations = Vec::<String>::new();
-        let mut add_node = |id: String,
-                            label: &str,
-                            name: String,
-                            kind: String,
-                            value: Option<String>,
-                            left: Option<String>,
-                            right: Option<String>| {
-            ids.push(id);
-            labels.push(label.into());
-            names.push(name);
-            kinds.push(kind);
-            values.push(value);
-            lefts.push(left);
-            rights.push(right);
-        };
-        let mut add_link = |source: String, relation: &str, target: String| {
-            sources.push(source);
-            targets.push(target);
-            relations.push(relation.into());
-        };
-        add_node(
-            "model".into(),
-            "Model",
-            self.spec.id.0.clone(),
-            kind_name(&self.spec.kind),
-            None,
-            None,
-            None,
-        );
-        let owner = |path: &str| {
-            if path.is_empty() {
-                "model".to_string()
-            } else {
-                format!("attribute:{path}")
+        let mut inputs = Vec::new();
+        let mut outputs = Vec::new();
+        let mut descriptions = Vec::new();
+        let mut forces = Vec::new();
+        let single = models.len() == 1;
+        for (spec, schema, force) in models {
+            let prefix = if single { String::new() } else { format!("{}:{}:", spec.id.0.len(), spec.id.0) };
+            let mut add_node = |id: String,
+                                label: &str,
+                                name: String,
+                                kind: String,
+                                value: Option<String>,
+                                left: Option<String>,
+                                right: Option<String>| {
+                ids.push(format!("{prefix}{id}"));
+                labels.push(label.into());
+                names.push(name);
+                kinds.push(kind);
+                values.push(value);
+                lefts.push(left);
+                rights.push(right);
+            };
+            let mut add_link = |source: String, relation: &str, target: String| {
+                sources.push(format!("{prefix}{source}"));
+                targets.push(format!("{prefix}{target}"));
+                relations.push(relation.into());
+            };
+            add_node(
+                "model".into(),
+                "Model",
+                spec.id.0.clone(),
+                kind_name(&spec.kind),
+                None,
+                None,
+                None,
+            );
+            let owner = |path: &str| {
+                if path.is_empty() {
+                    "model".to_string()
+                } else {
+                    format!("attribute:{path}")
+                }
+            };
+            let mut rows = FormRows::default();
+            let mut sort_rows = Vec::new();
+            if let Some(schema) = schema {
+                flatten(schema, "", &mut rows)?;
+                if let Some(taxonomy) = schema.taxonomy() {
+                    let (nodes, aboves) = taxonomy.dag().edge_columns();
+                    sort_rows = nodes.into_iter().zip(aboves).collect();
+                }
             }
-        };
-        let mut rows = FormRows::default();
-        let mut sort_rows = Vec::new();
-        if let Some(schema) = &self.schema {
-            flatten(schema, "", &mut rows)?;
-            if let Some(taxonomy) = schema.taxonomy() {
-                let (nodes, aboves) = taxonomy.dag().edge_columns();
-                sort_rows = nodes.into_iter().zip(aboves).collect();
+            let mut seen = BTreeSet::new();
+            let mut sort_references = Vec::new();
+            for (index, (path, kind, value)) in rows.attributes.into_iter().enumerate() {
+                let id = owner(&path);
+                if seen.insert(path.clone()) {
+                    add_node(
+                        id.clone(),
+                        "Attribute",
+                        path.clone(),
+                        kind.into(),
+                        None,
+                        None,
+                        None,
+                    );
+                    let parent = path.rsplit_once('.').map_or("", |(parent, _)| parent);
+                    add_link(owner(parent), "HAS_ATTRIBUTE", id.clone());
+                }
+                if let Some(value) = value {
+                    if kind == "sort" {
+                        sort_references.push((id.clone(), value.clone()));
+                    }
+                    // One node per permitted meaning occurrence: values in different
+                    // attributes are not silently identified with each other.
+                    let meaning = format!("meaning:{index}");
+                    add_node(
+                        meaning.clone(),
+                        "Meaning",
+                        value.clone(),
+                        kind.into(),
+                        Some(value),
+                        None,
+                        None,
+                    );
+                    add_link(id, "ALLOWS", meaning);
+                }
             }
-        }
-        let mut seen = BTreeSet::new();
-        let mut sort_references = Vec::new();
-        for (index, (path, kind, value)) in rows.attributes.into_iter().enumerate() {
-            let id = owner(&path);
-            if seen.insert(path.clone()) {
+            for (index, (scope, _, kind, left, right)) in rows.relations.into_iter().enumerate() {
+                let id = format!("relation:{index}");
+                // Agreement is an Object node with properties. These are declared
+                // constraints, not assertions that a particular observation satisfies them.
                 add_node(
                     id.clone(),
-                    "Attribute",
-                    path.clone(),
+                    "Relation",
+                    scope.clone(),
                     kind.into(),
                     None,
-                    None,
-                    None,
+                    Some(left.clone()),
+                    Some(right.clone()),
                 );
-                let parent = path.rsplit_once('.').map_or("", |(parent, _)| parent);
-                add_link(owner(parent), "HAS_ATTRIBUTE", id.clone());
-            }
-            if let Some(value) = value {
-                if kind == "sort" {
-                    sort_references.push((id.clone(), value.clone()));
-                }
-                // One node per permitted meaning occurrence: values in different
-                // attributes are not silently identified with each other.
-                let meaning = format!("meaning:{index}");
-                add_node(
-                    meaning.clone(),
-                    "Meaning",
-                    value.clone(),
-                    kind.into(),
-                    Some(value),
-                    None,
-                    None,
-                );
-                add_link(id, "ALLOWS", meaning);
-            }
-        }
-        for (index, (scope, _, kind, left, right)) in rows.relations.into_iter().enumerate() {
-            let id = format!("relation:{index}");
-            // Agreement is an Object node with properties. These are declared
-            // constraints, not assertions that a particular observation satisfies them.
-            add_node(
-                id.clone(),
-                "Relation",
-                scope.clone(),
-                kind.into(),
-                None,
-                Some(left.clone()),
-                Some(right.clone()),
-            );
-            add_link(owner(&scope), "HAS_RELATION", id.clone());
-            // Operands are relative to the Form that declares the agreement.
-            for (side, path) in [("LEFT_OPERAND", left), ("RIGHT_OPERAND", right)] {
-                let path = if scope.is_empty() {
-                    path
-                } else {
-                    format!("{scope}.{path}")
-                };
-                if seen.contains(&path) {
-                    add_link(id.clone(), side, owner(&path));
+                add_link(owner(&scope), "HAS_RELATION", id.clone());
+                // Operands are relative to the Form that declares the agreement.
+                for (side, path) in [("LEFT_OPERAND", left), ("RIGHT_OPERAND", right)] {
+                    let path = if scope.is_empty() {
+                        path
+                    } else {
+                        format!("{scope}.{path}")
+                    };
+                    if seen.contains(&path) {
+                        add_link(id.clone(), side, owner(&path));
+                    }
                 }
             }
-        }
-        let mut sorts = BTreeSet::new();
-        for (sort, above) in sort_rows {
-            for name in std::iter::once(sort.clone()).chain(above.clone()) {
-                if sorts.insert(name.clone()) {
-                    let id = format!("sort:{name}");
-                    add_node(id.clone(), "Sort", name, "sort".into(), None, None, None);
-                    add_link("model".into(), "HAS_SORT", id);
+            let mut sorts = BTreeSet::new();
+            for (sort, above) in sort_rows {
+                for name in std::iter::once(sort.clone()).chain(above.clone()) {
+                    if sorts.insert(name.clone()) {
+                        let id = format!("sort:{name}");
+                        add_node(id.clone(), "Sort", name, "sort".into(), None, None, None);
+                        add_link("model".into(), "HAS_SORT", id);
+                    }
+                }
+                if let Some(above) = above {
+                    add_link(
+                        format!("sort:{sort}"),
+                        "SUBTYPE_OF",
+                        format!("sort:{above}"),
+                    );
                 }
             }
-            if let Some(above) = above {
-                add_link(
-                    format!("sort:{sort}"),
-                    "SUBTYPE_OF",
-                    format!("sort:{above}"),
-                );
+            // Keep the stored declaration inspectable even when its reference is unresolved.
+            for (attribute, sort) in sort_references {
+                if sorts.contains(&sort) {
+                    add_link(attribute, "LICENSES_SORT", format!("sort:{sort}"));
+                }
+            }
+            inputs.push(Some(view_name(&spec.input)));
+            outputs.push(Some(view_name(&spec.output)));
+            descriptions.push(spec.description.clone());
+            forces.push(force.map(|value| value.as_str().to_owned()));
+            for column in [&mut inputs, &mut outputs, &mut descriptions, &mut forces] {
+                column.resize(ids.len(), None);
             }
         }
-        // Keep the stored declaration inspectable even when its reference is unresolved.
-        for (attribute, sort) in sort_references {
-            if sorts.contains(&sort) {
-                add_link(attribute, "LICENSES_SORT", format!("sort:{sort}"));
-            }
-        }
-        let root_property = |value: Option<String>| {
-            std::iter::once(value)
-                .chain(std::iter::repeat_n(None, ids.len() - 1))
-                .collect()
-        };
-        let inputs = root_property(Some(view_name(&self.spec.input)));
-        let outputs = root_property(Some(view_name(&self.spec.output)));
-        let descriptions = root_property(self.spec.description.clone());
-        let forces = root_property(Some(self.seed_force.as_str().into()));
         let nodes = Table::new("model")
             .text("id", ids)
             .text("label", labels)

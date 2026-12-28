@@ -339,12 +339,12 @@ impl FactorialDesign {
         if let Some(required) = &self.requires {
             let need =
                 FeatStruct::Dict([(self.response.clone(), FeatValue::text(required))].into());
-            let typing = form.type_edge(&self.response, provider.structure.as_ref(), Some(&need));
+            let typing = form.type_edge(&self.response, provider.featstruct.as_ref(), Some(&need));
             if !form.admits(&need) || !matches!(typing, EdgeTyping::WellTyped { .. }) {
                 return Err(DesignError::Sort {
                     column: self.response.clone(),
                     required: required.clone(),
-                    provided: form.sort_said_of(provider.structure.as_ref(), &self.response),
+                    provided: form.sort_said_of(provider.featstruct.as_ref(), &self.response),
                 });
             }
         }
@@ -376,7 +376,7 @@ impl FactorialDesign {
             inputs.push(JudgmentInput::required(Feature::additive(name, expr), mark));
         }
         inputs.extend(model.judgment_inputs());
-        prepare_model_forced(
+        let mut prepared = prepare_model_forced(
             model.spec.clone(),
             model.seed.clone(),
             model.seed_force,
@@ -384,7 +384,9 @@ impl FactorialDesign {
             model.model_provenance.clone(),
             Some(form),
         )
-        .map_err(|e| DesignError::Invalid(format!("treatment {treatment:?}: {e:?}")))
+        .map_err(|e| DesignError::Invalid(format!("treatment {treatment:?}: {e:?}")))?;
+        prepared.seed_feature = model.seed_feature.clone();
+        Ok(prepared)
     }
 }
 
@@ -428,7 +430,7 @@ impl PlannerResult {
             .features
             .iter()
             .find(|f| f.feature.name() == Some(&design.response))
-            .and_then(|f| f.structure.as_ref());
+            .and_then(|f| f.featstruct.as_ref());
         Ok(TrialReview {
             level: level.clone(),
             admission,

@@ -170,6 +170,12 @@ impl Feature {
         self.id.as_ref()
     }
 
+    /// ID used for Model links and FeatStruct ownership within a Feature Component.
+    /// A named Feature without an explicit ID uses its output name.
+    pub fn binding_id(&self) -> Option<&str> {
+        self.id().map(FeatureId::as_str).or_else(|| self.name())
+    }
+
     pub fn with_id(mut self, id: impl Into<FeatureId>) -> Self {
         self.id = Some(id.into());
         self

@@ -22,7 +22,7 @@ use gds::collections::dataset::language::tagger::LookupTagger;
 use gds::collections::dataset::language::tokenizer::WhitespaceTokenizer;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::builder::FormBuilder;
-use gds::collections::dataset::model::ModelFrames;
+use gds::collections::dataset::model::{ModelFrames, ModelRecord};
 use gds::collections::dataset::plan::{EvalMode, PlanEnv};
 use gds::collections::dataset::prelude::*;
 
@@ -159,12 +159,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("\n== 7. the Model as it is stored: tables ==");
     let frames = ModelFrames {
-        spec,
-        schema: Some(form),
-        seed: None,
-        seed_force: Default::default(),
-        seed_input: None,
-        essence: None,
+        models: vec![ModelRecord {
+            plan_id: None,
+            spec,
+            schema: Some(form),
+            features: vec![],
+        }],
     }
     .frames()?;
     for (name, frame) in frames.iter() {

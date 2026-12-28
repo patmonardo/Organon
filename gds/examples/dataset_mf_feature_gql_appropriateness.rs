@@ -67,7 +67,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let proposals = vec![characters, bytes.clone(), unsupported, missing];
     for proposal in &proposals {
-        if let Some(mark) = &proposal.structure {
+        if let Some(mark) = &proposal.featstruct {
             let violations = form.check(mark);
             println!(
                 "  {} proposes {}: {}",

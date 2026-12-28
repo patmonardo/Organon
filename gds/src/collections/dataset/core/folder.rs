@@ -35,7 +35,8 @@
 //! Standalone Component objects use `base.*` files in their owning Frame.
 //! [`FrameFolder::collect`] reconstructs one of them without consulting history.
 
-use super::idea::{check_owner, FrameIdea, IMAGE, OCULUS};
+use super::idea::{check_owner, FrameIdea, IMAGE, OCULUS, SEED_HISTORY};
+use crate::collections::dataset::feature::seed_frames::SeedFrames;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -69,7 +70,7 @@ use crate::collections::dataset::meta_frame::{
 };
 use crate::collections::dataset::model::appropriateness::MeaningSchema;
 use crate::collections::dataset::model::component::Model;
-use crate::collections::dataset::plan::prep::{JudgmentInput, StructureRequirement, Subject};
+use crate::collections::dataset::plan::prep::{JudgmentInput, FeatStructRequirement, Subject};
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
@@ -325,7 +326,6 @@ pub struct StageEntry {
 #[derive(Debug, Clone)]
 pub struct FrameFolder {
     frame: PathBuf,
-    model_key: Option<String>,
 }
 
 /// A saved table with zero rows is still a Page with its column types.
@@ -369,7 +369,7 @@ impl std::fmt::Display for FrameInspection {
             for feature in &stage.features.features {
                 write!(f, "  feature {} [{}; {}] {}", feature.name,
                     feature.subject, feature.modality, feature.status)?;
-                if let Some(mark) = &feature.mark {
+                if let Some(mark) = &feature.featstruct {
                     write!(f, " {}", format_featstruct(mark))?;
                 }
                 writeln!(f)?;
@@ -472,7 +472,7 @@ impl FrameFolder {
             )?;
             parquet::write_table(&manifest, &GDSDataFrame::new(table))?;
         }
-        Ok(Self { frame, model_key: None })
+        Ok(Self { frame })
     }
 
     /// The `.frame/` directory.
@@ -489,48 +489,14 @@ impl FrameFolder {
         }
     }
 
-    /// Select a named standalone Model, Feature and Plan together. The default
-    /// MetaFrame, numbered history, BaseFrame and LogicFrame keep their paths.
-    /// Selecting a key never creates files.
-    pub fn for_model(&self, key: &str) -> Result<Self, FrameFolderError> {
-        if key.is_empty() || key.len() > 128 ||
-            !key.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-')) {
-            return Err(FrameError::refused("model", "invalid Model key").into());
-        }
-        Ok(Self { frame: self.frame.clone(), model_key: Some(key.into()) })
-    }
-
-    /// Discover additional standalone Models without reading their tables.
-    pub fn model_keys(&self) -> Result<Vec<String>, FrameFolderError> {
-        let mut keys = Vec::new();
-        for entry in fs::read_dir(self.frame.join("mf/model"))? {
-            let entry = entry?;
-            if !entry.file_type()?.is_dir() { continue; }
-            let key = entry.file_name().to_string_lossy().into_owned();
-            if !self.for_model(&key)?.concept_frame_files::<ModelFrames>("mf", None)?.is_empty() {
-                keys.push(key);
-            }
-        }
-        keys.sort();
-        Ok(keys)
-    }
-
-    fn component_directory(&self, level: &str, folder: &str, stage: Option<usize>) -> PathBuf {
-        let directory = self.frame.join(level).join(folder);
-        match (&self.model_key, level, stage) {
-            (Some(key), "mf", None) => directory.join(key),
-            _ => directory,
-        }
-    }
-
     fn file(&self, frame: &str, folder: &str, stage: impl Into<Option<usize>>, extension: &str) -> PathBuf {
         let stage = stage.into();
-        self.component_directory(frame, folder, stage).join(format!("{}{extension}", Self::prefix(stage)))
+        self.frame.join(frame).join(folder).join(format!("{}{extension}", Self::prefix(stage)))
     }
 
     fn concept_frame_files<D: ConceptDriver>(&self, level: &str, stage: impl Into<Option<usize>>) -> Result<Vec<PathBuf>, FrameFolderError> {
         let stage = stage.into();
-        let directory = self.component_directory(level, D::COMPONENT, stage);
+        let directory = self.frame.join(level).join(D::COMPONENT);
         if !directory.try_exists()? { return Ok(Vec::new()); }
         let prefix = Self::prefix(stage);
         let mut files = Vec::new();
@@ -613,6 +579,8 @@ impl FrameFolder {
             "mf", stage, &FeatureFrames::from_materialization(materialization),
         )?);
         prints.push(self.write_concept_files("mf", stage, &PlanFrames::of(materialization.meta_frame().plan()))?);
+        fs::create_dir_all(self.frame.join("history").join(SEED_HISTORY.component))?;
+        prints.push(self.write_concept_files("history", stage, &SeedFrames::of(materialization))?);
         prints.push(self.write_concept_files("history", stage, &ImageFrames(materialization.image().clone()))?);
 
         // lf: the Corpus, the Language modules and the Logic, when this stage is a LogicFrame's.
@@ -677,10 +645,12 @@ impl FrameFolder {
     /// A stage as a record of what it was: assembled from its instance and its Components' checked Object Frames.
     fn record(&self, stage: usize) -> Result<StageEntry, FrameFolderError> {
         let base = self.instance_of(stage, "bf")?;
-        let model: ModelFrames = self.read_concept("mf", stage)?;
+        let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
         let features: FeatureFrames = self.read_concept("mf", stage)?;
-        let plan: PlanFrames = self.read_concept("mf", stage)?;
+        let plan = self.read_concept::<PlanFrames>("mf", stage)?.into_single()?;
         let appearance = self.read_appearance(stage)?;
+        let history: SeedFrames = self.read_concept("history", stage)?;
+        let (seed, _) = history.resolve(&model, &features)?;
         Ok(StageEntry {
             stage,
             model: model.spec.id.0.clone(),
@@ -704,7 +674,7 @@ impl FrameFolder {
                     ground: ground.to_string(),
                 })
                 .collect(),
-            essence: model.essence.as_ref().map(format_featstruct),
+            essence: history.result.as_ref().or(seed.as_ref()).map(format_featstruct),
             mode: base.mode.unwrap_or_default(),
         })
     }
@@ -785,9 +755,6 @@ impl FrameFolder {
         // Only frames that read back are written: a Component never leaves on disk what it could not read.
         check_owner::<D>(level)?;
         let frames = concept.frames()?;
-        if self.model_key.is_some() && level == "mf" && stage.is_none() {
-            fs::create_dir_all(self.component_directory(level, D::COMPONENT, stage))?;
-        }
         for (name, frame) in frames.bases() {
             parquet::write_table(
                 &self.file(level, D::COMPONENT, stage, &format!("{name}.parquet")),
@@ -1064,7 +1031,8 @@ impl FrameFolder {
             }
             let origin = origin.ok_or_else(|| fail(format!(
                 "originating MetaFrame End {} is absent from the saved history", judgment.stage_end)))?;
-            let model: ModelFrames = self.read_concept("mf", origin).map_err(|e| fail(e.to_string()))?;
+            let model = self.read_concept::<ModelFrames>("mf", origin).map_err(|e| fail(e.to_string()))?
+                .into_single().map_err(|e| fail(e.to_string()))?;
             if model.spec.id.0 != judgment.model {
                 return Err(fail("originating Model differs".into()));
             }
@@ -1072,7 +1040,7 @@ impl FrameFolder {
             let marked = features.features.iter().find(|entry| entry.name == premise_judgment.feature
                 && entry.subject == "row" && entry.status == "admitted")
                 .ok_or_else(|| fail("premise has no admitted row mark at its origin".into()))?;
-            if marked.mark.as_ref().and_then(one_test).as_ref()
+            if marked.featstruct.as_ref().and_then(one_test).as_ref()
                 != Some(&(rule.attribute.clone(), rule.specific.clone())) {
                 return Err(fail("originating row mark differs from the recorded rule".into()));
             }
@@ -1211,27 +1179,37 @@ impl FrameFolder {
 
     /// The Persistent Model a stage left: its Model, Form and evidenced essence.
     pub fn read_model(&self, stage: usize) -> Result<Model, FrameFolderError> {
-        let model: ModelFrames = self.read_concept("mf", stage)?;
-        Ok(model.into_model())
+        let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
+        let features: FeatureFrames = self.read_concept("mf", stage)?;
+        let history: SeedFrames = self.read_concept("history", stage)?;
+        let (seed, seed_force) = history.resolve(&model, &features)?;
+        Ok(Model {
+            spec: model.spec,
+            schema: model.schema,
+            essence: history.result.or(seed),
+            seed_force,
+        })
     }
 
     /// The standing of the Model's seed against the Model's input, as the stage stored it (`None` if none was recorded; `Err` is the
     /// ground on which the seed could not be read). It carries the evidence it was made over: full or preview, and the fingerprint.
     pub fn read_seed_input(&self, stage: usize) -> Result<Option<Result<SeedCheck, SeedReadError>>, FrameFolderError> {
-        let model: ModelFrames = self.read_concept("mf", stage)?;
-        Ok(model.seed_input)
+        Ok(self.read_concept::<SeedFrames>("history", stage)?.seed_input)
     }
 
     /// Verify a stage's stored standing of the seed against the source it claims to have been made over. The folder keeps only the
     /// fingerprint of the input, not the data, so the caller supplies the source: it must have the row count and (for a preview, its
     /// first rows must have) the fingerprint the standing recorded, and the standing recomputed over it must be the one stored.
     pub fn verify_input_standing(&self, stage: usize, source: &Dataset) -> Result<(), FrameFolderError> {
-        let model: ModelFrames = self.read_concept("mf", stage)?;
+        let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
         let missing = |reason: &str| FrameFolderError::Malformed {
             path: self.instance_path(stage),
             reason: reason.to_string(),
         };
-        let (seed, stored) = match (&model.seed, &model.seed_input) {
+        let features = self.read_concept("mf", stage)?;
+        let history: SeedFrames = self.read_concept("history", stage)?;
+        let (seed, _) = history.resolve(&model, &features)?;
+        let (seed, stored) = match (&seed, &history.seed_input) {
             (Some(seed), Some(stored)) => (seed, stored),
             (None, _) => return Err(missing("the Model has no seed, so there is no standing to verify")),
             (_, None) => return Err(missing("no standing of the seed was recorded for this stage")),
@@ -1311,7 +1289,7 @@ impl FrameFolder {
             let expected: Vec<_> = OCULUS.members().into_iter()
                 .filter(|idea| find(idea.level).is_some())
                 .flat_map(|idea| idea.concept.members().into_iter().map(move |d| (idea.level, d)))
-                .chain([("history", &IMAGE)])
+                .chain([("history", &IMAGE), ("history", &SEED_HISTORY)])
                 .collect();
             if prints.len() != expected.len() {
                 return Err(FrameFolderError::Malformed {
@@ -1340,8 +1318,11 @@ impl FrameFolder {
                 }
             }
             // The stored standing of the seed was made over the input this stage began from, in the mode it ran in.
-            let model: ModelFrames = self.read_concept("mf", index)?;
-            if let Some(stored) = &model.seed_input {
+            let model = self.read_concept::<ModelFrames>("mf", index)?.into_single()?;
+            let features = self.read_concept("mf", index)?;
+            let history: SeedFrames = self.read_concept("history", index)?;
+            history.resolve(&model, &features)?;
+            if let Some(stored) = &history.seed_input {
                 let evidence = match stored {
                     Ok(check) => check.evidence.as_ref().ok_or_else(|| FrameFolderError::Malformed {
                         path: self.instance_path(index), reason: "the stored standing of the seed has no evidence".to_string(),
@@ -1430,6 +1411,7 @@ impl FrameFolder {
             });
         }
         Ok(Resumed {
+            fit: base.mode.as_deref() == Some("Fit"),
             stage: last,
             model: self.read_model(last)?,
             appearance: Dataset::new(appearance),
@@ -1442,6 +1424,7 @@ impl FrameFolder {
 /// the next stage begins from, and the stage itself restored so it can run again.
 #[derive(Debug, Clone)]
 pub struct Resumed {
+    fit: bool,
     pub stage: usize,
     pub model: Model,
     pub appearance: Dataset,
@@ -1498,6 +1481,35 @@ pub struct ResumedLogic {
 }
 
 impl ResumedLogic {
+    /// The same checked return as LogicFrame::form_from_module after reopening a Dataset.
+    pub fn form_from_module(&self, id: &str) -> Result<MeaningSchema, LogicFrameError> {
+        if !self.resumed.fit {
+            return Err(LogicFrameError::FeatureBridge("a complete Fit stage is required".into()));
+        }
+        let restored = &self.resumed.restored;
+        crate::collections::dataset::logic_frame::form_from_module(
+            id, &self.lf.logic, &self.lf.corpus, &Node::new(self.resumed.appearance.table().clone()),
+            &restored.spec.id.0, restored.schema.as_ref(),
+            |name| restored.marks.iter()
+                .find(|mark| mark.subject == Subject::Row && mark.feature.name() == Some(name))
+                .and_then(|mark| mark.featstruct.as_ref()),
+        )
+    }
+
+    /// Resume with the Form supplied by a saved, admitted Module.
+    pub fn then_from_module(
+        &self,
+        id: &str,
+        spec: ModelSpec,
+        marks: Vec<JudgmentInput>,
+        plan: impl FnOnce(Plan) -> Plan,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<LogicFrame, LogicFrameError> {
+        let form = self.form_from_module(id)?;
+        self.advance(self.resumed.then(spec, marks, plan)?.with_schema(form), env, mode)
+    }
+
     /// The next stage, across a process boundary: as [`Resumed::then`] for the Dyad, with the Corpus,
     /// the layer Forms, the modules and the formulas carried and the `lf` Beginning the stored `lf` End.
     pub fn then(
@@ -1508,7 +1520,10 @@ impl ResumedLogic {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<LogicFrame, LogicFrameError> {
-        let next = self.resumed.then(spec, marks, plan)?;
+        self.advance(self.resumed.then(spec, marks, plan)?, env, mode)
+    }
+
+    fn advance(&self, next: MetaFrame, env: &PlanEnv, mode: EvalMode) -> Result<LogicFrame, LogicFrameError> {
         Ok(LogicFrame::realize(
             self.lf.corpus.clone(),
             self.lf.layers.clone(),
@@ -1532,6 +1547,7 @@ pub struct Restored {
     pub spec: ModelSpec,
     /// The essence the stage began with.
     pub seed: Option<FeatStruct>,
+    pub seed_feature: Option<String>,
     /// What the seed asserts of the rows ([`SeedForce`]).
     pub seed_force: SeedForce,
     pub schema: Option<MeaningSchema>,
@@ -1598,6 +1614,15 @@ impl Restored {
     /// Plan, over `source`. Refused when the Plan had raw-expression steps.
     pub fn build(&self, source: Dataset) -> Result<MetaFrame, FrameFolderError> {
         self.require_restorable()?;
+        if let Some(name) = &self.seed_feature {
+            let frame = MetaFrame::build_seeded(
+                self.spec.clone(), name, self.seed_force, self.marks.clone(), self.plan_over(source),
+            )?;
+            return Ok(match &self.schema {
+                Some(form) => frame.with_schema(form.clone()),
+                None => frame,
+            });
+        }
         self.assemble(self.seed.clone(), self.plan_over(source))
     }
 
@@ -1629,10 +1654,13 @@ impl FrameFolder {
     /// persisted lowered plan: each executed Feature's expression is recovered by its
     /// name, so only what was executed returns.
     pub fn restored(&self, stage: usize) -> Result<Restored, FrameFolderError> {
-        let model: ModelFrames = self.read_concept("mf", stage)?;
+        let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
         let features: FeatureFrames = self.read_concept("mf", stage)?;
-        let plan: PlanFrames = self.read_concept("mf", stage)?;
+        let plan = self.read_concept::<PlanFrames>("mf", stage)?.into_single()?;
 
+        let history: SeedFrames = self.read_concept("history", stage)?;
+        let (seed, seed_force) = history.resolve(&model, &features)?;
+        let seed_feature = model.seed_feature().map(|(name, _)| name.to_owned());
         let added = self.read_plan(stage)?.added_columns();
         let mut marks = Vec::new();
         for record in features.features.into_iter().filter(|r| r.status == "admitted") {
@@ -1648,26 +1676,25 @@ impl FrameFolder {
                     ),
                 })?;
             marks.push(JudgmentInput {
-                structure: record.mark,
+                featstruct: record.featstruct,
                 requirement: match record.requirement.as_str() {
-                    "required" => StructureRequirement::Required,
-                    _ => StructureRequirement::Optional,
+                    "required" => FeatStructRequirement::Required,
+                    _ => FeatStructRequirement::Optional,
                 },
                 subject: match record.subject.as_str() {
                     "row" => Subject::Row,
                     _ => Subject::Model,
                 },
-                feature: Feature::additive(record.name,
-                    expression,
-                ),
+                feature: Feature::additive(record.name, expression).with_id(record.feature_id),
                 provenance: None,
             });
         }
         Ok(Restored {
             stage,
             spec: model.spec,
-            seed: model.seed,
-            seed_force: model.seed_force,
+            seed,
+            seed_feature,
+            seed_force,
             schema: model.schema,
             marks,
             steps: plan.steps,
@@ -1802,6 +1829,70 @@ mod tests {
 
     fn form() -> MeaningSchema {
         MeaningSchema::new().atoms("num", ["sg", "pl"])
+    }
+
+    #[test]
+    fn a_named_seed_reopens_and_replays_from_its_own_feature() {
+        let dot = Dot::new();
+        let input = numbers([1, 2, 3]);
+        let mark = parsed("[num='sg']");
+        let mut second = required("second", 2, "[num='sg']");
+        second.feature = second.feature.with_id("number:second");
+        let frames = MetaFrame::build_seeded(
+            spec("numbers"), "number:second", SeedForce::Focus,
+            vec![required("first", 1, "[num='sg']"), second],
+            Plan::from_dataset(input.clone()),
+        ).unwrap().with_schema(form());
+        let stage = run(frames);
+        FrameFolder::open(&dot.0).unwrap().write_stage(&stage).unwrap();
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        folder.verify().unwrap();
+        let model = folder.read_concept::<ModelFrames>("mf", 0).unwrap().into_single().unwrap();
+        let mut features = folder.read_concept::<FeatureFrames>("mf", 0).unwrap();
+        assert_eq!(model.seed_feature(), Some(("number:second", SeedForce::Focus)));
+        assert!(std::ptr::eq(model.resolve_seed(&features).unwrap().unwrap(),
+            features.features[1].featstruct.as_ref().unwrap()));
+        use crate::collections::dataset::{
+            base_frame::statement::Statement,
+            dsl::functions::graph::{matching, node, outgoing},
+        };
+        let query = crate::gql_return!(matching(node("m").with_label("Model"), [
+            outgoing("r", node("f").with_label("Feature")).with_type("SEED"),
+        ]); f.name as feature, r.force as force);
+        let found = Statement::new(query, stage.typed_stage_sources().unwrap())
+            .run_base(None, None).unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of_base("model", "seed", &found);
+        assert_eq!(rows.text("feature").unwrap(), ["second"]);
+        assert_eq!(rows.text("force").unwrap(), ["focus"]);
+
+        let history: SeedFrames = folder.read_concept("history", 0).unwrap();
+        assert!(history.carried.is_none() && history.result.is_none());
+        assert_eq!(folder.read_model(0).unwrap().essence, Some(mark.clone()));
+        let replay = folder.restored(0).unwrap().build(input).unwrap();
+        assert_eq!(replay.essence().seed_feature.as_deref(), Some("number:second"));
+        assert_eq!(run(replay).base().fingerprint(), stage.base().fingerprint());
+
+        features.features[1].featstruct = Some(parsed("[num='invalid']"));
+        assert!(model.resolve_seed(&features).is_err());
+        features.features[1].featstruct = None;
+        assert!(model.resolve_seed(&features).is_err());
+        features.features.pop();
+        assert!(model.resolve_seed(&features).is_err());
+    }
+
+    #[test]
+    fn a_seed_must_name_a_feature_with_a_licensed_mark() {
+        let build = |name: &str| MetaFrame::build_seeded(
+            spec("numbers"), name, SeedForce::Focus,
+            vec![contingent("unmarked", 1), required("marked", 2, "[num='invalid']")],
+            Plan::from_dataset(numbers([1, 2, 3])),
+        );
+        for name in ["missing", "unmarked"] {
+            assert!(matches!(build(name), Err(MetaFrameError::InvalidSeed { .. })));
+        }
+        let frame = build("marked").unwrap().with_schema(form());
+        assert!(matches!(frame.materialize(&PlanEnv::new(), EvalMode::Fit),
+            Err(MetaFrameError::InvalidSeed { .. })));
     }
 
     #[test]
@@ -2530,11 +2621,11 @@ mod tests {
         folder.write_logic_frame(&one).expect("written");
         folder.verify().expect("verified");
 
-        // The Model's id is changed in its frame: still a well-formed Model, but not the one that was written.
+        // The Model's description is changed in its frame: still a well-formed Model, but not the one that was written.
         let model = dot.0.join(".frame/mf/model/0000.model.parquet");
         let original = edit_frame(&model, |frame| {
             frame
-                .with_columns(&[crate::collections::dataframe::lit("model:other").alias("id")])
+                .with_columns(&[crate::collections::dataframe::lit("edited").alias("description")])
                 .expect("edited")
         });
         match folder.verify() {
@@ -2869,7 +2960,7 @@ mod tests {
             .expect("reopened")
             .resume()
             .expect("resumed");
-        let seeds: Vec<(&str, StructureRequirement)> = resumed
+        let seeds: Vec<(&str, FeatStructRequirement)> = resumed
             .marks()
             .iter()
             .map(|m| (m.feature.name().unwrap_or(""), m.requirement))
@@ -2877,11 +2968,11 @@ mod tests {
         assert_eq!(
             seeds,
             [
-                ("double", StructureRequirement::Required),
-                ("big", StructureRequirement::Optional)
+                ("double", FeatStructRequirement::Required),
+                ("big", FeatStructRequirement::Optional)
             ]
         );
-        assert_eq!(resumed.marks()[0].structure, Some(parsed("[num='sg']")));
+        assert_eq!(resumed.marks()[0].featstruct, Some(parsed("[num='sg']")));
 
         // The Restored Plan over data it has never seen.
         let restored = resumed.restore(numbers([10, 20, 30])).expect("restored");
@@ -2987,7 +3078,7 @@ mod tests {
         assert!(matches!(folder.verify_input_standing(0, &longer), Err(FrameFolderError::SourceDiffers { .. })));
 
         // a counterexample erased from the stored record is found at once: the counts no longer add up, so it does not read
-        let outside = dot.0.join(".frame/mf/model/0000.seed_outside.parquet");
+        let outside = dot.0.join(".frame/history/seed/0000.seed_outside.parquet");
         let original = edit_frame(&outside, |frame| frame.head(0));
         match folder.verify() {
             Err(FrameFolderError::Concept(error)) => assert!(error.ground().contains("the counts do not add up"), "{}", error.ground()),

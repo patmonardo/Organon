@@ -150,7 +150,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
 
     println!("\n5. Reconstruct Plan's Object container from its unchanged Frames.");
-    let restored = PlanFrames::from_frames(&frames)?;
+    let restored = PlanFrames::from_frames(&frames)?.into_single()?;
     println!("Restored authored steps: {:?}", restored.steps);
     println!("Raw operations would retain their kind names only, not executable expressions.");
     println!(

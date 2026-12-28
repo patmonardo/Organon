@@ -77,6 +77,9 @@ pub enum MetaFrameError {
     #[error("cannot derive Feature `{feature}`: {reason}")]
     InvalidDerivation { feature: String, reason: String },
 
+    #[error("invalid Seed Feature `{feature}`: {reason}")]
+    InvalidSeed { feature: String, reason: String },
+
     #[error("MetaFrame requires a Model anchor")]
     MissingModel,
 
@@ -88,6 +91,8 @@ pub enum MetaFrameError {
 
     #[error("Feature name `{name}` is used more than once in this Model")]
     DuplicateFeatureName { name: String },
+    #[error("empty or repeated Feature ID `{id}`")]
+    InvalidFeatureId { id: String },
 
     /// Features that read each other's columns in a ring have no order to run in.
     #[error("{0}")]
@@ -114,6 +119,7 @@ pub enum MetaFrameError {
 impl From<PlanPreparationError> for MetaFrameError {
     fn from(error: PlanPreparationError) -> Self {
         match error {
+            PlanPreparationError::InvalidFeatureId { id } => Self::InvalidFeatureId { id },
             PlanPreparationError::MissingModel => Self::MissingModel,
             PlanPreparationError::MissingFeature => Self::MissingFeature,
             PlanPreparationError::MissingFeatureName { index } => {
@@ -171,6 +177,29 @@ impl MetaFrame {
         Ok(Self::from_preparation(plan.prepare(marks, spec, seed)?))
     }
 
+    /// Resolve the initial FeatStruct by Feature ID. Two different Features
+    /// may have identical FeatStructs, so the binding must remain explicit.
+    pub fn build_seeded(
+        spec: ModelSpec,
+        feature: &str,
+        force: SeedForce,
+        marks: Vec<JudgmentInput>,
+        plan: Plan,
+    ) -> Result<Self, MetaFrameError> {
+        let invalid = |reason: &str| MetaFrameError::InvalidSeed {
+            feature: feature.into(),
+            reason: reason.into(),
+        };
+        let source = marks.iter().find(|m| m.feature.binding_id() == Some(feature))
+            .ok_or_else(|| invalid("no such Feature in this Model"))?;
+        let seed = source.featstruct.clone().ok_or_else(|| invalid("missing FeatStruct"))?;
+        let mut prepared = crate::collections::dataset::plan::prepare_model_forced(
+            spec, Some(seed), force, marks, None, None,
+        ).map_err(MetaFrameError::Preparation)?;
+        prepared.seed_feature = Some(feature.to_owned());
+        Self::from_essence(prepared, plan)
+    }
+
     pub(crate) fn require_prediction(mut self, feature: &str) -> Self {
         self.required_prediction = Some(feature.to_owned());
         self
@@ -222,7 +251,7 @@ impl MetaFrame {
     }
 
     /// The Model's prepared judgment addressed by the Feature's name. Its Feature,
-    /// partial structure, subject, and current standing stay together here;
+    /// partial FeatStruct, subject, and current standing stay together here;
     /// the Plan decides whether it can execute against a particular source.
     pub fn judgment(&self, feature_name: &str) -> Option<&PreparedFeature> {
         self.essence.features.iter().find(|marked| marked.feature.name() == Some(feature_name))
@@ -300,16 +329,13 @@ impl MetaFrame {
         bound.materialize(&PlanEnv::new(), EvalMode::Fit)
     }
 
-    fn check_prediction(&self, admission: &Admission) -> Result<(), MetaFrameError> {
-        let Some(name) = &self.required_prediction else {
-            return Ok(());
-        };
+    fn check_feature_admission(&self, name: &str, admission: &Admission) -> Result<(), MetaFrameError> {
         if admission.refused().is_empty() {
             return Ok(());
         }
         let providers = self.dependencies.upstream(name);
         if let Some(refusal) = admission.refused().iter()
-            .find(|r| &r.feature == name || providers.contains(&r.feature))
+            .find(|r| r.feature == name || providers.contains(&r.feature))
         {
             return Err(MetaFrameError::RefusedPrediction {
                 feature: refusal.feature.clone(),
@@ -336,6 +362,9 @@ impl MetaFrame {
             .pop()
             .expect("a materialization records its stage");
         let mut fitted = self.clone();
+        if fitted.essence.seed != record.essence {
+            fitted.essence.seed_feature = None;
+        }
         fitted.essence.seed = record.essence.clone();
         fitted.essence = fitted
             .plan
@@ -383,6 +412,22 @@ impl MetaFrame {
         mode: EvalMode,
         expected_source: Option<&str>,
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
+        let mut seed_name = None;
+        if let Some(id) = self.essence.seed_feature.as_deref() {
+            let invalid = |reason| MetaFrameError::InvalidSeed { feature: id.into(), reason };
+            let source = self.essence.features.iter()
+                .find(|f| f.feature.binding_id() == Some(id))
+                .ok_or_else(|| invalid("missing Feature".into()))?;
+            let mark = source.featstruct.as_ref()
+                .filter(|mark| Some(*mark) == self.essence.seed.as_ref())
+                .ok_or_else(|| invalid("missing or changed FeatStruct".into()))?;
+            if let Some(form) = self.schema() {
+                if let Some(issue) = form.check(mark).first() {
+                    return Err(invalid(issue.to_string()));
+                }
+            }
+            seed_name = source.feature.name();
+        }
         let stage = self
             .plan
             .evaluate(
@@ -404,7 +449,9 @@ impl MetaFrame {
                 }
                 PlannerError::Plan(error) => MetaFrameError::Plan(error),
             })?;
-        self.check_prediction(&stage.admission)?;
+        for name in self.required_prediction.as_deref().into_iter().chain(seed_name) {
+            self.check_feature_admission(name, &stage.admission)?;
+        }
         let mut history = self.lineage.clone();
         history.push(StageRecord {
             model: self.model_anchor().to_string(),
@@ -1713,10 +1760,10 @@ mod tests {
     #[test]
     fn explicit_feature_structures_are_judged_under_the_form() {
         let form = hierarchical_tagger();
-        let marked = |name: &str, offset: i64, structure: &str| {
+        let marked = |name: &str, offset: i64, featstruct: &str| {
             JudgmentInput::optional(
                 additive(name, col("value") + lit(offset)),
-                parsed(structure),
+                parsed(featstruct),
             )
         };
 

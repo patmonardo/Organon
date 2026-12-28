@@ -271,10 +271,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     box2_lines.push("Impossible features (Box 3 records as contradictions):".to_string());
     for mf in essence.impossibilities() {
         box2_lines.push(format!(
-            "  {:?}  {:?}  structure: {}",
+            "  {:?}  {:?}  FeatStruct: {}",
             mf.feature.name().unwrap_or("<unnamed>"),
             mf.modality,
-            mf.structure
+            mf.featstruct
                 .as_ref()
                 .map(|fs| format_featstruct(fs))
                 .unwrap_or_default(),

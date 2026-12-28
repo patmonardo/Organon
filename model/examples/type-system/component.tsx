@@ -32,7 +32,6 @@ export function ComponentReading({ name, href, result }: {
               Array.isArray(value) ? value.join(', ') || 'None' : String(value)}</dd>
           </React.Fragment>)}
         </dl>
-        {name === 'model' && <p><a href={href.split('/schemas/')[0] || '/'}>Check a mark against this Model →</a></p>}
       </>;
     case 'data': {
       const { offset, total, rows, limit, columns } = result;
@@ -50,7 +49,7 @@ export function ComponentReading({ name, href, result }: {
           <table data-table={result.table}>
             <thead><tr>{columns.map(c => <th key={c.name}>{c.name}<code>{c.dtype}</code></th>)}</tr></thead>
             <tbody>{rows.map((row, i) => <tr key={i}>
-              {row.map((value, j) => <td key={j} data-column={columns[j].name}>{value === null ? <i>null</i> : <code>{result.table === 'model' && columns[j].name === 'id' && value.startsWith('/schemas/')
+              {row.map((value, j) => <td key={j} data-column={columns[j].name}>{value === null ? <i>null</i> : <code>{(columns[j].name === 'model_id' || (result.table === 'model' && columns[j].name === 'id')) && value.startsWith('/schemas/')
                 ? <a href={value}>{value}</a> : value === '' ? '""' : value}</code>}</td>)}
             </tr>)}</tbody>
           </table>

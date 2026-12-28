@@ -152,7 +152,7 @@ fn run(dot: PathBuf) -> Result<(), Box<dyn std::error::Error>> {
     println!("expected.chars is optional here and no value was supplied for it.\n");
 
     println!("5. Reconstruct Model's Object container from the same Frames.");
-    let restored = ModelFrames::from_frames(&frames)?;
+    let restored = ModelFrames::from_frames(&frames)?.into_single()?;
     println!("Restored Model: {}", restored.spec.id.0);
     println!("Restored Form: {:?}", restored.schema);
     println!("The adapter validates its persisted representation. GQL has not modified it.");

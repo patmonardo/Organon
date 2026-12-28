@@ -27,11 +27,11 @@ const componentResult = z.discriminatedUnion('state', [
 ]);
 export type ComponentResult = z.infer<typeof componentResult>;
 const savedModel = z.object({
-  id: z.string(), description: z.string().nullable(), kind: z.string(), input: z.string(), output: z.string(),
+  id: z.string(), planId: z.string().nullable(), description: z.string().nullable(), kind: z.string(), input: z.string(), output: z.string(),
   attributes: z.array(z.object({
     path: z.string(), kind: z.enum(['number', 'flag', 'atoms', 'sort', 'node']), value: z.string().nullable(),
   })).nullable(),
-  seed: z.string().nullable(), seedForce: z.enum(['focus', 'axiom']), essence: z.string().nullable(),
+  seed: z.string().nullable(), seedFeature: z.string().nullable(), seedForce: z.enum(['focus', 'axiom']).nullable(),
   check: z.union([
     z.object({ mark: z.string(), grounds: z.array(z.string()) }),
     z.object({ error: z.string() }),
@@ -48,8 +48,8 @@ export const datasetFolder = process.env.ORGANON_DIRECTORY ||
 export function openRustDirectory(folder = datasetFolder) {
   const { BaseFrameReader } = createRequire(import.meta.url)(addonPath) as {
     BaseFrameReader: { open(folder: string): {
-      schemas(): unknown; fields(path: string): unknown; models(): unknown; model(mark?: string, key?: string): unknown;
-      component(path: string, view: string, offset: number, key?: string): unknown;
+      schemas(): unknown; fields(path: string): unknown; model(id: string, mark?: string): unknown;
+      component(path: string, view: string, offset: number): unknown;
     } };
   };
   const directory = BaseFrameReader.open(folder);
@@ -66,36 +66,15 @@ export function openRustDirectory(folder = datasetFolder) {
     }) : [];
     return { folder, schemas, selected, fields };
   }
-  function models() {
-    const records = z.array(z.object({
-      key: z.string().regex(/^[a-zA-Z0-9_-]+$/).nullable(), data: componentResult,
-    })).parse(directory.models());
-    return records.map(({ key, data }) => {
-      if (data.state !== 'data' || data.component !== 'model' || data.table !== 'model' ||
-          data.rows.length !== 1 || data.rows[0].length !== data.columns.length) {
-        throw new Error('Expected one saved Model row');
-      }
-      const id = data.rows[0][data.columns.findIndex(c => c.name === 'id')];
-      if (!id) throw new Error('Missing Model ID');
-      return { key, id, data };
-    });
+  function model(id: string, mark?: string) {
+    const object = savedModel.nullish().parse(directory.model(id, mark));
+    if (object && object.id !== id) throw new Error('Unexpected Model ID');
+    return { object, mark };
   }
-  function modelTable(records = models()): ComponentResult {
-    if (!records.length) return { state: 'absent' };
-    const rows = records.map(record => record.data.rows[0]);
-    return { ...records[0].data, total: rows.length, limit: rows.length, rows };
-  }
-  function model(mark?: string, key?: string) {
-    const object = savedModel.nullish().parse(directory.model(mark, key));
-    // Only an exact path identifies a declaration. A local name can be ambiguous.
-    const declaration = object && byPath.get(object.id)?.form === 'object' ? inspect(object.id) : undefined;
-    const tables = schemas.filter(s => s.path.startsWith('/schemas/MetaFrame/model/'));
-    return { folder, object, declaration, tables, mark };
-  }
-  function component(path: string, view: 'data' | 'object', offset = 0, key?: string) {
+  function component(path: string, view: 'data' | 'object', offset = 0) {
     const parts = path.split('/');
     if (!byPath.has(path) || parts.length !== 5) throw new Error('Unknown Component table');
-    const result = componentResult.parse(directory.component(path, view, z.uint32().parse(offset), key));
+    const result = componentResult.parse(directory.component(path, view, z.uint32().parse(offset)));
     if ('component' in result && result.component !== parts[3]) throw new Error('Unexpected Component owner');
     if (result.state === 'data') {
       if (view !== 'data' || result.table !== parts[4] || result.offset !== offset ||
@@ -106,7 +85,7 @@ export function openRustDirectory(folder = datasetFolder) {
     }
     return result;
   }
-  return { schemas, inspect, models, modelTable, model, component };
+  return { schemas, inspect, model, component };
 }
 
 export type RustReading = NonNullable<ReturnType<ReturnType<typeof openRustDirectory>['inspect']>>;

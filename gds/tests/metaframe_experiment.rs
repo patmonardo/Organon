@@ -94,7 +94,7 @@ fn both_trials_share_the_source_and_retain_their_own_marks() -> Result<()> {
             .find(|f| f.name == "increment")
             .unwrap();
         assert_eq!(
-            factor.mark,
+            factor.featstruct,
             Some(FeatStruct::Dict(
                 [("increment".into(), FeatValue::Number(level))].into()
             ))

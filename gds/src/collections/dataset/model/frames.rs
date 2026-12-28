@@ -2,21 +2,18 @@
 //! objects. FrameFolder persists their Node appearances. GQL reads the
 //! Component's declared views over validated state.
 //!
-//! The Persistent Model of a stage (its spec, its Form, the essence it began from and the essence its doing evidenced) is written as
-//! the following named frames and rebuilt from them:
+//! A Model declares a Form and references the Features in its scope.
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `model` | one row: `id`, `kind`, `input`, `output`, `description`, `has_schema` |
+//! | `model` | one row per Model: `id`, `plan_id`, `kind`, `input`, `output`, `description`, `has_schema` |
 //! | `form_attributes` | the Form's attributes, flattened: `path` (dotted), `kind` (`atoms`, `number`, `flag`, `sort`, `node`), `value` |
 //! | `form_relations` | the Form's doings: `scope` (the node that owns it), `position`, `kind` (`agree`), `left`, `right` |
 //! | `form_sorts` | the Form's type hierarchy, one `(node, above)` row per edge or root |
-//! | `seed_input`, `seed_outside`, `seed_unknown` | The input Seed check, its evidence, and the rows outside or unknown. |
-//! | `structure_nodes`, `structure_edges` | the `seed` and `essence` feature structures, as a node and an edge table keyed by `struct_id` |
+//! | `model_features` | one link per named Feature, with role and optional Seed force |
 //!
-//! Reading back is checking. A kind or view that is not one, an attribute whose parent is not a node, a relation in a scope that does not
-//! exist, form rows without a schema, a feature structure that is not a tree, or a `struct_id` other than `seed` and `essence` is refused with a
-//! ground ([`FrameError::Refused`]).
+//! Form rows and Feature links reference the Model by `model_id`.
+//! Feature owns the FeatStructs. Resolve the links when both Components are available.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -24,73 +21,159 @@ use super::component::{flatten, kind_name, view_name, FormRows, Model};
 
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
+use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::core::table::Table;
-use crate::collections::dataset::feature::featstruct::FeatStruct;
-use crate::collections::dataset::feature::FeatStructFrames;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
+use crate::collections::dataset::feature::featstruct::FeatStruct;
+use crate::collections::dataset::feature::{FeatureFrames, FeatureId};
 use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::seed::SeedForce;
-use crate::collections::dataset::base_frame::BaseFrame;
-use crate::collections::dataset::core::graph::Graph;
-use crate::collections::dataset::model::seed::{Evidence, OutsideSeed, SeedCheck, SeedReadError, UnknownSeed};
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
 const MODEL: &str = "model";
 const FORM_ATTRIBUTES: &str = "form_attributes";
 const FORM_RELATIONS: &str = "form_relations";
 const FORM_SORTS: &str = "form_sorts";
-const STRUCTURE_NODES: &str = "structure_nodes";
-const STRUCTURE_EDGES: &str = "structure_edges";
+const MODEL_FEATURES: &str = "model_features";
 
-const SEED_INPUT: &str = "seed_input";
-const SEED_OUTSIDE: &str = "seed_outside";
-const SEED_UNKNOWN: &str = "seed_unknown";
+/// A Feature is addressed by its ID within this saved Feature Component.
+/// The same Feature can play a different part in another Model.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelFeature {
+    pub feature_id: FeatureId,
+    pub role: ModelFeatureRole,
+}
 
-const SEED: &str = "seed";
-const ESSENCE: &str = "essence";
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ModelFeatureRole {
+    Uses,
+    Seed(SeedForce),
+}
 
-/// What the `mf` Frame's Model Concept holds at a stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModelFrames {
+    pub models: Vec<ModelRecord>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ModelRecord {
+    pub plan_id: Option<String>,
     pub spec: ModelSpec,
-    /// The Form: which meanings the faculty can disclose.
     pub schema: Option<MeaningSchema>,
-    /// The essence the stage began with.
-    pub seed: Option<FeatStruct>,
-    /// What the seed asserts of the rows ([`SeedForce`]): kept, so a restored Model means what it meant.
-    pub seed_force: SeedForce,
-    /// The seed checked against the Model's **input** when the stage ran (`None` if not recorded): the empirical standing of
-    /// the axiom, with the evidence it was made over (full or preview, and the fingerprint of exactly the rows seen), so it
-    /// can be verified against its source. `Err` is the ground on which the seed could not be read.
-    pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
-    /// The essence its doing evidenced.
-    pub essence: Option<FeatStruct>,
+    pub features: Vec<ModelFeature>,
 }
 
 impl ModelFrames {
-    pub(crate) fn into_model(self) -> Model {
-        Model {
-            spec: self.spec,
-            schema: self.schema,
-            essence: self.essence,
-            seed_force: self.seed_force,
+    pub fn into_single(mut self) -> Result<ModelRecord, FrameError> {
+        if self.models.len() != 1 {
+            return Err(refused("a stage requires exactly one Model"));
         }
+        Ok(self.models.remove(0))
     }
 
-    /// The Model owns the interpretation of a materialized stage; folders only
-    /// transport the resulting Object Frames.
     pub fn from_materialization(
         stage: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
     ) -> Self {
-        let persistent = stage.persistent_model();
         Self {
-            spec: persistent.spec,
-            schema: persistent.schema,
-            seed: stage.meta_frame().essence().seed.clone(),
-            seed_force: persistent.seed_force,
-            seed_input: stage.history().last().and_then(|record| record.seed_input.clone()),
-            essence: persistent.essence,
+            models: vec![ModelRecord::from_materialization(stage)],
         }
+    }
+}
+
+impl ModelRecord {
+    pub fn kind_name(&self) -> String {
+        kind_name(&self.spec.kind)
+    }
+    pub fn input_name(&self) -> String {
+        view_name(&self.spec.input)
+    }
+    pub fn output_name(&self) -> String {
+        view_name(&self.spec.output)
+    }
+
+    pub fn form_attributes(&self) -> Result<Vec<(String, &'static str, Option<String>)>, FrameError> {
+        let mut rows = FormRows::default();
+        if let Some(schema) = &self.schema {
+            flatten(schema, "", &mut rows)?;
+        }
+        Ok(rows.attributes)
+    }
+
+    pub fn from_materialization(
+        stage: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
+    ) -> Self {
+        let meta = stage.meta_frame();
+        let prepared = meta.essence();
+        let features = prepared
+            .features
+            .iter()
+            .map(|f| {
+                let name = f.feature.binding_id().expect("prepared Features are named");
+                let role = if prepared.seed_feature.as_deref() == Some(name) {
+                    ModelFeatureRole::Seed(prepared.seed_force)
+                } else {
+                    ModelFeatureRole::Uses
+                };
+                ModelFeature {
+                    feature_id: name.into(),
+                    role,
+                }
+            })
+            .collect();
+        Self {
+            spec: prepared.spec.clone(),
+            plan_id: Some(crate::collections::dataset::plan::PlanRecord::id_of(meta.plan())),
+            schema: meta.schema().cloned(),
+            features,
+        }
+    }
+
+    pub fn seed_feature(&self) -> Option<(&str, SeedForce)> {
+        self.features.iter().find_map(|f| match f.role {
+            ModelFeatureRole::Seed(force) => Some((f.feature_id.as_str(), force)),
+            ModelFeatureRole::Uses => None,
+        })
+    }
+
+    /// Validate the links and borrow the Seed directly from its Feature.
+    pub fn resolve_seed<'a>(
+        &self,
+        features: &'a FeatureFrames,
+    ) -> Result<Option<&'a FeatStruct>, FrameError> {
+        let by_id: BTreeMap<_, _> = features
+            .features
+            .iter()
+            .map(|f| (f.feature_id.as_str(), f))
+            .collect();
+        if by_id.len() != features.features.len() {
+            return Err(refused("duplicate Feature ID"));
+        }
+        let mut seed = None;
+        for link in &self.features {
+            let name = link.feature_id.as_str();
+            let feature = by_id
+                .get(name)
+                .ok_or_else(|| refused(format!("missing Feature `{name}`")))?;
+            if let ModelFeatureRole::Seed(_) = link.role {
+                if seed.is_some() {
+                    return Err(refused("a Model has more than one Seed Feature"));
+                }
+                if feature.status != "admitted" {
+                    return Err(refused(format!("Seed Feature `{name}` was refused")));
+                }
+                let mark = feature
+                    .featstruct
+                    .as_ref()
+                    .ok_or_else(|| refused(format!("Seed Feature `{name}` has no FeatStruct")))?;
+                if let Some(form) = &self.schema {
+                    if let Some(issue) = form.check(mark).first() {
+                        return Err(refused(format!("Seed Feature `{name}`: {issue}")));
+                    }
+                }
+                seed = Some(mark);
+            }
+        }
+        Ok(seed)
     }
 }
 
@@ -99,41 +182,32 @@ impl ConceptDriver for ModelFrames {
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
-        let mut schemas = vec![
+        vec![
             FrameSchema::closed(
                 MODEL,
                 [
                     ("id", text()),
+                    ("plan_id", text()),
                     ("kind", text()),
                     ("input", text()),
                     ("output", text()),
                     ("description", text()),
                     ("has_schema", DataType::Boolean),
-                    ("seed_force", text()),
                 ],
             ),
-            FrameSchema::closed(
-                SEED_INPUT,
-                [
-                    ("status", text()),
-                    ("ground", text()),
-                    ("preview", DataType::Boolean),
-                    ("rows_checked", DataType::UInt64),
-                    ("source_rows", DataType::UInt64),
-                    ("fingerprint", text()),
-                    ("holds", DataType::UInt64),
-                    ("column_missing", text()),
-                ],
-            ),
-            FrameSchema::closed(SEED_OUTSIDE, [("row", DataType::UInt64), ("value", text()), ("ground", text())]),
-            FrameSchema::closed(SEED_UNKNOWN, [("row", DataType::UInt64), ("ground", text())]),
             FrameSchema::closed(
                 FORM_ATTRIBUTES,
-                [("path", text()), ("kind", text()), ("value", text())],
+                [
+                    ("model_id", text()),
+                    ("path", text()),
+                    ("kind", text()),
+                    ("value", text()),
+                ],
             ),
             FrameSchema::closed(
                 FORM_RELATIONS,
                 [
+                    ("model_id", text()),
                     ("scope", text()),
                     ("position", DataType::UInt64),
                     ("kind", text()),
@@ -141,49 +215,92 @@ impl ConceptDriver for ModelFrames {
                     ("right", text()),
                 ],
             ),
-            FrameSchema::closed(FORM_SORTS, [("node", text()), ("above", text())]),
-        ];
-        schemas.extend(FeatStructFrames::schemas(STRUCTURE_NODES, STRUCTURE_EDGES));
-        schemas
+            FrameSchema::closed(
+                FORM_SORTS,
+                [("model_id", text()), ("node", text()), ("above", text())],
+            ),
+            FrameSchema::closed(
+                MODEL_FEATURES,
+                [
+                    ("model_id", text()),
+                    ("feature_id", text()),
+                    ("role", text()),
+                    ("force", text()),
+                ],
+            ),
+        ]
     }
 
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let c = Self::COMPONENT;
-        let spec = &self.spec;
         let mut rows = FormRows::default();
-        let mut sorts = (Vec::<String>::new(), Vec::<Option<String>>::new());
-        if let Some(schema) = &self.schema {
-            flatten(schema, "", &mut rows)?;
-            if let Some(taxonomy) = schema.taxonomy() {
-                sorts = taxonomy.dag().edge_columns();
+        let mut attributes = Vec::new();
+        let mut relations = Vec::new();
+        let mut sorts = Vec::new();
+        let mut links = Vec::new();
+        for model in &self.models {
+            let id = model.spec.id.0.as_str();
+            if let Some(schema) = &model.schema {
+                flatten(schema, "", &mut rows)?;
+                attributes.resize(rows.attributes.len(), id);
+                relations.resize(rows.relations.len(), id);
+                if let Some(taxonomy) = schema.taxonomy() {
+                    let (nodes, parents) = taxonomy.dag().edge_columns();
+                    sorts.extend(
+                        nodes
+                            .into_iter()
+                            .zip(parents)
+                            .map(|(node, parent)| (id, node, parent)),
+                    );
+                }
             }
+            links.extend(model.features.iter().map(|link| (id, link)));
         }
-        let structures: Vec<(&str, &FeatStruct)> = [(SEED, &self.seed), (ESSENCE, &self.essence)]
-            .into_iter()
-            .filter_map(|(id, value)| value.as_ref().map(|v| (id, v)))
-            .collect();
-        let (nodes, edges) = FeatStructFrames::from_structs(structures).to_bases()?;
-        let (seed_input, seed_outside, seed_unknown) = seed_input_frames(c, &self.seed_input)?;
+        let links = Table::new(c)
+            .text("model_id", links.iter().map(|(id, _)| *id))
+            .text("feature_id", links.iter().map(|(_, f)| f.feature_id.as_str()))
+            .text(
+                "role",
+                links.iter().map(|(_, f)| match f.role {
+                    ModelFeatureRole::Uses => "uses",
+                    ModelFeatureRole::Seed(_) => "seed",
+                }),
+            )
+            .opt_text(
+                "force",
+                links
+                    .iter()
+                    .map(|(_, f)| match f.role {
+                        ModelFeatureRole::Uses => None,
+                        ModelFeatureRole::Seed(force) => Some(force.as_str().to_owned()),
+                    })
+                    .collect(),
+            )
+            .build_base()?;
 
         Ok(ConceptFrames::new()
             .with_base(
                 MODEL,
                 Table::new(c)
-                    .text("id", [spec.id.0.clone()])
-                    .text("kind", [kind_name(&spec.kind)])
-                    .text("input", [view_name(&spec.input)])
-                    .text("output", [view_name(&spec.output)])
-                    .opt_text("description", vec![spec.description.clone()])
-                    .bool("has_schema", vec![self.schema.is_some()])
-                    .text("seed_force", [self.seed_force.as_str().to_string()])
+                    .text("id", self.models.iter().map(|m| &m.spec.id.0))
+                    .opt_text("plan_id", self.models.iter().map(|m| m.plan_id.clone()).collect())
+                    .text("kind", self.models.iter().map(ModelRecord::kind_name))
+                    .text("input", self.models.iter().map(ModelRecord::input_name))
+                    .text("output", self.models.iter().map(ModelRecord::output_name))
+                    .opt_text(
+                        "description",
+                        self.models.iter().map(|m| m.spec.description.clone()).collect(),
+                    )
+                    .bool(
+                        "has_schema",
+                        self.models.iter().map(|m| m.schema.is_some()).collect(),
+                    )
                     .build_base()?,
             )
-            .with_base(SEED_INPUT, seed_input)
-            .with_base(SEED_OUTSIDE, seed_outside)
-            .with_base(SEED_UNKNOWN, seed_unknown)
             .with_base(
                 FORM_ATTRIBUTES,
                 Table::new(c)
+                    .text("model_id", attributes)
                     .text("path", rows.attributes.iter().map(|r| r.0.clone()))
                     .text("kind", rows.attributes.iter().map(|r| r.1))
                     .opt_text("value", rows.attributes.iter().map(|r| r.2.clone()).collect())
@@ -192,6 +309,7 @@ impl ConceptDriver for ModelFrames {
             .with_base(
                 FORM_RELATIONS,
                 Table::new(c)
+                    .text("model_id", relations)
                     .text("scope", rows.relations.iter().map(|r| r.0.clone()))
                     .u64("position", rows.relations.iter().map(|r| r.1).collect())
                     .text("kind", rows.relations.iter().map(|r| r.2))
@@ -201,142 +319,217 @@ impl ConceptDriver for ModelFrames {
             )
             .with_base(
                 FORM_SORTS,
-                Table::new(c).text("node", sorts.0).opt_text("above", sorts.1).build_base()?,
+                Table::new(c)
+                    .text("model_id", sorts.iter().map(|r| r.0))
+                    .text("node", sorts.iter().map(|r| &r.1))
+                    .opt_text("above", sorts.into_iter().map(|r| r.2).collect())
+                    .build_base()?,
             )
-            .with_base(STRUCTURE_NODES, nodes)
-            .with_base(STRUCTURE_EDGES, edges))
+            .with_base(MODEL_FEATURES, links))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
         let c = Self::COMPONENT;
 
-        // The spec: exactly one row.
-        let model = frames.rows(c, MODEL)?;
-        model.one()?;
-        let first = |column: &str| -> Result<String, FrameError> { Ok(model.text(column)?.remove(0)) };
-        let spec = ModelSpec {
-            id: ModelId(first("id")?),
-            kind: parse_kind(&first("kind")?)?,
-            input: parse_view(&first("input")?)?,
-            output: parse_view(&first("output")?)?,
-            description: model.opt_text("description")?.remove(0),
-        };
-        let has_schema = model.bool("has_schema")?.remove(0);
-
-        // The Form.
-        let (attribute_rows, relation_rows, sort_rows) = (
-            frames.rows(c, FORM_ATTRIBUTES)?,
-            frames.rows(c, FORM_RELATIONS)?,
-            frames.rows(c, FORM_SORTS)?,
-        );
-        let schema = if has_schema {
-            let (paths, kinds, values) = (
-                attribute_rows.text("path")?,
-                attribute_rows.text("kind")?,
-                attribute_rows.opt_text("value")?,
-            );
-            let mut attributes: BTreeMap<String, (&str, BTreeSet<String>, Option<String>)> = BTreeMap::new();
-            for ((path, kind), value) in paths.into_iter().zip(kinds).zip(values) {
-                let kind: &'static str = ["atoms", "number", "flag", "sort", "node"]
-                    .into_iter()
-                    .find(|known| *known == kind)
-                    .ok_or_else(|| refused(format!("`{path}`: `{kind}` is not a kind of attribute")))?;
-                let entry = attributes.entry(path.clone()).or_insert((kind, BTreeSet::new(), None));
-                if entry.0 != kind {
-                    return Err(refused(format!("`{path}` is given as both `{}` and `{kind}`", entry.0)));
-                }
-                match (kind, value) {
-                    ("atoms", Some(atom)) => {
-                        entry.1.insert(atom);
-                    }
-                    ("sort", Some(sort)) => {
-                        if entry.2.replace(sort).is_some() {
-                            return Err(refused(format!("`{path}` is a sort given twice")));
-                        }
-                    }
-                    // A row with no value: an empty set of atoms, a number, a flag, a node (and a sort with none, refused below).
-                    (_, None) => {}
-                    (kind, Some(value)) => {
-                        return Err(refused(format!("`{path}` is a `{kind}` but carries the value `{value}`")))
-                    }
-                }
+        let header = frames.rows(c, MODEL)?;
+        let ids = header.distinct("id")?;
+        let kinds = header.text("kind")?;
+        let inputs = header.text("input")?;
+        let outputs = header.text("output")?;
+        let descriptions = header.opt_text("description")?;
+        let plans = header.opt_text("plan_id")?;
+        let has_schema = header.bool("has_schema")?;
+        let mut models = Vec::with_capacity(ids.len());
+        let mut forms = BTreeMap::new();
+        for (i, id) in ids.iter().enumerate() {
+            if id.is_empty() {
+                return Err(refused("empty Model ID"));
             }
-            let mut relations: BTreeMap<String, Vec<(u64, String, String)>> = BTreeMap::new();
-            let rel_kinds = relation_rows.text("kind")?;
-            for (row, ((scope, position), (left, right))) in relation_rows
-                .text("scope")?
-                .into_iter()
-                .zip(relation_rows.u64("position")?)
-                .zip(relation_rows.text("left")?.into_iter().zip(relation_rows.text("right")?))
-                .enumerate()
-            {
-                if rel_kinds[row] != "agree" {
-                    return Err(refused(format!("`{}` is not a kind of relation", rel_kinds[row])));
-                }
-                relations.entry(scope).or_default().push((position, left, right));
+            models.push(ModelRecord {
+                spec: ModelSpec {
+                    id: ModelId(id.clone()),
+                    kind: parse_kind(&kinds[i])?,
+                    input: parse_view(&inputs[i])?,
+                    output: parse_view(&outputs[i])?,
+                    description: descriptions[i].clone(),
+                },
+                plan_id: plans[i].clone(),
+                schema: None,
+                features: Vec::new(),
+            });
+            if has_schema[i] {
+                forms.insert(id.as_str(), SavedForm::default());
             }
-            let mut consumed = BTreeSet::new();
-            let mut schema = build("", &attributes, &mut relations, &mut consumed)?;
-            if let Some(orphan) = attributes.keys().find(|path| !consumed.contains(*path)) {
-                return Err(refused(format!("attribute `{orphan}` has no node above it")));
-            }
-            if let Some(scope) = relations.keys().next() {
-                return Err(refused(format!("a relation is scoped to `{scope}`, which is not a node of the Form")));
-            }
-            if !sort_rows.is_empty() {
-                let hierarchy = Graph::from_edge_rows(
-                    sort_rows.text("node")?.into_iter().zip(sort_rows.opt_text("above")?),
-                ).map_err(|e| refused(e.to_string()))?;
-                let taxonomy = Taxonomy::from_dag(hierarchy).map_err(|e| refused(e.to_string()))?;
-                schema = MeaningSchema::from_parts(schema.entries().clone(), schema.relations().to_vec(), Some(taxonomy));
-            }
-            Some(schema)
-        } else {
-            for rows in [&attribute_rows, &relation_rows, &sort_rows] {
-                if !rows.is_empty() {
-                    return Err(refused("the Form frames have rows, but the Model has no Form"));
-                }
-            }
-            None
-        };
-
-        // The essences.
-        let structures = FeatStructFrames::read_named(frames, c, STRUCTURE_NODES, STRUCTURE_EDGES)?;
-        if let Some(other) = structures.struct_ids().into_iter().find(|id| id != SEED && id != ESSENCE) {
-            return Err(refused(format!("a feature structure `{other}` is neither `{SEED}` nor `{ESSENCE}`")));
         }
-        let read = |id: &str| structures.get(id).map_err(|ground| refused(format!("`{id}`: {ground}")));
-        let force = first("seed_force")?;
-        let seed_force = SeedForce::parse(&force)
-            .ok_or_else(|| refused(format!("`{force}` is not a force of the seed (`axiom` or `focus`)")))?;
-        let seed = read(SEED)?;
-        let seed_input = read_seed_input(frames, seed.is_some())?;
-        Ok(Self {
-            spec,
-            schema,
-            seed,
-            seed_force,
-            seed_input,
-            essence: read(ESSENCE)?,
-        })
+        let form = |id: &str| {
+            refused(format!(
+                "unknown Model `{id}` or Form rows exist but the Model has no Form"
+            ))
+        };
+        let attrs = frames.rows(c, FORM_ATTRIBUTES)?;
+        let paths = attrs.text("path")?;
+        let kinds = attrs.text("kind")?;
+        let values = attrs.opt_text("value")?;
+        for (i, id) in attrs.text("model_id")?.iter().enumerate() {
+            forms
+                .get_mut(id.as_str())
+                .ok_or_else(|| form(id))?
+                .attributes
+                .push((paths[i].clone(), kinds[i].clone(), values[i].clone()));
+        }
+        let rels = frames.rows(c, FORM_RELATIONS)?;
+        let scopes = rels.text("scope")?;
+        let positions = rels.u64("position")?;
+        let kinds = rels.text("kind")?;
+        let operands = rels.text_pairs("left", "right")?;
+        for (i, id) in rels.text("model_id")?.iter().enumerate() {
+            if kinds[i] != "agree" {
+                return Err(refused(format!("`{}` is not a kind of relation", kinds[i])));
+            }
+            let (left, right) = &operands[i];
+            forms
+                .get_mut(id.as_str())
+                .ok_or_else(|| form(id))?
+                .relations
+                .entry(scopes[i].clone())
+                .or_default()
+                .push((positions[i], left.clone(), right.clone()));
+        }
+        let sorts = frames.rows(c, FORM_SORTS)?;
+        let nodes = sorts.text("node")?;
+        let above = sorts.opt_text("above")?;
+        for (i, id) in sorts.text("model_id")?.iter().enumerate() {
+            forms
+                .get_mut(id.as_str())
+                .ok_or_else(|| form(id))?
+                .sorts
+                .push((nodes[i].clone(), above[i].clone()));
+        }
+        for model in &mut models {
+            model.schema = forms
+                .remove(model.spec.id.0.as_str())
+                .map(SavedForm::decode)
+                .transpose()?;
+        }
+
+        let mut owners: BTreeMap<_, _> = ids.iter().zip(models.iter_mut()).collect();
+        let links = frames.rows(c, MODEL_FEATURES)?;
+        let mut seen = BTreeSet::new();
+        for (((owner, id), role), force) in links
+            .text("model_id")?
+            .into_iter()
+            .zip(links.text("feature_id")?)
+            .zip(links.text("role")?)
+            .zip(links.opt_text("force")?)
+        {
+            let model = owners
+                .get_mut(&owner)
+                .ok_or_else(|| refused(format!("invalid Model Feature link `{owner}` to `{id}`")))?;
+            if id.is_empty() || !seen.insert((owner, id.clone())) {
+                return Err(refused(format!("empty or repeated Feature link `{id}`")));
+            }
+            let role = match (role.as_str(), force) {
+                ("uses", None) => ModelFeatureRole::Uses,
+                ("seed", Some(value)) if model.seed_feature().is_none() => ModelFeatureRole::Seed(
+                    SeedForce::parse(&value)
+                        .ok_or_else(|| refused(format!("`{value}` is not a force of the seed")))?,
+                ),
+                _ => {
+                    return Err(refused(format!(
+                        "invalid or repeated Model Feature role `{role}` for `{id}`"
+                    )))
+                }
+            };
+            model.features.push(ModelFeature {
+                feature_id: id.into(),
+                role,
+            });
+        }
+        Ok(Self { models })
     }
 
-    /// Read the Model's declared Form as a graph. Seed structures and empirical
-    /// evidence stay in their Object Frames; this view does not execute a Model.
     fn graph_sources(
         frames: &ConceptFrames,
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-        if view == "seed_and_essence" {
-            return FeatStructFrames::graph_sources(
-                frames, Self::COMPONENT, STRUCTURE_NODES, STRUCTURE_EDGES,
-            );
-        }
         if view != "form" {
             return Err(refused(format!("unknown graph view `{view}`")));
         }
-        Self::from_frames(frames)?.into_model().form_sources()
+        let stored = Self::from_frames(frames)?;
+        Model::form_graph(stored.models.iter().map(|m| {
+            (
+                &m.spec,
+                m.schema.as_ref(),
+                m.seed_feature().map(|(_, force)| force),
+            )
+        }))
+    }
+}
+
+#[derive(Default)]
+struct SavedForm {
+    attributes: Vec<(String, String, Option<String>)>,
+    relations: BTreeMap<String, Vec<(u64, String, String)>>,
+    sorts: Vec<(String, Option<String>)>,
+}
+
+impl SavedForm {
+    fn decode(self) -> Result<MeaningSchema, FrameError> {
+        let mut relations = self.relations;
+        let mut attributes: BTreeMap<String, (&str, BTreeSet<String>, Option<String>)> = BTreeMap::new();
+        for (path, kind, value) in self.attributes {
+            let kind: &'static str = ["atoms", "number", "flag", "sort", "node"]
+                .into_iter()
+                .find(|known| *known == kind)
+                .ok_or_else(|| refused(format!("`{path}`: `{kind}` is not a kind of attribute")))?;
+            let entry = attributes
+                .entry(path.clone())
+                .or_insert((kind, BTreeSet::new(), None));
+            if entry.0 != kind {
+                return Err(refused(format!(
+                    "`{path}` is given as both `{}` and `{kind}`",
+                    entry.0
+                )));
+            }
+            match (kind, value) {
+                ("atoms", Some(atom)) => {
+                    entry.1.insert(atom);
+                }
+                ("sort", Some(sort)) => {
+                    if entry.2.replace(sort).is_some() {
+                        return Err(refused(format!("`{path}` is a sort given twice")));
+                    }
+                }
+                // A row with no value: an empty set of atoms, a number, a flag, a node (and a sort with none, refused below).
+                (_, None) => {}
+                (kind, Some(value)) => {
+                    return Err(refused(format!(
+                        "`{path}` is a `{kind}` but carries the value `{value}`"
+                    )))
+                }
+            }
+        }
+        let mut consumed = BTreeSet::new();
+        let mut schema = build("", &attributes, &mut relations, &mut consumed)?;
+        if let Some(orphan) = attributes.keys().find(|path| !consumed.contains(*path)) {
+            return Err(refused(format!("attribute `{orphan}` has no node above it")));
+        }
+        if let Some(scope) = relations.keys().next() {
+            return Err(refused(format!(
+                "a relation is scoped to `{scope}`, which is not a node of the Form"
+            )));
+        }
+        if !self.sorts.is_empty() {
+            let hierarchy = Graph::from_edge_rows(self.sorts).map_err(|e| refused(e.to_string()))?;
+            let taxonomy = Taxonomy::from_dag(hierarchy).map_err(|e| refused(e.to_string()))?;
+            schema = MeaningSchema::from_parts(
+                schema.entries().clone(),
+                schema.relations().to_vec(),
+                Some(taxonomy),
+            );
+        }
+        Ok(schema)
     }
 }
 
@@ -388,7 +581,10 @@ fn split_top_level(text: &str) -> Result<Vec<&str>, FrameError> {
 }
 
 fn parse_view(text: &str) -> Result<ModelView, FrameError> {
-    if let Some(inner) = text.strip_prefix("mixed(").and_then(|rest| rest.strip_suffix(')')) {
+    if let Some(inner) = text
+        .strip_prefix("mixed(")
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
         let views = if inner.is_empty() {
             Vec::new()
         } else {
@@ -426,7 +622,10 @@ fn build(
             continue;
         }
         consumed.insert(path.clone());
-        let name = path.rsplit_once('.').map_or(path.as_str(), |(_, last)| last).to_string();
+        let name = path
+            .rsplit_once('.')
+            .map_or(path.as_str(), |(_, last)| last)
+            .to_string();
         let meaning = match *kind {
             "atoms" => Meaning::Atoms(atoms.clone()),
             "number" => Meaning::Number,
@@ -449,194 +648,12 @@ fn build(
     Ok(MeaningSchema::from_parts(entries, relations, None))
 }
 
-// ---- the standing of the seed against the Model's input -----------------------------------------------------------------
-
-const CHECKED: &str = "checked";
-const UNREADABLE: &str = "unreadable";
-
-/// The standing as three frames: one summary row (none when no standing was recorded), the counterexamples, and the rows unknown.
-fn seed_input_frames(
-    concept: &str,
-    standing: &Option<Result<SeedCheck, SeedReadError>>,
-) -> Result<(BaseFrame, BaseFrame, BaseFrame), FrameError> {
-    let mut outside = (Vec::<u64>::new(), Vec::<String>::new(), Vec::<String>::new());
-    let mut unknown = (Vec::<u64>::new(), Vec::<String>::new());
-    let summary = match standing {
-        None => Table::new(concept)
-            .text("status", Vec::<String>::new())
-            .opt_text("ground", vec![])
-            .opt_bool("preview", vec![])
-            .opt_u64("rows_checked", vec![])
-            .opt_u64("source_rows", vec![])
-            .opt_text("fingerprint", vec![])
-            .opt_u64("holds", vec![])
-            .opt_text("column_missing", vec![]),
-        Some(Err(error)) => Table::new(concept)
-            .text("status", [UNREADABLE.to_string()])
-            .opt_text("ground", vec![Some(error.ground.clone())])
-            .opt_bool("preview", vec![Some(error.evidence.preview)])
-            .opt_u64("rows_checked", vec![Some(error.evidence.rows_checked as u64)])
-            .opt_u64("source_rows", vec![Some(error.evidence.source_rows as u64)])
-            .opt_text("fingerprint", vec![Some(error.evidence.fingerprint.clone())])
-            .opt_u64("holds", vec![None])
-            .opt_text("column_missing", vec![None]),
-        Some(Ok(check)) => {
-            let evidence = check.evidence.as_ref().ok_or_else(|| {
-                refused("a stored standing of the seed must record the evidence it was made over (full or preview, and the fingerprint)")
-            })?;
-            for row in &check.outside {
-                outside.0.push(row.row as u64);
-                outside.1.push(row.value.clone());
-                outside.2.push(row.ground.clone());
-            }
-            for row in &check.unknown {
-                unknown.0.push(row.row as u64);
-                unknown.1.push(row.ground.clone());
-            }
-            Table::new(concept)
-                .text("status", [CHECKED.to_string()])
-                .opt_text("ground", vec![None])
-                .opt_bool("preview", vec![Some(evidence.preview)])
-                .opt_u64("rows_checked", vec![Some(check.rows as u64)])
-                .opt_u64("source_rows", vec![Some(evidence.source_rows as u64)])
-                .opt_text("fingerprint", vec![Some(evidence.fingerprint.clone())])
-                .opt_u64("holds", vec![Some(check.holds as u64)])
-                .opt_text("column_missing", vec![check.column_missing.clone()])
-        }
-    };
-    Ok((
-        summary.build_base()?,
-        Table::new(concept).u64("row", outside.0).text("value", outside.1).text("ground", outside.2).build_base()?,
-        Table::new(concept).u64("row", unknown.0).text("ground", unknown.1).build_base()?,
-    ))
-}
-
-/// Read the standing back, checking it as it is read: the evidence must be coherent (a full check saw the whole source; no more rows
-/// seen than the source has), every row listed must be a row that was seen, none twice or in both lists, and the counts must add up.
-fn read_seed_input(frames: &ConceptFrames, has_seed: bool) -> Result<Option<Result<SeedCheck, SeedReadError>>, FrameError> {
-    let c = ModelFrames::COMPONENT;
-    let summary = frames.rows(c, SEED_INPUT)?;
-    let (outside, unknown) = (frames.rows(c, SEED_OUTSIDE)?, frames.rows(c, SEED_UNKNOWN)?);
-    if summary.is_empty() {
-        if !outside.is_empty() || !unknown.is_empty() {
-            return Err(refused("the standing of the seed has rows, but no summary"));
-        }
-        return Ok(None);
-    }
-    summary.one()?;
-    if !has_seed {
-        return Err(refused("a standing of the seed is stored, but the Model has no seed"));
-    }
-    let status = summary.text("status")?.remove(0);
-    let ground = summary.opt_text("ground")?.remove(0);
-    if status == UNREADABLE {
-        let ground = ground.ok_or_else(|| refused("an unreadable seed is stored without its ground"))?;
-        if !outside.is_empty() || !unknown.is_empty() {
-            return Err(refused("a seed that could not be read has counterexamples or unknown rows"));
-        }
-        if summary.opt_u64("holds")?.remove(0).is_some() || summary.opt_text("column_missing")?.remove(0).is_some() {
-            return Err(refused("an unreadable seed has checked-row results"));
-        }
-        let preview = summary.opt_bool("preview")?.remove(0).ok_or_else(|| refused("an unreadable standing does not say whether it was a preview"))?;
-        let rows_checked = summary.opt_u64("rows_checked")?.remove(0).ok_or_else(|| refused("an unreadable standing has no rows checked"))?;
-        let source_rows = summary.opt_u64("source_rows")?.remove(0).ok_or_else(|| refused("an unreadable standing has no source row count"))?;
-        let fingerprint = summary.opt_text("fingerprint")?.remove(0).filter(|print| !print.is_empty())
-            .ok_or_else(|| refused("an unreadable standing has no input fingerprint"))?;
-        if rows_checked > source_rows || (!preview && rows_checked != source_rows) {
-            return Err(refused("an unreadable standing has incoherent input row counts"));
-        }
-        return Ok(Some(Err(SeedReadError {
-            ground,
-            evidence: Evidence { preview, rows_checked: rows_checked as usize, source_rows: source_rows as usize, fingerprint },
-        })));
-    }
-    if status != CHECKED {
-        return Err(refused(format!("`{status}` is not the status of a standing (`{CHECKED}` or `{UNREADABLE}`)")));
-    }
-    if ground.is_some() {
-        return Err(refused("a checked standing carries a ground"));
-    }
-    let need = |what: &str, value: Option<u64>| value.ok_or_else(|| refused(format!("a checked standing has no `{what}`")));
-    let rows_checked = need("rows_checked", summary.opt_u64("rows_checked")?.remove(0))?;
-    let source_rows = need("source_rows", summary.opt_u64("source_rows")?.remove(0))?;
-    let holds = need("holds", summary.opt_u64("holds")?.remove(0))?;
-    let preview = summary
-        .opt_bool("preview")?
-        .remove(0)
-        .ok_or_else(|| refused("a checked standing does not say whether it was a preview"))?;
-    let fingerprint = summary
-        .opt_text("fingerprint")?
-        .remove(0)
-        .filter(|print| !print.is_empty())
-        .ok_or_else(|| refused("a checked standing has no fingerprint of the rows it saw"))?;
-    let column_missing = summary.opt_text("column_missing")?.remove(0);
-
-    if rows_checked > source_rows {
-        return Err(refused(format!("the check saw {rows_checked} rows of a source of {source_rows}")));
-    }
-    if !preview && rows_checked != source_rows {
-        return Err(refused(format!("a full check saw {rows_checked} of {source_rows} rows: only a preview sees part of the source")));
-    }
-
-    let (outside_rows, outside_values, outside_grounds) =
-        (outside.u64("row")?, outside.text("value")?, outside.text("ground")?);
-    let (unknown_rows, unknown_grounds) = (unknown.u64("row")?, unknown.text("ground")?);
-    let strictly_within = |rows: &[u64], what: &str| -> Result<(), FrameError> {
-        for pair in rows.windows(2) {
-            if pair[0] >= pair[1] {
-                return Err(refused(format!("the {what} rows are not strictly increasing ({} then {})", pair[0], pair[1])));
-            }
-        }
-        match rows.last() {
-            Some(last) if *last >= rows_checked => {
-                Err(refused(format!("a {what} row {last} is not among the {rows_checked} rows the check saw")))
-            }
-            _ => Ok(()),
-        }
-    };
-    strictly_within(&outside_rows, "counterexample")?;
-    strictly_within(&unknown_rows, "unknown")?;
-    if let Some(both) = outside_rows.iter().find(|row| unknown_rows.contains(row)) {
-        return Err(refused(format!("row {both} is both a counterexample and unknown")));
-    }
-    if column_missing.is_some() {
-        if holds != 0 || !outside_rows.is_empty() || !unknown_rows.is_empty() {
-            return Err(refused("a standing whose column is missing has rows that hold, are outside, or are listed unknown"));
-        }
-    } else if holds + outside_rows.len() as u64 + unknown_rows.len() as u64 != rows_checked {
-        return Err(refused(format!(
-            "the counts do not add up: {holds} hold, {} are outside, {} are unknown, but {rows_checked} rows were seen",
-            outside_rows.len(),
-            unknown_rows.len()
-        )));
-    }
-
-    Ok(Some(Ok(SeedCheck {
-        rows: rows_checked as usize,
-        holds: holds as usize,
-        outside: outside_rows
-            .into_iter()
-            .zip(outside_values)
-            .zip(outside_grounds)
-            .map(|((row, value), ground)| OutsideSeed { row: row as usize, value, ground })
-            .collect(),
-        unknown: unknown_rows
-            .into_iter()
-            .zip(unknown_grounds)
-            .map(|(row, ground)| UnknownSeed { row: row as usize, ground })
-            .collect(),
-        column_missing,
-        evidence: Some(Evidence { preview, rows_checked: rows_checked as usize, source_rows: source_rows as usize, fingerprint }),
-    })))
-}
-
 #[cfg(test)]
 mod tests {
-    use crate::collections::dataset::core::table::Rows;
     use super::*;
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::core::frame::testing::{refusal, round_trip};
-    use crate::collections::dataset::feature::featstruct::{FeatDict, FeatValue};
+    use crate::collections::dataset::core::table::Rows;
 
     fn s(text: &str) -> String {
         text.to_string()
@@ -665,30 +682,26 @@ mod tests {
             .agree("subj.num", "num")
     }
 
-    fn essence(value: &str) -> FeatStruct {
-        let mut dict = FeatDict::new();
-        dict.insert("num".to_string(), FeatValue::text(value));
-        FeatStruct::Dict(dict)
-    }
-
     fn model() -> ModelFrames {
         ModelFrames {
-            spec: ModelSpec {
-                id: ModelId(s("model:curation")),
-                kind: ModelKind::Custom(s("my kind")),
-                input: ModelView::Mixed(vec![
-                    ModelView::Tokens,
-                    ModelView::Mixed(vec![ModelView::Tags, ModelView::Graph]),
-                ]),
-                output: ModelView::Features,
-                description: Some(s("a model, with a description")),
-            },
-            schema: Some(form()),
-            seed: Some(essence("sg")),
-            // not the default, so the round trip shows the force is stored
-            seed_force: SeedForce::Focus,
-            seed_input: None,
-            essence: Some(essence("pl")),
+            models: vec![ModelRecord {
+                plan_id: None,
+                spec: ModelSpec {
+                    id: ModelId(s("model:curation")),
+                    kind: ModelKind::Custom(s("my kind")),
+                    input: ModelView::Mixed(vec![
+                        ModelView::Tokens,
+                        ModelView::Mixed(vec![ModelView::Tags, ModelView::Graph]),
+                    ]),
+                    output: ModelView::Features,
+                    description: Some(s("a model, with a description")),
+                },
+                schema: Some(form()),
+                features: vec![ModelFeature {
+                    feature_id: "number".into(),
+                    role: ModelFeatureRole::Seed(SeedForce::Focus),
+                }],
+            }],
         }
     }
 
@@ -698,15 +711,22 @@ mod tests {
         let before = model();
         let frames = before.frames().unwrap();
         let fingerprint = frames.fingerprint();
-        let graph = ModelFrames::graph_sources(&frames, "form").unwrap().collect_graph().unwrap();
+        let graph = ModelFrames::graph_sources(&frames, "form")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
         assert!(graph.nodes().row_count() > 1);
         let query = crate::gql_return!(matching(node("a").with_label("Attribute"), [
             outgoing("r", node("v").with_label("Meaning")).with_type("ALLOWS"),
         ]); a.name as attribute, v.value as meaning);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
         let rows = Rows::of_base("model", "result", &result);
-        let pairs: BTreeSet<_> = rows.text("attribute").unwrap().into_iter()
-            .zip(rows.text("meaning").unwrap()).collect();
+        let pairs: BTreeSet<_> = rows
+            .text("attribute")
+            .unwrap()
+            .into_iter()
+            .zip(rows.text("meaning").unwrap())
+            .collect();
         assert!(pairs.contains(&(s("subj.num"), s("sg"))));
         assert!(pairs.contains(&(s("num"), s("pl"))));
         let query = crate::gql_return!(matching(node("s").with_label("Sort"), [
@@ -714,11 +734,26 @@ mod tests {
         ]); s.name as sort, p.name as parent);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
         let rows = Rows::of_base("model", "sorts", &result);
-        let edges: BTreeSet<_> = rows.text("sort").unwrap().into_iter()
-            .zip(rows.text("parent").unwrap()).collect();
+        let edges: BTreeSet<_> = rows
+            .text("sort")
+            .unwrap()
+            .into_iter()
+            .zip(rows.text("parent").unwrap())
+            .collect();
         // Taxonomy adds its universal `bot` sort above the authored root.
-        assert_eq!(edges, [("N", "word"), ("V", "word"), ("NN", "N"), ("VBZ", "V"), ("word", "bot")]
-            .map(|(a, b)| (s(a), s(b))).into_iter().collect());
+        assert_eq!(
+            edges,
+            [
+                ("N", "word"),
+                ("V", "word"),
+                ("NN", "N"),
+                ("VBZ", "V"),
+                ("word", "bot")
+            ]
+            .map(|(a, b)| (s(a), s(b)))
+            .into_iter()
+            .collect()
+        );
         let query = crate::gql_return!(matching(node("a").with_label("Attribute"), [
             outgoing("r", node("s").with_label("Sort")).with_type("LICENSES_SORT"),
         ]); a.name as attribute, s.name as sort);
@@ -732,17 +767,40 @@ mod tests {
         ]); r.name as scope, a.name as attribute);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
         let rows = Rows::of_base("model", "operands", &result);
-        let pairs: BTreeSet<_> = rows.text("scope").unwrap().into_iter()
-            .zip(rows.text("attribute").unwrap()).collect();
-        assert_eq!(pairs, [("", "subj.num"), ("", "num"), ("subj.agr", "subj.agr.strong")]
-            .map(|(scope, path)| (s(scope), s(path))).into_iter().collect());
+        let pairs: BTreeSet<_> = rows
+            .text("scope")
+            .unwrap()
+            .into_iter()
+            .zip(rows.text("attribute").unwrap())
+            .collect();
+        assert_eq!(
+            pairs,
+            [("", "subj.num"), ("", "num"), ("subj.agr", "subj.agr.strong")]
+                .map(|(scope, path)| (s(scope), s(path)))
+                .into_iter()
+                .collect()
+        );
 
         let query = crate::gql_return!(matching(node("r").with_label("Relation"), []);
             r.name as scope, r.left as left, r.right as right);
-        assert_eq!(frames.query::<ModelFrames>("form", query.clone(), None).unwrap().row_count(), 3);
-        assert!(frames.query::<ModelFrames>("unknown", query.clone(), None).is_err());
-        let bad = frames.replacing(MODEL, frames.get(MODEL).unwrap()
-            .with_columns(&[lit("invalid").alias("kind")]).unwrap());
+        assert_eq!(
+            frames
+                .query::<ModelFrames>("form", query.clone(), None)
+                .unwrap()
+                .row_count(),
+            3
+        );
+        assert!(frames
+            .query::<ModelFrames>("unknown", query.clone(), None)
+            .is_err());
+        let bad = frames.replacing(
+            MODEL,
+            frames
+                .get(MODEL)
+                .unwrap()
+                .with_columns(&[lit("invalid").alias("kind")])
+                .unwrap(),
+        );
         assert!(bad.query::<ModelFrames>("form", query, None).is_err());
         assert_eq!(frames.fingerprint(), fingerprint);
         assert_eq!(ModelFrames::from_frames(&frames).unwrap(), before);
@@ -752,36 +810,41 @@ mod tests {
     fn form_graph_keeps_a_model_without_a_form_and_empty_attribute_domains() {
         use crate::collections::dataset::dsl::functions::graph::{matching, node};
         let mut stored = model();
-        stored.schema = None;
+        stored.models[0].schema = None;
         let frames = stored.frames().unwrap();
-        let graph = ModelFrames::graph_sources(&frames, "form").unwrap().collect_graph().unwrap();
+        let graph = ModelFrames::graph_sources(&frames, "form")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
         assert_eq!(graph.nodes().row_count(), 1);
         assert_eq!(graph.links().row_count(), 0);
         let query = crate::gql_return!(matching(node("m").with_label("Model"), []);
             m.name as model, m.input as input, m.output as output);
         let result = frames.query::<ModelFrames>("form", query, None).unwrap();
-        assert_eq!(Rows::of_base("model", "result", &result).text("model").unwrap(), ["model:curation"]);
-        stored.schema = Some(MeaningSchema::new().atoms("empty", Vec::<String>::new()));
-        let graph = ModelFrames::graph_sources(&stored.frames().unwrap(), "form").unwrap().collect_graph().unwrap();
+        assert_eq!(
+            Rows::of_base("model", "result", &result).text("model").unwrap(),
+            ["model:curation"]
+        );
+        stored.models[0].schema = Some(MeaningSchema::new().atoms("empty", Vec::<String>::new()));
+        let graph = ModelFrames::graph_sources(&stored.frames().unwrap(), "form")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
         assert_eq!(graph.nodes().row_count(), 2);
         assert_eq!(graph.links().row_count(), 1);
     }
 
     #[test]
-    fn a_model_its_form_and_its_essences_round_trip_through_frames() {
+    fn a_model_its_form_and_its_feature_references_round_trip_through_frames() {
         let before = model();
         assert_eq!(
             before.frames().expect("frames").names().collect::<Vec<_>>(),
             [
                 "model",
-                "seed_input",
-                "seed_outside",
-                "seed_unknown",
                 "form_attributes",
                 "form_relations",
                 "form_sorts",
-                "structure_nodes",
-                "structure_edges"
+                "model_features"
             ]
         );
         assert_eq!(round_trip(&before), before);
@@ -790,40 +853,41 @@ mod tests {
     #[test]
     fn a_model_with_no_form_and_no_essence_is_still_frames() {
         let bare = ModelFrames {
-            spec: ModelSpec {
-                id: ModelId(s("m")),
-                kind: ModelKind::FeatureModel,
-                input: ModelView::Features,
-                output: ModelView::Mixed(vec![]),
-                description: None,
-            },
-            schema: None,
-            seed: None,
-            seed_force: SeedForce::default(),
-            seed_input: None,
-            essence: None,
+            models: vec![ModelRecord {
+                plan_id: None,
+                spec: ModelSpec {
+                    id: ModelId(s("m")),
+                    kind: ModelKind::FeatureModel,
+                    input: ModelView::Features,
+                    output: ModelView::Mixed(vec![]),
+                    description: None,
+                },
+                schema: None,
+                features: vec![],
+            }],
         };
         assert_eq!(round_trip(&bare), bare);
         // A Form with nothing in it is not the same as no Form.
-        let empty_form = ModelFrames {
-            schema: Some(MeaningSchema::new()),
-            ..bare.clone()
-        };
-        assert_eq!(round_trip(&empty_form).schema, Some(MeaningSchema::new()));
+        let mut empty_form = bare.clone();
+        empty_form.models[0].schema = Some(MeaningSchema::new());
+        assert_eq!(
+            round_trip(&empty_form).models[0].schema,
+            Some(MeaningSchema::new())
+        );
         assert_ne!(empty_form.fingerprint().unwrap(), bare.fingerprint().unwrap());
     }
 
     #[test]
-    fn the_fingerprint_follows_the_spec_the_form_and_the_essence() {
+    fn the_fingerprint_follows_the_spec_the_form_and_the_binding() {
         let base = model().fingerprint().unwrap();
         let mut other = model();
-        other.essence = Some(essence("sg"));
+        other.models[0].features[0].feature_id = "other".into();
         assert_ne!(other.fingerprint().unwrap(), base);
         let mut other = model();
-        other.schema = Some(form().flag("extra"));
+        other.models[0].schema = Some(form().flag("extra"));
         assert_ne!(other.fingerprint().unwrap(), base);
         let mut other = model();
-        other.spec.id = ModelId(s("model:other"));
+        other.models[0].spec.id = ModelId(s("model:other"));
         assert_ne!(other.fingerprint().unwrap(), base);
     }
 
@@ -834,8 +898,12 @@ mod tests {
             frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
         };
 
-        assert!(refusal::<ModelFrames>(&set("model", lit("oracle").alias("kind"))).contains("`oracle` is not a kind of Model"));
-        assert!(refusal::<ModelFrames>(&set("model", lit("mixed(tokens").alias("input"))).contains("`mixed(tokens` is not a view of a Model"));
+        assert!(refusal::<ModelFrames>(&set("model", lit("oracle").alias("kind")))
+            .contains("`oracle` is not a kind of Model"));
+        assert!(
+            refusal::<ModelFrames>(&set("model", lit("mixed(tokens").alias("input")))
+                .contains("`mixed(tokens` is not a view of a Model")
+        );
 
         // An attribute whose node was lost.
         let without_node = frames
@@ -843,108 +911,75 @@ mod tests {
             .unwrap()
             .filter(col("path").neq(lit("subj")))
             .unwrap();
-        assert!(refusal::<ModelFrames>(&frames.replacing("form_attributes", without_node)).contains("has no node above it"));
+        assert!(
+            refusal::<ModelFrames>(&frames.replacing("form_attributes", without_node))
+                .contains("has no node above it")
+        );
 
         // A relation scoped to a node that does not exist.
-        assert!(refusal::<ModelFrames>(&set("form_relations", lit("ghost").alias("scope"))).contains("ghost"));
+        assert!(
+            refusal::<ModelFrames>(&set("form_relations", lit("ghost").alias("scope"))).contains("ghost")
+        );
 
         // Form rows for a Model that says it has no Form.
-        assert!(refusal::<ModelFrames>(&set("model", lit(false).alias("has_schema"))).contains("but the Model has no Form"));
+        assert!(
+            refusal::<ModelFrames>(&set("model", lit(false).alias("has_schema")))
+                .contains("but the Model has no Form")
+        );
 
-        // A feature structure that is neither the seed nor the essence.
-        let renamed = set("structure_nodes", lit("mark").alias("struct_id"))
-            .replacing("structure_edges", frames.get("structure_edges").unwrap().with_columns(&[lit("mark").alias("struct_id")]).unwrap());
-        assert!(refusal::<ModelFrames>(&renamed).contains("neither `seed` nor `essence`"));
+        assert!(
+            refusal::<ModelFrames>(&set(MODEL_FEATURES, lit("other").alias("model_id")))
+                .contains("invalid Model Feature link")
+        );
+        assert!(
+            refusal::<ModelFrames>(&set(MODEL_FEATURES, lit("maybe").alias("force")))
+                .contains("is not a force")
+        );
+        assert!(
+            refusal::<ModelFrames>(&set(MODEL_FEATURES, lit("uses").alias("role")))
+                .contains("invalid or repeated")
+        );
     }
 
     #[test]
-    fn the_force_of_the_seed_is_stored_and_a_force_that_is_not_one_is_refused() {
-        let focus = model();
-        assert_eq!(round_trip(&focus).seed_force, SeedForce::Focus);
-        let axiom = ModelFrames { seed_force: SeedForce::Axiom, ..model() };
-        assert_eq!(round_trip(&axiom).seed_force, SeedForce::Axiom);
-        assert_ne!(focus.fingerprint().unwrap(), axiom.fingerprint().unwrap());
-
-        let mut frames = model().to_frames().unwrap();
-        let edited = frames.rows("model", "model").unwrap().frame().clone();
-        let edited = edited
-            .with_columns(&[lit("maybe").alias("seed_force")])
+    fn shared_forms_keep_paths_sorts_and_relations_distinct() {
+        let mut records = model();
+        let mut second = records.models[0].clone();
+        second.spec.id = ModelId(s("model:second"));
+        second.schema = Some(form().number("second"));
+        records.models.push(second);
+        assert_eq!(round_trip(&records), records);
+        let tables = records.frames().unwrap();
+        ModelFrames::graph_sources(&tables, "form")
+            .unwrap()
+            .collect_graph()
             .unwrap();
-        frames = frames.replacing("model", edited);
-        let ground = refusal::<ModelFrames>(&frames);
-        assert!(ground.contains("is not a force of the seed"), "{ground}");
-    }
-
-    // ---- the standing of the seed over the Model's input ----
-
-    /// Four rows seen of ten (a preview): 0 and 2 hold, 1 is unknown (null), 3 is a counterexample.
-    fn standing() -> SeedCheck {
-        SeedCheck {
-            rows: 4,
-            holds: 2,
-            outside: vec![OutsideSeed { row: 3, value: s("tree"), ground: s("row 3: `kind` = `tree` is not at or below `animal`") }],
-            unknown: vec![UnknownSeed { row: 1, ground: s("row 1: `kind` is null in the input, so whether the seed holds of it is unknown") }],
-            column_missing: None,
-            evidence: Some(Evidence { preview: true, rows_checked: 4, source_rows: 10, fingerprint: s("abc123") }),
+        for table in [FORM_ATTRIBUTES, FORM_RELATIONS, FORM_SORTS] {
+            let bad = tables
+                .get(table)
+                .unwrap()
+                .with_columns(&[lit("unknown").alias("model_id")])
+                .unwrap();
+            assert!(refusal::<ModelFrames>(&tables.replacing(table, bad)).contains("unknown Model"));
         }
-    }
-
-    fn with_standing(check: SeedCheck) -> ModelFrames {
-        ModelFrames { seed_input: Some(Ok(check)), ..model() }
-    }
-
-    #[test]
-    fn the_standing_of_the_seed_with_its_evidence_round_trips_and_is_part_of_the_fingerprint() {
-        let stored = with_standing(standing());
-        let back = round_trip(&stored);
-        assert_eq!(back, stored);
-        let check = back.seed_input.clone().unwrap().unwrap();
-        assert_eq!(check.evidence.unwrap().fingerprint, "abc123");
-        assert_ne!(stored.fingerprint().unwrap(), model().fingerprint().unwrap());
-
-        // a seed that could not be read is stored with its ground
-        let unreadable = ModelFrames { seed_input: Some(Err(SeedReadError {
-            ground: s("the Model's Form has no hierarchy to read the seed under"),
-            evidence: Evidence { preview: true, rows_checked: 4, source_rows: 10, fingerprint: s("abc123") },
-        })), ..model() };
-        assert_eq!(round_trip(&unreadable), unreadable);
-
-        // a column that was missing: every row unknown, none listed
-        let mut missing = standing();
-        missing.holds = 0;
-        missing.outside.clear();
-        missing.unknown.clear();
-        missing.column_missing = Some(s("the input has no column `kind`"));
-        assert_eq!(round_trip(&with_standing(missing.clone())), with_standing(missing));
+        records.models[1].spec.id = records.models[0].spec.id.clone();
+        assert!(records.frames().is_err());
     }
 
     #[test]
-    fn a_standing_the_evidence_does_not_support_is_refused_as_it_is_written_with_its_ground() {
-        let refused = |edit: &dyn Fn(&mut SeedCheck)| {
-            let mut check = standing();
-            edit(&mut check);
-            with_standing(check).frames().unwrap_err().ground().to_string()
-        };
-        assert!(refused(&|c| c.holds = 5).contains("the counts do not add up"));
-        assert!(refused(&|c| c.outside[0].row = 9).contains("is not among the 4 rows the check saw"));
-        assert!(refused(&|c| c.unknown[0].row = 3).contains("both a counterexample and unknown"));
-        assert!(refused(&|c| {
-            c.outside.push(OutsideSeed { row: 2, value: s("x"), ground: s("g") });
-            c.holds = 1;
-        })
-        .contains("not strictly increasing"));
-        assert!(refused(&|c| c.evidence.as_mut().unwrap().source_rows = 3).contains("saw 4 rows of a source of 3"));
-        assert!(refused(&|c| c.evidence.as_mut().unwrap().preview = false).contains("only a preview sees part of the source"));
-        assert!(refused(&|c| c.evidence.as_mut().unwrap().fingerprint = String::new()).contains("no fingerprint"));
-        assert!(refused(&|c| c.evidence = None).contains("must record the evidence"));
-        assert!(refused(&|c| {
-            c.column_missing = Some(s("no such column"));
-        })
-        .contains("column is missing"));
-
-        // a standing of a seed the Model does not have
-        let seedless = ModelFrames { seed: None, seed_input: Some(Ok(standing())), ..model() };
-        assert!(seedless.frames().unwrap_err().ground().contains("the Model has no seed"));
+    fn force_belongs_to_one_unique_seed_link() {
+        let mut stored = model();
+        assert_eq!(
+            round_trip(&stored).models[0].seed_feature(),
+            Some(("number", SeedForce::Focus))
+        );
+        let fingerprint = stored.fingerprint().unwrap();
+        stored.models[0].features[0].role = ModelFeatureRole::Seed(SeedForce::Axiom);
+        assert_ne!(stored.fingerprint().unwrap(), fingerprint);
+        let duplicate = stored.models[0].features[0].clone();
+        stored.models[0].features.push(duplicate);
+        assert!(stored.frames().is_err());
+        stored.models[0].features[1].feature_id = "another".into();
+        assert!(stored.frames().is_err());
     }
-
 }

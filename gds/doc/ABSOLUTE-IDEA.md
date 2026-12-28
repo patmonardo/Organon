@@ -256,6 +256,42 @@ remains open. In particular, a Path that supports replay and a Logic that
 retains a proof exhibit different senses of return. Their common position
 alone proves nothing about their equivalence.
 
+### PlanLogic and the Turning of the Two Wheels
+
+Read down the last column of the Oculus table. The Hubs of the Two
+Wheels share a middle term.
+
+```text
+Path : Plan
+       Plan : Logic
+```
+
+**Plan completes the first relation and begins the second.** This is why
+we call Oculus **PlanLogic** in the Agent's Model of the Kernel.
+
+Distinguish the Wheel from its Turning. Node and Link are the two
+semicircles of the first Wheel. Its Turning brings four quadrants into
+view. We call these relations the objective moment and the activity of
+the Hub the subjective moment.
+
+| Wheel | Turning · objective moment | Hub · subjective moment |
+| --- | --- | --- |
+| Bhava Chakra | DataFrame : LazyFrame :: Node : Link | Path : Plan |
+| Dharma Chakra | Model : Feature :: Corpus : Language | Plan : Logic |
+
+**The Return requires Realization.** A Node can supply a DataFrame for a
+lazy computation. To return to a Node, [Path must collect the result](../src/collections/dataset/path/component.rs#L56).
+Path retains the executable `GDSPlan`. The shared term **Plan** in the
+diagram is the MetaFrame Component. [`Plan::from_base`](../src/collections/dataset/plan/component.rs#L154)
+can take up that Path and preserve the query that produced the appearance.
+
+The same Plan orders the realization of Features. What does that
+realization warrant us in saying about a particular document? Language
+expresses the judgment and Logic examines its grounds in the Corpus.
+In [one executable return](FRAME-FOLDER-GQL-GUIDE.md#from-model-form-through-language-and-back),
+an admitted Module supplies a Boolean attribute to the next Model's Form.
+The next turn can now ask a question the previous Form could not express.
+
 ## The Principle of the One and the Many
 
 The Principle of the One asks what makes these determinations a System.

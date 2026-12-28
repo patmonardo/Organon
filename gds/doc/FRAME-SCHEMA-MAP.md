@@ -58,9 +58,9 @@ Component triads, and objects and tables need not correspond one to one.
 
 ### Object Frame inventory
 
-The `dataset_lf_logic_gql` example writes 41 Component tables in its saved stage.
+The `dataset_lf_logic_gql` example writes 37 Component tables in its saved stage.
 The count includes empty Component tables and excludes the Folder manifest,
-stage records, and history images. It describes this example, whose Path
+stage records, Seed history and history images. It describes this example, whose Path
 stores a lowered plan. Managed Paths can also store graph source plans,
 match options, and a variable number of Pattern tables.
 
@@ -69,8 +69,8 @@ match options, and a variable number of Pattern tables.
 | Node | 1 | `properties` |
 | Link | 1 | `computation` |
 | Path | 1 | `plan` |
-| Model | 9 | `model`, `form_attributes`, `form_relations`, `form_sorts`, `seed_input`, `seed_outside`, `seed_unknown`, `structure_nodes`, `structure_edges` |
-| Feature | 4 | `features`, `dependencies`, `mark_nodes`, `mark_edges` |
+| Model | 5 | `model`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
+| Feature | 4 | `features`, `dependencies`, `featstruct_nodes`, `featstruct_edges` |
 | Plan | 4 | `plan`, `steps`, `columns`, `inferences` |
 | Corpus | 6 | `sources`, `documents`, `annotations`, `text`, `layer_forms`, `layer_tagsets` |
 | Language | 8 | `modules`, `selection`, `ports`, `sorts`, `declarations`, `constraints`, `counts`, `lexicon` |
@@ -115,18 +115,22 @@ Admission/refusal fields remain properties, and isolated Features remain Nodes.
 Queries leave the Component's Object Frames unchanged. Inverse mutation of a
 view through Component validation is a subsequent step, not implied here.
 
-FeatureFrames also owns `from_materialization`; the folder now delegates that
-stage-to-Object-container conversion instead of constructing FeatureEntry
-admission/status/mark records itself. Folder placement, layout versions and
-stage IO have not changed. Run `dataset_mf_feature_frames` to materialize real
-Features, query their dependency view and reconstruct them without opening a
-folder. Replacing the shared storage and lifecycle surface remains a possible
-future direction, not an implemented behavior or settled migration contract.
+The standalone MetaFrame stores one set of `base.*.parquet` tables for the Dataset.
+`ModelFrames.models`, `FeatureFrames.features` and `PlanFrames.plans` hold the
+records. Form rows and Feature links carry `model_id`. The role and force belong
+to the `(model_id, feature_id)` link. A Model can reference a Plan by `plan_id`.
+Steps, columns and inferences use that same Plan ID and local step positions.
+Numbered history retains the Model and Plan of each recorded execution.
+See [Directory](DIRECTORY.md) for a readback example and compatibility notes.
+
+`FeatureFrames::from_materialization` captures Feature admission, status and
+marks. Run `dataset_mf_feature_frames` to materialize Features, query their
+dependency view and reconstruct them without opening a folder.
 
 For a focused Feature walkthrough, run `dataset_mf_feature_gql`. It queries
 decisions and dependencies alongside the separate `marks` graph, then repeats
-the queries on the verified saved stage. Mark graph `struct_id` identifies its
-owning Feature by name; it is not a graph link between the two views. These
+the queries on the verified saved stage. Each `featstruct_id` matches the owning
+Feature’s `feature_id` within this scope. These
 records do not contain the executable Feature expressions.
 
 The Model Component defines the `form` subgraph of the Model Mark. ModelFrames
@@ -134,10 +138,11 @@ reconstructs Model and delegates to that definition through the query API. Its M
 attributes, permitted meanings, declared relations and taxonomy sorts are Nodes.
 `HAS_ATTRIBUTE`, `ALLOWS`, `HAS_RELATION`, `HAS_SORT` and `SUBTYPE_OF` connect
 them. Agreement Objects retain their scope and left/right path properties;
-reading a declaration does not establish satisfaction by observations. Graph IDs
-are local to a single Model view; the Model node's `name` retains its ModelId.
-Model builds the Node and Link query tables from its Form. The separate
-`seed_and_essence` view reads the saved structures.
+reading a declaration does not establish satisfaction by observations. In shared views,
+Model IDs distinguish equal Form paths. The Model node's `name` retains its ModelId.
+Model builds the Node and Link query tables from its Form. The combined
+Plan view follows `SEED` and `USES` links from Model to Feature. The
+`force` property on `SEED` is `focus` or `axiom`.
 ModelFrames owns `from_materialization`, replacing the Model snapshot assembly
 previously in `folder.rs`. Run `dataset_mf_model_gql` for the walkthrough.
 
@@ -325,7 +330,7 @@ manifest written by `folder.rs`, not a serialization of `core/frame.rs`.
 There is no single `bf.parquet`, `mf.parquet`, or `lf.parquet`. Each level is
 persisted through its Component tables and its row in the per-stage
 `history/<stage>.instance.parquet` record. The matching
-`history/<stage>.concepts.parquet` records Component and image fingerprints.
+`history/<stage>.concepts.parquet` records Component, Seed history and image fingerprints.
 
 `core/schema.rs` defines selector-based `FeatureSchema` and `ModelSchema`;
 it is **not** the authority for the persisted `.frame` table schemas.
@@ -356,25 +361,29 @@ lives in `model/image_frames.rs` because the image is a history record.
 | `bf/node` | `node/frames.rs` | `properties`: the NodeColumn property table with an open schema for varying Feature columns |
 | `bf/link` | `link/frames.rs` | `computation`: serialized deferred Polars plan in a `bytes` column. Optional `properties`: the materialized LinkColumn property table. |
 | `bf/path` | `path/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
-| `mf/model` | `model/frames.rs` | `model`; `seed_input`, `seed_outside`, `seed_unknown`; `form_attributes`, `form_relations`, `form_sorts`; `structure_nodes`, `structure_edges` for seed and essence |
-| `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `mark_nodes`, `mark_edges` |
+| `mf/model` | `model/frames.rs` | `model`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
+| `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `featstruct_nodes`, `featstruct_edges` |
 | `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
+| `history/seed` | `feature/seed_frames.rs` | `state`, `seed_input`, `seed_outside`, `seed_unknown`, `featstruct_nodes`, `featstruct_edges` for carried or changed results |
 | `history/image` | `model/image_frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
 | `lf/corpus` | `corpus/frames.rs` | sources, documents, annotations, text, layer forms and tagsets |
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy `declarations` and `constraints` tables for retirement errors |
 | `lf/logic` | `logic/frames.rs` | logic, admitted modules, edges, refusals, formulas, proofs, assumptions |
 
 Query a saved stage with `FrameFolder::concept_frames` and the existing
-`ConceptFrames::query` API. Model's `seed_and_essence` view reads the saved Seed
-and Essence. Feature's `marks` view reads the saved marks by Feature name.
-Both expose `FeatStructNode` occurrences and the stored `key`, `index`, and
-`value` links. Reentrance IDs are preserved as properties scoped to a
-structure. Run `cargo run -p gds --example dataset_mf_feature_gql_saved_featstruct`
-to follow saved attribute links across the three-stage fixture.
+`ConceptFrames::query` API. Feature’s `marks` view exposes `FeatStructNode`
+occurrences and the `key`, `index`, and `value` links. Reentrance IDs are
+scoped to one FeatStruct. The [Directory walkthrough](DIRECTORY.md#where-does-the-seed-live)
+follows a stored Seed reference to its FeatStruct.
 
-The common node and edge schema for `FeatStruct` values is
-`FeatStructFrames::schemas()` in `feature/frames.rs`; Model uses it for seed and
-essence, Feature uses it for marks. `ModelFrames::schemas()`,
+A numbered stage records execution evidence under `history/seed`. An
+unchanged named Seed is read directly from its Feature. A stage can also
+begin with a FeatStruct carried from the preceding fit, and its result can
+unify several Features. The history stores these values when needed for
+replay. Standalone Components have no such history.
+
+`FeatStructFrames::schemas()` in `feature/frames.rs` defines the common
+node and edge encoding. `ModelFrames::schemas()`,
 `FeatureFrames::schemas()`, and `PlanFrames::schemas()` give the exact columns
 and Polars dtypes. The first part of each file describes what the rows mean.
 

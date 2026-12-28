@@ -31,7 +31,7 @@ fn inspect(
     ]); reader.name as reader, provider.name as provider, reader.status as decision);
     let marks = gql_return!(matching(node("parent").with_label("FeatStructNode"), [
         outgoing("r", node("value").with_label("FeatStructNode")).with_type("key"),
-    ]); parent.struct_id as feature, r.edge_label as attribute,
+    ]); parent.featstruct_id as feature, r.edge_label as attribute,
         value.kind as kind, value.text_value as value);
     let mut fingerprints = Vec::new();
     for (title, view, query) in [

@@ -105,6 +105,42 @@ Restoration has limits: a Plan containing raw-expression steps cannot be
 restored as a Feature-based Plan, and replay refuses Preview stages. The stage
 record being written last is not a claim of general transactional guarantees.
 
+## From Model Form through Language and back
+
+The Kernel can use an admitted Language Module to extend the next Model's
+Form. The [Feature inference example](../examples/logic_frame_feature_inference.rs)
+runs this cycle over three Corpus documents. With no arguments it inspects
+the saved fixture if readable. If the fixture is missing or incompatible,
+it runs both stages in a temporary Dataset and prints its location. To keep
+both stages in a folder of your choice, pass a fresh destination.
+
+```sh
+cargo run -p gds --example logic_frame_feature_inference -- --save ./animal-judgments
+```
+
+| Step | What the example does |
+|---|---|
+| Model.Form | The Form licenses `text` as a sort under `animal`. |
+| Features.FeatStruct | `Model::of_sort` and `as_feature` produce the mark `[text='dog']` and the Polars test `is_dog` from the same taxonomy. |
+| Language.Structure | `structure_from_feature("is_dog")` pairs the mark with the Boolean answer for each document in the realized Corpus. |
+| Language.Module | `structure.module("dogs")` retains the judgment and its Corpus witnesses. Logic checks admission. |
+| Model.Form | After reopening the Dataset, `then_from_module("dogs", …)` adds the flag `is_dog` to the next Form. The next Feature can now ask `[-is_dog]`. |
+
+The new flag permits **both** truth values. The first and third documents
+say `dog`, so only the second document answers true to `[-is_dog]`.
+
+Both `LogicFrame` and `ResumedLogic` expose `form_from_module(id)` to inspect
+the proposed Form without changing the current one. `then_from_module`
+applies it to a new stage. Ordinary `then` carries the existing Form unchanged.
+
+The [return check](../src/collections/dataset/logic_frame/form.rs) covers a
+direct Boolean row judgment from the current Fit. It requires a nonempty
+Corpus, a complete set of matching document witnesses and a single scalar
+test licensed by the Form. It compares each saved answer with the realized
+column and the FeatStruct's reading of the tested attribute by document ID.
+This checks the retained documents only. It establishes no universal law
+over future inputs. A conflicting attribute declaration is refused.
+
 ## Where GQL enters
 
 `core/frame.rs` imports the new BaseFrame `gql_ir::AstNode`, `GraphSources`,
@@ -209,8 +245,9 @@ tables and reopen after each change. These examples demonstrate analytical CRUD
 with explicit persistence. The two-file snapshots have no transaction spanning
 the pair.
 
-Use GQL to follow Component-owned relationships. Model's `form` and
-`seed_and_essence` views show the declarations and structural commitments.
+Use GQL to follow Component-owned relationships. Model’s `form` view
+shows declarations. The combined Plan view links Models to Features with
+`SEED` and `USES`.
 Feature's `dependencies` view follows the DAG between Features, and `marks`
 follows the nested attributes inside a mark. Plan's `definition` shows authored
 order. These views are read-only. Changes to the underlying modeling objects

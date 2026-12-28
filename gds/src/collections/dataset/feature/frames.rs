@@ -10,14 +10,13 @@
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `features` | one row per Feature: `position`, `name`, `modality`, `requirement`, `subject`, `status`, `ground` |
+//! | `features` | one row per Feature: `position`, `feature_id`, `name`, `modality`, `requirement`, `subject`, `status`, `ground` |
 //! | `dependencies` | the dependency DAG as `(node, above)` rows: a Feature and a Feature it reads a column from (`above` null if it reads none) |
-//! | `mark_nodes`, `mark_edges` | the marks as feature structures (a node and an edge table), each keyed by the `struct_id` of its Feature's name |
+//! | `featstruct_nodes`, `featstruct_edges` | the marks as FeatStructs (a node and an edge table), each keyed by the `featstruct_id` of its Feature ID |
 //!
-//! On read, Feature names connect the three kinds of records: the decision
-//! row, its dependency edges, and any mark. The driver checks the column
-//! schemas first, then checks order, names, decision codes, refusal grounds,
-//! mark structure, and the dependency DAG.
+//! Feature IDs join Model links to the owning Feature and its FeatStruct.
+//! Output names connect the Feature to its dependencies. The driver checks
+//! column schemas, order, IDs, names, decisions, FeatStructs and the DAG.
 //!
 //! For inspection, GQL's `dependencies` view follows links between Features.
 //! The `marks` view follows links inside each saved mark. Those links encode
@@ -41,8 +40,8 @@ use super::component::dependency_sources;
 
 const FEATURES: &str = "features";
 const DEPENDENCIES: &str = "dependencies";
-const MARK_NODES: &str = "mark_nodes";
-const MARK_EDGES: &str = "mark_edges";
+const FEATSTRUCT_NODES: &str = "featstruct_nodes";
+const FEATSTRUCT_EDGES: &str = "featstruct_edges";
 
 // ---------------------------------------------------------------------------
 // The Feature Concept driver
@@ -52,6 +51,7 @@ const MARK_EDGES: &str = "mark_edges";
 /// the Feature fared: `admitted`, or the reason it was refused with its ground.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeatureEntry {
+    pub feature_id: String,
     pub name: String,
     pub modality: String,
     pub requirement: String,
@@ -60,7 +60,7 @@ pub struct FeatureEntry {
     pub status: String,
     /// The ground of a refusal; null exactly when the Feature was admitted.
     pub ground: Option<String>,
-    pub mark: Option<FeatStruct>,
+    pub featstruct: Option<FeatStruct>,
 }
 
 /// What the `mf` Frame's Feature Concept holds at a stage: its Features in the order they were written, and the dependencies among them.
@@ -85,13 +85,44 @@ const REASONS: [&str; 6] = [
 ];
 
 impl FeatureFrames {
+    /// Combine declarations by Feature ID. Sharing a Feature requires the
+    /// same definition, admission and dependencies in every source.
+    pub fn merge(parts: impl IntoIterator<Item = Self>) -> Result<Self, FrameError> {
+        let mut features = Vec::new();
+        let mut ids = HashMap::new();
+        let mut dependencies = Graph::new();
+        for part in parts {
+            for entry in part.features {
+                let name = &entry.name;
+                let parents = part.dependencies.above(name);
+                if let Some(&index) = ids.get(&entry.feature_id) {
+                    if features[index] != entry || !dependencies.above(name).eq(parents) {
+                        return Err(FrameError::refused(Self::COMPONENT,
+                            format!("conflicting Feature `{}`", entry.feature_id)));
+                    }
+                    continue;
+                }
+                dependencies.add_node(name.clone());
+                for parent in parents {
+                    dependencies.add_edge(name.clone(), parent.clone())
+                        .map_err(|e| FrameError::refused(Self::COMPONENT, e.to_string()))?;
+                }
+                ids.insert(entry.feature_id.clone(), features.len());
+                features.push(entry);
+            }
+        }
+        let merged = Self { features, dependencies };
+        merged.frames()?;
+        Ok(merged)
+    }
+
     /// Capture the Feature objects and their admission/dependency state from a
     /// realized stage. The Component adapter owns this mapping, independently
     /// of where or whether the resulting Object Frames are saved.
     pub fn from_materialization(
         materialization: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
     ) -> Self {
-        use crate::collections::dataset::plan::prep::{StructureRequirement, Subject};
+        use crate::collections::dataset::plan::prep::{FeatStructRequirement, Subject};
         // Prepared modality belongs to the proposal. Admission records what
         // happened when this stage tried to run it on its actual input.
         let admission = materialization.admission();
@@ -101,16 +132,17 @@ impl FeatureFrames {
                     .unwrap_or_else(|| format!("feature-{index}"));
                 let refusal = admission.refused().iter().find(|refusal| refusal.feature == name);
                 FeatureEntry {
+                    feature_id: marked.feature.binding_id().unwrap_or(&name).to_owned(),
                     modality: format!("{:?}", marked.modality),
                     requirement: match marked.requirement {
-                        StructureRequirement::Required => "required",
-                        StructureRequirement::Optional => "optional",
+                        FeatStructRequirement::Required => "required",
+                        FeatStructRequirement::Optional => "optional",
                     }.to_string(),
                     subject: match marked.subject { Subject::Model => "model", Subject::Row => "row" }.to_string(),
                     status: refusal.map(|refusal| refusal.reason.as_str().to_string())
                         .unwrap_or_else(|| "admitted".to_string()),
                     ground: refusal.map(|refusal| refusal.ground.clone()),
-                    mark: marked.structure.clone(), name,
+                    featstruct: marked.featstruct.clone(), name,
                 }
             }).collect();
         Self { features, dependencies: materialization.meta_frame().dependencies().dag().clone() }
@@ -142,6 +174,7 @@ impl ConceptDriver for FeatureFrames {
                 FEATURES,
                 [
                     ("position", DataType::UInt64),
+                    ("feature_id", text()),
                     ("name", text()),
                     ("modality", text()),
                     ("requirement", text()),
@@ -152,7 +185,7 @@ impl ConceptDriver for FeatureFrames {
             ),
             FrameSchema::closed(DEPENDENCIES, [("node", text()), ("above", text())]),
         ];
-        schemas.extend(FeatStructFrames::schemas(MARK_NODES, MARK_EDGES));
+        schemas.extend(FeatStructFrames::schemas(FEATSTRUCT_NODES, FEATSTRUCT_EDGES));
         schemas
     }
 
@@ -161,7 +194,7 @@ impl ConceptDriver for FeatureFrames {
         let rows = &self.features;
         let marks: Vec<(&str, &FeatStruct)> = rows
             .iter()
-            .filter_map(|r| r.mark.as_ref().map(|m| (r.name.as_str(), m)))
+            .filter_map(|r| r.featstruct.as_ref().map(|m| (r.feature_id.as_str(), m)))
             .collect();
         let (nodes, edges) = FeatStructFrames::from_structs(marks).to_bases()?;
         let (dependencies, providers) = self.dependencies.edge_columns();
@@ -170,6 +203,7 @@ impl ConceptDriver for FeatureFrames {
                 FEATURES,
                 Table::new(c)
                     .positions("position", rows.len())
+                    .text("feature_id", rows.iter().map(|r| r.feature_id.as_str()))
                     .text("name", rows.iter().map(|r| r.name.clone()))
                     .text("modality", rows.iter().map(|r| r.modality.clone()))
                     .text("requirement", rows.iter().map(|r| r.requirement.clone()))
@@ -185,8 +219,8 @@ impl ConceptDriver for FeatureFrames {
                     .opt_text("above", providers)
                     .build_base()?,
             )
-            .with_base(MARK_NODES, nodes)
-            .with_base(MARK_EDGES, edges))
+            .with_base(FEATSTRUCT_NODES, nodes)
+            .with_base(FEATSTRUCT_EDGES, edges))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -196,10 +230,14 @@ impl ConceptDriver for FeatureFrames {
         let table = frames.rows(c, FEATURES)?;
         table.in_order("position")?;
         let names = table.distinct("name")?;
+        let ids = table.distinct("feature_id")?;
+        if ids.iter().any(String::is_empty) {
+            return Err(refused("empty Feature ID".into()));
+        }
         let (modalities, requirements) = (table.text("modality")?, table.text("requirement")?);
         let subjects = table.text("subject")?;
         let (statuses, grounds) = (table.text("status")?, table.opt_text("ground")?);
-        let marks = FeatStructFrames::read_named(frames, c, MARK_NODES, MARK_EDGES)?;
+        let marks = FeatStructFrames::read_named(frames, c, FEATSTRUCT_NODES, FEATSTRUCT_EDGES)?;
 
         // Each decision row names its optional mark. The two mark tables
         // can be empty even when the stage has Features.
@@ -226,22 +264,24 @@ impl ConceptDriver for FeatureFrames {
                 (_, Some(_)) => {}
             }
             let mark = marks
-                .get(name)
+                .get(&ids[row])
                 .map_err(|ground| refused(format!("the mark of `{name}`: {ground}")))?;
             features.push(FeatureEntry {
+                feature_id: ids[row].clone(),
                 name: name.clone(),
                 modality,
                 requirement,
                 subject,
                 status: status.clone(),
                 ground: grounds[row].clone(),
-                mark,
+                featstruct: mark,
             });
         }
-        let known: BTreeSet<&str> = names.iter().map(String::as_str).collect();
-        if let Some(stray) = marks.struct_ids().into_iter().find(|id| !known.contains(id.as_str())) {
+        let owners: BTreeSet<_> = ids.into_iter().collect();
+        if let Some(stray) = marks.featstruct_ids().into_iter().find(|id| !owners.contains(id)) {
             return Err(refused(format!("there is a mark for `{stray}`, which is not a Feature")));
         }
+        let known: BTreeSet<&str> = names.iter().map(String::as_str).collect();
         let rows = frames.rows(c, DEPENDENCIES)?;
         let dependencies =
             Graph::from_edge_rows(rows.text("node")?.into_iter().zip(rows.opt_text("above")?))
@@ -260,7 +300,7 @@ impl ConceptDriver for FeatureFrames {
         view: &str,
     ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
         if view == "marks" {
-            return FeatStructFrames::graph_sources(frames, Self::COMPONENT, MARK_NODES, MARK_EDGES);
+            return FeatStructFrames::graph_sources(frames, Self::COMPONENT, FEATSTRUCT_NODES, FEATSTRUCT_EDGES);
         }
         if view != "dependencies" {
             return Err(FrameError::refused(Self::COMPONENT, format!("unknown graph view `{view}`")));
@@ -273,13 +313,13 @@ impl ConceptDriver for FeatureFrames {
     }
 }
 
-// Shared FeatStruct encoding. Model also uses it for Seed and Essence.
-// Node IDs are local to one struct_id. Containment is stored as a tree of
+// Feature owns the FeatStruct encoding, including the history of carried FeatStructs.
+// Node IDs are local to one featstruct_id. Containment is stored as a tree of
 // occurrences, with reentrance IDs preserved on definition and reference nodes.
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeatStructNodeRow {
-    pub struct_id: String,
+    pub featstruct_id: String,
     pub node_id: u64,
     pub kind: String,
     pub text_value: Option<String>,
@@ -324,7 +364,7 @@ impl FeatStructNodeFrame {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FeatStructEdgeRow {
-    pub struct_id: String,
+    pub featstruct_id: String,
     pub parent_node_id: u64,
     pub edge_kind: String,
     pub edge_label: Option<String>,
@@ -371,10 +411,10 @@ pub struct FeatStructDecomposition {
 }
 
 impl FeatStructDecomposition {
-    pub fn from_featstruct(struct_id: impl Into<String>, value: &FeatStruct) -> Self {
-        let struct_id = struct_id.into();
+    pub fn from_featstruct(featstruct_id: impl Into<String>, value: &FeatStruct) -> Self {
+        let featstruct_id = featstruct_id.into();
         let mut builder = FeatStructBuilder {
-            struct_id,
+            featstruct_id,
             next_node_id: 1,
             nodes: Vec::new(),
             edges: Vec::new(),
@@ -389,7 +429,7 @@ impl FeatStructDecomposition {
 }
 
 struct FeatStructBuilder {
-    struct_id: String,
+    featstruct_id: String,
     next_node_id: u64,
     nodes: Vec<FeatStructNodeRow>,
     edges: Vec<FeatStructEdgeRow>,
@@ -406,7 +446,7 @@ impl FeatStructBuilder {
         match value {
             FeatStruct::Dict(dict) => {
                 let parent_id = self.push_auto_node(FeatStructNodeRow {
-                    struct_id: self.struct_id.clone(),
+                    featstruct_id: self.featstruct_id.clone(),
                     node_id: 0,
                     kind: "dict".to_string(),
                     text_value: None,
@@ -420,7 +460,7 @@ impl FeatStructBuilder {
                 for (key, child_value) in dict {
                     let child_id = self.push_value(child_value);
                     self.edges.push(FeatStructEdgeRow {
-                        struct_id: self.struct_id.clone(),
+                        featstruct_id: self.featstruct_id.clone(),
                         parent_node_id: parent_id,
                         edge_kind: "key".to_string(),
                         edge_label: Some(key.clone()),
@@ -432,7 +472,7 @@ impl FeatStructBuilder {
             }
             FeatStruct::List(values) => {
                 let parent_id = self.push_auto_node(FeatStructNodeRow {
-                    struct_id: self.struct_id.clone(),
+                    featstruct_id: self.featstruct_id.clone(),
                     node_id: 0,
                     kind: "list".to_string(),
                     text_value: None,
@@ -446,7 +486,7 @@ impl FeatStructBuilder {
                 for (index, child_value) in values.iter().enumerate() {
                     let child_id = self.push_value(child_value);
                     self.edges.push(FeatStructEdgeRow {
-                        struct_id: self.struct_id.clone(),
+                        featstruct_id: self.featstruct_id.clone(),
                         parent_node_id: parent_id,
                         edge_kind: "index".to_string(),
                         edge_label: None,
@@ -462,7 +502,7 @@ impl FeatStructBuilder {
     fn push_value(&mut self, value: &FeatValue) -> u64 {
         match value {
             FeatValue::Text(v) => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "text".to_string(),
                 text_value: Some(v.clone()),
@@ -474,7 +514,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::Number(v) => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "number".to_string(),
                 text_value: None,
@@ -486,7 +526,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::Bool(v) => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "bool".to_string(),
                 text_value: None,
@@ -498,7 +538,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::Null => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "null".to_string(),
                 text_value: None,
@@ -510,7 +550,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::Empty => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "empty".to_string(),
                 text_value: None,
@@ -522,7 +562,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::Variable(name) => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "variable".to_string(),
                 text_value: None,
@@ -534,7 +574,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::BytesRange { start, end } => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "bytes-range".to_string(),
                 text_value: None,
@@ -546,7 +586,7 @@ impl FeatStructBuilder {
                 reentrance_id: None,
             }),
             FeatValue::Reentrant(id) => self.push_auto_node(FeatStructNodeRow {
-                struct_id: self.struct_id.clone(),
+                featstruct_id: self.featstruct_id.clone(),
                 node_id: 0,
                 kind: "reentrant".to_string(),
                 text_value: None,
@@ -559,7 +599,7 @@ impl FeatStructBuilder {
             }),
             FeatValue::ReentranceDef { id, value } => {
                 let parent_id = self.push_auto_node(FeatStructNodeRow {
-                    struct_id: self.struct_id.clone(),
+                    featstruct_id: self.featstruct_id.clone(),
                     node_id: 0,
                     kind: "reentrance-def".to_string(),
                     text_value: None,
@@ -572,7 +612,7 @@ impl FeatStructBuilder {
                 });
                 let child_id = self.push_value(value);
                 self.edges.push(FeatStructEdgeRow {
-                    struct_id: self.struct_id.clone(),
+                    featstruct_id: self.featstruct_id.clone(),
                     parent_node_id: parent_id,
                     edge_kind: "value".to_string(),
                     edge_label: None,
@@ -584,7 +624,7 @@ impl FeatStructBuilder {
             FeatValue::Struct(inner) => self.push_struct(inner),
             FeatValue::List(values) => {
                 let parent_id = self.push_auto_node(FeatStructNodeRow {
-                    struct_id: self.struct_id.clone(),
+                    featstruct_id: self.featstruct_id.clone(),
                     node_id: 0,
                     kind: "value-list".to_string(),
                     text_value: None,
@@ -598,7 +638,7 @@ impl FeatStructBuilder {
                 for (index, child_value) in values.iter().enumerate() {
                     let child_id = self.push_value(child_value);
                     self.edges.push(FeatStructEdgeRow {
-                        struct_id: self.struct_id.clone(),
+                        featstruct_id: self.featstruct_id.clone(),
                         parent_node_id: parent_id,
                         edge_kind: "index".to_string(),
                         edge_label: None,
@@ -628,7 +668,7 @@ impl FeatStructBuilder {
 // ---------------------------------------------------------------------------
 
 impl FeatStructDecomposition {
-    /// The feature structure these rows describe: the inverse of [`FeatStructDecomposition::from_featstruct`]. The rows are
+    /// The FeatStruct these rows describe: the inverse of [`FeatStructDecomposition::from_featstruct`]. The rows are
     /// *checked*, not trusted: a refused decomposition says why (a node with two parents, an unreachable node, an index
     /// gap, a leaf missing its value, an edge of the wrong kind for its parent).
     pub fn to_featstruct(&self) -> Result<FeatStruct, String> {
@@ -662,7 +702,7 @@ impl FeatStructDecomposition {
             children,
             visited: 0,
         };
-        let root = reader.structure(self.root_node_id)?;
+        let root = reader.featstruct(self.root_node_id)?;
         if reader.visited != self.nodes.len() {
             return Err(format!(
                 "{} of {} nodes are not reachable from the root",
@@ -710,14 +750,14 @@ impl<'a> Reader<'a> {
         Ok(values)
     }
 
-    /// A structure (a dict or a list node), counting the visit.
-    fn structure(&mut self, id: u64) -> Result<FeatStruct, String> {
+    /// A FeatStruct (a dict or a list node), counting the visit.
+    fn featstruct(&mut self, id: u64) -> Result<FeatStruct, String> {
         let kind = self.node(id).kind.clone();
-        self.structure_of(id, &kind)
+        self.featstruct_of(id, &kind)
     }
 
-    /// The structure at `id`, whose node has been visited already.
-    fn structure_of(&mut self, id: u64, kind: &str) -> Result<FeatStruct, String> {
+    /// The FeatStruct at `id`, whose node has been visited already.
+    fn featstruct_of(&mut self, id: u64, kind: &str) -> Result<FeatStruct, String> {
         match kind {
             "dict" => {
                 let mut dict = FeatDict::new();
@@ -734,7 +774,7 @@ impl<'a> Reader<'a> {
                 Ok(FeatStruct::Dict(dict))
             }
             "list" => Ok(FeatStruct::List(self.indexed(id)?)),
-            other => Err(format!("node {id}: `{other}` is not a structure")),
+            other => Err(format!("node {id}: `{other}` is not a FeatStruct")),
         }
     }
 
@@ -791,19 +831,18 @@ impl<'a> Reader<'a> {
                     other => Err(format!("node {id}: a reentrance-def has {} values, not one", other.len())),
                 }
             }
-            "dict" | "list" => Ok(FeatValue::Struct(self.structure_of(id, &row.kind)?)),
+            "dict" | "list" => Ok(FeatValue::Struct(self.featstruct_of(id, &row.kind)?)),
             "value-list" => Ok(FeatValue::List(self.indexed(id)?)),
             other => Err(format!("node {id}: `{other}` is not a kind of node")),
         }
     }
 }
 
-/// The decompositions of several feature structures, as two DataFrames: `nodes` and `edges`, each row keyed by the `struct_id` of the
-/// structure it belongs to. A tree (reentrance stays as `reentrance-def` and `reentrant` nodes, joined on `reentrance_id`), so the
+/// The decompositions of several FeatStructs, as two DataFrames: `nodes` and `edges`, each row keyed by the `featstruct_id` of the
+/// FeatStruct it belongs to. A tree (reentrance stays as `reentrance-def` and `reentrant` nodes, joined on `reentrance_id`), so the
 /// round trip is exact by construction and a Polars join recovers the sharing.
 /// Packs several FeatStructs into a pair of node and edge tables.
-/// The caller assigns each structure a key. Feature uses its name, and
-/// Model uses `seed` or `essence`.
+/// Feature keys its FeatStruct by Feature ID. History keys carried values by their role.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FeatStructFrames {
     nodes: FeatStructNodeFrame,
@@ -812,7 +851,7 @@ pub struct FeatStructFrames {
 
 impl FeatStructFrames {
     /// Project the stored structural edges. Reentrance IDs remain properties
-    /// on their saved occurrences, scoped by the structure ID.
+    /// on their saved occurrences, scoped by the FeatStruct ID.
     pub(crate) fn graph_sources(
         frames: &ConceptFrames,
         concept: &str,
@@ -832,9 +871,9 @@ impl FeatStructFrames {
         let id = |node: &str| {
             concat_str(
                 &[
-                    col("struct_id").str().len_bytes().cast(DataType::String),
+                    col("featstruct_id").str().len_bytes().cast(DataType::String),
                     lit(":"),
-                    col("struct_id"),
+                    col("featstruct_id"),
                     lit(":"),
                     col(node).cast(DataType::String),
                 ],
@@ -858,7 +897,7 @@ impl FeatStructFrames {
         ))
     }
 
-    /// The frames of these structures, each under its own `struct_id`.
+    /// The frames of these FeatStructs, each under its own `featstruct_id`.
     pub fn from_structs<'a>(structs: impl IntoIterator<Item = (&'a str, &'a FeatStruct)>) -> Self {
         let mut out = Self::default();
         for (id, value) in structs {
@@ -873,24 +912,24 @@ impl FeatStructFrames {
         out
     }
 
-    /// The `struct_id`s present, in the order their first node appears.
-    pub fn struct_ids(&self) -> Vec<String> {
+    /// The `featstruct_id`s present, in the order their first node appears.
+    pub fn featstruct_ids(&self) -> Vec<String> {
         let mut ids: Vec<String> = Vec::new();
         for row in self.nodes.rows() {
-            if !ids.contains(&row.struct_id) {
-                ids.push(row.struct_id.clone());
+            if !ids.contains(&row.featstruct_id) {
+                ids.push(row.featstruct_id.clone());
             }
         }
         ids
     }
 
-    /// The structure stored under `struct_id`, if there is one. Refused if its rows are not a well-formed tree.
-    pub fn get(&self, struct_id: &str) -> Result<Option<FeatStruct>, String> {
+    /// The FeatStruct stored under `featstruct_id`, if there is one. Refused if its rows are not a well-formed tree.
+    pub fn get(&self, featstruct_id: &str) -> Result<Option<FeatStruct>, String> {
         let nodes: Vec<FeatStructNodeRow> = self
             .nodes
             .rows()
             .iter()
-            .filter(|row| row.struct_id == struct_id)
+            .filter(|row| row.featstruct_id == featstruct_id)
             .cloned()
             .collect();
         if nodes.is_empty() {
@@ -900,7 +939,7 @@ impl FeatStructFrames {
             .edges
             .rows()
             .iter()
-            .filter(|row| row.struct_id == struct_id)
+            .filter(|row| row.featstruct_id == featstruct_id)
             .cloned()
             .collect();
         // The root is the node nothing points at; `from_featstruct` numbers it first.
@@ -925,7 +964,7 @@ impl FeatStructFrames {
             FrameSchema::closed(
                 nodes_name,
                 [
-                    ("struct_id", text()),
+                    ("featstruct_id", text()),
                     ("node_id", DataType::UInt64),
                     ("kind", text()),
                     ("text_value", text()),
@@ -940,7 +979,7 @@ impl FeatStructFrames {
             FrameSchema::closed(
                 edges_name,
                 [
-                    ("struct_id", text()),
+                    ("featstruct_id", text()),
                     ("parent_node_id", DataType::UInt64),
                     ("edge_kind", text()),
                     ("edge_label", text()),
@@ -951,17 +990,17 @@ impl FeatStructFrames {
         ]
     }
 
-    /// The two feature structure tables as BaseFrames.
+    /// The two FeatStruct tables as BaseFrames.
     pub fn to_bases(&self) -> Result<(BaseFrame, BaseFrame), FrameError> {
         let (nodes, edges) = self.tables();
         Ok((nodes.build_base()?, edges.build_base()?))
     }
 
     fn tables(&self) -> (Table, Table) {
-        let c = "feature structure";
+        let c = "FeatStruct";
         let nodes = self.nodes.rows();
         let nodes = Table::new(c)
-            .text("struct_id", nodes.iter().map(|r| r.struct_id.clone()))
+            .text("featstruct_id", nodes.iter().map(|r| r.featstruct_id.clone()))
             .u64("node_id", nodes.iter().map(|r| r.node_id).collect())
             .text("kind", nodes.iter().map(|r| r.kind.clone()))
             .opt_text("text_value", nodes.iter().map(|r| r.text_value.clone()).collect())
@@ -973,7 +1012,7 @@ impl FeatStructFrames {
             .opt_u64("reentrance_id", nodes.iter().map(|r| r.reentrance_id).collect());
         let edges = self.edges.rows();
         let edges = Table::new(c)
-            .text("struct_id", edges.iter().map(|r| r.struct_id.clone()))
+            .text("featstruct_id", edges.iter().map(|r| r.featstruct_id.clone()))
             .u64("parent_node_id", edges.iter().map(|r| r.parent_node_id).collect())
             .text("edge_kind", edges.iter().map(|r| r.edge_kind.clone()))
             .opt_text("edge_label", edges.iter().map(|r| r.edge_label.clone()).collect())
@@ -993,13 +1032,13 @@ impl FeatStructFrames {
 
     fn from_rows(n: Rows<'_>, e: Rows<'_>) -> Result<Self, FrameError> {
         let mut out = Self::default();
-        let (struct_id, node_id, kind) = (n.text("struct_id")?, n.u64("node_id")?, n.text("kind")?);
+        let (featstruct_id, node_id, kind) = (n.text("featstruct_id")?, n.u64("node_id")?, n.text("kind")?);
         let (text, number, boolean) = (n.opt_text("text_value")?, n.opt_i64("number_value")?, n.opt_bool("bool_value")?);
         let (start, end) = (n.opt_u64("range_start")?, n.opt_u64("range_end")?);
         let (variable, reentrance) = (n.opt_text("variable")?, n.opt_u64("reentrance_id")?);
         for row in 0..n.len() {
             out.nodes.push(FeatStructNodeRow {
-                struct_id: struct_id[row].clone(),
+                featstruct_id: featstruct_id[row].clone(),
                 node_id: node_id[row],
                 kind: kind[row].clone(),
                 text_value: text[row].clone(),
@@ -1011,11 +1050,15 @@ impl FeatStructFrames {
                 reentrance_id: reentrance[row],
             });
         }
-        let (struct_id, parent, kind) = (e.text("struct_id")?, e.u64("parent_node_id")?, e.text("edge_kind")?);
+        let (featstruct_id, parent, kind) = (e.text("featstruct_id")?, e.u64("parent_node_id")?, e.text("edge_kind")?);
         let (label, index, child) = (e.opt_text("edge_label")?, e.opt_u64("edge_index")?, e.u64("child_node_id")?);
+        let owners: BTreeSet<_> = out.nodes.rows().iter().map(|node| node.featstruct_id.as_str()).collect();
+        if let Some(id) = featstruct_id.iter().find(|id| !owners.contains(id.as_str())) {
+            return Err(FrameError::refused("feature", format!("edge for missing FeatStruct `{id}`")));
+        }
         for row in 0..e.len() {
             out.edges.push(FeatStructEdgeRow {
-                struct_id: struct_id[row].clone(),
+                featstruct_id: featstruct_id[row].clone(),
                 parent_node_id: parent[row],
                 edge_kind: kind[row].clone(),
                 edge_label: label[row].clone(),
@@ -1067,7 +1110,7 @@ mod tests {
             .any(|node| node.kind == "reentrance-def"));
     }
 
-    /// A structure with every kind of value.
+    /// A FeatStruct with every kind of value.
     fn rich() -> FeatStruct {
         let mut inner = FeatDict::new();
         inner.insert("num".to_string(), FeatValue::text("sg"));
@@ -1110,17 +1153,17 @@ mod tests {
     }
 
     #[test]
-    fn several_structures_share_two_baseframes_and_come_back_by_their_struct_id() {
+    fn several_featstructs_share_two_baseframes_and_come_back_by_their_featstruct_id() {
         let (one, two) = (rich(), FeatStruct::Dict(FeatDict::new()));
         let frames = FeatStructFrames::from_structs([("seed", &one), ("essence", &two)]);
         let (nodes, edges) = frames.to_bases().expect("baseframes");
         let frames = ConceptFrames::new().with_base("n", nodes).with_base("e", edges);
         for schema in FeatStructFrames::schemas("n", "e") {
-            frames.require("feature structure", &schema).expect("the declared shape");
+            frames.require("FeatStruct", &schema).expect("the declared shape");
         }
-        let back = FeatStructFrames::read_named(&frames, "feature structure", "n", "e")
+        let back = FeatStructFrames::read_named(&frames, "FeatStruct", "n", "e")
             .expect("read back");
-        assert_eq!(back.struct_ids(), ["seed", "essence"]);
+        assert_eq!(back.featstruct_ids(), ["seed", "essence"]);
         assert_eq!(back.get("seed").unwrap(), Some(one));
         assert_eq!(back.get("essence").unwrap(), Some(two));
         assert_eq!(back.get("absent").unwrap(), None);
@@ -1174,13 +1217,14 @@ mod tests {
 
     fn entry(name: &str, status: &str, ground: Option<&str>, mark: Option<FeatStruct>) -> FeatureEntry {
         FeatureEntry {
+            feature_id: name.to_string(),
             name: name.to_string(),
             modality: if mark.is_some() { "Necessary" } else { "Contingent" }.to_string(),
             requirement: "optional".to_string(),
             subject: "model".to_string(),
             status: status.to_string(),
             ground: ground.map(str::to_string),
-            mark,
+            featstruct: mark,
         }
     }
 
@@ -1210,7 +1254,7 @@ mod tests {
         let before = features();
         assert_eq!(
             before.frames().expect("frames").names().collect::<Vec<_>>(),
-            ["features", "dependencies", "mark_nodes", "mark_edges"]
+            ["features", "dependencies", "featstruct_nodes", "featstruct_edges"]
         );
         let after = round_trip(&before);
         assert_eq!(after.features, before.features);
@@ -1218,7 +1262,7 @@ mod tests {
         assert_eq!(after.refusals(), [("ghost", "unrealizable", "no such column")]);
         // A changed mark is another fingerprint.
         let mut other = features();
-        other.features[1].mark = Some(mark("pl"));
+        other.features[1].featstruct = Some(mark("pl"));
         assert_ne!(other.fingerprint().unwrap(), before.fingerprint().unwrap());
         // No Features at all is still frames.
         let none = FeatureFrames {
@@ -1243,7 +1287,7 @@ mod tests {
         assert_eq!(result.node().property("feature").unwrap().str().unwrap().get(0), Some("long"));
         assert_eq!(result.node().property("dependency").unwrap().str().unwrap().get(0), Some("chars"));
         assert_eq!(frames.fingerprint(), fingerprint);
-        assert_eq!(FeatureFrames::from_frames(&frames).unwrap().features[1].mark, before.features[1].mark);
+        assert_eq!(FeatureFrames::from_frames(&frames).unwrap().features[1].featstruct, before.features[1].featstruct);
         assert!(frames.query::<FeatureFrames>("unknown", query.clone(), None).unwrap_err().ground().contains("unknown graph view"));
         let bad = frames.replacing(FEATURES, frames.get(FEATURES).unwrap().with_columns(&[lit("invalid").alias("status")]).unwrap());
         assert!(bad.query::<FeatureFrames>("dependencies", query, None).is_err());
@@ -1302,12 +1346,12 @@ mod tests {
         stray_dependency.dependencies = Graph::from_edges([("long".to_string(), "nowhere".to_string())]).unwrap();
         assert!(stray_dependency.frames().unwrap_err().ground().contains("`nowhere`, which is not a Feature"));
 
-        // A mark for a Feature that is not there: rename the Feature in `features` only.
+        // The ID, rather than the display name, owns the FeatStruct.
         let frames = features().frames().expect("frames");
         let renamed = frames
             .get("features")
             .unwrap()
-            .with_columns(&[when(col("name").eq(lit("long"))).then(lit("short")).otherwise(col("name")).alias("name")])
+            .with_columns(&[when(col("feature_id").eq(lit("long"))).then(lit("short")).otherwise(col("feature_id")).alias("feature_id")])
             .unwrap();
         assert!(refusal::<FeatureFrames>(&frames.replacing("features", renamed)).contains("which is not a Feature"));
     }

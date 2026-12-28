@@ -29,8 +29,8 @@ use crate::collections::dataset::logic::{
 use crate::collections::dataset::meta_frame::{
     MetaFrame, MetaFrameError, MetaFrameMaterialization, StageRecord,
 };
-use crate::collections::dataset::plan::prep::JudgmentInput;
-use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::plan::prep::{JudgmentInput, Subject};
+use crate::collections::dataset::model::{MeaningSchema, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::form::program::ProgramFeature;
 
@@ -451,7 +451,7 @@ impl<BF, MF> LogicFrame<BF, MF> {
         let featstruct = realized
             .meta_frame()
             .judgment(feature)
-            .and_then(|prepared| prepared.structure.clone());
+            .and_then(|prepared| prepared.featstruct.clone());
         Ok(Structure::from_realized_feature(featstruct, judgment, selection))
     }
 
@@ -654,6 +654,43 @@ impl LogicFrame<BaseFrame, MetaFrame> {
             .and_then(|record| record.essence.as_ref())
     }
 
+    /// Extend a copy of this Model's Form with the Boolean attribute provided
+    /// by an admitted, witnessed row judgment. Leaves this stage unchanged.
+    pub fn form_from_module(&self, id: &str) -> Result<MeaningSchema, LogicFrameError> {
+        let stage = self.realized().ok_or(LogicFrameError::MissingMaterialization)?;
+        if stage.mode() != EvalMode::Fit {
+            return Err(LogicFrameError::FeatureBridge("a complete Fit stage is required".into()));
+        }
+        let meta = stage.meta_frame();
+        super::form_from_module(
+            id, &self.logic, &self.corpus, stage.base_ref().node(), meta.model_anchor(), meta.schema(),
+            |name| {
+                let mark = meta.judgment(name)?;
+                if mark.subject != Subject::Row || !stage.admission().is_admitted(name)
+                    || !mark.feature.added_columns().iter().any(|column| column == name)
+                {
+                    return None;
+                }
+                mark.featstruct.as_ref()
+            },
+        )
+    }
+
+    /// Apply the returned Form before judging the next stage's Features.
+    pub fn then_from_module(
+        &self,
+        id: &str,
+        spec: ModelSpec,
+        marks: Vec<JudgmentInput>,
+        plan: impl FnOnce(Plan) -> Plan,
+        env: &PlanEnv,
+        mode: EvalMode,
+    ) -> Result<Self, LogicFrameError> {
+        let form = self.form_from_module(id)?;
+        let stage = self.realized().ok_or(LogicFrameError::MissingMaterialization)?;
+        self.advance(stage.then(spec, marks, plan)?.with_schema(form), env, mode)
+    }
+
     /// The closure step: this appearance is the source of the next MetaFrame, the next Model begins
     /// from the essence this stage evidenced and carries the Form and seed force.
     /// The Corpus follows the new appearance. The Language modules are carried and the Logic admits them again against
@@ -671,6 +708,10 @@ impl LogicFrame<BaseFrame, MetaFrame> {
             .realized()
             .ok_or(LogicFrameError::MissingMaterialization)?
             .then(spec, marks, plan)?;
+        self.advance(next, env, mode)
+    }
+
+    fn advance(&self, next: MetaFrame, env: &PlanEnv, mode: EvalMode) -> Result<Self, LogicFrameError> {
         Ok(Self::realize(
             self.corpus.clone(),
             self.layers.clone(),

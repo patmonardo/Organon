@@ -2,8 +2,10 @@
 
 Open [Schema](http://127.0.0.1:3387/) to see the fields of a type alongside
 the Form of its saved Model. Open [Models](http://127.0.0.1:3387/models)
-to read the stored Model rows together. Select an ID to inspect the type,
-its Features and its Plan. **Check** asks Rust whether a mark fits the Form.
+to read one shared Model table. The Form, Feature and Plan tables are shared
+across the Dataset. Select a Model ID to inspect its type and follow the links. The Seed links to the Model’s Feature reference
+and to the Feature’s saved FeatStruct. **Check** asks Rust whether a
+FeatStruct fits the Form.
 
 The TypeScript app opens one [Directory Dataset](../../../gds/doc/DIRECTORY.md)
 through the Rust Node addon. It reads the BaseFrame on first use and reads

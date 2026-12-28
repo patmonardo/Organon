@@ -124,10 +124,10 @@ pub struct PreparedFeature {
     pub feature: Feature,
     /// Partial structural content to check under the Form. This is not the
     /// Feature's Mark or its complete representation.
-    pub structure: Option<FeatStruct>,
+    pub featstruct: Option<FeatStruct>,
     /// Whether the model required the mark; kept so Box 1 can run again under a
     /// different Form.
-    pub requirement: StructureRequirement,
+    pub requirement: FeatStructRequirement,
     /// What the mark is said of (see [`Subject`]).
     pub subject: Subject,
     pub modality: Modality,
@@ -142,6 +142,9 @@ pub struct ModelEssence {
     pub spec: ModelSpec,
     /// The essence the model began with, before any Feature's mark.
     pub seed: Option<FeatStruct>,
+    /// The named Feature that supplied the initial mark, if explicitly bound.
+    /// A carried result can instead be the unification of several marks.
+    pub seed_feature: Option<String>,
     /// What the seed asserts of the rows ([`SeedForce`]).
     pub seed_force: SeedForce,
     /// The accumulated [`FeatStruct`] obtained by unifying the model's seed
@@ -158,7 +161,7 @@ impl ModelEssence {
     pub(crate) fn judgment_inputs(&self) -> impl Iterator<Item = JudgmentInput> + '_ {
         self.features.iter().map(|marked| JudgmentInput {
             feature: marked.feature.clone(),
-            structure: marked.structure.clone(),
+            featstruct: marked.featstruct.clone(),
             requirement: marked.requirement,
             subject: marked.subject,
             provenance: marked.provenance.clone(),
@@ -197,7 +200,7 @@ pub enum PreparationError {
 /// that fail to unify still produce [`Modality::Impossible`] (we do not abort
 /// preparation — the impossibility is reported and Box 3 records it).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum StructureRequirement {
+pub enum FeatStructRequirement {
     Required,
     Optional,
 }
@@ -229,8 +232,8 @@ pub enum Subject {
 pub struct JudgmentInput {
     pub feature: Feature,
     /// Partial structural content to check under the Form.
-    pub structure: Option<FeatStruct>,
-    pub requirement: StructureRequirement,
+    pub featstruct: Option<FeatStruct>,
+    pub requirement: FeatStructRequirement,
     /// What the mark is said of; [`Subject::Model`] unless set.
     pub subject: Subject,
     pub provenance: Option<MediatorProvenance>,
@@ -240,28 +243,28 @@ impl JudgmentInput {
     pub fn contingent(feature: Feature) -> Self {
         Self {
             feature,
-            structure: None,
-            requirement: StructureRequirement::Optional,
+            featstruct: None,
+            requirement: FeatStructRequirement::Optional,
             subject: Subject::Model,
             provenance: None,
         }
     }
 
-    pub fn optional(feature: Feature, structure: FeatStruct) -> Self {
+    pub fn optional(feature: Feature, featstruct: FeatStruct) -> Self {
         Self {
             feature,
-            structure: Some(structure),
-            requirement: StructureRequirement::Optional,
+            featstruct: Some(featstruct),
+            requirement: FeatStructRequirement::Optional,
             subject: Subject::Model,
             provenance: None,
         }
     }
 
-    pub fn required(feature: Feature, structure: FeatStruct) -> Self {
+    pub fn required(feature: Feature, featstruct: FeatStruct) -> Self {
         Self {
             feature,
-            structure: Some(structure),
-            requirement: StructureRequirement::Required,
+            featstruct: Some(featstruct),
+            requirement: FeatStructRequirement::Required,
             subject: Subject::Model,
             provenance: None,
         }
@@ -281,16 +284,16 @@ impl JudgmentInput {
 
 /// Prepare a model for Box 2 execution.
 ///
-/// Walks `features` in order. For each Feature, unifies its optional structure
+/// Walks `features` in order. For each Feature, unifies its optional FeatStruct
 /// against the running accumulated essence (seeded by `seed_constraints`) and
 /// stamps the feature with the resulting [`Modality`]:
 ///
-/// - **No structure** → [`Modality::Contingent`].
-/// - **Structure unifies, was already entailed** (no-op unification) →
+/// - **No FeatStruct** → [`Modality::Contingent`].
+/// - **FeatStruct unifies, was already entailed** (no-op unification) →
 ///   [`Modality::Necessary`].
-/// - **Structure unifies, adds new info** → [`Modality::Necessary`] if
+/// - **FeatStruct unifies, adds new info** → [`Modality::Necessary`] if
 ///   `requirement == Required`, else [`Modality::Contingent`].
-/// - **Structure fails to unify** → [`Modality::Impossible`].
+/// - **FeatStruct fails to unify** → [`Modality::Impossible`].
 ///
 /// Successful unifications update the accumulated essence; failed
 /// unifications leave it unchanged so subsequent features still resolve
@@ -384,6 +387,8 @@ pub enum PlanPreparationError {
     MissingFeatureName { index: usize },
     #[error("Feature name `{name}` is used more than once in this Model")]
     DuplicateFeatureName { name: String },
+    #[error("empty or repeated Feature ID `{id}`")]
+    InvalidFeatureId { id: String },
     #[error("{0}")]
     CyclicFeatures(DependencyCycle),
     #[error("model preparation failed: {0:?}")]
@@ -416,6 +421,7 @@ impl Plan {
             return Err(PlanPreparationError::MissingFeature);
         }
         let mut names = HashSet::new();
+        let mut ids = HashSet::new();
         for (index, marked) in essence.features.iter().enumerate() {
             let name = marked
                 .feature
@@ -426,6 +432,10 @@ impl Plan {
                 return Err(PlanPreparationError::DuplicateFeatureName {
                     name: name.to_string(),
                 });
+            }
+            let id = marked.feature.binding_id().unwrap_or(name);
+            if id.is_empty() || !ids.insert(id) {
+                return Err(PlanPreparationError::InvalidFeatureId { id: id.into() });
             }
         }
         let dependencies = self
@@ -450,14 +460,16 @@ impl Plan {
         force: SeedForce,
     ) -> Result<ModelEssence, PreparationError> {
         let marks = essence.judgment_inputs().collect();
-        prepare_model_forced(
+        let mut prepared = prepare_model_forced(
             essence.spec.clone(),
             essence.seed.clone(),
             force,
             marks,
             essence.model_provenance.clone(),
             schema,
-        )
+        )?;
+        prepared.seed_feature = essence.seed_feature.clone();
+        Ok(prepared)
     }
 }
 
@@ -478,7 +490,7 @@ fn prepare_model_inner(
     for fm in features {
         let JudgmentInput {
             feature,
-            structure: mark,
+            featstruct: mark,
             requirement,
             subject,
             provenance,
@@ -502,7 +514,7 @@ fn prepare_model_inner(
             report.push(derivation.clone());
             marked.push(PreparedFeature {
                 feature,
-                structure: mark,
+                featstruct: mark,
                 requirement,
                 subject,
                 modality: Modality::Unknown,
@@ -523,7 +535,7 @@ fn prepare_model_inner(
             deferred.push(marked.len());
             marked.push(PreparedFeature {
                 feature,
-                structure: mark,
+                featstruct: mark,
                 requirement,
                 subject,
                 modality: Modality::Contingent,
@@ -543,8 +555,8 @@ fn prepare_model_inner(
             // No accumulated essence yet: adopt the mark verbatim.
             (None, Some(m)) => {
                 let modality = match requirement {
-                    StructureRequirement::Required => Modality::Necessary,
-                    StructureRequirement::Optional => Modality::Contingent,
+                    FeatStructRequirement::Required => Modality::Necessary,
+                    FeatStructRequirement::Optional => Modality::Contingent,
                 };
                 (
                     modality,
@@ -570,8 +582,8 @@ fn prepare_model_inner(
                     ),
                     Some(unified) => {
                         let modality = match requirement {
-                            StructureRequirement::Required => Modality::Necessary,
-                            StructureRequirement::Optional => Modality::Contingent,
+                            FeatStructRequirement::Required => Modality::Necessary,
+                            FeatStructRequirement::Optional => Modality::Contingent,
                         };
                         (
                             modality,
@@ -594,7 +606,7 @@ fn prepare_model_inner(
 
         marked.push(PreparedFeature {
             feature,
-            structure: mark,
+            featstruct: mark,
             requirement,
             subject,
             modality,
@@ -608,7 +620,7 @@ fn prepare_model_inner(
     // varies by row must not decide which rows exist.
     for at in deferred {
         let name = marked[at].feature.name().map(|s| s.to_string());
-        let (modality, note) = match (&accumulated, &marked[at].structure) {
+        let (modality, note) = match (&accumulated, &marked[at].featstruct) {
             // A Model whose seed only names its focus does not rule a question out for contradicting it.
             (_, Some(_)) if seed_force == SeedForce::Focus => (
                 Modality::Contingent,
@@ -645,6 +657,7 @@ fn prepare_model_inner(
 
     Ok(ModelEssence {
         spec,
+        seed_feature: None,
         seed,
         seed_force,
         accumulated,

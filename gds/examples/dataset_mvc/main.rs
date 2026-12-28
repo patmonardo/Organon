@@ -158,7 +158,7 @@ fn inspect(dir: &Path) -> Result<()> {
                 .collect();
             let detail = feature
                 .ground
-                .or_else(|| feature.mark.as_ref().map(format_featstruct));
+                .or_else(|| feature.featstruct.as_ref().map(format_featstruct));
             print!("  {}  {}", feature.name, feature.status);
             if let Some(detail) = detail {
                 print!("  {detail}");

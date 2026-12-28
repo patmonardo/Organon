@@ -1,13 +1,13 @@
 import * as React from 'react';
 import type { ModelReading, RustReading } from './rust-directory';
 
-export function Type({ entry, reading, prefix }: {
-  entry: RustReading; reading?: ModelReading; prefix: string;
+export function Type({ entry, reading }: {
+  entry: RustReading; reading?: ModelReading;
 }) {
   const { selected, fields } = entry;
   const object = reading?.object;
   const check = object?.check;
-  const meta = prefix + '/schemas/MetaFrame/';
+  const meta = '/schemas/MetaFrame/';
   return <>
     <small>Type · {selected.path}</small>
     <h1>{selected.name}</h1>
@@ -23,16 +23,20 @@ export function Type({ entry, reading, prefix }: {
     {object && <>
       <h2>Model</h2>
       <p>{object.description}</p>
+      {object.seedFeature && <p>Seed · <a href={meta + 'model/model_features?view=data'}>{object.seedFeature}</a>
+        {' · '}{object.seedForce}{' · '}
+        <a href={meta + 'feature/featstruct_nodes?view=data'}><code>{object.seed}</code></a></p>}
       <nav className="siblings">
-        <a href={meta + 'model/model?view=data'}>Model record</a>
+        <a href="/models">Models</a>
         <a href={meta + 'model/form_attributes?view=data'}>Form</a>
+        <a href={meta + 'model/model_features?view=data'}>Model Features</a>
         <a href={meta + 'feature/features?view=data'}>Features</a>
-        <a href={meta + 'plan/steps?view=data'}>Plan</a>
+        <a href={meta + 'plan/steps?view=data'}>{object.planId ?? 'Plans'}</a>
       </nav>
       {object.attributes && <>
-        <h2>Check a mark</h2>
+        <h2>Check a FeatStruct</h2>
         <form action={selected.path} method="get">
-          <input name="mark" aria-label="Mark" defaultValue={reading.mark ?? object.seed ?? ''} maxLength={128} required autoComplete="off" />
+          <input name="mark" aria-label="FeatStruct" defaultValue={reading.mark ?? object.seed ?? ''} maxLength={128} required autoComplete="off" />
           <button>Check</button>
         </form>
         {check && ('error' in check ? <p role="alert">{check.error}</p> :

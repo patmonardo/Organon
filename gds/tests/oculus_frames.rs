@@ -116,6 +116,151 @@ fn explicit_handoff_preserves_the_query_path() -> Result<()> {
     Ok(())
 }
 
+mod module_form {
+    use super::*;
+    use gds::collections::dataframe::lit;
+    use gds::collections::dataset::{
+        core::FrameFolder,
+        feature::{parse_featstruct, Feature},
+        model::MeaningSchema,
+        plan::JudgmentInput,
+    };
+
+    fn form() -> MeaningSchema {
+        MeaningSchema::new().atoms("text", ["noun", "verb"])
+    }
+
+    fn classify(form: MeaningSchema, test: &'static str, mode: EvalMode) -> Result<LogicFrame> {
+        let corpus = Corpus::from_texts(&["noun", "verb"])?;
+        let feature = JudgmentInput::optional(
+            Feature::additive("is_noun", col("text").eq(lit(test))),
+            parse_featstruct("[text='noun']").unwrap(),
+        )
+        .of_each_row();
+        let meta = MetaFrame::build(
+            ModelSpec::features("tags"),
+            None,
+            vec![feature],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )?
+        .with_schema(form);
+        Ok(LogicFrame::open(corpus, meta, &PlanEnv::new(), mode)?)
+    }
+
+    fn next_feature() -> Vec<JudgmentInput> {
+        vec![JudgmentInput::optional(
+            Feature::additive("nominal", col("is_noun").eq(lit(true))),
+            parse_featstruct("[+is_noun]").unwrap(),
+        )
+        .of_each_row()]
+    }
+
+    #[test]
+    fn a_module_licenses_the_next_featstruct_live_and_after_reopening() -> Result<()> {
+        let mut frame = classify(form(), "noun", EvalMode::Fit)?;
+        let structure = frame.structure_from_feature("is_noun")?;
+        assert_eq!(
+            structure.featstruct(),
+            Some(&parse_featstruct("[text='noun']").unwrap())
+        );
+        let module = structure.module("nouns").unwrap();
+        assert!(frame.form_from_module("nouns").is_err());
+        assert!(frame.admit_modules(vec![module])?.is_empty());
+        let returned = frame.form_from_module("nouns")?;
+        assert_eq!(returned, form().flag("is_noun"));
+        assert_eq!(frame.dyad().determination().schema(), Some(&form()));
+
+        let spec = ModelSpec::features("phrases");
+        let env = PlanEnv::new();
+        let next = frame.then_from_module(
+            "nouns",
+            spec.clone(),
+            next_feature(),
+            |p| p,
+            &env,
+            EvalMode::Fit,
+        )?;
+        assert_eq!(next.lf_beginning(), frame.lf_end()?);
+        assert!(next.realized().unwrap().history_is_continuous());
+        let nominal = next.structure_from_feature("nominal")?;
+        assert_eq!(
+            nominal.feature_judgment().unwrap().values,
+            structure.feature_judgment().unwrap().values
+        );
+        assert!(next.form_from_module("nouns").is_err());
+
+        let dot = std::env::temp_dir().join(format!("module-form-{}", uuid::Uuid::new_v4()));
+        FrameFolder::open(&dot)?.write_logic_frame(&frame)?;
+        let folder = FrameFolder::open_existing(&dot)?;
+        folder.verify()?;
+        let saved = folder.resume_logic()?;
+        assert_eq!(saved.form_from_module("nouns")?, returned);
+        let mut second =
+            saved.then_from_module("nouns", spec, next_feature(), |p| p, &env, EvalMode::Fit)?;
+        assert_eq!(second.structure_from_feature("nominal")?, nominal);
+        assert_eq!(second.lf_end()?, next.lf_end()?);
+        let module = nominal.module("nominals").unwrap();
+        assert!(second.admit_modules(vec![module])?.is_empty());
+        assert_eq!(
+            second.form_from_module("nominals")?,
+            returned.clone().flag("nominal")
+        );
+        folder.write_logic_frame(&second)?;
+        folder.verify()?;
+        assert_eq!(folder.read_model(1)?.schema, Some(returned));
+        assert_eq!(
+            folder.resume_logic()?.form_from_module("nominals")?,
+            second.form_from_module("nominals")?
+        );
+        std::fs::remove_dir_all(dot)?;
+        Ok(())
+    }
+
+    #[test]
+    fn equal_counts_with_the_wrong_documents_cannot_extend_a_form() -> Result<()> {
+        let mut frame = classify(form(), "verb", EvalMode::Fit)?;
+        let module = frame
+            .structure_from_feature("is_noun")?
+            .module("nouns")
+            .unwrap();
+        assert!(frame.admit_modules(vec![module])?.is_empty());
+        let reason = frame.form_from_module("nouns").unwrap_err().to_string();
+        assert!(
+            reason.contains("disagrees") && reason.contains("doc/0"),
+            "{reason}"
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn partial_or_incompatible_judgments_cannot_redefine_a_form() -> Result<()> {
+        let mut frame = classify(form(), "noun", EvalMode::Fit)?;
+        let structure = frame.structure_from_feature("is_noun")?;
+        let subset = structure
+            .module_where("subset", |id| id == "doc/0")
+            .unwrap();
+        assert!(frame.admit_modules(vec![subset])?.is_empty());
+        assert!(frame
+            .form_from_module("subset")
+            .unwrap_err()
+            .to_string()
+            .contains("complete"));
+        let mut preview = classify(form(), "noun", EvalMode::Preview)?;
+        let module = structure.module("nouns").unwrap();
+        preview.admit_modules(vec![module.clone()])?;
+        assert!(preview
+            .form_from_module("nouns")
+            .unwrap_err()
+            .to_string()
+            .contains("Fit"));
+        let mut conflict = classify(form().number("is_noun"), "noun", EvalMode::Fit)?;
+        assert!(conflict.admit_modules(vec![module])?.is_empty());
+        let reason = conflict.form_from_module("nouns").unwrap_err().to_string();
+        assert!(reason.contains("incompatible"), "{reason}");
+        Ok(())
+    }
+}
+
 #[test]
 fn gql_can_inspect_a_logic_frame_without_advancing_it() -> Result<()> {
     let corpus = Corpus::from_texts(&["one", "four"])?;

@@ -2,21 +2,21 @@
 //! sources of the nine Oculus Components. Never replace the Directory graph.
 use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
-    base_frame::api::{BaseFrame, gql_return, matching, node},
-    core::{ConceptDriver, FrameFolder, Rows, idea::OCULUS},
+    base_frame::api::{gql_return, matching, node, BaseFrame},
+    core::{idea::OCULUS, ConceptDriver, FrameFolder, Rows},
     corpus::{Corpus, CorpusFrames},
     directory,
     feature::{FeatStruct, FeatValue, Feature, FeatureFrames},
     language::{CorpusSelection, LanguageFrames, LanguageModule, RegexpTokenizer},
     logic::{Logic, LogicFrames},
     meta_frame::MetaFrame,
-    model::{MeaningSchema, ModelFrames, ModelSpec, SeedForce},
-    plan::{EvalMode, JudgmentInput, Plan, PlanEnv, PlanFrames},
+    model::{MeaningSchema, ModelFrames, ModelRecord, ModelSpec, SeedForce},
+    plan::{EvalMode, JudgmentInput, Plan, PlanEnv, PlanFrames, PlanRecord},
 };
 use std::path::{Path, PathBuf};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-type SavedMeta = (ModelFrames, FeatureFrames, PlanFrames);
+type SavedMeta = (ModelRecord, FeatureFrames, PlanRecord);
 
 fn classify(graph: &BaseFrame) -> Result<SavedMeta> {
     let id = "/schemas/Schema";
@@ -29,12 +29,15 @@ fn classify(graph: &BaseFrame) -> Result<SavedMeta> {
     let form = MeaningSchema::new().atoms("form", forms);
     let table = FeatStruct::dict([("form".into(), FeatValue::text("object"))].into());
     let spec = ModelSpec {
-        description: Some("Select table schemas in the Directory and classify their column and storage requirements.".into()),
+        description: Some(
+            "Select table schemas in the Directory and classify their column and storage requirements."
+                .into(),
+        ),
         ..ModelSpec::features(id)
     };
     let table_test = JudgmentInput::optional(
         Feature::additive("is_table", col("form").eq(lit("object"))),
-        table.clone(),
+        table,
     )
     .of_each_row();
     let flag = |name: &str, column: &str, value: bool| {
@@ -56,9 +59,10 @@ fn classify(graph: &BaseFrame) -> Result<SavedMeta> {
         ]);
     println!("Schema · {expected} table schemas from {count} declarations");
     fit(
-        MetaFrame::build(
+        MetaFrame::build_seeded(
             spec,
-            Some(table),
+            "is_table",
+            SeedForce::Focus,
             vec![
                 table_test,
                 flag("is_open_table", "open", true),
@@ -67,7 +71,6 @@ fn classify(graph: &BaseFrame) -> Result<SavedMeta> {
             ],
             plan,
         )?
-        .with_seed_force(SeedForce::Focus)
         .with_schema(form),
         expected,
     )
@@ -86,7 +89,7 @@ fn fields(graph: &BaseFrame) -> Result<SavedMeta> {
     let first = FeatStruct::dict([("position".into(), FeatValue::Number(0))].into());
     let feature = JudgmentInput::optional(
         Feature::additive("is_first_field", col("position").eq(lit(0i64))),
-        first.clone(),
+        first,
     )
     .of_each_row();
     let plan = Plan::from_base(source)
@@ -94,14 +97,11 @@ fn fields(graph: &BaseFrame) -> Result<SavedMeta> {
         .select_where("is_first_field")
         .project(["id", "name", "position"]);
     let spec = ModelSpec {
-        description: Some(
-            "Find the first declared field of each schema by its zero-based position.".into(),
-        ),
+        description: Some("Find the first declared field of each schema by its zero-based position.".into()),
         ..ModelSpec::features(id)
     };
     fit(
-        MetaFrame::build(spec, Some(first), vec![feature], plan)?
-            .with_seed_force(SeedForce::Focus)
+        MetaFrame::build_seeded(spec, "is_first_field", SeedForce::Focus, vec![feature], plan)?
             .with_schema(MeaningSchema::new().number("position")),
         expected,
     )
@@ -129,9 +129,7 @@ fn namespaces(graph: &BaseFrame) -> Result<SavedMeta> {
         .select_where("is_frame")
         .project(["id", "name"]);
     let spec = ModelSpec {
-        description: Some(
-            "Find the three Oculus Frames among the namespaces in the Directory.".into(),
-        ),
+        description: Some("Find the three Oculus Frames among the namespaces in the Directory.".into()),
         ..ModelSpec::features(id)
     };
     fit(
@@ -152,9 +150,9 @@ fn fit(meta: MetaFrame, expected: usize) -> Result<SavedMeta> {
         .into());
     }
     Ok((
-        ModelFrames::from_materialization(&result),
+        ModelRecord::from_materialization(&result),
         features,
-        PlanFrames::of(result.meta_frame().plan()),
+        PlanRecord::of(result.meta_frame().plan()),
     ))
 }
 
@@ -232,34 +230,37 @@ fn populate(path: &Path) -> Result<()> {
     println!("Directory {}", folder.path().display());
     let stages = folder.stage_count()?;
     let graph = folder.load_base()?;
-    let models = [
-        (folder.clone(), classify(&graph)?),
-        (folder.for_model("Field")?, fields(&graph)?),
-        (folder.for_model("Directory")?, namespaces(&graph)?),
-    ];
+    let mut models = ModelFrames { models: Vec::new() };
+    let mut plans = PlanFrames { plans: Vec::new() };
+    let mut features = Vec::new();
+    for (model, entries, plan) in [classify(&graph)?, fields(&graph)?, namespaces(&graph)?] {
+        models.models.push(model);
+        features.push(entries);
+        plans.plans.push(plan);
+    }
+    let features = FeatureFrames::merge(features)?;
+    for model in &models.models {
+        model.resolve_seed(&features)?;
+        if !plans.plans.iter().any(|p| Some(&p.id) == model.plan_id.as_ref()) {
+            return Err(format!("Missing Plan for {}", model.spec.id.0).into());
+        }
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/collections/dataset");
     let (corpus, language, logic) = vocabulary(&root)?;
-    let mut writes = Vec::new();
-    for (scope, (model, features, plan)) in &models {
-        writes.push((
-            prepare(scope, model)?,
-            prepare(scope, features)?,
-            prepare(scope, plan)?,
-        ));
-    }
+    let save_models = prepare(&folder, &models)?;
+    let save_features = prepare(&folder, &features)?;
+    let save_plans = prepare(&folder, &plans)?;
     let save_corpus = prepare(&folder, &corpus)?;
     let save_language = prepare(&folder, &language)?;
     let save_logic = prepare(&folder, &logic)?;
-    for ((scope, (model, features, plan)), (m, f, p)) in models.iter().zip(writes) {
-        if m {
-            scope.store_component(model)?;
-        }
-        if f {
-            scope.store_component(features)?;
-        }
-        if p {
-            scope.store_component(plan)?;
-        }
+    if save_models {
+        folder.store_component(&models)?;
+    }
+    if save_features {
+        folder.store_component(&features)?;
+    }
+    if save_plans {
+        folder.store_component(&plans)?;
     }
     if save_corpus {
         folder.store_component(&corpus)?;
@@ -271,18 +272,19 @@ fn populate(path: &Path) -> Result<()> {
         folder.store_component(&logic)?;
     }
     let saved = FrameFolder::open_existing(path)?;
-    for (scope, (model, features, plan)) in &models {
-        verify(scope, model)?;
-        verify(scope, features)?;
-        verify(scope, plan)?;
-        println!(
-            "Model {} · {} Features · Plan {:?} ({} steps)",
-            model.spec.id.0,
-            features.features.len(),
-            plan.name,
-            plan.steps.len()
-        );
+    verify(&saved, &models)?;
+    verify(&saved, &features)?;
+    verify(&saved, &plans)?;
+    let saved_features = saved.collect::<FeatureFrames>()?;
+    for model in saved.collect::<ModelFrames>()?.models {
+        model.resolve_seed(&saved_features)?;
     }
+    println!(
+        "{} Models · {} Features · {} Plans",
+        models.models.len(),
+        features.features.len(),
+        plans.plans.len()
+    );
     verify(&saved, &corpus)?;
     verify(&saved, &language)?;
     verify(&saved, &logic)?;

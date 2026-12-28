@@ -5,25 +5,24 @@
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `plan` | one row: `name` (null when the Plan is unnamed) |
+//! | `plan` | one row per Plan: `id`, `name` (null when the Plan is unnamed) |
 //! | `steps` | one row per step: `position`, `kind` (`project`, `select_where`, `infer_subsort`, `raw`) and `name` |
 //! | `columns` | the columns of each `project` step: `position` of the step, `column_position`, `column` |
 //! | `inferences` | general sort and output column of each `infer_subsort` step; its premise is in `steps.name` |
 //!
+//! Steps, columns and inferences reference their Plan by `plan_id`.
 //! A `select_where` step names its Feature in `name`. A `raw` step is one that carries a Polars expression (`filter`, `select`,
 //! `with_columns`, `item`) or a control-plane hint (`split`, `batch`, `dataop`); `name` is its kind, and nothing else is stored: a Plan
-//! with a raw step cannot be restored, but it is still recorded as one ([`PlanFrames::unrestorable`]).
+//! with a raw step cannot be restored, but it is still recorded as one ([`PlanRecord::unrestorable`]).
 //!
 //! Reading back is checking: a step position out of order, a kind that is not one, a `project` with a `name` or a `select_where` without one, columns
-//! for a step that is not a `project`, or a plan that is not one row are refused with a ground.
+//! for a step that is not a `project`, or an unknown Plan ID are refused with a ground.
 
 use std::collections::BTreeMap;
 
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::BaseFrame;
-use crate::collections::dataset::core::frame::{
-    ConceptDriver, ConceptFrames, FrameError, FrameSchema,
-};
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::plan::{Admission, Plan, Refusal, Step};
 
@@ -46,17 +45,12 @@ impl Admission {
                 refusals.push(refusal);
             }
         }
-        let table = Table::new("plan")
-            .opt_i64("stage", stages)
-            .text("model", models);
+        let table = Table::new("plan").opt_i64("stage", stages).text("model", models);
         refusal_rows(table, refusals.into_iter()).build_base()
     }
 }
 
-fn refusal_rows<'a>(
-    table: Table,
-    rows: impl Iterator<Item = &'a Refusal> + Clone,
-) -> Table {
+fn refusal_rows<'a>(table: Table, rows: impl Iterator<Item = &'a Refusal> + Clone) -> Table {
     table
         .text("feature", rows.clone().map(|r| r.feature.as_str()))
         .text("reason", rows.clone().map(|r| r.reason.as_str()))
@@ -87,27 +81,55 @@ pub enum PlanStep {
 /// What the `mf` Frame's Plan Concept holds at a stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlanFrames {
+    pub plans: Vec<PlanRecord>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlanRecord {
+    pub id: String,
     pub name: Option<String>,
     pub steps: Vec<PlanStep>,
 }
 
 impl PlanFrames {
-    /// Inspect one stage's Plan together with its Model and Feature records.
-    /// The caller supplies Component frames from the same stage; each driver
-    /// validates its own records, but shared provenance is not checked here.
+    /// Join the saved Plans, Models and Features by their declared IDs.
+    /// The caller supplies Components from the same Dataset or stage.
     /// CONSIDERS includes refused proposals. Column references remain references.
     pub fn mediation_sources(
         plan: &ConceptFrames,
         model: &ConceptFrames,
         features: &ConceptFrames,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
-    {
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
         definition_graph(plan, Some((model, features)))
     }
 
     /// The Plan as it is stored.
     pub fn of(plan: &Plan) -> Self {
         Self {
+            plans: vec![PlanRecord::of(plan)],
+        }
+    }
+
+    pub fn into_single(mut self) -> Result<PlanRecord, FrameError> {
+        if self.plans.len() != 1 {
+            return Err(FrameError::refused(
+                Self::COMPONENT,
+                "a stage requires exactly one Plan",
+            ));
+        }
+        Ok(self.plans.remove(0))
+    }
+}
+
+impl PlanRecord {
+    /// Numbered stages may contain one unnamed Plan.
+    pub(crate) fn id_of(plan: &Plan) -> String {
+        plan.name().unwrap_or("0").to_owned()
+    }
+
+    pub fn of(plan: &Plan) -> Self {
+        Self {
+            id: Self::id_of(plan),
             name: plan.name().map(str::to_string),
             steps: plan
                 .steps()
@@ -148,10 +170,11 @@ impl ConceptDriver for PlanFrames {
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
-            FrameSchema::closed(PLAN, [("name", text())]),
+            FrameSchema::closed(PLAN, [("id", text()), ("name", text())]),
             FrameSchema::closed(
                 STEPS,
                 [
+                    ("plan_id", text()),
                     ("position", DataType::UInt64),
                     ("kind", text()),
                     ("name", text()),
@@ -160,6 +183,7 @@ impl ConceptDriver for PlanFrames {
             FrameSchema::closed(
                 COLUMNS,
                 [
+                    ("plan_id", text()),
                     ("position", DataType::UInt64),
                     ("column_position", DataType::UInt64),
                     ("column", text()),
@@ -168,6 +192,7 @@ impl ConceptDriver for PlanFrames {
             FrameSchema::closed(
                 INFERENCES,
                 [
+                    ("plan_id", text()),
                     ("position", DataType::UInt64),
                     ("general_sort", text()),
                     ("output", text()),
@@ -180,35 +205,45 @@ impl ConceptDriver for PlanFrames {
         let (mut kind, mut name) = (vec![], vec![]);
         let (mut column_step, mut column_position, mut column) = (vec![], vec![], vec![]);
         let (mut infer_step, mut infer_sort, mut infer_output) = (vec![], vec![], vec![]);
-        for (index, step) in self.steps.iter().enumerate() {
-            match step {
-                PlanStep::Project(columns) => {
-                    kind.push("project".to_string());
-                    name.push(None);
-                    for (at, c) in columns.iter().enumerate() {
-                        column_step.push(index as u64);
-                        column_position.push(at as u64);
-                        column.push(c.clone());
+        let mut step_ids = Vec::new();
+        let mut positions = Vec::new();
+        let mut column_ids = Vec::new();
+        let mut inference_ids = Vec::new();
+        for plan in &self.plans {
+            for (index, step) in plan.steps.iter().enumerate() {
+                step_ids.push(&plan.id);
+                positions.push(index as u64);
+                match step {
+                    PlanStep::Project(columns) => {
+                        kind.push("project".to_string());
+                        name.push(None);
+                        for (at, c) in columns.iter().enumerate() {
+                            column_ids.push(&plan.id);
+                            column_step.push(index as u64);
+                            column_position.push(at as u64);
+                            column.push(c.clone());
+                        }
                     }
-                }
-                PlanStep::SelectWhere(feature) => {
-                    kind.push("select_where".to_string());
-                    name.push(Some(feature.clone()));
-                }
-                PlanStep::InferSubsort {
-                    premise,
-                    general_sort,
-                    output,
-                } => {
-                    kind.push("infer_subsort".to_string());
-                    name.push(Some(premise.clone()));
-                    infer_step.push(index as u64);
-                    infer_sort.push(general_sort.clone());
-                    infer_output.push(output.clone());
-                }
-                PlanStep::Raw(raw) => {
-                    kind.push("raw".to_string());
-                    name.push(Some(raw.clone()));
+                    PlanStep::SelectWhere(feature) => {
+                        kind.push("select_where".to_string());
+                        name.push(Some(feature.clone()));
+                    }
+                    PlanStep::InferSubsort {
+                        premise,
+                        general_sort,
+                        output,
+                    } => {
+                        kind.push("infer_subsort".to_string());
+                        name.push(Some(premise.clone()));
+                        inference_ids.push(&plan.id);
+                        infer_step.push(index as u64);
+                        infer_sort.push(general_sort.clone());
+                        infer_output.push(output.clone());
+                    }
+                    PlanStep::Raw(raw) => {
+                        kind.push("raw".to_string());
+                        name.push(Some(raw.clone()));
+                    }
                 }
             }
         }
@@ -217,13 +252,15 @@ impl ConceptDriver for PlanFrames {
             .with_base(
                 PLAN,
                 Table::new(c)
-                    .opt_text("name", vec![self.name.clone()])
+                    .text("id", self.plans.iter().map(|p| &p.id))
+                    .opt_text("name", self.plans.iter().map(|p| p.name.clone()).collect())
                     .build_base()?,
             )
             .with_base(
                 STEPS,
                 Table::new(c)
-                    .positions("position", kind.len())
+                    .text("plan_id", step_ids)
+                    .u64("position", positions)
                     .text("kind", kind)
                     .opt_text("name", name)
                     .build_base()?,
@@ -231,6 +268,7 @@ impl ConceptDriver for PlanFrames {
             .with_base(
                 COLUMNS,
                 Table::new(c)
+                    .text("plan_id", column_ids)
                     .u64("position", column_step)
                     .u64("column_position", column_position)
                     .text("column", column)
@@ -239,6 +277,7 @@ impl ConceptDriver for PlanFrames {
             .with_base(
                 INFERENCES,
                 Table::new(c)
+                    .text("plan_id", inference_ids)
                     .u64("position", infer_step)
                     .text("general_sort", infer_sort)
                     .text("output", infer_output)
@@ -250,44 +289,95 @@ impl ConceptDriver for PlanFrames {
         Self::check(frames)?;
         let c = Self::COMPONENT;
         let header = frames.rows(c, PLAN)?;
-        header.one()?;
-        let name = header.opt_text("name")?.remove(0);
-
+        let ids = header.distinct("id")?;
+        let mut rows = BTreeMap::new();
+        for id in &ids {
+            if id.is_empty() {
+                return Err(FrameError::refused(c, "empty Plan ID"));
+            }
+            rows.insert(id.as_str(), PlanRows::default());
+        }
+        let missing = |id: &str| FrameError::refused(c, format!("unknown Plan `{id}`"));
         let steps = frames.rows(c, STEPS)?;
-        steps.in_order("position")?;
-        let (kinds, names) = (steps.text("kind")?, steps.opt_text("name")?);
-
-        let columns = frames.rows(c, COLUMNS)?;
-        let inferences = frames.rows(c, INFERENCES)?;
-        let mut by_inference: BTreeMap<u64, (String, String)> = BTreeMap::new();
-        for ((position, general_sort), output) in inferences
-            .u64("position")?
-            .into_iter()
-            .zip(inferences.text("general_sort")?)
-            .zip(inferences.text("output")?)
-        {
-            if by_inference
-                .insert(position, (general_sort, output))
-                .is_some()
-            {
+        let positions = steps.u64("position")?;
+        let kinds = steps.text("kind")?;
+        let names = steps.opt_text("name")?;
+        for (i, id) in steps.text("plan_id")?.iter().enumerate() {
+            let plan = rows.get_mut(id.as_str()).ok_or_else(|| missing(id))?;
+            if positions[i] != plan.steps.len() as u64 {
                 return Err(FrameError::refused(
                     c,
-                    format!("step {position}: duplicate inference record"),
+                    format!("Plan `{id}`: steps not in order from 0"),
+                ));
+            }
+            plan.steps.push((kinds[i].clone(), names[i].clone()));
+        }
+        let columns = frames.rows(c, COLUMNS)?;
+        let positions = columns.u64("position")?;
+        let offsets = columns.u64("column_position")?;
+        let names = columns.text("column")?;
+        for (i, id) in columns.text("plan_id")?.iter().enumerate() {
+            rows.get_mut(id.as_str())
+                .ok_or_else(|| missing(id))?
+                .columns
+                .entry(positions[i])
+                .or_default()
+                .push((offsets[i], names[i].clone()));
+        }
+        let inferences = frames.rows(c, INFERENCES)?;
+        let positions = inferences.u64("position")?;
+        let targets = inferences.text_pairs("general_sort", "output")?;
+        for (i, id) in inferences.text("plan_id")?.iter().enumerate() {
+            let plan = rows.get_mut(id.as_str()).ok_or_else(|| missing(id))?;
+            if plan.inferences.insert(positions[i], targets[i].clone()).is_some() {
+                return Err(FrameError::refused(
+                    c,
+                    format!("step {}: duplicate inference record", positions[i]),
                 ));
             }
         }
-        let mut by_step: BTreeMap<u64, Vec<(u64, String)>> = BTreeMap::new();
-        for ((step, at), column) in columns
-            .u64("position")?
-            .into_iter()
-            .zip(columns.u64("column_position")?)
-            .zip(columns.text("column")?)
-        {
-            by_step.entry(step).or_default().push((at, column));
+        let mut plans = Vec::with_capacity(ids.len());
+        for (id, name) in ids.iter().zip(header.opt_text("name")?) {
+            let steps = rows.remove(id.as_str()).ok_or_else(|| missing(id))?.decode()?;
+            plans.push(PlanRecord {
+                id: id.clone(),
+                name,
+                steps,
+            });
         }
+        Ok(Self { plans })
+    }
 
-        let mut out = Vec::with_capacity(kinds.len());
-        for (row, (kind, name)) in kinds.iter().zip(names).enumerate() {
+    /// The authored Plan, not its lowered operator tree. Column/sort nodes are
+    /// references in this Plan; they do not reconstruct Feature Components.
+    fn graph_sources(
+        frames: &ConceptFrames,
+        view: &str,
+    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
+        if view != "definition" {
+            return Err(FrameError::refused(
+                Self::COMPONENT,
+                format!("unknown graph view `{view}`"),
+            ));
+        }
+        definition_graph(frames, None)
+    }
+}
+
+#[derive(Default)]
+struct PlanRows {
+    steps: Vec<(String, Option<String>)>,
+    columns: BTreeMap<u64, Vec<(u64, String)>>,
+    inferences: BTreeMap<u64, (String, String)>,
+}
+
+impl PlanRows {
+    fn decode(self) -> Result<Vec<PlanStep>, FrameError> {
+        let c = PlanFrames::COMPONENT;
+        let mut by_step = self.columns;
+        let mut by_inference = self.inferences;
+        let mut out = Vec::with_capacity(self.steps.len());
+        for (row, (kind, name)) in self.steps.into_iter().enumerate() {
             let step = match (kind.as_str(), name) {
                 ("project", None) => {
                     let mut own = by_step.remove(&(row as u64)).unwrap_or_default();
@@ -314,19 +404,16 @@ impl ConceptDriver for PlanFrames {
                     ))
                 }
                 ("infer_subsort", Some(premise)) => {
-                    let (general_sort, output) =
-                        by_inference.remove(&(row as u64)).ok_or_else(|| {
-                            FrameError::refused(
-                                c,
-                                format!("step {row}: an inference has no target sort and output"),
-                            )
-                        })?;
+                    let (general_sort, output) = by_inference.remove(&(row as u64)).ok_or_else(|| {
+                        FrameError::refused(
+                            c,
+                            format!("step {row}: an inference has no target sort and output"),
+                        )
+                    })?;
                     if premise.is_empty() || general_sort.is_empty() || output.is_empty() {
                         return Err(FrameError::refused(
                             c,
-                            format!(
-                                "step {row}: an inference has an empty premise, sort, or output"
-                            ),
+                            format!("step {row}: an inference has an empty premise, sort, or output"),
                         ));
                     }
                     PlanStep::InferSubsort {
@@ -369,23 +456,7 @@ impl ConceptDriver for PlanFrames {
                 format!("`{INFERENCES}` has a record for step {stray}, which is not an inference"),
             ));
         }
-        Ok(Self { name, steps: out })
-    }
-
-    /// The authored Plan, not its lowered operator tree. Column/sort nodes are
-    /// references in this Plan; they do not reconstruct Feature Components.
-    fn graph_sources(
-        frames: &ConceptFrames,
-        view: &str,
-    ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError>
-    {
-        if view != "definition" {
-            return Err(FrameError::refused(
-                Self::COMPONENT,
-                format!("unknown graph view `{view}`"),
-            ));
-        }
-        definition_graph(frames, None)
+        Ok(out)
     }
 }
 
@@ -393,40 +464,26 @@ fn definition_graph(
     frames: &ConceptFrames,
     context: Option<(&ConceptFrames, &ConceptFrames)>,
 ) -> Result<crate::collections::dataset::base_frame::graph_source::GraphSources, FrameError> {
-    use crate::collections::dataset::base_frame::graph_source::{
-        GraphSources, LinkSource, NodeSource,
-    };
-    let plan = PlanFrames::from_frames(frames)?;
-    // IDs identify occurrences within one Plan view. Repeating a step or
-    // column reference must preserve its separate position.
-    let mut nodes = vec![(
-        "plan".to_string(),
-        "Plan",
-        plan.name,
-        None,
-        None,
-        None,
-        None,
-        None,
-        None,
-    )];
+    use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
+    let plans = PlanFrames::from_frames(frames)?.plans;
+    let mut nodes = Vec::new();
     let mut links = Vec::<(String, &'static str, String)>::new();
+    let mut forces = BTreeMap::new();
+    let single = plans.len() == 1;
+    let root = |id: &str| {
+        if single {
+            "plan".to_owned()
+        } else {
+            format!("plan:{id}")
+        }
+    };
     if let Some((model, features)) = context {
-        use crate::collections::dataset::{feature::FeatureFrames, model::ModelFrames};
-        let model = ModelFrames::from_frames(model)?;
+        use crate::collections::dataset::{
+            feature::FeatureFrames,
+            model::{ModelFeatureRole, ModelFrames},
+        };
+        let models = ModelFrames::from_frames(model)?.models;
         let features = FeatureFrames::from_frames(features)?;
-        nodes.push((
-            "model".into(),
-            "Model",
-            Some(model.spec.id.0),
-            None,
-            None,
-            None,
-            None,
-            None,
-            None,
-        ));
-        links.push(("plan".into(), "UNDER_MODEL", "model".into()));
         for feature in &features.features {
             let id = format!("feature:{}", feature.name);
             nodes.push((
@@ -440,7 +497,55 @@ fn definition_graph(
                 Some(feature.modality.clone()),
                 Some(feature.subject.clone()),
             ));
-            links.push(("plan".into(), "CONSIDERS", id));
+        }
+        let names: BTreeMap<_, _> = features
+            .features
+            .iter()
+            .map(|f| (f.feature_id.as_str(), f.name.as_str()))
+            .collect();
+        let mut considered = std::collections::BTreeSet::new();
+        let plan_ids: std::collections::BTreeSet<_> = plans.iter().map(|p| p.id.as_str()).collect();
+        for model in &models {
+            model.resolve_seed(&features)?;
+            let id = if models.len() == 1 {
+                "model".to_owned()
+            } else {
+                format!("model:{}", model.spec.id.0)
+            };
+            nodes.push((
+                id.clone(),
+                "Model",
+                Some(model.spec.id.0.clone()),
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+            ));
+            let plan = model.plan_id.as_deref().map(root);
+            if let Some(plan_id) = model.plan_id.as_deref() {
+                if !plan_ids.contains(plan_id) {
+                    return Err(FrameError::refused("plan", format!("unknown Plan `{plan_id}`")));
+                }
+                links.push((root(plan_id), "UNDER_MODEL", id.clone()));
+            }
+            for link in &model.features {
+                let target = format!("feature:{}", names[link.feature_id.as_str()]);
+                if let Some(plan) = &plan {
+                    if considered.insert((plan.clone(), target.clone())) {
+                        links.push((plan.clone(), "CONSIDERS", target.clone()));
+                    }
+                }
+                let relation = match link.role {
+                    ModelFeatureRole::Uses => "USES",
+                    ModelFeatureRole::Seed(force) => {
+                        forces.insert(links.len(), force.as_str().to_owned());
+                        "SEED"
+                    }
+                };
+                links.push((id.clone(), relation, target));
+            }
         }
         for (reader, provider) in features.dependencies.edges() {
             links.push((
@@ -450,60 +555,79 @@ fn definition_graph(
             ));
         }
     }
-    for (index, step) in plan.steps.iter().enumerate() {
-        let id = format!("step:{index}");
-        let (kind, name) = match step {
-            PlanStep::Project(_) => ("project", None),
-            PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
-            PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
-            PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
+    for plan in plans {
+        let root = root(&plan.id);
+        let prefix = if single {
+            String::new()
+        } else {
+            format!("{}:{}:", plan.id.len(), plan.id)
         };
         nodes.push((
-            id.clone(),
-            "PlanStep",
-            name,
-            Some(kind.to_string()),
-            Some(index as u64),
+            root.clone(),
+            "Plan",
+            plan.name,
+            None,
+            None,
             None,
             None,
             None,
             None,
         ));
-        links.push(("plan".into(), "HAS_STEP", id.clone()));
-        if index > 0 {
-            links.push((format!("step:{}", index - 1), "NEXT", id.clone()));
-        }
-        let references: Vec<(&str, &str, &str)> = match step {
-            PlanStep::Project(columns) => columns
-                .iter()
-                .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
-                .collect(),
-            PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
-            PlanStep::InferSubsort {
-                premise,
-                general_sort,
-                output,
-            } => vec![
-                ("READS", "ColumnRef", premise),
-                ("INFERS_SORT", "SortRef", general_sort),
-                ("WRITES", "ColumnRef", output),
-            ],
-            PlanStep::Raw(_) => Vec::new(),
-        };
-        for (position, (relation, label, name)) in references.into_iter().enumerate() {
-            let reference = format!("{id}:ref:{position}");
+        for (index, step) in plan.steps.iter().enumerate() {
+            let id = format!("{prefix}step:{index}");
+            let (kind, name) = match step {
+                PlanStep::Project(_) => ("project", None),
+                PlanStep::SelectWhere(feature) => ("select_where", Some(feature.clone())),
+                PlanStep::InferSubsort { premise, .. } => ("infer_subsort", Some(premise.clone())),
+                PlanStep::Raw(kind) => ("raw", Some(kind.clone())),
+            };
             nodes.push((
-                reference.clone(),
-                label,
-                Some(name.to_owned()),
-                None,
-                Some(position as u64),
+                id.clone(),
+                "PlanStep",
+                name,
+                Some(kind.to_string()),
+                Some(index as u64),
                 None,
                 None,
                 None,
                 None,
             ));
-            links.push((id.clone(), relation, reference));
+            links.push((root.clone(), "HAS_STEP", id.clone()));
+            if index > 0 {
+                links.push((format!("{prefix}step:{}", index - 1), "NEXT", id.clone()));
+            }
+            let references: Vec<(&str, &str, &str)> = match step {
+                PlanStep::Project(columns) => columns
+                    .iter()
+                    .map(|column| ("PROJECTS", "ColumnRef", column.as_str()))
+                    .collect(),
+                PlanStep::SelectWhere(feature) => vec![("READS", "ColumnRef", feature)],
+                PlanStep::InferSubsort {
+                    premise,
+                    general_sort,
+                    output,
+                } => vec![
+                    ("READS", "ColumnRef", premise),
+                    ("INFERS_SORT", "SortRef", general_sort),
+                    ("WRITES", "ColumnRef", output),
+                ],
+                PlanStep::Raw(_) => Vec::new(),
+            };
+            for (position, (relation, label, name)) in references.into_iter().enumerate() {
+                let reference = format!("{id}:ref:{position}");
+                nodes.push((
+                    reference.clone(),
+                    label,
+                    Some(name.to_owned()),
+                    None,
+                    Some(position as u64),
+                    None,
+                    None,
+                    None,
+                    None,
+                ));
+                links.push((id.clone(), relation, reference));
+            }
         }
     }
     let nodes = Table::new(PlanFrames::COMPONENT)
@@ -522,6 +646,7 @@ fn definition_graph(
         .text("source", links.iter().map(|l| l.0.clone()))
         .text("kind", links.iter().map(|l| l.1))
         .text("target", links.iter().map(|l| l.2.clone()))
+        .opt_text("force", (0..links.len()).map(|i| forces.remove(&i)).collect())
         .build_base()?;
     Ok(GraphSources::new(
         NodeSource::from_lazy(nodes.scan_appearance())?,
@@ -537,22 +662,25 @@ mod tests {
 
     fn plan() -> PlanFrames {
         PlanFrames {
-            name: Some("curation".to_string()),
-            steps: vec![
-                PlanStep::Project(vec![
-                    "fileid".to_string(),
-                    "chars".to_string(),
-                    "long".to_string(),
-                ]),
-                PlanStep::SelectWhere("long".to_string()),
-                PlanStep::InferSubsort {
-                    premise: "is_dog".to_string(),
-                    general_sort: "mammal".to_string(),
-                    output: "inferred_mammal".to_string(),
-                },
-                PlanStep::Raw("filter".to_string()),
-                PlanStep::Project(vec![]),
-            ],
+            plans: vec![PlanRecord {
+                id: "test".into(),
+                name: Some("curation".to_string()),
+                steps: vec![
+                    PlanStep::Project(vec![
+                        "fileid".to_string(),
+                        "chars".to_string(),
+                        "long".to_string(),
+                    ]),
+                    PlanStep::SelectWhere("long".to_string()),
+                    PlanStep::InferSubsort {
+                        premise: "is_dog".to_string(),
+                        general_sort: "mammal".to_string(),
+                        output: "inferred_mammal".to_string(),
+                    },
+                    PlanStep::Raw("filter".to_string()),
+                    PlanStep::Project(vec![]),
+                ],
+            }],
         }
     }
 
@@ -570,27 +698,15 @@ mod tests {
         let query = crate::gql_return!(matching(node("s").with_label("PlanStep"), [
             outgoing("r", node("t").with_label("PlanStep")).with_type("NEXT"),
         ]); s.position as before, t.position as after);
-        let result = frames
-            .query::<PlanFrames>("definition", query, None)
-            .unwrap();
-        let rows = crate::collections::dataset::core::table::Rows::of(
-            "plan",
-            "result",
-            result.dataframe(),
-        );
+        let result = frames.query::<PlanFrames>("definition", query, None).unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of("plan", "result", result.dataframe());
         assert_eq!(rows.u64("before").unwrap(), [0, 1, 2, 3]);
         assert_eq!(rows.u64("after").unwrap(), [1, 2, 3, 4]);
         let query = crate::gql_return!(matching(node("s"), [
             outgoing("r", node("c")).with_type("PROJECTS"),
         ]); c.name as column, c.position as position);
-        let result = frames
-            .query::<PlanFrames>("definition", query, None)
-            .unwrap();
-        let rows = crate::collections::dataset::core::table::Rows::of(
-            "plan",
-            "result",
-            result.dataframe(),
-        );
+        let result = frames.query::<PlanFrames>("definition", query, None).unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of("plan", "result", result.dataframe());
         assert_eq!(rows.text("column").unwrap(), ["fileid", "chars", "long"]);
         assert_eq!(rows.u64("position").unwrap(), [0, 1, 2]);
         assert_eq!(frames.fingerprint(), fingerprint);
@@ -599,21 +715,13 @@ mod tests {
 
     #[test]
     fn definition_view_distinguishes_declared_inference_and_opaque_raw_steps() {
-        use crate::collections::dataset::dsl::functions::graph::{
-            gql_col, matching, node, outgoing,
-        };
+        use crate::collections::dataset::dsl::functions::graph::{gql_col, matching, node, outgoing};
         let frames = plan().frames().unwrap();
         let query = crate::gql_return!(matching(node("s"), [
             outgoing("r", node("t")).with_type("INFERS_SORT"),
         ]); s.name as premise, t.name as sort);
-        let result = frames
-            .query::<PlanFrames>("definition", query, None)
-            .unwrap();
-        let rows = crate::collections::dataset::core::table::Rows::of(
-            "plan",
-            "result",
-            result.dataframe(),
-        );
+        let result = frames.query::<PlanFrames>("definition", query, None).unwrap();
+        let rows = crate::collections::dataset::core::table::Rows::of("plan", "result", result.dataframe());
         assert_eq!(rows.text("premise").unwrap(), ["is_dog"]);
         assert_eq!(rows.text("sort").unwrap(), ["mammal"]);
         let query = crate::gql_return!(matching(node("s").with_label("PlanStep"), [])
@@ -639,8 +747,11 @@ mod tests {
     #[test]
     fn definition_view_keeps_empty_plans_and_repeated_column_occurrences() {
         let empty = PlanFrames {
-            name: None,
-            steps: vec![],
+            plans: vec![PlanRecord {
+                id: "test".into(),
+                name: None,
+                steps: vec![],
+            }],
         };
         let graph = PlanFrames::graph_sources(&empty.frames().unwrap(), "definition")
             .unwrap()
@@ -649,11 +760,14 @@ mod tests {
         assert_eq!(graph.nodes().row_count(), 1);
         assert_eq!(graph.links().row_count(), 0);
         let repeated = PlanFrames {
-            name: None,
-            steps: vec![
-                PlanStep::Project(vec!["x".into(), "x".into()]),
-                PlanStep::Project(vec!["x".into()]),
-            ],
+            plans: vec![PlanRecord {
+                id: "test".into(),
+                name: None,
+                steps: vec![
+                    PlanStep::Project(vec!["x".into(), "x".into()]),
+                    PlanStep::Project(vec!["x".into()]),
+                ],
+            }],
         };
         let graph = PlanFrames::graph_sources(&repeated.frames().unwrap(), "definition")
             .unwrap()
@@ -675,12 +789,15 @@ mod tests {
         assert_eq!(frames.get("inferences").unwrap().row_count(), 1);
         let after = round_trip(&before);
         assert_eq!(after, before);
-        assert_eq!(after.unrestorable(), ["filter"]);
+        assert_eq!(after.plans[0].unrestorable(), ["filter"]);
 
         // An unnamed, empty Plan is still a Plan.
         let bare = PlanFrames {
-            name: None,
-            steps: vec![],
+            plans: vec![PlanRecord {
+                id: "test".into(),
+                name: None,
+                steps: vec![],
+            }],
         };
         assert_eq!(round_trip(&bare), bare);
         assert_ne!(bare.fingerprint().unwrap(), before.fingerprint().unwrap());
@@ -695,9 +812,9 @@ mod tests {
                 .select_where("ok")
                 .filter(col("a").gt(lit(1))),
         );
-        assert_eq!(stored.name.as_deref(), Some("p"));
+        assert_eq!(stored.plans[0].name.as_deref(), Some("p"));
         assert_eq!(
-            stored.steps,
+            stored.plans[0].steps,
             [
                 PlanStep::Project(vec!["a".to_string(), "b".to_string()]),
                 PlanStep::SelectWhere("ok".to_string()),
@@ -707,14 +824,36 @@ mod tests {
     }
 
     #[test]
+    fn shared_plans_resolve_positions_within_their_plan_id() {
+        let mut records = plan();
+        let mut second = records.plans[0].clone();
+        second.id = "second".into();
+        second.steps[0] = PlanStep::Project(vec!["title".into()]);
+        records.plans.push(second);
+        assert_eq!(round_trip(&records), records);
+        let tables = records.frames().unwrap();
+        PlanFrames::graph_sources(&tables, "definition")
+            .unwrap()
+            .collect_graph()
+            .unwrap();
+        for table in [STEPS, COLUMNS, INFERENCES] {
+            let bad = tables
+                .get(table)
+                .unwrap()
+                .with_columns(&[lit("unknown").alias("plan_id")])
+                .unwrap();
+            assert!(refusal::<PlanFrames>(&tables.replacing(table, bad)).contains("unknown Plan"));
+        }
+        records.plans[1].id = records.plans[0].id.clone();
+        assert!(records.frames().is_err());
+    }
+
+    #[test]
     fn steps_that_are_out_of_order_unnamed_or_stray_are_refused_with_their_ground() {
         let frames = plan().frames().expect("frames");
         let steps = frames.get("steps").unwrap();
         let edited = |frame: &str, edit: crate::collections::dataframe::GDSExpr| {
-            frames.replacing(
-                frame,
-                frames.get(frame).unwrap().with_columns(&[edit]).unwrap(),
-            )
+            frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
         };
 
         assert!(
@@ -724,11 +863,8 @@ mod tests {
         let shifted = steps
             .with_columns(&[(col("position") + lit(1u64)).alias("position")])
             .unwrap();
-        assert!(refusal::<PlanFrames>(&frames.replacing("steps", shifted))
-            .contains("not in order from 0"));
+        assert!(refusal::<PlanFrames>(&frames.replacing("steps", shifted)).contains("not in order from 0"));
         let stray = lit(1).cast(DataType::UInt64).alias("position");
-        assert!(
-            refusal::<PlanFrames>(&edited("columns", stray)).contains("which is not a `project`")
-        );
+        assert!(refusal::<PlanFrames>(&edited("columns", stray)).contains("which is not a `project`"));
     }
 }

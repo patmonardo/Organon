@@ -1,5 +1,6 @@
-//! The Model's seed checked against rows, by its force ([`SeedForce`]). A Model concern: these types are stored in the
-//! Model's frames (`model/frames.rs`) and analyzed by the Plan (`plan/judgment.rs`).
+//! The Model's Seed is checked against rows according to its force ([`SeedForce`]).
+//! Named Seeds reference a Feature. The Plan judges the input and the
+//! Feature history driver persists the evidence in `history/seed`.
 //!
 //! The seed is checked against the Model's **input** (the source, before any Feature or Plan runs) and recorded
 //! on the stage, so a Plan cannot make a counterexample disappear from the Model's record by filtering its row or

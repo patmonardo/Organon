@@ -19,7 +19,7 @@ no scope, so two judgments are always descriptions of the same thing at the same
 ## First slice, built: a subject on the mark, admission without listing order, evaluation with grounds
 
 `Subject` (in `plan/prep.rs`) is on `JudgmentInput` and `PreparedFeature`: `Subject::Model` (the default) or
-`Subject::Row`, set with `JudgmentInput::...of_each_row()`. The optional `FeatStruct` is now named `structure`; it is partial structural content, not the reflective Mark of a Dharma.
+`Subject::Row`, set with `JudgmentInput::...of_each_row()`. The optional `featstruct` field carries the Feature’s partial constraint. The [Language Structure](FRAME-FOLDER-GQL-GUIDE.md#from-model-form-through-language-and-back) pairs it with a realized judgment and its Corpus witnesses.
 
 - **`Subject::Model`**: an assertion about the Model, unified into the one accumulated essence in listed order. Unchanged; the diagnostic still
   records it, and that is right for assertions.
@@ -76,13 +76,13 @@ takes `head(preview_rows)`). The input check records its **evidence** (`Evidence
 fingerprint of exactly the rows it saw). When that is partial the verdict names it, "preview input (2 of 5 source rows)", and adds "This is standing over
 the preview of the source, not over the full source", for the input and for the appearance made from it. A counterexample outside the preview is not seen.
 
-**The standing is durable and verifiable.** It is stored with the Model in `mf/model` as three frames (`seed_input`: one summary row, `seed_outside`: the
+**The standing is durable and verifiable.** Stage history in `history/seed` preserves three evidence tables (`seed_input`: one summary row, `seed_outside`: the
 counterexamples, `seed_unknown`: the rows unknown), and read back **checked**: a full check saw the whole source, no more rows than the source has were seen,
 every listed row was among those seen, none is both a counterexample and unknown, and the counts add up (so a counterexample erased from the record does not
 read). `FrameFolder::verify` also requires the standing's fingerprint to be the stage's recorded Beginning and its mode the stage's mode. Because the folder
 keeps only the fingerprint of the input, not the data, `FrameFolder::verify_input_standing(stage, &source)` takes the source: it must have the recorded row
 count and fingerprint (a preview verifies against the full source by its first rows), and the standing recomputed over it must be the one stored
-(`SourceDiffers`, `StandingDiffers`). `FrameFolder::read_seed_input(stage)` reads it. A saved Model now keeps its axiom, its force, **and** this check. A `.frame`
+(`SourceDiffers`, `StandingDiffers`). `FrameFolder::read_seed_input(stage)` reads it. The Model’s named Seed link records its force. A `.frame`
 written before this has no such frames and is refused on read.
 
 An **unreadable** seed retains its error ground together with the same input evidence (mode, rows seen, source rows, and fingerprint). Folder verification checks

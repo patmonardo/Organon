@@ -27,7 +27,7 @@ use gds::collections::dataset::feature::featstruct::FeatValue;
 use gds::collections::dataset::meta_frame::MetaFrame;
 use gds::collections::dataset::model::formed::{FormedFrame, Row};
 use gds::collections::dataset::model::{
-    MeaningSchema, ModelFrames, ModelId, ModelKind, ModelSpec, ModelView,
+    MeaningSchema, ModelFrames, ModelId, ModelKind, ModelRecord, ModelSpec, ModelView,
 };
 use gds::collections::dataset::node::component::Node;
 use gds::collections::dataset::plan::Plan;
@@ -133,12 +133,12 @@ fn save_snapshot(
     // Use existing Component drivers directly. These are plain object snapshots,
     // not FrameFolder stages; no history, resume, or transaction guarantee is claimed.
     let saved_model = ModelFrames {
-        spec,
-        schema: Some(editor.form().clone()),
-        seed: None,
-        seed_force: Default::default(),
-        seed_input: None,
-        essence: None,
+        models: vec![ModelRecord {
+            plan_id: None,
+            spec,
+            schema: Some(editor.form().clone()),
+            features: vec![],
+        }],
     };
     let restored_node: Node = round_trip(&dot, node)?;
     let model: ModelFrames = round_trip(&dot, &saved_model)?;
@@ -147,7 +147,7 @@ fn save_snapshot(
         restored_node.dataframe().fingerprint(),
         expected_fingerprint
     );
-    assert_eq!(model.schema.as_ref(), Some(editor.form()));
+    assert_eq!(model.into_single()?.schema.as_ref(), Some(editor.form()));
     assert_eq!(restored_node.row_count(), drafts.len());
     assert_eq!(restored.document_count(), drafts.len());
     shape.check(restored_node.dataframe())?;

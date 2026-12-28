@@ -310,7 +310,7 @@ impl PlannerResult {
                 continue;
             };
             let sentence = marked
-                .structure
+                .featstruct
                 .as_ref()
                 .map(format_featstruct)
                 .unwrap_or_default();
@@ -325,7 +325,7 @@ impl PlannerResult {
                 },
                 None => Standing::Admitted,
             };
-            let tests = marked.structure.as_ref().and_then(one_test);
+            let tests = marked.featstruct.as_ref().and_then(one_test);
 
             let evaluation = match (&standing, &tests) {
                 (Standing::Refused { .. }, _) => {
@@ -337,7 +337,7 @@ impl PlannerResult {
                 (_, Some((attribute, sort))) => {
                     let evaluated = evaluate(&name, attribute, sort, schema, appearance);
                     if evaluated.is_ok() {
-                        if let Some(mark) = &marked.structure {
+                        if let Some(mark) = &marked.featstruct {
                             admitted.push((name.clone(), mark.clone(), attribute.clone()));
                         }
                     }

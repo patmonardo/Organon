@@ -90,7 +90,7 @@ pub struct ExecutedFeature {
     /// Optional feature name, carried through from [`Feature::name`].
     pub name: Option<String>,
     /// The mark this feature predicates, if any.
-    pub structure: Option<FeatStruct>,
+    pub featstruct: Option<FeatStruct>,
     /// Modality stamp from Box 1.
     pub modality: Modality,
     /// Whether Box 2 actually applied the feature to the `GDSLazyFrame`.
@@ -235,7 +235,7 @@ pub fn execute_marked_in(
     schema: Option<&MeaningSchema>,
 ) -> (GDSLazyFrame, ExecutedFeature) {
     let name = marked.feature.name().map(|s| s.to_string());
-    let mark = marked.structure.clone();
+    let mark = marked.featstruct.clone();
     let modality = marked.modality;
     let derivation = marked.derivation.clone();
     let provenance = marked.provenance.clone();
@@ -245,7 +245,7 @@ pub fn execute_marked_in(
         &marked.feature,
     ) {
         Ok(lowered) => {
-            let next = match (&marked.structure, modality) {
+            let next = match (&marked.featstruct, modality) {
                 (Some(m), Modality::Necessary) => enforce_mark_in(lowered, m, schema),
                 _ => lowered,
             };
@@ -260,7 +260,7 @@ pub fn execute_marked_in(
     };
 
     let ill_typed = schema.and_then(|schema| {
-        let found = schema.check(marked.structure.as_ref()?);
+        let found = schema.check(marked.featstruct.as_ref()?);
         (!found.is_empty()).then(|| {
             let violations: Vec<String> = found.iter().map(ToString::to_string).collect();
             format!(
@@ -292,7 +292,7 @@ pub fn execute_marked_in(
         next_lf,
         ExecutedFeature {
             name,
-            structure: mark,
+            featstruct: mark,
             modality,
             applied,
             derivation,
@@ -429,8 +429,8 @@ fn ill_typed_by(
         .filter_map(|(provider, column)| {
             match schema.type_edge(
                 column,
-                essence.features[provider].structure.as_ref(),
-                essence.features[index].structure.as_ref(),
+                essence.features[provider].featstruct.as_ref(),
+                essence.features[index].featstruct.as_ref(),
             ) {
                 EdgeTyping::IllTyped {
                     requires, provides, ..
@@ -448,7 +448,7 @@ fn ill_typed_by(
 fn skipped_for(marked: &PreparedFeature, action: ExecutionAction, ground: String) -> ExecutedFeature {
     ExecutedFeature {
         name: marked.feature.name().map(str::to_string),
-        structure: marked.structure.clone(),
+        featstruct: marked.featstruct.clone(),
         modality: marked.modality,
         applied: false,
         derivation: marked.derivation.clone(),
@@ -536,7 +536,7 @@ pub fn execute_feature(lf: GDSLazyFrame, feature: &Feature) -> Execution {
     };
     let executed = ExecutedFeature {
         name: feature.name().map(|s| s.to_string()),
-        structure: None,
+        featstruct: None,
         modality: Modality::Contingent,
         applied,
         derivation: PreparationStep {

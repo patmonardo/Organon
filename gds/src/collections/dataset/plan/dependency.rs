@@ -263,8 +263,8 @@ impl FeatureDependencies {
                 let provider = self.labels.iter().position(|l| l == &link.provider)?;
                 let typing = schema.type_edge(
                     &link.column,
-                    features[provider].structure.as_ref(),
-                    features[reader].structure.as_ref(),
+                    features[provider].featstruct.as_ref(),
+                    features[reader].featstruct.as_ref(),
                 );
                 Some(TypedLink {
                     link: link.clone(),

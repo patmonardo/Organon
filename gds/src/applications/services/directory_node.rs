@@ -2,9 +2,9 @@
 mod component;
 use crate::collections::dataset::{
     base_frame::BaseFrame,
-    core::{ConceptDriver, FrameFolder, Rows},
+    core::{FrameFolder, Rows},
     directory,
-    feature::{format_featstruct, parse_featstruct},
+    feature::{format_featstruct, parse_featstruct, FeatureFrames},
     model::ModelFrames,
 };
 use napi_derive::napi;
@@ -84,53 +84,32 @@ impl BaseFrameReader {
             .collect())
     }
 
-    /// Include the original standalone Model and any named siblings. Only
-    /// the one-row Model tables are needed to link them to their declarations.
-    #[napi]
-    pub fn models(&self) -> napi::Result<Vec<serde_json::Value>> {
-        let mut models = Vec::new();
-        let keys = self.folder.model_keys().map_err(error)?;
-        for key in std::iter::once(None).chain(keys.iter().map(Some)) {
-            let folder = self.selected(key.map(String::as_str))?;
-            let data = component::inspect(&folder, "/schemas/MetaFrame/model/model", "data", 0)?;
-            if data["state"] == "absent" {
-                continue;
-            }
-            if data["total"] != 1 {
-                return Err(error("Expected a single Model record"));
-            }
-            models.push(serde_json::json!({"key": key, "data": data}));
-        }
-        Ok(models)
-    }
-
     /// Read a page of saved rows or a summary of the reconstructed Component.
     #[napi]
-    pub fn component(
-        &self,
-        path: String,
-        view: String,
-        offset: u32,
-        key: Option<String>,
-    ) -> napi::Result<serde_json::Value> {
-        component::inspect(&self.selected(key.as_deref())?, &path, &view, offset)
+    pub fn component(&self, path: String, view: String, offset: u32) -> napi::Result<serde_json::Value> {
+        component::inspect(&self.folder, &path, &view, offset)
     }
 
     /// The Model driver checks the stored object. Its Form judges the supplied
     /// mark independently of any seed, Plan or Pipeline execution.
     #[napi]
-    pub fn model(
-        &self,
-        mark: Option<String>,
-        key: Option<String>,
-    ) -> napi::Result<Option<serde_json::Value>> {
+    pub fn model(&self, id: String, mark: Option<String>) -> napi::Result<Option<serde_json::Value>> {
         use serde_json::json;
-        let Some(model) = self
-            .selected(key.as_deref())?
-            .collect_optional::<ModelFrames>()
-            .map_err(error)?
-        else {
+        let Some(models) = self.folder.collect_optional::<ModelFrames>().map_err(error)? else {
             return Ok(None);
+        };
+        let Some(model) = models.models.iter().find(|m| m.spec.id.0 == id) else {
+            return Ok(None);
+        };
+        let binding = model.seed_feature();
+        let seed = if binding.is_some() {
+            let features = self.folder.collect::<FeatureFrames>().map_err(error)?;
+            model
+                .resolve_seed(&features)
+                .map_err(error)?
+                .map(format_featstruct)
+        } else {
+            None
         };
         let check = match (model.schema.as_ref(), mark) {
             (Some(form), Some(text)) => {
@@ -147,40 +126,24 @@ impl BaseFrameReader {
             }
             _ => None,
         };
-        // Reuse the driver's wire spellings and flattening of nested Form attributes.
-        let tables = model.to_frames().map_err(error)?;
-        let spec = tables.rows("model", "model").map_err(error)?;
-        let attrs = tables.rows("model", "form_attributes").map_err(error)?;
-        let paths = attrs.text("path").map_err(error)?;
-        let kinds = attrs.text("kind").map_err(error)?;
-        let values = attrs.opt_text("value").map_err(error)?;
-        let attributes: Vec<_> = (0..paths.len())
-            .map(|i| {
-                json!({
-                    "path": paths[i], "kind": kinds[i], "value": values[i]
-                })
-            })
-            .collect();
+        let attributes = model
+            .form_attributes()
+            .map_err(error)?
+            .into_iter()
+            .map(|(path, kind, value)| json!({ "path": path, "kind": kind, "value": value }))
+            .collect::<Vec<_>>();
         Ok(Some(json!({
             "id": model.spec.id.0,
             "description": model.spec.description,
-            "kind": spec.text("kind").map_err(error)?[0],
-            "input": spec.text("input").map_err(error)?[0],
-            "output": spec.text("output").map_err(error)?[0],
+            "kind": model.kind_name(),
+            "input": model.input_name(),
+            "output": model.output_name(),
+            "planId": model.plan_id,
             "attributes": model.schema.as_ref().map(|_| attributes),
-            "seed": model.seed.as_ref().map(format_featstruct),
-            "seedForce": model.seed_force.as_str(),
-            "essence": model.essence.as_ref().map(format_featstruct),
+            "seed": seed,
+            "seedFeature": binding.map(|(id, _)| id),
+            "seedForce": binding.map(|(_, force)| force.as_str()),
             "check": check,
         })))
-    }
-}
-
-impl BaseFrameReader {
-    fn selected(&self, key: Option<&str>) -> napi::Result<FrameFolder> {
-        match key {
-            Some(key) => self.folder.for_model(key).map_err(error),
-            None => Ok(self.folder.clone()),
-        }
     }
 }

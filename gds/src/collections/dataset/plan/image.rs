@@ -131,7 +131,7 @@ pub fn realize_image(
         .enumerate()
         .filter(|(_, ef)| ef.action == ExecutionAction::SkippedImpossible)
     {
-        if let Some(mark) = &ef.structure {
+        if let Some(mark) = &ef.featstruct {
             constraints.push(constraint_row(
                 &model_id,
                 &format!("contradiction-{idx}"),

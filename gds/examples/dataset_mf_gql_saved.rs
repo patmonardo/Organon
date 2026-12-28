@@ -48,13 +48,9 @@ fn read_modeling_objects(
 
     let attribute = gql_return!(matching(node("parent").with_label("FeatStructNode"), [
         outgoing("r", node("child")).with_type("key"),
-    ]); parent.struct_id as owner, parent.node_id as parent,
+    ]); parent.featstruct_id as owner, parent.node_id as parent,
         r.edge_label as attribute, child.node_id as child, child.text_value as value);
-    let result = model.query::<ModelFrames>("seed_and_essence", attribute.clone(), None)?;
-    println!(
-        "Model Seed and Essence attribute edges:\n{}",
-        result.dataframe().dataframe()
-    );
+    println!("Model Feature links:\n{}", model.rows("model", "model_features")?.frame().dataframe());
 
     let query = gql_return!(matching(node("reader").with_label("Feature"), [
         outgoing("r", node("provider").with_label("Feature")).with_type("DEPENDS_ON"),
@@ -218,10 +214,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "Its old Essence becomes the new Model's Seed. Read both stage slots to see the handoff."
     );
     for stage in 0..folder.stage_count()? {
-        let saved = folder.read_concept::<ModelFrames>("mf", stage)?;
+        let saved = folder.read_model(stage)?;
         println!(
             "  stage {stage} Model {} started with Seed {:?} and keeps Essence {:?}",
-            saved.spec.id.0, saved.seed, saved.essence
+            saved.spec.id.0, folder.restored(stage)?.seed, saved.essence
         );
     }
     Ok(())

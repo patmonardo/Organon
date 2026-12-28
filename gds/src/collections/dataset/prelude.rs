@@ -30,7 +30,7 @@ pub use crate::collections::dataset::plan::image::{
     realize_from_essence, realize_image, ImageOptions,
 };
 pub use crate::collections::dataset::plan::prep::{
-    prepare_model, JudgmentInput, StructureRequirement, PreparedFeature, Modality, ModelEssence,
+    prepare_model, JudgmentInput, FeatStructRequirement, PreparedFeature, Modality, ModelEssence,
     PreparationError, PreparationReport, PreparationStep,
 };
 pub use crate::collections::dataset::model::{

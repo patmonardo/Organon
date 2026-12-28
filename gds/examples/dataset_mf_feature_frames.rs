@@ -65,7 +65,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     println!("\nfeatures records the operations' names and admission outcomes.");
     println!("dependencies records which Feature uses which earlier result.");
-    println!("mark_nodes and mark_edges hold FeatStruct constraints when supplied;");
+    println!("featstruct_nodes and featstruct_edges hold FeatStruct constraints when supplied;");
     println!("they are empty here because we supplied no structural marks.\n");
 
     println!("5. Feature's driver exposes a graph view of those same Frames.\n");

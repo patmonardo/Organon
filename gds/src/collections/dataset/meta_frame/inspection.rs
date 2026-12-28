@@ -87,7 +87,8 @@ impl MetaFrame {
             )
             .text("source", std::iter::repeat_n("metaframe", targets.len()))
             .text("kind", kinds)
-            .text("target", targets)
+            .text("target", targets.iter().map(String::as_str))
+            .opt_text("force", vec![None; targets.len()])
             .build()?;
         let links = context.links.scan().collect_frame()?.vstack(&root_links)?;
         Ok(GraphSources::new(
@@ -134,7 +135,7 @@ impl MetaFrameMaterialization {
             .labels()
             .iter()
             .zip(&model.essence().features)
-            .map(|(label, feature)| (label.as_str(), feature.structure.as_ref()))
+            .map(|(label, feature)| (label.as_str(), feature.featstruct.as_ref()))
             .collect();
         let sort = |feature: &str, column: &str| {
             model.schema()?.sort_said_of(*marks.get(feature)?, column)
@@ -150,6 +151,7 @@ impl MetaFrameMaterialization {
                 "target",
                 edges.iter().map(|e| format!("feature:{}", e.link.provider)),
             )
+            .opt_text("force", vec![None; edges.len()])
             .text("column", edges.iter().map(|e| e.link.column.clone()))
             .opt_text(
                 "requires",

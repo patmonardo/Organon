@@ -203,7 +203,7 @@ mod tests {
         let frame = stage.meta_frame();
         assert_eq!(frame.review().order, ["is_cat", "may_claw", "agrees"]);
         assert_eq!(frame.schema(), cat.schema.as_ref());
-        assert_eq!(frame.judgment("is_cat").unwrap().structure, cat.essence);
+        assert_eq!(frame.judgment("is_cat").unwrap().featstruct, cat.essence);
         assert!(frame
             .essence()
             .features

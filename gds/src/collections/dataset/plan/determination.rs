@@ -74,7 +74,7 @@ mod tests {
         let model = cat();
         let mark = model.as_feature("is_cat").unwrap();
         assert_eq!(mark.subject, Subject::Row);
-        assert_eq!(mark.structure, model.essence);
+        assert_eq!(mark.featstruct, model.essence);
         let cases = cases();
         for component in [&model as &dyn Determination, &mark.feature] {
             let stage = Plan::fit_predict(component, &observations(), &cases).unwrap();

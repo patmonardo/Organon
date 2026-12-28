@@ -6,7 +6,7 @@ use crate::collections::{
         base_frame::api::{Link, Node, Path},
         core::{idea::FrameIdea, ComponentTable, ConceptDriver, FrameFolder},
         corpus::CorpusFrames,
-        feature::{format_featstruct, FeatureFrames},
+        feature::FeatureFrames,
         language::LanguageFrames,
         logic::LogicFrames,
         model::ModelFrames,
@@ -46,17 +46,19 @@ pub(super) fn inspect(
             "patterns": o.patterns().patterns().len(), "walks": o.walks().len()
         })),
         ModelFrames::COMPONENT => address.read::<ModelFrames>(|o| json!({
-            "model_id": o.spec.id.0, "description": o.spec.description,
-            "form_attributes": o.schema.as_ref().map(|s| s.entries().keys().cloned().collect::<Vec<_>>()),
-            "seed": o.seed.as_ref().map(format_featstruct), "seed_force": o.seed_force.as_str(),
-            "essence": o.essence.as_ref().map(format_featstruct)
+            "models": o.models.len(),
+            "model_ids": o.models.iter().map(|m| &m.spec.id.0).collect::<Vec<_>>(),
+            "feature_links": o.models.iter().map(|m| m.features.len()).sum::<usize>()
         })),
         FeatureFrames::COMPONENT => address.read::<FeatureFrames>(|o| json!({
             "features": o.features.len(), "refusals": o.refusals().len(),
-            "marks": o.features.iter().filter(|f| f.mark.is_some()).count()
+            "marks": o.features.iter().filter(|f| f.featstruct.is_some()).count()
         })),
         PlanFrames::COMPONENT => address.read::<PlanFrames>(|o| json!({
-            "name": o.name, "steps": o.steps.len(), "unrestorable_steps": o.unrestorable().len()
+            "plans": o.plans.len(),
+            "plan_ids": o.plans.iter().map(|p| &p.id).collect::<Vec<_>>(),
+            "steps": o.plans.iter().map(|p| p.steps.len()).sum::<usize>(),
+            "unrestorable_steps": o.plans.iter().map(|p| p.unrestorable().len()).sum::<usize>()
         })),
         CorpusFrames::COMPONENT => address.read::<CorpusFrames>(|o| json!({
             "documents": o.corpus.document_count(), "layer_forms": o.layers.len()

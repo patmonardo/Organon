@@ -128,8 +128,10 @@ impl FrameIdea {
 /// The recorded Image belongs to the stage history, outside the nine Components.
 pub(super) static IMAGE: Driver = Driver::of::<crate::collections::dataset::model::ImageFrames>();
 
+pub(super) static SEED_HISTORY: Driver = Driver::of::<crate::collections::dataset::feature::seed_frames::SeedFrames>();
+
 pub(super) fn check_owner<D: ConceptDriver>(level: &str) -> Result<(), FrameError> {
-    let owner = if TypeId::of::<D>() == IMAGE.identity {
+    let owner = if [IMAGE.identity, SEED_HISTORY.identity].contains(&TypeId::of::<D>()) {
         "history"
     } else {
         FrameIdea::of::<D>()

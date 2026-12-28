@@ -38,11 +38,11 @@ Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting 
    the chain check, write-record-last) wait for a second driver, so they are designed from two Concepts and not one.
 2. **Corpus** (Appendix A of the note): **done**. `corpus/frames.rs` (`CorpusFrames`, six frames), `FrameFolder::write_concept`/`read_concept`; `layers.json` is gone,
    the tamper test edits a `layer_tagsets` row.
-3. **Model**: **done**. `model/frames.rs` (`ModelFrames`: `model`, `form_attributes`, `form_relations`, `form_sorts`, `structure_nodes`, `structure_edges`);
+3. **Model**: **done**. `model/frames.rs` (`ModelFrames`: `model`, `form_attributes`, `form_relations`, `form_sorts`, `model_features`);
    feature structures as a node and an edge table (`feature/frames.rs`, `FeatStructFrames`, a tree whose reentrance is `reentrance-def` and `reentrant`
    nodes joined on `reentrance_id`, so the round trip is exact and Polars recovers the sharing); `mf/model/*.json` is gone. (A `Signature` table for
    `cons` is not stored yet: the Form's `Signature` is derived from its `MeaningSchema`.)
-4. **Feature and Plan**: **done**. `feature/frames.rs` (`FeatureFrames`: `features` with status and ground, `dependencies`, `mark_nodes`/`mark_edges`; the admission
+4. **Feature and Plan**: **done**. `feature/frames.rs` (`FeatureFrames`: `features` with status and ground, `dependencies`, `featstruct_nodes`/`featstruct_edges`; the admission
    frame is merged into `features`) and `plan/frames.rs` (`PlanFrames`: `plan`, `plan_steps`, `plan_columns`; *our* Plan, with raw steps recorded by kind). The
    `mf/plan/*.txt` rendering is not stored. Still to do: the Polars plan under `bf/` (`.dsl` bytes and `explain.txt`) and `mf/image`.
 5. **Language and Logic**: **done**. `language/frames.rs` (`LanguageFrames`: eight frames, every module re-fingerprinted on read) and `logic/frames.rs` (`LogicFrames`:

@@ -1,8 +1,8 @@
 # The Organon Directory
 
 Open the [Type System](../../model/examples/type-system/README.md) and choose
-[Models](http://127.0.0.1:3387/models). Each row comes from a Model table
-in the same Oculus Dataset. Choose the ID `/schemas/Field` to see how a
+[Models](http://127.0.0.1:3387/models). Pinakes reads one saved table,
+`.frame/mf/model/base.model.parquet`, for every Model in the Dataset. Choose the ID `/schemas/Field` to see how a
 type declaration and a Model work together.
 
 ## Follow a Field
@@ -25,6 +25,31 @@ Both fit the Form. The Feature `is_first_field` asks a narrower question.
 It tests whether the position equals zero. The Plan selects those rows
 and returns their IDs, names and positions. **Check** only tests the Form.
 
+### Where does the Seed live?
+
+In the Kernel, a Seed is a role a Model gives a Feature. The Field Model
+has one link in the shared table [model_features](http://127.0.0.1:3387/models/tables/model_features)
+at `.frame/mf/model/base.model_features.parquet`.
+
+| model_id | feature_id | role | force |
+|---|---|---|---|
+| /schemas/Field | is_first_field | seed | focus |
+
+The Feature owns the **FeatStruct** `[position=0]`. Its tree is stored in
+`.frame/mf/feature/base.featstruct_nodes.parquet` and
+`base.featstruct_edges.parquet`. Both use `featstruct_id = is_first_field`.
+The Model owns the Form that permits integer positions. The Feature supplies
+the test. The Plan uses the test to choose rows.
+
+A Model can have zero or one named Seed in this first implementation.
+The other links have role `uses` and no force. For example, the Directory
+Model uses `is_frame` without a Seed. A Feature ID defaults to the output
+name and can be assigned explicitly with `Feature::with_id`.
+
+`FeatStruct` describes a constraint. `Structure` names the concrete result
+available through `LogicFrame::structure_from_feature` after realization.
+A standalone Directory needs no execution history to read its FeatStructs.
+
 ## What does a Component declare, and what has it stored?
 
 **Schema** shows columns declared by the Component. **Data** reads saved
@@ -39,28 +64,45 @@ omitted, or belong to a Component that has never been saved.
 | `/schemas/Directory` | `is_frame` | `directory.frames` |
 
 Rust fits each Model against a GQL projection of the saved BaseFrame.
-The default Model uses `.frame/mf/{model,feature,plan}/base.*.parquet`.
-Additional Models use the same key under each Component, for example
-`.frame/mf/feature/Field/base.features.parquet`. The key groups the
-records. A Feature record can be read independently. Its admission
-describes the original run. The executable expression lives in the
-[Rust writer](../src/bin/directory_populate.rs).
+The Dataset stores one set of tables in `.frame/mf/{model,feature,plan}/`.
+The following keys connect the rows.
+
+| Table | How to follow a row |
+|---|---|
+| `model` | `id` names the Model. In this Directory it is the declaration path. `plan_id` references `plan.id`. |
+| `form_attributes`, `form_relations`, `form_sorts` | `model_id` references `model.id`. Equal paths in different Forms remain distinct. |
+| `model_features` | The pair `(model_id, feature_id)` identifies the link. Its role and force apply to that link. |
+| `features` | `feature_id` identifies one Feature. Several Models can reference that row and its FeatStruct. |
+| `steps`, `columns`, `inferences` | `plan_id` references `plan.id`. Each Plan numbers its steps from zero. |
+
+For example, `/schemas/Field` references Plan `directory.first_fields`.
+In [steps](http://127.0.0.1:3387/schemas/MetaFrame/plan/steps?view=data),
+its step 0 selects `is_first_field`. Its step 1 projects three columns.
+The other Plans also have a step 0.
+
+Feature admission describes the original run. The executable expression
+lives in the [Rust writer](../src/bin/directory_populate.rs). The writer
+accepts repeated Feature IDs only when the saved records and dependencies agree.
 
 LogicFrame holds one Corpus document for each of the nine Component
 drivers’ `frames.rs` files. Each of the three Language modules counts
 identifier-shaped tokens in one Frame’s sources. Logic checks the
 modules against their Corpus witnesses and records admission.
 
-## Read one saved table
+## Read a Model and its Seed in Rust
 
 ```rust
 let folder = FrameFolder::open_existing(dataset)?;
 let graph = folder.load_base()?;
 let types = directory::schemas(&graph)?;
 let field = directory::schema(&graph, "/schemas/Field")?;
-let scope = folder.for_model("Field")?;
-let model = scope.collect::<ModelFrames>()?;
-let page = scope.table_page::<FeatureFrames>("features", 0, 20)?;
+let models = folder.collect::<ModelFrames>()?;
+let model = models.models.iter().find(|m| m.spec.id.0 == "/schemas/Field")
+    .ok_or("missing Field Model")?;
+let features = folder.collect::<FeatureFrames>()?;
+let seed = model.resolve_seed(&features)?;
+assert_eq!(seed.map(format_featstruct).as_deref(), Some("[position=0]"));
+let page = folder.table_page::<FeatureFrames>("features", 0, 20)?;
 ```
 
 The [discovery reader](../examples/dataset_directory_discover.rs) prints
@@ -71,7 +113,10 @@ BaseFrame. Saved Models describe the data at the time of their fit.
 
 ## Open the Dataset
 
-For an existing Directory, read it directly.
+The Model, Feature and Plan schemas changed together. Earlier Datasets
+with Model folders or Model-owned trees need a fresh recording.
+There is no automatic migration.
+The existing BaseFrame can still be inspected independently.
 
 ```sh
 cargo run -p gds --example dataset_directory_discover
