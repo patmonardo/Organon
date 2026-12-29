@@ -42,18 +42,24 @@ pub struct FrameIdea {
 pub struct Driver {
     pub component: &'static str,
     identity: TypeId,
-    pub(crate) describe: fn(&'static str) -> FrameComponent,
+    describe: fn() -> FrameComponent,
     pub(crate) read: fn(&FrameFolder, &str, usize) -> Result<ConceptFrames, FrameFolderError>,
 }
 
 impl Driver {
+    /// Ask the Component for its current declaration without opening a Dataset.
+    pub fn schema(&self) -> FrameComponent {
+        (self.describe)()
+    }
+
     pub(super) const fn of<D: ConceptDriver>() -> Self {
         Self {
             component: D::COMPONENT,
             identity: TypeId::of::<D>(),
-            describe: |frame| FrameComponent {
+            describe: || FrameComponent {
                 name: D::COMPONENT,
-                frame,
+                spec_table: D::SPEC_TABLE,
+                frame: FrameIdea::of::<D>().map_or("history", |frame| frame.name),
                 required: D::schemas(),
                 optional: D::optional_schemas(),
                 object_index: D::object_frame_index(),
@@ -157,6 +163,22 @@ mod tests {
             assert!(std::ptr::eq(FrameIdea::of::<D>().unwrap(), idea));
             assert_eq!(driver.identity, TypeId::of::<D>());
             assert_eq!(driver.component, D::COMPONENT);
+            let schema = driver.schema();
+            assert_eq!(schema.frame, idea.name);
+            assert_eq!(schema.name, D::COMPONENT);
+            if let Some(root) = schema.spec_table {
+                assert_eq!(root, format!("{}_spec", D::COMPONENT));
+                assert_eq!(schema.required[0].name(), root);
+            }
+            let declared = schema.tables().map(|(table, optional)| {
+                (table.name(), optional, table.is_open(), table.columns())
+            });
+            let required = D::schemas();
+            let optional = D::optional_schemas();
+            let expected = required.iter().map(|t| (t, false))
+                .chain(optional.iter().map(|t| (t, true)))
+                .map(|(t, flag)| (t.name(), flag, t.is_open(), t.columns()));
+            assert!(declared.eq(expected));
         }
         let [base, meta, logic] = OCULUS.members();
         check::<Node>(base, &base.concept.a);

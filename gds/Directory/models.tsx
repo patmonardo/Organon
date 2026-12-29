@@ -9,7 +9,7 @@ export function Type({ entry, reading }: {
   const check = object?.check;
   const meta = '/schemas/MetaFrame/';
   return <>
-    <small>Type · {selected.path}</small>
+    <small>{selected.form === 'object' ? 'Registered type · Saved BaseFrame' : 'Primitive type'} · {selected.path}</small>
     <h1>{selected.name}</h1>
     {fields.length ? <table>
       <thead><tr><th>Field</th><th>Type</th>{object?.attributes && <th>Model Form</th>}</tr></thead>
@@ -21,8 +21,15 @@ export function Type({ entry, reading }: {
       </tr>)}</tbody>
     </table> : <p>{selected.form === 'object' ? 'No prescribed columns.' : 'Primitive type · ' + selected.form}</p>}
     {object && <>
-      <h2>Model</h2>
-      <p>{object.description}</p>
+      <h2 id="model-spec">Saved ModelSpec</h2>
+      <dl>
+        <dt>id</dt><dd><code>{object.id}</code></dd>
+        <dt>kind</dt><dd><code>{object.kind}</code></dd>
+        <dt>input</dt><dd><code>{object.input}</code></dd>
+        <dt>output</dt><dd><code>{object.output}</code></dd>
+        <dt>description</dt><dd>{object.description ?? 'None recorded'}</dd>
+      </dl>
+      <h2>Model links</h2>
       {object.seedFeature && <p>Seed · <a href={meta + 'model/model_features?view=data'}>{object.seedFeature}</a>
         {' · '}{object.seedForce}{' · '}
         <a href={meta + 'feature/featstruct_nodes?view=data'}><code>{object.seed}</code></a></p>}

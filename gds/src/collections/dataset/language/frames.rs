@@ -1,9 +1,14 @@
 //! The Language as frames: its Concept driver for the `lf` Frame.
 //!
-//! The tables store modules, their Corpus witnesses, ports, and payload entries.
+//! Structures own their full judgments. A module selects from its Structure;
+//! the selected values are reconstructed, never stored as a second judgment.
 //!
 //! | frame | what it is |
 //! |---|---|
+//! | `structures` | content ID and optional Model, Feature, stage End and type |
+//! | `structure_values` | each document, witness and nullable value in the full domain |
+//! | `structure_nodes`, `structure_edges` | the optional FeatStruct keyed by Structure ID |
+//! | `module_structures` | one source Structure per directly derived module |
 //! | `modules` | one row per module: `position`, `id`, `kind`, `content`, `step`, `derivation`, `fingerprint`, `payload`, and for a vocabulary its `cutoff` and `unk_label`, for a lexicon its `default_tag` |
 //! | `selection` | the Corpus selection a module was fitted from: `kind` (`document` or `layer`), `key` (a `fileid` or a layer), `value` (the witness hash or the guideline pin) |
 //! | `ports` | what a module `provides` or `requires`: `direction`, `position`, `attribute`, `sort` |
@@ -17,6 +22,7 @@
 //! were altered is refused ([`ModuleError::FingerprintMismatch`](crate::collections::dataset::language::module::ModuleError)), as are rows for a
 //! module that is not there, a module given twice, positions out of order, and rows that do not belong to the module's payload.
 
+use super::structure_frames;
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::collections::dataframe::pl::DataType;
@@ -39,11 +45,8 @@ const LEXICON: &str = "lexicon";
 // Preserve the existing language::frames paths for these public row types.
 pub use super::scaffolding::*;
 
-/// The Language modules at a stage, in submission order.
-#[derive(Debug, Clone)]
-pub struct LanguageFrames {
-    pub modules: Vec<LanguageModule>,
-}
+/// The whole Language is the saved Component, including unprojected Structures.
+pub type LanguageFrames = super::Language;
 
 impl ConceptDriver for LanguageFrames {
     const COMPONENT: &'static str = "language";
@@ -102,6 +105,10 @@ impl ConceptDriver for LanguageFrames {
         ]
     }
 
+    fn optional_schemas() -> Vec<FrameSchema> {
+        structure_frames::schemas()
+    }
+
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let c = Self::COMPONENT;
         let records: Vec<ModuleRecord> = self.modules.iter().map(LanguageModule::to_record).collect();
@@ -125,7 +132,7 @@ impl ConceptDriver for LanguageFrames {
             counts,
             lexicon,
         } = columns;
-        Ok(ConceptFrames::new()
+        Ok(structure_frames::write(self)?
             .with(
                 MODULES,
                 Table::new(c)
@@ -211,6 +218,7 @@ impl ConceptDriver for LanguageFrames {
         Self::check(frames)?;
         let c = Self::COMPONENT;
 
+        let (structures, mut origins) = structure_frames::read(frames)?;
         let table = frames.rows(c, MODULES)?;
         table.in_order("position")?;
         let ids = table.distinct("id")?;
@@ -239,7 +247,9 @@ impl ConceptDriver for LanguageFrames {
                 "layer" => &mut layers,
                 other => return Err(refused(format!("`{other}` is not a kind of selection"))),
             };
-            target.entry(module).or_default().insert(key, value);
+            if target.entry(module.clone()).or_default().insert(key, value).is_some() {
+                return Err(refused(format!("duplicate selection entry for `{module}`")));
+            }
         }
 
         let mut provides: BTreeMap<String, Vec<(u64, PortRecord)>> = BTreeMap::new();
@@ -355,7 +365,21 @@ impl ConceptDriver for LanguageFrames {
                 port.tagset = taxonomy_of(id, "requires", Some(at as u64))?;
             }
             let held = |what: &str| refused(format!("`{id}` is a {what}, which has no tagset rows"));
+            let origin = origins.remove(id);
+            let selected = documents.remove(id).unwrap_or_default();
             let payload = match payloads[row].as_str() {
+                "structure" => {
+                    let structure = origin.as_ref().ok_or_else(|| refused(format!("missing Structure for `{id}`")))?;
+                    let (judgment, selection) = structure.project(|key| selected.contains_key(key))
+                        .ok_or_else(|| refused(format!("unrealized Structure for `{id}`")))?;
+                    if judgments[row].is_some() || selection.documents() != &selected
+                        || layers.contains_key(id) || kinds[row] != "feature-judgment"
+                    {
+                        return Err(refused(format!("invalid Structure projection for `{id}`")));
+                    }
+                    PayloadRecord::FeatureJudgment(judgment)
+                }
+                _ if origin.is_some() => return Err(refused(format!("unexpected Structure for `{id}`"))),
                 "feature-judgment" => PayloadRecord::FeatureJudgment(
                     serde_json::from_str(judgments[row].as_deref().ok_or_else(||
                         refused(format!("`{id}` is a Feature judgment with no payload"))
@@ -380,10 +404,11 @@ impl ConceptDriver for LanguageFrames {
                 other => return Err(refused(format!("`{id}`: `{other}` is not a kind of payload"))),
             };
             let record = ModuleRecord {
+                origin,
                 id: id.clone(),
                 kind: kinds[row].clone(),
                 content: contents[row].clone(),
-                documents: documents.remove(id).unwrap_or_default(),
+                documents: selected,
                 layers: layers.remove(id).unwrap_or_default(),
                 step: steps[row].clone(),
                 derivation: derivations[row].clone(),
@@ -409,7 +434,10 @@ impl ConceptDriver for LanguageFrames {
         if let Some((module, role, _)) = edges.keys().next() {
             return Err(refused(format!("`{SORTS}` has `{role}` rows for `{module}` that no port or payload claims")));
         }
-        Ok(Self { modules })
+        if let Some(id) = origins.keys().next() {
+            return Err(refused(format!("Structure linked to missing module `{id}`")));
+        }
+        Ok(Self { modules, structures })
     }
 
     /// Module Objects and their owned references/payload entries. Reconstruction
@@ -439,6 +467,12 @@ impl ConceptDriver for LanguageFrames {
             None,
         )];
         let mut links = Vec::<(String, &'static str, String)>::new();
+        for id in language.structures().keys() {
+            let key = format!("structure:{id}");
+            let values = BTreeMap::from([("fingerprint", id.clone())]);
+            nodes.push((key.clone(), "Structure", values, None, None, None));
+            links.push(("language".into(), "HAS_STRUCTURE", key));
+        }
         let headers = frames.rows(c, MODULES)?;
         let ids = headers.text("id")?;
         let cutoffs = headers.opt_u64("cutoff")?;
@@ -474,6 +508,9 @@ impl ConceptDriver for LanguageFrames {
                 None,
                 cutoffs[position],
             ));
+            if let Some(origin) = language.modules[position].structure() {
+                links.push((id.clone(), "DERIVED_FROM", format!("structure:{}", origin.id())));
+            }
             owners.insert(name.clone(), id.clone());
             links.push(("language".into(), "HAS_MODULE", id));
         }
@@ -616,7 +653,7 @@ impl ConceptDriver for LanguageFrames {
     }
 }
 
-fn refused(ground: impl Into<String>) -> FrameError {
+pub(super) fn refused(ground: impl Into<String>) -> FrameError {
     FrameError::refused(LanguageFrames::COMPONENT, ground)
 }
 
@@ -718,6 +755,7 @@ impl Columns {
         }
 
         let (payload, cutoff, unk_label, default_tag, judgment) = match &record.payload {
+            PayloadRecord::FeatureJudgment(_) if record.origin.is_some() => ("structure", None, None, None, None),
             PayloadRecord::FeatureJudgment(judgment) => (
                 "feature-judgment", None, None, None,
                 Some(serde_json::to_string(judgment).map_err(|e| refused(e.to_string()))?),
@@ -842,7 +880,7 @@ mod driver_tests {
         use crate::collections::dataset::dsl::functions::graph::{
             gql_col, matching, node, outgoing,
         };
-        let before = LanguageFrames { modules: modules() };
+        let before = LanguageFrames::from_modules(modules());
         let frames = before.frames().unwrap();
         let fingerprint = frames.fingerprint();
         LanguageFrames::graph_sources(&frames, "modules")
@@ -892,7 +930,7 @@ mod driver_tests {
     #[test]
     fn module_graph_rechecks_fingerprints_and_preserves_an_empty_language() {
         use crate::collections::dataset::dsl::functions::graph::{matching, node};
-        let frames = (LanguageFrames { modules: modules() }).frames().unwrap();
+        let frames = (LanguageFrames::from_modules(modules())).frames().unwrap();
         let query = crate::gql_return!(matching(node("m").with_label("LanguageModule"), []); m.name as module);
         assert!(frames
             .query::<LanguageFrames>("unknown", query.clone(), None)
@@ -908,7 +946,7 @@ mod driver_tests {
         assert!(edited
             .query::<LanguageFrames>("modules", query.clone(), None)
             .is_err());
-        let empty = (LanguageFrames { modules: vec![] }).frames().unwrap();
+        let empty = (LanguageFrames::new()).frames().unwrap();
         let graph = LanguageFrames::graph_sources(&empty, "modules")
             .unwrap()
             .collect_graph()
@@ -925,7 +963,7 @@ mod driver_tests {
 
     #[test]
     fn every_kind_of_module_round_trips_through_eight_frames_with_its_fingerprint() {
-        let before = LanguageFrames { modules: modules() };
+        let before = LanguageFrames::from_modules(modules());
         assert_eq!(before.frames().expect("frames").names().count(), 8);
         let after = round_trip(&before);
         assert_eq!(after.modules.len(), before.modules.len());
@@ -933,14 +971,14 @@ mod driver_tests {
             assert_eq!(a.to_record(), b.to_record(), "{}", a.id());
         }
         // No modules at all: still frames, and another fingerprint.
-        let none = LanguageFrames { modules: vec![] };
+        let none = LanguageFrames::new();
         assert_eq!(round_trip(&none).modules.len(), 0);
         assert_ne!(none.fingerprint().unwrap(), before.fingerprint().unwrap());
     }
 
     #[test]
     fn a_stored_module_altered_in_its_frames_is_refused_and_so_is_a_stray_row() {
-        let frames = (LanguageFrames { modules: modules() }).frames().expect("frames");
+        let frames = (LanguageFrames::from_modules(modules())).frames().expect("frames");
 
         // A lexicon entry edited: the module no longer gives its content fingerprint.
         let lexicon = frames.get("lexicon").unwrap();

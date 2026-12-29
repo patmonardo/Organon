@@ -6,7 +6,7 @@
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `model` | one row per Model: `id`, `plan_id`, `kind`, `input`, `output`, `description`, `has_schema` |
+//! | `model_spec` | one row per Model: `id`, `plan_id`, `kind`, `input`, `output`, `description`, `has_schema` |
 //! | `form_attributes` | the Form's attributes, flattened: `path` (dotted), `kind` (`atoms`, `number`, `flag`, `sort`, `node`), `value` |
 //! | `form_relations` | the Form's doings: `scope` (the node that owns it), `position`, `kind` (`agree`), `left`, `right` |
 //! | `form_sorts` | the Form's type hierarchy, one `(node, above)` row per edge or root |
@@ -30,7 +30,7 @@ use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
-const MODEL: &str = "model";
+const SPEC: &str = "model_spec";
 const FORM_ATTRIBUTES: &str = "form_attributes";
 const FORM_RELATIONS: &str = "form_relations";
 const FORM_SORTS: &str = "form_sorts";
@@ -122,7 +122,7 @@ impl ModelRecord {
             .collect();
         Self {
             spec: prepared.spec.clone(),
-            plan_id: Some(crate::collections::dataset::plan::PlanRecord::id_of(meta.plan())),
+            plan_id: Some(crate::collections::dataset::plan::PlanSpec::id_of(meta.plan())),
             schema: meta.schema().cloned(),
             features,
         }
@@ -179,12 +179,13 @@ impl ModelRecord {
 
 impl ConceptDriver for ModelFrames {
     const COMPONENT: &'static str = "model";
+    const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
             FrameSchema::closed(
-                MODEL,
+                SPEC,
                 [
                     ("id", text()),
                     ("plan_id", text()),
@@ -280,7 +281,7 @@ impl ConceptDriver for ModelFrames {
 
         Ok(ConceptFrames::new()
             .with_base(
-                MODEL,
+                SPEC,
                 Table::new(c)
                     .text("id", self.models.iter().map(|m| &m.spec.id.0))
                     .opt_text("plan_id", self.models.iter().map(|m| m.plan_id.clone()).collect())
@@ -332,7 +333,7 @@ impl ConceptDriver for ModelFrames {
         Self::check(frames)?;
         let c = Self::COMPONENT;
 
-        let header = frames.rows(c, MODEL)?;
+        let header = frames.rows(c, SPEC)?;
         let ids = header.distinct("id")?;
         let kinds = header.text("kind")?;
         let inputs = header.text("input")?;
@@ -794,9 +795,9 @@ mod tests {
             .query::<ModelFrames>("unknown", query.clone(), None)
             .is_err());
         let bad = frames.replacing(
-            MODEL,
+            SPEC,
             frames
-                .get(MODEL)
+                .get(SPEC)
                 .unwrap()
                 .with_columns(&[lit("invalid").alias("kind")])
                 .unwrap(),
@@ -840,7 +841,7 @@ mod tests {
         assert_eq!(
             before.frames().expect("frames").names().collect::<Vec<_>>(),
             [
-                "model",
+                "model_spec",
                 "form_attributes",
                 "form_relations",
                 "form_sorts",
@@ -898,10 +899,10 @@ mod tests {
             frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
         };
 
-        assert!(refusal::<ModelFrames>(&set("model", lit("oracle").alias("kind")))
+        assert!(refusal::<ModelFrames>(&set("model_spec", lit("oracle").alias("kind")))
             .contains("`oracle` is not a kind of Model"));
         assert!(
-            refusal::<ModelFrames>(&set("model", lit("mixed(tokens").alias("input")))
+            refusal::<ModelFrames>(&set("model_spec", lit("mixed(tokens").alias("input")))
                 .contains("`mixed(tokens` is not a view of a Model")
         );
 
@@ -923,7 +924,7 @@ mod tests {
 
         // Form rows for a Model that says it has no Form.
         assert!(
-            refusal::<ModelFrames>(&set("model", lit(false).alias("has_schema")))
+            refusal::<ModelFrames>(&set("model_spec", lit(false).alias("has_schema")))
                 .contains("but the Model has no Form")
         );
 

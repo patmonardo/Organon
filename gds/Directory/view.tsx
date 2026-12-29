@@ -10,11 +10,13 @@ export function typeSystemView(directory: ReturnType<typeof openRustDirectory>, 
     return { body, status, navigation: <Directory schemas={directory.schemas} path={path} /> };
   }
   const allModels = path === '/models' || path.startsWith('/models/tables/');
-  if (allModels) {
-    const table = path === '/models' ? 'model' : path.slice('/models/tables/'.length);
-    path = '/schemas/MetaFrame/model/' + table;
-  }
   const missing = () => send(<p>This entry is absent from the Directory.</p>, 404);
+  if (allModels) {
+    const prefix = '/schemas/MetaFrame/model/';
+    const root = directory.schemas.find(s => s.specRoot && s.path.startsWith(prefix));
+    if (!root) return missing();
+    path = path === '/models' ? root.path : prefix + path.slice('/models/tables/'.length);
+  }
   const view = componentView.safeParse(searchParams.get('view') ?? (allModels ? 'data' : 'schema'));
   const offset = searchParams.get('offset') ?? '0';
   if (!view.success || !/^\d{1,10}$/.test(offset) || Number(offset) > 0xffffffff ||

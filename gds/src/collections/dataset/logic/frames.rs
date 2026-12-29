@@ -5,11 +5,12 @@
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `logic` | one row: `fingerprint` (the Logic's own) |
+//! | `logic_spec` | local ID, admission and its Corpus, with the result fingerprint |
+//! | `theory` | one provisional Theory per Logic: `id`, `logic_id`, `formula_count` |
 //! | `admitted` | the modules admitted, in dependency order: `position`, `module` |
 //! | `edges` | the typed edges among them, as `(node, above)`: a module and the module it needs |
 //! | `refused` | the modules refused: `module`, `reason`, `ground` |
-//! | `formulas` | the formulas: `position`, `kind`, `text`, `source` |
+//! | `formulas` | the formulas: `theory_id`, `position`, `kind`, `text`, `source` |
 //! | `proofs` | the attempts to prove a formula from a layer: `position`, `layer`, `guideline`, `goal`, `calculus`, `disjoint`, `proved`, `premises`, `premise_count`, `trace` |
 //! | `assumptions` | the extra assumptions of a proof: `proof`, `position`, `text` |
 //!
@@ -23,10 +24,11 @@ use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::Table;
-use crate::collections::dataset::logic::{Calculus, Formula, LogicAdmission, ProofTrace};
+use crate::collections::dataset::logic::{Calculus, Formula, LogicAdmission, LogicSpec, ProofTrace};
 use crate::form::program::ProgramFeatureKind;
 
-const LOGIC: &str = "logic";
+const SPEC: &str = "logic_spec";
+const THEORY: &str = "theory";
 const ADMITTED: &str = "admitted";
 const EDGES: &str = "edges";
 const REFUSED: &str = "refused";
@@ -37,6 +39,7 @@ const ASSUMPTIONS: &str = "assumptions";
 /// What the `lf` Frame's Logic Concept holds at a stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LogicFrames {
+    pub spec: LogicSpec,
     /// The Logic's fingerprint: its modules in order, and their edges.
     pub logic: String,
     /// The modules admitted, in dependency order.
@@ -50,6 +53,15 @@ pub struct LogicFrames {
 }
 
 impl LogicFrames {
+    /// The recorded formulas form one local collection, even before parsing or proof.
+    pub fn theory_id(&self) -> String {
+        Self::theory_id_for(&self.spec)
+    }
+
+    fn theory_id_for(spec: &LogicSpec) -> String {
+        format!("{}/theory", spec.id())
+    }
+
     /// The LogicFrame retains formulas, proof attempts and refusals alongside
     /// its Logic member; snapshot those records without repeating admission.
     pub fn of(
@@ -59,6 +71,7 @@ impl LogicFrames {
         proofs: Vec<ProofTrace>,
     ) -> Self {
         Self {
+            spec: logic.spec().clone(),
             logic: logic.fingerprint(),
             admitted: logic.modules().iter().map(|m| m.id().to_string()).collect(),
             edges: logic.dag().edges(),
@@ -93,11 +106,17 @@ fn refusal_table<'a>(
 
 impl ConceptDriver for LogicFrames {
     const COMPONENT: &'static str = "logic";
+    const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
-            FrameSchema::closed(LOGIC, [("fingerprint", text())]),
+            FrameSchema::closed(SPEC, [
+                ("id", text()), ("admission", text()), ("corpus_id", text()), ("fingerprint", text()),
+            ]),
+            FrameSchema::closed(THEORY, [
+                ("id", text()), ("logic_id", text()), ("formula_count", DataType::UInt64),
+            ]),
             FrameSchema::closed(ADMITTED, [("position", DataType::UInt64), ("module", text())]),
             FrameSchema::closed(EDGES, [("node", text()), ("above", text())]),
             FrameSchema::closed(
@@ -107,6 +126,7 @@ impl ConceptDriver for LogicFrames {
             FrameSchema::closed(
                 FORMULAS,
                 [
+                    ("theory_id", text()),
                     ("position", DataType::UInt64),
                     ("kind", text()),
                     ("text", text()),
@@ -138,6 +158,7 @@ impl ConceptDriver for LogicFrames {
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let c = Self::COMPONENT;
         let proofs = &self.proofs;
+        let theory_id = self.theory_id();
         let (mut owner, mut position, mut assumption) = (vec![], vec![], vec![]);
         for (at, proof) in proofs.iter().enumerate() {
             for (i, text) in proof.assumptions.iter().enumerate() {
@@ -148,9 +169,23 @@ impl ConceptDriver for LogicFrames {
         }
         Ok(ConceptFrames::new()
             .with_base(
-                LOGIC,
+                SPEC,
                 Table::new(c)
+                    .text("id", [self.spec.id()])
+                    .text("admission", [match self.spec {
+                        LogicSpec::Dependencies => "dependencies",
+                        LogicSpec::OverCorpus { .. } => "over_corpus",
+                    }])
+                    .opt_text("corpus_id", vec![self.spec.corpus_id().map(str::to_owned)])
                     .text("fingerprint", [self.logic.clone()])
+                    .build_base()?,
+            )
+            .with_base(
+                THEORY,
+                Table::new(c)
+                    .text("id", [&theory_id])
+                    .text("logic_id", [self.spec.id()])
+                    .u64("formula_count", vec![self.formulas.len() as u64])
                     .build_base()?,
             )
             .with_base(
@@ -176,6 +211,7 @@ impl ConceptDriver for LogicFrames {
             .with_base(
                 FORMULAS,
                 Table::new(c)
+                    .text("theory_id", self.formulas.iter().map(|_| &theory_id))
                     .positions("position", self.formulas.len())
                     .text("kind", self.formulas.iter().map(|f| f.kind.as_str()))
                     .text("text", self.formulas.iter().map(|f| f.text.clone()))
@@ -211,9 +247,30 @@ impl ConceptDriver for LogicFrames {
         Self::check(frames)?;
         let c = Self::COMPONENT;
 
-        let header = frames.rows(c, LOGIC)?;
+        let header = frames.rows(c, SPEC)?;
         header.one()?;
+        let spec = match (
+            header.text("admission")?[0].as_str(),
+            header.opt_text("corpus_id")?.remove(0),
+        ) {
+            ("dependencies", None) => LogicSpec::Dependencies,
+            ("over_corpus", Some(corpus_id)) if !corpus_id.trim().is_empty() => {
+                LogicSpec::OverCorpus { corpus_id }
+            }
+            _ => return Err(FrameError::refused(c, "inconsistent LogicSpec admission and corpus_id")),
+        };
+        let logic_id = spec.id();
+        if header.text("id")?[0] != logic_id {
+            return Err(FrameError::refused(c, "LogicSpec ID disagrees with its admission basis"));
+        }
         let logic = header.text("fingerprint")?.remove(0);
+
+        let theory = frames.rows(c, THEORY)?;
+        theory.one()?;
+        let theory_id = Self::theory_id_for(&spec);
+        if theory.text("logic_id")?[0] != logic_id || theory.text("id")?[0] != theory_id {
+            return Err(FrameError::refused(c, "Theory does not belong to this LogicSpec"));
+        }
 
         let admitted = frames.rows(c, ADMITTED)?;
         admitted.in_order("position")?;
@@ -229,6 +286,12 @@ impl ConceptDriver for LogicFrames {
             .collect();
 
         let formula_rows = frames.rows(c, FORMULAS)?;
+        if theory.u64("formula_count")?[0] != formula_rows.len() as u64 {
+            return Err(FrameError::refused(c, "Theory formula_count disagrees with formulas"));
+        }
+        if formula_rows.text("theory_id")?.iter().any(|id| id != &theory_id) {
+            return Err(FrameError::refused(c, "formula references an unknown Theory"));
+        }
         formula_rows.in_order("position")?;
         let mut formulas = Vec::new();
         for ((kind, text), source) in formula_rows
@@ -294,6 +357,7 @@ impl ConceptDriver for LogicFrames {
             return Err(FrameError::refused(c, format!("`{ASSUMPTIONS}` has assumptions for proof {stray}, which is not a proof")));
         }
         Ok(Self {
+            spec,
             logic,
             admitted: admitted.text("module")?,
             edges,
@@ -534,6 +598,7 @@ mod tests {
             trace: "[Atom] NN(t)\n  CLOSED".to_string(),
         };
         LogicFrames {
+            spec: LogicSpec::Dependencies,
             logic: "l0".to_string(),
             admitted: vec!["tagger".to_string(), "parser".to_string()],
             edges: vec![("parser".to_string(), "tagger".to_string())],
@@ -671,9 +736,9 @@ mod tests {
     }
 
     #[test]
-    fn the_logic_its_formulas_and_its_proofs_round_trip_through_seven_frames() {
+    fn the_logic_its_theory_and_its_proofs_round_trip_through_eight_frames() {
         let before = logic();
-        assert_eq!(before.frames().expect("frames").names().count(), 7);
+        assert_eq!(before.frames().expect("frames").names().count(), 8);
         assert_eq!(round_trip(&before), before);
         // A changed verdict is another fingerprint.
         let mut other = logic();
@@ -697,6 +762,12 @@ mod tests {
         let set = |frame: &str, edit: crate::collections::dataframe::GDSExpr| {
             frames.replacing(frame, frames.get(frame).unwrap().with_columns(&[edit]).unwrap())
         };
+        assert!(refusal::<LogicFrames>(&set("logic_spec", lit("over_corpus").alias("admission"))).contains("LogicSpec"));
+        assert!(refusal::<LogicFrames>(&set(SPEC, lit("other").alias("id"))).contains("LogicSpec ID"));
+        assert!(refusal::<LogicFrames>(&set(THEORY, lit("other").alias("logic_id"))).contains("Theory"));
+        assert!(refusal::<LogicFrames>(&set(THEORY, lit("other").alias("id"))).contains("Theory"));
+        assert!(refusal::<LogicFrames>(&set(THEORY, lit(0u64).alias("formula_count"))).contains("formula_count"));
+        assert!(refusal::<LogicFrames>(&set(FORMULAS, lit("other").alias("theory_id"))).contains("unknown Theory"));
         assert!(refusal::<LogicFrames>(&set("formulas", lit("poem").alias("kind"))).contains("`poem` is not a kind of formula"));
         assert!(refusal::<LogicFrames>(&set("proofs", lit("oracle").alias("calculus"))).contains("`oracle` is not a calculus"));
 

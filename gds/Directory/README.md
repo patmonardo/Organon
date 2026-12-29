@@ -4,6 +4,12 @@ Start the reader here with `tsx watch server.tsx`. It opens the saved Directory
 under `~/.local/share/organon/directory` by default. [Doctrine](../Doctrine/README.md)
 uses this same reader on its own fixture, independently of the standalone server.
 
+For Agent work in this folder, run `tsx astra server` and use
+[Astra’s Directory](http://127.0.0.1:13387/). Port 13387 is reserved for
+Astra by convention. The command ignores `TYPE_SYSTEM_PORT` and leaves the
+user’s reader on 3387 alone. Both readers use loopback and share the same
+read-only Dataset by default.
+
 Open [Schema](http://127.0.0.1:3387/) to see the fields of a type alongside
 the Form of its saved Model. Open [Models](http://127.0.0.1:3387/models)
 to read one shared Model table. The Form, Feature and Plan tables are shared
@@ -11,9 +17,12 @@ across the Dataset. Select a Model ID to inspect its type and follow the links. 
 and to the Feature’s saved FeatStruct. **Check** asks Rust whether a
 FeatStruct fits the Form.
 
-The TypeScript app opens one [Directory Dataset](../doc/DIRECTORY.md)
-through the Rust Node addon. It reads the BaseFrame on first use and reads
-Component tables on demand. Restart after editing the BaseFrame in Rust.
+On each request, **Schema** asks the running Rust Component for its tables
+and fields. An optional table such as [structures](http://127.0.0.1:3387/schemas/LogicFrame/language/structures)
+has a declaration even when the Dataset omits it. The [Directory Dataset](../doc/DIRECTORY.md)
+supplies registered types, **Data**, **Object** and extra columns of open tables.
+After changing a Rust declaration, rebuild the addon and restart the reader.
+The saved Directory can stay in place.
 
 From the repository root on Linux, build the addon and start the server.
 

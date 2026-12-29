@@ -5,7 +5,7 @@
 //! - **Stage handoff:** revise Corpus to follow the MetaFrame appearance while
 //!   preserving document identity and text. Language can read the evidence,
 //!   and [`super::layer`] judges annotation values under a Layer Form.
-//! - **Object Frames:** [`super::frames`] defines the six saved frames and
+//! - **Object Frames:** [`super::frames`] defines the saved frames and
 //!   reconstructs Corpus from them. The provenance module projects their
 //!   evidence into the `provenance` and `layer_form` GQL views.
 
@@ -42,9 +42,24 @@ use super::frames::{
 };
 use super::source::{ContentHash, Source};
 
+/// What this body of knowledge is about. Its evidence can change across stages.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CorpusSpec {
+    pub id: String,
+    pub subject: String,
+    pub scope: String,
+}
+
+impl CorpusSpec {
+    pub fn new(id: impl Into<String>, subject: impl Into<String>, scope: impl Into<String>) -> Self {
+        Self { id: id.into(), subject: subject.into(), scope: scope.into() }
+    }
+}
+
 /// The evidence and working text held by the LogicFrame's Corpus Component.
 #[derive(Debug, Clone)]
 pub struct Corpus {
+    spec: CorpusSpec,
     /// Content witnesses keyed by hash.
     sources: BaseFrame,
     /// Document occurrences keyed by `fileid`, each linked to a Source hash.
@@ -159,6 +174,15 @@ pub struct AnnotatorEffort {
 }
 
 impl Corpus {
+    pub fn with_spec(mut self, spec: CorpusSpec) -> Self {
+        self.spec = spec;
+        self
+    }
+
+    pub fn spec(&self) -> &CorpusSpec {
+        &self.spec
+    }
+
     // ---- Constructors -----------------------------------------------------
 
     /// Construct a corpus from in-memory strings. Each string is hashed,
@@ -236,12 +260,14 @@ impl Corpus {
     /// responsible for cross-frame consistency (e.g. every document's
     /// `source` hash appears in `sources`).
     pub fn from_frames(
+        spec: CorpusSpec,
         sources: BaseFrame,
         documents: BaseFrame,
         annotations: BaseFrame,
         dataset: Dataset,
     ) -> Self {
         Self {
+            spec,
             sources,
             documents,
             annotations,
@@ -280,7 +306,15 @@ impl Corpus {
         let dataset = text_dataset(entries.into_iter().map(|entry| (entry.fileid, entry.text)))?
             .with_artifact_kind(DatasetArtifactKind::Corpus);
 
+        // A text collection starts with the supplied documents. Revision keeps
+        // this identity even when a later stage selects only a subset.
+        let spec = CorpusSpec::new(
+            documents.node().fingerprint(),
+            "Text documents",
+            "All documents supplied at ingestion",
+        );
         Ok(Self {
+            spec,
             sources,
             documents,
             annotations,
@@ -346,6 +380,7 @@ impl Corpus {
         })?;
 
         Ok(Corpus {
+            spec: self.spec.clone(),
             sources,
             documents: document_table(entries)?,
             annotations,

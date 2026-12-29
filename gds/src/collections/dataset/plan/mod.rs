@@ -21,6 +21,7 @@ pub mod prep;
 mod relation;
 mod report;
 mod runtime;
+mod spec;
 mod stage;
 
 pub use concept::*;
@@ -37,6 +38,7 @@ pub use prediction::{FunctionImage, FunctionPlan, FunctionRun};
 pub use relation::RelationPlan;
 pub use report::*;
 pub use runtime::*;
+pub use spec::{PlanSpec, PlanStep};
 pub use stage::{AdmittedRowJudgment, BrokenPromise};
 
 pub use exec::*;

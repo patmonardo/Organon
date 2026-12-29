@@ -38,6 +38,12 @@ impl Corpus {
         let refused = |ground| FrameError::refused(c, ground);
         let mut nodes = vec![ProvenanceNode::new("corpus".into(), "Corpus")];
         let mut links = Vec::<(String, &'static str, String)>::new();
+        let spec = self.spec();
+        nodes[0].text.extend([
+            ("name", spec.id.clone()),
+            ("subject", spec.subject.clone()),
+            ("scope", spec.scope.clone()),
+        ]);
         let rows = Rows::of_base(c, "sources", self.sources());
         let hashes = rows.distinct("hash")?;
         let uris = rows.text("uri")?;
@@ -196,6 +202,8 @@ impl Corpus {
             .text("label", nodes.iter().map(|n| n.label));
         let properties = [
             "name",
+            "subject",
+            "scope",
             "fileid",
             "hash",
             "uri",

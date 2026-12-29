@@ -5,7 +5,7 @@
 //!
 //! | frame | what it is |
 //! |---|---|
-//! | `plan` | one row per Plan: `id`, `name` (null when the Plan is unnamed) |
+//! | `plan_spec` | one row per Plan: `id`, `name` (null when the Plan is unnamed) |
 //! | `steps` | one row per step: `position`, `kind` (`project`, `select_where`, `infer_subsort`, `raw`) and `name` |
 //! | `columns` | the columns of each `project` step: `position` of the step, `column_position`, `column` |
 //! | `inferences` | general sort and output column of each `infer_subsort` step; its premise is in `steps.name` |
@@ -13,7 +13,7 @@
 //! Steps, columns and inferences reference their Plan by `plan_id`.
 //! A `select_where` step names its Feature in `name`. A `raw` step is one that carries a Polars expression (`filter`, `select`,
 //! `with_columns`, `item`) or a control-plane hint (`split`, `batch`, `dataop`); `name` is its kind, and nothing else is stored: a Plan
-//! with a raw step cannot be restored, but it is still recorded as one ([`PlanRecord::unrestorable`]).
+//! with a raw step cannot be restored, but it is still recorded as one ([`PlanSpec::unrestorable`]).
 //!
 //! Reading back is checking: a step position out of order, a kind that is not one, a `project` with a `name` or a `select_where` without one, columns
 //! for a step that is not a `project`, or an unknown Plan ID are refused with a ground.
@@ -24,7 +24,7 @@ use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::Table;
-use crate::collections::dataset::plan::{Admission, Plan, Refusal, Step};
+use crate::collections::dataset::plan::{Admission, Plan, PlanSpec, PlanStep, Refusal};
 
 impl Admission {
     /// The refusal Object Frame, with one row per Feature refusal.
@@ -57,38 +57,15 @@ fn refusal_rows<'a>(table: Table, rows: impl Iterator<Item = &'a Refusal> + Clon
         .text("ground", rows.map(|r| r.ground.as_str()))
 }
 
-const PLAN: &str = "plan";
+const SPEC: &str = "plan_spec";
 const STEPS: &str = "steps";
 const COLUMNS: &str = "columns";
 const INFERENCES: &str = "inferences";
 
-/// One step of a stored Plan: what survives of it. Only a Feature-based step can be run again.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum PlanStep {
-    /// Keep these columns, named by Feature or source column.
-    Project(Vec<String>),
-    /// Keep the rows where this boolean Feature is true.
-    SelectWhere(String),
-    InferSubsort {
-        premise: String,
-        general_sort: String,
-        output: String,
-    },
-    /// A step that carries a raw expression or is a control-plane hint: recorded by its kind, not restorable.
-    Raw(String),
-}
-
 /// What the `mf` Frame's Plan Concept holds at a stage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlanFrames {
-    pub plans: Vec<PlanRecord>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PlanRecord {
-    pub id: String,
-    pub name: Option<String>,
-    pub steps: Vec<PlanStep>,
+    pub plans: Vec<PlanSpec>,
 }
 
 impl PlanFrames {
@@ -106,11 +83,11 @@ impl PlanFrames {
     /// The Plan as it is stored.
     pub fn of(plan: &Plan) -> Self {
         Self {
-            plans: vec![PlanRecord::of(plan)],
+            plans: vec![plan.spec()],
         }
     }
 
-    pub fn into_single(mut self) -> Result<PlanRecord, FrameError> {
+    pub fn into_single(mut self) -> Result<PlanSpec, FrameError> {
         if self.plans.len() != 1 {
             return Err(FrameError::refused(
                 Self::COMPONENT,
@@ -121,56 +98,14 @@ impl PlanFrames {
     }
 }
 
-impl PlanRecord {
-    /// Numbered stages may contain one unnamed Plan.
-    pub(crate) fn id_of(plan: &Plan) -> String {
-        plan.name().unwrap_or("0").to_owned()
-    }
-
-    pub fn of(plan: &Plan) -> Self {
-        Self {
-            id: Self::id_of(plan),
-            name: plan.name().map(str::to_string),
-            steps: plan
-                .steps()
-                .iter()
-                .map(|step| match step {
-                    Step::Project(columns) => PlanStep::Project(columns.clone()),
-                    Step::SelectWhere(feature) => PlanStep::SelectWhere(feature.clone()),
-                    Step::InferSubsort {
-                        premise,
-                        general_sort,
-                        output,
-                    } => PlanStep::InferSubsort {
-                        premise: premise.clone(),
-                        general_sort: general_sort.clone(),
-                        output: output.clone(),
-                    },
-                    other => PlanStep::Raw(other.kind_name().to_string()),
-                })
-                .collect(),
-        }
-    }
-
-    /// The kinds of the raw steps: the reasons this Plan cannot be restored. Empty for a Feature-based Plan.
-    pub fn unrestorable(&self) -> Vec<String> {
-        self.steps
-            .iter()
-            .filter_map(|step| match step {
-                PlanStep::Raw(kind) => Some(kind.clone()),
-                _ => None,
-            })
-            .collect()
-    }
-}
-
 impl ConceptDriver for PlanFrames {
     const COMPONENT: &'static str = "plan";
+    const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
-            FrameSchema::closed(PLAN, [("id", text()), ("name", text())]),
+            FrameSchema::closed(SPEC, [("id", text()), ("name", text())]),
             FrameSchema::closed(
                 STEPS,
                 [
@@ -250,7 +185,7 @@ impl ConceptDriver for PlanFrames {
         let c = Self::COMPONENT;
         Ok(ConceptFrames::new()
             .with_base(
-                PLAN,
+                SPEC,
                 Table::new(c)
                     .text("id", self.plans.iter().map(|p| &p.id))
                     .opt_text("name", self.plans.iter().map(|p| p.name.clone()).collect())
@@ -288,7 +223,7 @@ impl ConceptDriver for PlanFrames {
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
         Self::check(frames)?;
         let c = Self::COMPONENT;
-        let header = frames.rows(c, PLAN)?;
+        let header = frames.rows(c, SPEC)?;
         let ids = header.distinct("id")?;
         let mut rows = BTreeMap::new();
         for id in &ids {
@@ -339,7 +274,7 @@ impl ConceptDriver for PlanFrames {
         let mut plans = Vec::with_capacity(ids.len());
         for (id, name) in ids.iter().zip(header.opt_text("name")?) {
             let steps = rows.remove(id.as_str()).ok_or_else(|| missing(id))?.decode()?;
-            plans.push(PlanRecord {
+            plans.push(PlanSpec {
                 id: id.clone(),
                 name,
                 steps,
@@ -662,7 +597,7 @@ mod tests {
 
     fn plan() -> PlanFrames {
         PlanFrames {
-            plans: vec![PlanRecord {
+            plans: vec![PlanSpec {
                 id: "test".into(),
                 name: Some("curation".to_string()),
                 steps: vec![
@@ -747,7 +682,7 @@ mod tests {
     #[test]
     fn definition_view_keeps_empty_plans_and_repeated_column_occurrences() {
         let empty = PlanFrames {
-            plans: vec![PlanRecord {
+            plans: vec![PlanSpec {
                 id: "test".into(),
                 name: None,
                 steps: vec![],
@@ -760,7 +695,7 @@ mod tests {
         assert_eq!(graph.nodes().row_count(), 1);
         assert_eq!(graph.links().row_count(), 0);
         let repeated = PlanFrames {
-            plans: vec![PlanRecord {
+            plans: vec![PlanSpec {
                 id: "test".into(),
                 name: None,
                 steps: vec![
@@ -783,7 +718,7 @@ mod tests {
         let frames = before.frames().expect("frames");
         assert_eq!(
             frames.names().collect::<Vec<_>>(),
-            ["plan", "steps", "columns", "inferences"]
+            ["plan_spec", "steps", "columns", "inferences"]
         );
         assert_eq!(frames.get("columns").unwrap().row_count(), 3);
         assert_eq!(frames.get("inferences").unwrap().row_count(), 1);
@@ -793,7 +728,7 @@ mod tests {
 
         // An unnamed, empty Plan is still a Plan.
         let bare = PlanFrames {
-            plans: vec![PlanRecord {
+            plans: vec![PlanSpec {
                 id: "test".into(),
                 name: None,
                 steps: vec![],

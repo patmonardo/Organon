@@ -9,7 +9,7 @@ export function ViewLinks({ href, view }: { href: string; view: ComponentView })
 }
 
 function label(key: string) {
-  return key === 'model_id' ? 'Model ID' : key[0].toUpperCase() + key.slice(1).replaceAll('_', ' ');
+  return key[0].toUpperCase() + key.slice(1).replace(/_id$/, ' ID').replaceAll('_', ' ');
 }
 
 export function ComponentReading({ name, href, result }: {
@@ -37,6 +37,10 @@ export function ComponentReading({ name, href, result }: {
       const { offset, total, rows, limit, columns } = result;
       const page = (start: number) => href + '?view=data&offset=' + start + '#table';
       return <>
+        {(name === 'node' || name === 'link') && result.table === 'properties' &&
+          <p>These {title} rows belong to the Directory’s saved graph. Open Schema to see what the {title} Component declares.</p>}
+        {name === 'logic' && result.table === 'theory' &&
+          <p>This provisional Theory groups submitted formulas. Its count includes formulas that have yet to be parsed or proved.</p>}
         <div className="page-controls">
           <strong>{rows.length ? 'Rows ' + (offset + 1) + '–' + (offset + rows.length) + ' of ' + total :
             total === 0 ? 'Saved table · 0 rows' : 'No rows at this offset'}</strong>
@@ -49,7 +53,7 @@ export function ComponentReading({ name, href, result }: {
           <table data-table={result.table}>
             <thead><tr>{columns.map(c => <th key={c.name}>{c.name}<code>{c.dtype}</code></th>)}</tr></thead>
             <tbody>{rows.map((row, i) => <tr key={i}>
-              {row.map((value, j) => <td key={j} data-column={columns[j].name}>{value === null ? <i>null</i> : <code>{(columns[j].name === 'model_id' || (result.table === 'model' && columns[j].name === 'id')) && value.startsWith('/schemas/')
+              {row.map((value, j) => <td key={j} data-column={columns[j].name}>{value === null ? <i>null</i> : <code>{(columns[j].name === 'model_id' || (result.table === 'model_spec' && columns[j].name === 'id')) && value.startsWith('/schemas/')
                 ? <a href={value}>{value}</a> : value === '' ? '""' : value}</code>}</td>)}
             </tr>)}</tbody>
           </table>

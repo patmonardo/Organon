@@ -28,7 +28,7 @@ use crate::collections::dataset::core::taxonomy::{Compatibility, Taxonomy};
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::{FeatureJudgment, LanguageModule, Port};
 
-use super::component::Logic;
+use super::component::{Logic, LogicSpec};
 
 /// Why a module was not admitted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -210,6 +210,10 @@ impl Logic {
         modules: Vec<LanguageModule>,
         corpus: Option<&Corpus>,
     ) -> Result<LogicAdmission, CorpusError> {
+        let spec = match corpus {
+            Some(corpus) => LogicSpec::OverCorpus { corpus_id: corpus.spec().id.clone() },
+            None => LogicSpec::Dependencies,
+        };
         let mut refusals: BTreeMap<usize, ModuleRefusal> = BTreeMap::new();
         let refuse = |refusals: &mut BTreeMap<usize, ModuleRefusal>,
                       index: usize,
@@ -420,6 +424,7 @@ impl Logic {
             order.iter().filter_map(|id| by_id.remove(id)).collect();
         Ok(LogicAdmission {
             logic: Logic {
+                spec,
                 modules: admitted,
                 dag: admitted_dag,
             },
@@ -455,6 +460,9 @@ impl Logic {
     /// when any module, or the way they depend on one another, does.
     pub fn fingerprint(&self) -> String {
         let mut hasher = Sha256::new();
+        if let Some(id) = self.spec.corpus_id() {
+            hasher.update(format!("corpus {}:{id}\n", id.len()).as_bytes());
+        }
         for module in &self.modules {
             hasher.update(format!("module {} {}\n", module.id(), module.fingerprint()).as_bytes());
         }

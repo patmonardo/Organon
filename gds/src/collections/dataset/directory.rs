@@ -1,5 +1,5 @@
-//! The Directory is a Dataset with one stored BaseFrame. Its writer reflects
-//! the Component declarations. Inquiries use only the supplied BaseFrame.
+//! The Directory stores registered types and namespaces. Component declarations
+//! come from the live Drivers. GQL can query them through an in-memory graph.
 mod edit;
 pub use edit::{register, revise};
 
@@ -11,7 +11,7 @@ use super::{
         },
         gql_ir::OrderItem,
     },
-    core::{FrameError, FrameSchema, Rows, Table, catalog::frame_components},
+    core::{FrameError, FrameSchema, Rows, Table, catalog::frame_components, idea::OCULUS},
     link::object::LinkColumn,
     node::object::NodeColumn,
     oculus::OculusHandle,
@@ -27,28 +27,13 @@ pub fn build() -> Result<BaseFrame, FrameError> {
 
 /// Register application schemas under /schemas when creating a new Directory.
 pub fn build_with(schemas: impl IntoIterator<Item = FrameSchema>) -> Result<BaseFrame, FrameError> {
-    let mut rows = Declarations::default();
-    rows.namespace("/", "Directory", None);
-    rows.namespace("/schemas", "Schemas", Some("/"));
+    let mut rows = Declarations::directory();
     for schema in [
         frame_schema! { Directory { id: String, name: String } },
         frame_schema! { Schema { id: String, name: String, form: String } },
         frame_schema! { Field { id: String, name: String, position: Int64 } },
     ] {
         rows.object("/schemas", &schema, false);
-    }
-
-    let mut frames = BTreeSet::new();
-    for component in frame_components() {
-        let frame = format!("/schemas/{}", component.frame);
-        if frames.insert(component.frame) {
-            rows.namespace(&frame, component.frame, Some("/schemas"));
-        }
-        let path = format!("{frame}/{}", component.name);
-        rows.namespace(&path, component.name, Some(&frame));
-        for (schema, optional) in component.tables() {
-            rows.object(&path, schema, optional);
-        }
     }
     for schema in schemas {
         let path = application_path(&schema)?;
@@ -59,6 +44,28 @@ pub fn build_with(schemas: impl IntoIterator<Item = FrameSchema>) -> Result<Base
             ));
         }
         rows.object("/schemas", &schema, false);
+    }
+    let (nodes, links) = rows.tables()?;
+    from_tables(nodes, links)
+}
+
+/// Project the registered types and current Component declarations for GQL.
+/// The result is a query source. Only `build_with` supplies the stored graph.
+pub fn live(base: &BaseFrame) -> Result<BaseFrame, FrameError> {
+    let registered = registered_types(base)
+        .map_err(|e| FrameError::refused("Directory", e.to_string()))?;
+    let types = Rows::of_base("Directory", "schemas", &registered);
+    let mut rows = Declarations::directory();
+    for (path, form) in types.text_pairs("path", "form")? {
+        if form == "object" {
+            rows.object("/schemas", &schema(base, &path)?, false);
+        }
+    }
+    for component in frame_components() {
+        let path = format!("/schemas/{}/{}", component.frame, component.name);
+        for (table, optional) in component.tables() {
+            rows.object(&path, table, optional);
+        }
     }
     let (nodes, links) = rows.tables()?;
     from_tables(nodes, links)
@@ -114,16 +121,25 @@ pub fn query(base: &BaseFrame, query: AstNode) -> SourceResult<BaseFrame> {
 /// Include open tables with no prescribed columns. Primitive declarations
 /// have no table flags.
 pub fn schemas(base: &BaseFrame) -> SourceResult<BaseFrame> {
-    declarations(base, None)
+    declarations(base, None, None)
 }
 
-fn declarations(base: &BaseFrame, path: Option<&str>) -> SourceResult<BaseFrame> {
+/// Types registered directly under /schemas, independent of the Component snapshot.
+pub fn registered_types(base: &BaseFrame) -> SourceResult<BaseFrame> {
+    declarations(base, Some("/schemas"), None)
+}
+
+fn declarations(base: &BaseFrame, owner: Option<&str>, path: Option<&str>) -> SourceResult<BaseFrame> {
+    let mut directory = node("d").with_label("Directory");
+    if let Some(owner) = owner {
+        directory = directory.with_identity(lit(owner.to_owned()));
+    }
     let mut schema = node("s").with_label("Schema");
     if let Some(path) = path {
         schema = schema.with_identity(lit(path.to_owned()));
     }
     let declared = matching(
-        node("d").with_label("Directory"),
+        directory,
         [outgoing("r", schema).with_type("DECLARES")],
     );
     query(
@@ -136,7 +152,7 @@ fn declarations(base: &BaseFrame, path: Option<&str>) -> SourceResult<BaseFrame>
 /// Recover a table declaration from the graph so FrameSchema can check a BaseFrame's data.
 pub fn schema(base: &BaseFrame, path: &str) -> Result<FrameSchema, FrameError> {
     let refused = |reason: SourceError| FrameError::refused("Directory", reason.to_string());
-    let declared = declarations(base, Some(path)).map_err(refused)?;
+    let declared = declarations(base, None, Some(path)).map_err(refused)?;
     let rows = Rows::of_base("Directory", "schemas", &declared);
     if rows.len() != 1 {
         return Err(FrameError::refused(
@@ -182,7 +198,7 @@ pub fn fields(base: &BaseFrame, path: &str) -> SourceResult<BaseFrame> {
     )
 }
 
-/// Search the saved declarations of all nine Components for a field.
+/// Search the live Directory projection for a field across all nine Components.
 /// Keep the owner and full table path even when names or types coincide.
 pub fn field_types(base: &BaseFrame, field: &str) -> SourceResult<BaseFrame> {
     let pattern = matching(
@@ -211,6 +227,14 @@ pub fn field_types(base: &BaseFrame, field: &str) -> SourceResult<BaseFrame> {
     )
 }
 
+pub(crate) fn primitive_name(dtype: &DataType) -> String {
+    match dtype {
+        DataType::String => "String".to_owned(),
+        DataType::Int64 => "Int".to_owned(),
+        _ => dtype.to_string(),
+    }
+}
+
 struct Entry {
     id: String,
     label: &'static str,
@@ -234,6 +258,21 @@ struct Declarations {
 }
 
 impl Declarations {
+    fn directory() -> Self {
+        let mut rows = Self::default();
+        rows.namespace("/", "Directory", None);
+        rows.namespace("/schemas", "Schemas", Some("/"));
+        for frame in OCULUS.members() {
+            let path = format!("/schemas/{}", frame.name);
+            rows.namespace(&path, frame.name, Some("/schemas"));
+            for driver in frame.concept.members() {
+                let child = format!("{path}/{}", driver.component);
+                rows.namespace(&child, driver.component, Some(&path));
+            }
+        }
+        rows
+    }
+
     fn link(
         &mut self,
         source: &str,
@@ -282,11 +321,7 @@ impl Declarations {
                 position: Some(position as i64),
             });
             self.link(&id, "HAS_FIELD", &field, None);
-            let ty = match dtype {
-                DataType::String => "String".to_owned(),
-                DataType::Int64 => "Int".to_owned(),
-                _ => dtype.to_string(),
-            };
+            let ty = primitive_name(dtype);
             let target = format!("/schemas/{ty}");
             if self.types.insert(target.clone()) {
                 self.nodes.push(Entry {
@@ -346,6 +381,10 @@ mod tests {
         let dot = std::env::temp_dir().join(format!("directory-{}", uuid::Uuid::new_v4()));
         FrameFolder::open(&dot)?.store_base(&build_with([section])?)?;
         let saved = FrameFolder::open_existing(&dot)?.load_base()?;
+        let registered = registered_types(&saved)?;
+        let paths = Rows::of_base("Directory", "schemas", &registered).text("path")?;
+        assert!(paths.iter().any(|p| p == "/schemas/Section"));
+        assert!(paths.iter().all(|p| p.split('/').count() == 3));
         let section = schema(&saved, "/schemas/Section")?;
         assert_eq!(section.name(), "Section");
         assert!(!section.is_open());
@@ -364,7 +403,10 @@ mod tests {
                 .check(&row().text("position", ["36"]).build()?)
                 .is_err()
         );
-        assert!(schema(&saved, "/schemas/BaseFrame/node/properties")?.is_open());
+        assert!(schema(&saved, "/schemas/BaseFrame/node/properties").is_err());
+        let current = live(&saved)?;
+        assert!(schema(&current, "/schemas/BaseFrame/node/properties")?.is_open());
+        assert_eq!(schema(&current, "/schemas/Section")?.columns(), section.columns());
         assert!(schema(&saved, "/schemas/String").is_err());
         assert!(schema(&saved, "/schemas/Missing").is_err());
         std::fs::remove_dir_all(dot)?;
@@ -435,7 +477,8 @@ mod tests {
                 .dataframe()
                 .equals(schemas(&saved)?.dataframe())
         );
-        let result = fields(&saved, "/schemas/BaseFrame/link/properties")?;
+        assert_eq!(fields(&saved, "/schemas/BaseFrame/link/properties")?.row_count(), 0);
+        let result = fields(&live(&saved)?, "/schemas/BaseFrame/link/properties")?;
         assert_eq!(
             Rows::of_base("Directory", "fields", &result).text("field")?,
             ["id", "source", "target"]
@@ -450,7 +493,11 @@ mod tests {
 
     #[test]
     fn declared_object_tables_keep_their_component_and_column_order() -> Result {
-        let directory = build()?;
+        let saved = build()?;
+        let registered = schemas(&saved)?;
+        let registered = Rows::of_base("Directory", "schemas", &registered);
+        assert!(registered.text("path")?.iter().all(|p| p.split('/').count() == 3));
+        let directory = live(&saved)?;
         let schemas = schemas(&directory)?;
         let rows = Rows::of_base("Directory", "schemas", &schemas);
         let paths = rows.text("path")?;

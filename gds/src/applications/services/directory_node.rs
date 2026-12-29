@@ -2,7 +2,7 @@
 mod component;
 use crate::collections::dataset::{
     base_frame::BaseFrame,
-    core::{FrameFolder, Rows},
+    core::{catalog::frame_components, idea::OCULUS, FrameFolder, Rows},
     directory,
     feature::{format_featstruct, parse_featstruct, FeatureFrames},
     model::ModelFrames,
@@ -22,6 +22,7 @@ pub struct SchemaRow {
     pub form: String,
     pub open: Option<bool>,
     pub optional: Option<bool>,
+    pub spec_root: bool,
 }
 
 #[napi(object)]
@@ -44,16 +45,18 @@ impl BaseFrameReader {
         Ok(Self { folder, inner })
     }
 
+    /// Only the root types come from the Directory graph. Each Component
+    /// supplies its own tables, including optional tables with no saved rows.
     #[napi]
     pub fn schemas(&self) -> napi::Result<Vec<SchemaRow>> {
-        let frame = directory::schemas(&self.inner).map_err(error)?;
+        let frame = directory::registered_types(&self.inner).map_err(error)?;
         let rows = Rows::of_base("Directory", "schemas", &frame);
         let paths = rows.text("path").map_err(error)?;
         let names = rows.text("name").map_err(error)?;
         let forms = rows.text("form").map_err(error)?;
         let open = rows.opt_bool("open").map_err(error)?;
         let optional = rows.opt_bool("optional").map_err(error)?;
-        Ok(paths
+        let mut schemas: Vec<_> = paths
             .into_iter()
             .enumerate()
             .map(|(i, path)| SchemaRow {
@@ -62,12 +65,54 @@ impl BaseFrameReader {
                 form: forms[i].clone(),
                 open: open[i],
                 optional: optional[i],
+                spec_root: false,
             })
-            .collect())
+            .collect();
+        for component in frame_components() {
+            for (table, optional) in component.tables() {
+                schemas.push(SchemaRow {
+                    path: format!("/schemas/{}/{}/{}", component.frame, component.name, table.name()),
+                    name: table.name().into(),
+                    form: "object".into(),
+                    open: Some(table.is_open()),
+                    optional: Some(optional),
+                    spec_root: component.spec_table == Some(table.name()),
+                });
+                // A new Component field may introduce a primitive the saved graph lacks.
+                for (_, dtype) in table.columns() {
+                    let name = directory::primitive_name(dtype);
+                    let path = format!("/schemas/{name}");
+                    if !schemas.iter().any(|s| s.path == path) {
+                        schemas.push(SchemaRow {
+                            path, name, form: dtype.to_string(), open: None, optional: None, spec_root: false,
+                        });
+                    }
+                }
+            }
+        }
+        Ok(schemas)
     }
 
     #[napi]
     pub fn fields(&self, path: String) -> napi::Result<Vec<FieldRow>> {
+        let parts = path.split('/').collect::<Vec<_>>();
+        if let ["", "schemas", frame, owner, name] = parts.as_slice() {
+            let component = OCULUS.members().into_iter()
+                .find(|f| f.name == *frame)
+                .and_then(|f| f.concept.members().into_iter().find(|d| d.component == *owner))
+                .ok_or_else(|| error("Unknown Component"))?
+                .schema();
+            let (table, _) = component.tables().find(|(table, _)| table.name() == *name)
+                .ok_or_else(|| error("Unknown Component table"))?;
+            return Ok(table.columns().iter().map(|(field, dtype)| FieldRow {
+                field: field.clone(),
+                type_id: format!("/schemas/{}", directory::primitive_name(dtype)),
+                dtype: dtype.to_string(),
+            }).collect());
+        }
+        if !matches!(parts.as_slice(), ["", "schemas", _]) {
+            return Err(error("Expected a schema path"));
+        }
         let frame = directory::fields(&self.inner, &path).map_err(error)?;
         let rows = Rows::of_base("Directory", "fields", &frame);
         let fields = rows.text("field").map_err(error)?;

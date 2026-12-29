@@ -61,9 +61,9 @@ footer { font-size: 13px; margin-bottom: 24px; overflow-wrap: anywhere }
   .content { padding: 22px }
 }
 @container (width < 900px) {
-  [data-table="model"] :is(td, th) { padding-inline: 7px }
+  [data-table="model_spec"] :is(td, th) { padding-inline: 7px }
 }
 @container (width < 830px) {
-  [data-table="model"] :is(td, th) { padding-inline: 5px; font-size: 13px }
-  [data-table="model"] code { font-size: 13px }
+  [data-table="model_spec"] :is(td, th) { padding-inline: 5px; font-size: 13px }
+  [data-table="model_spec"] code { font-size: 13px }
 }

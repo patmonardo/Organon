@@ -25,7 +25,8 @@ use crate::types::ValueType;
 use super::{frame::FrameSchema, idea::OCULUS};
 
 /// A declared Frame Component exists independently of saved Dataset instances.
-pub(crate) struct FrameComponent {
+pub struct FrameComponent {
+    pub spec_table: Option<&'static str>,
     pub name: &'static str,
     pub frame: &'static str,
     pub required: Vec<FrameSchema>,
@@ -34,7 +35,7 @@ pub(crate) struct FrameComponent {
 }
 
 impl FrameComponent {
-    pub(crate) fn tables(&self) -> impl Iterator<Item = (&FrameSchema, bool)> {
+    pub fn tables(&self) -> impl Iterator<Item = (&FrameSchema, bool)> {
         self.required.iter().map(|s| (s, false))
             .chain(self.optional.iter().map(|s| (s, true)))
     }
@@ -67,7 +68,7 @@ pub(crate) fn frame_components() -> impl Iterator<Item = FrameComponent> {
         idea.concept
             .members()
             .into_iter()
-            .map(move |driver| (driver.describe)(idea.name))
+            .map(|driver| driver.schema())
     })
 }
 

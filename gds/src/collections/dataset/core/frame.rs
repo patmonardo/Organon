@@ -346,6 +346,9 @@ pub trait ConceptDriver: Sized + 'static {
     /// The Component's stable name, used to namespace its Object Frames.
     const COMPONENT: &'static str;
 
+    /// The required declaration at the root of a spec-aware Component.
+    const SPEC_TABLE: Option<&'static str> = None;
+
     /// The Object Frames this Component owns, with their schemas.
     fn schemas() -> Vec<FrameSchema>;
 

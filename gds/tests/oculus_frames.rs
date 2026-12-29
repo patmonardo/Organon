@@ -120,8 +120,10 @@ mod module_form {
     use super::*;
     use gds::collections::dataframe::lit;
     use gds::collections::dataset::{
-        core::FrameFolder,
+        core::{ConceptDriver, FrameFolder},
+        corpus::{CorpusFrames, CorpusSpec},
         feature::{parse_featstruct, Feature},
+        language::{Language, LanguageFrames, Structure},
         model::MeaningSchema,
         plan::JudgmentInput,
     };
@@ -131,7 +133,11 @@ mod module_form {
     }
 
     fn classify(form: MeaningSchema, test: &'static str, mode: EvalMode) -> Result<LogicFrame> {
-        let corpus = Corpus::from_texts(&["noun", "verb"])?;
+        let corpus = Corpus::from_texts(&["noun", "verb"])?.with_spec(CorpusSpec::new(
+            "pos",
+            "Parts of speech",
+            "Nouns and verbs",
+        ));
         let feature = JudgmentInput::optional(
             Feature::additive("is_noun", col("text").eq(lit(test))),
             parse_featstruct("[text='noun']").unwrap(),
@@ -141,7 +147,7 @@ mod module_form {
             ModelSpec::features("tags"),
             None,
             vec![feature],
-            Plan::from_dataset(corpus.dataset().clone()),
+            Plan::from_dataset(corpus.dataset().clone()).named("classify"),
         )?
         .with_schema(form);
         Ok(LogicFrame::open(corpus, meta, &PlanEnv::new(), mode)?)
@@ -214,6 +220,168 @@ mod module_form {
         );
         std::fs::remove_dir_all(dot)?;
         Ok(())
+    }
+
+    #[test]
+    fn one_saved_structure_supports_full_and_partial_modules_and_a_new_projection() -> Result<()> {
+        let mut frame = classify(form(), "noun", EvalMode::Fit)?;
+        let source = frame.structure_from_feature("is_noun")?;
+        let id = source.id();
+        let mut language = Language::from_modules(vec![
+            source.module("full").unwrap(),
+            source.module_where("first", |doc| doc == "doc/0").unwrap(),
+        ]);
+        let mark = Structure::new(parse_featstruct("[text='verb']").unwrap());
+        let unused = language.add_structure(mark.clone());
+        assert!(frame.admit_language(language)?.is_empty());
+        let tables = frame.language().frames()?;
+        assert_eq!(tables.rows("language", "structures")?.len(), 2);
+        assert_eq!(tables.rows("language", "structure_values")?.len(), 2);
+        assert_eq!(tables.rows("language", "module_structures")?.len(), 2);
+        let query = gql_return!(matching(node("m").with_label("LanguageModule"), [
+            outgoing("r", node("s").with_label("Structure")).with_type("DERIVED_FROM"),
+        ]); m.name as module, s.fingerprint as origin);
+        assert_eq!(
+            tables
+                .query::<LanguageFrames>("modules", query, None)?
+                .row_count(),
+            2
+        );
+        assert_eq!(
+            tables.rows("language", "modules")?.opt_text("judgment")?,
+            [None, None]
+        );
+
+        let dot = std::env::temp_dir().join(format!("structure-{}", uuid::Uuid::new_v4()));
+        FrameFolder::open(&dot)?.write_logic_frame(&frame)?;
+        let folder = FrameFolder::open_existing(&dot)?;
+        folder.verify()?;
+        let saved = folder.resume_logic()?;
+        let restored = &saved.lf.language;
+        let declaration = &saved.resumed.restored().plan_spec;
+        assert_eq!(declaration.name.as_deref(), Some("classify"));
+        let rebuilt = saved
+            .resumed
+            .restored()
+            .build(Corpus::from_texts(&["noun", "verb"])?.dataset().clone())?;
+        assert_eq!(&rebuilt.plan().spec(), declaration);
+        assert_eq!(saved.lf.corpus.spec(), frame.corpus().spec());
+        assert_eq!(saved.lf.corpus.spec().id, "pos");
+        assert_eq!(restored.structure(&unused), Some(&mark));
+        let whole = restored.structure(&id).unwrap();
+        assert_eq!(whole, &source);
+        for module in restored.modules() {
+            assert_eq!(module.structure(), Some(whole));
+        }
+        assert_eq!(
+            restored.modules()[1]
+                .feature_judgment()
+                .unwrap()
+                .values
+                .len(),
+            1
+        );
+        let second = whole.module_where("second", |doc| doc == "doc/1").unwrap();
+        assert_eq!(
+            second.feature_judgment().unwrap().values["doc/1"].as_deref(),
+            Some("false")
+        );
+        assert!(saved.form_from_module("first").is_err());
+        let mut next = saved.then_from_module(
+            "full",
+            ModelSpec::features("phrases"),
+            next_feature(),
+            |p| p,
+            &PlanEnv::new(),
+            EvalMode::Fit,
+        )?;
+        next.admit_modules(vec![second])?;
+        assert_eq!(next.language().structure(&unused), Some(&mark));
+        assert_eq!(next.corpus().spec(), saved.lf.corpus.spec());
+        assert_eq!(next.lf_beginning(), frame.lf_end()?);
+        std::fs::remove_dir_all(dot)?;
+        Ok(())
+    }
+
+    #[test]
+    fn persistence_refuses_changed_witnesses_or_broken_structure_links() -> Result<()> {
+        let frame = classify(form(), "noun", EvalMode::Fit)?;
+        let source = frame.structure_from_feature("is_noun")?;
+        let subset = source.module_where("first", |doc| doc == "doc/0").unwrap();
+        let language = Language::from_modules(vec![subset]);
+        let tables = language.frames()?;
+        assert_eq!(
+            LanguageFrames::from_frames(&tables)?.structure(&source.id()),
+            Some(&source)
+        );
+        for (name, column) in [
+            ("structure_values", "witness"),
+            ("module_structures", "structure_id"),
+        ] {
+            let changed = tables
+                .get(name)
+                .unwrap()
+                .with_columns(&[lit("changed").alias(column)])?;
+            assert!(LanguageFrames::from_frames(&tables.clone().with(name, changed)).is_err());
+        }
+        let bad = frame
+            .corpus()
+            .clone()
+            .with_spec(CorpusSpec::new("", "Parts of speech", "All"));
+        assert!(CorpusFrames::new(bad, vec![]).frames().is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn corpus_scope_and_unprojected_structures_contribute_to_frame_identity() -> Result<()> {
+        let open = |scope: &str| -> Result<LogicFrame> {
+            let corpus = Corpus::from_texts(&["noun", "verb"])?.with_spec(CorpusSpec::new(
+                "pos",
+                "Parts of speech",
+                scope,
+            ));
+            let meta = measure(Plan::from_dataset(corpus.dataset().clone()))?;
+            Ok(LogicFrame::open(
+                corpus,
+                meta,
+                &PlanEnv::new(),
+                EvalMode::Fit,
+            )?)
+        };
+        let mut first = open("Tokens")?;
+        let other = open("Sentences")?;
+        assert_eq!(
+            first.corpus().document_witnesses()?,
+            other.corpus().document_witnesses()?
+        );
+        assert_ne!(first.lf_beginning(), other.lf_beginning());
+        assert_ne!(first.lf_end()?, other.lf_end()?);
+        let original = first.lf_end()?;
+        let mut language = Language::new();
+        let source = first.structure_from_feature("chars")?;
+        let id = language.add_structure(source.clone());
+        first.admit_language(language)?;
+        assert_ne!(first.lf_end()?, original);
+        let restored = LanguageFrames::from_frames(&first.language().frames()?)?;
+        assert!(restored.modules().is_empty());
+        assert_eq!(restored.structure(&id), Some(&source));
+        Ok(())
+    }
+
+    #[test]
+    fn a_plan_spec_can_bind_a_new_source_but_cannot_skip_raw_steps() {
+        use gds::collections::dataset::plan::PlanSource;
+        let plan = Plan::from_var("first")
+            .named("classify")
+            .select_where("is_noun")
+            .project(["text"])
+            .infer_subsort("is_noun", "word", "is_word");
+        let spec = plan.spec();
+        let rebound = spec.bind(PlanSource::var("second")).unwrap();
+        assert_eq!(rebound.spec(), spec);
+        assert!(matches!(rebound.source(), PlanSource::Var(name) if name == "second"));
+        let raw = plan.filter(lit(true)).spec();
+        assert_eq!(raw.bind(PlanSource::var("second")).unwrap_err(), ["filter"]);
     }
 
     #[test]

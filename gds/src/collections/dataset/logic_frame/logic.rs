@@ -6,8 +6,8 @@
 //! stage carries these results into the next Begin:End relation.
 //!
 //! `lf` has its own End:Beginning: [`LogicFrame::lf_end`] fingerprints the Corpus base (Documents with their
-//! witnesses, layers at their guidelines), the admitted modules and their edges, and the formulas, so a
-//! change to any of them is a new End.
+//! witnesses, CorpusSpec, layers at their guidelines), Language Structures, admitted modules
+//! and their edges, formulas and proofs.
 
 use std::fmt;
 
@@ -34,11 +34,24 @@ use crate::collections::dataset::model::{MeaningSchema, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
 use crate::form::program::ProgramFeature;
 
+/// The declaration scopes the Frame without changing a Document's witness.
+fn corpus_base(corpus: &Corpus, selection: &CorpusSelection) -> String {
+    let evidence = selection.fingerprint();
+    let spec = corpus.spec();
+    let mut hash = Sha256::new();
+    for value in [&spec.id, &spec.subject, &spec.scope, &evidence] {
+        hash.update((value.len() as u64).to_be_bytes());
+        hash.update(value.as_bytes());
+    }
+    format!("{:x}", hash.finalize())
+}
+
 /// The `lf` End: a fingerprint of the Corpus base (Documents with their witnesses, each layer at its
-/// guideline), the Logic (admitted modules and their edges), and the formulas.
+/// guideline), Structures, admitted modules and their edges, formulas and proofs.
 pub(crate) fn lf_fingerprint(
     corpus: &Corpus,
     layers: &[LayerForm],
+    language: &Language,
     logic: &Logic,
     formulas: &[Formula],
     proofs: &[ProofTrace],
@@ -48,7 +61,10 @@ pub(crate) fn lf_fingerprint(
         selection = selection.pinning(form)?;
     }
     let mut hasher = Sha256::new();
-    hasher.update(format!("corpus {}\n", selection.fingerprint()).as_bytes());
+    hasher.update(format!("corpus {}\n", corpus_base(corpus, &selection)).as_bytes());
+    for id in language.structures().keys() {
+        hasher.update(format!("structure {id}\n"));
+    }
     hasher.update(format!("logic {}\n", logic.fingerprint()).as_bytes());
     for formula in formulas {
         hasher.update(format!("formula {} {}\n", formula.kind.as_str(), formula.text).as_bytes());
@@ -230,10 +246,7 @@ impl<BF, MF> LogicFrame<BF, MF> {
             LogicFrameComponent::Corpus => {
                 CorpusFrames::new(self.corpus().clone(), self.layers().to_vec()).frames()
             }
-            LogicFrameComponent::Language => LanguageFrames {
-                modules: self.language().modules().to_vec(),
-            }
-            .frames(),
+            LogicFrameComponent::Language => self.language().frames(),
             LogicFrameComponent::Logic => LogicFrames::of(
                 self.logic(),
                 self.refused_modules(),
@@ -373,13 +386,13 @@ impl<BF, MF> LogicFrame<BF, MF> {
         &self.beginning
     }
 
-    /// The `lf` End of this stage: a fingerprint of the Corpus base (Documents with their witnesses,
-    /// each layer at its guideline), the admitted modules and their edges, and the formulas. A change to
-    /// any of them is a new End.
+    /// The End includes the Corpus declaration and witnesses, Language Structures,
+    /// admitted modules and their edges, formulas and proof attempts.
     pub fn lf_end(&self) -> Result<String, LogicFrameError> {
         lf_fingerprint(
             &self.corpus,
             &self.layers,
+            &self.language,
             &self.logic,
             &self.formulas,
             &self.proofs,
@@ -508,12 +521,13 @@ impl<BF, MF> LogicFrame<BF, MF> {
 
     /// Give the Logic these Language modules: it admits those whose requirements are met, in a type
     /// they accept, by admitted modules and whose base is still this Corpus, and refuses the rest with
-    /// their grounds. Replaces the modules given before.
+    /// their grounds. Replace the submitted modules, retaining independent Structures.
+    /// Use `admit_language` to replace the whole Language.
     pub fn admit_modules(
         &mut self,
         modules: Vec<LanguageModule>,
     ) -> Result<&[ModuleRefusal], CorpusError> {
-        self.admit_language(Language::from_modules(modules))
+        self.admit_language(self.language.with_modules(modules))
     }
 
     /// Judge a Language under this Corpus while retaining every submitted module,
@@ -563,11 +577,11 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         env: &PlanEnv,
         mode: EvalMode,
     ) -> Result<Self, LogicFrameError> {
-        let beginning = CorpusSelection::of(&corpus)?.fingerprint();
+        let beginning = corpus_base(&corpus, &CorpusSelection::of(&corpus)?);
         Self::realize(
             corpus,
             Vec::new(),
-            Vec::new(),
+            Language::new(),
             Vec::new(),
             beginning,
             meta_frame,
@@ -579,7 +593,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
     pub(crate) fn realize(
         corpus: Corpus,
         layers: Vec<LayerForm>,
-        language: Vec<LanguageModule>,
+        language: Language,
         formulas: Vec<Formula>,
         beginning: String,
         meta_frame: MetaFrame,
@@ -615,21 +629,20 @@ impl LogicFrame<BaseFrame, MetaFrame> {
                 plan: stage.source_fingerprint,
             });
         }
-        let beginning = CorpusSelection::of(&corpus)?.fingerprint();
-        Self::assemble(corpus, Vec::new(), language.into_modules(), Vec::new(), beginning, stage)
+        let beginning = corpus_base(&corpus, &CorpusSelection::of(&corpus)?);
+        Self::assemble(corpus, Vec::new(), language, Vec::new(), beginning, stage)
     }
 
     fn assemble(
         corpus: Corpus,
         layers: Vec<LayerForm>,
-        language: Vec<LanguageModule>,
+        language: Language,
         formulas: Vec<Formula>,
         beginning: String,
         materialization: MetaFrameMaterialization,
     ) -> Result<Self, LogicFrameError> {
         let history = materialization.history().to_vec();
         let corpus = corpus.follow_appearance(materialization.appearance())?;
-        let language = Language::from_modules(language);
         let admission = Logic::evaluate(&corpus, &language)?;
         Ok(Self {
             // The appearance member of the Dyad is the Base: the Dataset is the client around it.
@@ -715,7 +728,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
         Ok(Self::realize(
             self.corpus.clone(),
             self.layers.clone(),
-            self.language.clone().into_modules(),
+            self.language.clone(),
             self.formulas.clone(),
             self.lf_end()?,
             next,
@@ -889,10 +902,10 @@ mod tests {
         assert_eq!(frame.history().len(), 1);
         // The Corpus follows the appearance, and the lf chain begins at the Corpus's base.
         assert_eq!(frame.corpus().document_count(), 2);
-        assert_eq!(
-            frame.lf_beginning(),
-            CorpusSelection::of(frame.corpus()).unwrap().fingerprint()
-        );
+        let selection = CorpusSelection::of(frame.corpus()).unwrap();
+        assert_eq!(frame.lf_beginning(), corpus_base(frame.corpus(), &selection));
+        assert_ne!(frame.lf_beginning(), selection.fingerprint());
+        assert_eq!(frame.logic().spec().corpus_id(), Some(frame.corpus().spec().id.as_str()));
         assert!(frame.essence().is_none());
     }
 

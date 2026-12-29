@@ -21,6 +21,7 @@
 //! its provenance, so it changes when any of them does. [`LanguageModule::drift`] says whether the
 //! Corpus still matches the base a module was fitted from.
 
+use super::Structure;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -140,7 +141,7 @@ impl fmt::Display for Drift {
 
 /// The base of a module: which Documents (by place, with the witness of each), and which annotation
 /// layers at which guideline.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CorpusSelection {
     /// `fileid` to the content hash of its Source.
     documents: BTreeMap<String, String>,
@@ -149,6 +150,10 @@ pub struct CorpusSelection {
 }
 
 impl CorpusSelection {
+    pub(super) fn from_documents(documents: BTreeMap<String, String>) -> Self {
+        Self { documents, layers: BTreeMap::new() }
+    }
+
     /// Every Document of the Corpus, each with its witness.
     pub fn of(corpus: &Corpus) -> Result<Self, CorpusError> {
         Ok(Self {
@@ -367,6 +372,7 @@ impl FeatureJudgment {
 /// An applied Corpus feature, with its base, its provenance and its Form.
 #[derive(Debug, Clone)]
 pub struct LanguageModule {
+    origin: Option<Structure>,
     id: String,
     kind: ModuleKind,
     payload: ModulePayload,
@@ -377,6 +383,16 @@ pub struct LanguageModule {
 }
 
 impl LanguageModule {
+    /// Direct Feature projections keep the source even for a strict subset.
+    pub fn structure(&self) -> Option<&Structure> {
+        self.origin.as_ref()
+    }
+
+    pub(super) fn with_origin(mut self, origin: Structure) -> Self {
+        self.origin = Some(origin);
+        self
+    }
+
     /// Lift a realized Feature judgment into a Corpus-grounded Language module.
     /// LogicFrame checks admission, full realization, and document alignment first.
     pub(crate) fn from_feature_judgment(
@@ -461,6 +477,7 @@ impl LanguageModule {
         provenance: ModuleProvenance,
     ) -> Self {
         Self {
+            origin: None,
             id: id.into(),
             kind,
             payload,
@@ -659,6 +676,9 @@ impl LanguageModule {
         let mut hasher = Sha256::new();
         hasher
             .update(format!("kind {}\ncontent {}\n", self.kind.as_str(), self.content).as_bytes());
+        if let Some(origin) = &self.origin {
+            hasher.update(format!("structure {}\n", origin.id()));
+        }
         for port in &self.provides {
             hasher.update(format!("provides {}\n", port.fingerprint()).as_bytes());
         }
@@ -730,6 +750,8 @@ pub enum PayloadRecord {
 /// Reading it back recomputes the fingerprint, so a stored module that has been altered is refused.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModuleRecord {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<Structure>,
     pub id: String,
     pub kind: String,
     pub content: String,
@@ -784,6 +806,7 @@ impl LanguageModule {
             ModulePayload::Opaque => PayloadRecord::Opaque,
         };
         ModuleRecord {
+            origin: self.origin.clone(),
             id: self.id.clone(),
             kind: self.kind.as_str().to_string(),
             content: self.content.clone(),
@@ -840,6 +863,7 @@ impl LanguageModule {
             });
         }
         let module = LanguageModule {
+            origin: record.origin,
             id: record.id,
             kind: ModuleKind::parse(&record.kind),
             payload,

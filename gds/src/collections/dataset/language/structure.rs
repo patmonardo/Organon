@@ -1,5 +1,9 @@
 //! Language structure and the document-grounded modules it produces.
 
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::sync::Arc;
+
 use super::module::{CorpusSelection, FeatureJudgment, LanguageModule};
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::ml::nlp::sem::{
@@ -54,10 +58,10 @@ pub enum InterpretationError {
 }
 
 /// Structural content and, when realized from a Feature, its document domain.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Structure {
     featstruct: Option<FeatStruct>,
-    realization: Option<(FeatureJudgment, CorpusSelection)>,
+    realization: Option<Arc<(FeatureJudgment, CorpusSelection)>>,
 }
 
 impl Structure {
@@ -75,8 +79,19 @@ impl Structure {
     ) -> Self {
         Self {
             featstruct,
-            realization: Some((judgment, selection)),
+            realization: Some(Arc::new((judgment, selection))),
         }
+    }
+
+    /// Identity covers the structural mark and the *entire* witnessed domain,
+    /// independent of any module name or selection made later.
+    pub fn id(&self) -> String {
+        let bytes = serde_json::to_vec(self).expect("Structure has only string keys");
+        format!("{:x}", Sha256::digest(bytes))
+    }
+
+    pub fn selection(&self) -> Option<&CorpusSelection> {
+        self.realization.as_deref().map(|(_, selection)| selection)
     }
 
     pub fn featstruct(&self) -> Option<&FeatStruct> {
@@ -85,7 +100,7 @@ impl Structure {
 
     /// The realized Feature values, indexed by document in the Structure's domain.
     pub fn feature_judgment(&self) -> Option<&FeatureJudgment> {
-        self.realization.as_ref().map(|(judgment, _)| judgment)
+        self.realization.as_deref().map(|(judgment, _)| judgment)
     }
 
     /// Give a realized Boolean Feature a symbol in the receiving language.
@@ -96,7 +111,7 @@ impl Structure {
     ) -> Result<UnaryInterpretation<'_>, InterpretationError> {
         let (judgment, selection) = self
             .realization
-            .as_ref()
+            .as_deref()
             .ok_or(InterpretationError::Unrealized)?;
         let application = Expression::app(Expression::constant(predicate), Expression::var("x"));
         if !matches!(parse(&format!("{predicate}(x)")), Ok(expr) if expr == application) {
@@ -135,12 +150,7 @@ impl Structure {
 
     /// Produce a module over the entire realized document domain.
     pub fn module(&self, id: impl Into<String>) -> Option<LanguageModule> {
-        let (judgment, selection) = self.realization.as_ref()?;
-        Some(LanguageModule::from_feature_judgment(
-            id,
-            judgment.clone(),
-            selection.clone(),
-        ))
+        self.module_where(id, |_| true)
     }
 
     /// Produce a module for the selected documents in this Structure's domain.
@@ -149,15 +159,24 @@ impl Structure {
         id: impl Into<String>,
         keep: impl Fn(&str) -> bool,
     ) -> Option<LanguageModule> {
-        let (judgment, selection) = self.realization.as_ref()?;
+        let (judgment, selection) = self.project(keep)?;
+        Some(
+            LanguageModule::from_feature_judgment(id, judgment, selection)
+                .with_origin(self.clone()),
+        )
+    }
+
+    pub(super) fn project(
+        &self,
+        keep: impl Fn(&str) -> bool,
+    ) -> Option<(FeatureJudgment, CorpusSelection)> {
+        let (judgment, selection) = self.realization.as_deref()?;
         let selection = selection.clone().only(keep);
         let mut judgment = judgment.clone();
         judgment
             .values
             .retain(|key, _| selection.documents().contains_key(key));
-        Some(LanguageModule::from_feature_judgment(
-            id, judgment, selection,
-        ))
+        Some((judgment, selection))
     }
 
     pub(crate) fn with_featstruct(&self, value: FeatStruct) -> Self {

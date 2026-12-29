@@ -58,23 +58,25 @@ Component triads, and objects and tables need not correspond one to one.
 
 ### Object Frame inventory
 
-The `dataset_lf_logic_gql` example writes 37 Component tables in its saved stage.
-The count includes empty Component tables and excludes the Folder manifest,
-stage records, Seed history and history images. It describes this example, whose Path
-stores a lowered plan. Managed Paths can also store graph source plans,
-match options, and a variable number of Pattern tables.
+The nine Components declare 39 required tables. For Model, Plan, Corpus and
+Logic, the first required table holds the Principle of the Component.
+`ConceptDriver::SPEC_TABLE` identifies it for readers. A missing specification
+table invalidates a saved Component. Its presence is an invariant. The fields
+of each Spec are provisional. In particular, LogicSpec currently describes
+module admission only. Feature and Language carry structural content.
+Link, Path and Language can also have additional tables.
 
 | Component | Count | Object Frame tables |
 | --- | ---: | --- |
 | Node | 1 | `properties` |
 | Link | 1 | `computation` |
 | Path | 1 | `plan` |
-| Model | 5 | `model`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
+| Model | 5 | `model_spec`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
 | Feature | 4 | `features`, `dependencies`, `featstruct_nodes`, `featstruct_edges` |
-| Plan | 4 | `plan`, `steps`, `columns`, `inferences` |
-| Corpus | 6 | `sources`, `documents`, `annotations`, `text`, `layer_forms`, `layer_tagsets` |
+| Plan | 4 | `plan_spec`, `steps`, `columns`, `inferences` |
+| Corpus | 7 | `corpus_spec`, `sources`, `documents`, `annotations`, `text`, `layer_forms`, `layer_tagsets` |
 | Language | 8 | `modules`, `selection`, `ports`, `sorts`, `declarations`, `constraints`, `counts`, `lexicon` |
-| Logic | 7 | `logic`, `admitted`, `edges`, `refused`, `formulas`, `proofs`, `assumptions` |
+| Logic | 8 | `logic_spec`, `theory`, `admitted`, `edges`, `refused`, `formulas`, `proofs`, `assumptions` |
 
 `LanguageFrames`, `ModelFrames`, and the other Component persistence adapters
 construct and reconstruct object state. They have no independent pipeline stage
@@ -94,10 +96,16 @@ Corpus is the evidence Component of LogicFrame. Its object modules define
 source identity, document sections and spans, annotations and their provenance,
 layer Forms, and evidence artifacts. `corpus/component.rs` owns ingestion, the
 working text Dataset, revision, layer valuation, and the `provenance` and
-`layer_form` GQL views. `corpus/frames.rs` owns the six saved Object Frames
-and validates reconstruction. `FrameFolder` performs stage IO. A
-Corpus artifact has a separate BaseFrame builder and is outside the six saved
-Corpus tables.
+`layer_form` GQL views. `corpus/frames.rs` validates the six evidence tables
+and the required `corpus_spec` table. Its single row holds a `CorpusSpec`
+with a nonempty `id`, `subject` and `scope`. Text ingestion uses the initial
+Document table fingerprint as the ID and scopes the Corpus to the supplied
+documents. Use `Corpus::with_spec` to supply a domain declaration.
+Revision preserves the declaration. It contributes to the initial LogicFrame
+Beginning and each End while Document witnesses still identify source content.
+Each later Beginning takes the preceding End. A Corpus artifact has a separate
+BaseFrame builder outside these tables.
+
 In memory, Corpus holds the source, document, and annotation BaseFrames directly
 and retains them through reconstruction. The working text Dataset still crosses the
 driver boundary as an appearance. The saved format remains Parquet appearances.
@@ -120,7 +128,11 @@ The standalone MetaFrame stores one set of `base.*.parquet` tables for the Datas
 records. Form rows and Feature links carry `model_id`. The role and force belong
 to the `(model_id, feature_id)` link. A Model can reference a Plan by `plan_id`.
 Steps, columns and inferences use that same Plan ID and local step positions.
-Numbered history retains the Model and Plan of each recorded execution.
+`Plan::spec()` gives the source-independent `PlanSpec` saved in these four
+tables. `PlanSpec::bind` restores the name and ordered Feature operations on
+a chosen `PlanSource`. Raw steps retain only their kind and prevent binding.
+A numbered stage checks the Model's Plan reference and exposes the declaration
+through `Restored::plan_spec`. Feature admission still happens under the Model's Form.
 See [Directory](DIRECTORY.md) for a readback example and compatibility notes.
 
 `FeatureFrames::from_materialization` captures Feature admission, status and
@@ -223,8 +235,9 @@ description refers to the authored source, not a retained copy of every resolved
 input or Preview slice. Begin/End fingerprints are the actual recorded receipts.
 The existing `dataset_mf_gql` walkthrough demonstrates this inspection.
 
-CorpusFrames supplies a read-only `provenance` view over the existing six Object
-Frames. Corpus owns Source, Document and Layer nodes; Documents are `GROUNDED_IN`
+CorpusFrames supplies a read-only `provenance` view. A declared Corpus exposes
+`name` (its ID), `subject` and `scope` on the Corpus node.
+Corpus owns Source, Document and Layer nodes. Documents are `GROUNDED_IN`
 Sources and own Annotations through `HAS_ANNOTATION`. Annotations link to layers
 through `IN_LAYER` and retain spans, values and their full provenance tuple.
 Document and Annotation occurrence IDs are local to this view. Equal content
@@ -236,7 +249,7 @@ and guideline pin checks. Undeclared annotation layers have reference nodes but
 no invented Form. Layer membership does not establish value validity or guideline
 currency. Working text, extra Feature columns and taxonomy edges remain in their
 original Frames. Run `dataset_lf_corpus_gql` for witnesses, two annotators and layer
-queries. Shared frame/folder code, persisted schemas and layout are unchanged.
+queries.
 The opt-in `layer_form` view adds each declared layer's tagset to that graph.
 `HAS_SORT` connects a layer to its sorts, `LICENSES_SORT` identifies the declared
 bound, and `SUBTYPE_OF` follows a direct tagset edge. `READS_AS` connects an
@@ -246,8 +259,31 @@ bound. Unknown sorts remain visible as `read_sort` values on annotations.
 Layer: Kernel; target: conceptual validity, preserving empirical witnesses and
 the grounds of interpretation in queryable records.
 
-LanguageFrames supplies the `modules` view. Language owns ordered LanguageModule
-Objects; `FITTED_FROM` connects recorded Corpus witnesses, `HAS_PORT` connects
+Language owns Structures and their projections. A Structure's content ID
+covers its FeatStruct, full Feature judgment and Corpus selection. Add one
+directly with `Language::add_structure` or submit a Module from
+`Structure::module` or `module_where`. The latter records the original Structure
+even when the Module selects just one Document. Saving a Language with any
+Structures adds five tables.
+
+| Table | Content |
+| --- | --- |
+| `structures` | One ID per Structure, with Model, Feature, stage End and data type when realized |
+| `structure_nodes`, `structure_edges` | FeatStruct trees keyed by Structure ID |
+| `structure_values` | Document, witness and nullable value across the entire domain |
+| `module_structures` | Direct Module to source Structure references |
+
+On reopen, `saved.lf.language.structure(&id)` retrieves the complete Structure.
+Use `saved.lf.language.modules()` to inspect submitted Modules, including refusals.
+Direct projections recover values from it using their own saved selections.
+Reconstruction checks IDs, witnesses and Module fingerprints. Replacing
+Modules preserves Structures. Replacing Language replaces both. Earlier
+module-only saves and inferred judgments retain their original payloads.
+
+LanguageFrames supplies the `modules` view. `HAS_STRUCTURE` connects Language
+to a Structure and `DERIVED_FROM` links each direct projection to its origin.
+Language preserves the submission order of its Modules.
+`FITTED_FROM` connects recorded Corpus witnesses, `HAS_PORT` connects
 provided/required ports, `COUNTS` exposes vocabulary observations, and `MAPS`
 exposes fitted lexicon entries. Module fingerprints are checked by the existing
 reconstruction path before querying. Witness references do not fetch or certify
@@ -262,6 +298,20 @@ occurrence, including null values. `HAS_WITNESS` follows a matching document
 reference in that module's recorded Corpus selection. Values are stored as
 optional strings alongside their original data type. Run `dataset_lf_language_gql_witnesses`
 to inspect these records in Polars and repeat the query on a verified saved stage.
+
+The single `logic_spec` row declares the basis of admission. The
+`dependencies` mode checks module dependencies alone. The `over_corpus`
+mode also checks witnesses against the identified Corpus. The local ID is
+`logic:dependencies` or `logic:over_corpus:<corpus_id>`. The row stores the
+result fingerprint separately. Stage replay checks both the declaration and
+the admission result.
+
+For now each saved Logic has one `theory` row, even with zero formulas.
+`theory.logic_id` references `logic_spec.id`. The Theory ID appends `/theory`
+to the Logic ID. The reader checks each `formulas.theory_id` and the saved
+`formula_count`. This provisional Theory groups submitted formulas, including
+those that fail to parse. Membership makes no claim of proof or HOL admission.
+Logic snapshots written before these fields were added require a fresh recording.
 
 LogicFrames supplies the `judgments` view. Logic owns admitted/refused
 ModuleJudgment occurrences, Formula Objects and ProofAttempt Objects; admitted
@@ -314,7 +364,8 @@ connected to explicit evaluation/replay rather than substituted for it.
    `model/`, `feature/`, `plan/component.rs`, `meta_frame/meta.rs`, and
    `base_frame/base.rs`. This is what the program works with.
 2. **Its persisted Polars tables** are declared by `ConceptDriver::schemas()`
-   in that Component's `frames.rs`. The same driver converts with `to_frames()`
+   and `optional_schemas()`. The [Directory](../Directory/README.md) asks each
+   running Component for both through `Driver::schema()`. The same driver converts with `to_frames()`
    and reconstructs and checks meaning with `from_frames()`. The common
    `FrameSchema` and `ConceptDriver` protocol is in `core/frame.rs`.
    `FrameSchema` checks column names and dtypes; `from_frames()` checks the
@@ -361,14 +412,14 @@ lives in `model/image_frames.rs` because the image is a history record.
 | `bf/node` | `node/frames.rs` | `properties`: the NodeColumn property table with an open schema for varying Feature columns |
 | `bf/link` | `link/frames.rs` | `computation`: serialized deferred Polars plan in a `bytes` column. Optional `properties`: the materialized LinkColumn property table. |
 | `bf/path` | `path/frames.rs` | `plan`: serialized lowered Polars plan in a `bytes` column |
-| `mf/model` | `model/frames.rs` | `model`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
+| `mf/model` | `model/frames.rs` | `model_spec`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
 | `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `featstruct_nodes`, `featstruct_edges` |
-| `mf/plan` | `plan/frames.rs` | `plan`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
+| `mf/plan` | `plan/frames.rs` | `plan_spec`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
 | `history/seed` | `feature/seed_frames.rs` | `state`, `seed_input`, `seed_outside`, `seed_unknown`, `featstruct_nodes`, `featstruct_edges` for carried or changed results |
 | `history/image` | `model/image_frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
-| `lf/corpus` | `corpus/frames.rs` | sources, documents, annotations, text, layer forms and tagsets |
+| `lf/corpus` | `corpus/frames.rs` | `corpus_spec`, sources, documents, annotations, text, layer forms and tagsets |
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy `declarations` and `constraints` tables for retirement errors |
-| `lf/logic` | `logic/frames.rs` | logic, admitted modules, edges, refusals, formulas, proofs, assumptions |
+| `lf/logic` | `logic/frames.rs` | `logic_spec`, `theory`, admitted modules, edges, refusals, formulas, proofs, assumptions |
 
 Query a saved stage with `FrameFolder::concept_frames` and the existing
 `ConceptFrames::query` API. Feature’s `marks` view exposes `FeatStructNode`

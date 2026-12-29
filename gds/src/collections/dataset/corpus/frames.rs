@@ -2,13 +2,14 @@
 //! evidence. FrameFolder persists their Node appearances. GQL delegates the
 //! graph interpretation of that evidence to Corpus.
 //!
-//! A Corpus and the Forms of its annotation layers are represented by six
+//! A Corpus and the Forms of its annotation layers are represented by seven required
 //! named BaseFrames in memory. Persistence saves their Node appearances.
 //! Sources, documents, and annotations retain their BaseFrames through
 //! reconstruction in memory. The text Dataset is still an appearance boundary.
 //!
 //! | frame | what it is |
 //! |---|---|
+//! | `corpus_spec` | required declaration of the whole Corpus: one `id`, `subject`, `scope` |
 //! | `sources` | the Source pool: `uri`, `hash`, `media_type`, `len` |
 //! | `documents` | the Documents: `source` (the content hash it is pinned to), `fileid`, and any Document Features |
 //! | `annotations` | the annotation records: span, `value`, `layer`, `annotator`, `guideline_version`, `derivation` |
@@ -20,7 +21,7 @@
 //! the tagset must equal the one stored, so a tagset edited in the frame without its pin is refused (`GuidelineMismatch`), not trusted.
 //! A tagset row for a layer that has no `layer_forms` row, or a layer given twice, is refused.
 //!
-//! The Corpus fingerprint here is [`ConceptFrames::fingerprint`]: a content hash of all six frames. It is not
+//! The Corpus fingerprint here is [`ConceptFrames::fingerprint`]: a content hash of all seven frames. It is not
 //! [`crate::collections::dataset::language::module::CorpusSelection::fingerprint`], which pins the Documents' witnesses and the layers'
 //! guidelines as a *base* for Language modules; both exist and mean different things.
 
@@ -37,6 +38,7 @@ use crate::collections::dataset::Dataset;
 
 use super::{AnnotationRecord, ContentHash, Corpus, CorpusArtifact, LayerForm, LayerFormRecord, Source, SpanUnit, ValueReading};
 
+const SPEC: &str = "corpus_spec";
 const SOURCES: &str = "sources";
 const DOCUMENTS: &str = "documents";
 const ANNOTATIONS: &str = "annotations";
@@ -64,10 +66,12 @@ impl CorpusFrames {
 
 impl ConceptDriver for CorpusFrames {
     const COMPONENT: &'static str = "corpus";
+    const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
         vec![
+            FrameSchema::closed(SPEC, ["id", "subject", "scope"].map(|key| (key, text()))),
             FrameSchema::open(
                 SOURCES,
                 [
@@ -138,7 +142,13 @@ impl ConceptDriver for CorpusFrames {
             if sep.is_some() { READING_AFTER } else { READING_WHOLE }
         });
 
+        let spec = self.corpus.spec();
         Ok(ConceptFrames::new()
+            .with(SPEC, Table::new(c)
+                .text("id", [&spec.id])
+                .text("subject", [&spec.subject])
+                .text("scope", [&spec.scope])
+                .build()?)
             .with_base(SOURCES, self.corpus.sources().clone())
             .with_base(DOCUMENTS, self.corpus.documents().clone())
             .with_base(ANNOTATIONS, self.corpus.annotations().clone())
@@ -167,7 +177,17 @@ impl ConceptDriver for CorpusFrames {
         Self::check(frames)?;
         let c = Self::COMPONENT;
         let base = |name: &str| frames.base(name).expect("checked").clone();
+        let row = frames.rows(c, SPEC)?;
+        row.one()?;
+        let field = |name: &str| {
+            let value = row.text(name)?.remove(0);
+            if value.trim().is_empty() {
+                return Err(refused(format!("empty CorpusSpec {name}")));
+            }
+            Ok(value)
+        };
         let corpus = Corpus::from_frames(
+            super::CorpusSpec::new(field("id")?, field("subject")?, field("scope")?),
             base(SOURCES),
             base(DOCUMENTS),
             base(ANNOTATIONS),
@@ -623,6 +643,8 @@ mod tests {
         let empty = CorpusFrames::new(Corpus::from_texts::<&str>(&[]).unwrap(), vec![])
             .frames()
             .unwrap();
+        assert_eq!(empty.get(SPEC).unwrap().row_count(), 1);
+        assert_eq!(empty.get(DOCUMENTS).unwrap().row_count(), 0);
         let graph = CorpusFrames::graph_sources(&empty, "provenance")
             .unwrap()
             .collect_graph()
@@ -725,6 +747,7 @@ mod tests {
         let legacy = |count| {
             CorpusFrames::new(
                 Corpus::from_frames(
+                    corpus.spec().clone(),
                     corpus.sources().clone(),
                     legacy_document_table(std::iter::repeat_n(
                         ContentHash(hash.clone()),
@@ -759,13 +782,14 @@ mod tests {
     }
 
     #[test]
-    fn a_corpus_and_its_layer_forms_round_trip_through_six_frames() {
+    fn a_corpus_and_its_layer_forms_round_trip_through_seven_frames() {
         let before = tagged();
         assert_eq!(
             before.frames().expect("frames").names().collect::<Vec<_>>(),
-            ["sources", "documents", "annotations", "text", "layer_forms", "layer_tagsets"]
+            ["corpus_spec", "sources", "documents", "annotations", "text", "layer_forms", "layer_tagsets"]
         );
         let after = round_trip(&before);
+        assert_eq!(after.corpus.spec(), before.corpus.spec());
         assert_eq!(after.layers, before.layers);
         for (a, b) in [
             (after.corpus.sources().dataframe(), before.corpus.sources().dataframe()),
@@ -828,6 +852,15 @@ mod tests {
     #[test]
     fn missing_malformed_orphaned_and_doubled_frames_are_refused_with_their_grounds() {
         let frames = tagged().frames().expect("frames");
+
+        let root = frames.get(SPEC).unwrap();
+        assert!(CorpusFrames::from_frames(&frames.replacing(SPEC, root.head(0))).is_err());
+        assert!(CorpusFrames::from_frames(&frames.replacing(SPEC, root.vstack(root).unwrap())).is_err());
+        let mut no_spec = ConceptFrames::new();
+        for (name, frame) in frames.iter().filter(|(name, _)| *name != SPEC) {
+            no_spec = no_spec.with(name, frame.clone());
+        }
+        assert!(refusal::<CorpusFrames>(&no_spec).contains("`corpus_spec` is missing"));
 
         // A frame missing.
         let mut without = ConceptFrames::new();

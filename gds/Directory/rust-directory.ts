@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 const schema = z.object({
   path: z.string().startsWith('/schemas/'), name: z.string(), form: z.string(),
-  open: z.boolean().nullish(), optional: z.boolean().nullish(),
+  open: z.boolean().nullish(), optional: z.boolean().nullish(), specRoot: z.boolean(),
 });
 const field = z.object({ field: z.string(), typeId: z.string(), dtype: z.string() });
 export const componentView = z.enum(['schema', 'data', 'object']);

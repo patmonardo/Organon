@@ -10,6 +10,7 @@ mod scaffolding;
 pub mod stem;
 pub mod stemmer;
 pub mod structure;
+mod structure_frames;
 pub mod tag;
 pub mod tagger;
 pub mod text;

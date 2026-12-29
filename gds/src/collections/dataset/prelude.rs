@@ -8,8 +8,8 @@ pub use crate::collections::dataset::core::bus::{
 };
 pub use crate::collections::dataset::core::catalog::DatasetCatalog;
 pub use crate::collections::dataset::core::dataset::{Dataset, DatasetFrameArtifact, DatasetOrb};
-pub use crate::collections::dataset::corpus::Corpus;
-pub use crate::collections::dataset::logic::Formula;
+pub use crate::collections::dataset::corpus::{Corpus, CorpusSpec};
+pub use crate::collections::dataset::logic::{Formula, LogicSpec};
 pub use crate::collections::dataset::logic_frame::{Dyad, LogicFrame, LogicFrameError};
 pub use crate::collections::dataset::oculus::{
     OculusDataFrameMediation, OculusEvaluation, OculusHandle,
@@ -17,7 +17,7 @@ pub use crate::collections::dataset::oculus::{
 pub use crate::collections::dataset::{DatasetArtifactKind, DatasetArtifactProfile};
 
 // Essence middle: Model:Feature::Plan
-pub use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, PlanSource, Step};
+pub use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, PlanSource, PlanSpec, PlanStep, Step};
 
 pub use crate::collections::dataset::feature::{
     Feature, FeatureExpr, FeatureExprNs, FeatureNamespace,

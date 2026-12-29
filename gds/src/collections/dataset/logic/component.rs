@@ -13,9 +13,34 @@ use crate::ml::nlp::sem::{
     logic::{parse, Expression, LogicParser, Variable as LogicVariable},
 };
 
+/// The basis for module admission, fixed before any module is judged.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LogicSpec {
+    Dependencies,
+    OverCorpus { corpus_id: String },
+}
+
+impl LogicSpec {
+    /// Local to a saved LogicFrame. Changing admission results leaves the declaration intact.
+    pub fn id(&self) -> String {
+        match self {
+            Self::Dependencies => "logic:dependencies".into(),
+            Self::OverCorpus { corpus_id } => format!("logic:over_corpus:{corpus_id}"),
+        }
+    }
+
+    pub fn corpus_id(&self) -> Option<&str> {
+        match self {
+            Self::Dependencies => None,
+            Self::OverCorpus { corpus_id } => Some(corpus_id),
+        }
+    }
+}
+
 /// The modules admitted in dependency order, and the typed edges among them.
 #[derive(Debug, Clone)]
 pub struct Logic {
+    pub(super) spec: LogicSpec,
     pub(super) modules: Vec<LanguageModule>,
     /// `module -> module it takes something from`.
     pub(super) dag: Graph<String>,
@@ -32,6 +57,10 @@ pub enum StructureRefusal {
 }
 
 impl Logic {
+    pub fn spec(&self) -> &LogicSpec {
+        &self.spec
+    }
+
     /// Check a closed sentence in the language of one unary predicate and equality.
     pub fn satisfies_unary(
         interpretation: &UnaryInterpretation<'_>,

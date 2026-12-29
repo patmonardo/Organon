@@ -35,6 +35,29 @@ it.skipIf(!existsSync(writer) || !existsSync(addonPath))('reads a Rust-written B
     expect(reader.component('/schemas/BaseFrame/path/plan', 'data')).toMatchObject({ rows: [[expect.stringMatching(/^\d+ bytes$/)]] });
     expect(reader.component('/schemas/MetaFrame/feature/features', 'data')).toEqual({ state: 'absent' });
     expect(reader.component('/schemas/LogicFrame/logic/proofs', 'object')).toEqual({ state: 'absent' });
+    const theory = '/schemas/LogicFrame/logic/theory';
+    expect(reader.inspect(theory)?.selected.optional).toBe(false);
+    expect(reader.inspect(theory)?.fields.map(f => f.field)).toEqual(['id', 'logic_id', 'formula_count']);
+    expect(reader.component(theory, 'data')).toEqual({ state: 'absent' });
+    const roots = reader.schemas.filter(s => s.specRoot);
+    expect(roots.map(s => s.name)).toEqual(['model_spec', 'plan_spec', 'corpus_spec', 'logic_spec']);
+    expect(roots.every(s => s.optional === false)).toBe(true);
+    const structures = '/schemas/LogicFrame/language/structures';
+    const saved = reader.component(path, 'data', page.limit);
+    if (saved.state !== 'data') throw new Error('Missing Directory nodes');
+    const nodes = [...page.rows, ...saved.rows];
+    expect(nodes).toHaveLength(page.total);
+    expect(nodes.some(([id]) => id === '/schemas/LogicFrame/language')).toBe(true);
+    expect(nodes.some(([id]) => id === structures)).toBe(false);
+    const view = typeSystemView(reader, new URL(structures, 'http://localhost'));
+    const navigation = renderToStaticMarkup(view.navigation);
+    expect(navigation).toContain('href="' + structures + '"');
+    for (const root of roots) expect(navigation).toContain('href="' + root.path + '"');
+    expect(renderToStaticMarkup(view.body)).toContain('Live Rust declaration');
+    expect(reader.inspect(structures)?.selected).toMatchObject({ open: false, optional: true });
+    expect(reader.inspect(structures)?.fields.map(f => f.field))
+      .toEqual(['id', 'model', 'feature', 'stage_end', 'data_type']);
+    expect(reader.component(structures, 'data')).toEqual({ state: 'absent' });
     expect(() => reader.component('/schemas/Schema', 'data')).toThrow();
     expect(() => reader.component('/schemas/BaseFrame/node/../link', 'data')).toThrow();
     expect(() => reader.component(path, 'data', -1)).toThrow();
@@ -71,7 +94,7 @@ it.skipIf(![writer, populate, addonPath].every(file => existsSync(file)))(
       .map(file => [file, statSync(join(dir, file)).mtimeMs]);
     try {
       execFileSync(writer, [dir]);
-      expect(openRustDirectory(dir).component('/schemas/MetaFrame/model/model', 'data')).toEqual({ state: 'absent' });
+      expect(openRustDirectory(dir).component('/schemas/MetaFrame/model/model_spec', 'data')).toEqual({ state: 'absent' });
       execFileSync(populate, [dir]);
       const before = snapshot();
       execFileSync(populate, [dir]);
@@ -85,19 +108,37 @@ it.skipIf(![writer, populate, addonPath].every(file => existsSync(file)))(
         const files = readdirSync(join(dir, '.frame/mf', name), { withFileTypes: true });
         expect(files.every(f => f.isFile() && f.name.startsWith('base.'))).toBe(true);
       }
-      const table = read('model/model');
+      const table = read('model/model_spec');
       expect(table.columns.map(c => c.name)).toEqual(['id', 'plan_id', 'kind', 'input', 'output', 'description', 'has_schema']);
       expect(table.total).toBe(3);
+      const models = typeSystemView(reader, new URL('/models', 'http://localhost'));
+      expect(renderToStaticMarkup(models.body)).toContain('data-table="model_spec"');
+      const logic = '/schemas/LogicFrame/logic/';
+      const logicId = 'logic:over_corpus:directory.oculus';
+      const theoryId = logicId + '/theory';
+      expect(reader.component(logic + 'logic_spec', 'data')).toMatchObject({
+        rows: [[logicId, 'over_corpus', 'directory.oculus', expect.any(String)]],
+      });
+      expect(reader.component(logic + 'theory', 'data')).toMatchObject({
+        rows: [[theoryId, logicId, '0']],
+      });
+      expect(reader.component(logic + 'theory', 'object')).toMatchObject({
+        facts: { logic_id: logicId, theory_id: theoryId, formulas: 0 },
+      });
+      expect(reader.component(logic + 'formulas', 'data')).toMatchObject({
+        columns: ['theory_id', 'position', 'kind', 'text', 'source'].map(name => ({ name })),
+        rows: [],
+      });
       const ids = ['/schemas/Schema', '/schemas/Field', '/schemas/Directory'];
       expect(table.rows.map(row => row[0])).toEqual(ids);
-      expect(read('model/model', 1).rows).toEqual(table.rows.slice(1));
+      expect(read('model/model_spec', 1).rows).toEqual(table.rows.slice(1));
       const attributes = read('model/form_attributes');
       expect(attributes.columns[0].name).toBe('model_id');
       expect(attributes.rows).toContainEqual(['/schemas/Schema', 'form', 'atoms', 'object']);
       expect(attributes.rows).toContainEqual(['/schemas/Field', 'position', 'number', null]);
       const links = read('model/model_features');
       const features = read('feature/features');
-      const plans = read('plan/plan');
+      const plans = read('plan/plan_spec');
       const steps = read('plan/steps');
       expect(links.total).toBe(6);
       expect(features.total).toBe(6);
@@ -110,6 +151,15 @@ it.skipIf(![writer, populate, addonPath].every(file => existsSync(file)))(
         expect(reader.model(id).object).toMatchObject({
           id, planId, seedFeature: seeded ? feature : null, seedForce: seeded ? 'focus' : null,
         });
+        const detail = typeSystemView(reader, new URL(id, 'http://localhost'));
+        const html = renderToStaticMarkup(detail.body);
+        const spec = html.split('<h2 id="model-spec">Saved ModelSpec</h2>')[1]?.split('</dl>')[0];
+        for (const key of ['id', 'kind', 'input', 'output', 'description']) {
+          const value = table.rows[i][table.columns.findIndex(c => c.name === key)];
+          expect(spec).toContain('<dt>' + key + '</dt>');
+          expect(spec).toContain(value);
+        }
+        expect(spec).not.toContain(planId);
         expect(links.rows).toContainEqual([id, feature, seeded ? 'seed' : 'uses', seeded ? 'focus' : null]);
         expect(features.rows).toContainEqual(expect.arrayContaining([feature, 'admitted']));
         expect(plans.rows).toContainEqual([planId, planId]);
@@ -136,12 +186,31 @@ it.skipIf(![writer, populate, addonPath].every(file => existsSync(file)))(
       });
       const html = renderToStaticMarkup(typeSystemView(reader, new URL(documents, 'http://localhost')).body);
       expect(html).toMatch(/Declared field.*<code>source<\/code>.*Additional saved column.*<code>fileid<\/code>/);
-      for (const [path, total] of [['corpus/documents', 9], ['language/modules', 3], ['logic/admitted', 3]]) {
+      for (const [path, total] of [
+        ['corpus/documents', 9], ['corpus/corpus_spec', 1],
+        ['language/modules', 4], ['language/structures', 1], ['language/structure_nodes', 2],
+        ['language/structure_edges', 1], ['language/structure_values', 9],
+        ['language/module_structures', 1], ['logic/admitted', 4],
+      ]) {
         expect(reader.component('/schemas/LogicFrame/' + path, 'data')).toMatchObject({ total });
       }
+      const language = '/schemas/LogicFrame/language/';
+      const structure = reader.component(language + 'structures', 'data');
+      if (structure.state !== 'data') throw new Error('Missing Structure');
+      expect(reader.component(language + 'module_structures', 'data')).toMatchObject({
+        rows: [['Oculus.language_driver', structure.rows[0][0]]],
+      });
+      const view = typeSystemView(reader, new URL(language + 'modules?view=data', 'http://localhost'));
+      expect(renderToStaticMarkup(view.body)).toContain('href="' + language + 'structures?view=data"');
       expect(snapshot()).toEqual(before);
       expect(readdirSync(join(dir, '.frame/history')).filter(f => f.endsWith('.instance.parquet'))).toEqual([]);
-      rmSync(join(dir, '.frame/mf/model/base.model.parquet'));
+      for (const root of reader.schemas.filter(s => s.specRoot)) {
+        const [, , frame, component] = root.path.split('/');
+        const level = frame === 'MetaFrame' ? 'mf' : 'lf';
+        rmSync(join(dir, '.frame', level, component, 'base.' + root.name + '.parquet'));
+        expect(reader.inspect(root.path)?.selected.optional).toBe(false);
+        expect(() => reader.component(root.path, 'object')).toThrow(/missing/);
+      }
       expect(() => reader.model('/schemas/Field')).toThrow(/missing/);
       expect(() => reader.model('/schemas/Schema')).toThrow(/missing/);
       expect(read('feature/features').total).toBe(6);

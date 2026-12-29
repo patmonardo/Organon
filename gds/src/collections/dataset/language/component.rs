@@ -1,13 +1,16 @@
-//! The Language moment of a LogicFrame, assembled from Corpus-derived modules.
+//! Language retains Structures independently of the modules they yield.
 //!
 //! Modules collect analysis results and their provenance. Structure is the
 //! value used by Logic's structural operations.
 
-use super::module::LanguageModule;
+use std::collections::BTreeMap;
+
+use super::{LanguageModule, Structure};
 
 #[derive(Debug, Clone, Default)]
 pub struct Language {
-    modules: Vec<LanguageModule>,
+    pub(super) structures: BTreeMap<String, Structure>,
+    pub(super) modules: Vec<LanguageModule>,
 }
 
 impl Language {
@@ -16,7 +19,32 @@ impl Language {
     }
 
     pub fn from_modules(modules: Vec<LanguageModule>) -> Self {
-        Self { modules }
+        Self::new().with_modules(modules)
+    }
+
+    pub(crate) fn with_modules(&self, modules: Vec<LanguageModule>) -> Self {
+        let mut language = Self {
+            structures: self.structures.clone(),
+            modules: Vec::with_capacity(modules.len()),
+        };
+        for module in modules {
+            language.add_module(module);
+        }
+        language
+    }
+
+    pub fn add_structure(&mut self, structure: Structure) -> String {
+        let id = structure.id();
+        self.structures.entry(id.clone()).or_insert(structure);
+        id
+    }
+
+    pub fn structures(&self) -> &BTreeMap<String, Structure> {
+        &self.structures
+    }
+
+    pub fn structure(&self, id: &str) -> Option<&Structure> {
+        self.structures.get(id)
     }
 
     pub fn modules(&self) -> &[LanguageModule] {
@@ -28,6 +56,9 @@ impl Language {
     }
 
     pub fn add_module(&mut self, module: LanguageModule) {
+        if let Some(origin) = module.structure() {
+            self.add_structure(origin.clone());
+        }
         self.modules.push(module);
     }
 }

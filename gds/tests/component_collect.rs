@@ -12,7 +12,6 @@ use gds::collections::dataset::{
     plan::PlanFrames,
 };
 use serde_json::{Value, json};
-use std::path::PathBuf;
 
 type Result = std::result::Result<(), Box<dyn std::error::Error>>;
 
@@ -25,7 +24,7 @@ fn call(name: &str, program: Value) -> Value {
 
 #[test]
 fn all_component_routes_agree_with_the_directory_on_field_types() -> Result {
-    let base = directory::build()?;
+    let base = directory::live(&directory::build()?)?;
     for field in ["position", "node_id", "no_such_field"] {
         let mut found = Vec::new();
         for frame in OCULUS.members() {
@@ -56,7 +55,12 @@ fn all_component_routes_agree_with_the_directory_on_field_types() -> Result {
         let rows = Rows::of_base("Directory", "field_types", &result);
         assert_eq!(rows.text_pairs("path", "dtype")?, found);
         if field == "node_id" {
-            assert_eq!(rows.text("dtype")?, ["str", "u64"]);
+            assert_eq!(rows.text("dtype")?, ["str", "u64", "u64"]);
+            assert_eq!(rows.text("path")?, [
+                "/schemas/BaseFrame/path/steps",
+                "/schemas/LogicFrame/language/structure_nodes",
+                "/schemas/MetaFrame/feature/featstruct_nodes",
+            ]);
         }
     }
     Ok(())
@@ -123,8 +127,6 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
         assert_eq!(object.fingerprint()?, saved.fingerprint()?);
         Ok(())
     }
-    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures.old/collections/dataset");
-    let source = FrameFolder::open_existing(fixtures.join("dataset_logic_frame_folder"))?;
     let dot = std::env::temp_dir().join(format!("component-{}", uuid::Uuid::new_v4()));
     let folder = FrameFolder::open(&dot)?;
     // Build current Polars graph sources instead of loading serialized plans from an older version.
@@ -143,8 +145,7 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
         base.path().fingerprint()?,
         reopened.collect::<Path>()?.fingerprint()?
     );
-    // Build this schema's MetaFrame from a real Directory projection. The
-    // older fixture still supplies the unrelated LogicFrame components.
+    // Build the MetaFrame from a real Directory projection.
     use gds::collections::dataframe::{col, lit};
     use gds::collections::dataset::{
         feature::{Feature, parse_featstruct},
@@ -175,6 +176,21 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
     assert_eq!(model.resolve_seed(&features)?, Some(&mark));
     assert!(!folder.path().join("mf/model/base.structure_nodes.parquet").exists());
     assert!(folder.path().join("mf/feature/base.featstruct_nodes.parquet").is_file());
+    use gds::collections::dataset::{corpus::Corpus, logic_frame::LogicFrame};
+    let mut frame = LogicFrame::build(
+        Corpus::from_texts(&["noun", "verb"])?,
+        ModelSpec::features("words"),
+        None,
+        vec![JudgmentInput::contingent(Feature::additive("is_noun", col("text").eq(lit("noun"))))],
+        |plan| plan.named("classify"),
+        &PlanEnv::new(),
+        EvalMode::Fit,
+    )?;
+    let module = frame.structure_from_feature("is_noun")?.module("words").unwrap();
+    assert!(frame.admit_modules(vec![module])?.is_empty());
+    let source = FrameFolder::open(dot.join("language-source"))?;
+    source.write_logic_frame(&frame)?;
+    assert_eq!(source.read_lf(0)?.record.spec, *frame.logic().spec());
     save::<CorpusFrames>(&folder, &source, "lf")?;
     save::<LanguageFrames>(&folder, &source, "lf")?;
     save::<LogicFrames>(&folder, &source, "lf")?;
@@ -232,8 +248,9 @@ fn edit_a_saved_application_schema_and_reopen_it() -> Result {
         directory::schema(&saved, "/schemas/Book")?.columns(),
         book.columns()
     );
-    assert!(directory::schema(&saved, "/schemas/BaseFrame/node/properties")?.is_open());
-    assert_eq!(directory::field_types(&saved, "node_id")?.row_count(), 2);
+    let live = directory::live(&saved)?;
+    assert!(directory::schema(&live, "/schemas/BaseFrame/node/properties")?.is_open());
+    assert_eq!(directory::field_types(&live, "node_id")?.row_count(), 3);
     assert_eq!(reopened.stage_count()?, 0);
     std::fs::remove_dir_all(dot)?;
     Ok(())

@@ -61,12 +61,17 @@ pub(super) fn inspect(
             "unrestorable_steps": o.plans.iter().map(|p| p.unrestorable().len()).sum::<usize>()
         })),
         CorpusFrames::COMPONENT => address.read::<CorpusFrames>(|o| json!({
-            "documents": o.corpus.document_count(), "layer_forms": o.layers.len()
+            "documents": o.corpus.document_count(), "layer_forms": o.layers.len(),
+            "corpus_id": o.corpus.spec().id,
+            "subject": o.corpus.spec().subject,
+            "scope": o.corpus.spec().scope
         })),
         LanguageFrames::COMPONENT => address.read::<LanguageFrames>(|o| json!({
-            "modules": o.modules.len(), "first_module": o.modules.first().map(|m| m.id())
+            "structures": o.structures().len(), "modules": o.modules().len(), "first_module": o.modules().first().map(|m| m.id())
         })),
         LogicFrames::COMPONENT => address.read::<LogicFrames>(|o| json!({
+            "logic_id": o.spec.id(), "theory_id": o.theory_id(),
+            "corpus_id": o.spec.corpus_id(),
             "admitted_modules": o.admitted.len(), "refused_modules": o.refused.len(),
             "formulas": o.formulas.len(), "proof_attempts": o.proofs.len(),
             "recorded_proofs": o.proofs.iter().filter(|p| p.proved).count()

@@ -74,7 +74,7 @@ use crate::collections::dataset::plan::prep::{JudgmentInput, FeatStructRequireme
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::model::{ImageFrames, ModelFrames, ModelSpec};
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanStep};
+use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanSpec};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
 
@@ -608,25 +608,17 @@ impl FrameFolder {
             prints.push(self.write_concept_files(
                 "lf",
                 stage,
-                &LanguageFrames {
-                    modules: frame.language().modules().to_vec(),
-                },
+                frame.language(),
             )?);
             prints.push(self.write_concept_files(
                 "lf",
                 stage,
-                &LogicFrames {
-                    logic: frame.logic().fingerprint(),
-                    admitted: frame.logic().modules().iter().map(|m| m.id().to_string()).collect(),
-                    edges: frame.logic().dag().edges(),
-                    refused: frame
-                        .refused_modules()
-                        .iter()
-                        .map(|r| (r.module.clone(), r.reason.as_str().to_string(), r.ground.clone()))
-                        .collect(),
-                    formulas: frame.formulas().to_vec(),
-                    proofs: frame.proofs().to_vec(),
-                },
+                &LogicFrames::of(
+                    frame.logic(),
+                    frame.refused_modules(),
+                    frame.formulas().to_vec(),
+                    frame.proofs().to_vec(),
+                ),
             )?);
             instances.push(Instance {
                 level: "lf".to_string(),
@@ -642,12 +634,23 @@ impl FrameFolder {
         Ok(stage)
     }
 
+    fn plan_spec(&self, stage: usize, expected: Option<&str>) -> Result<PlanSpec, FrameFolderError> {
+        let plan = self.read_concept::<PlanFrames>("mf", stage)?.into_single()?;
+        if expected.is_some_and(|id| id != plan.id) {
+            return Err(FrameFolderError::Malformed {
+                path: self.file("mf", "model", stage, "model_spec.parquet"),
+                reason: format!("Model does not reference the saved PlanSpec `{}`", plan.id),
+            });
+        }
+        Ok(plan)
+    }
+
     /// A stage as a record of what it was: assembled from its instance and its Components' checked Object Frames.
     fn record(&self, stage: usize) -> Result<StageEntry, FrameFolderError> {
         let base = self.instance_of(stage, "bf")?;
         let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
         let features: FeatureFrames = self.read_concept("mf", stage)?;
-        let plan = self.read_concept::<PlanFrames>("mf", stage)?.into_single()?;
+        let plan = self.plan_spec(stage, model.plan_id.as_deref())?;
         let appearance = self.read_appearance(stage)?;
         let history: SeedFrames = self.read_concept("history", stage)?;
         let (seed, _) = history.resolve(&model, &features)?;
@@ -907,7 +910,7 @@ impl FrameFolder {
     }
 
     /// A LogicFrame's stage, whole: the stage of its Dyad (as [`FrameFolder::write_stage`]), the Corpus
-    /// and the layer Forms in `lf/corpus`, the Language modules in `lf/language`, and the Logic with
+    /// and the layer Forms in `lf/corpus`, Structures and modules in `lf/language`, and the Logic with
     /// its refusals and the formulas in `lf/logic`, with the `lf` Beginning and End.
     pub fn write_logic_frame(&self, frame: &LogicFrame) -> Result<usize, FrameFolderError> {
         let realized = frame.realized().ok_or_else(|| FrameFolderError::Malformed {
@@ -927,7 +930,7 @@ impl FrameFolder {
     /// The Language modules written with a stage. Each is checked: a module whose content, ports or
     /// provenance no longer give its stored fingerprint is refused.
     pub fn read_modules(&self, stage: usize) -> Result<Vec<LanguageModule>, FrameFolderError> {
-        Ok(self.read_concept::<LanguageFrames>("lf", stage)?.modules)
+        Ok(self.read_concept::<LanguageFrames>("lf", stage)?.into_modules())
     }
 
     /// Everything a stage kept at the `lf` level, read back and checked: the modules against their
@@ -938,14 +941,17 @@ impl FrameFolder {
         let record = self.read_logic_record(stage)?;
         let instance = self.instance_of(stage, "lf")?;
         let CorpusFrames { corpus, layers } = self.read_concept("lf", stage)?;
-        let modules = self.read_modules(stage)?;
-        let path = self.file("lf", "logic", stage, "logic.parquet");
+        let language = self.read_concept::<LanguageFrames>("lf", stage)?;
+        let path = self.file("lf", "logic", stage, "logic_spec.parquet");
         let malformed = |reason: String| FrameFolderError::Malformed {
             path: path.clone(),
             reason,
         };
-        let admission = Logic::admit_all(modules.clone(), Some(&corpus))
+        let admission = Logic::evaluate(&corpus, &language)
             .map_err(|error| malformed(error.to_string()))?;
+        if admission.logic.spec() != &record.spec {
+            return Err(malformed("LogicSpec does not match the stage Corpus".into()));
+        }
         self.replay_subsort_judgments(stage, &admission.logic).map_err(malformed)?;
         if admission.logic.fingerprint() != record.logic {
             return Err(malformed(format!(
@@ -977,7 +983,7 @@ impl FrameFolder {
             ));
         }
         let (formulas, proofs) = (record.formulas.clone(), record.proofs.clone());
-        let end = lf_fingerprint(&corpus, &layers, &admission.logic, &formulas, &proofs)
+        let end = lf_fingerprint(&corpus, &layers, &language, &admission.logic, &formulas, &proofs)
             .map_err(|error| malformed(error.to_string()))?;
         if end != instance.end {
             return Err(FrameFolderError::Tampered {
@@ -992,7 +998,7 @@ impl FrameFolder {
             record,
             corpus,
             layers,
-            modules,
+            language,
             logic: admission.logic,
             refused: admission.refused,
             formulas,
@@ -1462,8 +1468,8 @@ pub struct StoredLf {
     pub record: LogicFrames,
     pub corpus: Corpus,
     pub layers: Vec<LayerForm>,
-    /// The modules as given.
-    pub modules: Vec<LanguageModule>,
+    /// Structures and all submitted modules, including those refused.
+    pub language: LanguageFrames,
     /// What the Logic admitted of them, re-admitted on reading.
     pub logic: Logic,
     pub refused: Vec<ModuleRefusal>,
@@ -1527,7 +1533,7 @@ impl ResumedLogic {
         Ok(LogicFrame::realize(
             self.lf.corpus.clone(),
             self.lf.layers.clone(),
-            self.lf.modules.clone(),
+            self.lf.language.clone(),
             self.lf.formulas.clone(),
             self.lf.end.clone(),
             next,
@@ -1553,7 +1559,7 @@ pub struct Restored {
     pub schema: Option<MeaningSchema>,
     /// The executed Features with their marks, in the order they ran.
     pub marks: Vec<JudgmentInput>,
-    steps: Vec<PlanStep>,
+    pub plan_spec: PlanSpec,
 }
 
 impl Restored {
@@ -1564,25 +1570,13 @@ impl Restored {
     /// The kinds of the raw-expression steps the Plan had. They are not persisted as
     /// steps, so the Plan cannot be restored while there are any.
     pub fn unrestorable_steps(&self) -> Vec<String> {
-        self.steps
-            .iter()
-            .filter_map(|step| match step {
-                PlanStep::Raw(kind) => Some(kind.clone()),
-                _ => None,
-            })
-            .collect()
+        self.plan_spec.unrestorable()
     }
 
-    fn plan_over(&self, source: Dataset) -> Plan {
-        self.steps
-            .iter()
-            .fold(Plan::from_dataset(source), |plan, step| match step {
-                PlanStep::Project(columns) => plan.project(columns.iter().cloned()),
-                PlanStep::SelectWhere(feature) => plan.select_where(feature.clone()),
-                PlanStep::InferSubsort { premise, general_sort, output } =>
-                    plan.infer_subsort(premise.clone(), general_sort.clone(), output.clone()),
-                PlanStep::Raw(_) => plan,
-            })
+    fn plan_over(&self, source: Dataset) -> Result<Plan, FrameFolderError> {
+        self.plan_spec.bind(PlanSource::value(source)).map_err(|steps| {
+            FrameFolderError::PlanNotRestorable { stage: self.stage, steps }
+        })
     }
 
     fn assemble(
@@ -1598,32 +1592,19 @@ impl Restored {
         })
     }
 
-    fn require_restorable(&self) -> Result<(), FrameFolderError> {
-        let steps = self.unrestorable_steps();
-        if steps.is_empty() {
-            Ok(())
-        } else {
-            Err(FrameFolderError::PlanNotRestorable {
-                stage: self.stage,
-                steps,
-            })
-        }
-    }
-
     /// The stage as it was: its Model begun from its own seed, its Features, and its
     /// Plan, over `source`. Refused when the Plan had raw-expression steps.
     pub fn build(&self, source: Dataset) -> Result<MetaFrame, FrameFolderError> {
-        self.require_restorable()?;
         if let Some(name) = &self.seed_feature {
             let frame = MetaFrame::build_seeded(
-                self.spec.clone(), name, self.seed_force, self.marks.clone(), self.plan_over(source),
+                self.spec.clone(), name, self.seed_force, self.marks.clone(), self.plan_over(source)?,
             )?;
             return Ok(match &self.schema {
                 Some(form) => frame.with_schema(form.clone()),
                 None => frame,
             });
         }
-        self.assemble(self.seed.clone(), self.plan_over(source))
+        self.assemble(self.seed.clone(), self.plan_over(source)?)
     }
 
     /// The Restored Plan over `source`, with the Model begun from `seed` instead: the
@@ -1633,8 +1614,7 @@ impl Restored {
         source: Dataset,
         seed: Option<FeatStruct>,
     ) -> Result<MetaFrame, FrameFolderError> {
-        self.require_restorable()?;
-        self.assemble(seed, self.plan_over(source))
+        self.assemble(seed, self.plan_over(source)?)
     }
 
     /// The restored Model and Features with a Plan of the caller's own, for a stage
@@ -1656,7 +1636,7 @@ impl FrameFolder {
     pub fn restored(&self, stage: usize) -> Result<Restored, FrameFolderError> {
         let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
         let features: FeatureFrames = self.read_concept("mf", stage)?;
-        let plan = self.read_concept::<PlanFrames>("mf", stage)?.into_single()?;
+        let plan = self.plan_spec(stage, model.plan_id.as_deref())?;
 
         let history: SeedFrames = self.read_concept("history", stage)?;
         let (seed, seed_force) = history.resolve(&model, &features)?;
@@ -1697,7 +1677,7 @@ impl FrameFolder {
             seed_force,
             schema: model.schema,
             marks,
-            steps: plan.steps,
+            plan_spec: plan,
         })
     }
 
@@ -2455,7 +2435,7 @@ mod tests {
         assert_eq!(resumed.resumed.stage, 0);
         assert_eq!(resumed.lf.end, end_of_one);
         assert_eq!(resumed.lf.logic.modules().len(), 1);
-        assert_eq!(resumed.lf.modules[0].id(), "tagger");
+        assert_eq!(resumed.lf.language.modules()[0].id(), "tagger");
         assert_eq!(resumed.lf.formulas.len(), 1);
         assert_eq!(resumed.lf.record.admitted, ["tagger"]);
 
@@ -2622,7 +2602,7 @@ mod tests {
         folder.verify().expect("verified");
 
         // The Model's description is changed in its frame: still a well-formed Model, but not the one that was written.
-        let model = dot.0.join(".frame/mf/model/0000.model.parquet");
+        let model = dot.0.join(".frame/mf/model/0000.model_spec.parquet");
         let original = edit_frame(&model, |frame| {
             frame
                 .with_columns(&[crate::collections::dataframe::lit("edited").alias("description")])

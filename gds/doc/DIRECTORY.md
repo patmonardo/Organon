@@ -2,8 +2,15 @@
 
 Open the [Type System](../Directory/README.md) and choose
 [Models](http://127.0.0.1:3387/models). Type System reads one saved table,
-`.frame/mf/model/base.model.parquet`, for every Model in the Dataset. Choose the ID `/schemas/Field` to see how a
+`.frame/mf/model/base.model_spec.parquet`, for every Model in the Dataset. Choose the ID `/schemas/Field` to see how a
 type declaration and a Model work together.
+
+For Component tables, **Schema** asks the running Component directly.
+For example, `OCULUS.m.concept.u.schema()` returns Language’s required and
+optional tables, with ordered fields and types, even before a Dataset exists.
+The stored BaseFrame holds namespaces and registered types. For GQL,
+`directory::live(&base)` builds an in-memory graph with the Component
+declarations. **Data** and **Object** read the saved Dataset.
 
 ## Follow a Field
 
@@ -66,17 +73,17 @@ omitted, or belong to a Component that has never been saved.
 | `/schemas/Field` | `is_first_field` | `directory.first_fields` |
 | `/schemas/Directory` | `is_frame` | `directory.frames` |
 
-Rust fits each Model against a GQL projection of the saved BaseFrame.
+Rust fits each Model against a GQL projection of the live Directory.
 The Dataset stores one set of tables in `.frame/mf/{model,feature,plan}/`.
 The following keys connect the rows.
 
 | Table | How to follow a row |
 |---|---|
-| `model` | `id` names the Model. In this Directory it is the declaration path. `plan_id` references `plan.id`. |
-| `form_attributes`, `form_relations`, `form_sorts` | `model_id` references `model.id`. Equal paths in different Forms remain distinct. |
+| `model_spec` | `id` names the Model. In this Directory it is the declaration path. `plan_id` references `plan_spec.id`. |
+| `form_attributes`, `form_relations`, `form_sorts` | `model_id` references `model_spec.id`. Equal paths in different Forms remain distinct. |
 | `model_features` | The pair `(model_id, feature_id)` identifies the link. Its role and force apply to that link. |
 | `features` | `feature_id` identifies one Feature. Several Models can reference that row and its FeatStruct. |
-| `steps`, `columns`, `inferences` | `plan_id` references `plan.id`. Each Plan numbers its steps from zero. |
+| `steps`, `columns`, `inferences` | `plan_id` references `plan_spec.id`. Each Plan numbers its steps from zero. |
 
 For example, `/schemas/Field` references Plan `directory.first_fields`.
 In [steps](http://127.0.0.1:3387/schemas/MetaFrame/plan/steps?view=data),
@@ -87,16 +94,20 @@ Feature admission describes the original run. The executable expression
 lives in the [Rust writer](../src/bin/directory_populate.rs). The writer
 accepts repeated Feature IDs only when the saved records and dependencies agree.
 
-LogicFrame holds one Corpus document for each of the nine Component
-drivers’ `frames.rs` files. Each of the three Language modules counts
-identifier-shaped tokens in one Frame’s sources. Logic checks the
-modules against their Corpus witnesses and records admission.
+The Directory’s CorpusSpec covers the nine Component drivers’ `frames.rs`
+files. Three vocabulary modules count identifier-shaped tokens by Frame.
+A fourth module, `Oculus.language_driver`, comes from the Structure of
+the realized `is_language_driver` Feature. Its nine values identify which
+source belongs to Language. Logic checks the modules against their Corpus
+witnesses and records admission. The [Theory row](http://127.0.0.1:3387/schemas/LogicFrame/logic/theory?view=data)
+links to the [LogicSpec](http://127.0.0.1:3387/schemas/LogicFrame/logic/logic_spec?view=data)
+by `logic_id`. Its formula count is zero because this example only submits Modules.
 
 ## Read a Model and its Seed in Rust
 
 ```rust
 let folder = FrameFolder::open_existing(dataset)?;
-let graph = folder.load_base()?;
+let graph = directory::live(&folder.load_base()?)?;
 let types = directory::schemas(&graph)?;
 let field = directory::schema(&graph, "/schemas/Field")?;
 let models = folder.collect::<ModelFrames>()?;
@@ -116,8 +127,9 @@ BaseFrame. Saved Models describe the data at the time of their fit.
 
 ## Open the Dataset
 
-The Model, Feature and Plan schemas changed together. Earlier Datasets
-with Model folders or Model-owned trees need a fresh recording.
+The four required roots are `model_spec`, `plan_spec`, `corpus_spec` and
+`logic_spec`. Earlier Datasets that stored these Components under the
+previous table names or omitted the Corpus declaration need a fresh recording.
 There is no automatic migration.
 The study uses a local fixture by default.
 

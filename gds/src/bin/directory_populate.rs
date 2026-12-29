@@ -4,19 +4,20 @@ use gds::collections::dataframe::{col, lit};
 use gds::collections::dataset::{
     base_frame::api::{gql_return, matching, node, BaseFrame},
     core::{idea::OCULUS, ConceptDriver, FrameFolder, Rows},
-    corpus::{Corpus, CorpusFrames},
+    corpus::{Corpus, CorpusFrames, CorpusSpec},
     directory,
     feature::{FeatStruct, FeatValue, Feature, FeatureFrames},
     language::{CorpusSelection, LanguageFrames, LanguageModule, RegexpTokenizer},
     logic::{Logic, LogicFrames},
+    logic_frame::LogicFrame,
     meta_frame::MetaFrame,
     model::{MeaningSchema, ModelFrames, ModelRecord, ModelSpec, SeedForce},
-    plan::{EvalMode, JudgmentInput, Plan, PlanEnv, PlanFrames, PlanRecord},
+    plan::{EvalMode, JudgmentInput, Plan, PlanEnv, PlanFrames, PlanSpec},
 };
 use std::path::{Path, PathBuf};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-type SavedMeta = (ModelRecord, FeatureFrames, PlanRecord);
+type SavedMeta = (ModelRecord, FeatureFrames, PlanSpec);
 
 fn classify(graph: &BaseFrame) -> Result<SavedMeta> {
     let id = "/schemas/Schema";
@@ -152,12 +153,12 @@ fn fit(meta: MetaFrame, expected: usize) -> Result<SavedMeta> {
     Ok((
         ModelRecord::from_materialization(&result),
         features,
-        PlanRecord::of(result.meta_frame().plan()),
+        PlanSpec::of(result.meta_frame().plan()),
     ))
 }
 
 fn admit(language: &LanguageFrames, corpus: &CorpusFrames) -> Result<LogicFrames> {
-    let admission = Logic::admit_all(language.modules.clone(), Some(&corpus.corpus))?;
+    let admission = Logic::admit_all(language.modules().to_vec(), Some(&corpus.corpus))?;
     if !admission.refused.is_empty() {
         return Err(format!("Refused Directory modules: {:?}", admission.refused).into());
     }
@@ -180,7 +181,11 @@ fn vocabulary(root: &Path) -> Result<(CorpusFrames, LanguageFrames, LogicFrames)
         sources.extend(paths.iter().cloned());
         groups.push((frame.name, paths));
     }
-    let corpus = Corpus::from_text_files(&sources)?;
+    let corpus = Corpus::from_text_files(&sources)?.with_spec(CorpusSpec::new(
+        "directory.oculus",
+        "Oculus Component schemas",
+        "The frames.rs source of each Component in BaseFrame, MetaFrame and LogicFrame",
+    ));
     let selection = CorpusSelection::of(&corpus)?;
     let tokenizer = RegexpTokenizer::new(r"[a-zA-Z_][a-zA-Z_0-9]*")?;
     let mut modules = Vec::new();
@@ -200,8 +205,26 @@ fn vocabulary(root: &Path) -> Result<(CorpusFrames, LanguageFrames, LogicFrames)
             1,
         )?);
     }
-    let language = LanguageFrames { modules };
-    let corpus = CorpusFrames::new(corpus, vec![]);
+    // Interpret a document Feature over the same nine witnesses as the vocabularies.
+    let driver = root.join(LanguageFrames::COMPONENT).join("frames.rs").display().to_string();
+    let mark = FeatStruct::dict([("fileid".into(), FeatValue::text(&driver))].into());
+    let feature = JudgmentInput::optional(
+        Feature::additive("is_language_driver", col("fileid").eq(lit(driver))),
+        mark,
+    )
+    .of_each_row();
+    let meta = MetaFrame::build(
+        ModelSpec::features("directory.drivers"),
+        None,
+        vec![feature],
+        Plan::from_dataset(corpus.dataset().clone()).named("directory.identify_language"),
+    )?
+    .with_schema(MeaningSchema::new().atoms("fileid", selection.documents().keys().cloned()));
+    let frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit)?;
+    let structure = frame.structure_from_feature("is_language_driver")?;
+    modules.push(structure.module("Oculus.language_driver").ok_or("Missing driver judgment")?);
+    let language = LanguageFrames::from_modules(modules);
+    let corpus = CorpusFrames::new(frame.corpus().clone(), vec![]);
     let logic = admit(&language, &corpus)?;
     Ok((corpus, language, logic))
 }
@@ -229,7 +252,7 @@ fn populate(path: &Path) -> Result<()> {
     let folder = FrameFolder::open_existing(path)?;
     println!("Directory {}", folder.path().display());
     let stages = folder.stage_count()?;
-    let graph = folder.load_base()?;
+    let graph = directory::live(&folder.load_base()?)?;
     let mut models = ModelFrames { models: Vec::new() };
     let mut plans = PlanFrames { plans: Vec::new() };
     let mut features = Vec::new();
@@ -296,9 +319,10 @@ fn populate(path: &Path) -> Result<()> {
         return Err("Directory readback failed".into());
     }
     println!(
-        "{} documents · {} Language modules · {} admitted · {stages} stages",
+        "{} documents · {} Structures · {} Language modules · {} admitted · {stages} stages",
         corpus.corpus.document_count(),
-        language.modules.len(),
+        language.structures().len(),
+        language.modules().len(),
         replay.admitted.len()
     );
     Ok(())
