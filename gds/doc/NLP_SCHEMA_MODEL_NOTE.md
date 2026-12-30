@@ -117,7 +117,11 @@ Feature parity:
 - Features preserve reentrance and variable bindings where needed.
 - Features can be viewed as tables without losing semantics.
 
-## 7. Model Interface Sketch (Seed Pass)
+## 7. Model Interface Sketch (Historical)
+
+The Kernel has retired the compute interface sketched below. See
+[Model and Module](MODEL-COMPONENT-CLEANUP-PLAN.md#model-and-module)
+for the current division of responsibilities.
 
 This is a lightweight interface sketch that mirrors NLTK-style composable models
 while preserving schema grounding.

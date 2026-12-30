@@ -33,11 +33,7 @@ pub use crate::collections::dataset::plan::prep::{
     prepare_model, JudgmentInput, FeatStructRequirement, PreparedFeature, Modality, ModelEssence,
     PreparationError, PreparationReport, PreparationStep,
 };
-pub use crate::collections::dataset::model::{
-    Model, ModelAttributeUpdate, ModelContext, ModelDelta, ModelId, ModelKind, ModelReport,
-    ModelResult, ModelScore, ModelSpec, ModelState, ModelView, NoOpLanguageModel, NoOpParser,
-    NoOpTagger,
-};
+pub use crate::collections::dataset::model::{Model, ModelId, ModelKind, ModelSpec, ModelView};
 pub use crate::collections::dataset::{ModelNs, PlanNs};
 
 // Metrics

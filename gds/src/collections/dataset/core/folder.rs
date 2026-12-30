@@ -66,12 +66,10 @@ use crate::collections::dataset::logic_frame::{
     lf_fingerprint, replay_proof, LogicFrame, LogicFrameError,
 };
 use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
-use crate::collections::dataset::model::appropriateness::MeaningSchema;
-use crate::collections::dataset::model::component::Model;
 use crate::collections::dataset::plan::prep::{JudgmentInput, FeatStructRequirement, Subject};
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
-use crate::collections::dataset::model::{ModelFrames, ModelSpec};
+use crate::collections::dataset::model::{MeaningSchema, Model, ModelFrames, ModelSpec};
 use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanSpec};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;

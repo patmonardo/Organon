@@ -57,6 +57,55 @@ Before Fit, `meta.dependency_order()` puts `excess_kg` before its reader
 calculation. The example queries `stage.mediation().binding_sources()`
 with GQL to see which Features actually reached the Plan.
 
+## Model and Module
+
+The Dataset prelude exports the MetaFrame [Model](model/component.rs).
+It carries the specification, Form, evidenced essence and Seed force.
+For example, a noun seed lets the Model judge a Feature marked as a verb.
+A tagger fitted from a Corpus layer is a [LanguageModule](language/module.rs)
+of kind `ModuleKind::Tagger`. Its selection and provenance record where
+the tagger came from.
+
+## Inspect a Feature's mark before Fit
+
+The Model Component of MetaFrame has its own triad. All three moments
+work with one `MeaningSchema`, the Model of Form. In the project's reading,
+Schema (*indriya*) and Meaning (*artha*) are two sides of that Form.
+The Schema gives the capacity for determination. Each licensed path
+specifies which Meanings it can hold.
+
+The [Model driver](model/frames.rs) saves the declarations in three tables.
+
+| Model | Form table | How the declaration is used |
+| --- | --- | --- |
+| [Concept](model/concept.rs) | `form_attributes` | License a path and the Meanings it can hold. |
+| [Judgment](model/judgment.rs) | `form_relations` | Check the values a mark states and whether related paths can agree. |
+| [Syllogism](model/syllogism.rs) | `form_sorts` | Use the hierarchy to find a common subsort and propagate it along agreements. |
+
+A Feature's mark can unify with another mark and still fail Judgment.
+For example, adding `[tense='past']` to an empty mark creates no conflict.
+If the Form only licenses `pos`, Judgment rejects `tense` as unlicensed.
+
+The [Dhātu 1.18 example](../../../examples/dataset_mf_formation.rs) asks which
+of three cases belongs to both the Form Base and the Dharma Principle.
+Its taxonomy encodes the two inclusions of *avijñapti* from the
+[Kośa workbook](../../../../reality/src/logos/kosa-logic/workbooks/01-dhatu/VAK_1.18-DISTILLATION.md).
+
+```sh
+cargo run --locked -p gds --example dataset_mf_formation
+```
+
+`form.discriminate(&mark)` keeps the proposed mark and computes what agreement
+determines. For a Feature already in a MetaFrame, use `meta.discriminate(name)`.
+Both return a [TypedFormation](model/judgment.rs) on success.
+Inspect `typed.at("kind")` to see the licensed Meaning, the stated value,
+the determined value and its sorts. A licensed path can still have an open
+value. An unlicensed path returns `None`.
+
+The example uses the determined sort to build a row predicate. Plan then
+checks the Feature on Eye, Feeling and Avijñapti. This separate check lets
+you compare the Form's prediction with the actual output.
+
 ## BaseFrame GQL Component API
 
 The [Frame API](base_frame/api.rs) brings the Rust GQL vocabulary and the

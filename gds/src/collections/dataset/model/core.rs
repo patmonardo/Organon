@@ -1,6 +1,4 @@
 //! Neutral Model identity and specification used by MetaFrame.
-//!
-//! Language-oriented compute adapters live in `runtime.rs`.
 
 use serde::{Deserialize, Serialize};
 
@@ -9,14 +7,13 @@ pub struct ModelId(pub String);
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ModelKind {
-    Tagger,
-    Parser,
-    Segmenter,
-    LanguageModel,
-    Semantic,
     FeatureModel,
     Composite,
     Custom(String),
+    /// Retain the original spelling when reading and replaying older Models.
+    #[doc(hidden)]
+    #[serde(untagged)]
+    Legacy(super::legacy::Kind),
 }
 
 /// Declared input or output representation of a model. This is a data contract,

@@ -28,7 +28,7 @@ use super::prep::PreparedFeature;
 use super::prep::ModelEssence;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::graph::{Graph, DagError, DagFrameError};
-use crate::collections::dataset::model::appropriateness::{EdgeTyping, MeaningSchema};
+use crate::collections::dataset::model::{EdgeTyping, MeaningSchema};
 
 impl Plan {
     pub(crate) fn feature_dependencies(

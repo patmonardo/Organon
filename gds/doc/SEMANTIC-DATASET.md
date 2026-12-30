@@ -70,7 +70,8 @@ This is where the NLP extension actually lives.
 - `FeatureDescriptor` + `FeatureRole` (Projection / Binder / Reentrancy /
   Annotation). A feature with Binder or Reentrancy roles points at
   other features — an addressable-node graph shape over named features.
-- `Model` trait (Tagger, Parser, …) — compute-side "model."
+- [Model](../src/collections/dataset/model/component.rs) holds the Form and evidenced essence.
+- [LanguageModule](../src/collections/dataset/language/module.rs) records language products such as taggers.
 - `Valuation` — data-side "model" (partial map `FeatureName → cell`).
 
 ### Semantic Dataset (the syntheses)
@@ -96,7 +97,6 @@ If it starts expanding beyond that, we have drifted off the pitch.
 
 ## Naming survivals (two of each, no renames)
 
-- `model.rs` (compute trait) and `valuation.rs` (data side)
 - `corpus.rs` (text wrapper) and `evidence_corpus.rs` (composition)
 - `language_model.rs` (old stub) and `language_model_product.rs` (new)
 

@@ -14,9 +14,7 @@
 //! The sentence is read as one attribute test, `[attribute='sort']`; any other mark is reported as not evaluable.
 
 use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
-use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
-use crate::collections::dataset::model::seed::SeedForce;
-use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};
 use crate::collections::dataset::plan::prep::{ModelEssence, Subject};
 
 use crate::collections::dataset::model::seed::{
@@ -392,7 +390,7 @@ fn evaluate(
     name: &str,
     attribute: &str,
     sort: &str,
-    schema: Option<&crate::collections::dataset::model::appropriateness::MeaningSchema>,
+    schema: Option<&MeaningSchema>,
     appearance: &Dataset,
 ) -> Result<Evaluation, String> {
     let taxonomy = schema.and_then(|schema| schema.taxonomy()).ok_or_else(|| {
@@ -463,9 +461,8 @@ mod tests {
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
     use crate::collections::dataset::feature::Feature;
     use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameMaterialization};
-    use crate::collections::dataset::model::appropriateness::MeaningSchema;
     use crate::collections::dataset::model::builder::FormBuilder;
-    use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
+    use crate::collections::dataset::model::{MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView};
     use crate::collections::dataset::plan::prep::{JudgmentInput, Modality};
     use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv};
     use crate::collections::dataset::core::table::Table;

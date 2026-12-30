@@ -5,7 +5,7 @@ use crate::collections::dataframe::{GDSFrameError, GDSLazyFrame, GDSPlan};
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::lab::protocol::dataop::{DatasetDataOp, DatasetDataOpExpr};
-use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::MeaningSchema;
 use crate::collections::dataset::node::component::Node;
 use crate::collections::dataset::path::component::Path;
 use crate::collections::dataset::plan::exec::{execute_essence_in, Execution};

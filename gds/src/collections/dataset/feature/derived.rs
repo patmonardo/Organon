@@ -5,7 +5,7 @@ use super::Feature;
 use crate::collections::dataframe::{col_exact, GDSExpr as Expr};
 use crate::collections::dataset::{
     meta_frame::{MetaFrame, MetaFrameError},
-    model::{component::Model, MeaningSchema, ModelSpec},
+    model::{MeaningSchema, Model, ModelSpec},
     plan::{expr_root_names, Determination, JudgmentInput, Plan},
     BaseFrame,
 };

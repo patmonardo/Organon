@@ -171,11 +171,7 @@ pub fn realize_from_essence(
 fn model_kind_label(kind: &crate::collections::dataset::model::ModelKind) -> String {
     use crate::collections::dataset::model::ModelKind;
     match kind {
-        ModelKind::Tagger => "tagger".to_string(),
-        ModelKind::Parser => "parser".to_string(),
-        ModelKind::Segmenter => "segmenter".to_string(),
-        ModelKind::LanguageModel => "language-model".to_string(),
-        ModelKind::Semantic => "semantic".to_string(),
+        ModelKind::Legacy(kind) => kind.frame_name().replace('_', "-"),
         ModelKind::FeatureModel => "feature-model".to_string(),
         ModelKind::Composite => "composite".to_string(),
         ModelKind::Custom(name) => format!("custom:{name}"),

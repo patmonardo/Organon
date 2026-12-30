@@ -15,10 +15,10 @@ use crate::collections::dataset::{
     link::component::Link,
     meta_frame::{MetaFrame, MetaFrameError},
     model::{
-        appropriateness::{unify_under, Inappropriate, MeaningSchema, RealizedMeanings},
-        component::{realize_appearance, Model},
+        component::realize_appearance,
         seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError},
-        ModelFeature, ModelFeatureRole, ModelFrames, ModelRecord,
+        unify_under, Inappropriate, MeaningSchema, Model, ModelFeature, ModelFeatureRole,
+        ModelFrames, ModelRecord, RealizedMeanings,
     },
     node::component::Node,
     path::component::Path,

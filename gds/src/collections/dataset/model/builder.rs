@@ -19,7 +19,7 @@ use std::fmt;
 use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError, BOT,
 };
-use crate::collections::dataset::model::appropriateness::{MeaningSchema, SchemaChange, SchemaIssue};
+use crate::collections::dataset::model::{MeaningSchema, SchemaChange, SchemaIssue};
 
 /// What an accepted edit did to the Form.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -501,7 +501,7 @@ mod tests {
         use crate::collections::dataset::feature::featstruct::{
             parse_featstruct, subsumes_featstruct, unify_featstruct,
         };
-        use crate::collections::dataset::model::appropriateness::Inappropriate;
+        use crate::collections::dataset::model::Inappropriate;
 
         let mut concepts = FormBuilder::new();
         concepts.root_sort("animal").unwrap();

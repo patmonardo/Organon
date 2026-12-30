@@ -1,6 +1,7 @@
 //! Model relates its Form to the evidence in a BaseFrame.
 //! It reads realized meanings from the rows and supplies the Form
-//! subgraph for Oculus GQL. The Form's rules live in `appropriateness`.
+//! subgraph for Oculus GQL. See [`super::concept`], [`super::judgment`]
+//! and [`super::syllogism`] for the Form.
 //! The Component's saved representation lives in `frames`.
 //!
 //! In the Dataset design, a Component determines a subgraph as its Mark.
@@ -9,7 +10,7 @@
 
 use std::collections::BTreeSet;
 
-use super::appropriateness::{Meaning, MeaningSchema, RealizedMeanings, Relation};
+use super::{Meaning, MeaningSchema, RealizedMeanings, Relation};
 use super::core::{ModelKind, ModelSpec, ModelView};
 use super::formed::{FormedFrame, Row, RowRefusal};
 use super::seed::{one_test, SeedForce};
@@ -398,11 +399,7 @@ fn refused(ground: impl Into<String>) -> FrameError {
 
 pub(super) fn kind_name(kind: &ModelKind) -> String {
     match kind {
-        ModelKind::Tagger => "tagger".to_string(),
-        ModelKind::Parser => "parser".to_string(),
-        ModelKind::Segmenter => "segmenter".to_string(),
-        ModelKind::LanguageModel => "language_model".to_string(),
-        ModelKind::Semantic => "semantic".to_string(),
+        ModelKind::Legacy(kind) => kind.frame_name().into(),
         ModelKind::FeatureModel => "feature_model".to_string(),
         ModelKind::Composite => "composite".to_string(),
         ModelKind::Custom(name) => format!("custom:{name}"),

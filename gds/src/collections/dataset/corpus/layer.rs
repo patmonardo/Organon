@@ -33,7 +33,7 @@ use crate::collections::dataset::feature::role::Provenance;
 use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
 };
-use crate::collections::dataset::model::appropriateness::{
+use crate::collections::dataset::model::{
     Inappropriate, Meaning, MeaningSchema, RealizedMeanings,
 };
 
@@ -384,7 +384,7 @@ impl LayerValuation {
     }
 
     /// The Form's own verdicts on the values the layer realizes
-    /// ([`MeaningSchema::violations_of`](crate::collections::dataset::model::appropriateness::MeaningSchema::violations_of)).
+    /// ([`MeaningSchema::violations_of`](crate::collections::dataset::model::MeaningSchema::violations_of)).
     pub fn violations(&self) -> &[Inappropriate] {
         &self.violations
     }
@@ -538,7 +538,7 @@ mod tests {
 
     use super::*;
     use crate::collections::dataset::corpus::Corpus;
-    use crate::collections::dataset::model::appropriateness::Inappropriate;
+    use crate::collections::dataset::model::Inappropriate;
     use crate::collections::dataset::core::table::Rows;
     use crate::collections::dataset::language::tagger::LookupTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;

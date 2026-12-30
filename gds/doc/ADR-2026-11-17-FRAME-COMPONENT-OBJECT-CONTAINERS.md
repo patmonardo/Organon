@@ -21,7 +21,9 @@ Language, and Logic. The concrete [Model Component](../src/collections/dataset/m
 holds the Model state carried forward from a stage and defines its Form
 subgraph. `ModelFrames` persists and reconstructs that state with the stage's
 seed evidence. `ModelSpec` describes the Model, `ModelEssence` holds prepared
-Feature judgments, and `model/runtime.rs::Model` is the runtime compute trait.
+Feature judgments, and `model::Model` names the concrete Component.
+[LanguageModule](../src/collections/dataset/language/module.rs) records language
+products and their provenance.
 See the [Model Component cleanup plan](MODEL-COMPONENT-CLEANUP-PLAN.md).
 
 In the working Dataset design, each Component determines a subgraph as its

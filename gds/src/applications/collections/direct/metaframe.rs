@@ -1,11 +1,11 @@
-//! The inline Feature and tagger subset of dataset_meta_frame. Studio supplies the design.
+//! Inline Features with an optional part-of-speech seed supplied by Studio.
 //! The Kernel judges the marks and materializes the feature-based Plan.
 use super::dataframe::{identifier, inline_frame, table, Expression, InputColumn};
 use crate::collections::dataframe::{functions::col_exact, pl::DataType};
 use crate::collections::dataset::{
     feature::SetOperation,
     meta_frame::MetaFrame,
-    model::appropriateness::MeaningSchema,
+    model::MeaningSchema,
     plan::{EvalMode, PlanEnv},
     prelude::*,
 };
@@ -172,23 +172,9 @@ pub(super) fn collect(program: Program) -> Result<Value, Box<dyn Error>> {
         }
         query = query.select_where(predicate);
     }
-    let (kind, input, output) = match &model.pos {
-        Some(_) => (ModelKind::Tagger, ModelView::Tokens, ModelView::Tags),
-        None => (
-            ModelKind::FeatureModel,
-            ModelView::Features,
-            ModelView::Features,
-        ),
-    };
-    let spec = ModelSpec {
-        id: ModelId(model.id),
-        kind,
-        input,
-        output,
-        description: None,
-    };
+    // A part-of-speech mark seeds the Form of this Feature Model.
     let mut meta = MetaFrame::build(
-        spec,
+        ModelSpec::features(model.id),
         model.pos.as_ref().map(Pos::mark),
         marks,
         query.project(plan.project),

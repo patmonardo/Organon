@@ -31,9 +31,8 @@ mod tests {
     use super::*;
     use crate::collections::dataframe::col_exact;
     use crate::collections::dataset::{
-        model::component::Model, FeatStruct, FeatValue, Feature, FormBuilder, JudgmentInput,
-        MeaningSchema, ModelSpec, ModelStanding, Plan, RefusalReason, Rows, SeedForce, Subject,
-        Table,
+        FeatStruct, FeatValue, Feature, FormBuilder, JudgmentInput, MeaningSchema, Model, ModelSpec,
+        ModelStanding, Plan, RefusalReason, Rows, SeedForce, Subject, Table,
     };
 
     fn cat() -> Model {

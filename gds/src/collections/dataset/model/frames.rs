@@ -12,12 +12,18 @@
 //! | `form_sorts` | the Form's type hierarchy, one `(node, above)` row per edge or root |
 //! | `model_features` | one link per named Feature, with role and optional Seed force |
 //!
+//! All three Form tables describe a single [`MeaningSchema`]. Concept licenses
+//! attributes, Judgment checks relations between their paths, and Syllogism
+//! uses the sort hierarchy to derive conclusions. The tables store the
+//! declarations from which a judgment can be made again.
+//!
 //! Form rows and Feature links reference the Model by `model_id`.
 //! Feature owns the FeatStructs. Resolve the links when both Components are available.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::component::{flatten, kind_name, view_name, FormRows, Model};
+use super::{Meaning, MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView, Relation, SeedForce};
 
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
@@ -26,9 +32,6 @@ use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::{FeatureFrames, FeatureId};
-use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
-use crate::collections::dataset::model::seed::SeedForce;
-use crate::collections::dataset::model::{ModelId, ModelKind, ModelSpec, ModelView};
 
 const SPEC: &str = "model_spec";
 const FORM_ATTRIBUTES: &str = "form_attributes";
@@ -505,16 +508,12 @@ fn refused(ground: impl Into<String>) -> FrameError {
 
 fn parse_kind(text: &str) -> Result<ModelKind, FrameError> {
     Ok(match text {
-        "tagger" => ModelKind::Tagger,
-        "parser" => ModelKind::Parser,
-        "segmenter" => ModelKind::Segmenter,
-        "language_model" => ModelKind::LanguageModel,
-        "semantic" => ModelKind::Semantic,
         "feature_model" => ModelKind::FeatureModel,
         "composite" => ModelKind::Composite,
         other => match other.strip_prefix("custom:") {
             Some(name) if !name.is_empty() => ModelKind::Custom(name.to_string()),
-            _ => return Err(refused(format!("`{other}` is not a kind of Model"))),
+            _ => super::legacy::parse_kind(other)
+                .ok_or_else(|| refused(format!("`{other}` is not a kind of Model")))?,
         },
     })
 }
@@ -812,6 +811,58 @@ mod tests {
             ]
         );
         assert_eq!(round_trip(&before), before);
+    }
+
+    #[test]
+    fn old_model_labels_survive_replay_and_remain_distinct_from_custom_names() {
+        for (label, json) in [
+            ("tagger", r#""Tagger""#),
+            ("parser", r#""Parser""#),
+            ("segmenter", r#""Segmenter""#),
+            ("language_model", r#""LanguageModel""#),
+            ("semantic", r#""Semantic""#),
+            ("custom:tagger", r#"{"Custom":"tagger"}"#),
+        ] {
+            let kind: ModelKind = serde_json::from_str(json).unwrap();
+            assert_eq!(kind_name(&kind), label);
+            let mut stored = model();
+            stored.models[0].spec.kind = kind;
+            let restored = round_trip(&stored);
+            assert_eq!(restored, stored);
+            assert_eq!(
+                serde_json::to_string(&restored.models[0].spec.kind).unwrap(),
+                json
+            );
+        }
+        assert!(parse_kind("unknown").is_err());
+        assert!(serde_json::from_str::<ModelKind>(r#""Unknown""#).is_err());
+    }
+
+    #[test]
+    fn restored_attributes_relations_and_sorts_determine_the_same_mark() {
+        use crate::collections::dataset::model::{
+            concept::fixtures::{hierarchical, mark},
+            Inappropriate,
+        };
+
+        let mut original = model();
+        original.models[0].schema = Some(hierarchical().agree("pos", "head.pos"));
+        let restored = round_trip(&original);
+        let proposed = mark("[pos='NNP', head=[pos='NNS']]");
+        let conflict = mark("[pos='V', head=[pos='NNS']]");
+        for stored in [&original, &restored] {
+            let form = stored.models[0].schema.as_ref().unwrap();
+            let typed = form.discriminate(&proposed).unwrap();
+            assert_eq!(typed.at("head.pos").unwrap().licensed, &Meaning::Sort(s("N")));
+            assert_eq!(typed.determined(), &mark("[pos='NNPS', head=[pos='NNPS']]"));
+            assert_eq!(
+                form.check(&conflict),
+                [Inappropriate::Disagree {
+                    left: s("pos"),
+                    right: s("head.pos"),
+                }]
+            );
+        }
     }
 
     #[test]

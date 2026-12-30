@@ -25,7 +25,7 @@ use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::core::taxonomy::TaxonomyError;
-use crate::collections::dataset::model::appropriateness::{Meaning, MeaningSchema, Relation};
+use super::{Meaning, MeaningSchema, Relation};
 use crate::collections::dataset::model::formed::{FormedFrame, Row, RowRefusal};
 
 /// Why an operator was refused. The tables are unchanged.

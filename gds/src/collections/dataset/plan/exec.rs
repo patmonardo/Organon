@@ -38,7 +38,7 @@ use super::Plan;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::{EdgeTyping, Meaning, MeaningSchema};
+use crate::collections::dataset::model::{EdgeTyping, Meaning, MeaningSchema};
 use crate::collections::dataset::plan::dependency::{feature_labels, FeatureDependencies};
 use crate::collections::dataset::plan::prep::{
     PreparedFeature, Modality, ModelEssence, PreparationStep,

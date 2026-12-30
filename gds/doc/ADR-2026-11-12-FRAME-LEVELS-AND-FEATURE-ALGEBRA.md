@@ -104,7 +104,7 @@ Plan is both Model and Feature: it executes Features within the Model's Schema a
 Valuation, so evaluation is `M |= F`. The Valuation takes the Basis and runs its
 Essence as a doing; the function makes the own-character evident (VAK 1.12).
 
-*Built:* the Schema on the Model. `model::appropriateness::MeaningSchema` is the
+*Built:* the Schema on the Model. `model::MeaningSchema` is the
 Form: the attributes a faculty licenses and the meanings each may hold. A mark is
 appropriate when it embeds in the schema, and appropriateness is closed under taking
 subgraphs. `MetaFrame::with_schema` gives a Model its schema, `PersistentModel`

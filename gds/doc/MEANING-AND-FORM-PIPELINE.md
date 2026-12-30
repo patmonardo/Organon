@@ -8,7 +8,7 @@ Layer: Kernel and Logic, with Agent mediation. Target: conceptual validity and r
 
 The Oculus pipeline advances Meaning. Every Component participates in its determination, and an advance requires a Rule: a ground for what the Component may do and how its result is judged. The pipeline serves Form by carrying it into further determination. This is a design claim to develop and test, not a claim that every existing operation already achieves a dialectical advance.
 
-The proposed Model Form has two children:
+The earlier proposal distinguished two children of Model Form.
 
 ```text
 Form
@@ -18,7 +18,21 @@ Form
 
 Meaning concerns what is disclosed and determined; Rule concerns how determinations are related, constrained, judged, or advanced. These are working distinctions, not yet exhaustive definitions. A Rule must be made determinate in its Component and operation; it is not automatically a formal inference rule, an executable program, or a Kantian judgment form. The proposed two-child Form is a Kośa-oriented posit; its exact textual grounding remains to be studied.
 
-Today `model::appropriateness::MeaningSchema` is described and used as the Model's Form. It licenses attributes and values, but also contains relations such as agreement that constrain and propagate content. Thus it is a source for studying both proposed children, not yet an implementation of their separation. This document does not prescribe a rename, type hierarchy, or migration.
+## The Model Component in the Kernel
+
+Schema and Meaning are two sides of one Form. In MetaFrame, the Model Component
+expresses that Form through one [`MeaningSchema`](../src/collections/dataset/model/concept.rs).
+Concept declares what a path can mean. [Judgment](../src/collections/dataset/model/judgment.rs)
+determines whether a Feature's mark is admissible under those declarations.
+[Syllogism](../src/collections/dataset/model/syllogism.rs) draws out what follows
+when the Form requires paths to agree.
+
+For example, suppose two paths describe the same noun. One says *proper*
+and the other says *plural*. The agreement requires one value for both.
+If the declared hierarchy supplies *proper plural noun* as their common
+subsort, the Model can determine both paths while retaining the original
+mark. The [three Form tables](../src/collections/dataset/model/frames.rs)
+store the declarations needed to repeat that determination.
 
 ## Components advance; Frames know
 
@@ -43,7 +57,7 @@ These descriptions state their intended participation in evolving Meaning. They 
 | **Node** | Gives the base a determinate appearance in which content can be encountered and further determined. | The BaseFrame Node Component owns the stage's DataFrame appearance. How graph-facing nodes initially carry Meaning and Rule remains to be studied. |
 | **Link** | Relates determinations and participates in their mediated development. | The BaseFrame Link Component owns deferred Feature computation. The separate graph-facing Link object represents a directed relation; the connection between these roles needs study. |
 | **Path** | Carries an ordered movement through determinations toward a result. | The BaseFrame Path Component owns the lowered execution plan. The separate graph-facing Path is a directed walk, not itself an execution plan or proof. |
-| **Model** | Determines a Form for what a faculty may disclose. | Its current `MeaningSchema` licenses structural content and includes relations; the proposed Form children Meaning and Rule are not yet separate objects. |
+| **Model** | Determines a Form for what a faculty may disclose. | Concept, Judgment and Syllogism share one `MeaningSchema`. |
 | **Feature** | Articulates determinate content and operations under Model Form. | A Feature's structural mark can be judged for appropriateness; its operations are subject to admission and execution. |
 | **Plan** | Mediates the admission, ordering, and execution of Features in relation to the Model and their data-facing appearance. | Plan uses the Model's Form in preparation and judgment. The proposal that Plan is the Form in its doing needs further demonstration. |
 | **Corpus** | Gives evidentiary body to determinations through Documents and annotations, under forms by which those annotations can be read. | `LayerForm` can derive a licensed sort and taxonomy from Model Form; a layer valuation reads the annotations under it. This is a partial passage, not the whole schema transferred. |

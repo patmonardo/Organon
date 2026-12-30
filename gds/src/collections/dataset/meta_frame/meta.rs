@@ -352,7 +352,7 @@ mod tests {
     use crate::collections::dataframe::GDSDataFrame;
     use crate::collections::dataframe::pl::DataFrame;
     use crate::collections::dataset::core::taxonomy::Compatibility;
-    use crate::collections::dataset::model::appropriateness::EdgeTyping;
+    use crate::collections::dataset::model::EdgeTyping;
     use crate::collections::dataframe::pl::{NamedFrom, Series};
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::feature::featstruct::parse_featstruct;

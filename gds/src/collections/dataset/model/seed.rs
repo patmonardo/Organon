@@ -14,7 +14,7 @@
 
 use crate::collections::dataframe::pl::DataFrame;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
-use crate::collections::dataset::model::appropriateness::MeaningSchema;
+use crate::collections::dataset::model::MeaningSchema;
 
 /// A row whose tested value is known and is not at or below the seed's sort.
 #[derive(Debug, Clone, PartialEq, Eq)]

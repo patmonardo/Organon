@@ -9,19 +9,11 @@
 //!
 //! ## Why this module exists alongside [`crate::collections::dataset::model`]
 //!
-//! Two different senses of "Model" live in this crate:
-//!
-//! 1. **Compute Model** — the existing [`crate::collections::dataset::model`]
-//!    `Model` trait (Tagger / Parser / Segmenter / …). A *transform* that
-//!    consumes a `Dataset` and produces a `ModelDelta`.
-//! 2. **R4 Model = Valuation** — *this* module. A *partial map* from
-//!    Feature names to values, considered as satisfying a Feature schema.
-//!    Has no `apply` method; carries data, not behavior.
-//!
-//! A compute Model produces and consumes Valuations. They are not in
-//! conflict; they name different things. Future passes may rename the
-//! compute trait to disambiguate, but the Valuation type sits at the R4
-//! address regardless.
+//! A [Model](crate::collections::dataset::model::Model) carries a Form and
+//! the essence evidenced under it. Here a Valuation is a partial map from
+//! Feature names to values, considered under a Feature schema. Language
+//! products such as a fitted tagger belong to
+//! [LanguageModule](crate::collections::dataset::language::LanguageModule).
 //!
 //! ## Position in the seven-fold support stack
 //!

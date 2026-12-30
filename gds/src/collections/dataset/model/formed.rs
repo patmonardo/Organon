@@ -23,7 +23,7 @@ use std::fmt;
 use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::feature::featstruct::{FeatDict, FeatStruct, FeatValue};
-use crate::collections::dataset::model::appropriateness::{
+use crate::collections::dataset::model::{
     Inappropriate, Meaning, MeaningSchema, SchemaDiff,
 };
 use crate::collections::dataset::core::taxonomy::TaxonomyError;

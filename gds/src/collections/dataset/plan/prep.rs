@@ -18,9 +18,7 @@ use super::dependency::{DependencyCycle, FeatureDependencies};
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
-use crate::collections::dataset::model::appropriateness::{unify_under, MeaningSchema};
-use crate::collections::dataset::model::seed::SeedForce;
-use crate::collections::dataset::model::ModelSpec;
+use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};
 
 /// Modality of a Feature's structural constraint within a Model's commitments.
 ///
@@ -782,38 +780,12 @@ mod tests {
     }
 
     #[test]
-    fn model_prep_ext_routes_essence_seed() {
-        use crate::collections::dataset::model::{Model, ModelSpec};
-
-        struct SeededModel {
-            spec: ModelSpec,
-            seed: FeatStruct,
-        }
-        impl Model for SeededModel {
-            fn spec(&self) -> &ModelSpec {
-                &self.spec
-            }
-            fn apply(
-                &self,
-                _dataset: &crate::collections::dataset::Dataset,
-                _ctx: &crate::collections::dataset::model::ModelContext,
-            ) -> crate::collections::dataset::model::ModelResult {
-                Default::default()
-            }
-            fn essence_seed(&self) -> Option<FeatStruct> {
-                Some(self.seed.clone())
-            }
-        }
-
+    fn preparation_keeps_the_explicit_seed_and_recognizes_an_entailed_mark() {
         let seed = dict(&[("pos", FeatValue::text("noun"))]);
-        let model = SeededModel {
-            spec: spec(),
-            seed: seed.clone(),
-        };
         let entailed = dict(&[("pos", FeatValue::text("noun"))]);
         let essence = prepare_model(
-            model.spec.clone(),
-            Some(model.seed.clone()),
+            spec(),
+            Some(seed.clone()),
             vec![JudgmentInput::required(feature("a"), entailed)],
         )
         .unwrap();

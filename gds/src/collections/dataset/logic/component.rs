@@ -7,7 +7,7 @@ use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::module::LanguageModule;
 use crate::collections::dataset::language::{Language, Structure, UnaryInterpretation};
-use crate::collections::dataset::model::appropriateness::{unify_under, Inappropriate, MeaningSchema};
+use crate::collections::dataset::model::{unify_under, Inappropriate, MeaningSchema};
 use crate::ml::nlp::sem::{
     evaluate::{Assignment, EvalError},
     logic::{parse, Expression, LogicParser, Variable as LogicVariable},

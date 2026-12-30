@@ -43,9 +43,9 @@ The current code contains several pieces of the future algebra:
   column dependencies, detects cycles and supplies typed dependency judgments.
 - [`FeatStruct`](../src/collections/dataset/feature/featstruct.rs) already has
   unification, variable handling, reentrance and subsumption operations.
-- [`MeaningSchema`](../src/collections/dataset/model/appropriateness.rs) supplies
-  appropriateness, taxonomy-sensitive structural combination and agreement
-  propagation.
+- [`MeaningSchema`](../src/collections/dataset/model/concept.rs) supplies
+  [appropriateness judgments](../src/collections/dataset/model/judgment.rs)
+  and [sort unification and agreement propagation](../src/collections/dataset/model/syllogism.rs).
 - [`JudgmentInput` and preparation](../src/collections/dataset/plan/prep.rs)
   retain subject, structure, modality, requirement and provenance. Model-level
   assertions and row-level judgments are handled differently.

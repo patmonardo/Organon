@@ -1,7 +1,7 @@
 //! Plan's dry run of a proposed Model Form.
 
 use crate::collections::dataset::core::taxonomy::{Compatibility, TaxonomyError};
-use crate::collections::dataset::model::appropriateness::{MeaningSchema, SchemaDiff};
+use crate::collections::dataset::model::{MeaningSchema, SchemaDiff};
 
 use super::component::Plan;
 use super::prep::ModelEssence;
