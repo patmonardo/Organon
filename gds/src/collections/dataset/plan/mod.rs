@@ -13,7 +13,6 @@ mod experiment;
 mod factorial;
 mod form;
 mod frames;
-pub mod image;
 mod judgment;
 mod mediator;
 mod prediction;
@@ -22,7 +21,6 @@ mod relation;
 mod report;
 mod runtime;
 mod spec;
-mod stage;
 
 pub use concept::*;
 pub use component::*;
@@ -39,8 +37,9 @@ pub use relation::RelationPlan;
 pub use report::*;
 pub use runtime::*;
 pub use spec::{PlanSpec, PlanStep};
-pub use stage::{AdmittedRowJudgment, BrokenPromise};
+// Compatibility for callers that imported the execution API through Plan.
+pub use super::core::{image, AdmittedRowJudgment, BrokenPromise};
 
 pub use exec::*;
-pub use image::*;
+pub use image::{realize_from_essence, realize_image, ImageOptions};
 pub use prep::*;

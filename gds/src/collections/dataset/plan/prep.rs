@@ -1,31 +1,6 @@
-//! Box 1 — Model preparation (essence resolution).
-//!
-//! This module is the first stage of the Dataset substrate's three-band form
-//! execution: it takes a [`ModelSpec`], its accumulated essential constraints,
-//! and the [`Feature`]s with optional structural constraints, and produces a
-//! [`ModelEssence`] — the *prepared* form of the model with each feature
-//! stamped by its [`Modality`] under the model's classificatory commitments.
-//!
-//! Pipeline position:
-//!
-//! ```text
-//! ┌──────────────────────────────────────────────────────────────┐
-//! │ Box 1 — Model preparation (this module)                      │
-//! │   FeatStruct unification / contradiction detection           │
-//! │   Modality stamping per feature                              │
-//! │   Emits: ModelEssence + PreparationReport                    │
-//! └─────────────────────────────────┬────────────────────────────┘
-//!                                   │
-//! ┌─────────────────────────────────▼────────────────────────────┐
-//! │ Box 2 — Feature execution                                    │
-//! │   Lowers prepared Features to Polars Expr / LazyFrame        │
-//! └─────────────────────────────────┬────────────────────────────┘
-//!                                   │
-//! ┌─────────────────────────────────▼────────────────────────────┐
-//! │ Box 3 — Image realization                                    │
-//! │   Collects to OntologyDataFrameImage with Provenance         │
-//! └──────────────────────────────────────────────────────────────┘
-//! ```
+//! Model preparation resolves marks and assigns a modality to each proposed
+//! Feature. [`crate::collections::dataset::plan::exec`] uses that decision
+//! when lowering Features. The preparation report retains the grounds.
 //!
 //! Design notes:
 //! - [`Modality`] lives on the [`PreparedFeature`] *wrapper*, not on
@@ -64,17 +39,14 @@ pub enum Modality {
     /// constraints. Reserved for future deferred-preparation flows.
     Possible,
     /// The mark contradicts the model's accumulated essential relations.
-    /// Box 2 must skip lowering this feature; Box 3 records the contradiction
-    /// in the image provenance.
+    /// Execution skips this Feature and records the contradiction.
     Impossible,
     /// Preparation could not determine modality (e.g. unification raised a
     /// recoverable error). Treated conservatively as non-executable.
     Unknown,
 }
 
-/// Outcome of a single feature's preparation step, recorded for Box 3 to
-/// surface in the [`crate::collections::dataset::lab::compile::OntologyDataFrameImage`]
-/// provenance and constraint tables.
+/// Grounds for one Feature's modality, retained in the execution report.
 #[derive(Debug, Clone)]
 pub struct PreparationStep {
     /// Optional feature name (carried through from [`Feature::name`]).
@@ -112,8 +84,8 @@ impl PreparationReport {
 
 /// A [`Feature`] stamped with its structural constraint and modality after preparation.
 ///
-/// This is the type Box 2 (Feature execution) consumes when lowering features
-/// onto a `LazyFrame`. The lowering may pattern-match on [`Self::modality`]:
+/// Execution uses [`Self::modality`] to decide how to lower each Feature
+/// onto a `LazyFrame`.
 ///
 /// - [`Modality::Impossible`] → skip; record contradiction in provenance.
 /// - [`Modality::Necessary`]  → emit as constraint or required column.
@@ -125,8 +97,8 @@ pub struct PreparedFeature {
     /// Partial structural content to check under the Form. This is not the
     /// Feature's Mark or its complete representation.
     pub featstruct: Option<FeatStruct>,
-    /// Whether the model required the mark; kept so Box 1 can run again under a
-    /// different Form.
+    /// Whether the Model required this mark. Plan retains the requirement
+    /// so it can reconsider the mark under a different Form.
     pub requirement: FeatStructRequirement,
     /// What the mark is said of (see [`Subject`]).
     pub subject: Subject,
@@ -136,7 +108,7 @@ pub struct PreparedFeature {
 }
 
 /// The prepared form of a [`Model`](crate::collections::dataset::model::Model):
-/// marks resolved, modalities assigned, ready for Box 2 execution.
+/// marks resolved and modalities assigned for execution.
 #[derive(Debug, Clone)]
 pub struct ModelEssence {
     pub spec: ModelSpec,
@@ -169,8 +141,8 @@ impl ModelEssence {
     }
 
     /// Iterate over executable features, i.e. those whose modality is one of
-    /// [`Modality::Necessary`] or [`Modality::Contingent`]. Box 2 should
-    /// drive its lowering loop from this iterator.
+    /// [`Modality::Necessary`] or [`Modality::Contingent`]. The execution
+    /// report also accounts for skipped Features.
     pub fn executable(&self) -> impl Iterator<Item = &PreparedFeature> {
         self.features
             .iter()
@@ -198,7 +170,7 @@ pub enum PreparationError {
 ///
 /// Required marks that unify produce [`Modality::Necessary`]; required marks
 /// that fail to unify still produce [`Modality::Impossible`] (we do not abort
-/// preparation — the impossibility is reported and Box 3 records it).
+/// preparation — the report records the impossibility).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FeatStructRequirement {
     Required,
@@ -282,7 +254,7 @@ impl JudgmentInput {
     }
 }
 
-/// Prepare a model for Box 2 execution.
+/// Prepare a Model for Feature execution.
 ///
 /// Walks `features` in order. For each Feature, unifies its optional FeatStruct
 /// against the running accumulated essence (seeded by `seed_constraints`) and
@@ -329,7 +301,7 @@ pub fn prepare_model_with_provenance(
     )
 }
 
-/// Box 1 under the Model's Form. A mark that is not appropriate to `schema` is
+/// Prepare under the Model's Form. A mark that is not appropriate to `schema` is
 /// stamped [`Modality::Unknown`] and is **not** unified into the accumulated
 /// essence: the Form is checked before the Essence, and a mark the faculty cannot
 /// disclose must not poison the marks that follow it.
@@ -350,7 +322,7 @@ pub fn prepare_model_in(
     )
 }
 
-/// Box 1 under the Model's Form, with the force of the seed named ([`SeedForce`]).
+/// Prepare under the Model's Form with an explicit [`SeedForce`].
 pub fn prepare_model_forced(
     spec: ModelSpec,
     seed_constraints: Option<FeatStruct>,
@@ -615,9 +587,9 @@ fn prepare_model_inner(
         });
     }
 
-    // The judgments of each row, against the Model's essence as it finally stands. They are never unified into
-    // it, and never `Necessary`: Box 2 enforces a `Necessary` mark by dropping rows, and a judgment whose answer
-    // varies by row must not decide which rows exist.
+    // Judge rows against the final essence without unifying their marks into it.
+    // Execution filters rows for a `Necessary` mark, so assigning that modality
+    // to a row judgment could remove the very counterexamples it should report.
     for at in deferred {
         let name = marked[at].feature.name().map(|s| s.to_string());
         let (modality, note) = match (&accumulated, &marked[at].featstruct) {

@@ -1,8 +1,8 @@
 # Dataset: next steps (2026-11-13)
 
 **Historical planning note.** Its ALE Signature and typed structure references
-describe the retired experiment. The runtime was removed on 2026-11-15; see
-[ALE-ABORT-PLAN.md](ALE-ABORT-PLAN.md) for the current boundary. Recheck other
+describe the retired experiment. The [archived retirement plan](https://github.com/patmonardo/Organon/blob/c4779d4ef0654673cb9b2c8efe0d0e601bdac96a/gds/doc/ALE-ABORT-PLAN.md)
+documents the removal of the runtime on 2026-11-15. Recheck other
 implementation claims against source before using this note as a work plan.
 
 Architectural role: [Organon as a Science Corpora Curator](SCIENCE-CORPORA-CURATOR.md) distinguishes a Source witness, a Corpus Component, and the named Dataset that conducts a logic inquiry.
@@ -44,9 +44,9 @@ Per `FRAME-PROTOCOL-DESIGN-NOTE.md`. In slices, one Concept at a time, deleting 
    `cons` is not stored yet: the Form's `Signature` is derived from its `MeaningSchema`.)
 4. **Feature and Plan**: **done**. `feature/frames.rs` (`FeatureFrames`: `features` with status and ground, `dependencies`, `featstruct_nodes`/`featstruct_edges`; the admission
    frame is merged into `features`) and `plan/frames.rs` (`PlanFrames`: `plan`, `plan_steps`, `plan_columns`; *our* Plan, with raw steps recorded by kind). The
-   `mf/plan/*.txt` rendering is not stored. Still to do: the Polars plan under `bf/` (`.dsl` bytes and `explain.txt`) and `mf/image`.
+   `mf/plan/*.txt` rendering is not stored. Core stores the stage Image under `history/image` with `ImageFrames` in `core/image.rs`.
 5. **Language and Logic**: **done**. `language/frames.rs` (`LanguageFrames`: eight frames, every module re-fingerprinted on read) and `logic/frames.rs` (`LogicFrames`:
-   admission outcome, formulas, proofs; the outcome is compared with re-admitting the stored modules). The Box 3 image too (`model/frames.rs`, `ImageFrames`).
+   admission outcome, formulas, proofs; the outcome is compared with re-admitting the stored modules).
 6. **The instance and the manifest: done.** `core/frame.rs` has `Instance` (a row per Frame: `level`, `beginning`, `end`, `mode`) and `ConceptPrint` (the fingerprint each
    Concept's frames had when written); `history/NNNN.instance.parquet` is written last and `history/NNNN.concepts.parquet` before it; `verify` recomputes every Concept's
    fingerprint from its stored frames (`ConceptTampered`), so a frame altered after it was written is found even if it still reads. `frame.parquet` is the manifest.

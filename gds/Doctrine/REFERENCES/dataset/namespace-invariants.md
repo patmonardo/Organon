@@ -105,16 +105,21 @@ Rust plumbing, the namespace has not yet found its proper surface.
 - `dataset::series` (root module at `gds/src/collections/dataset/series/mod.rs`)
 - `dataset::expr` (root module at `gds/src/collections/dataset/expr/mod.rs`)
 
+### Shared execution and history
+
+- `dataset::core::stage`
+- `dataset::core::image`
+- `dataset::core::history`
+
 ### Essence
 
 - `dataset::model`
-  - `dataset::plan::prep`
-  - `dataset::plan::exec`
-  - `dataset::plan::image`
 - `dataset::feature`
   - `dataset::feature::featstruct`
   - `dataset::feature::role`
 - `dataset::plan`
+  - `dataset::plan::prep`
+  - `dataset::plan::exec`
 
 ### Concept
 
@@ -181,7 +186,7 @@ Examples:
 
 - `dataset::model_prep` -> `dataset::plan::prep`
 - `dataset::model_exec` -> `dataset::plan::exec`
-- `dataset::model_image` -> `dataset::plan::image`
+- `dataset::plan::image` -> `dataset::core::image`
 - `dataset::featstruct` -> `dataset::feature::featstruct`
 - `dataset::feature_role` -> `dataset::feature::role`
 - `dataset::semantic` -> `dataset::sem`

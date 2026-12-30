@@ -281,7 +281,7 @@ the Hub the subjective moment.
 **The Return requires Realization.** A Node can supply a DataFrame for a
 lazy computation. To return to a Node, [Path must collect the result](../src/collections/dataset/path/component.rs#L56).
 Path retains the executable `GDSPlan`. The shared term **Plan** in the
-diagram is the MetaFrame Component. [`Plan::from_base`](../src/collections/dataset/plan/component.rs#L154)
+diagram is the MetaFrame Component. [`Plan::from_base`](../src/collections/dataset/plan/component.rs#L144)
 can take up that Path and preserve the query that produced the appearance.
 
 The same Plan orders the realization of Features. What does that
@@ -316,7 +316,7 @@ common form in which we can investigate how they bear on one another.
 
 We call this a **Second Order Synthesis**. In the [1804 lectures](fichte-prolegomena.md#L1872)
 Fichte describes a movement between two reciprocal movements. In
-[Lecture 28](yoga-kaivalya-fichte-1804-lecture-28.md#L472) he counts four
+[Lecture 28](https://github.com/patmonardo/Organon/blob/c4779d4ef0654673cb9b2c8efe0d0e601bdac96a/gds/doc/yoga-kaivalya-fichte-1804-lecture-28.md#L472) he counts four
 factors and, counting their unifying principle, five. Our architectural
 reading connects the two counts. Consider the two dyads as wholes and
 their synthesis is threefold. Distinguish the two terms within each dyad

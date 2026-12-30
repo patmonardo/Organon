@@ -3,7 +3,7 @@
 use super::{Determination, Plan};
 use crate::collections::dataset::{
     feature::Feature,
-    meta_frame::{MembershipModel, MetaFrameError, MetaFrameMaterialization},
+    meta_frame::{MembershipModel, MetaFrame, MetaFrameError, MetaFrameMaterialization},
     BaseFrame, Rows, Table,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -18,6 +18,24 @@ pub struct FunctionImage {
 }
 
 impl Plan {
+    /// Establish the predicate on observations. Keep the returned MetaFrame
+    /// to apply the same determination to several populations.
+    pub fn fit(
+        component: &dyn Determination,
+        observations: &BaseFrame,
+    ) -> Result<MetaFrame, MetaFrameError> {
+        component.fit(observations)
+    }
+
+    /// Apply the current predicate without revising it. The prediction has
+    /// its own stage record. Any earlier fit stays on the returned MetaFrame.
+    pub fn predict(
+        model: &MetaFrame,
+        cases: &BaseFrame,
+    ) -> Result<MetaFrameMaterialization, MetaFrameError> {
+        model.process(cases)
+    }
+
     /// One round. The result holds the fitted Model (including its last_fit)
     /// and the separate prediction stage. Neither input is changed.
     pub fn fit_predict(
@@ -25,7 +43,8 @@ impl Plan {
         observations: &BaseFrame,
         cases: &BaseFrame,
     ) -> Result<MetaFrameMaterialization, MetaFrameError> {
-        component.fit(observations)?.process(cases)
+        let fitted = Self::fit(component, observations)?;
+        Self::predict(&fitted, cases)
     }
 
     /// Declare a finite function by its graph. The input keys are its full

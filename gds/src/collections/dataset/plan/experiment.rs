@@ -2,8 +2,7 @@
 //! The Form licenses values and semantic sorts. The Plan checks column types
 //! independently, first on the source and then on each resolved Polars plan.
 use super::{
-    prepare_model_forced, Admission, JudgmentInput, ModelEssence, PlanError, PlannerError,
-    PlannerResult, Refusal,
+    prepare_model_forced, Admission, JudgmentInput, ModelEssence, PlanError, PlanResult, Refusal,
 };
 use crate::collections::dataframe::{
     lit,
@@ -56,8 +55,6 @@ pub enum DesignError {
     Evidence(String),
     #[error(transparent)]
     Plan(#[from] PlanError),
-    #[error(transparent)]
-    Planner(#[from] PlannerError),
     #[error(transparent)]
     Polars(#[from] PolarsError),
 }
@@ -390,7 +387,7 @@ impl FactorialDesign {
     }
 }
 
-impl PlannerResult {
+impl PlanResult {
     pub(crate) fn review_trial(
         &self,
         design: &FactorialDesign,

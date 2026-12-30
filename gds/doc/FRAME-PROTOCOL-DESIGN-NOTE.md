@@ -94,7 +94,8 @@ are today). The root only checks that the Concept frame is still a member of the
 | `FrameFolder::write_stage`, `verify`, `resume`, `Chain`, `Tampered`, `Missing` | `core/frame.rs` (protocol) |
 | `FrameFolder::open`, `file`, Parquet read/write, numbering | `core/folder.rs` (util) |
 | `write_corpus`/`read_corpus`, `read_layer_forms` | `corpus/frames.rs` |
-| `read_model`, features, plan, image, admission, dependencies | `model/`, `feature/`, `plan/frames.rs` |
+| `read_model`, features, plan, admission, dependencies | `model/`, `feature/`, `plan/frames.rs` |
+| `FrameFolder::read_image` | `core/folder.rs` reads `history/image` through `ImageFrames` in `core/image.rs` |
 | `read_modules`, taxonomies | `language/frames.rs` |
 | `LogicRecord`, `ProofRecord`, formulas | `logic/frames.rs` |
 | `Restored`, `restore`, `replay`, `build_*` | `meta_frame/meta.rs` |

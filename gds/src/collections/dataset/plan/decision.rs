@@ -1,4 +1,4 @@
-//! Planner decisions and their grounds.
+//! Plan decisions and their grounds.
 
 use crate::collections::dataset::feature::featstruct::format_featstruct;
 use crate::collections::dataset::plan::exec::{Execution, ExecutionAction};

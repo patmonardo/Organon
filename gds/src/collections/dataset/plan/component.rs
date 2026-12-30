@@ -41,31 +41,19 @@ pub struct PlanInference {
     pub taxonomy_fingerprint: String,
 }
 
-/// One planned stage: Feature decisions with their grounds, validated
-/// inferences, and the executable plan downloaded to the Base.
+/// The Plan's Feature decisions and grounds, validated inferences, and
+/// executable Base plan before collection.
 #[derive(Debug)]
-pub struct PlannerResult {
+pub struct PlanResult {
     pub execution: Execution,
     pub admitted: Vec<String>,
     pub inferences: Vec<PlanInference>,
     pub downloaded: GDSPlan,
 }
 
-#[derive(Debug, thiserror::Error)]
-pub enum PlannerError {
-    #[error("Plan source {actual} differs from expected Dataset {expected}")]
-    SourceMismatch { expected: String, actual: String },
-    #[error("Plan inference at step {step} is not warranted: {reason}")]
-    Inference { step: usize, reason: String },
-    #[error("the Plan does not resolve against the admitted Features: {reason}{refused}")]
-    Unresolved { reason: String, refused: String },
-    #[error(transparent)]
-    Plan(#[from] PlanError),
-}
-
 impl Plan {
-    /// Admit a Feature at this stage's current frame. The Planner controls
-    /// additive lowering; the Feature states what it adds and reads.
+    /// Plan checks additive lowering against the current frame.
+    /// The Feature states what it adds and reads.
     pub(crate) fn admit_feature(
         lf: GDSLazyFrame,
         feature: &Feature,
@@ -111,7 +99,7 @@ impl Plan {
         source: &Node,
         input: GDSLazyFrame,
         mut judgment: impl FnMut(&str, &[String]) -> Result<(String, String, &'a Taxonomy), String>,
-    ) -> Result<PlannerResult, PlannerError> {
+    ) -> Result<PlanResult, PlanError> {
         let execution = execute_essence_in(essence, input, schema);
         let admitted: Vec<String> = execution
             .features
@@ -133,9 +121,9 @@ impl Plan {
             .resolve_inferences(source, reserved, |name| {
                 judgment(name, &admitted)
             })
-            .map_err(|(step, reason)| PlannerError::Inference { step, reason })?;
+            .map_err(|(step, reason)| PlanError::Inference { step, reason })?;
         let downloaded = resolved.download(execution.lazyframe.clone())?;
-        Ok(PlannerResult {
+        Ok(PlanResult {
             execution,
             admitted,
             inferences,

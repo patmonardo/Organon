@@ -26,7 +26,7 @@ pub use crate::collections::dataset::feature::{
 pub use crate::collections::dataset::plan::exec::{
     execute_essence, execute_feature, execute_marked, ExecutedFeature, Execution, ExecutionAction,
 };
-pub use crate::collections::dataset::plan::image::{
+pub use crate::collections::dataset::core::image::{
     realize_from_essence, realize_image, ImageOptions,
 };
 pub use crate::collections::dataset::plan::prep::{

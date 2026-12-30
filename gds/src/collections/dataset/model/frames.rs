@@ -66,17 +66,9 @@ pub struct ModelRecord {
 impl ModelFrames {
     pub fn into_single(mut self) -> Result<ModelRecord, FrameError> {
         if self.models.len() != 1 {
-            return Err(refused("a stage requires exactly one Model"));
+            return Err(refused("expected exactly one Model"));
         }
         Ok(self.models.remove(0))
-    }
-
-    pub fn from_materialization(
-        stage: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
-    ) -> Self {
-        Self {
-            models: vec![ModelRecord::from_materialization(stage)],
-        }
     }
 }
 
@@ -97,35 +89,6 @@ impl ModelRecord {
             flatten(schema, "", &mut rows)?;
         }
         Ok(rows.attributes)
-    }
-
-    pub fn from_materialization(
-        stage: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
-    ) -> Self {
-        let meta = stage.meta_frame();
-        let prepared = meta.essence();
-        let features = prepared
-            .features
-            .iter()
-            .map(|f| {
-                let name = f.feature.binding_id().expect("prepared Features are named");
-                let role = if prepared.seed_feature.as_deref() == Some(name) {
-                    ModelFeatureRole::Seed(prepared.seed_force)
-                } else {
-                    ModelFeatureRole::Uses
-                };
-                ModelFeature {
-                    feature_id: name.into(),
-                    role,
-                }
-            })
-            .collect();
-        Self {
-            spec: prepared.spec.clone(),
-            plan_id: Some(crate::collections::dataset::plan::PlanSpec::id_of(meta.plan())),
-            schema: meta.schema().cloned(),
-            features,
-        }
     }
 
     pub fn seed_feature(&self) -> Option<(&str, SeedForce)> {

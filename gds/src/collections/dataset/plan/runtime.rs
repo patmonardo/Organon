@@ -24,6 +24,13 @@ pub enum PlanError {
     #[error("plan step {index} (`{step}`) is control-plane and cannot be lowered to Polars")]
     ControlPlaneStep { index: usize, step: &'static str },
 
+    #[error("Plan source {actual} differs from expected Dataset {expected}")]
+    SourceMismatch { expected: String, actual: String },
+    #[error("Plan inference at step {step} is not warranted: {reason}")]
+    Inference { step: usize, reason: String },
+    #[error("the Plan does not resolve against the admitted Features: {reason}{refused}")]
+    Unresolved { reason: String, refused: String },
+
     #[error(transparent)]
     Frame(#[from] GDSFrameError),
 }

@@ -8,8 +8,9 @@ use crate::collections::dataset::{
     BaseFrame,
 };
 
-/// The two directions of a Plan round. Use [Plan::fit_predict](super::Plan::fit_predict) for both
-/// receipts, or keep the fitted MetaFrame to predict on several populations.
+/// The two directions of a Plan round. Use [Plan::fit_predict](super::Plan::fit_predict)
+/// for one round or pass the result of [Plan::fit](super::Plan::fit) to
+/// [Plan::predict](super::Plan::predict) for each new population.
 pub trait Determination {
     fn fit(&self, observations: &BaseFrame) -> Result<MetaFrame, MetaFrameError>;
     fn predict(&self, cases: &BaseFrame) -> Result<BaseFrame, MetaFrameError>;
@@ -67,6 +68,46 @@ mod tests {
             .bool("startled", vec![false])
             .build_base()
             .unwrap()
+    }
+
+    #[test]
+    fn one_fit_supports_independent_predictions_even_after_a_refusal() {
+        let model = cat();
+        let training = observations();
+        let fitted = Plan::fit(&model, &training).unwrap();
+        let fit = fitted.last_fit().unwrap();
+        assert_eq!(fit.beginning, training.fingerprint());
+
+        let first = cases();
+        let prediction = Plan::predict(&fitted, &first).unwrap();
+        assert_eq!(prediction.meta_frame().last_fit(), Some(fit));
+        assert_eq!(prediction.history().len(), 1);
+        assert_eq!(prediction.history()[0].beginning, first.fingerprint());
+        assert_eq!(
+            prediction.base().fingerprint(),
+            fitted.predict(&first).unwrap().fingerprint()
+        );
+
+        // The first prediction already contains is_cat. Reusing it as input
+        // would overwrite the column and must fail without losing the fit.
+        assert!(matches!(
+            Plan::predict(&fitted, &prediction.base()),
+            Err(MetaFrameError::RefusedPrediction { .. })
+        ));
+        let next = Table::new("next")
+            .text("kind", ["dog", "kitten"])
+            .build_base()
+            .unwrap();
+        let stage = Plan::predict(&fitted, &next).unwrap();
+        assert_eq!(stage.history().len(), 1);
+        assert_eq!(stage.history()[0].beginning, next.fingerprint());
+        assert_eq!(stage.meta_frame().last_fit(), Some(fit));
+        assert_eq!(
+            Rows::of_base("test", "next", &stage.base())
+                .opt_bool("is_cat")
+                .unwrap(),
+            [Some(false), Some(true)]
+        );
     }
 
     #[test]

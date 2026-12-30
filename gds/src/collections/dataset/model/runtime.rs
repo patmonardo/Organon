@@ -60,7 +60,7 @@ pub trait Model {
 
     fn apply(&self, dataset: &Dataset, ctx: &ModelContext) -> ModelResult;
 
-    /// Essential relations the model brings to Box 1 preparation.
+    /// Essential relations the model brings to preparation.
     ///
     /// Override to seed [`crate::collections::dataset::plan::prep::prepare_model`]
     /// with the model's accumulated [`FeatStruct`] constraints. The default
@@ -70,7 +70,7 @@ pub trait Model {
         FeatStructSet::new()
     }
 
-    /// Optional seed essence for Box 1 preparation.
+    /// Optional seed essence for Model preparation.
     ///
     /// Distinct from [`Self::essential_constraints`]: returns a single
     /// [`FeatStruct`] (rather than the reentrance set) that becomes the

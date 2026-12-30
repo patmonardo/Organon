@@ -15,6 +15,11 @@ Target: conceptual validity. The empirical check is a saved stage that reads bac
 reflexive consistency is the recorded admission and refusal; mediation is the
 stage chain and its revision evidence.
 
+The `dataset_*` walkthroughs and their Cargo commands refer to the
+[archived examples](https://github.com/patmonardo/Organon/tree/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples)
+at `13978b36`. For current persistence checks, run
+`cargo test --locked -p gds --test oculus_frames`.
+
 ## Pipeline Frames and Persisted Objects
 
 **One Frame, one Concept, three Component Drivers, many Objects.**
@@ -133,7 +138,9 @@ tables. `PlanSpec::bind` restores the name and ordered Feature operations on
 a chosen `PlanSource`. Raw steps retain only their kind and prevent binding.
 A numbered stage checks the Model's Plan reference and exposes the declaration
 through `Restored::plan_spec`. Feature admission still happens under the Model's Form.
-See [Directory](DIRECTORY.md) for a readback example and compatibility notes.
+See [Plan and MetaFrame](PLAN.md#reopen-a-plan) for the distinction between
+rebinding a declaration and reading the executed Path, and
+[Directory](DIRECTORY.md) for a readback example and compatibility notes.
 
 `FeatureFrames::from_materialization` captures Feature admission, status and
 marks. Run `dataset_mf_feature_frames` to materialize Features, query their
@@ -402,8 +409,11 @@ Component's `ConceptDriver`, in that order. Put optional GQL views after
 reconstruction, with helpers and tests later in the file. Keep experimental
 row types that the driver does not use in a separate module. Describe named GQL views in the driver and use
 the Component tests for storage round trips and meaningful refusal cases.
-Give a separate driver its own module and inventory. Model's `ImageFrames`
-lives in `model/image_frames.rs` because the image is a history record.
+Core handles execution history across Frames. [Stage](../src/collections/dataset/core/stage.rs)
+runs the Plan and collects the BaseFrame Path. [Image](../src/collections/dataset/core/image.rs)
+records the Feature decisions. [History](../src/collections/dataset/core/history.rs)
+keeps the sequence of stage records, the last Fit and the saved Seed evidence.
+Reading a standalone Model requires only the five `mf/model` tables.
 
 ## Where the saved tables come from
 
@@ -415,8 +425,8 @@ lives in `model/image_frames.rs` because the image is a history record.
 | `mf/model` | `model/frames.rs` | `model_spec`, `form_attributes`, `form_relations`, `form_sorts`, `model_features` |
 | `mf/feature` | `feature/frames.rs` | `features` with modality, requirement, subject, status and ground; `dependencies`; `featstruct_nodes`, `featstruct_edges` |
 | `mf/plan` | `plan/frames.rs` | `plan_spec`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
-| `history/seed` | `feature/seed_frames.rs` | `state`, `seed_input`, `seed_outside`, `seed_unknown`, `featstruct_nodes`, `featstruct_edges` for carried or changed results |
-| `history/image` | `model/image_frames.rs` | image, models, features, constraints, queries, provenance, and ontology links |
+| `history/seed` | `core/history.rs` | `state`, `seed_input`, `seed_outside`, `seed_unknown`, `featstruct_nodes`, `featstruct_edges` for carried or changed results |
+| `history/image` | `core/image.rs` | image, models, features, constraints, queries, provenance, and ontology links |
 | `lf/corpus` | `corpus/frames.rs` | `corpus_spec`, sources, documents, annotations, text, layer forms and tagsets |
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy `declarations` and `constraints` tables for retirement errors |
 | `lf/logic` | `logic/frames.rs` | `logic_spec`, `theory`, admitted modules, edges, refusals, formulas, proofs, assumptions |

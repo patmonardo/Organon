@@ -8,6 +8,8 @@ use super::{
     catalog::FrameComponent,
     folder::{FrameFolder, FrameFolderError},
     frame::{ConceptDriver, ConceptFrames, FrameError},
+    history::SeedFrames,
+    ImageFrames,
 };
 use crate::collections::dataset::{
     corpus::CorpusFrames, feature::FeatureFrames, language::LanguageFrames, link::component::Link,
@@ -132,9 +134,9 @@ impl FrameIdea {
 }
 
 /// The recorded Image belongs to the stage history, outside the nine Components.
-pub(super) static IMAGE: Driver = Driver::of::<crate::collections::dataset::model::ImageFrames>();
+pub(super) static IMAGE: Driver = Driver::of::<ImageFrames>();
 
-pub(super) static SEED_HISTORY: Driver = Driver::of::<crate::collections::dataset::feature::seed_frames::SeedFrames>();
+pub(super) static SEED_HISTORY: Driver = Driver::of::<SeedFrames>();
 
 pub(super) fn check_owner<D: ConceptDriver>(level: &str) -> Result<(), FrameError> {
     let owner = if [IMAGE.identity, SEED_HISTORY.identity].contains(&TypeId::of::<D>()) {
@@ -190,6 +192,11 @@ mod tests {
         check::<CorpusFrames>(logic, &logic.concept.a);
         check::<LanguageFrames>(logic, &logic.concept.u);
         check::<LogicFrames>(logic, &logic.concept.m);
-        assert!(FrameIdea::of::<crate::collections::dataset::model::ImageFrames>().is_none());
+        assert!(FrameIdea::of::<ImageFrames>().is_none());
+        assert!(FrameIdea::of::<SeedFrames>().is_none());
+        assert!(check_owner::<ImageFrames>("history").is_ok());
+        assert!(check_owner::<ImageFrames>("mf").is_err());
+        assert!(check_owner::<SeedFrames>("history").is_ok());
+        assert!(check_owner::<SeedFrames>("mf").is_err());
     }
 }

@@ -1,39 +1,8 @@
-//! Box 2 — Feature execution (form unfolding).
-//!
-//! This module is the second stage of the Dataset substrate's three-band form
-//! execution. It consumes a [`ModelEssence`] produced by
-//! [`crate::collections::dataset::plan::prep::prepare_model`] and lowers each
-//! [`PreparedFeature`] onto a `GDSLazyFrame`, threading [`Modality`] through the
-//! lowering so the resulting plan is *form-aware*, not just column-additive.
-//!
-//! Pipeline position:
-//!
-//! ```text
-//! ┌──────────────────────────────────────────────────────────────┐
-//! │ Box 1 — Model preparation                                    │
-//! │   prepare_model(...) -> ModelEssence                         │
-//! └─────────────────────────────────┬────────────────────────────┘
-//!                                   │
-//! ┌─────────────────────────────────▼────────────────────────────┐
-//! │ Box 2 — Feature execution (this module)                      │
-//! │   execute_essence(essence, lf) -> Execution                  │
-//! │     - Necessary  → lower + mark as required column           │
-//! │     - Contingent → lower as plain column                     │
-//! │     - Impossible → skip; record contradiction                │
-//! │     - Possible / Unknown → defer (skip)                      │
-//! └─────────────────────────────────┬────────────────────────────┘
-//!                                   │
-//! ┌─────────────────────────────────▼────────────────────────────┐
-//! │ Box 3 — Image realization                                    │
-//! │   collect Execution -> OntologyDataFrameImage                │
-//! └──────────────────────────────────────────────────────────────┘
-//! ```
-//!
-//! What this module is *not*:
-//! - Not a query optimizer (Polars Lazy already is).
-//! - Not a runtime collector (Box 3 owns `.collect()`).
-//! - Not a contradiction resolver (Box 1 detects, Box 3 reports, policy lives
-//!   above the substrate).
+//! Lower prepared Features onto a lazy frame in dependency order. The
+//! execution report preserves declaration order, including every refusal.
+//! [Core Stage](crate::collections::dataset::core::stage) collects the
+//! resulting Path. [Core Image](crate::collections::dataset::core::image)
+//! records decisions from the report without collecting rows.
 //!
 //! Lowering policy by modality:
 //! - **Necessary** features are admitted by the Plan *and* their
@@ -46,11 +15,11 @@
 //!   stay symbolic in the receipt.
 //! - **Contingent** features are admitted by the Plan without any
 //!   constraint enforcement.
-//! - **Impossible** features are skipped; Box 3 records the contradiction.
+//! - **Impossible** Features are skipped. The Image records the contradiction.
 //! - **Possible / Unknown** are deferred (skipped).
 //!
 //! Features are **additive**: a Feature may only add columns. Before a
-//! Necessary or Contingent feature is lowered, Box 2 admits it: its plan must
+//! Necessary or Contingent feature is lowered, Plan checks it: its plan must
 //! contain only column additions (plus an optional streaming `batch` hint),
 //! and the lowered plan must resolve against
 //! the frame as Polars sees it (see [`Plan::admit_feature`]). A feature that fails
@@ -58,12 +27,8 @@
 //! ground recorded on the receipt, and the frame is left as it was, so later
 //! features still run.
 //!
-//! Box 2 still does not call `.collect()`. If a Necessary mark targets a
-//! column that does not exist, schema probing fails closed: the constraint
-//! is silently *not* lowered (Box 2 stays total), and the missing-column
-//! contradiction surfaces at Box 3 collect time. Box 1 remains the place
-//! where formally-impossible essence is detected; Box 2 only enforces what
-//! the runtime schema actually exposes.
+//! A mark on a missing column stays symbolic. The execution report retains
+//! the mark so readers can distinguish it from an enforced row filter.
 
 use crate::collections::dataframe::col;
 use crate::collections::dataframe::lit;
@@ -83,30 +48,29 @@ use crate::collections::dataset::plan::prep::{
 ///
 /// Every feature in the input [`ModelEssence`] produces an
 /// [`ExecutedFeature`], whether or not it was actually lowered onto the
-/// `GDSLazyFrame`. This keeps Box 3's image construction deterministic and
-/// total (no silent drops).
+/// `GDSLazyFrame`. The Image can therefore account for every Feature.
 #[derive(Debug, Clone)]
 pub struct ExecutedFeature {
     /// Optional feature name, carried through from [`Feature::name`].
     pub name: Option<String>,
     /// The mark this feature predicates, if any.
     pub featstruct: Option<FeatStruct>,
-    /// Modality stamp from Box 1.
+    /// Modality assigned during Model preparation.
     pub modality: Modality,
-    /// Whether Box 2 actually applied the feature to the `GDSLazyFrame`.
+    /// Whether execution applied the Feature to the `GDSLazyFrame`.
     pub applied: bool,
-    /// Box 1's preparation step (carried through for Box 3 provenance).
+    /// Preparation step used for provenance.
     pub derivation: PreparationStep,
-    /// Optional mediator provenance carried from Box 1 for later manifests.
+    /// Optional mediator provenance carried forward from preparation.
     pub provenance: Option<MediatorProvenance>,
-    /// Human-readable note for what Box 2 chose to do.
+    /// How execution applied or skipped this Feature.
     pub action: ExecutionAction,
     /// Why the feature was refused, when `action` is
     /// [`ExecutionAction::SkippedUnrealizable`].
     pub ground: Option<String>,
 }
 
-/// What Box 2 did with a single feature.
+/// Outcome of executing one Feature.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ExecutionAction {
     /// Lowered onto the `GDSLazyFrame` as a required column (Necessary mark).
@@ -155,11 +119,10 @@ impl ExecutionAction {
     }
 }
 
-/// Receipt of one Box 2 execution pass over a [`ModelEssence`].
+/// Result of executing the Features of a [`ModelEssence`].
 ///
 /// Holds the post-lowering `GDSLazyFrame` plus a per-feature [`ExecutedFeature`]
-/// trace. Box 3 consumes this to materialize the
-/// [`crate::collections::dataset::lab::compile::OntologyDataFrameImage`].
+/// trace. [`crate::collections::dataset::core::image::realize_image`] reads this trace.
 #[derive(Clone)]
 pub struct Execution {
     /// The `GDSLazyFrame` after all applicable features have been lowered.
@@ -312,10 +275,7 @@ pub fn execute_marked_in(
 /// column is therefore missing, is skipped as [`ExecutionAction::SkippedDependency`].
 /// If the dependencies are cyclic there is no order, and the declared one is used: the
 /// Features on the cycle then fail to resolve and are refused as unrealizable (a
-/// MetaFrame refuses the cycle outright, earlier). The accumulated essence on
-/// `essence` is *not* applied as a global `filter` here — global essence enforcement
-/// is Box 3 / image realization concern. Box 2 only commits to *per-feature* form
-/// unfolding.
+/// MetaFrame refuses the cycle outright, earlier). Only individual Feature marks can add a filter here.
 pub fn execute_essence(essence: &ModelEssence, lf: GDSLazyFrame) -> Execution {
     execute_essence_in(essence, lf, None)
 }
@@ -465,11 +425,10 @@ fn skipped_for(marked: &PreparedFeature, action: ExecutionAction, ground: String
 /// key matches a column in `lf`'s lazy schema. Structural entries
 /// (`Struct` / `List` / `Variable` / reentrances) and entries targeting
 /// unknown columns are left untouched — they remain symbolic on the
-/// [`ExecutedFeature::mark`] receipt for Box 3 to record.
+/// [`ExecutedFeature::featstruct`] field.
 ///
 /// If schema probing fails (e.g. an upstream Polars planning error), this
-/// returns `lf` unchanged so Box 2 stays total. The downstream
-/// `.collect()` will surface the original error.
+/// returns `lf` unchanged. Collection will surface the original error.
 pub fn enforce_necessary_mark(lf: GDSLazyFrame, mark: &FeatStruct) -> GDSLazyFrame {
     enforce_mark_in(lf, mark, None)
 }

@@ -1,5 +1,5 @@
-//! Model is the MetaFrame Component that relates its Form to the evidence of
-//! a stage. It reads realized meanings from a BaseFrame and supplies the Form
+//! Model relates its Form to the evidence in a BaseFrame.
+//! It reads realized meanings from the rows and supplies the Form
 //! subgraph for Oculus GQL. The Form's rules live in `appropriateness`.
 //! The Component's saved representation lives in `frames`.
 //!
@@ -21,7 +21,7 @@ use crate::collections::dataset::feature::{FeatStruct, FeatValue, Feature};
 use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
 use crate::collections::dataset::plan::{Determination, JudgmentInput, Plan};
 
-/// Read the stage's Node appearance for the Form. Missing and non-text
+/// Read the BaseFrame's Node appearance for the Form. Missing and non-text
 /// columns supply no valuation. Null cells do not assert a meaning.
 pub(crate) fn realize_appearance(form: &MeaningSchema, base: &BaseFrame) -> RealizedMeanings {
     let rows = Rows::of_base("model", "appearance", base);
@@ -102,7 +102,7 @@ fn cell_of(
     })
 }
 
-/// The Model state carried forward from a MetaFrame stage.
+/// A Model's specification, Form, Essence and Seed force.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Model {
     pub spec: ModelSpec,
@@ -110,7 +110,7 @@ pub struct Model {
     pub schema: Option<MeaningSchema>,
     /// The Essence its doing has evidenced.
     pub essence: Option<FeatStruct>,
-    /// What the seed asserts of the rows; carried, so the next stage means what this one did.
+    /// How to interpret the Seed when judging rows.
     pub seed_force: SeedForce,
 }
 

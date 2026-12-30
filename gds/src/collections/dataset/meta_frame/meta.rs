@@ -1,65 +1,18 @@
-//! MetaFrame is the Learning view of Model, Feature, and Plan.
-//!
-//! A MetaFrame determines a BaseFrame. Its Model is a prepared
-//! [`ModelEssence`] (the Model and its marked Features, resolved by unification),
-//! its Features are additive columns, and its Plan is a relational composition
-//! over the frame the Features expand. It is deferred: nothing runs until
-//! [`MetaFrame::materialize`].
-//!
-//! Plan prepares the submitted Features against the Model and controls materialization. Each Feature is admitted against the frame
-//! as Polars resolves it, the Plan is lowered on top of the admitted Features,
-//! and MetaFrame retains the result: the appearance, the
-//! [`Admission`] that says what was and was not admitted and why, the Box 3
-//! image, and the lowered Polars plan. Nonappearance is kept with its reasons,
-//! queryable as a DataFrame, and is never dropped silently.
-//!
-//! In the BF:MF Chakra, [`MetaFrame::fit`] returns a revised MetaFrame and
-//! [`MetaFrame::predict`] returns a realized BaseFrame. [`MetaFrame::process`]
-//! exposes the underlying stage, including the grounds of admission.
-//!
-//! ```ignore
-//! let fitted = model.fit(&observations)?;
-//! let predicted = fitted.predict(&new_cases)?;
-//! ```
-//!
-//! A Plan is closed over MetaFrames: [`MetaFrameMaterialization::then`] takes the
-//! expanded result as the source of the next MetaFrame, so
-//! `Plan(MetaFrame) -> MetaFrame'`. Each stage's record is carried forward in
-//! [`MetaFrameMaterialization::history`]. Stage boundaries are deliberately
-//! eager: an admitted appearance is a persistent Frame, a realized determination,
-//! and the next stage reads it as such rather than as a deferred plan.
+//! MetaFrame holds the prepared Model, its Features and their Plan.
+//! [`MetaFrame::fit`] revises the Model from observations. [`MetaFrame::predict`]
+//! applies it to a BaseFrame. [`MetaFrame::process`] also returns the evidence
+//! for the result. Core owns execution records, inspection and continuation.
 
-use std::sync::Arc;
-
-use crate::collections::dataframe::pl::PolarsResult;
-
-use crate::collections::dataframe::GDSPlan;
-use crate::collections::dataset::core::frame::FrameError;
-use crate::collections::dataset::core::taxonomy::TaxonomyError;
-use crate::collections::dataset::feature::featstruct::FeatStruct;
-use crate::collections::dataset::feature::mediator::RationalMediatingFrame;
-use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
-use crate::collections::dataset::model::appropriateness::{
-    Inappropriate, MeaningSchema, RealizedMeanings,
-};
-use crate::collections::dataset::model::component::Model;
-use crate::collections::dataset::model::seed::SeedForce;
-use crate::collections::dataset::model::ModelSpec;
-use crate::collections::dataset::plan::dependency::{
-    DependencyCycle, FeatureDependencies, TypedLink,
-};
-use crate::collections::dataset::plan::prep::{JudgmentInput, ModelEssence, PreparationError, PreparedFeature};
-
-use crate::collections::dataset::model::seed::{SeedCheck, SeedReadError};
-use crate::collections::dataset::BaseFrame;
-use crate::collections::dataset::Dataset;
-
-use crate::collections::dataframe::GDSIrPlan;
-
-use crate::collections::dataset::plan::{
-    Admission, AdmittedRowJudgment, BrokenPromise, EvalMode, FormProposal, JudgmentReport,
-    JudgmentWarrant, Plan,
-    PlanEnv, PlanError, PlanPreparation, PlanPreparationError, PlannerError, RefusalReason,
+use crate::collections::dataset::{
+    core::{history::History, taxonomy::TaxonomyError, MetaFrameMaterialization},
+    feature::featstruct::FeatStruct,
+    model::{MeaningSchema, ModelSpec, SeedForce},
+    plan::{
+        dependency::{DependencyCycle, FeatureDependencies, TypedLink},
+        Admission, EvalMode, FormProposal, JudgmentInput, ModelEssence, Plan, PlanEnv, PlanError,
+        PlanPreparation, PlanPreparationError, PreparationError, PreparedFeature, RefusalReason,
+    },
+    BaseFrame,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -102,7 +55,7 @@ pub enum MetaFrameError {
     Preparation(PreparationError),
 
     #[error(transparent)]
-    Plan(#[from] PlanError),
+    Plan(PlanError),
 
     /// The Plan reads something the admitted Features and the source do not
     /// provide. `refused` names any refused Feature the failure points at.
@@ -114,6 +67,19 @@ pub enum MetaFrameError {
 
     #[error("Plan source {actual} differs from expected Dataset {expected}")]
     SourceMismatch { expected: String, actual: String },
+}
+
+impl From<PlanError> for MetaFrameError {
+    fn from(error: PlanError) -> Self {
+        match error {
+            PlanError::SourceMismatch { expected, actual } => {
+                Self::SourceMismatch { expected, actual }
+            }
+            PlanError::Inference { step, reason } => Self::InvalidInference { step, reason },
+            PlanError::Unresolved { reason, refused } => Self::Unresolved { reason, refused },
+            other => Self::Plan(other),
+        }
+    }
 }
 
 impl From<PlanPreparationError> for MetaFrameError {
@@ -134,26 +100,12 @@ impl From<PlanPreparationError> for MetaFrameError {
     }
 }
 
-/// The checked ground of one Plan inference in a materialized stage.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InferenceRecord {
-    pub premise: String,
-    pub output: String,
-    pub attribute: String,
-    pub specific_sort: String,
-    pub general_sort: String,
-    pub taxonomy_fingerprint: String,
-}
-
-/// The enclosing stage: a prepared Model with its Features and the Plan that
-/// controls their execution. MetaFrame retains the stage and its receipts.
+/// A prepared Model with its Features and the Plan that controls their execution.
 #[derive(Debug, Clone)]
 pub struct MetaFrame {
     essence: ModelEssence,
     plan: Plan,
-    lineage: Vec<StageRecord>,
-    // A fit informs the Model. Its output need not be the next input.
-    last_fit: Option<Arc<StageRecord>>,
+    pub(in crate::collections::dataset) history: History,
     // An explicit prediction requires its own admission and all its providers.
     // A same-named input cannot substitute for a refused Feature.
     required_prediction: Option<String>,
@@ -214,8 +166,7 @@ impl MetaFrame {
     pub(super) fn trial_frame(&self, essence: ModelEssence) -> Result<Self, MetaFrameError> {
         let mut trial = Self::from_essence(essence, self.plan.clone())?;
         trial.schema = self.schema.clone();
-        trial.lineage = self.lineage.clone();
-        trial.last_fit = self.last_fit.clone();
+        trial.history = self.history.clone();
         Ok(trial)
     }
 
@@ -223,8 +174,7 @@ impl MetaFrame {
         Self {
             essence: prepared.essence,
             plan: prepared.plan,
-            lineage: Vec::new(),
-            last_fit: None,
+            history: History::default(),
             required_prediction: None,
             schema: None,
             dependencies: prepared.dependencies,
@@ -266,8 +216,8 @@ impl MetaFrame {
         self
     }
 
-    /// Say what the Model's seed asserts of the rows ([`SeedForce`]). Box 1 runs again, so the order of the
-    /// builder calls does not matter.
+    /// Set what the Model's seed asserts of the rows ([`SeedForce`]). Plan repeats
+    /// preparation so the builder calls can occur in either order.
     pub fn with_seed_force(mut self, force: SeedForce) -> Self {
         let schema = self.schema.clone();
         self.reprepare(schema.as_ref(), force);
@@ -279,8 +229,8 @@ impl MetaFrame {
         self.essence.seed_force
     }
 
-    /// Box 1 again under `schema` and `force`, so a mark the faculty cannot disclose is not folded into the essence
-    /// and cannot poison the marks that are appropriate.
+    /// Reconsider the marks under `schema` and `force`. Only appropriate marks
+    /// can contribute to the accumulated essence.
     fn reprepare(&mut self, schema: Option<&MeaningSchema>, force: SeedForce) {
         if let Ok(prepared) = self.plan.reprepare_essence(&self.essence, schema, force) {
             self.essence = prepared;
@@ -309,10 +259,15 @@ impl MetaFrame {
         &self.essence.spec.id.0
     }
 
-    /// The stages that produced this MetaFrame's source, oldest first. Empty for
-    /// a MetaFrame built over a source that is not itself an expanded MetaFrame.
-    pub fn lineage(&self) -> &[StageRecord] {
-        &self.lineage
+    /// Proposed Features in dependency order, available before Preview or Fit.
+    /// Providers precede readers. Admission can still refuse a definition.
+    pub fn dependency_order(&self) -> Vec<&str> {
+        let features = &self.essence().features;
+        self.dependencies()
+            .order()
+            .into_iter()
+            .filter_map(|index| features[index].feature.name())
+            .collect()
     }
 
     /// Run the complete Model–Feature–Plan stage on an explicit BaseFrame.
@@ -321,12 +276,19 @@ impl MetaFrame {
     pub fn process(&self, base: &BaseFrame) -> Result<MetaFrameMaterialization, MetaFrameError> {
         let mut bound = self.clone();
         bound.plan.bind_base(base);
-        if let Some(previous) = bound.lineage.last() {
-            if previous.end != base.fingerprint() {
-                bound.lineage.clear();
-            }
-        }
+        bound.history.bind(base);
         bound.materialize(&PlanEnv::new(), EvalMode::Fit)
+    }
+
+    pub(in crate::collections::dataset) fn check_admission(
+        &self,
+        seed: Option<&str>,
+        admission: &Admission,
+    ) -> Result<(), MetaFrameError> {
+        for name in self.required_prediction.as_deref().into_iter().chain(seed) {
+            self.check_feature_admission(name, admission)?;
+        }
+        Ok(())
     }
 
     fn check_feature_admission(&self, name: &str, admission: &Admission) -> Result<(), MetaFrameError> {
@@ -356,11 +318,7 @@ impl MetaFrame {
     /// An optional mark entailed by the new seed becomes necessary and can
     /// constrain subsequent predictions. Unmarked Features add no new seed.
     pub fn fit(&self, base: &BaseFrame) -> Result<Self, MetaFrameError> {
-        let mut stage = self.process(base)?;
-        let record = stage
-            .history
-            .pop()
-            .expect("a materialization records its stage");
+        let record = self.process(base)?.into_record();
         let mut fitted = self.clone();
         if fitted.essence.seed != record.essence {
             fitted.essence.seed_feature = None;
@@ -370,21 +328,15 @@ impl MetaFrame {
             .plan
             .reprepare_essence(&fitted.essence, fitted.schema(), fitted.seed_force())
             .map_err(MetaFrameError::Preparation)?;
-        fitted.last_fit = Some(Arc::new(record));
+        fitted.history.remember_fit(record);
         Ok(fitted)
-    }
-
-    /// The most recent fit's in-memory evidence, including refused Features.
-    /// This is separate from the contiguous source history in [`Self::lineage`].
-    pub fn last_fit(&self) -> Option<&StageRecord> {
-        self.last_fit.as_deref()
     }
 
     /// MF → BF. Apply the current Model without revising it. The returned
     /// BaseFrame retains Node, Link and Path. Use [`Self::process`] instead
     /// when the caller also needs the admission and judgment reports.
     pub fn predict(&self, base: &BaseFrame) -> Result<BaseFrame, MetaFrameError> {
-        Ok(self.process(base)?.base)
+        Ok(Plan::predict(self, base)?.into_base())
     }
 
     /// Names offered to this stage, including Features later refused. These
@@ -392,357 +344,11 @@ impl MetaFrame {
     pub fn feature_anchors(&self) -> &[String] {
         &self.plan.synthesis().feature_anchors
     }
-
-    /// Execute the MetaFrame into its expanded form.
-    ///
-    /// Delegate the stage to Plan, then retain its appearance and receipts.
-    /// A Plan that reads a column no admitted Feature provides fails with the
-    /// refused Feature named when there is one.
-    pub fn materialize(
-        &self,
-        env: &PlanEnv,
-        mode: EvalMode,
-    ) -> Result<MetaFrameMaterialization, MetaFrameError> {
-        self.materialize_over(env, mode, None)
-    }
-
-    pub(crate) fn materialize_over(
-        &self,
-        env: &PlanEnv,
-        mode: EvalMode,
-        expected_source: Option<&str>,
-    ) -> Result<MetaFrameMaterialization, MetaFrameError> {
-        let mut seed_name = None;
-        if let Some(id) = self.essence.seed_feature.as_deref() {
-            let invalid = |reason| MetaFrameError::InvalidSeed { feature: id.into(), reason };
-            let source = self.essence.features.iter()
-                .find(|f| f.feature.binding_id() == Some(id))
-                .ok_or_else(|| invalid("missing Feature".into()))?;
-            let mark = source.featstruct.as_ref()
-                .filter(|mark| Some(*mark) == self.essence.seed.as_ref())
-                .ok_or_else(|| invalid("missing or changed FeatStruct".into()))?;
-            if let Some(form) = self.schema() {
-                if let Some(issue) = form.check(mark).first() {
-                    return Err(invalid(issue.to_string()));
-                }
-            }
-            seed_name = source.feature.name();
-        }
-        let stage = self
-            .plan
-            .evaluate(
-                &self.essence,
-                self.schema.as_ref(),
-                env,
-                mode,
-                expected_source,
-            )
-            .map_err(|error| match error {
-                PlannerError::SourceMismatch { expected, actual } => {
-                    MetaFrameError::SourceMismatch { expected, actual }
-                }
-                PlannerError::Inference { step, reason } => {
-                    MetaFrameError::InvalidInference { step, reason }
-                }
-                PlannerError::Unresolved { reason, refused } => {
-                    MetaFrameError::Unresolved { reason, refused }
-                }
-                PlannerError::Plan(error) => MetaFrameError::Plan(error),
-            })?;
-        for name in self.required_prediction.as_deref().into_iter().chain(seed_name) {
-            self.check_feature_admission(name, &stage.admission)?;
-        }
-        let mut history = self.lineage.clone();
-        history.push(StageRecord {
-            model: self.model_anchor().to_string(),
-            plan: self.plan.name().map(str::to_string),
-            admission: stage.admission,
-            image: stage.image,
-            rows: stage.base.row_count(),
-            columns: stage.base.column_names(),
-            beginning: stage.beginning,
-            end: stage.end,
-            essence: stage.evidenced_essence,
-            seed_input: stage.seed_input,
-            inferences: stage
-                .inferences
-                .into_iter()
-                .map(|inference| InferenceRecord {
-                    premise: inference.premise,
-                    output: inference.output,
-                    attribute: inference.attribute,
-                    specific_sort: inference.specific_sort,
-                    general_sort: inference.general_sort,
-                    taxonomy_fingerprint: inference.taxonomy_fingerprint,
-                })
-                .collect(),
-        });
-        Ok(MetaFrameMaterialization {
-            meta_frame: self.clone(),
-            source_fingerprint: stage.source_fingerprint,
-            appearance: stage.appearance,
-            mode,
-            history,
-            base: stage.base,
-            realized: stage.realized,
-            judgment_report: stage.judgment_report,
-        })
-    }
-}
-
-/// The record one stage leaves behind: which Model ran, what it admitted and
-/// refused, the image it realized, and the shape of the appearance it produced.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StageRecord {
-    pub model: String,
-    pub plan: Option<String>,
-    pub admission: Admission,
-    pub image: OntologyDataFrameImage,
-    pub rows: usize,
-    pub columns: Vec<String>,
-    /// The Beginning of the dyad: the fingerprint of the source this stage started
-    /// from. It equals the previous stage's `end`, by construction in memory and by
-    /// check on disk.
-    pub beginning: String,
-    /// The End of the dyad: the fingerprint of the appearance this stage concluded.
-    pub end: String,
-    /// The essence this stage's doing evidenced: the seed unified with the marks
-    /// of the Features that were executed. A mark whose Feature was refused is not
-    /// evidenced, so it does not persist.
-    pub essence: Option<FeatStruct>,
-    /// The Model's seed checked against the Model's **input**, the source before any Feature or Plan ran (`None` if
-    /// the Model has no seed). Recorded here so that a Plan cannot make a counterexample disappear from the
-    /// Model's record by filtering its row or dropping its column. In memory only: not yet written to `.frame/`.
-    pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
-    /// The taxonomy grounds of Plan inferences validated for this stage.
-    pub inferences: Vec<InferenceRecord>,
-}
-
-/// The expanded MetaFrame: the DataFrame appearance together with everything
-/// that determined it. This is the identity-in-difference LogicFrame returns:
-/// neither side is discarded.
-#[derive(Debug, Clone)]
-pub struct MetaFrameMaterialization {
-    /// Full Plan input, even when the appearance was limited by Preview.
-    pub(crate) source_fingerprint: String,
-    meta_frame: MetaFrame,
-    appearance: Dataset,
-    mode: EvalMode,
-    history: Vec<StageRecord>,
-    base: BaseFrame,
-    realized: Option<RealizedMeanings>,
-    judgment_report: JudgmentReport,
-}
-
-impl MetaFrameMaterialization {
-    /// The Planner's final analysis of this stage's judgments.
-    pub fn judgments(&self) -> JudgmentReport {
-        self.judgment_report.clone()
-    }
-
-    /// One row judgment with its admission, observed agreement, conflicts, and
-    /// the Model's standing on the same stage.
-    pub fn judgment_warrant(&self, feature: &str) -> Result<JudgmentWarrant<'_>, String> {
-        self.judgment_report.warrant(
-            &self.meta_frame.essence.spec,
-            self.meta_frame.schema(),
-            feature,
-            self.mode,
-        )
-    }
-
-    pub fn meta_frame(&self) -> &MetaFrame {
-        &self.meta_frame
-    }
-
-    /// The promises the data does not keep. An admitted Feature whose mark says a sort for
-    /// a column it added (under the Model's Form) promises the column holds that sort or
-    /// below; this reads the column and reports the values that are not. Typed edges check
-    /// the promises against what readers require before anything runs; this is the Valuation
-    /// holding the provider to its word afterwards.
-    pub fn broken_promises(&self) -> Vec<BrokenPromise> {
-        Plan::broken_promises(
-            self.meta_frame.essence(),
-            self.meta_frame.schema(),
-            self.admission(),
-            self.base.node(),
-        )
-    }
-
-    pub fn appearance(&self) -> &Dataset {
-        &self.appearance
-    }
-
-    pub fn mode(&self) -> EvalMode {
-        self.mode
-    }
-
-    /// The Valuation: the meanings the appearance actually realizes for the Model's
-    /// schema (the Arthas), when the Model has one.
-    pub fn valuation(&self) -> Option<&RealizedMeanings> {
-        self.realized.as_ref()
-    }
-
-    /// The realized meanings the schema does not license: the Valuation failing
-    /// the Form. Empty when they agree, or when the Model has no schema.
-    pub fn valuation_violations(&self) -> Vec<Inappropriate> {
-        match (self.meta_frame.schema(), &self.realized) {
-            (Some(schema), Some(realized)) => schema.violations_of(realized),
-            _ => Vec::new(),
-        }
-    }
-
-    /// This stage's record: the last entry of [`Self::history`].
-    fn stage(&self) -> &StageRecord {
-        self.history
-            .last()
-            .expect("a materialization always records its own stage")
-    }
-
-    /// What this stage admitted and refused.
-    pub fn admission(&self) -> &Admission {
-        &self.stage().admission
-    }
-
-    /// The admitted row judgment and its Form in this materialized stage.
-    pub fn admitted_row_judgment(&self, feature: &str) -> Result<AdmittedRowJudgment<'_>, String> {
-        Plan::admitted_row_judgment(
-            self.meta_frame.essence(),
-            self.meta_frame.schema(),
-            self.admission().admitted(),
-            feature,
-        )
-    }
-
-    /// The Box 3 image: the Model's account of what it committed to, refusals
-    /// included, as DataFrame-shaped tables.
-    pub fn image(&self) -> &OntologyDataFrameImage {
-        &self.stage().image
-    }
-
-    /// Every stage that led here, oldest first, ending with this one.
-    pub fn history(&self) -> &[StageRecord] {
-        &self.history
-    }
-
-    /// True when every stage began from what the one before it produced: the End of
-    /// each is the Beginning of the next.
-    pub fn history_is_continuous(&self) -> bool {
-        self.history
-            .windows(2)
-            .all(|pair| pair[1].beginning == pair[0].end)
-    }
-
-    /// The Persistent Model of this stage: the Model and the essence its doing
-    /// evidenced.
-    pub fn persistent_model(&self) -> Model {
-        Model {
-            spec: self.meta_frame.essence().spec.clone(),
-            schema: self.meta_frame.schema().cloned(),
-            essence: self.stage().essence.clone(),
-            seed_force: self.meta_frame.seed_force(),
-        }
-    }
-
-    /// The closure step, `Plan(MetaFrame) -> MetaFrame'`: this appearance becomes
-    /// the source of the next MetaFrame, which carries every stage so far, and the
-    /// next Model begins from the essence this stage evidenced (the Return).
-    ///
-    /// `plan` composes the next Plan over that source. The next Model's Features
-    /// may read any column this appearance kept, including columns earlier
-    /// Features added, and they must be consistent with the carried essence; they
-    /// cannot read what an earlier Plan dropped. Use [`Self::then_from`] to begin
-    /// from a different essence.
-    pub fn then(
-        &self,
-        spec: ModelSpec,
-        marks: Vec<JudgmentInput>,
-        plan: impl FnOnce(Plan) -> Plan,
-    ) -> Result<MetaFrame, MetaFrameError> {
-        self.then_from(spec, self.stage().essence.clone(), marks, plan)
-    }
-
-    /// Like [`Self::then`], but the next Model begins from `seed` instead of the
-    /// essence this stage evidenced.
-    pub fn then_from(
-        &self,
-        spec: ModelSpec,
-        seed: Option<FeatStruct>,
-        marks: Vec<JudgmentInput>,
-        plan: impl FnOnce(Plan) -> Plan,
-    ) -> Result<MetaFrame, MetaFrameError> {
-        let source = Plan::from_dataset(self.appearance.clone());
-        let mut next = MetaFrame::build(spec, seed, marks, plan(source))?
-            .with_seed_force(self.meta_frame.seed_force());
-        next.lineage = self.history.clone();
-        Ok(match self.meta_frame.schema() {
-            Some(schema) => next.with_schema(schema.clone()),
-            None => next,
-        })
-    }
-
-    /// Every refusal across every stage as one BaseFrame with columns `stage`
-    /// (index into [`Self::history`]), `model`, `feature`, `reason`, `ground`.
-    pub fn history_refusals_frame(&self) -> Result<BaseFrame, FrameError> {
-        Admission::history_refusals_frame(
-            self.history.iter().map(|stage| (stage.model.as_str(), &stage.admission)),
-        )
-    }
-
-    /// The Base this stage left: what appeared, the Features' deferred computation of the
-    /// source, and the plan as lowered.
-    pub fn base(&self) -> BaseFrame {
-        self.base_ref().clone()
-    }
-
-    /// Keep this stage's evaluated graph Link rows with its deferred computation.
-    /// The computation must supply string Link IDs and endpoints.
-    pub fn materialize_link_column(&mut self) -> PolarsResult<()> {
-        self.base.materialize_link_column()
-    }
-
-    /// Save one matched walk with this stage's BaseFrame Path.
-    pub fn add_path_walk(
-        &mut self,
-        walk: crate::collections::dataset::path::walk::PathWalk,
-    ) -> Result<(), crate::collections::dataset::core::frame::FrameError> {
-        self.base.add_walk(walk)
-    }
-
-    pub(crate) fn base_ref(&self) -> &BaseFrame {
-        &self.base
-    }
-
-    /// The Polars plan as lowered: the admitted Features, then the Plan.
-    pub fn lowered(&self) -> &GDSPlan {
-        self.base.plan()
-    }
-
-    /// The same plan after Polars' optimizer. Its output schema is the
-    /// appearance's: optimization changes how the result is computed, not what
-    /// it is.
-    pub fn optimized(&self) -> PolarsResult<GDSIrPlan> {
-        self.base.path().optimized()
-    }
-
-    /// Report the relations established by this stage's admission. For the
-    /// order before execution, use [`MetaFrame::dependency_order`].
-    /// The Model conditions every Feature, and
-    /// each admitted Feature projects toward the Plan. A refused Feature is
-    /// conditioned but never reaches the Plan.
-    pub fn mediation(&self) -> RationalMediatingFrame {
-        self.meta_frame
-            .plan()
-            .mediation(self.meta_frame.essence(), self.admission())
-    }
-
-    pub fn into_parts(self) -> (Dataset, MetaFrame) {
-        (self.appearance, self.meta_frame)
-    }
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::collections::dataset::{core::stage::BrokenPromise, model::Inappropriate, Dataset};
     use crate::collections::dataframe::GDSDataFrame;
     use crate::collections::dataframe::pl::DataFrame;
     use crate::collections::dataset::core::taxonomy::Compatibility;
@@ -1412,7 +1018,7 @@ mod tests {
         .with_schema(tagger())
         .with_seed_force(SeedForce::Focus);
 
-        let fitted = model.fit(&training).unwrap();
+        let fitted = Plan::fit(&model, &training).unwrap();
         let receipt = fitted.last_fit().unwrap();
         assert_eq!(receipt.beginning, training.fingerprint());
         assert_eq!(receipt.plan.as_deref(), Some("scores"));
@@ -1448,7 +1054,8 @@ mod tests {
         );
         assert_eq!(unseen.row_count(), 2);
         assert_eq!(fitted.last_fit().unwrap().beginning, training.fingerprint());
-        let inspection = fitted.process(&unseen).unwrap();
+        let inspection = Plan::predict(&fitted, &unseen).unwrap();
+        assert_eq!(inspection.meta_frame().last_fit(), Some(receipt));
         assert_eq!(inspection.base().fingerprint(), predicted.fingerprint());
         assert_eq!(inspection.history().len(), 1);
         assert_eq!(inspection.history()[0].beginning, unseen.fingerprint());
@@ -1575,8 +1182,8 @@ mod tests {
         .materialize(&PlanEnv::new(), EvalMode::Fit)
         .expect("stage one");
 
-        // Box 1 believed the mark, but the Feature could not be executed, so
-        // nothing evidenced it: the function makes the own-character evident.
+        // Preparation accepted the mark. The Feature could not run, so the
+        // stage has no evidence for carrying the mark forward.
         assert_eq!(
             one.meta_frame().essence().accumulated,
             Some(parsed("[pos='verb']"))

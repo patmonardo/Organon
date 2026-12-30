@@ -1,16 +1,154 @@
-//! Stage history of FeatStructs and input evidence. Declared Features
-//! live in mf/feature. Keep only values that cannot be read from their marks:
-//! the incoming FeatStruct from a previous fit and a changed, unified result.
+//! History connects successive appearances and retains the evidence of a Fit.
+//! A Fit may use a different population from the next prediction. Only a
+//! continuation over the previous output inherits its sequence of records.
+//!
+//! FrameFolder saves the Image separately. SeedFrames stores input evidence,
+//! a carried Seed and any changed result under `history/seed`. A named Seed
+//! is read directly from the Feature referenced by the Model.
 
-use super::{FeatStruct, FeatStructFrames};
+use super::stage::MetaFrameMaterialization;
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::{
     base_frame::BaseFrame,
     core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema},
     core::table::Table,
-    meta_frame::MetaFrameMaterialization,
-    model::{Evidence, OutsideSeed, SeedCheck, SeedForce, SeedReadError, UnknownSeed},
+    feature::{FeatStruct, FeatStructFrames, FeatureFrames},
+    lab::compile::OntologyDataFrameImage,
+    meta_frame::{MetaFrame, MetaFrameError},
+    model::{Evidence, ModelSpec, OutsideSeed, SeedCheck, SeedForce, SeedReadError, UnknownSeed},
+    plan::{Admission, JudgmentInput, Plan},
 };
+use std::sync::Arc;
+
+/// The checked ground of one Plan inference in a materialized stage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct InferenceRecord {
+    pub premise: String,
+    pub output: String,
+    pub attribute: String,
+    pub specific_sort: String,
+    pub general_sort: String,
+    pub taxonomy_fingerprint: String,
+}
+
+/// The record one stage leaves behind: which Model ran, what it admitted and
+/// refused, the image it realized, and the shape of the appearance it produced.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StageRecord {
+    pub model: String,
+    pub plan: Option<String>,
+    pub admission: Admission,
+    pub image: OntologyDataFrameImage,
+    pub rows: usize,
+    pub columns: Vec<String>,
+    /// The Beginning of the dyad: the fingerprint of the source this stage started
+    /// from. It equals the previous stage's `end`, by construction in memory and by
+    /// check on disk.
+    pub beginning: String,
+    /// The End of the dyad: the fingerprint of the appearance this stage concluded.
+    pub end: String,
+    /// The essence this stage's doing evidenced: the seed unified with the marks
+    /// of the Features that were executed. A mark whose Feature was refused is not
+    /// evidenced, so it does not persist.
+    pub essence: Option<FeatStruct>,
+    /// Check the Seed on the input before a filter can hide counterexamples.
+    pub seed_input: Option<Result<SeedCheck, SeedReadError>>,
+    /// The taxonomy grounds of Plan inferences validated for this stage.
+    pub inferences: Vec<InferenceRecord>,
+}
+
+#[derive(Debug, Clone, Default)]
+pub(in crate::collections::dataset) struct History {
+    lineage: Vec<StageRecord>,
+    last_fit: Option<Arc<StageRecord>>,
+}
+
+impl History {
+    pub(in crate::collections::dataset) fn bind(&mut self, base: &BaseFrame) {
+        if self
+            .lineage
+            .last()
+            .is_some_and(|previous| previous.end != base.fingerprint())
+        {
+            self.lineage.clear();
+        }
+    }
+
+    pub(in crate::collections::dataset) fn remember_fit(&mut self, record: StageRecord) {
+        self.last_fit = Some(Arc::new(record));
+    }
+}
+
+impl MetaFrame {
+    /// The stages that produced this MetaFrame's source, oldest first. Empty for
+    /// a MetaFrame built over a source that is not itself an expanded MetaFrame.
+    pub fn lineage(&self) -> &[StageRecord] {
+        &self.history.lineage
+    }
+
+    /// The most recent fit's in-memory evidence, including refused Features.
+    /// This is separate from the contiguous source history in [`Self::lineage`].
+    pub fn last_fit(&self) -> Option<&StageRecord> {
+        self.history.last_fit.as_deref()
+    }
+}
+
+impl MetaFrameMaterialization {
+    /// True when every stage began from what the one before it produced: the End of
+    /// each is the Beginning of the next.
+    pub fn history_is_continuous(&self) -> bool {
+        self.history()
+            .windows(2)
+            .all(|pair| pair[1].beginning == pair[0].end)
+    }
+
+    /// The closure step, `Plan(MetaFrame) -> MetaFrame'`: this appearance becomes
+    /// the source of the next MetaFrame, which carries every stage so far, and the
+    /// next Model begins from the essence this stage evidenced (the Return).
+    ///
+    /// `plan` composes the next Plan over that source. The next Model's Features
+    /// may read any column this appearance kept, including columns earlier
+    /// Features added, and they must be consistent with the carried essence; they
+    /// cannot read what an earlier Plan dropped. Use [`Self::then_from`] to begin
+    /// from a different essence.
+    pub fn then(
+        &self,
+        spec: ModelSpec,
+        marks: Vec<JudgmentInput>,
+        plan: impl FnOnce(Plan) -> Plan,
+    ) -> Result<MetaFrame, MetaFrameError> {
+        self.then_from(spec, self.stage().essence.clone(), marks, plan)
+    }
+
+    /// Like [`Self::then`], but the next Model begins from `seed` instead of the
+    /// essence this stage evidenced.
+    pub fn then_from(
+        &self,
+        spec: ModelSpec,
+        seed: Option<FeatStruct>,
+        marks: Vec<JudgmentInput>,
+        plan: impl FnOnce(Plan) -> Plan,
+    ) -> Result<MetaFrame, MetaFrameError> {
+        let source = Plan::from_dataset(self.appearance().clone());
+        let mut next = MetaFrame::build(spec, seed, marks, plan(source))?
+            .with_seed_force(self.meta_frame().seed_force());
+        next.history.lineage = self.history().to_vec();
+        Ok(match self.meta_frame().schema() {
+            Some(schema) => next.with_schema(schema.clone()),
+            None => next,
+        })
+    }
+
+    /// Every refusal across every stage as one BaseFrame with columns `stage`
+    /// (index into [`Self::history`]), `model`, `feature`, `reason`, `ground`.
+    pub fn history_refusals_frame(&self) -> Result<BaseFrame, FrameError> {
+        Admission::history_refusals_frame(
+            self.history()
+                .iter()
+                .map(|stage| (stage.model.as_str(), &stage.admission)),
+        )
+    }
+}
 
 const FEATSTRUCT_NODES: &str = "featstruct_nodes";
 const FEATSTRUCT_EDGES: &str = "featstruct_edges";
@@ -24,7 +162,7 @@ const CARRIED: &str = "carried";
 const RESULT: &str = "result";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(crate) struct SeedFrames {
+pub(super) struct SeedFrames {
     // A named binding supplies its own force. Otherwise preserve the Plan's
     // force for replay and continuation, including stages with no input mark.
     pub fallback_force: Option<SeedForce>,
@@ -38,7 +176,7 @@ impl SeedFrames {
     pub fn resolve(
         &self,
         model: &crate::collections::dataset::model::ModelRecord,
-        features: &super::FeatureFrames,
+        features: &FeatureFrames,
     ) -> Result<(Option<FeatStruct>, SeedForce), FrameError> {
         let mark = model.resolve_seed(features)?;
         match (model.seed_feature(), self.fallback_force) {
@@ -52,7 +190,7 @@ impl SeedFrames {
 
     pub fn of(stage: &MetaFrameMaterialization) -> Self {
         let prepared = stage.meta_frame().essence();
-        let record = stage.history().last().expect("materialized stage");
+        let record = stage.stage();
         let named = prepared.seed_feature.is_some();
         Self {
             fallback_force: (!named).then_some(prepared.seed_force),

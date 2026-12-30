@@ -1,7 +1,7 @@
-//! The Planner's analysis of judgments after its Base plan executes.
+//! Plan analyzes judgments after the Base plan executes.
 //!
-//! The Planner controls Feature execution, inference, download, and the
-//! resulting judgments. MetaFrame retains the report as the stage post-mortem.
+//! Plan controls Feature execution, inference and download.
+//! MetaFrame retains the resulting judgment report.
 //!
 //! A Feature whose mark is [`Subject::Row`] is a *test* applied to each row ("this row's kind is a mammal").
 //! This reports, for each such Feature: whether the Model could admit it (with the ground if not), and, if it
@@ -24,7 +24,7 @@ use crate::collections::dataset::model::seed::{
 };
 use crate::collections::dataset::Dataset;
 
-use super::{Admission, EvalMode, PlannerResult, RefusalReason};
+use super::{Admission, EvalMode, PlanResult, RefusalReason};
 
 /// Whether the Model admitted the judgment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -157,7 +157,7 @@ pub struct ModelTension {
     pub ground: String,
 }
 
-/// The Planner's post-execution analysis, retained by the MetaFrame.
+/// The Plan's post-execution analysis, retained by the MetaFrame.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct JudgmentReport {
     /// The Model's seed against the rows, when the Model has one.
@@ -221,7 +221,7 @@ impl Default for ModelStanding {
     }
 }
 
-impl PlannerResult {
+impl PlanResult {
     /// The Model's seed against the Model's input (as recorded when the stage ran) and, separately, against the
     /// appearance, by its force. `None` if the Model has no seed.
     fn seed_standing(

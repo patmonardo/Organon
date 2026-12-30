@@ -5,9 +5,12 @@ Agent and Logic. The target is **conceptual validity**. A caller should be
 able to establish which data answered a question, what the answer warrants,
 and why it was used in a subsequent judgment.
 
+The Rust walkthroughs below link to the archived examples. For runnable
+checks in this checkout, see the [Frame integration tests](../tests/oculus_frames.rs).
+
 ## Start with the tables
 
-The [shipment study](../examples/dataset_oculus_shipments.rs) follows two
+The [shipment study](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_oculus_shipments.rs) follows two
 ordinary DataFrames through a network query and a planning decision. One
 table records deliveries. The other gives each depot's receiving limit.
 Direction matters because the applicable limit belongs to the destination.
@@ -29,6 +32,9 @@ There are two senses of Plan here. BaseFrame's Path retains a computational
 plan that Polars can replay. MetaFrame's Plan expresses what to do with
 the Features that pass admission. In the study, the former retains the
 joins that identify the receiver, and the latter selects excess deliveries.
+
+[Plan and MetaFrame](PLAN.md) traces a stage from the Frame into the Plan
+and back, including admission, Fit and Predict, and the saved declaration.
 
 The dependency order is available as soon as the MetaFrame is prepared.
 The [mediation report](../src/collections/dataset/plan/mediator.rs) records
@@ -58,7 +64,7 @@ chooses how to compose them and where to stop.
 That last question reverses the direction of the first application.
 The [Frame tests](../tests/oculus_frames.rs) follow
 `LogicFrame → Dyad → BaseFrame` in memory. The
-[Logic example](../examples/dataset_lf_logic_gql.rs) also follows proof
+[Logic example](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_lf_logic_gql.rs) also follows proof
 attempts back to their premises, live and after reopening. Reading a proof
 and checking it again are separate operations.
 
@@ -129,12 +135,12 @@ When a caller **does** want dependence, it can supply the query result
 to `Plan::from_base`. The [integration tests](../tests/oculus_frames.rs)
 replay the resulting Path all the way back through the original join.
 For a judgment grounded in a Corpus, `LogicFrame::open` takes the prepared
-MetaFrame and [checks the source before Preview or Fit](../src/collections/dataset/plan/stage.rs#L119-L135).
+MetaFrame and [checks the source before Preview or Fit](../src/collections/dataset/core/stage.rs#L235-L253).
 The caller can go directly to that operation without a preliminary SML run.
 
 Two similar names describe different operations.
 `OculusHandle::mediate` dispatches a Concept request.
-[`MetaFrameMaterialization::mediation`](../src/collections/dataset/plan/mediator.rs)
+[`MetaFrameMaterialization::mediation`](../src/collections/dataset/core/stage.rs#L542)
 reports the relations established by an already completed admission.
 
 ### Shell Analytics over native Objects
@@ -315,7 +321,7 @@ if the context is absent. Only the supplied `values` feed the Plan.
    inappropriate. This isolates the effect of the schema change even
    when the reader has edited a Feature. No shared Model is overwritten.
 
-In [Doctrine 038](../examples/dataset_mf_feature_dag.rs), the Rust study
+In [Doctrine 038](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_mf_feature_dag.rs), the Rust study
 declares the Features once. For each change of mark, its recording carries
 a proposal and the evidence from the native fit. The Dashboard selects a
 case and sends only its proposal through the Form. The live fit derives its
@@ -329,7 +335,7 @@ they count occurrences or measure seconds. The Model supplies that
 determination. The Plan can then say why a proposed Feature conflicts
 with it. In turn, the Model, Features and Plan of a realized stage can be
 read as a graph through
-[`stage_sources`](../src/collections/dataset/meta_frame/inspection.rs).
+[`stage_sources`](../src/collections/dataset/core/stage.rs#L718).
 Doctrine 038 retains its recorded provider graph. The [GQL designer](../../model/workbench/app/view/stage-designer.tsx)
 queries the current Model through the reverse composition.
 
@@ -378,7 +384,7 @@ The driver checks reconstruction and supplies its named graph interpretation.
 [Statement::run_base](../src/collections/dataset/base_frame/statement.rs)
 passes the bound query to `BaseFrame::gql`, which retains Node, Link and Path.
 These reads can run independently of Shell and Oculus. A caller needing
-individual match witnesses can also use the [Runner with provenance](../examples/dataset_bf_path_gql_scope.rs).
+individual match witnesses can also use the [Runner with provenance](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_bf_path_gql_scope.rs).
 
 The stage view already makes a concrete selection across Components. It uses
 Corpus `layer_form`, Language `judgment_values` and Logic `proof_evidence`.
@@ -390,7 +396,7 @@ operations.
 
 ### What comes back when we read a Feature?
 
-In the [Feature walkthrough](../examples/dataset_mf_feature_frames.rs),
+In the [Feature walkthrough](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_mf_feature_frames.rs),
 `chars` counts characters and `long` tests whether the count exceeds seven.
 Follow `long` through three questions about the same computation.
 
@@ -398,18 +404,18 @@ Follow `long` through three questions about the same computation.
 | --- | --- | --- |
 | What did the calculation yield? | BaseFrame’s Node, while the column is present | `false` for “concept” and `true` for “judgment” |
 | What did the Plan admit, and on what did it depend? | [FeatureFrames](../src/collections/dataset/feature/frames.rs) in MetaFrame | A decision record for `long` and the dependency `long → chars` |
-| What expression can we run again? | [FrameFolder::restored](../src/collections/dataset/core/folder.rs#L1525-L1574) reads the lowered plan from BaseFrame’s Path | The expression `chars > 7`, recovered by the admitted Feature’s name |
+| What expression can we run again? | [FrameFolder::restored](../src/collections/dataset/core/folder.rs#L1634) reads the lowered plan from BaseFrame’s Path | The expression `chars > 7`, recovered by the admitted Feature’s name |
 
 The distinction matters most for a **refused** Feature. Its record retains
 the ground of refusal. Restoration selects only admitted Features when
-rebuilding executable work. The [saved stage example](../examples/dataset_mf_gql_saved.rs)
+rebuilding executable work. The [saved stage example](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_mf_gql_saved.rs)
 also shows why inspecting dependencies remains useful after the Plan has
 projected `long` out of the final table.
 
 The [driver contract](../src/collections/dataset/core/frame.rs#L334-L415)
 leaves the meaning of reconstruction to the Component. For Node the driver
 returns a Node. For Feature it returns a collection of records. The caller
-supplies the level separately, and [Folder verification](../src/collections/dataset/core/folder.rs#L1204-L1215)
+supplies the level separately, and [Folder verification](../src/collections/dataset/core/folder.rs#L1268)
 matches level and Component names to drivers again. A question for the
 next design is which of these associations a Component should declare once.
 The current file layout can change independently of that question.
@@ -423,7 +429,7 @@ the Beginning and End of successive Frame instances.
 defines the records and Component obligations. The Folder stores them,
 checks continuity and supports verification and resumption.
 
-Who calls `then`? In the [Oculus example](../examples/dataset_dsl_oculus.rs)
+Who calls `then`? In the [Oculus example](https://github.com/patmonardo/Organon/blob/13978b362c433f50d6fb0ee17be8a9790b94ea55/gds/examples/dataset_dsl_oculus.rs)
 the **workflow plugin** writes the first stage, resumes it, supplies the
 next Model and judgments, calls `then`, saves and verifies. The same
 workflow can enter through the native handle or a bound Shell call.

@@ -6,7 +6,6 @@ mod component;
 mod derived;
 pub mod featstruct;
 mod frames;
-pub(crate) mod seed_frames;
 pub mod mediator;
 pub mod role;
 mod scaffolding;
