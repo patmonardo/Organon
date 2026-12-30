@@ -1,16 +1,15 @@
 //! The common form of the three Frames. See gds/doc/ABSOLUTE-IDEA.md.
 //! A, U and M are positions in a whole, independent of execution order.
-//! The same form articulates Oculus into Frames and one Frame into Drivers.
-
-use std::any::TypeId;
+//! The same form articulates Oculus into Frames, a Frame into Components,
+//! and a Component into Concept, Judgment and Syllogism.
 
 use super::{
-    catalog::FrameComponent,
-    folder::{FrameFolder, FrameFolderError},
-    frame::{ConceptDriver, ConceptFrames, FrameError},
+    frame::{ConceptDriver, FrameError},
     history::SeedFrames,
     ImageFrames,
 };
+// Keep the original declaration paths available to callers.
+pub use super::frame::{ComponentCell, Driver};
 use crate::collections::dataset::{
     corpus::CorpusFrames, feature::FeatureFrames, language::LanguageFrames, link::component::Link,
     logic::LogicFrames, model::ModelFrames, node::component::Node, path::component::Path,
@@ -28,6 +27,28 @@ impl<T> Triad<T> {
     pub fn members(&self) -> [&T; 3] {
         [&self.a, &self.u, &self.m]
     }
+
+    /// Positions within this whole. They impose no order of evaluation.
+    pub fn positions(&self) -> [(&'static str, &T); 3] {
+        [("A", &self.a), ("U", &self.u), ("M", &self.m)]
+    }
+}
+
+/// The third position belongs to the Component in every cell.
+pub const MOMENT_NAMES: [&str; 3] = ["Concept", "Judgment", "Syllogism"];
+
+/// A question within a Component and the local Object Frames to consult.
+/// Several questions may need the same table. Optional tables can be absent.
+#[derive(Debug, Clone, Copy)]
+pub struct Moment {
+    pub question: &'static str,
+    pub tables: &'static [&'static str],
+}
+
+impl Moment {
+    pub const fn new(question: &'static str, tables: &'static [&'static str]) -> Self {
+        Self { question, tables }
+    }
 }
 
 /// One Idea, one Concept. The three Drivers retain their own Object schemas.
@@ -36,43 +57,6 @@ pub struct FrameIdea {
     pub level: &'static str,
     pub name: &'static str,
     pub concept: Triad<Driver>,
-}
-
-/// Bind the catalog and reconstruction operations to the same Rust type.
-/// Only the stable Component name crosses the persistence boundary.
-#[derive(Debug)]
-pub struct Driver {
-    pub component: &'static str,
-    identity: TypeId,
-    describe: fn() -> FrameComponent,
-    pub(crate) read: fn(&FrameFolder, &str, usize) -> Result<ConceptFrames, FrameFolderError>,
-}
-
-impl Driver {
-    /// Ask the Component for its current declaration without opening a Dataset.
-    pub fn schema(&self) -> FrameComponent {
-        (self.describe)()
-    }
-
-    pub(super) const fn of<D: ConceptDriver>() -> Self {
-        Self {
-            component: D::COMPONENT,
-            identity: TypeId::of::<D>(),
-            describe: || FrameComponent {
-                name: D::COMPONENT,
-                spec_table: D::SPEC_TABLE,
-                frame: FrameIdea::of::<D>().map_or("history", |frame| frame.name),
-                required: D::schemas(),
-                optional: D::optional_schemas(),
-                object_index: D::object_frame_index(),
-            },
-            read: |folder, level, stage| {
-                let frames = folder.concept_frames::<D>(level, stage)?;
-                D::from_frames(&frames)?;
-                Ok(frames)
-            },
-        }
-    }
 }
 
 pub static OCULUS: Triad<FrameIdea> = Triad {
@@ -105,41 +89,13 @@ pub static OCULUS: Triad<FrameIdea> = Triad {
     },
 };
 
-impl FrameIdea {
-    /// Recover the same whole from any one of its Drivers. History is outside the triad.
-    pub fn of<D: ConceptDriver>() -> Option<&'static Self> {
-        OCULUS.members().into_iter().find(|idea| {
-            idea.concept
-                .members()
-                .iter()
-                .any(|driver| driver.identity == TypeId::of::<D>())
-        })
-    }
-
-    /// Reconstruct the three contributions to one saved Frame. Each Driver
-    /// checks its Objects. FrameFolder::verify additionally checks history.
-    pub fn read(
-        &self,
-        folder: &FrameFolder,
-        stage: usize,
-    ) -> Result<Triad<ConceptFrames>, FrameFolderError> {
-        folder.instance_of(stage, self.level)?;
-        let [a, u, m] = self.concept.members();
-        Ok(Triad {
-            a: (a.read)(folder, self.level, stage)?,
-            u: (u.read)(folder, self.level, stage)?,
-            m: (m.read)(folder, self.level, stage)?,
-        })
-    }
-}
-
 /// The recorded Image belongs to the stage history, outside the nine Components.
 pub(super) static IMAGE: Driver = Driver::of::<ImageFrames>();
 
 pub(super) static SEED_HISTORY: Driver = Driver::of::<SeedFrames>();
 
 pub(super) fn check_owner<D: ConceptDriver>(level: &str) -> Result<(), FrameError> {
-    let owner = if [IMAGE.identity, SEED_HISTORY.identity].contains(&TypeId::of::<D>()) {
+    let owner = if IMAGE.is::<D>() || SEED_HISTORY.is::<D>() {
         "history"
     } else {
         FrameIdea::of::<D>()
@@ -163,7 +119,7 @@ mod tests {
     fn each_driver_recovers_its_whole_and_its_place() {
         fn check<D: ConceptDriver>(idea: &FrameIdea, driver: &Driver) {
             assert!(std::ptr::eq(FrameIdea::of::<D>().unwrap(), idea));
-            assert_eq!(driver.identity, TypeId::of::<D>());
+            assert!(driver.is::<D>());
             assert_eq!(driver.component, D::COMPONENT);
             let schema = driver.schema();
             assert_eq!(schema.frame, idea.name);

@@ -20,6 +20,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
@@ -100,6 +101,14 @@ impl PlanFrames {
 
 impl ConceptDriver for PlanFrames {
     const COMPONENT: &'static str = "plan";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new("Which Plan and steps were authored?", &[SPEC, STEPS]),
+        u: Moment::new("Which columns and predicates does the Plan select?", &[STEPS, COLUMNS]),
+        m: Moment::new(
+            "Which broader sort follows from each recorded premise?",
+            &[STEPS, INFERENCES],
+        ),
+    });
     const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {

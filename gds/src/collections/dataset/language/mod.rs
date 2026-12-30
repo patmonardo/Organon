@@ -1,7 +1,13 @@
+//! A Structure carries a judgment over documents that can ground a module or interpretation.
+
 pub mod component;
+pub mod concept;
+pub mod judgment;
+pub mod syllogism;
+pub mod frames;
+
 mod feature_parser;
 pub use feature_parser::LanguageReading;
-pub mod frames;
 pub mod grammar;
 pub mod module;
 pub mod parse;

@@ -18,6 +18,8 @@ use super::dependency::{DependencyCycle, FeatureDependencies};
 use crate::collections::dataset::feature::featstruct::FeatStruct;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
 use crate::collections::dataset::feature::Feature;
+// Keep the original Plan input paths for callers.
+pub use crate::collections::dataset::feature::{FeatStructRequirement, JudgmentInput, Subject};
 use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};
 
 /// Modality of a Feature's structural constraint within a Model's commitments.
@@ -162,94 +164,6 @@ pub enum PreparationError {
     /// The seed constraint and a required feature mark could not be unified
     /// and the caller has opted into strict mode (not yet exposed; reserved).
     StrictContradiction { feature_name: Option<String> },
-}
-
-/// Declares whether a feature's mark is required by the model.
-///
-/// Required marks that unify produce [`Modality::Necessary`]; required marks
-/// that fail to unify still produce [`Modality::Impossible`] (we do not abort
-/// preparation — the report records the impossibility).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum FeatStructRequirement {
-    Required,
-    Optional,
-}
-
-/// What a Feature's mark is *about*: the thing the sentence is said of.
-///
-/// This is provisional (see `doc/JUDGMENT-SUBJECT-AND-SCOPE.md`): only the two subjects the diagnostic needs.
-/// A region or the whole frame are not here yet.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Subject {
-    /// The Model. The mark is an assertion about what the Model is, unified in listed order into the Model's
-    /// one accumulated essence. This is the default, and what every mark was before subjects existed.
-    #[default]
-    Model,
-    /// Each row. The mark is the *test* the Feature applies to a row ("this row's kind is a mammal"), so its
-    /// answer varies by row. It is checked against the Model's essence, and is never added to it: two such
-    /// judgments of one attribute (`is_mammal`, `is_fish`) do not conflict by listing order. It is stamped
-    /// [`Modality::Contingent`] when the Model can ask it, and [`Modality::Impossible`] when it contradicts the
-    /// Model's essence (an animal Model cannot be asked whether a row is a plant). Whether two incompatible
-    /// judgments are both true of one row is a question for the data: `MetaFrameMaterialization::judgments`.
-    Row,
-}
-
-/// Input to [`prepare_model`]: a Feature paired with optional structural
-/// content and a declaration of whether the Model requires that content.
-/// The Feature's name is its current address; this input does not define a
-/// reflective Mark or a complete representation of one.
-#[derive(Debug, Clone)]
-pub struct JudgmentInput {
-    pub feature: Feature,
-    /// Partial structural content to check under the Form.
-    pub featstruct: Option<FeatStruct>,
-    pub requirement: FeatStructRequirement,
-    /// What the mark is said of; [`Subject::Model`] unless set.
-    pub subject: Subject,
-    pub provenance: Option<MediatorProvenance>,
-}
-
-impl JudgmentInput {
-    pub fn contingent(feature: Feature) -> Self {
-        Self {
-            feature,
-            featstruct: None,
-            requirement: FeatStructRequirement::Optional,
-            subject: Subject::Model,
-            provenance: None,
-        }
-    }
-
-    pub fn optional(feature: Feature, featstruct: FeatStruct) -> Self {
-        Self {
-            feature,
-            featstruct: Some(featstruct),
-            requirement: FeatStructRequirement::Optional,
-            subject: Subject::Model,
-            provenance: None,
-        }
-    }
-
-    pub fn required(feature: Feature, featstruct: FeatStruct) -> Self {
-        Self {
-            feature,
-            featstruct: Some(featstruct),
-            requirement: FeatStructRequirement::Required,
-            subject: Subject::Model,
-            provenance: None,
-        }
-    }
-
-    /// Apply this Feature's structural constraint to each row ([`Subject::Row`]).
-    pub fn of_each_row(mut self) -> Self {
-        self.subject = Subject::Row;
-        self
-    }
-
-    pub fn with_provenance(mut self, provenance: MediatorProvenance) -> Self {
-        self.provenance = Some(provenance);
-        self
-    }
 }
 
 /// Prepare a Model for Feature execution.

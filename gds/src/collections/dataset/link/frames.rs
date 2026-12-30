@@ -6,6 +6,7 @@
 //! | `properties` | The property table of a materialized LinkColumn, when present. |
 
 use super::{component::Link, data::LinkData, object::LinkColumn};
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::{plan_frame, plan_from};
 use crate::collections::dataset::core::frame::{
@@ -17,6 +18,14 @@ const PROPERTIES: &str = "properties";
 
 impl ConceptDriver for Link {
     const COMPONENT: &'static str = "link";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new("What computation defines this Link?", &[COMPUTATION]),
+        u: Moment::new("Which endpoints does each materialized Link connect?", &[PROPERTIES]),
+        m: Moment::new(
+            "Which Nodes can a traversal reach through these Links?",
+            &[COMPUTATION, PROPERTIES],
+        ),
+    });
 
     fn schemas() -> Vec<FrameSchema> {
         vec![FrameSchema::closed(

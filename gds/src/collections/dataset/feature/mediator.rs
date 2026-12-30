@@ -1,33 +1,11 @@
-//! Binding identifiers, provenance, and the current frame-level relation report.
+//! Mediator bindings, provenance, and the current frame-level relation report.
 //!
 //! `MetaFrameMaterialization::mediation` builds the report from actual Feature
 //! admissions. The remaining stage-specific types here are older vocabulary
 //! and do not control preparation or execution.
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub struct FeatureId(pub String);
-
-impl FeatureId {
-    pub fn new(value: impl Into<String>) -> Self {
-        Self(value.into())
-    }
-
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
-}
-
-impl From<&str> for FeatureId {
-    fn from(value: &str) -> Self {
-        Self(value.to_string())
-    }
-}
-
-impl From<String> for FeatureId {
-    fn from(value: String) -> Self {
-        Self(value)
-    }
-}
+// Original import path for Feature bindings.
+pub use super::concept::FeatureId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum MediatorKind {

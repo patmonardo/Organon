@@ -25,6 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::component::{flatten, kind_name, view_name, FormRows, Model};
 use super::{Meaning, MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView, Relation, SeedForce};
 
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::graph::Graph;
@@ -145,6 +146,17 @@ impl ModelRecord {
 
 impl ConceptDriver for ModelFrames {
     const COMPONENT: &'static str = "model";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new("What meanings does the Form license?", &[SPEC, FORM_ATTRIBUTES]),
+        u: Moment::new(
+            "Which marks are appropriate under the declared attributes and relations?",
+            &[FORM_ATTRIBUTES, FORM_RELATIONS],
+        ),
+        m: Moment::new(
+            "What further marks follow by agreement or subsumption?",
+            &[FORM_ATTRIBUTES, FORM_RELATIONS, FORM_SORTS],
+        ),
+    });
     const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {

@@ -22,8 +22,13 @@ a filesystem layout whose saved stages can be verified and resumed.
 **GraphFrame** is for **GraphDB Object Oriented Analytics**. Its design role is
 to act as a **MultiDrop Super DotFrame client** and to use **Relate** for graph
 database operations. Dataset owns the Logic Execution and its persisted stages.
-`GraphFrame::from_dataset_stage` projects one saved LogicFrame stage into a
-read-only graph of its Pipeline Frames, Components, and Object Frames.
+`GraphFrame::from_dataset_stage` projects the [Concept graph](../src/collections/dataset/README.md#query-the-concept-graph)
+of a saved stage into a read-only graph of its Pipeline Frames, Components,
+local moments and Object Frames. A MetaFrame stage has 18 moments.
+A LogicFrame stage has 27. Follow `FRAME_AXIS`, `COMPONENT_AXIS` or
+`MOMENT_AXIS` between adjacent moments to vary one coordinate at a time.
+Only positions present in the saved stage participate. The graph derives
+these links when opened. They carry no assertion of Plan admission.
 MultiDrop and the Relate backend are design direction.
 
 ## The DotFrame filesystem protocol
@@ -68,10 +73,12 @@ when a LogicFrame stage is supplied.
   carries Corpus, Language, and Logic.
 * A **Component** owns its objects, their persisted schemas, and their
   reconstruction rules. Its `ConceptDriver` supplies those rules.
-* [`core/frame.rs`](../src/collections/dataset/core/frame.rs) supplies the
-  shared protocol. `ConceptFrames` collects a Component's named Object Frames
-  as in-memory BaseFrames. Drivers convert Component state to and from those
-  frames; an Object Frame's table is not itself another Pipeline Frame level.
+* [`core/frame.rs`](../src/collections/dataset/core/frame.rs) defines the
+  Oculus Frame → Component → Concept protocol. Its [driver](../src/collections/dataset/core/frame/driver.rs)
+  resolves the owning Frame and all three moments of a Component. Direct
+  Collect and the Concept graph both use `cell.concept()?`. For a saved
+  stage, `cell.read(&folder, stage)?` returns the Component's named Object
+  Frames as in-memory BaseFrames.
 * [`core/folder.rs`](../src/collections/dataset/core/folder.rs) places the
   Component frames on disk and manages persisted stages, their records,
   verification, and resumption. It uses the Components' drivers rather than

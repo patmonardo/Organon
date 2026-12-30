@@ -10,8 +10,8 @@ use crate::collections::dataset::core::frame::{ConceptFrames, FrameError, FrameS
 use crate::collections::dataset::core::table::Table;
 
 const COMPONENT: &str = "path";
-const PROPERTIES: &str = "properties";
-const STEPS: &str = "steps";
+pub(super) const PROPERTIES: &str = "properties";
+pub(super) const STEPS: &str = "steps";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct PathWalk {

@@ -1,7 +1,13 @@
-pub mod annotation;
+//! A LayerForm licenses marks. Corpus judges annotations and reflects on accepted sorts.
+
 mod component;
-pub mod document;
+pub mod concept;
+pub mod judgment;
+pub mod syllogism;
 pub mod frames;
+
+pub mod annotation;
+pub mod document;
 pub mod layer;
 mod manifest;
 mod provenance;

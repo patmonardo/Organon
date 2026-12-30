@@ -27,6 +27,7 @@ use std::collections::HashMap;
 
 use std::collections::BTreeSet;
 
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::base_frame::BaseFrame;
@@ -37,6 +38,7 @@ use crate::collections::dataset::feature::featstruct::{
 };
 
 use super::component::dependency_sources;
+use crate::collections::dataset::plan::RefusalReason;
 
 const FEATURES: &str = "features";
 const DEPENDENCIES: &str = "dependencies";
@@ -75,14 +77,6 @@ const MODALITIES: [&str; 5] = ["Necessary", "Contingent", "Possible", "Impossibl
 const REQUIREMENTS: [&str; 2] = ["required", "optional"];
 const SUBJECTS: [&str; 2] = ["model", "row"];
 const ADMITTED: &str = "admitted";
-const REASONS: [&str; 6] = [
-    "contradicts-essence",
-    "unrealizable",
-    "deferred",
-    "inappropriate",
-    "depends-on-refused",
-    "ill-typed-dependency",
-];
 
 impl FeatureFrames {
     /// Combine declarations by Feature ID. Sharing a Feature requires the
@@ -122,7 +116,7 @@ impl FeatureFrames {
     pub fn from_materialization(
         materialization: &crate::collections::dataset::meta_frame::MetaFrameMaterialization,
     ) -> Self {
-        use crate::collections::dataset::plan::prep::{FeatStructRequirement, Subject};
+        use super::{FeatStructRequirement, Subject};
         // Prepared modality belongs to the proposal. Admission records what
         // happened when this stage tried to run it on its actual input.
         let admission = materialization.admission();
@@ -166,6 +160,17 @@ impl FeatureFrames {
 
 impl ConceptDriver for FeatureFrames {
     const COMPONENT: &'static str = "feature";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new("What determination does this Feature propose?", &[FEATURES]),
+        u: Moment::new(
+            "What does it claim, of what subject, and with what standing?",
+            &[FEATURES, FEATSTRUCT_NODES, FEATSTRUCT_EDGES],
+        ),
+        m: Moment::new(
+            "Which further Features depend on this determination?",
+            &[FEATURES, DEPENDENCIES],
+        ),
+    });
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;
@@ -254,7 +259,7 @@ impl ConceptDriver for FeatureFrames {
             let requirement = one_of(&requirements[row], "requirement", &REQUIREMENTS)?;
             let subject = one_of(&subjects[row], "subject", &SUBJECTS)?;
             let status = &statuses[row];
-            if status != ADMITTED && !REASONS.contains(&status.as_str()) {
+            if status != ADMITTED && RefusalReason::from_label(status).is_none() {
                 return Err(refused(format!("`{name}`: `{status}` is neither `admitted` nor a reason for a refusal")));
             }
             match (status.as_str(), &grounds[row]) {

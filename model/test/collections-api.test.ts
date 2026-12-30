@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import { GdsCollectionsOperations, mockKernel, recordKernel, replayKernel } from '@organon/logic';
+import { ComponentMoments, componentCellOf, GdsCollectionsOperations, mockKernel, recordKernel, replayKernel } from '@organon/logic';
 import { createAgentApi, DF, BF, MF, LF, GF } from '../src';
 import { collectionsRouterSource } from '../src/generator/agent';
 import { operations } from '../examples/studio/plugin-api';
@@ -84,6 +84,13 @@ it('checks Corpus word positions against each document, including identical sour
   await expect(run([[0, 0, 3, 0, 0, 3], [0, 0, 3]])).rejects.toThrow(/span/);
 });
 
+function cellOf(name: string) {
+  const cell = componentCellOf(name)!;
+  return { ...cell, moments: ComponentMoments.map((moment, i) => ({
+    name: moment, coordinate: cell.coordinate + 'AUM'[i], question: 'Which marks?', tables: [] as string[],
+  })) };
+}
+
 it('routes all nine Component collectors independently of the Frame collectors', async () => {
   const owners = {
     BaseFrame: ['node', 'link', 'path'],
@@ -93,7 +100,7 @@ it('routes all nine Component collectors independently of the Frame collectors',
   const run = vi.fn((request: { model: { id: string } }) => {
     const name = request.model.id.split('.')[2];
     const frame = Object.keys(owners).find(k => owners[k as keyof typeof owners].includes(name));
-    return { ok: true, output: { type: 'component', name, frame, objectIndex: null, tables: [] } };
+    return { ok: true, output: { type: 'component', name, frame, ...cellOf(name), objectIndex: null, tables: [] } };
   });
   const { baseframe, metaframe, logicframe } = createAgentApi(mockKernel(run)).collections;
   for (const component of [baseframe.node, baseframe.link, baseframe.path, metaframe.model,
@@ -105,7 +112,7 @@ it('routes all nine Component collectors independently of the Frame collectors',
 });
 
 it('checks the Component owner, table and projection against the submitted program', async () => {
-  const feature = { type: 'component', frame: 'MetaFrame', name: 'feature', objectIndex: null,
+  const feature = { type: 'component', frame: 'MetaFrame', name: 'feature', ...cellOf('feature'), objectIndex: null,
     tables: [{ name: 'dependencies', optional: false, open: false, columns: [['node', 'str'], ['above', 'str']] }] };
   const collect = (output: unknown) => createAgentApi(mockKernel(() => ({ ok: true, output })))
     .collections.metaframe.feature.collect;
@@ -116,4 +123,21 @@ it('checks the Component owner, table and projection against the submitted progr
   const input = DF.tbl_def({ node: DF.str(['b']), above: DF.str(['a']) });
   await expect(collect(feature)({ ...scope, program: { input } })).rejects.toThrow(/table/);
   await expect(collect(feature)({ ...scope, program: { ...program, input } })).rejects.toThrow(/data/);
+});
+
+it('checks the selected moment, both Component axes and the tables in the response', async () => {
+  const cell = cellOf('corpus');
+  const output = { type: 'component', name: 'corpus', frame: 'LogicFrame', ...cell,
+    objectIndex: null, tables: [{ name: 'annotations', optional: false, open: false, columns: [] }],
+    moments: [{ ...cell.moments[1], tables: ['annotations'] }] };
+  const collect = (result: unknown) => createAgentApi(mockKernel(() => ({ ok: true, output: result })))
+    .collections.logicframe.corpus.collect({ ...scope, program: { moment: 'judgment' } });
+  await expect(collect(output)).resolves.toMatchObject({ ok: true, output: {
+    frameAxis: ['node', 'model', 'corpus'], componentAxis: ['corpus', 'language', 'logic'],
+    moments: [{ name: 'judgment', coordinate: 'MAU' }],
+  } });
+  await expect(collect({ ...output, componentAxis: cell.frameAxis })).rejects.toThrow(/coordinates/);
+  for (const moments of [cell.moments, [cell.moments[1]], [{ ...output.moments[0], coordinate: 'UUU' }]]) {
+    await expect(collect({ ...output, moments })).rejects.toThrow(/moment/);
+  }
 });

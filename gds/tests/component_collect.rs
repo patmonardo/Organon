@@ -23,6 +23,57 @@ fn call(name: &str, program: Value) -> Value {
 }
 
 #[test]
+fn each_collector_exposes_its_own_three_moments_and_both_axes() {
+    let mut points = std::collections::BTreeSet::new();
+    for (frame_slot, frame) in OCULUS.positions() {
+        for (slot, driver) in frame.concept.positions() {
+            let owner = driver.component;
+            let whole = call(owner, json!({}));
+            let cell = &whole["data"];
+            assert_eq!(cell["coordinate"], format!("{frame_slot}{slot}"), "{whole}");
+            assert_eq!(cell["moments"].as_array().unwrap().len(), 3);
+            let definitions = driver.concept.as_ref().unwrap().positions();
+            for (index, ((position, definition), name)) in definitions.into_iter()
+                .zip(["concept", "judgment", "syllogism"]).enumerate()
+            {
+                let response = call(owner, json!({"moment": name}));
+                let view = &response["data"];
+                let moment = &view["moments"][0];
+                assert_eq!(view["moments"].as_array().unwrap().len(), 1);
+                assert_eq!(moment, &cell["moments"][index]);
+                assert_eq!(moment["name"], name);
+                assert_eq!(moment["question"], definition.question);
+                let coordinate = format!("{frame_slot}{slot}{position}");
+                assert_eq!(moment["coordinate"], coordinate);
+                assert!(points.insert(coordinate));
+                let tables: Vec<_> = view["tables"].as_array().unwrap().iter()
+                    .map(|table| table["name"].as_str().unwrap()).collect();
+                assert_eq!(moment["tables"], json!(tables));
+                assert_eq!(tables.len(), definition.tables.len());
+                assert!(tables.iter().all(|name| definition.tables.contains(name)));
+            }
+        }
+    }
+    assert_eq!(points.len(), 27);
+    let corpus = call("corpus", json!({"moment": "judgment"}));
+    assert_eq!(corpus["data"]["frameAxis"], json!(["node", "model", "corpus"]));
+    assert_eq!(corpus["data"]["componentAxis"], json!(["corpus", "language", "logic"]));
+    assert_eq!(corpus["data"]["moments"][0]["coordinate"], "MAU");
+}
+
+#[test]
+fn moment_selection_intersects_the_requested_field_and_table() {
+    let filtered = call("feature", json!({"moment":"syllogism","field":"above"}));
+    assert_eq!(filtered["data"]["moments"][0]["tables"], json!(["dependencies"]));
+    for program in [
+        json!({"moment":"concept","table":"dependencies"}),
+        json!({"moment":"unknown"}),
+    ] {
+        assert_eq!(call("feature", program)["error"]["code"], "INVALID_FEATURE");
+    }
+}
+
+#[test]
 fn all_component_routes_agree_with_the_directory_on_field_types() -> Result {
     let base = directory::live(&directory::build()?)?;
     for field in ["position", "node_id", "no_such_field"] {
@@ -68,7 +119,7 @@ fn all_component_routes_agree_with_the_directory_on_field_types() -> Result {
 
 #[test]
 fn inline_filter_and_projection_check_the_input_against_the_owner_first() {
-    let mut program = json!({"table":"dependencies","input":{
+    let mut program = json!({"moment":"syllogism","table":"dependencies","input":{
         "columns":[{"name":"node","dtype":"str","values":["a","b"]},
             {"name":"above","dtype":"str","values":[null,"a"]}],
         "steps":[{"op":"filter","predicate":{"column":"above","ops":[{"op":"eq","value":"a"}]}},
@@ -190,6 +241,17 @@ fn all_nine_components_round_trip_without_a_stage() -> Result {
     assert!(frame.admit_modules(vec![module])?.is_empty());
     let source = FrameFolder::open(dot.join("language-source"))?;
     source.write_logic_frame(&frame)?;
+    // Start from LogicFrame and ask for the middle Component first. Reading a
+    // cell independently must recover precisely its contribution to the Frame.
+    for idea in OCULUS.members().into_iter().rev() {
+        let whole = idea.read(&source, 0)?;
+        for index in [1, 2, 0] {
+            let name = idea.concept.members()[index].component;
+            let cell = OCULUS.cell(name).unwrap();
+            assert_eq!(cell.read(&source, 0)?.fingerprint(), whole.members()[index].fingerprint());
+        }
+    }
+    assert!(OCULUS.cell("corpus").unwrap().read(&current, 0).is_err());
     assert_eq!(source.read_lf(0)?.record.spec, *frame.logic().spec());
     save::<CorpusFrames>(&folder, &source, "lf")?;
     save::<LanguageFrames>(&folder, &source, "lf")?;

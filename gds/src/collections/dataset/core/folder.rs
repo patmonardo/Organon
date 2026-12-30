@@ -57,7 +57,7 @@ use crate::collections::dataset::corpus::{Corpus, CorpusFrames, LayerForm};
 use crate::collections::dataset::feature::featstruct::{
     format_featstruct, FeatStruct,
 };
-use crate::collections::dataset::feature::{Feature, FeatureFrames};
+use crate::collections::dataset::feature::{Feature, FeatureFrames, RationalMediatingFrame};
 use crate::collections::dataset::lab::compile::OntologyDataFrameImage;
 use crate::collections::dataset::language::module::LanguageModule;
 use crate::collections::dataset::language::LanguageFrames;
@@ -70,7 +70,9 @@ use crate::collections::dataset::plan::prep::{JudgmentInput, FeatStructRequireme
 use crate::collections::dataset::model::seed::SeedForce;
 use crate::collections::dataset::model::seed::{check_seed, one_test, Evidence, SeedCheck, SeedReadError};
 use crate::collections::dataset::model::{MeaningSchema, Model, ModelFrames, ModelSpec};
-use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanFrames, PlanSource, PlanSpec};
+use crate::collections::dataset::plan::{
+    Admission, EvalMode, JudgmentReport, Plan, PlanEnv, PlanFrames, PlanSource, PlanSpec,
+};
 use crate::collections::dataset::Dataset;
 use crate::collections::io::parquet;
 
@@ -1191,6 +1193,43 @@ impl FrameFolder {
             essence: history.result.or(seed),
             seed_force,
         })
+    }
+
+    /// Recover the same Model–Feature–Plan relations as a live stage. Read
+    /// the full proposal set because replay omits refused Features.
+    pub fn read_mediation(&self, stage: usize) -> Result<RationalMediatingFrame, FrameFolderError> {
+        let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
+        let features: FeatureFrames = self.read_concept("mf", stage)?;
+        let plan = self.plan_spec(stage, model.plan_id.as_deref())?;
+        model.resolve_seed(&features)?;
+        let admission = Admission::from_saved(&features)?;
+        let owners: std::collections::BTreeSet<_> = model.features.iter()
+            .map(|link| link.feature_id.as_str()).collect();
+        let proposals = features.features.into_iter()
+            .filter(|entry| owners.contains(entry.feature_id.as_str()))
+            .map(|entry| entry.name);
+        Ok(RationalMediatingFrame::from_admission(
+            &model.spec.id.0, plan.name.as_deref(), proposals, &admission,
+        ))
+    }
+
+    /// Re-evaluate the saved row judgments, including refusals, without
+    /// executing a Feature or restoring a Plan. Use the initial Seed here.
+    /// The evidenced result belongs to the next stage.
+    pub fn read_judgments(&self, stage: usize) -> Result<JudgmentReport, FrameFolderError> {
+        let model = self.read_concept::<ModelFrames>("mf", stage)?.into_single()?;
+        let features: FeatureFrames = self.read_concept("mf", stage)?;
+        let history: SeedFrames = self.read_concept("history", stage)?;
+        let (seed, force) = history.resolve(&model, &features)?;
+        let admission = Admission::from_saved(&features)?;
+        let appearance = self.read_appearance(stage)?;
+        let rows = features.features.iter()
+            .filter(|entry| entry.subject == "row")
+            .map(|entry| (entry.name.as_str(), entry.featstruct.as_ref()));
+        Ok(JudgmentReport::from_evidence(
+            seed.as_ref(), force, model.schema.as_ref(), appearance.dataframe(),
+            history.seed_input.as_ref(), &admission, rows,
+        ))
     }
 
     /// The standing of the Model's seed against the Model's input, as the stage stored it (`None` if none was recorded; `Err` is the
@@ -2388,6 +2427,53 @@ mod tests {
     }
 
     #[test]
+    fn a_reopened_stage_has_only_its_own_moments_and_admitted_projections() {
+        use crate::collections::dataset::{DialecticalBindingRelation, Rows};
+        use crate::collections::graphframe::GraphFrame;
+        use crate::types::graph_store::GraphSnapshotIdentity;
+        let axis_counts = |graph: &crate::collections::dataset::base_frame::kg::KnowledgeGraph| {
+            let kinds = Rows::of("test", "links", graph.links()).text("kind").unwrap();
+            ["FRAME_AXIS", "COMPONENT_AXIS", "MOMENT_AXIS"]
+                .map(|axis| kinds.iter().filter(|kind| *kind == axis).count())
+        };
+        let dot = Dot::new();
+        let good = JudgmentInput::contingent(additive("plus", col("value") + lit(1i64)).with_id("f1"));
+        let bad = JudgmentInput::contingent(additive("absent", col("missing")).with_id("f2"));
+        let stage = run(MetaFrame::build(
+            spec("counts"), None, vec![good, bad], Plan::from_dataset(numbers([1, 2, 3])),
+        ).unwrap());
+        FrameFolder::open(&dot.0).unwrap().write_stage(&stage).unwrap();
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        let graph = folder.concept_graph(0).unwrap();
+        let nodes = Rows::of("test", "nodes", graph.nodes());
+        assert_eq!(nodes.text("label").unwrap().iter().filter(|s| *s == "Moment").count(), 18);
+        assert_eq!(axis_counts(&graph), [9, 12, 12]);
+        assert!(graph.node("lf").unwrap().is_none());
+        assert!(graph.node("bf/link/properties").unwrap().is_none());
+        assert!(graph.node("mf/feature/moment/Judgment").unwrap().is_some());
+        let report = folder.read_mediation(0).unwrap();
+        assert_eq!(report, stage.mediation());
+        use DialecticalBindingRelation::{Conditions, Projects};
+        let bindings = report.bindings();
+        assert_eq!(bindings.iter().map(|b| b.relation).collect::<Vec<_>>(), [Conditions, Projects, Conditions]);
+        assert_eq!(bindings[1].from.value(), "plus");
+        assert_eq!(bindings[2].to.value(), "absent");
+
+        let dot = Dot::new();
+        FrameFolder::open(&dot.0).unwrap().write_logic_frame(&logic_frame()).unwrap();
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        let graph = folder.concept_graph(0).unwrap();
+        let labels = Rows::of("test", "nodes", graph.nodes()).text("label").unwrap();
+        assert_eq!(labels.iter().filter(|s| *s == "Moment").count(), 27);
+        assert_eq!(axis_counts(&graph), [18, 18, 18]);
+        let projected = GraphFrame::from_dataset_stage(
+            &folder, 0, GraphSnapshotIdentity::new("oculus", "stage", 1),
+        ).unwrap();
+        assert_eq!(projected.node_count().unwrap(), graph.nodes().row_count());
+        assert_eq!(projected.relationship_count().unwrap(), graph.links().row_count());
+    }
+
+    #[test]
     fn inspection_displays_saved_levels_and_logic_without_inventing_missing_levels() {
         let dot = Dot::new();
         let folder = FrameFolder::open(&dot.0).unwrap();
@@ -3025,6 +3111,68 @@ mod tests {
         )
         .expect("meta frame")
         .with_schema(animal_form())
+    }
+
+    #[test]
+    fn saved_marks_and_appearance_reproduce_a_challenged_derivation() {
+        let dot = Dot::new();
+        let dog = Model::of_sort("is_dog", animal_form(), "kind", "dog").unwrap();
+        let claim = dog.derive("is_tree", |dog| dog).unwrap()
+            .with_row_mark(parsed("[kind='tree']"));
+        let frame = claim.as_model("kinds", Plan::from_dataset(kinds())).unwrap();
+        let stage = run(frame);
+        let live = stage.judgments();
+        assert_eq!(live.conflicts.len(), 1);
+        assert_eq!(live.judgments[1].evaluation.as_ref().unwrap().disagreements.len(), 2);
+        FrameFolder::open(&dot.0).unwrap().write_stage(&stage).unwrap();
+        drop(stage);
+
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        folder.verify().unwrap();
+        assert_eq!(folder.read_judgments(0).unwrap(), live);
+        let restored = folder.restored(0).unwrap().build(kinds()).unwrap();
+        assert_eq!(restored.review().links.len(), 1);
+        assert_eq!(run(restored).judgments(), live);
+    }
+
+    #[test]
+    fn replay_keeps_the_order_of_a_set_difference() {
+        use crate::collections::dataset::{Rows, SetOperation};
+        let dot = Dot::new();
+        let all = Model::of_sort("things", animal_form(), "kind", "thing").unwrap();
+        let dog = Model::of_sort("dogs", animal_form(), "kind", "dog").unwrap();
+        let difference = all.combine(SetOperation::Difference, &dog, "others").unwrap();
+        let stage = run(difference.as_model("kinds", Plan::from_dataset(kinds())).unwrap());
+        FrameFolder::open(&dot.0).unwrap().write_stage(&stage).unwrap();
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        let replay = run(folder.restored(0).unwrap().build(kinds()).unwrap());
+        assert_eq!(replay.meta_frame().review().links.len(), 2);
+        assert_eq!(replay.base().fingerprint(), stage.base().fingerprint());
+        let rows = replay.base();
+        assert_eq!(Rows::of_base("test", "cases", &rows).bool("others").unwrap(), [false, true]);
+    }
+
+    #[test]
+    fn saved_judgments_include_refused_rows_even_when_the_plan_cannot_replay() {
+        let dot = Dot::new();
+        let dog = Model::of_sort("is_dog", animal_form(), "kind", "dog").unwrap();
+        let tree = Model::of_sort("is_tree", animal_form(), "kind", "tree").unwrap();
+        let frame = MetaFrame::build(
+            spec("animal"), Some(parsed("[kind='animal']")),
+            vec![dog.as_feature("is_dog").unwrap(), tree.as_feature("is_tree").unwrap()],
+            Plan::from_dataset(kinds()).filter(col("is_dog")),
+        ).unwrap().with_schema(animal_form());
+        let stage = run(frame);
+        assert_eq!(stage.admission().refused()[0].reason, RefusalReason::ContradictsEssence);
+        FrameFolder::open(&dot.0).unwrap().write_stage(&stage).unwrap();
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        let saved = folder.read_judgments(0).unwrap();
+        assert_eq!(saved, stage.judgments());
+        assert_eq!(saved.tension.unwrap().counterexamples, 1);
+        assert_eq!(saved.judgments.len(), 2);
+        let replay = folder.restored(0).unwrap();
+        assert_eq!(replay.marks.len(), 1);
+        assert!(!replay.unrestorable_steps().is_empty());
     }
 
     #[test]

@@ -21,6 +21,7 @@ use super::{
     pattern::{Pattern, PatternElement},
     patterns::Patterns,
 };
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::{DataFrame, DataType};
 use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSPlan};
 use crate::collections::dataset::{
@@ -50,6 +51,14 @@ const OBJECTS: &str = "objects";
 
 impl ConceptDriver for Path {
     const COMPONENT: &'static str = COMPONENT;
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new("Which plan defines the Path?", &[PLAN]),
+        u: Moment::new("Which walks were recorded?", &[walk::PROPERTIES]),
+        m: Moment::new(
+            "Which sequence of Nodes and Links witnesses each match?",
+            &[walk::PROPERTIES, walk::STEPS],
+        ),
+    });
 
     fn schemas() -> Vec<FrameSchema> {
         vec![bytes_schema(PLAN)]

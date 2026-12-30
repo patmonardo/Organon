@@ -1,6 +1,7 @@
 //! Static analysis of a prepared Model. No source binding or row collection.
 //! A mark can be appropriate even when the reader relies on an ill-typed edge.
 use super::MetaFrame;
+use crate::collections::dataset::feature::judgment;
 use crate::collections::dataset::model::{FormationError, TypedFormation};
 use crate::collections::dataset::plan::{dependency::TypedLink, Modality};
 use std::collections::BTreeSet;
@@ -31,11 +32,7 @@ impl MetaFrame {
             .judgment(feature)
             .ok_or_else(|| FormationError::UnknownFeature(feature.into()))?;
         let form = self.schema().ok_or(FormationError::MissingForm)?;
-        let mark = proposal
-            .featstruct
-            .as_ref()
-            .ok_or_else(|| FormationError::MissingMark(feature.into()))?;
-        form.discriminate(mark)
+        judgment::discriminate(form, feature, proposal.featstruct.as_ref())
     }
 
     /// Observe the Plan before Fit. Final admission still belongs to execution.

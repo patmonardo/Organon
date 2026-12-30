@@ -2,16 +2,14 @@
 //! owning Rust driver. The only rows available here are the caller's input.
 use super::dataframe::{self, identifier};
 use crate::collections::dataframe::{pl::DataType, GDSDataFrame};
-use crate::collections::dataset::core::{
-    catalog::{frame_components, object_table},
-    FrameSchema,
-};
+use crate::collections::dataset::core::{catalog::object_table, idea::OCULUS, FrameSchema};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(super) struct Program {
+    moment: Option<String>,
     table: Option<String>,
     field: Option<String>,
     input: Option<dataframe::Program>,
@@ -19,6 +17,7 @@ pub(super) struct Program {
 
 pub(super) fn collect(owner: &str, program: Program) -> Result<Value, String> {
     let Program {
+        moment,
         table,
         field,
         input,
@@ -26,11 +25,32 @@ pub(super) fn collect(owner: &str, program: Program) -> Result<Value, String> {
     if table.iter().chain(&field).any(|s| !identifier(s)) {
         return Err("Invalid table or field name".into());
     }
-    let component = frame_components()
-        .find(|c| c.name == owner)
+    let cell = OCULUS
+        .cell(owner)
         .ok_or_else(|| format!("Unknown Component {owner}"))?;
+    let concept = cell.concept().map_err(|e| e.to_string())?;
+    let component = concept.schema;
+    let moments: Vec<_> = concept
+        .moments
+        .iter()
+        .filter(|m| {
+            moment
+                .as_ref()
+                .is_none_or(|requested| *requested == m.name.to_ascii_lowercase())
+        })
+        .collect();
+    if moments.is_empty() {
+        return Err("Expected concept, judgment or syllogism".into());
+    }
+    // A whole Component can expose tables beyond those consulted by a moment.
     let tables: Vec<_> = component
         .tables()
+        .filter(|(schema, _)| {
+            moment.is_none()
+                || moments
+                    .iter()
+                    .any(|m| m.definition.tables.contains(&schema.name()))
+        })
         .filter(|(schema, _)| table.as_ref().is_none_or(|t| t == schema.name()))
         .filter(|(schema, _)| {
             field
@@ -45,6 +65,13 @@ pub(super) fn collect(owner: &str, program: Program) -> Result<Value, String> {
     }
     let mut result = json!({
         "type": "component", "frame": component.frame, "name": owner,
+        "coordinate": cell.coordinate,
+        "frameAxis": cell.frame_axis, "componentAxis": cell.component_axis,
+        "moments": moments.iter().map(|m| json!({
+            "name": m.name.to_ascii_lowercase(), "coordinate": m.coordinate(),
+            "question": m.definition.question,
+            "tables": tables.iter().map(|(s, _)| s.name()).filter(|t| m.definition.tables.contains(t)).collect::<Vec<_>>(),
+        })).collect::<Vec<_>>(),
         "objectIndex": component.object_index,
         "tables": tables.iter().map(|(s, optional)| object_table(s, *optional)).collect::<Vec<_>>()
     });

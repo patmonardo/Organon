@@ -14,6 +14,26 @@ export function frameIdeaOf(component: string): FrameIdea | undefined {
     Object.values(idea.logic).some(name => name === component));
 }
 
+export const ComponentMoments = ['concept', 'judgment', 'syllogism'] as const;
+const positions = ['a', 'u', 'm'] as const;
+
+// Derive the two intersecting lines from the existing Frame declarations.
+// Only the Kernel supplies the local question and its Object tables.
+export function componentCellOf(component: string) {
+  for (const frame of positions) {
+    const row = Oculus[frame].logic;
+    for (const slot of positions) {
+      if (row[slot] === component) {
+        return {
+          coordinate: (frame + slot).toUpperCase(),
+          frameAxis: positions.map(f => Oculus[f].logic[slot]),
+          componentAxis: positions.map(c => row[c]),
+        };
+      }
+    }
+  }
+}
+
 const name = z.string().min(1);
 export const FrameComponentSchema = z.object({
   type: z.literal('component'), name,

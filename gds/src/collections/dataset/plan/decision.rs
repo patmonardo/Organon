@@ -1,6 +1,7 @@
 //! Plan decisions and their grounds.
 
-use crate::collections::dataset::feature::featstruct::format_featstruct;
+use crate::collections::dataset::core::frame::FrameError;
+use crate::collections::dataset::feature::{format_featstruct, FeatureFrames};
 use crate::collections::dataset::plan::exec::{Execution, ExecutionAction};
 
 /// Why a Feature did not appear.
@@ -25,6 +26,19 @@ pub enum RefusalReason {
 }
 
 impl RefusalReason {
+    pub(crate) fn from_label(label: &str) -> Option<Self> {
+        [
+            Self::ContradictsEssence,
+            Self::Unrealizable,
+            Self::Deferred,
+            Self::Inappropriate,
+            Self::DependsOnRefused,
+            Self::IllTypedDependency,
+        ]
+        .into_iter()
+        .find(|reason| reason.as_str() == label)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::ContradictsEssence => "contradicts-essence",
@@ -55,6 +69,26 @@ pub struct Admission {
 }
 
 impl Admission {
+    /// Read the recorded decisions, including proposals omitted from replay.
+    pub(crate) fn from_saved(features: &FeatureFrames) -> Result<Self, FrameError> {
+        let mut admission = Self::default();
+        for entry in &features.features {
+            if entry.status == "admitted" {
+                admission.admitted.push(entry.name.clone());
+            } else {
+                let malformed = || {
+                    FrameError::refused("feature", format!("invalid refusal for `{}`", entry.name))
+                };
+                admission.refused.push(Refusal {
+                    feature: entry.name.clone(),
+                    reason: RefusalReason::from_label(&entry.status).ok_or_else(malformed)?,
+                    ground: entry.ground.clone().ok_or_else(malformed)?,
+                });
+            }
+        }
+        Ok(admission)
+    }
+
     pub(crate) fn from_execution(execution: &Execution) -> Self {
         let mut admission = Self::default();
         for (index, executed) in execution.features.iter().enumerate() {

@@ -20,6 +20,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
@@ -106,6 +107,17 @@ fn refusal_table<'a>(
 
 impl ConceptDriver for LogicFrames {
     const COMPONENT: &'static str = "logic";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new(
+            "Which theory and formulas belong to this Logic?",
+            &[SPEC, THEORY, FORMULAS],
+        ),
+        u: Moment::new("Which modules were admitted or refused?", &[ADMITTED, REFUSED]),
+        m: Moment::new(
+            "Which assumptions and dependencies support each proof attempt?",
+            &[EDGES, PROOFS, ASSUMPTIONS],
+        ),
+    });
     const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {

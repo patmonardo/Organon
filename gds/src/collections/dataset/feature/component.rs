@@ -4,49 +4,26 @@
 //! - **Authoring:** `Feature` holds identity and authored steps. It can be built
 //!   from a Plan, built as an additive column, or composed from other Features.
 //! - **Plan handoff:** Feature reports its input columns, output columns, and
-//!   step constraints. Plan attaches the mark and modality during preparation,
+//!   step constraints. Plan assigns a modality to the proposed judgment,
 //!   decides admission, and executes the admitted steps.
 //! - **Oculus:** `dependency_sources` projects the recorded decisions and
 //!   provider relationships for GQL. `frames.rs` owns what is saved and how it
 //!   is checked on read.
 
+use super::{FeatureId, JudgmentInput};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataframe::{col, concat_str, lit, GDSExpr as Expr};
 use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
-use crate::collections::dataset::feature::mediator::FeatureId;
 use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
 use crate::collections::dataset::model::ModelSpec;
-use crate::collections::dataset::plan::{
-    expr_output_names, expr_root_names, Determination, JudgmentInput, Plan, PlanError, RefusalReason, Step,
-};
+use crate::collections::dataset::plan::{Determination, Plan, PlanError, RefusalReason, Step};
 
 pub use crate::collections::dataset::dsl::expressions::feature::FeatureExpr;
 pub use crate::collections::dataset::dsl::namespaces::feature::{
     FeatureExprNs, FeatureNs as FeatureNamespace,
 };
-
-/// Pointwise composition of two Boolean predicates on the same carrier.
-#[derive(Clone, Copy, Debug, serde::Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum SetOperation {
-    Intersection,
-    Union,
-    Difference,
-    Symmetric,
-}
-
-impl SetOperation {
-    pub(crate) fn apply(self, left: Expr, right: Expr) -> Expr {
-        match self {
-            Self::Intersection => left.and(right),
-            Self::Union => left.or(right),
-            Self::Difference => left.and(right.not()),
-            Self::Symmetric => left.xor(right),
-        }
-    }
-}
 
 /// An executable proposal, in the order its operations were authored.
 #[derive(Debug, Clone)]
@@ -199,60 +176,6 @@ impl Feature {
     /// Operations authored by this Feature, independent of its current source.
     pub fn operations(&self) -> &[Step] {
         &self.operations
-    }
-
-    // What Plan reads when preparing this Feature.
-
-    /// True when this Feature only adds columns or carries a streaming batch hint.
-    pub fn is_additive(&self) -> bool {
-        self.first_non_additive_step().is_none()
-    }
-
-    /// Columns this judgment would add to a frame. This answer is independent
-    /// of the stage source.
-    pub(crate) fn added_columns(&self) -> Vec<String> {
-        self.operations
-            .iter()
-            .flat_map(|step| match step {
-                Step::WithColumns(exprs) => expr_output_names(exprs),
-                Step::Item(expr) => expr_output_names(std::slice::from_ref(expr)),
-                _ => Vec::new(),
-            })
-            .collect()
-    }
-
-    /// Columns this judgment needs from its input or earlier judgments.
-    pub(crate) fn read_columns(&self) -> Vec<String> {
-        let added = self.added_columns();
-        let mut read: Vec<String> = self
-            .operations
-            .iter()
-            .flat_map(|step| match step {
-                Step::WithColumns(exprs) => expr_root_names(exprs),
-                Step::Item(expr) => expr_root_names(std::slice::from_ref(expr)),
-                _ => Vec::new(),
-            })
-            .filter(|name| !added.contains(name))
-            .collect();
-        read.sort();
-        read.dedup();
-        read
-    }
-
-    /// A step the Plan cannot admit as an additive Feature.
-    pub(crate) fn first_non_additive_step(&self) -> Option<(usize, &'static str)> {
-        self.operations
-            .iter()
-            .enumerate()
-            .find(|(_, step)| !step.is_additive_feature_step())
-            .map(|(index, step)| (index, step.kind_name()))
-    }
-
-    pub(crate) fn batch_hint(&self) -> Option<usize> {
-        self.operations().iter().rev().find_map(|step| match step {
-            Step::Batch(n) => Some(*n),
-            _ => None,
-        })
     }
 }
 

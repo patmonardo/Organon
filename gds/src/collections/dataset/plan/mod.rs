@@ -1,10 +1,12 @@
-//! Dataset plan module wiring.
-//!
-//! Keep this module root thin: activate and re-export the primary plan
-//! implementation surface from top-level plan modules.
+//! Plan states its principle, reviews Feature judgments and resolves
+//! warranted inferences. The authored steps survive lowering in PlanFrames.
 
-mod concept;
 mod component;
+pub mod concept;
+pub mod judgment;
+pub mod syllogism;
+mod frames;
+
 mod decision;
 mod determination;
 pub mod dependency;
@@ -12,8 +14,6 @@ pub mod exec;
 mod experiment;
 mod factorial;
 mod form;
-mod frames;
-mod judgment;
 mod mediator;
 mod prediction;
 pub mod prep;
@@ -37,6 +37,7 @@ pub use relation::RelationPlan;
 pub use report::*;
 pub use runtime::*;
 pub use spec::{PlanSpec, PlanStep};
+pub use syllogism::PlanInference;
 // Compatibility for callers that imported the execution API through Plan.
 pub use super::core::{image, AdmittedRowJudgment, BrokenPromise};
 

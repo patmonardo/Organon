@@ -1,19 +1,17 @@
 //! BaseFrame's Path Component.
 
 use super::{
-    match_operation::{CorrelatedRows, Match, MatchRow, ResolvedRows},
+    match_operation::{Match, MatchRow},
     pattern::{error, Pattern, PatternValue},
     patterns::Patterns,
     walk::PathWalk,
 };
 use crate::collections::dataframe::pl::PolarsResult;
-use crate::collections::dataframe::{GDSExpr, GDSIrPlan, GDSPlan};
+use crate::collections::dataframe::{GDSIrPlan, GDSPlan};
 use crate::collections::dataset::base_frame::{
     data_resolver::DataResolver, graph_source::GraphSources, source_provider::SourceArguments,
 };
 use crate::collections::dataset::core::frame::FrameError;
-use crate::collections::dataset::link::component::Link;
-use crate::collections::dataset::node::component::Node;
 
 use std::collections::BTreeMap;
 
@@ -53,15 +51,6 @@ impl Path {
         Ok(())
     }
 
-    pub fn from_link(link: &Link) -> Self {
-        Self::new(link.lazyframe().plan())
-    }
-
-    /// Execute the lowered plan and return the Node that appeared.
-    pub fn collect(&self) -> PolarsResult<Node> {
-        self.plan.collect_frame().map(Node::new)
-    }
-
     pub fn optimized(&self) -> PolarsResult<GDSIrPlan> {
         self.plan.optimized()
     }
@@ -76,14 +65,6 @@ impl Path {
 }
 
 impl Path {
-    /// An abstract graph is its Node/Link sources, which may remain lazy.
-    /// The stage plan initially scans the graph's nodes; pattern execution
-    /// is exposed separately through next_match and Pattern values.
-    pub fn from_graph(sources: GraphSources) -> Self {
-        let mut path = Self::new(sources.nodes.scan().plan());
-        path.bind_graph(sources);
-        path
-    }
     pub fn bind_graph(&mut self, sources: GraphSources) {
         self.operation.reset();
         self.sources = Some(sources);
@@ -132,36 +113,6 @@ impl Path {
         self.operation.initialize_with_args(resolver, args)?;
         self.initialized = true;
         Ok(())
-    }
-    /// Traverse a single MATCH with left-to-right dependencies. Keep the
-    /// resolver open until this cursor is exhausted or dropped.
-    pub fn matches_with_resolver<'a>(
-        &self,
-        resolver: &'a mut DataResolver,
-        args: Option<&'a SourceArguments>,
-    ) -> PolarsResult<ResolvedRows<'a>> {
-        self.operation.run_with_resolver(resolver, args)
-    }
-    /// Apply a scalar WHERE to this execution only. OPTIONAL yields a null
-    /// extension when no complete candidate satisfies the expression.
-    pub fn matches_where<'a>(
-        &self,
-        resolver: &'a mut DataResolver,
-        args: Option<&'a SourceArguments>,
-        predicate: &GDSExpr,
-    ) -> PolarsResult<ResolvedRows<'a>> {
-        self.operation.run_filtered(resolver, args, Some(predicate))
-    }
-
-    /// Execute this Path as the next MATCH clause for an upstream graph row.
-    /// The template and any existing traversal remain unchanged.
-    pub fn matches_for_input(
-        &self,
-        input: MatchRow,
-        resolver: &mut DataResolver,
-        args: Option<&SourceArguments>,
-    ) -> PolarsResult<CorrelatedRows> {
-        self.operation.run_for_input(input, resolver, args)
     }
     pub fn match_operation(&self) -> &Match {
         &self.operation

@@ -9,11 +9,11 @@ use crate::collections::dataset::{
 };
 use std::collections::BTreeMap;
 
-const STRUCTURES: &str = "structures";
-const VALUES: &str = "structure_values";
+pub(super) const STRUCTURES: &str = "structures";
+pub(super) const VALUES: &str = "structure_values";
 const NODES: &str = "structure_nodes";
 const EDGES: &str = "structure_edges";
-const ORIGINS: &str = "module_structures";
+pub(super) const ORIGINS: &str = "module_structures";
 
 pub(super) fn schemas() -> Vec<FrameSchema> {
     let strings = |name: &str, columns: &[&str]| {

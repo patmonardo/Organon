@@ -13,9 +13,10 @@
 //! not stable row identities, and the attribute the sentence tests must still be a column of the appearance.
 //! The sentence is read as one attribute test, `[attribute='sort']`; any other mark is reported as not evaluable.
 
-use crate::collections::dataset::feature::featstruct::{format_featstruct, FeatStruct};
+use crate::collections::dataframe::pl::DataFrame;
+use crate::collections::dataset::feature::{format_featstruct, FeatStruct, Subject};
 use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};
-use crate::collections::dataset::plan::prep::{ModelEssence, Subject};
+use crate::collections::dataset::plan::prep::ModelEssence;
 
 use crate::collections::dataset::model::seed::{
     check_seed, hidden_by_plan, one_test, verdict, SeedCheck, SeedReadError,
@@ -220,26 +221,40 @@ impl Default for ModelStanding {
 }
 
 impl PlanResult {
-    /// The Model's seed against the Model's input (as recorded when the stage ran) and, separately, against the
-    /// appearance, by its force. `None` if the Model has no seed.
-    fn seed_standing(
+    /// Every Feature whose mark is a judgment of each row ([`Subject::Row`]): admitted or refused with its
+    /// ground, evaluated against the appearance, and the conflicts among them. See the module docs.
+    pub fn analyze_judgments(
         &self,
         essence: &ModelEssence,
         schema: Option<&MeaningSchema>,
         appearance: &Dataset,
         seed_input: Option<&Result<SeedCheck, SeedReadError>>,
+    ) -> JudgmentReport {
+        let admission = Admission::from_execution(&self.execution);
+        let rows = essence.features.iter()
+            .filter(|marked| marked.subject == Subject::Row)
+            .filter_map(|marked| Some((marked.feature.name()?, marked.featstruct.as_ref())));
+        JudgmentReport::from_evidence(
+            essence.seed.as_ref(), essence.seed_force, schema, appearance.table().dataframe(),
+            seed_input, &admission, rows,
+        )
+    }
+}
+
+impl JudgmentReport {
+    /// The Model's seed against the Model's input (as recorded when the stage ran) and, separately, against the
+    /// appearance, by its force. `None` if the Model has no seed.
+    fn seed_standing(
+        seed: Option<&FeatStruct>,
+        force: SeedForce,
+        schema: Option<&MeaningSchema>,
+        appearance: &DataFrame,
+        seed_input: Option<&Result<SeedCheck, SeedReadError>>,
     ) -> Option<SeedStanding> {
-        let seed = essence.seed.as_ref()?;
-        let force = essence.seed_force;
+        let seed = seed?;
         let sentence = format_featstruct(seed);
         let recorded = seed_input.cloned();
-        let appearance = check_seed(
-            seed,
-            schema,
-            appearance.table().dataframe(),
-            "appearance",
-            None,
-        );
+        let appearance = check_seed(seed, schema, appearance, "appearance", None);
         let evidence = recorded.as_ref().and_then(|result| match result {
             Ok(check) => check.evidence.clone(),
             Err(error) => Some(error.evidence.clone()),
@@ -265,20 +280,21 @@ impl PlanResult {
         })
     }
 
-    /// Every Feature whose mark is a judgment of each row ([`Subject::Row`]): admitted or refused with its
-    /// ground, evaluated against the appearance, and the conflicts among them. See the module docs.
-    pub fn analyze_judgments(
-        &self,
-        essence: &ModelEssence,
+    /// Live and reopened stages answer the same question from the same facts.
+    /// The recorded input check precedes Plan filtering. Row positions refer
+    /// to the saved appearance after filtering and projection.
+    pub(crate) fn from_evidence<'a>(
+        seed: Option<&FeatStruct>,
+        force: SeedForce,
         schema: Option<&MeaningSchema>,
-        appearance: &Dataset,
+        df: &DataFrame,
         seed_input: Option<&Result<SeedCheck, SeedReadError>>,
-    ) -> JudgmentReport {
-        let admission = Admission::from_execution(&self.execution);
-        let df = appearance.table().dataframe();
-        let mut report = JudgmentReport {
-            seed: self.seed_standing(essence, schema, appearance, seed_input),
-            ..JudgmentReport::default()
+        admission: &Admission,
+        rows: impl Iterator<Item = (&'a str, Option<&'a FeatStruct>)>,
+    ) -> Self {
+        let mut report = Self {
+            seed: Self::seed_standing(seed, force, schema, df, seed_input),
+            ..Self::default()
         };
         report.model_standing = ModelStanding::from_seed(report.seed.as_ref());
         if report.model_standing == ModelStanding::Challenged {
@@ -299,19 +315,8 @@ impl PlanResult {
         // admitted judgments that are one attribute test, with their truth columns, for the conflict pass
         let mut admitted: Vec<(String, FeatStruct, String)> = Vec::new();
 
-        for marked in essence
-            .features
-            .iter()
-            .filter(|marked| marked.subject == Subject::Row)
-        {
-            let Some(name) = marked.feature.name().map(str::to_string) else {
-                continue;
-            };
-            let sentence = marked
-                .featstruct
-                .as_ref()
-                .map(format_featstruct)
-                .unwrap_or_default();
+        for (name, mark) in rows {
+            let sentence = mark.map(format_featstruct).unwrap_or_default();
             let standing = match admission
                 .refused()
                 .iter()
@@ -323,7 +328,7 @@ impl PlanResult {
                 },
                 None => Standing::Admitted,
             };
-            let tests = marked.featstruct.as_ref().and_then(one_test);
+            let tests = mark.and_then(one_test);
 
             let evaluation = match (&standing, &tests) {
                 (Standing::Refused { .. }, _) => {
@@ -333,17 +338,17 @@ impl PlanResult {
                     Err("the sentence is not one attribute test, `[attribute='sort']`".to_string())
                 }
                 (_, Some((attribute, sort))) => {
-                    let evaluated = evaluate(&name, attribute, sort, schema, appearance);
+                    let evaluated = evaluate(name, attribute, sort, schema, df);
                     if evaluated.is_ok() {
-                        if let Some(mark) = &marked.featstruct {
-                            admitted.push((name.clone(), mark.clone(), attribute.clone()));
+                        if let Some(mark) = mark {
+                            admitted.push((name.to_owned(), mark.clone(), attribute.clone()));
                         }
                     }
                     evaluated
                 }
             };
             report.judgments.push(JudgmentEvaluation {
-                feature: name,
+                feature: name.to_owned(),
                 sentence,
                 standing,
                 tests,
@@ -391,7 +396,7 @@ fn evaluate(
     attribute: &str,
     sort: &str,
     schema: Option<&MeaningSchema>,
-    appearance: &Dataset,
+    df: &DataFrame,
 ) -> Result<Evaluation, String> {
     let taxonomy = schema.and_then(|schema| schema.taxonomy()).ok_or_else(|| {
         "the Model's Form has no hierarchy to read the sentence under".to_string()
@@ -399,7 +404,6 @@ fn evaluate(
     if !taxonomy.contains(sort) {
         return Err(format!("the Form's hierarchy has no sort `{sort}`"));
     }
-    let df = appearance.table().dataframe();
     let truth = df
         .column(name)
         .ok()
@@ -577,7 +581,9 @@ mod tests {
         );
         let form = animals("fish");
 
-        let evaluation = evaluate("is_dog", "kind", "dog", Some(&form), &appearance).unwrap();
+        let evaluation = evaluate(
+            "is_dog", "kind", "dog", Some(&form), appearance.table().dataframe(),
+        ).unwrap();
 
         assert_eq!(evaluation.rows, 2);
         assert_eq!(evaluation.untested_rows, 1);

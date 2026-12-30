@@ -14,13 +14,16 @@ use super::{Meaning, MeaningSchema, RealizedMeanings, Relation};
 use super::core::{ModelKind, ModelSpec, ModelView};
 use super::formed::{FormedFrame, Row, RowRefusal};
 use super::seed::{one_test, SeedForce};
+use crate::collections::dataframe::GDSExpr as Expr;
 use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::core::table::{Rows, Table};
-use crate::collections::dataset::feature::{FeatStruct, FeatValue, Feature};
+use crate::collections::dataset::feature::{
+    DerivedFeature, FeatStruct, FeatValue, Feature, JudgmentInput, SetOperation,
+};
 use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
-use crate::collections::dataset::plan::{Determination, JudgmentInput, Plan};
+use crate::collections::dataset::plan::{Determination, Plan};
 
 /// Read the BaseFrame's Node appearance for the Form. Missing and non-text
 /// columns supply no valuation. Null cells do not assert a meaning.
@@ -141,6 +144,40 @@ impl Model {
     /// judge it. The extension includes every subsort in the source Form.
     pub fn as_feature(&self, name: &str) -> Result<JudgmentInput, MetaFrameError> {
         Ok(self.row_predicate(name)?.1)
+    }
+
+    /// Use the Model's sort as the first row predicate under its Form.
+    /// The predicate keeps its mark without asserting it of the whole Model.
+    pub fn derive(
+        &self,
+        name: &str,
+        apply: impl FnOnce(Expr) -> Expr,
+    ) -> Result<DerivedFeature, MetaFrameError> {
+        let (form, predicate) = self.row_predicate(&self.spec.id.0)?;
+        predicate.derive_under(form, name, apply)
+    }
+
+    /// Combine two sort predicates pointwise over the same rows. A shared
+    /// Form gives both predicates the same interpretation of attributes and
+    /// subsorts. The resulting Feature makes no claim to be a named sort.
+    pub fn combine(
+        &self,
+        op: SetOperation,
+        other: &Self,
+        name: &str,
+    ) -> Result<DerivedFeature, MetaFrameError> {
+        if self == other {
+            return self.derive(name, |x| op.apply(x.clone(), x));
+        }
+        let (form, left) = self.row_predicate(&self.spec.id.0)?;
+        let (other_form, right) = other.row_predicate(&other.spec.id.0)?;
+        if form != other_form {
+            return Err(MetaFrameError::InvalidDerivation {
+                feature: name.into(),
+                reason: "set predicates must share one Form".into(),
+            });
+        }
+        DerivedFeature::combine_predicates(form, left, op, right, name)
     }
 
     fn row_predicate(&self, name: &str) -> Result<(&MeaningSchema, JudgmentInput), MetaFrameError> {

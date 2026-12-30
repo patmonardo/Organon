@@ -5,16 +5,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use super::data::NodeData;
 use super::object::{KeyedColumn, NodeColumn, NodeObject, NodeValue};
 use crate::collections::dataframe::pl::PolarsResult;
-use crate::collections::dataframe::pl::Series;
 use crate::collections::dataframe::{GDSDataFrame, GDSExpr};
 use crate::collections::dataset::base_frame::ast_node::AstNode;
 use crate::collections::dataset::base_frame::gql_ir::NodePattern;
-use crate::collections::dataset::base_frame::graph_source::{LinkSource, NodeSource};
 use crate::collections::dataset::base_frame::{
     data_resolver::arguments,
     source_provider::{SourceArguments, SourcePredicate},
 };
-use crate::collections::dataset::link::component::Link;
 
 /// BaseFrame's column of Node values and its current MATCH binding.
 #[derive(Clone)]
@@ -138,32 +135,10 @@ impl Node {
         }
         self.value = None;
     }
-    pub fn matches_labels(&self, record: &NodeValue) -> PolarsResult<bool> {
-        if self.labels.is_empty() {
-            return Ok(true);
-        }
-        let actual = record.labels()?;
-        Ok(if self.all_labels() {
-            self.labels.iter().all(|label| actual.contains(label))
-        } else {
-            self.labels.iter().any(|label| actual.contains(label))
-        })
+    pub(super) fn constraints(&self) -> &NodePattern {
+        self.bound_pattern.as_deref().unwrap_or(&self.pattern)
     }
-    pub fn matches_record(&self, record: &NodeValue) -> PolarsResult<bool> {
-        if self
-            .graph()
-            .is_some_and(|graph| graph != record.namespace())
-            || !self.matches_labels(record)?
-        {
-            return Ok(false);
-        }
-        // Labels belong to the cursor. Only identity and properties need Polars.
-        let constraints = self.bound_pattern.as_deref().unwrap_or(&self.pattern);
-        if constraints.identity.is_none() && constraints.properties.is_empty() {
-            return Ok(true);
-        }
-        record.matches(constraints)
-    }
+
     /// Rust cursor form of FQ's candidate generator. Call reset to start a new
     /// scan. Link continuation is not wired into this candidate API yet.
     pub fn next(&mut self) -> PolarsResult<bool> {
@@ -203,32 +178,6 @@ impl Node {
             }
         }
     }
-    /// A property column, preserving its Polars type and null values.
-    pub fn property(&self, name: &str) -> PolarsResult<Series> {
-        self.object().property(name)
-    }
-
-    pub fn has_property(&self, name: &str) -> bool {
-        self.object().has_property(name)
-    }
-
-    /// Defer property additions/replacements through this Node's Link computation.
-    pub fn with_properties(&self, properties: Vec<GDSExpr>) -> Link {
-        Link::scan(self).with_properties(properties)
-    }
-
-    pub fn matching(&self, pattern: &NodePattern) -> PolarsResult<Link> {
-        Link::scan(self).matching_node(pattern)
-    }
-    /// Interpret this appearance as the node table of a graph source pair.
-    pub fn graph_nodes(&self) -> PolarsResult<NodeSource> {
-        NodeSource::from_lazy(self.column.dataframe().lazy())
-    }
-
-    /// Interpret this appearance as a directed Link table (`id/source/target`).
-    pub fn graph_links(&self) -> PolarsResult<LinkSource> {
-        LinkSource::from_lazy(self.column.dataframe().lazy())
-    }
     pub(crate) fn new(dataframe: GDSDataFrame) -> Self {
         Self::from_column(NodeColumn::from_dataframe(dataframe))
     }
@@ -255,10 +204,6 @@ impl Node {
         self.column.len()
     }
 
-    pub fn column_names(&self) -> Vec<String> {
-        self.column.dataframe().column_names()
-    }
-
     pub fn fingerprint(&self) -> String {
         self.column.dataframe().fingerprint()
     }
@@ -281,7 +226,7 @@ impl Node {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::collections::dataframe::pl::{DataFrame, DataType, NamedFrom};
+    use crate::collections::dataframe::pl::{DataFrame, DataType, NamedFrom, Series};
     use crate::collections::dataframe::{col, lit};
     use crate::collections::dataset::base_frame::{
         gql_ir::{AstNode, Direction, LinkPattern, MatchQuery, Property},

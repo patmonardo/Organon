@@ -25,6 +25,7 @@
 use super::structure_frames;
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
 use crate::collections::dataset::core::table::{Rows, Table};
@@ -50,6 +51,20 @@ pub type LanguageFrames = super::Language;
 
 impl ConceptDriver for LanguageFrames {
     const COMPONENT: &'static str = "language";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new(
+            "Which Structures and modules are present?",
+            &[structure_frames::STRUCTURES, MODULES],
+        ),
+        u: Moment::new(
+            "What values were judged for which witnesses?",
+            &[structure_frames::VALUES, MODULES],
+        ),
+        m: Moment::new(
+            "Which witnesses ground the interpretation of a predicate?",
+            &[structure_frames::ORIGINS, structure_frames::VALUES, SELECTION, MODULES],
+        ),
+    });
 
     fn schemas() -> Vec<FrameSchema> {
         let text = || DataType::String;

@@ -40,12 +40,36 @@ a realized document Feature as a unary relation and evaluates quantified claims.
 snapshot and streams relationships by type. The named [GraphFrame commands](graph/mod.rs)
 remain separate and can reuse catalog state.
 
-The [Component collector](direct/component.rs) also serves Node, Link, Path,
-Model, Feature, Plan, Corpus, Language and Logic. For example,
-`agent.collections.metaframe.feature.collect({ ...scope, program: { field: 'node_id' } })`
-returns Feature's matching table declarations. Supply `table` and `input`
-to validate an inline table before filtering or projecting its rows.
-For a typed object saved in a Dataset, use the Rust
+## Collect a Component or one of its moments
+
+The same [Direct Collect implementation](direct/component.rs) serves all nine
+Components. Each operation selects its owner. An empty program returns its
+whole declaration with two axes and all three local moments.
+
+```ts
+const { corpus } = agent.collections.logicframe;
+const whole = await corpus.collect({ ...scope, program: {} });
+const judgment = await corpus.collect({
+  ...scope, program: { moment: 'judgment' },
+});
+```
+
+For Corpus, `coordinate` is `MA`. Its `frameAxis` is Node · Model · Corpus
+and its `componentAxis` is Corpus · Language · Logic. The third axis lives
+in `moments`. Selecting `judgment` returns `MAU`, its question and the
+names of the Object tables that bear on it. The matching schemas appear
+once in `tables`.
+
+The optional `moment` accepts `concept`, `judgment` or `syllogism`.
+Combine it with `field` to find relevant declarations or with `table`
+to select one of them. For example, Feature's Syllogism consults
+`dependencies`. Its Concept does not, so requesting that combination
+returns `INVALID_FEATURE`.
+
+Supply `table` and `input` to validate an inline table before filtering
+or projecting its rows. Selecting a moment by itself returns declarations.
+It performs no admission, inference or proof. For a typed object saved in
+a Dataset, use the Rust
 [`FrameFolder::collect` reader](../../../doc/DIRECTORY.md#what-does-a-component-declare-and-what-has-it-stored).
 
 The Agent can call the same method independently of Studio.

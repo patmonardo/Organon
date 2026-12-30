@@ -27,6 +27,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, FrameSchema};
@@ -66,6 +67,20 @@ impl CorpusFrames {
 
 impl ConceptDriver for CorpusFrames {
     const COMPONENT: &'static str = "corpus";
+    const MOMENTS: Option<Triad<Moment>> = Some(Triad {
+        a: Moment::new(
+            "Which marks does the LayerForm license for these documents?",
+            &[SPEC, SOURCES, DOCUMENTS, LAYER_FORMS, LAYER_TAGSETS],
+        ),
+        u: Moment::new(
+            "Which annotations on these spans conform to the LayerForm?",
+            &[TEXT, ANNOTATIONS, LAYER_FORMS, LAYER_TAGSETS],
+        ),
+        m: Moment::new(
+            "Which broader sorts do the accepted annotations witness?",
+            &[ANNOTATIONS, LAYER_FORMS, LAYER_TAGSETS],
+        ),
+    });
     const SPEC_TABLE: Option<&'static str> = Some(SPEC);
 
     fn schemas() -> Vec<FrameSchema> {

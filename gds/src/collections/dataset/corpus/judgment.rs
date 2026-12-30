@@ -1,0 +1,179 @@
+//! A Corpus judges annotations under a LayerForm and retains both outcomes.
+
+use super::component::Corpus;
+use super::concept::{LayerError, LayerForm, LAYER_VALUE};
+use super::frames::{
+    ANNOTATION_COL_ANNOTATOR, ANNOTATION_COL_DOCUMENT, ANNOTATION_COL_GUIDELINE_VERSION,
+    ANNOTATION_COL_LAYER, ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START,
+    ANNOTATION_COL_SPAN_UNIT, ANNOTATION_COL_VALUE,
+};
+use crate::collections::dataframe::{col, lit};
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::table::{Rows, Table};
+use crate::collections::dataset::core::taxonomy::Compatibility;
+use crate::collections::dataset::model::{Inappropriate, RealizedMeanings};
+use std::collections::BTreeSet;
+
+/// A layer read as the Valuation of its Form.
+#[derive(Debug, Clone)]
+pub struct LayerValuation {
+    form: LayerForm,
+    /// The layer's annotations whose sort the Form accepts: `document`, `span_start`,
+    /// `span_end`, `span_unit`, `annotator`, `guideline_version`, `value` (the sort).
+    accepted: BaseFrame,
+    /// The rest, with a `ground` column saying why each was refused.
+    refused: BaseFrame,
+    pub(super) realized: RealizedMeanings,
+    violations: Vec<Inappropriate>,
+    stale: BTreeSet<String>,
+}
+
+impl LayerValuation {
+    pub fn form(&self) -> &LayerForm {
+        &self.form
+    }
+
+    /// The annotations the Form accepts.
+    pub fn accepted(&self) -> &BaseFrame {
+        &self.accepted
+    }
+
+    /// The annotations it refuses, as rows with their ground.
+    pub fn refused(&self) -> &BaseFrame {
+        &self.refused
+    }
+
+    /// Whether every annotation of the layer is accepted and none is stale.
+    pub fn is_clean(&self) -> bool {
+        self.refused.row_count() == 0 && self.stale.is_empty()
+    }
+
+    /// The Form's own verdicts on the values the layer realizes
+    /// ([`MeaningSchema::violations_of`](crate::collections::dataset::model::MeaningSchema::violations_of)).
+    pub fn violations(&self) -> &[Inappropriate] {
+        &self.violations
+    }
+
+    /// The guideline versions present in the layer that are not this Form's: annotations made
+    /// under another tagset (or none that is pinned), which this Form cannot vouch for.
+    pub fn stale_guidelines(&self) -> &BTreeSet<String> {
+        &self.stale
+    }
+
+    /// Whether the annotations this Form calls stale are stale only by version. Their guideline is
+    /// `older`'s, this Form is not a breaking change from it, and every one of them is accepted:
+    /// they mean what they meant, under a newer tagset. (A plain stale layer cannot say that.)
+    pub fn stale_but_conformant(&self, older: &LayerForm) -> Result<bool, LayerError> {
+        let only_older = self
+            .stale
+            .iter()
+            .all(|version| *version == older.guideline_version().unwrap_or_default());
+        Ok(!self.stale.is_empty()
+            && only_older
+            && self.refused.row_count() == 0
+            && self.form.compatibility_with(older)? != Compatibility::Breaking)
+    }
+}
+
+impl Corpus {
+    /// Read an annotation layer as the Valuation of its Form: the annotations of `form`'s layer,
+    /// each value read as a sort and held to the tagset. What the Form accepts and what it
+    /// refuses (with the ground) are both kept; nothing is dropped.
+    pub fn layer_valuation(&self, form: &LayerForm) -> Result<LayerValuation, LayerError> {
+        let in_layer = self
+            .annotations()
+            .filter(col(ANNOTATION_COL_LAYER).eq(lit(form.layer().to_owned())))?;
+
+        let rows = Rows::of_base("corpus", "annotations", &in_layer);
+        let text = |name: &str| -> Result<Vec<String>, LayerError> {
+            Ok(rows
+                .opt_text(name)?
+                .into_iter()
+                .map(Option::unwrap_or_default)
+                .collect())
+        };
+        let number = |name: &str| -> Result<Vec<u64>, LayerError> {
+            Ok(rows
+                .opt_u64(name)?
+                .into_iter()
+                .map(Option::unwrap_or_default)
+                .collect())
+        };
+        let document = text(ANNOTATION_COL_DOCUMENT)?;
+        let span_start = number(ANNOTATION_COL_SPAN_START)?;
+        let span_end = number(ANNOTATION_COL_SPAN_END)?;
+        let span_unit = text(ANNOTATION_COL_SPAN_UNIT)?;
+        let annotator = text(ANNOTATION_COL_ANNOTATOR)?;
+        let guideline = text(ANNOTATION_COL_GUIDELINE_VERSION)?;
+        let raw = text(ANNOTATION_COL_VALUE)?;
+        let sorts: Vec<&str> = raw.iter().map(|value| form.read_sort(value)).collect();
+
+        // The Valuation, as the Model's Form reads it: the sorts the layer realizes.
+        let schema = form.schema();
+        let realized = schema.realized_from(|attribute| {
+            (attribute == LAYER_VALUE)
+                .then(|| sorts.iter().map(|sort| (*sort).to_owned()).collect())
+        });
+        let violations = schema.violations_of(&realized);
+        let accepted_sorts = form.accepted_sorts();
+
+        let mut keep = Vec::new();
+        let mut refuse = Vec::new();
+        for (at, sort) in sorts.iter().enumerate() {
+            if accepted_sorts.contains(*sort) {
+                keep.push(at);
+            } else {
+                refuse.push(at);
+            }
+        }
+        let pick = |rows: &[usize]| {
+            let strings = |values: &[String]| -> Vec<String> {
+                rows.iter().map(|&at| values[at].clone()).collect()
+            };
+            Table::new("corpus")
+                .text(ANNOTATION_COL_DOCUMENT, strings(&document))
+                .u64(
+                    ANNOTATION_COL_SPAN_START,
+                    rows.iter().map(|&at| span_start[at]).collect(),
+                )
+                .u64(
+                    ANNOTATION_COL_SPAN_END,
+                    rows.iter().map(|&at| span_end[at]).collect(),
+                )
+                .text(ANNOTATION_COL_SPAN_UNIT, strings(&span_unit))
+                .text(ANNOTATION_COL_ANNOTATOR, strings(&annotator))
+                .text(ANNOTATION_COL_GUIDELINE_VERSION, strings(&guideline))
+                .text(LAYER_VALUE, rows.iter().map(|&at| sorts[at]))
+        };
+        let accepted = pick(&keep).build_base()?;
+        let grounds: Vec<String> = refuse
+            .iter()
+            .map(|&at| {
+                if form.taxonomy().contains(sorts[at]) {
+                    format!(
+                        "`{}` is a sort of the tagset but not at or below `{}`",
+                        sorts[at],
+                        form.licensed()
+                    )
+                } else {
+                    format!("`{}` is not a sort of the tagset", sorts[at])
+                }
+            })
+            .collect();
+        let refused = pick(&refuse).text("ground", grounds).build_base()?;
+
+        let pinned = form.guideline_version()?;
+        let stale: BTreeSet<String> = guideline
+            .into_iter()
+            .filter(|version| *version != pinned)
+            .collect();
+        Ok(LayerValuation {
+            form: form.clone(),
+            accepted,
+            refused,
+            realized,
+            violations,
+            stale,
+        })
+    }
+}

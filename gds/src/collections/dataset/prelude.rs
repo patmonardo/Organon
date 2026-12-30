@@ -20,7 +20,7 @@ pub use crate::collections::dataset::{DatasetArtifactKind, DatasetArtifactProfil
 pub use crate::collections::dataset::plan::{EvalMode, Plan, PlanEnv, PlanError, PlanSource, PlanSpec, PlanStep, Step};
 
 pub use crate::collections::dataset::feature::{
-    Feature, FeatureExpr, FeatureExprNs, FeatureNamespace,
+    Feature, FeatureExpr, FeatureExprNs, FeatureNamespace, FeatStructRequirement, JudgmentInput,
 };
 
 pub use crate::collections::dataset::plan::exec::{
@@ -30,7 +30,7 @@ pub use crate::collections::dataset::core::image::{
     realize_from_essence, realize_image, ImageOptions,
 };
 pub use crate::collections::dataset::plan::prep::{
-    prepare_model, JudgmentInput, FeatStructRequirement, PreparedFeature, Modality, ModelEssence,
+    prepare_model, PreparedFeature, Modality, ModelEssence,
     PreparationError, PreparationReport, PreparationStep,
 };
 pub use crate::collections::dataset::model::{Model, ModelId, ModelKind, ModelSpec, ModelView};

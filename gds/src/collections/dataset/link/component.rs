@@ -4,14 +4,8 @@
 
 use crate::collections::dataframe::pl::PolarsResult;
 use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
-use crate::collections::dataset::base_frame::gql_ir::NodePattern;
 use crate::collections::dataset::base_frame::{
     data_resolver::arguments, source_provider::SourceArguments,
-};
-use crate::collections::dataset::base_frame::{
-    gql_ir::AstNode as QueryAstNode,
-    gql_match::{lower_query, MatchError},
-    graph_source::GraphSources,
 };
 use crate::collections::dataset::node::component::Node;
 
@@ -50,86 +44,6 @@ pub struct Link {
 }
 
 impl Link {
-    /// FQ Relationship.types: any listed type may match. An empty list leaves
-    /// the computation unrestricted. Each row uses `_type`, falling back to `kind`.
-    pub fn of_types(self, types: &[&str]) -> Self {
-        Self::new(LinkObject::of_types(self.lazyframe, types))
-    }
-
-    /// Equality on a stored property in this computation's column vocabulary.
-    /// Uses the same primitive comparison policy as Node constraints.
-    pub fn with_property_constraint(self, name: &str, value: GDSExpr) -> PolarsResult<Self> {
-        Ok(Self::new(LinkObject::with_property_constraint(
-            self.lazyframe,
-            name,
-            &value,
-        )?))
-    }
-
-    /// FQ Relationship.anchorSide: select incident Links in one traversal
-    /// direction without swapping their stored source and target columns.
-    pub fn at_endpoint(
-        self,
-        id: &str,
-        direction: crate::collections::dataset::base_frame::gql_ir::Direction,
-    ) -> Self {
-        Self::new(LinkObject::at_endpoint(self.lazyframe, id, direction))
-    }
-    pub fn with_properties(self, properties: Vec<GDSExpr>) -> Self {
-        Self::new(self.lazyframe.with_columns_exprs(properties))
-    }
-
-    /// Apply a node's identity, label and property expressions before pattern
-    /// aliasing. Missing property columns reject candidates, as in FQ Node;
-    /// other invalid expressions remain schema errors. Explicit null equality
-    /// follows FQ's Node.matchesConstraints (distinct from Cypher WHERE's null
-    /// predicate semantics). This primitive comparison is not an implementation
-    /// of FQ's host-object identity semantics for lists and maps.
-    pub fn matching_node(self, pattern: &NodePattern) -> PolarsResult<Self> {
-        Ok(Self::new(
-            crate::collections::dataset::node::object::NodeObject::matching(
-                self.lazyframe,
-                pattern,
-            )?,
-        ))
-    }
-    /// Own the deferred Polars computation for an internal graph pattern.
-    pub fn match_pattern(
-        pattern: &QueryAstNode,
-        sources: &GraphSources,
-    ) -> Result<Self, MatchError> {
-        Ok(Self::new(lower_query(pattern, sources)?))
-    }
-
-    /// Parameterized statement lowering, shared with VirtualStatement.
-    pub fn match_pattern_with_args(
-        pattern: &QueryAstNode,
-        sources: &GraphSources,
-        args: Option<&crate::collections::dataset::base_frame::source_provider::SourceArguments>,
-    ) -> Result<Self, MatchError> {
-        Ok(Self::new(
-            crate::collections::dataset::base_frame::gql_match::lower_query_with_args(
-                pattern, sources, args,
-            )?,
-        ))
-    }
-
-    pub fn match_pattern_with_bindings(
-        pattern: &QueryAstNode,
-        sources: &GraphSources,
-        args: Option<&crate::collections::dataset::base_frame::source_provider::SourceArguments>,
-        records: &crate::collections::dataset::base_frame::bindings::BindingFrames,
-    ) -> Result<Self, MatchError> {
-        Ok(Self::new(
-            crate::collections::dataset::base_frame::gql_match::lower_query_with_bindings(
-                pattern,
-                sources,
-                args,
-                Some(records),
-            )?,
-        ))
-    }
-
     /// Refine this deferred computation in its existing column vocabulary.
     pub fn filter(self, predicate: GDSExpr) -> Self {
         Self::new(self.lazyframe.filter(predicate))
@@ -357,26 +271,10 @@ impl Link {
     pub fn clear_frame(&mut self, hop: usize) {
         self.frames.remove(&hop);
     }
-    pub fn matches_record(&self, record: &LinkRecord) -> PolarsResult<bool> {
-        self.matches_constraints(record, true)
+    pub(super) fn constraints(&self) -> &BTreeMap<String, GDSExpr> {
+        self.bound_properties.as_ref().unwrap_or(&self.properties)
     }
-    fn matches_constraints(&self, record: &LinkRecord, properties: bool) -> PolarsResult<bool> {
-        if self
-            .graph()
-            .is_some_and(|graph| graph != record.namespace())
-            || (!self.types.is_empty()
-                && !record
-                    .kind()
-                    .or(self.link_type())
-                    .is_some_and(|kind| self.types.iter().any(|t| t == kind)))
-        {
-            return Ok(false);
-        }
-        if !properties {
-            return Ok(true);
-        }
-        record.matches_properties(self.bound_properties.as_ref().unwrap_or(&self.properties))
-    }
+
     pub fn push_match(&mut self, record: LinkRecord, traversal_id: &str) {
         let start = self.source.as_ref().and_then(|node| node.value().cloned());
         self.push_hop(record, traversal_id, start);
@@ -487,7 +385,8 @@ mod tests {
     use crate::collections::dataframe::pl::{DataFrame, NamedFrom, Series};
     use crate::collections::dataframe::GDSDataFrame;
     use crate::collections::dataset::base_frame::{
-        gql_ir::{Direction, LinkPattern, MatchQuery, Property},
+        gql_ir::{AstNode as QueryAstNode, Direction, LinkPattern, MatchQuery, NodePattern, Property},
+        graph_source::GraphSources,
         BaseFrame,
     };
     use crate::collections::dataset::path::component::Path;

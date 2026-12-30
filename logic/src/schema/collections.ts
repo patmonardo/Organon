@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { collectionOperation } from './collection-operation';
-import { FrameComponentSchema, Oculus } from './oculus';
+import { ComponentMoments, FrameComponentSchema, Oculus } from './oculus';
 import { GdsGraphFrameCallSchema } from './graphframe';
 import * as DataFrame from './dataframe';
 import * as BaseFrame from './baseframe';
@@ -34,12 +34,26 @@ export const GdsCorpusOperations = LogicFrame.Corpus;
 
 // Collect a Component's declarations, or check and query one supplied Object table.
 // The registered operation selects the owner. A program cannot select a folder.
+const momentName = z.enum(ComponentMoments);
 export const ComponentProgram = z.strictObject({
+  moment: momentName.optional(),
   table: DataFrame.name.optional(),
   field: DataFrame.name.optional(),
   input: DataFrame.Program.optional(),
 }).refine(p => !p.input || !!p.table, 'Inline data needs a Component table');
-export const ComponentResult = FrameComponentSchema.safeExtend({ data: DataFrame.Result.optional() });
+const axis = z.tuple([DataFrame.name, DataFrame.name, DataFrame.name]);
+export const ComponentResult = FrameComponentSchema.safeExtend({
+  coordinate: z.string().regex(/^[AUM]{2}$/),
+  frameAxis: axis,
+  componentAxis: axis,
+  moments: z.array(z.object({
+    name: momentName,
+    coordinate: z.string().regex(/^[AUM]{3}$/),
+    question: z.string().min(1),
+    tables: z.array(DataFrame.name),
+  })).min(1).max(3),
+  data: DataFrame.Result.optional(),
+});
 
 function componentCollect<const N extends string>(name: N) {
   return collectionOperation(`${name}.collect`, ComponentProgram, ComponentResult);

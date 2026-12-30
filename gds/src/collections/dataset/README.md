@@ -8,7 +8,8 @@ and the grounds for the result.
 
 [The Absolute Idea](../../../doc/ABSOLUTE-IDEA.md) states the Ocular Idea
 and traces its sources. [The Kernel declaration](core/idea.rs) gives each
-Frame one Concept articulated by three Drivers.
+Frame one Concept articulated by three Drivers. Each Component is itself
+a Concept with its own Judgment and Syllogism.
 
 ## Three Frames
 
@@ -26,6 +27,152 @@ complete cognitive cycle below is one application of the three levels.
 A `.frame` folder saves Component state across stages. You can resume from the
 latest stage, inspect saved objects, and verify the recorded history.
 [Frame schema map](../../../doc/FRAME-SCHEMA-MAP.md)
+
+## The Oculus Frame → Component → Concept driver
+
+[The Idea](core/idea.rs) declares which Components belong together.
+[The driver](core/frame/driver.rs) lets a caller enter through any Component.
+The three moments are available together. For example, begin with the
+Syllogism of Feature and ask which Judgment supports it.
+
+```rust
+let cell = OCULUS.cell("feature").unwrap();
+assert_eq!(cell.frame.name, "MetaFrame");
+let concept = cell.concept()?;
+let [capacity, judgment, syllogism] = &concept.moments;
+assert_eq!(syllogism.coordinate(), "UUM");
+assert_eq!(judgment.coordinate(), "UUU");
+assert_eq!(capacity.coordinate(), "UUA");
+```
+
+`OCULUS.cells()` visits all nine cells. For a saved stage,
+`cell.read(&folder, stage)?` reconstructs the selected contribution.
+`cell.frame.read(&folder, stage)?` reconstructs the whole Frame.
+Either reading gives the same evidence for that Component.
+
+The order of inquiry is independent of execution. For example, a caller
+may inspect a dependent Feature first. Executing that Feature still needs
+its providers. Scheduling the Wheels on threads remains future work.
+
+## Inside each Component
+
+All nine directories begin with the same five modules. The Component
+holds the state. Its three moments are operations on that state.
+The Frames adapter declares which tables can answer each question.
+
+| Module | Example in Corpus |
+| --- | --- |
+| [component.rs](corpus/component.rs) | Corpus owns documents and annotations |
+| [concept.rs](corpus/concept.rs) | LayerForm declares the licensed sorts |
+| [judgment.rs](corpus/judgment.rs) | Layer valuation keeps accepted and refused annotations |
+| [syllogism.rs](corpus/syllogism.rs) | Counts roll up through the licensed hierarchy |
+| [frames.rs](corpus/frames.rs) | CorpusFrames declares and reconstructs the Object tables |
+
+[Direct Collect](../../applications/collections/README.md#collect-a-component-or-one-of-its-moments)
+and the Concept graph read the same declarations.
+
+## Query the Concept graph
+
+The [Kernel graph](core/frame/graph.rs) has three Frames, nine Components
+and 27 local moments. A, U and M give the position within each triad.
+For instance, `UUM` names MetaFrame's Feature in its Syllogism. A moment
+has a question and links to the Object Frames its Driver says to consult.
+The same table may serve several moments.
+
+### Three lines through one moment
+
+Read the first coordinate down the Frames, the second across the
+Components of one Frame, and the third within one Component. Moving from
+Node to Corpus keeps the first line and changes the other two.
+
+| Axis | Through Node at `AAA` | Through Corpus at `MAA` |
+| --- | --- | --- |
+| `FRAME_AXIS` | **Node** · Model · Corpus | Node · Model · **Corpus** |
+| `COMPONENT_AXIS` | **Node** · Link · Path | **Corpus** · Language · Logic |
+| `MOMENT_AXIS` | **Concept** · Judgment · Syllogism of Node | **Concept** · Judgment · Syllogism of Corpus |
+
+Corpus occupies the last position down its column and the first across
+its row. A Model can license a mark which a Corpus realizes on a text
+span. The same annotated Corpus can supply witnesses for Language.
+Within Corpus we can ask which LayerForm licenses the mark, whether the
+annotation conforms, and which broader sort it therefore witnesses.
+
+Every cell has this third dimension. The last column below describes a
+possible further use of a judgment. Its grounds still need to be checked.
+
+| Cell | Concept | Judgment | Syllogism |
+| --- | --- | --- | --- |
+| AA · Node | Available properties | Values on one row | Other rows matching those values |
+| AU · Link | Connection defined by a computation | Endpoints of one Link | Reachable Node through that Link |
+| AM · Path | Planned pattern | Recorded walk | Ordered Nodes and Links witnessing the match |
+| UA · Model | Meanings licensed by the Form | Appropriate mark | Further marks by agreement or subsumption |
+| UU · Feature | Proposed determination | Mark of a subject and its standing | Mark as a premise for another Feature |
+| UM · Plan | Authored steps | Selected columns and predicates | Broader sort inferred from a premise |
+| MA · Corpus | LayerForm and tagset | Annotation checked against the LayerForm | Accepted marks counted under broader sorts |
+| MU · Language | Structures and modules | Values for selected witnesses | Predicate interpreted over those witnesses |
+| MM · Logic | Theory and formulas | Module admitted or refused | Proof attempt with assumptions and dependencies |
+
+Each axis connects adjacent positions A to U and U to M. Each of the
+27 moments lies on three lines. Holding the third coordinate at U, for
+example, lets us compare the Judgments of Link, Feature and Language
+(`AUU`, `UUU`, `MUU`). Following the local axis through `UUU` gives
+the three moments of Feature.
+
+```mermaid
+graph LR
+    O[Oculus] -->|HAS_FRAME| F[MetaFrame · U]
+    F -->|HAS_COMPONENT| C[Feature · UU]
+    C -->|HAS_MOMENT| A[Concept · UUA]
+    C -->|HAS_MOMENT| U[Judgment · UUU]
+    C -->|HAS_MOMENT| M[Syllogism · UUM]
+    A -->|MOMENT_AXIS| U
+    U -->|MOMENT_AXIS| M
+    C -->|HAS_OBJECT_FRAME| T[features]
+    C -->|HAS_OBJECT_FRAME| D[dependencies]
+    A -->|CONSULTS| T
+    U -->|CONSULTS| T
+    M -->|CONSULTS| T
+    M -->|CONSULTS| D
+```
+
+This slice omits the other two axes and the two FeatStruct tables also consulted by Judgment.
+The coordinates express membership. They impose no execution order.
+
+```sh
+cargo run --locked -p gds --example dataset_concept_graph
+cargo run --locked -p gds --example dataset_concept_graph -- /path/to/dataset 0
+```
+
+The [example](../../../examples/dataset_concept_graph.rs) queries the cube with GQL.
+`OCULUS.concept_graph()?` shows the declaration, including optional tables.
+`folder.concept_graph(stage)?` uses the same questions with the tables
+actually saved. A stage with BaseFrame and MetaFrame has 18 moments.
+LogicFrame adds nine. History supplies evidence outside the triads.
+The questions are current Driver declarations, so reopening an older
+stage reads its evidence with the current vocabulary.
+
+### Mediation
+
+The [Copula worksheet](../../../doc/FRAME-SPECIAL-OBJECTS-WORKSHEET.md#hegelian-cubical-copula-principle)
+suggests asking how a determination becomes operative. In MetaFrame,
+`stage.mediation()` and `folder.read_mediation(stage)?` give the same
+recorded relations. Query either through `binding_sources()?`.
+
+We can read Feature as the central Copula. Following the middle position
+three times gives MetaFrame (`U`), Feature (`UU`), then its Judgment
+(`UUU`). The graph lets us locate this Judgment by coordinate and follow
+`CONSULTS` to the proposal, its subject, its structural content and its
+standing. The mediation graph then shows which proposals reached Plan.
+
+```text
+recognition ──conditions──▶ moos   ──projects──▶ identify
+recognition ──conditions──▶ is_cow
+```
+
+Both proposals belong to the Model. With only a sound column, the Plan
+can admit the sound test. The missing speaker column blocks the second
+projection. A completed path records admission. Whether the judgment holds
+on the rows is a further question for `read_judgments`.
 
 ## DataFrame → BaseFrame → MetaFrame
 
@@ -105,6 +252,67 @@ value. An unlicensed path returns `None`.
 The example uses the determined sort to build a row predicate. Plan then
 checks the Feature on Eye, Feeling and Avijñapti. This separate check lets
 you compare the Form's prediction with the actual output.
+
+## Further determination through a Feature
+
+A Model can supply a seed mark. `Model::as_feature` turns a single sort test
+into a row predicate. It includes subsorts and keeps the mark with the test.
+The answer can now serve as a ground for another judgment.
+
+| Feature | What can we ask? | Where to look |
+| --- | --- | --- |
+| [Concept](feature/concept.rs) | Which inputs does this operation need and what does it add? | `Feature::read_columns` and `added_columns` |
+| [Judgment](feature/judgment.rs) | What is asserted of the Model or tested on each row? | `JudgmentInput::discriminate` reads the proposed mark under a Form. `FeatureEntry::discriminate` reads a saved one. |
+| [Syllogism](feature/syllogism.rs) | Which earlier judgment supplies the new determination? | `JudgmentInput::derive_under` retains the provider. `with_row_mark` states a separate claim for the result. |
+
+Plan checks admission and records dependencies. A row test stays local to
+the rows. An admitted computation can still disagree with its own mark.
+
+In the [sound example](../../../examples/dataset_mf_marks.rs), a cow and
+a human both make the sound “moo.” The first Feature tests `[sound='moo']`.
+The second uses that answer to judge `[speaker='cow']`. Both marks are
+licensed. The second judgment fails on the human imitation.
+
+```sh
+cargo run --locked -p gds --example dataset_mf_marks
+```
+
+The two claims suggest different set operations. To ask whether a moo is
+sufficient to identify a cow, look for counterexamples in `moos − cows`.
+To ask whether the two marks pick out exactly the same rows, use symmetric
+difference. A silent cow would challenge the second claim alone.
+
+`Model::combine` also supports intersection and union. Both sort predicates
+must have the same Form and run on the same rows. Their combination yields
+a Boolean Feature. It introduces no new sort into the Model. A missing answer
+can remain unknown, so count undetermined rows before claiming agreement.
+
+### What must survive a stage?
+
+Treating each Frame and each Component as a Concept gives us a practical
+test. After reopening a stage, we should be able to ask what a Feature
+was, what it claimed, and through which other Features it reached that claim.
+
+| Question | What the folder keeps | What it can answer |
+| --- | --- | --- |
+| Which Feature? | `mf/feature/features` keeps identity, name and position. `mf/model/model_features` binds the ID to the Model and records a named Seed and its force. | Two Features with identical marks still have distinct identities. A provider can be a row test without seeding the receiving Model. |
+| What did it claim? | `featstruct_nodes` and `featstruct_edges` hold structural content by Feature ID. The Feature row gives subject, requirement, modality, admission and any refusal ground. Model holds the Form. | Read a mark under that Form, including a mark the Plan refused. |
+| Through what mediation? | `dependencies` records reader and provider names. The Base Path keeps the lowered expressions for executed Features. | The graph identifies providers. The expression distinguishes A minus B from B minus A. |
+| What happened? | The Base Node holds the final rows. Seed history holds the input check, any carried Seed and any changed result. | Compare each available Boolean answer with its sort test. Retain challenges to the initial Seed even when a filter removed those rows. |
+
+Use `folder.verify()?` to check the stored fingerprints, then
+`folder.read_judgments(stage)?` to reconstruct the [report](plan/judgment.rs)
+without running the Plan. Row numbers refer to the saved appearance.
+A projected-away column leaves the judgment unevaluable. A standalone
+Feature Component needs the corresponding Form and rows for this comparison.
+
+Replaying and inspecting have different requirements. [Restore](core/folder.rs)
+recovers admitted additive expressions by matching Feature names to output
+columns. A refused computation has no executable record. History's Image
+records provenance, but restore does not rebuild a typed mediator from it.
+To recover the authored derivation from Feature alone, we would need its
+operation, ordered operand IDs and output bindings. The existing dependency
+graph alone cannot supply those facts.
 
 ## BaseFrame GQL Component API
 

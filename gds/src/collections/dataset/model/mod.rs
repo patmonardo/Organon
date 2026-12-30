@@ -8,9 +8,11 @@
 //! [`Model`] carries the specification, Form, evidenced essence and Seed force.
 //! Language products belong to [`LanguageModule`](super::language::LanguageModule).
 
+pub mod component;
 pub mod concept;
 pub mod judgment;
 pub mod syllogism;
+mod frames;
 
 pub use concept::{Meaning, MeaningSchema, SchemaChange, SchemaDiff, SchemaIssue};
 pub use judgment::{
@@ -26,10 +28,8 @@ pub mod appropriateness {
 
 pub mod algebra;
 pub mod builder;
-pub mod component;
 pub mod core;
 pub mod formed;
-mod frames;
 mod legacy;
 pub mod seed;
 

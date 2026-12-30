@@ -1,21 +1,42 @@
-//! A Feature of a Feature. Each provider remains a distinct row judgment.
+//! A Feature of a Feature. Each provider keeps its own subject and mark.
 //! Plan builds the dependency graph and retains the evidence for every step.
 
-use super::Feature;
+use super::{FeatStruct, Feature, JudgmentInput};
 use crate::collections::dataframe::{col_exact, GDSExpr as Expr};
 use crate::collections::dataset::{
     meta_frame::{MetaFrame, MetaFrameError},
-    model::{MeaningSchema, Model, ModelSpec},
-    plan::{expr_root_names, Determination, JudgmentInput, Plan},
+    model::{MeaningSchema, ModelSpec},
+    plan::{expr_root_names, Determination, Plan},
     BaseFrame,
 };
+
+/// Pointwise composition of two Boolean predicates on the same carrier.
+#[derive(Clone, Copy, Debug, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SetOperation {
+    Intersection,
+    Union,
+    Difference,
+    Symmetric,
+}
+
+impl SetOperation {
+    pub(crate) fn apply(self, left: Expr, right: Expr) -> Expr {
+        match self {
+            Self::Intersection => left.and(right),
+            Self::Union => left.or(right),
+            Self::Difference => left.and(right.not()),
+            Self::Symmetric => left.xor(right),
+        }
+    }
+}
 
 /// A reusable expression with its providers. The final Feature has one named
 /// output. No BaseFrame or fitted state is captured by composition.
 #[derive(Debug, Clone)]
 pub struct DerivedFeature {
     providers: Vec<JudgmentInput>,
-    output: Feature,
+    output: JudgmentInput,
     form: Option<MeaningSchema>,
 }
 
@@ -36,20 +57,45 @@ impl Feature {
     }
 }
 
-impl Model {
-    /// Use the Model's sort predicate as the first row judgment. Retain the
-    /// Form without asserting that all rows of the larger Model have this sort.
-    pub fn derive(
+impl JudgmentInput {
+    /// Use the whole proposal as a provider. Its subject, identity, structural
+    /// content, requirement and provenance travel together. Plan will review
+    /// the provider and its reader under the supplied Form.
+    pub fn derive_under(
         &self,
+        form: &MeaningSchema,
         name: &str,
         apply: impl FnOnce(Expr) -> Expr,
     ) -> Result<DerivedFeature, MetaFrameError> {
-        let root = self.as_feature(&self.spec.id.0)?;
-        DerivedFeature::new(vec![root], self.schema.clone(), name, apply)
+        DerivedFeature::new(vec![self.clone()], Some(form.clone()), name, apply)
     }
 }
 
 impl DerivedFeature {
+    /// Both providers are named Boolean predicates built from the same Form.
+    /// Only Model's sort conversion supplies these operands.
+    pub(crate) fn combine_predicates(
+        form: &MeaningSchema,
+        left: JudgmentInput,
+        op: SetOperation,
+        right: JudgmentInput,
+        name: &str,
+    ) -> Result<Self, MetaFrameError> {
+        let left_name = left
+            .feature
+            .name()
+            .ok_or(MetaFrameError::MissingFeatureName { index: 0 })?;
+        if Some(left_name) == right.feature.name() {
+            return Err(MetaFrameError::DuplicateFeatureName {
+                name: left_name.into(),
+            });
+        }
+        let lhs = col_exact(left_name);
+        Self::new(vec![left, right], Some(form.clone()), name, |rhs| {
+            op.apply(lhs, rhs)
+        })
+    }
+
     fn new(
         providers: Vec<JudgmentInput>,
         form: Option<MeaningSchema>,
@@ -100,15 +146,22 @@ impl DerivedFeature {
         }
         Ok(Self {
             providers,
-            output: Feature::additive(name, expression),
+            output: JudgmentInput::contingent(Feature::additive(name, expression)).of_each_row(),
             form,
         })
     }
 
     fn judgments(&self) -> Vec<JudgmentInput> {
         let mut judgments = self.providers.clone();
-        judgments.push(JudgmentInput::contingent(self.output.clone()).of_each_row());
+        judgments.push(self.output.clone());
         judgments
+    }
+
+    /// State what the new predicate claims of each row. A computation alone
+    /// supplies no such claim. Extending the chain keeps this mark on this step.
+    pub fn with_row_mark(mut self, mark: FeatStruct) -> Self {
+        self.output.featstruct = Some(mark);
+        self
     }
 
     /// Extend this definition. The original remains available for another use.
@@ -121,7 +174,10 @@ impl DerivedFeature {
     }
 
     pub fn name(&self) -> &str {
-        self.output.name().expect("a derived output is named")
+        self.output
+            .feature
+            .name()
+            .expect("a derived output is named")
     }
 
     /// Keep the separate provider judgments visible to normal Plan review,
@@ -154,7 +210,7 @@ mod tests {
     use super::*;
     use crate::collections::dataframe::lit;
     use crate::collections::dataset::{
-        EvalMode, FormBuilder, PlanEnv, RefusalReason, Rows, Subject, Table,
+        EvalMode, FormBuilder, Model, PlanEnv, RefusalReason, Rows, Subject, Table,
     };
 
     fn cat() -> Model {
@@ -182,6 +238,148 @@ mod tests {
             .opt_bool("clawed", vec![Some(true), Some(false), Some(true), None])
             .build_base()
             .unwrap()
+    }
+
+    #[test]
+    fn a_mark_can_serve_as_ground_without_becoming_the_conclusion() {
+        use crate::collections::dataset::{
+            core::frame::ConceptDriver, parse_featstruct, FeatStructRequirement, FeatureFrames,
+            FormationError, MediatorId, MediatorProvenance,
+        };
+        let model = cat();
+        let form = model.schema.as_ref().unwrap();
+        let mark = model.essence.clone().unwrap();
+        let provenance = MediatorProvenance::new(
+            MediatorId::feature("sighting"),
+            "feature",
+            "field",
+            "1",
+            "test kind",
+        );
+        let first = JudgmentInput::required(
+            model
+                .as_feature("is_cat")
+                .unwrap()
+                .feature
+                .with_id("cat-test"),
+            mark.clone(),
+        )
+        .of_each_row()
+        .with_provenance(provenance.clone());
+        assert_eq!(first.discriminate(form).unwrap().mark(), &mark);
+        let second = parse_featstruct("[kind='kitten']").unwrap();
+        let chain = first
+            .derive_under(form, "looks_young", |cat| cat)
+            .unwrap()
+            .with_row_mark(second.clone())
+            .derive("older", |young| young.not())
+            .unwrap();
+        let frame = chain.as_model("age", Plan::from_var("cases")).unwrap();
+        let source = frame.judgment("is_cat").unwrap();
+        assert_eq!(source.provenance.as_ref(), Some(&provenance));
+        assert_eq!(source.requirement, FeatStructRequirement::Required);
+        assert_eq!(source.subject, Subject::Row);
+        assert_eq!(frame.discriminate("looks_young").unwrap().mark(), &second);
+        assert!(matches!(
+            frame.discriminate("older"),
+            Err(FormationError::MissingMark(_))
+        ));
+        let stage = frame.process(&cases()).unwrap();
+        assert!(stage.persistent_model().essence.is_none());
+        let warrant = stage.judgment_warrant("looks_young").unwrap();
+        let evidence = warrant.judgment.evaluation.as_ref().unwrap();
+        assert_eq!(evidence.disagreements.len(), 1);
+        assert_eq!(evidence.disagreements[0].row, 1);
+        let stored = FeatureFrames::from_materialization(&stage)
+            .frames()
+            .unwrap();
+        let saved = FeatureFrames::from_frames(&stored).unwrap();
+        assert_eq!(saved.features[0].feature_id, "cat-test");
+        assert_eq!(saved.features[0].discriminate(form).unwrap().mark(), &mark);
+        assert_eq!(
+            saved.features[1].discriminate(form).unwrap().mark(),
+            &second
+        );
+        assert!(matches!(
+            saved.features[2].discriminate(form),
+            Err(FormationError::MissingMark(_))
+        ));
+    }
+
+    #[test]
+    fn a_new_form_can_refuse_the_provider_even_when_its_expression_runs() {
+        let root = cat().as_feature("is_cat").unwrap();
+        let form = MeaningSchema::new().flag("kind");
+        assert!(root.discriminate(&form).is_err());
+        let next = root.derive_under(&form, "other", |x| x.not()).unwrap();
+        assert!(matches!(
+            next.predict(&cases()),
+            Err(MetaFrameError::RefusedPrediction { feature, reason: RefusalReason::Inappropriate, .. })
+                if feature == "is_cat"
+        ));
+    }
+
+    #[test]
+    fn set_operations_combine_the_extensions_and_retain_the_predicates() {
+        use SetOperation::*;
+        let cat = cat();
+        let form = cat.schema.clone().unwrap();
+        let kitten = Model::of_sort("young", form.clone(), "kind", "kitten").unwrap();
+        for (op, kitten_answer, cat_answer) in [
+            (Intersection, true, false),
+            (Union, true, true),
+            (Difference, false, true),
+            (Symmetric, false, true),
+        ] {
+            let set = cat.combine(op, &kitten, "member").unwrap();
+            let frame = set.as_model("test", Plan::from_var("cases")).unwrap();
+            assert_eq!(frame.review().links.len(), 2);
+            assert_eq!(frame.judgment("is_cat").unwrap().featstruct, cat.essence);
+            assert_eq!(frame.judgment("young").unwrap().featstruct, kitten.essence);
+            assert!(frame.judgment("member").unwrap().featstruct.is_none());
+            let answer = frame.predict(&cases()).unwrap();
+            assert_eq!(
+                Rows::of_base("test", "cases", &answer)
+                    .opt_bool("member")
+                    .unwrap(),
+                [Some(kitten_answer), Some(cat_answer), None, Some(false)]
+            );
+        }
+        // In the reverse order, symmetric difference still includes adult cats.
+        let reverse = kitten
+            .combine(Symmetric, &cat, "reverse")
+            .unwrap()
+            .predict(&cases())
+            .unwrap();
+        assert_eq!(
+            Rows::of_base("test", "cases", &reverse)
+                .opt_bool("reverse")
+                .unwrap(),
+            [Some(false), Some(true), None, Some(false)]
+        );
+        let empty = cat
+            .combine(Difference, &cat, "empty")
+            .unwrap()
+            .predict(&cases())
+            .unwrap();
+        assert_eq!(
+            Rows::of_base("test", "cases", &empty)
+                .opt_bool("empty")
+                .unwrap(),
+            [Some(false), Some(false), None, Some(false)]
+        );
+        let mut changed = kitten.clone();
+        changed.schema = Some(form.flag("extra"));
+        assert!(matches!(
+            cat.combine(Union, &changed, "mixed"),
+            Err(MetaFrameError::InvalidDerivation { .. })
+        ));
+        let mut duplicate = kitten;
+        duplicate.spec = cat.spec.clone();
+        assert!(matches!(
+            cat.combine(Union, &duplicate, "mixed"),
+            Err(MetaFrameError::DuplicateFeatureName { .. })
+        ));
     }
 
     #[test]

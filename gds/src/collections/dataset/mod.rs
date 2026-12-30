@@ -124,7 +124,8 @@ pub use lab::toolchain::{
     SdslSpecification,
 };
 pub use logic_frame::*;
-pub use model::*;
+// The original dataset-level module paths refer to Model's Form.
+pub use model::{concept, judgment, syllogism, *};
 pub use oculus::*;
 pub use plan::*;
 pub use workbench::catalog::dataset_workbench_track;

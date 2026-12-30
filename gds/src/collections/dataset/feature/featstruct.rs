@@ -1,7 +1,6 @@
 //! Feature structure DSL core types.
 //!
-//! This models NLTK-style feature structures (dict/list), but does not include
-//! unification algorithms.
+//! NLTK-style dictionaries and lists, parsing, bindings and unification.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};

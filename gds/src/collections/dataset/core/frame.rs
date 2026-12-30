@@ -1,31 +1,22 @@
-//! The Frame protocol: what a Frame is, and what a Pipeline Component must say to be part of one.
+//! The Oculus Frame → Component → Concept driver.
 //!
-//! A Frame (`bf`, `mf`, `lf`) is a Begin:End instance defined by three Pipeline Components. Together these Frames form
-//! the object execution environment. Each Component contributes named Object Frames through its driver in
-//! its own schema. ConceptFrames retains their BaseFrames in memory; existing adapters and IO use their
-//! DataFrame appearances. This module is the common ground of the two tiers:
+//! [The Idea](super::idea) declares the three Frames and their nine Components.
+//! Each [cell](ComponentCell) gives access to a [Concept](ComponentConcept)
+//! with three moments. Their positions describe relationships within one whole.
+//! Traversal order carries no scheduling or data dependency semantics.
 //!
-//! - the **Idea root** (`base_frame/base.rs`, `meta_frame/meta.rs`, `logic_frame/logic.rs`) is rigid: it chains instances by
-//!   fingerprint, and asks each Component's driver for its frames;
-//! - a **Component** owns its domain objects and implements [`ConceptDriver`] in its `frames.rs`: it declares the schemas
-//!   of its persisted frames, builds them ([`ConceptDriver::to_frames`]), and rebuilds its state from them
-//!   ([`ConceptDriver::from_frames`]). [`super::idea::OCULUS`] declares one Concept per Frame.
-//!   The Component name addresses one Driver's contribution to the shared Concept.
+//! Each Component implements [ConceptDriver] in its own `frames.rs`. It owns
+//! the schemas, validation and reconstruction of its [Object Frames](ConceptFrames).
+//! A [Frame instance](Instance) records its Beginning, End and Component
+//! fingerprints. [FrameFolder](super::folder::FrameFolder) handles storage.
 //!
-//! Terminology: `bf`, `mf`, and `lf` are root **Pipeline Frames**, each with three Components.
-//! Each Component owns a Component-defined collection of **Persisted Object Frames**: named Polars tables
-//! representing its object state. Three roots with three Components form the established 3 × 3 partial Cube.
-//! The Reality-level design pairs Kernel and Agent cubes through a shared Being–Essence–Concept judgment dimension;
-//! its realization remains open. Table counts are independent of these triads;
-//! the driver declares their actual schemas. Objects and tables need not correspond one to one.
-//! A Component's `frames.rs` is its object persistence adapter, with no independent pipeline stage lifecycle.
-//! The root manages the stage; the folder performs physical storage.
-//!
-//! A malformed frame is **refused with a ground**, never repaired and never ignored: [`FrameError`] says which Component, which frame,
-//! and why. Reading back is checking, as a stored Form is re-pinned to its guideline when it is read.
-//!
-//! [`ConceptFrames::fingerprint`] records one contribution. The Frame instance records its own Beginning and End.
-//! The folder ([`crate::collections::dataset::core::folder`]) is a util beneath this protocol: it only places frames on disk.
+//! Direct Collect and the Concept graph use the same declaration. A saved
+//! stage supplies only the evidence actually present at that stage.
+
+mod driver;
+mod graph;
+
+pub use driver::{ComponentCell, ComponentConcept, ComponentMoment, Driver};
 
 use std::collections::BTreeSet;
 use std::fmt;
@@ -338,13 +329,17 @@ impl ConceptFrames {
 
 /// A Component's boundary with its Frame, implemented in that Component's `frames.rs`.
 ///
-/// Architectural responsibility: preserve this Component's contribution to its Frame's Concept.
-/// This API exposes persistence and reconstruction checks. Its relation to reflective Concept execution remains open.
+/// The Driver declares which questions the Component can answer and which
+/// tables bear on them. Each Component implements its own domain operations.
 ///
 /// `from_frames` must check before it trusts: it starts with [`ConceptDriver::check`], and refuses what the frames contradict.
 pub trait ConceptDriver: Sized + 'static {
     /// The Component's stable name, used to namespace its Object Frames.
     const COMPONENT: &'static str;
+
+    /// A, U and M articulate Concept, Judgment and Syllogism within a Component.
+    /// Drivers outside the three Frames (Image and Seed history) omit this.
+    const MOMENTS: Option<super::idea::Triad<super::idea::Moment>> = None;
 
     /// The required declaration at the root of a spec-aware Component.
     const SPEC_TABLE: Option<&'static str> = None;
