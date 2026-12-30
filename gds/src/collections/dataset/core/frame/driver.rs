@@ -63,7 +63,7 @@ pub struct ComponentCell<'a> {
     position: [&'static str; 2],
 }
 
-/// A local question at one position in the Frame, Component and Concept.
+/// A local question addressed by Frame, Component and moment.
 pub struct ComponentMoment {
     pub name: &'static str,
     pub position: [&'static str; 3],
@@ -76,7 +76,9 @@ impl ComponentMoment {
     }
 }
 
-/// The complete declaration, including optional Object Frames.
+/// The complete declaration of one Component, including optional Object Frames.
+/// Its three moments are Concept as such, Judgment and Syllogism.
+/// The label `Concept` names only the first moment.
 pub struct ComponentConcept {
     pub schema: FrameComponent,
     pub moments: [ComponentMoment; 3],
@@ -84,6 +86,7 @@ pub struct ComponentConcept {
 
 impl ComponentCell<'_> {
     /// Resolve all three moments against this Driver's own Object schemas.
+    /// Use `cell.concept()?.moments[0]` to inspect just the Concept as such.
     pub fn concept(&self) -> Result<ComponentConcept, FrameError> {
         let owner = self.driver.component;
         let triad = self

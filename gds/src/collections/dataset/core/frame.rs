@@ -1,8 +1,10 @@
 //! The Oculus Frame → Component → Concept driver.
 //!
 //! [The Idea](super::idea) declares the three Frames and their nine Components.
-//! Each [cell](ComponentCell) gives access to a [Concept](ComponentConcept)
-//! with three moments. Their positions describe relationships within one whole.
+//! Each [cell](ComponentCell) is the sphere of one Component.
+//! [Its declaration](ComponentConcept) holds all three moments together.
+//! The first moment is Concept as such, followed in the declaration by
+//! Judgment and Syllogism.
 //! Traversal order carries no scheduling or data dependency semantics.
 //!
 //! Each Component implements [ConceptDriver] in its own `frames.rs`. It owns
@@ -337,7 +339,7 @@ pub trait ConceptDriver: Sized + 'static {
     /// The Component's stable name, used to namespace its Object Frames.
     const COMPONENT: &'static str;
 
-    /// A, U and M articulate Concept, Judgment and Syllogism within a Component.
+    /// A, U and M articulate Concept as such, Judgment and Syllogism within a Component.
     /// Drivers outside the three Frames (Image and Seed history) omit this.
     const MOMENTS: Option<super::idea::Triad<super::idea::Moment>> = None;
 

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oculus · The sphere of the Component</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#182c32; --muted:#4e6468; --line:#ced6d1; --teal:#105c55; --pale:#dfefea; --paper:#faf9f4; --rust:#883d1c }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 system-ui,sans-serif }
+main { max-width:1140px; margin:auto; padding:30px 32px 50px }
+header, .between { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+header { border-bottom:1px solid var(--line); padding-bottom:15px }
+strong { font-weight:650 }
+.kicker, small { font:600 12px/1.5 ui-monospace,monospace; color:var(--muted); letter-spacing:.09em; text-transform:uppercase }
+.brand { display:flex; align-items:center; gap:12px; letter-spacing:.16em; font-weight:bold }
+.brand::before { content:""; width:24px; height:24px; background:radial-gradient(var(--teal) 2.5px, transparent 2.7px) 0 0/8px 8px }
+h1,h2,h3 { font:normal 1.7rem/1.17 Georgia,serif; margin:.25em 0 }
+h1 { font-size:clamp(2.4rem,5vw,3.5rem); letter-spacing:-.035em; margin-top:24px }
+h2 { font-size:2rem }
+p { margin:8px 0 16px }
+a { color:var(--teal); text-underline-offset:.22em }
+code, pre, .position { font: .9rem/1.5 ui-monospace,monospace }
+code { color:var(--teal); overflow-wrap:anywhere }
+button { cursor:pointer; font:inherit; color:inherit; background:#fff; border:1px solid var(--line); border-radius:6px }
+button:hover { border-color:var(--teal); box-shadow:0 0 0 1px var(--teal) }
+button:focus-visible,summary:focus-visible { outline:3px solid #ce753d; outline-offset:3px }
+button[aria-pressed=true] { background:var(--teal); color:white; border-color:var(--teal) }
+.layout { display:grid; grid-template-columns: 4fr 5fr; gap:36px; margin:28px 0 }
+.layout > * { min-width:0 }
+.grid { display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)); gap:6px; align-items:center; margin:14px 0 22px }
+.grid .frame { font-size:.8rem; font-weight:650; padding-right:7px }
+.grid button { padding:12px 0; font-size:.95rem; font-weight:600; min-height:73px }
+.position { display:block; font-size:.76rem; letter-spacing:.09em; opacity:.86 }
+.peer { background:var(--pale) }
+.axes { font-size:.91rem; margin:5px 0; display:flex; gap:10px; align-items:baseline }
+.axes small { width:82px; font-size:11px }
+.axis { display:flex; flex-wrap:wrap; gap:6px }
+.axis b { color:var(--teal); text-decoration:underline; text-underline-offset:3px }
+#whole, #reset { padding:4px 9px; font-size:.83rem }
+.tabs { display:grid; grid-template-columns:1.32fr 1fr 1fr; gap:5px; margin-top:10px }
+#questions { list-style:none; padding:0; margin:10px 0 }
+#questions li { display:grid; grid-template-columns:3em 1fr; gap:6px; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--line); font-size:.93rem }
+#questions code { font-size:.85rem }
+#reading code { font-size:.85rem }
+.tabs button { padding:9px 0; font-weight:600 }
+#question { min-height:2.35em; font-size:clamp(1.25rem,2.1vw,1.62rem); margin:16px 0 }
+#tables { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0 16px }
+#tables code { background:#eaece6; padding:3px 6px; border-radius:4px; font-size:.81rem }
+pre { background:#183236; color:#eef9ef; padding:14px; border-radius:6px; overflow:auto; margin:7px 0; font-size:.82rem; tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere }
+summary { cursor:pointer; color:var(--teal); font-weight:550; font-size:.91rem }
+details pre { max-height:380px }
+section { border-top:1px solid var(--line); padding-top:22px }
+aside { color:var(--muted); font-size:.89rem; margin-top:12px }
+.evidence { display:grid; grid-template-columns: 1fr 1fr; gap:30px; align-items:start; margin:16px 0 }
+.evidence > * { min-width:0 }
+table { width:100%; border-collapse:collapse; font-size:.9rem; text-align:left; font-variant-numeric:tabular-nums }
+td,th { padding:9px 6px; border-bottom:1px solid var(--line) }
+th { color:var(--muted); font-weight:600; font-size:.82rem }
+tr.focus { background:var(--pale); font-weight:650 }
+#sentence { font:normal clamp(1.6rem,4vw,2.15rem)/1.45 Georgia,serif; margin:12px 0 6px }
+#sentence button { padding:0 .2em }
+#argument { border-top:1px solid var(--line); padding-top:13px; margin-top:16px }
+#argument p { margin:4px 0 }
+#argument strong { color:var(--teal) }
+#argument .conclusion { border-top:1px solid var(--teal); margin-top:9px; padding-top:7px }
+#argument .rule { font-family:Georgia,serif; font-size:1.2rem }
+#study th { overflow-wrap:anywhere }
+#study table { width:100% }
+#reading { border-left:3px solid var(--teal); padding:0 0 0 18px }
+#reading h3 { font-size:1.42rem }
+footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--line); color:var(--muted); font-size:.84rem }
+@media(max-width:850px) {
+  main { padding:18px 16px 32px }
+  .layout,.evidence { grid-template-columns:1fr; gap:24px }
+  #question { min-height:0 }
+  .grid button,.tabs button { font-size:.86rem }
+  .grid .frame { font-size:.74rem; padding-right:0 }
+  .grid { gap:4px }
+  td,th { padding:7px 4px; font-size:.8rem }
+}
+@media(max-width:410px) {
+  .grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .grid .frame { grid-column:1/-1; padding:3px 0 }
+  .grid button { padding:6px 0; min-height:52px }
+  .axes small { width:72px }
+  .axes { font-size:.8rem }
+  td,th { font-size:.73rem; overflow-wrap:anywhere }
+}
+</style>
+<main>
+<header><span class="brand">OCULUS</span><span class="kicker">Kernel &nbsp; / &nbsp; Concept API</span></header>
+<h1>The sphere of the Component</h1>
+<p>Each Component holds three moments. Choose a moment to inspect its API or <a href="#study">follow the example</a>.</p>
+<div class="layout">
+<div>
+<div class="kicker">01 &nbsp; Frame × Component</div>
+<div id="grid" class="grid" role="group" aria-label="Choose a Component"></div>
+<div class="axes"><small>Column</small><span id="column" class="axis"></span></div>
+<div class="axes"><small>Row</small><span id="row" class="axis"></span></div>
+<aside>Read the first letter down the Frames and the second across the Components. The third letter selects a moment within the cell.</aside>
+</div>
+<div>
+<div class="between"><div class="kicker" id="owner"></div><button type="button" id="whole">Whole Component</button></div>
+<div id="tabs" class="tabs" role="group" aria-label="Choose a moment"></div>
+<div aria-live="polite">
+<ul id="questions"></ul>
+<h2 id="question"></h2>
+<small>Object Frames to consult</small>
+<div id="tables"></div>
+</div>
+<pre id="call"></pre>
+<details><summary>Inspect the Direct Collect response</summary><pre id="reply"></pre></details>
+<aside>These declarations come from the Rust Kernel. They identify the tables that can answer a question. A particular answer needs evidence.</aside>
+</div>
+</div>
+<section id="study">
+<div class="between"><span class="kicker">03 &nbsp; Worked example &nbsp; / &nbsp; Feature</span><button type="button" id="reset">Return to Feature</button></div>
+<h2 id="sentence"><button type="button" id="person" aria-pressed="true">Rose</button> picked a <button type="button" id="flower" aria-pressed="false">rose</button>.</h2>
+<p>Select either occurrence. The first word names a person. The last refers to a flower. What warrants calling each a noun?</p>
+<div class="evidence">
+<div>
+<table>
+<thead><tr><th>Word</th><th>Given tag</th><th>Is noun?</th><th>Via proper</th><th>Via common</th></tr></thead>
+<tbody>
+<tr id="first"><td>Rose</td><td>ProperNoun</td><td>true</td><td>true</td><td>—</td></tr>
+<tr><td>picked</td><td>Verb</td><td>false</td><td>—</td><td>—</td></tr>
+<tr><td>a</td><td>Determiner</td><td>false</td><td>—</td><td>—</td></tr>
+<tr id="last"><td>rose</td><td>CommonNoun</td><td>true</td><td>—</td><td>true</td></tr>
+</tbody></table>
+<aside>We supply the tags. Feature computes <code>is_noun</code> by taking the union of the two noun classes. Plan checks each premise separately. A dash means that premise gives no conclusion.</aside>
+<div id="argument" aria-live="polite">
+  <small>The middle term &nbsp; / &nbsp; <span id="middle"></span></small>
+  <p class="rule" id="rule"></p>
+  <p id="premise"></p>
+  <p class="conclusion" id="conclusion"></p>
+</div>
+</div>
+<div>
+<div id="reading" aria-live="polite"></div>
+<aside>Try the converse. Is every noun a proper noun? The last word supplies a counterexample. In this sentence, <code>Noun − ProperNoun</code> picks out the flower.</aside>
+</div>
+</div>
+<details><summary>Inspect the two providers with Direct Collect</summary>
+<p>Copy this request into <code>tsjson_cli</code>. It selects the providers of <code>is_noun</code> from the supplied dependency rows. The separate Plan inferences are shown in the table above.</p>
+<pre id="input"></pre>
+<p>The returned <code>data.data.rows</code> contains <code>[{"above":"is_proper"},{"above":"is_common"}]</code>.</p>
+</details>
+</section>
+<footer>Offline study · Declarations captured from Direct Collect · Evidence from <a href="../../examples/dataset_mf_marks.rs">dataset_mf_marks.rs</a> · <a href="README.md">Read the API guide</a></footer>
+</main>
+<script id="example" type="application/json">
+{
+  "op": "feature.collect",
+  "program": {
+    "moment": "syllogism", "table": "dependencies",
+    "input": {
+      "columns": [
+        {"name":"node", "dtype":"str", "values":["is_proper","is_common","is_noun","is_noun"]},
+        {"name":"above", "dtype":"str", "values":[null,null,"is_proper","is_common"]}
+      ],
+      "steps": [
+        {"op":"filter", "predicate":{"column":"node","ops":[{"op":"eq","value":"is_noun"}]}},
+        {"op":"select", "expressions":[{"column":"above","ops":[]}]}
+      ]
+    }
+  }
+}
+</script>
+<script id="declarations" type="application/json">
+[
+{"type":"component","frame":"BaseFrame","name":"node","coordinate":"AA","frameAxis":["node","model","corpus"],"componentAxis":["node","link","path"],"moments":[{"name":"concept","coordinate":"AAA","question":"Which properties describe a Node?","tables":["properties"]},{"name":"judgment","coordinate":"AAU","question":"Which values occur on this row?","tables":["properties"]},{"name":"syllogism","coordinate":"AAM","question":"Which other rows match these property values?","tables":["properties"]}],"objectIndex":null,"tables":[{"name":"properties","optional":false,"open":true,"columns":[]}]},
+{"type":"component","frame":"BaseFrame","name":"link","coordinate":"AU","frameAxis":["link","feature","language"],"componentAxis":["node","link","path"],"moments":[{"name":"concept","coordinate":"AUA","question":"What computation defines this Link?","tables":["computation"]},{"name":"judgment","coordinate":"AUU","question":"Which endpoints does each materialized Link connect?","tables":["properties"]},{"name":"syllogism","coordinate":"AUM","question":"Which Nodes can a traversal reach through these Links?","tables":["computation","properties"]}],"objectIndex":null,"tables":[{"name":"computation","optional":false,"open":false,"columns":[["bytes","binary"]]},{"name":"properties","optional":true,"open":true,"columns":[["id","str"],["source","str"],["target","str"]]}]},
+{"type":"component","frame":"BaseFrame","name":"path","coordinate":"AM","frameAxis":["path","plan","logic"],"componentAxis":["node","link","path"],"moments":[{"name":"concept","coordinate":"AMA","question":"Which plan defines the Path?","tables":["plan"]},{"name":"judgment","coordinate":"AMU","question":"Which walks were recorded?","tables":["properties"]},{"name":"syllogism","coordinate":"AMM","question":"Which sequence of Nodes and Links witnesses each match?","tables":["properties","steps"]}],"objectIndex":"objects","tables":[{"name":"plan","optional":false,"open":false,"columns":[["bytes","binary"]]},{"name":"properties","optional":true,"open":false,"columns":[["id","str"],["mark","str"],["length","u64"],["total_weight","f64"]]},{"name":"steps","optional":true,"open":false,"columns":[["path_id","str"],["position","u64"],["node_id","str"],["incoming_link_id","str"]]}]},
+{"type":"component","frame":"MetaFrame","name":"model","coordinate":"UA","frameAxis":["node","model","corpus"],"componentAxis":["model","feature","plan"],"moments":[{"name":"concept","coordinate":"UAA","question":"What meanings does the Form license?","tables":["model_spec","form_attributes"]},{"name":"judgment","coordinate":"UAU","question":"Which marks are appropriate under the declared attributes and relations?","tables":["form_attributes","form_relations"]},{"name":"syllogism","coordinate":"UAM","question":"What further marks follow by agreement or subsumption?","tables":["form_attributes","form_relations","form_sorts"]}],"objectIndex":null,"tables":[{"name":"model_spec","optional":false,"open":false,"columns":[["id","str"],["plan_id","str"],["kind","str"],["input","str"],["output","str"],["description","str"],["has_schema","bool"]]},{"name":"form_attributes","optional":false,"open":false,"columns":[["model_id","str"],["path","str"],["kind","str"],["value","str"]]},{"name":"form_relations","optional":false,"open":false,"columns":[["model_id","str"],["scope","str"],["position","u64"],["kind","str"],["left","str"],["right","str"]]},{"name":"form_sorts","optional":false,"open":false,"columns":[["model_id","str"],["node","str"],["above","str"]]},{"name":"model_features","optional":false,"open":false,"columns":[["model_id","str"],["feature_id","str"],["role","str"],["force","str"]]}]},
+{"type":"component","frame":"MetaFrame","name":"feature","coordinate":"UU","frameAxis":["link","feature","language"],"componentAxis":["model","feature","plan"],"moments":[{"name":"concept","coordinate":"UUA","question":"What determination does this Feature propose?","tables":["features"]},{"name":"judgment","coordinate":"UUU","question":"What does it claim, of what subject, and with what standing?","tables":["features","featstruct_nodes","featstruct_edges"]},{"name":"syllogism","coordinate":"UUM","question":"Which further Features depend on this determination?","tables":["features","dependencies"]}],"objectIndex":null,"tables":[{"name":"features","optional":false,"open":false,"columns":[["position","u64"],["feature_id","str"],["name","str"],["modality","str"],["requirement","str"],["subject","str"],["status","str"],["ground","str"]]},{"name":"dependencies","optional":false,"open":false,"columns":[["node","str"],["above","str"]]},{"name":"featstruct_nodes","optional":false,"open":false,"columns":[["featstruct_id","str"],["node_id","u64"],["kind","str"],["text_value","str"],["number_value","i64"],["bool_value","bool"],["range_start","u64"],["range_end","u64"],["variable","str"],["reentrance_id","u64"]]},{"name":"featstruct_edges","optional":false,"open":false,"columns":[["featstruct_id","str"],["parent_node_id","u64"],["edge_kind","str"],["edge_label","str"],["edge_index","u64"],["child_node_id","u64"]]}]},
+{"type":"component","frame":"MetaFrame","name":"plan","coordinate":"UM","frameAxis":["path","plan","logic"],"componentAxis":["model","feature","plan"],"moments":[{"name":"concept","coordinate":"UMA","question":"Which Plan and steps were authored?","tables":["plan_spec","steps"]},{"name":"judgment","coordinate":"UMU","question":"Which columns and predicates does the Plan select?","tables":["steps","columns"]},{"name":"syllogism","coordinate":"UMM","question":"Which broader sort follows from each recorded premise?","tables":["steps","inferences"]}],"objectIndex":null,"tables":[{"name":"plan_spec","optional":false,"open":false,"columns":[["id","str"],["name","str"]]},{"name":"steps","optional":false,"open":false,"columns":[["plan_id","str"],["position","u64"],["kind","str"],["name","str"]]},{"name":"columns","optional":false,"open":false,"columns":[["plan_id","str"],["position","u64"],["column_position","u64"],["column","str"]]},{"name":"inferences","optional":false,"open":false,"columns":[["plan_id","str"],["position","u64"],["general_sort","str"],["output","str"]]}]},
+{"type":"component","frame":"LogicFrame","name":"corpus","coordinate":"MA","frameAxis":["node","model","corpus"],"componentAxis":["corpus","language","logic"],"moments":[{"name":"concept","coordinate":"MAA","question":"Which marks does the LayerForm license for these documents?","tables":["corpus_spec","sources","documents","layer_forms","layer_tagsets"]},{"name":"judgment","coordinate":"MAU","question":"Which annotations on these spans conform to the LayerForm?","tables":["annotations","text","layer_forms","layer_tagsets"]},{"name":"syllogism","coordinate":"MAM","question":"Which broader sorts do the accepted annotations witness?","tables":["annotations","layer_forms","layer_tagsets"]}],"objectIndex":null,"tables":[{"name":"corpus_spec","optional":false,"open":false,"columns":[["id","str"],["subject","str"],["scope","str"]]},{"name":"sources","optional":false,"open":true,"columns":[["uri","str"],["hash","str"],["media_type","str"],["len","u64"]]},{"name":"documents","optional":false,"open":true,"columns":[["source","str"]]},{"name":"annotations","optional":false,"open":true,"columns":[["document","str"],["span_start","u64"],["span_end","u64"],["span_unit","str"],["value","str"],["layer","str"],["annotator","str"],["guideline_version","str"],["derivation","str"]]},{"name":"text","optional":false,"open":true,"columns":[["fileid","str"],["text","str"]]},{"name":"layer_forms","optional":false,"open":false,"columns":[["layer","str"],["licensed","str"],["reading","str"],["separator","str"],["guideline_version","str"]]},{"name":"layer_tagsets","optional":false,"open":false,"columns":[["layer","str"],["node","str"],["above","str"]]}]},
+{"type":"component","frame":"LogicFrame","name":"language","coordinate":"MU","frameAxis":["link","feature","language"],"componentAxis":["corpus","language","logic"],"moments":[{"name":"concept","coordinate":"MUA","question":"Which Structures and modules are present?","tables":["modules","structures"]},{"name":"judgment","coordinate":"MUU","question":"What values were judged for which witnesses?","tables":["modules","structure_values"]},{"name":"syllogism","coordinate":"MUM","question":"Which witnesses ground the interpretation of a predicate?","tables":["modules","selection","structure_values","module_structures"]}],"objectIndex":null,"tables":[{"name":"modules","optional":false,"open":false,"columns":[["position","u64"],["id","str"],["kind","str"],["content","str"],["step","str"],["derivation","str"],["fingerprint","str"],["payload","str"],["cutoff","u64"],["unk_label","str"],["default_tag","str"],["judgment","str"]]},{"name":"selection","optional":false,"open":false,"columns":[["module","str"],["kind","str"],["key","str"],["value","str"]]},{"name":"ports","optional":false,"open":false,"columns":[["module","str"],["direction","str"],["position","u64"],["attribute","str"],["sort","str"]]},{"name":"sorts","optional":false,"open":false,"columns":[["module","str"],["role","str"],["position","u64"],["node","str"],["above","str"]]},{"name":"declarations","optional":false,"open":false,"columns":[["module","str"],["sort","str"],["feature","str"],["restriction","str"]]},{"name":"constraints","optional":false,"open":false,"columns":[["module","str"],["sort","str"],["description","str"]]},{"name":"counts","optional":false,"open":false,"columns":[["module","str"],["token","str"],["count","u64"]]},{"name":"lexicon","optional":false,"open":false,"columns":[["module","str"],["word","str"],["tag","str"]]},{"name":"structures","optional":true,"open":false,"columns":[["id","str"],["model","str"],["feature","str"],["stage_end","str"],["data_type","str"]]},{"name":"structure_values","optional":true,"open":false,"columns":[["structure_id","str"],["document","str"],["witness","str"],["value","str"]]},{"name":"module_structures","optional":true,"open":false,"columns":[["module","str"],["structure_id","str"]]},{"name":"structure_nodes","optional":true,"open":false,"columns":[["featstruct_id","str"],["node_id","u64"],["kind","str"],["text_value","str"],["number_value","i64"],["bool_value","bool"],["range_start","u64"],["range_end","u64"],["variable","str"],["reentrance_id","u64"]]},{"name":"structure_edges","optional":true,"open":false,"columns":[["featstruct_id","str"],["parent_node_id","u64"],["edge_kind","str"],["edge_label","str"],["edge_index","u64"],["child_node_id","u64"]]}]},
+{"type":"component","frame":"LogicFrame","name":"logic","coordinate":"MM","frameAxis":["path","plan","logic"],"componentAxis":["corpus","language","logic"],"moments":[{"name":"concept","coordinate":"MMA","question":"Which theory and formulas belong to this Logic?","tables":["logic_spec","theory","formulas"]},{"name":"judgment","coordinate":"MMU","question":"Which modules were admitted or refused?","tables":["admitted","refused"]},{"name":"syllogism","coordinate":"MMM","question":"Which assumptions and dependencies support each proof attempt?","tables":["edges","proofs","assumptions"]}],"objectIndex":null,"tables":[{"name":"logic_spec","optional":false,"open":false,"columns":[["id","str"],["admission","str"],["corpus_id","str"],["fingerprint","str"]]},{"name":"theory","optional":false,"open":false,"columns":[["id","str"],["logic_id","str"],["formula_count","u64"]]},{"name":"admitted","optional":false,"open":false,"columns":[["position","u64"],["module","str"]]},{"name":"edges","optional":false,"open":false,"columns":[["node","str"],["above","str"]]},{"name":"refused","optional":false,"open":false,"columns":[["module","str"],["reason","str"],["ground","str"]]},{"name":"formulas","optional":false,"open":false,"columns":[["theory_id","str"],["position","u64"],["kind","str"],["text","str"],["source","str"]]},{"name":"proofs","optional":false,"open":false,"columns":[["position","u64"],["layer","str"],["guideline","str"],["goal","str"],["calculus","str"],["disjoint","bool"],["proved","bool"],["premises","str"],["premise_count","u64"],["trace","str"]]},{"name":"assumptions","optional":false,"open":false,"columns":[["proof","u64"],["position","u64"],["text","str"]]}]}
+]
+</script>
+<script>
+const byId = id => document.getElementById(id);
+const cells = JSON.parse(byId('declarations').textContent);
+const feature = cells.find(c => c.name === 'feature');
+const title = text => text === 'concept' ? 'Concept as such' : text[0].toUpperCase() + text.slice(1);
+const scope = { facade:'collections', user:{username:'study'}, databaseId:'demo' };
+byId('input').textContent = JSON.stringify({...scope, ...JSON.parse(byId('example').textContent)}, null, 2);
+
+let person = true;
+function readFeature() {
+  const word = person ? 'Rose' : 'rose';
+  const sort = person ? 'ProperNoun' : 'CommonNoun';
+  const kind = person ? 'proper' : 'common';
+  const which = person ? 'first' : 'last';
+  const test = 'is_' + kind;
+  byId('person').setAttribute('aria-pressed', person);
+  byId('flower').setAttribute('aria-pressed', !person);
+  byId('first').classList.toggle('focus', person);
+  byId('last').classList.toggle('focus', !person);
+  byId('middle').textContent = sort;
+  byId('rule').textContent = 'Every ' + kind + ' noun is a noun.';
+  byId('premise').innerHTML = 'The ' + which + ' word, “' + word + '”, is a <strong>' + kind + ' noun</strong>.';
+  byId('conclusion').textContent = 'Therefore the ' + which + ' word, “' + word + '”, is a noun.';
+  const readings = {
+    whole: ['UU', 'One predicate, two grounds',
+      'Both occurrences satisfy <code>[tag=Noun]</code>. For “' + word + '” the middle term is <code>' + sort + '</code>. Select the other occurrence to see the ground change.',
+      'cell.concept()?'],
+    concept: ['UUA', 'What can be determined?',
+      'The Form places <code>' + sort + '</code> under <code>Noun</code>. The Feature reads the <code>tag</code> column and offers the predicate <code>' + test + '</code> for any row.',
+      kind + '.as_feature("' + test + '")?'],
+    judgment: ['UUU', 'What is asserted of this word?',
+      'For the ' + which + ' token, <code>' + test + '</code> is true. The mark <code>[tag=' + sort + ']</code> says what that Boolean means. Its subject is this occurrence of “' + word + '”.',
+      'stage.judgment_warrant("' + test + '")?'],
+    syllogism: ['UUM', 'How does this judgment become a premise?',
+      '<code>' + test + '</code> supplies one input to <code>is_noun</code>. Plan can also establish nounhood for “' + word + '” from this premise alone, using the inclusion <code>' + sort + ' ⊆ Noun</code>.',
+      'proper.combine(SetOperation::Union, &common, "is_noun")?']
+  };
+  const [point, question, answer, call] = readings[selected];
+  const label = selected === 'whole' ? 'Whole Component' : title(selected);
+  byId('reading').innerHTML = '<small>' + point + ' · Feature · ' + label + '</small><h3>' +
+    question + '</h3><p>' + answer + '</p>';
+  const code = document.createElement('code');
+  code.textContent = call;
+  byId('reading').append(code);
+}
+byId('person').onclick = () => { person = true; readFeature(); };
+byId('flower').onclick = () => { person = false; readFeature(); };
+let current = feature;
+let selected = 'whole';
+function control(parent, label, coordinate, action) {
+  const button = document.createElement('button');
+  const address = document.createElement('span');
+  address.className = 'position';
+  address.textContent = coordinate;
+  button.append(address, title(label));
+  button.onclick = action;
+  parent.append(button);
+  return button;
+}
+const buttons = cells.map(cell => {
+  if (cell.coordinate.endsWith('A')) {
+    const row = document.createElement('span');
+    row.className = 'frame';
+    row.textContent = cell.frame;
+    byId('grid').append(row);
+  }
+  return control(byId('grid'), cell.name, cell.coordinate, () => { current = cell; selected = 'whole'; render(); });
+});
+const tabs = feature.moments.map(m => control(byId('tabs'), m.name, m.coordinate, () => {
+  selected = m.name;
+  render();
+}));
+function axis(id, names) {
+  const element = byId(id);
+  element.replaceChildren();
+  names.forEach((name, i) => {
+    if (i) element.append(' · ');
+    const term = document.createElement(name === current.name ? 'b' : 'span');
+    term.textContent = title(name);
+    element.append(term);
+  });
+}
+function render() {
+  const cell = current;
+  const local = cell.moments.find(m => m.name === selected);
+  buttons.forEach((button, i) => {
+    button.setAttribute('aria-pressed', cells[i] === cell);
+    button.classList.toggle('peer', cells[i] !== cell &&
+      (cell.frameAxis.includes(cells[i].name) || cell.componentAxis.includes(cells[i].name)));
+  });
+  axis('column', cell.frameAxis);
+  axis('row', cell.componentAxis);
+  byId('owner').textContent = '02   ' + cell.frame + ' / ' + title(cell.name);
+  tabs.forEach((button, i) => {
+    button.firstChild.textContent = cell.moments[i].coordinate;
+    button.setAttribute('aria-pressed', cell.moments[i] === local);
+  });
+  byId('whole').setAttribute('aria-pressed', !local);
+  byId('questions').hidden = !!local;
+  byId('questions').replaceChildren(...cell.moments.map(m => {
+    const li = document.createElement('li');
+    const address = document.createElement('code');
+    address.textContent = m.coordinate;
+    li.append(address, m.question);
+    return li;
+  }));
+  byId('question').hidden = !local;
+  byId('question').textContent = local?.question || '';
+  const tables = local ? cell.tables.filter(table => local.tables.includes(table.name)) : cell.tables;
+  byId('tables').replaceChildren(...tables.map(table => {
+    const code = document.createElement('code');
+    code.textContent = table.name;
+    return code;
+  }));
+  const program = local ? '{ moment: "' + selected + '" }' : '{}';
+  byId('call').textContent = 'await agent.collections\n  .' + cell.frame.toLowerCase() + '.' + cell.name +
+    '.collect({\n    ...scope, program: ' + program + '\n  })';
+  byId('reply').textContent = JSON.stringify(local ? {...cell, moments:[local], tables} : cell, null, 2);
+  readFeature();
+  byId('reset').hidden = cell === feature;
+}
+byId('whole').onclick = () => { selected = 'whole'; render(); };
+byId('reset').onclick = () => { current = feature; render(); buttons[cells.indexOf(feature)].focus(); };
+render();
+</script>
+</html>

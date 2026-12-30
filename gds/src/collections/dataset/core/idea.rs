@@ -1,7 +1,7 @@
 //! The common form of the three Frames. See gds/doc/ABSOLUTE-IDEA.md.
 //! A, U and M are positions in a whole, independent of execution order.
 //! The same form articulates Oculus into Frames, a Frame into Components,
-//! and a Component into Concept, Judgment and Syllogism.
+//! and a Component into Concept as such, Judgment and Syllogism.
 
 use super::{
     frame::{ConceptDriver, FrameError},

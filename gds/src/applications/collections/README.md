@@ -44,7 +44,9 @@ remain separate and can reuse catalog state.
 
 The same [Direct Collect implementation](direct/component.rs) serves all nine
 Components. Each operation selects its owner. An empty program returns its
-whole declaration with two axes and all three local moments.
+whole declaration with two axes and all three local moments. In the
+[interactive guide](../../../doc/concept-api/README.md), compare **Whole
+Component** (`{}`) with **Concept as such** (`{ moment: 'concept' }`).
 
 ```ts
 const { corpus } = agent.collections.logicframe;
@@ -63,8 +65,8 @@ once in `tables`.
 The optional `moment` accepts `concept`, `judgment` or `syllogism`.
 Combine it with `field` to find relevant declarations or with `table`
 to select one of them. For example, Feature's Syllogism consults
-`dependencies`. Its Concept does not, so requesting that combination
-returns `INVALID_FEATURE`.
+`dependencies`. Selecting that table with `moment: 'concept'` returns
+`INVALID_FEATURE`.
 
 Supply `table` and `input` to validate an inline table before filtering
 or projecting its rows. Selecting a moment by itself returns declarations.

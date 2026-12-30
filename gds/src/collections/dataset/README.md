@@ -8,8 +8,11 @@ and the grounds for the result.
 
 [The Absolute Idea](../../../doc/ABSOLUTE-IDEA.md) states the Ocular Idea
 and traces its sources. [The Kernel declaration](core/idea.rs) gives each
-Frame one Concept articulated by three Drivers. Each Component is itself
-a Concept with its own Judgment and Syllogism.
+Frame three Components. Each Component is a sphere with three moments
+of its own — Concept as such, Judgment and Syllogism.
+
+[Explore all nine Components](../../../doc/concept-api/index.html) or
+[follow one Feature through its three moments](../../../doc/concept-api/README.md).
 
 ## Three Frames
 
@@ -32,17 +35,19 @@ latest stage, inspect saved objects, and verify the recorded history.
 
 [The Idea](core/idea.rs) declares which Components belong together.
 [The driver](core/frame/driver.rs) lets a caller enter through any Component.
-The three moments are available together. For example, begin with the
-Syllogism of Feature and ask which Judgment supports it.
+The call `cell.concept()?` returns the declaration of the whole Component.
+The name `Concept` in its first moment means Concept as such. Read the
+three moments in any order, for example to trace a conclusion back to its
+Judgment.
 
 ```rust
 let cell = OCULUS.cell("feature").unwrap();
 assert_eq!(cell.frame.name, "MetaFrame");
-let concept = cell.concept()?;
-let [capacity, judgment, syllogism] = &concept.moments;
+let declaration = cell.concept()?;
+let [concept, judgment, syllogism] = &declaration.moments;
 assert_eq!(syllogism.coordinate(), "UUM");
 assert_eq!(judgment.coordinate(), "UUU");
-assert_eq!(capacity.coordinate(), "UUA");
+assert_eq!(concept.coordinate(), "UUA");
 ```
 
 `OCULUS.cells()` visits all nine cells. For a saved stage,
@@ -89,7 +94,7 @@ Node to Corpus keeps the first line and changes the other two.
 | --- | --- | --- |
 | `FRAME_AXIS` | **Node** · Model · Corpus | Node · Model · **Corpus** |
 | `COMPONENT_AXIS` | **Node** · Link · Path | **Corpus** · Language · Logic |
-| `MOMENT_AXIS` | **Concept** · Judgment · Syllogism of Node | **Concept** · Judgment · Syllogism of Corpus |
+| `MOMENT_AXIS` | **Concept as such** · Judgment · Syllogism of Node | **Concept as such** · Judgment · Syllogism of Corpus |
 
 Corpus occupies the last position down its column and the first across
 its row. A Model can license a mark which a Corpus realizes on a text
@@ -100,7 +105,7 @@ annotation conforms, and which broader sort it therefore witnesses.
 Every cell has this third dimension. The last column below describes a
 possible further use of a judgment. Its grounds still need to be checked.
 
-| Cell | Concept | Judgment | Syllogism |
+| Cell | Concept as such | Judgment | Syllogism |
 | --- | --- | --- | --- |
 | AA · Node | Available properties | Values on one row | Other rows matching those values |
 | AU · Link | Connection defined by a computation | Endpoints of one Link | Reachable Node through that Link |
@@ -165,14 +170,15 @@ three times gives MetaFrame (`U`), Feature (`UU`), then its Judgment
 standing. The mediation graph then shows which proposals reached Plan.
 
 ```text
-recognition ──conditions──▶ moos   ──projects──▶ identify
-recognition ──conditions──▶ is_cow
+grammar ──conditions──▶ is_proper  ──projects──▶ classify
+grammar ──conditions──▶ is_subject
 ```
 
-Both proposals belong to the Model. With only a sound column, the Plan
-can admit the sound test. The missing speaker column blocks the second
-projection. A completed path records admission. Whether the judgment holds
-on the rows is a further question for `read_judgments`.
+Both proposals belong to the Model. The graph example supplies words
+and grammatical tags for “Rose picked a rose.” Plan can test whether a word
+is a proper noun. The missing `role` column blocks the proposed test for a
+grammatical subject. A completed path records admission. For marked row
+judgments, `read_judgments` checks agreement with the saved evidence.
 
 ## DataFrame → BaseFrame → MetaFrame
 
@@ -225,7 +231,7 @@ The [Model driver](model/frames.rs) saves the declarations in three tables.
 
 | Model | Form table | How the declaration is used |
 | --- | --- | --- |
-| [Concept](model/concept.rs) | `form_attributes` | License a path and the Meanings it can hold. |
+| [Concept as such](model/concept.rs) | `form_attributes` | License a path and the Meanings it can hold. |
 | [Judgment](model/judgment.rs) | `form_relations` | Check the values a mark states and whether related paths can agree. |
 | [Syllogism](model/syllogism.rs) | `form_sorts` | Use the hierarchy to find a common subsort and propagate it along agreements. |
 
@@ -261,37 +267,38 @@ The answer can now serve as a ground for another judgment.
 
 | Feature | What can we ask? | Where to look |
 | --- | --- | --- |
-| [Concept](feature/concept.rs) | Which inputs does this operation need and what does it add? | `Feature::read_columns` and `added_columns` |
+| [Concept as such](feature/concept.rs) | Which inputs does this operation need and what does it add? | `Feature::read_columns` and `added_columns` |
 | [Judgment](feature/judgment.rs) | What is asserted of the Model or tested on each row? | `JudgmentInput::discriminate` reads the proposed mark under a Form. `FeatureEntry::discriminate` reads a saved one. |
 | [Syllogism](feature/syllogism.rs) | Which earlier judgment supplies the new determination? | `JudgmentInput::derive_under` retains the provider. `with_row_mark` states a separate claim for the result. |
 
 Plan checks admission and records dependencies. A row test stays local to
 the rows. An admitted computation can still disagree with its own mark.
 
-In the [sound example](../../../examples/dataset_mf_marks.rs), a cow and
-a human both make the sound “moo.” The first Feature tests `[sound='moo']`.
-The second uses that answer to judge `[speaker='cow']`. Both marks are
-licensed. The second judgment fails on the human imitation.
+In the [worked example](../../../doc/concept-api/README.md), **Rose picked a
+rose**. We supply a proper-noun tag for the first word and a common-noun
+tag for the last. Both words satisfy the predicate `[tag=Noun]`. Each does
+so through a different middle term.
 
 ```sh
 cargo run --locked -p gds --example dataset_mf_marks
 ```
 
-The two claims suggest different set operations. To ask whether a moo is
-sufficient to identify a cow, look for counterexamples in `moos − cows`.
-To ask whether the two marks pick out exactly the same rows, use symmetric
-difference. A silent cow would challenge the second claim alone.
+The [example](../../../examples/dataset_mf_marks.rs) uses
+`Model::combine` to take the union of two predicates. It gives the result
+its own mark with `with_row_mark`. Plan retains a separate inference
+from each premise. The last word shows why one premise can leave a
+conclusion open while another establishes it.
 
-`Model::combine` also supports intersection and union. Both sort predicates
-must have the same Form and run on the same rows. Their combination yields
-a Boolean Feature. It introduces no new sort into the Model. A missing answer
-can remain unknown, so count undetermined rows before claiming agreement.
+The difference `Noun − ProperNoun` picks out the final word. It witnesses
+the failure of the converse. `Model::combine` also supports intersection
+and symmetric difference. Both predicates must share a Form and apply to
+the same rows.
 
 ### What must survive a stage?
 
-Treating each Frame and each Component as a Concept gives us a practical
-test. After reopening a stage, we should be able to ask what a Feature
-was, what it claimed, and through which other Features it reached that claim.
+The three moments give us a practical test for persistence. After reopening
+a stage, we should be able to ask what a Feature was, what it claimed, and
+through which other Features it reached that claim.
 
 | Question | What the folder keeps | What it can answer |
 | --- | --- | --- |

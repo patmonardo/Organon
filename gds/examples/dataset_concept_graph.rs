@@ -132,24 +132,26 @@ fn main() -> Result<()> {
     }
     questions(&OCULUS.concept_graph()?)?;
 
-    // A sound is given. No speaker was recorded.
-    let voices = Table::new("voices")
-        .text("sound", ["moo", "speech"])
+    // We have grammatical tags for “Rose picked a rose.” Syntactic roles
+    // would require another annotation, absent from these rows.
+    let tokens = Table::new("tokens")
+        .text("word", ["Rose", "picked", "a", "rose"])
+        .text("tag", ["ProperNoun", "Verb", "Determiner", "CommonNoun"])
         .build_base()?;
     let test = |name, column, value| {
         JudgmentInput::contingent(Feature::additive(name, col(column).eq(lit(value)))).of_each_row()
     };
     let frame = MetaFrame::build(
-        ModelSpec::features("recognition"),
+        ModelSpec::features("grammar"),
         None,
         vec![
-            test("moos", "sound", "moo"),
-            test("is_cow", "speaker", "cow"),
+            test("is_proper", "tag", "ProperNoun"),
+            test("is_subject", "role", "Subject"),
         ],
-        Plan::from_var("voices").named("identify"),
+        Plan::from_var("tokens").named("classify"),
     )?;
-    let stage = frame.process(&voices)?;
-    assert!(stage.admission().is_admitted("moos"));
-    assert_eq!(stage.admission().refused()[0].feature, "is_cow");
+    let stage = frame.process(&tokens)?;
+    assert!(stage.admission().is_admitted("is_proper"));
+    assert_eq!(stage.admission().refused()[0].feature, "is_subject");
     mediation(&stage.mediation())
 }
