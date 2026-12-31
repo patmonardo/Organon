@@ -23,7 +23,6 @@
 //! The Form is the Model's: this reuses [`MeaningSchema`] and its Valuation
 //! (`realized_in`, `violations_of`, `reflect`), not a second notion of a tagset.
 
-use std::collections::BTreeSet;
 use std::fmt;
 
 use serde::{Deserialize, Serialize};
@@ -73,6 +72,8 @@ pub enum LayerError {
     Frame(String),
     /// The sort the layer is to license is not in its Taxonomy.
     UnknownSort(String),
+    DuplicateLayer(String),
+    UnknownLayer(String),
     /// The Model's Form has no type hierarchy, so it has no tagset to give.
     NoTagset,
     /// The Model's Form does not license the layer as an attribute holding a sort.
@@ -90,6 +91,8 @@ impl fmt::Display for LayerError {
             Self::Taxonomy(e) => write!(f, "layer: {e}"),
             Self::Frame(e) => write!(f, "layer: {e}"),
             Self::UnknownSort(sort) => write!(f, "layer: no sort `{sort}` in the tagset"),
+            Self::UnknownLayer(name) => write!(f, "layer: no Form declared for `{name}`"),
+            Self::DuplicateLayer(name) => write!(f, "layer: multiple Forms for `{name}`"),
             Self::NoTagset => write!(f, "layer: the Model's Form has no type hierarchy to take a tagset from"),
             Self::NotLicensed(layer) => write!(
                 f,
@@ -118,17 +121,6 @@ pub enum ValueReading {
     Whole,
     /// The sort follows the last `c`: `the/DT`, which is how a tag layer is written.
     After(char),
-}
-
-impl ValueReading {
-    fn sort<'a>(&self, value: &'a str) -> &'a str {
-        match self {
-            Self::Whole => value,
-            Self::After(separator) => value
-                .rsplit_once(*separator)
-                .map_or(value, |(_, sort)| sort),
-        }
-    }
 }
 
 /// A [`LayerForm`] as it is stored: the layer, its tagset by value, the sort it licenses, and
@@ -183,6 +175,18 @@ impl LayerForm {
         }
     }
 
+    /// Propose one layer for a future Corpus from a witnessed sort.
+    /// The Seed selects a branch of the Model's hierarchy. Other Seed
+    /// constraints stay with the judgment. No annotations are imported.
+    pub fn from_seed(
+        mediator: &crate::collections::dataset::feature::SeedMediator<'_>,
+    ) -> Result<Self, LayerError> {
+        use crate::collections::dataset::core::frame::Grounded;
+        let form = mediator.judgment().scope().form();
+        let taxonomy = form.taxonomy().cloned().ok_or(LayerError::NoTagset)?;
+        Self::new(mediator.attribute(), taxonomy, mediator.sort())
+    }
+
     /// The Form as it is stored, with its guideline pin.
     pub fn to_record(&self) -> Result<LayerFormRecord, LayerError> {
         Ok(LayerFormRecord {
@@ -232,7 +236,7 @@ impl LayerForm {
     }
 
     pub(super) fn read_sort<'a>(&self, value: &'a str) -> &'a str {
-        self.reading.sort(value)
+        self.read_value(value).1
     }
 
     /// The layer as the Model's Form: one attribute holding a sort of the tagset.
@@ -328,16 +332,6 @@ impl LayerForm {
                 None => (None, value),
             },
         }
-    }
-
-    /// The sorts the layer accepts: the licensed sort and every sort below it.
-    pub(super) fn accepted_sorts(&self) -> BTreeSet<String> {
-        let mut sorts = self
-            .taxonomy
-            .descendants(&self.licensed)
-            .unwrap_or_default();
-        sorts.insert(self.licensed.clone());
-        sorts
     }
 }
 

@@ -43,6 +43,11 @@ fn corpus_base(corpus: &Corpus, selection: &CorpusSelection) -> String {
         hash.update((value.len() as u64).to_be_bytes());
         hash.update(value.as_bytes());
     }
+    if let Some(principle) = spec.principle() {
+        // Different interfaces can share a Model ID and readable scope.
+        let declaration = (&principle.spec, &principle.seed, principle.force.as_str());
+        hash.update(serde_json::to_vec(&declaration).expect("serializable Model declaration"));
+    }
     format!("{:x}", hash.finalize())
 }
 

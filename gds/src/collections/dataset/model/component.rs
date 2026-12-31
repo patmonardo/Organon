@@ -12,7 +12,6 @@ use std::collections::BTreeSet;
 
 use super::{Meaning, MeaningSchema, RealizedMeanings, Relation};
 use super::core::{ModelKind, ModelSpec, ModelView};
-use super::formed::{FormedFrame, Row, RowRefusal};
 use super::seed::SeedForce;
 use crate::collections::dataframe::GDSExpr as Expr;
 use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
@@ -33,76 +32,6 @@ pub(crate) fn realize_appearance(form: &MeaningSchema, base: &BaseFrame) -> Real
         rows.opt_text(attribute)
             .ok()
             .map(|values| values.into_iter().flatten().collect())
-    })
-}
-
-impl FormedFrame {
-    /// Read the Node appearance under the Form, checking every row.
-    pub fn over(form: MeaningSchema, base: &BaseFrame, key: Option<&str>) -> Result<Self, RowRefusal> {
-        let formed = Self::define(form, key)?;
-        if base.row_count() == 0 {
-            return Ok(formed);
-        }
-        let columns = base
-            .column_names()
-            .into_iter()
-            .map(|name| {
-                let column = base.node().property(&name)?;
-                Ok::<_, RowRefusal>((name, column))
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        let rows = (0..base.row_count()).map(|position| {
-            columns
-                .iter()
-                .map(|(name, column)| Ok((name.clone(), cell_of(name, &column.get(position)?)?)))
-                .collect::<Result<Row, RowRefusal>>()
-        });
-        formed.admit_rows(rows)
-    }
-
-    /// Build the typed BaseFrame appearance of the admitted rows.
-    pub fn appearance(&self) -> Result<BaseFrame, RowRefusal> {
-        let mut table = Table::new("model").with_height(self.len());
-        for (attribute, meaning) in self.form().entries() {
-            let cells = self.rows().iter().map(|row| row.get(attribute));
-            table = match meaning {
-                Meaning::Number => table.opt_i64(attribute, cells.map(|cell| match cell {
-                    Some(FeatValue::Number(value)) => Some(*value),
-                    _ => None,
-                }).collect()),
-                Meaning::Flag => table.opt_bool(attribute, cells.map(|cell| match cell {
-                    Some(FeatValue::Bool(value)) => Some(*value),
-                    _ => None,
-                }).collect()),
-                _ => table.opt_text(attribute, cells.map(|cell| match cell {
-                    Some(FeatValue::Text(value)) => Some(value.clone()),
-                    _ => None,
-                }).collect()),
-            };
-        }
-        table.build_base().map_err(RowRefusal::Frame)
-    }
-}
-
-fn cell_of(
-    column: &str,
-    cell: &crate::collections::dataframe::pl::AnyValue<'_>,
-) -> Result<FeatValue, RowRefusal> {
-    use crate::collections::dataframe::pl::AnyValue;
-    Ok(match cell {
-        AnyValue::Null => FeatValue::Null,
-        AnyValue::String(text) => FeatValue::Text((*text).to_string()),
-        AnyValue::StringOwned(text) => FeatValue::Text(text.to_string()),
-        AnyValue::Boolean(flag) => FeatValue::Bool(*flag),
-        AnyValue::Int64(n) => FeatValue::Number(*n),
-        AnyValue::Int32(n) => FeatValue::Number(i64::from(*n)),
-        AnyValue::UInt32(n) => FeatValue::Number(i64::from(*n)),
-        other => {
-            return Err(RowRefusal::Dtype {
-                column: column.to_string(),
-                dtype: other.dtype().to_string(),
-            })
-        }
     })
 }
 

@@ -1,8 +1,78 @@
+//! A [`SeedMediator`] carries one determination of a viable Seed forward
+//! with the subjects that support it. It works before stage execution.
+//!
 //! Mediator bindings, provenance, and the current frame-level relation report.
 //!
 //! `MetaFrameMaterialization::mediation` builds the report from actual Feature
 //! admissions. The remaining stage-specific types here are older vocabulary
 //! and do not control preparation or execution.
+
+use super::{FeatStruct, FeatValue};
+use crate::collections::dataset::core::frame::Grounded;
+use crate::collections::dataset::model::{Meaning, ModelPrinciple, Row, SeedJudgment, SeedViability};
+
+/// From a viable principle to a particular condition for a Corpus layer.
+/// Keep the entire judgment. A witness must support the whole Seed, even
+/// when only one of its attributes supplies the layer's sort.
+#[derive(Debug)]
+pub struct SeedMediator<'a> {
+    judgment: &'a SeedJudgment<'a>,
+    accepted: ModelPrinciple,
+    attribute: &'a str,
+    sort: &'a str,
+}
+
+#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+pub enum MediationRefusal {
+    #[error("the Seed has no viable judgment ({0:?})")]
+    NotViable(SeedViability),
+    #[error("the Seed does not determine a sort at `{0}`")]
+    NoSort(String),
+}
+
+impl<'a> SeedMediator<'a> {
+    /// The attribute must be a sort in the Form and stated in the Seed.
+    pub fn new(judgment: &'a SeedJudgment<'a>, attribute: &str) -> Result<Self, MediationRefusal> {
+        let accepted = judgment.accepted_principle().map_err(MediationRefusal::NotViable)?;
+        let principle = judgment.scope();
+        let missing = || MediationRefusal::NoSort(attribute.to_owned());
+        let Some((name, Meaning::Sort(_))) = principle.form().entries().get_key_value(attribute) else {
+            return Err(missing());
+        };
+        let FeatStruct::Dict(seed) = principle.seed() else {
+            return Err(missing());
+        };
+        let Some(FeatValue::Text(sort)) = seed.get(name) else {
+            return Err(missing());
+        };
+        Ok(Self {
+            judgment,
+            accepted,
+            attribute: name,
+            sort,
+        })
+    }
+
+    pub fn principle(&self) -> &ModelPrinciple {
+        &self.accepted
+    }
+
+    pub fn judgment(&self) -> &'a SeedJudgment<'a> {
+        self.judgment
+    }
+
+    pub fn attribute(&self) -> &'a str {
+        self.attribute
+    }
+
+    pub fn sort(&self) -> &'a str {
+        self.sort
+    }
+
+    pub fn witnesses(&self) -> impl Iterator<Item = &Row> {
+        self.judgment.witnesses()
+    }
+}
 
 // Original import path for Feature bindings.
 pub use super::concept::FeatureId;

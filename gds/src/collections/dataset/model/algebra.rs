@@ -1,20 +1,17 @@
-//! The relational algebra over formed tables: the traditional operators, bound by the Form.
+//! Relational algebra over Model tables.
 //!
-//! A [`FormedFrame`] has a Form, and the Form is a norm: it says what the table's attributes may
+//! A [`ModelTable`] has a Form, and the Form is a norm: it says what the table's attributes may
 //! hold. An operator is not free of it. Each one is first measured against the Form (or the two
 //! Forms, for a join), and is refused with its ground if the Form does not allow it: a join on
 //! keys that cannot be the same kind of thing, a filter on a value the attribute can never hold,
 //! a total over something that is not a number. If it is allowed, the operator derives the Form
 //! of its result, BaseFrame executes it on the appearance, and the result is taken under the derived
-//! Form row by row ([`FormedFrame::over`]). A row the derived Form refuses would mean the rule
+//! Form row by row ([`ModelTable::over`]). A row the derived Form refuses would mean the rule
 //! and the engine disagree, and is reported as [`AlgebraRefusal::Unsound`], not hidden.
 //!
 //! Keys compare by equality (`joined_with`) or through the sort hierarchy (`joined_under`: a
 //! `bolt` is below `hardware`). A result that is not a table of the same things (a join, a group)
-//! has no key. Every result remembers how it was told ([`FormedFrame::sentence`]).
-//!
-//! This is the MetaFrame's own game: the relational side, bound by the Form, with no Corpus and
-//! no Language in it.
+//! has no key. Every result remembers how it was told ([`ModelTable::sentence`]).
 
 use std::collections::BTreeMap;
 use std::fmt;
@@ -25,8 +22,7 @@ use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::feature::featstruct::{FeatStruct, FeatValue};
 use crate::collections::dataset::core::taxonomy::TaxonomyError;
-use super::{Meaning, MeaningSchema, Relation};
-use crate::collections::dataset::model::formed::{FormedFrame, Row, RowRefusal};
+use super::{Meaning, MeaningSchema, ModelTable, Relation, Row, RowRefusal};
 
 /// Why an operator was refused. The tables are unchanged.
 #[derive(Debug)]
@@ -183,9 +179,9 @@ impl Total {
     }
 }
 
-impl FormedFrame {
+impl ModelTable {
     /// Keep the rows where a flag attribute is true.
-    pub fn keeping(&self, flag: &str) -> Result<FormedFrame, AlgebraRefusal> {
+    pub fn keeping(&self, flag: &str) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!("keeping {flag}");
         match self.form().entries().get(flag) {
             None => return Err(not_an_attribute(&step, flag)),
@@ -198,7 +194,7 @@ impl FormedFrame {
 
     /// Keep the rows where an attribute holds exactly this value. A value the Form says the
     /// attribute can never hold is refused: it would keep nothing.
-    pub fn keeping_value(&self, attribute: &str, value: FeatValue) -> Result<FormedFrame, AlgebraRefusal> {
+    pub fn keeping_value(&self, attribute: &str, value: FeatValue) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!("keeping {attribute} = {}", show(&value));
         if !self.form().entries().contains_key(attribute) {
             return Err(not_an_attribute(&step, attribute));
@@ -221,7 +217,7 @@ impl FormedFrame {
     }
 
     /// Keep the rows whose attribute is the sort `sort` or any sort below it.
-    pub fn keeping_under(&self, attribute: &str, sort: &str) -> Result<FormedFrame, AlgebraRefusal> {
+    pub fn keeping_under(&self, attribute: &str, sort: &str) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!("keeping {attribute} under {sort}");
         let taxonomy = self.form().taxonomy().ok_or(AlgebraRefusal::NoHierarchy)?;
         match self.form().entries().get(attribute) {
@@ -249,7 +245,7 @@ impl FormedFrame {
     }
 
     /// Show only these attributes. The key stays a key if it is shown.
-    pub fn showing(&self, attributes: &[&str]) -> Result<FormedFrame, AlgebraRefusal> {
+    pub fn showing(&self, attributes: &[&str]) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!("showing {}", attributes.join(", "));
         if attributes.is_empty() {
             return Err(AlgebraRefusal::Empty { step });
@@ -278,11 +274,11 @@ impl FormedFrame {
     /// Join to another table where this table's `left` equals the other's `right`.
     pub fn joined_with(
         &self,
-        other: &FormedFrame,
+        other: &ModelTable,
         left: &str,
         right: &str,
         keeping: Keeping,
-    ) -> Result<FormedFrame, AlgebraRefusal> {
+    ) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!("joined with {} on {left} = {right}{}", other.sentence(), keeping.said());
         self.meet(other, left, right, false, &step)?;
         // the right's key is the left's, and is not said twice
@@ -301,11 +297,11 @@ impl FormedFrame {
     /// it was found under stays, as the other table's `right`.
     pub fn joined_under(
         &self,
-        other: &FormedFrame,
+        other: &ModelTable,
         left: &str,
         right: &str,
         keeping: Keeping,
-    ) -> Result<FormedFrame, AlgebraRefusal> {
+    ) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!("joined under {} on {left} below {right}{}", other.sentence(), keeping.said());
         self.meet(other, left, right, true, &step)?;
         let form = self.joined_form(other, None, &step)?;
@@ -340,7 +336,7 @@ impl FormedFrame {
 
     /// Group by these attributes and total. The result has the keys and a number for each total,
     /// and no key of its own.
-    pub fn grouped(&self, by: &[&str], totals: &[Total]) -> Result<FormedFrame, AlgebraRefusal> {
+    pub fn grouped(&self, by: &[&str], totals: &[Total]) -> Result<ModelTable, AlgebraRefusal> {
         let step = format!(
             "grouped by {} totalling {}",
             by.join(", "),
@@ -391,7 +387,7 @@ impl FormedFrame {
     /// Whether the two keys can be the same kind of thing, by the two Forms.
     fn meet(
         &self,
-        other: &FormedFrame,
+        other: &ModelTable,
         left: &str,
         right: &str,
         through_hierarchy: bool,
@@ -435,7 +431,7 @@ impl FormedFrame {
     /// right not said twice; a name on both sides is a collision.
     fn joined_form(
         &self,
-        other: &FormedFrame,
+        other: &ModelTable,
         coalesced: Option<&str>,
         step: &str,
     ) -> Result<MeaningSchema, AlgebraRefusal> {
@@ -480,8 +476,8 @@ impl FormedFrame {
         form: MeaningSchema,
         key: Option<&str>,
         produced: BaseFrame,
-    ) -> Result<FormedFrame, AlgebraRefusal> {
-        let table = FormedFrame::over(form, &produced, key).map_err(|source| AlgebraRefusal::Unsound {
+    ) -> Result<ModelTable, AlgebraRefusal> {
+        let table = ModelTable::over(form, &produced, key).map_err(|source| AlgebraRefusal::Unsound {
             step: step.to_string(),
             source,
         })?;
@@ -547,7 +543,7 @@ mod tests {
         }
     }
 
-    fn parts() -> FormedFrame {
+    fn parts() -> ModelTable {
         let mut builder = FormBuilder::new();
         hierarchy(&mut builder);
         builder.license_sort("kind", "part").unwrap();
@@ -555,7 +551,7 @@ mod tests {
         builder.license_number("sku").unwrap();
         builder.license_number("qty").unwrap();
         builder.license_flag("stocked").unwrap();
-        let mut table = FormedFrame::define(builder.build().unwrap(), Some("sku")).unwrap().named("parts");
+        let mut table = ModelTable::define(builder.build().unwrap(), Some("sku")).unwrap().named("parts");
         for (sku, kind, material, qty, stocked) in [
             (1, "bolt", "steel", 40, true),
             (2, "fastener", "steel", 60, false),
@@ -575,12 +571,12 @@ mod tests {
         table
     }
 
-    fn families() -> FormedFrame {
+    fn families() -> ModelTable {
         let mut builder = FormBuilder::new();
         hierarchy(&mut builder);
         builder.license_sort("sort", "part").unwrap();
         builder.license_atoms("family", ["mechanical", "electrical"]).unwrap();
-        let mut table = FormedFrame::define(builder.build().unwrap(), Some("sort")).unwrap().named("families");
+        let mut table = ModelTable::define(builder.build().unwrap(), Some("sort")).unwrap().named("families");
         for (sort, family) in [("hardware", "mechanical"), ("electronic", "electrical")] {
             table
                 .insert(Row::from([(s("sort"), FeatValue::text(sort)), (s("family"), FeatValue::text(family))]))
@@ -589,7 +585,7 @@ mod tests {
         table
     }
 
-    fn text(table: &FormedFrame, at: usize, attribute: &str) -> Option<FeatValue> {
+    fn text(table: &ModelTable, at: usize, attribute: &str) -> Option<FeatValue> {
         table.rows()[at].get(attribute).cloned()
     }
 
@@ -645,7 +641,7 @@ mod tests {
         hierarchy(&mut builder);
         builder.license_sort("sort", "part").unwrap();
         builder.license_atoms("family", ["mechanical"]).unwrap();
-        let mut only = FormedFrame::define(builder.build().unwrap(), Some("sort")).unwrap().named("mechanics");
+        let mut only = ModelTable::define(builder.build().unwrap(), Some("sort")).unwrap().named("mechanics");
         only.insert(Row::from([(s("sort"), FeatValue::text("hardware")), (s("family"), FeatValue::text("mechanical"))])).unwrap();
         let all = parts().joined_under(&only, "kind", "sort", Keeping::All).unwrap();
         assert_eq!(all.len(), 4);
@@ -673,7 +669,7 @@ mod tests {
         let mut builder = FormBuilder::new();
         builder.root_sort("thing").unwrap();
         builder.license_sort("sort", "thing").unwrap();
-        let other = FormedFrame::define(builder.build().unwrap(), None).unwrap();
+        let other = ModelTable::define(builder.build().unwrap(), None).unwrap();
         let refused = parts().joined_under(&other, "kind", "sort", Keeping::Matched).unwrap_err();
         assert!(matches!(refused, AlgebraRefusal::HierarchiesDiffer), "{refused}");
     }

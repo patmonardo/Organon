@@ -1,4 +1,5 @@
-//! Neutral Model identity and specification used by MetaFrame.
+//! A Model's identity across judgments. See [`ModelSpec::discriminator`]
+//! for the declaration that binds this identity to a Form and a Seed.
 
 use serde::{Deserialize, Serialize};
 
@@ -29,6 +30,8 @@ pub enum ModelView {
     Mixed(Vec<ModelView>),
 }
 
+/// Stored Model header. The representation fields describe the interface.
+/// The Form and Seed remain with their owners and are borrowed for judgment.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModelSpec {
     pub id: ModelId,

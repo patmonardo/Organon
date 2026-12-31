@@ -6,7 +6,7 @@
 use crate::collections::dataset::{
     core::{history::History, taxonomy::TaxonomyError, MetaFrameMaterialization},
     feature::featstruct::FeatStruct,
-    model::{MeaningSchema, ModelSpec, SeedForce},
+    model::{Discriminator, FormationError, MeaningSchema, ModelSpec, PrincipleRefusal, SeedForce},
     plan::{
         dependency::{DependencyCycle, FeatureDependencies, TypedLink},
         Admission, EvalMode, FormProposal, JudgmentInput, ModelEssence, Plan, PlanEnv, PlanError,
@@ -198,6 +198,19 @@ impl MetaFrame {
 
     pub fn essence(&self) -> &ModelEssence {
         &self.essence
+    }
+
+    /// Judge the original Seed under this Frame's Form. Accumulated Feature
+    /// marks are consequences of preparation and cannot replace the Seed.
+    pub fn discriminator(&self) -> Result<Discriminator<'_>, PrincipleRefusal> {
+        let spec = &self.essence.spec;
+        let form = self.schema().ok_or_else(|| PrincipleRefusal::Form {
+            model: spec.id.clone(),
+            reason: FormationError::MissingForm,
+        })?;
+        let seed = self.essence.seed.as_ref()
+            .ok_or_else(|| PrincipleRefusal::MissingSeed(spec.id.clone()))?;
+        spec.discriminator(form, seed, self.seed_force())
     }
 
     /// The Model's prepared judgment addressed by the Feature's name. Its Feature,

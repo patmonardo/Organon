@@ -223,7 +223,7 @@ pub enum FormationError {
     UnknownFeature(String),
     #[error("the Model has no Form")]
     MissingForm,
-    #[error("the two sort judgments require a common Model Form")]
+    #[error("judgment requires a common Model Form")]
     DifferentForms,
     #[error("Feature `{0}` has no mark")]
     MissingMark(String),
@@ -318,10 +318,21 @@ impl MeaningSchema {
         &'a self,
         mark: &'a FeatStruct,
     ) -> Result<TypedFormation<'a>, FormationError> {
+        self.validate()?;
+        self.determine(mark)
+    }
+
+    pub(super) fn validate(&self) -> Result<(), FormationError> {
         let issues = self.issues();
-        if !issues.is_empty() {
-            return Err(FormationError::Form(issues));
+        if issues.is_empty() {
+            Ok(())
+        } else {
+            Err(FormationError::Form(issues))
         }
+    }
+
+    /// The caller has already checked the Form.
+    pub(super) fn determine<'a>(&'a self, mark: &'a FeatStruct) -> Result<TypedFormation<'a>, FormationError> {
         let determined = self.propagate(mark).map_err(FormationError::Mark)?;
         Ok(TypedFormation {
             form: self,

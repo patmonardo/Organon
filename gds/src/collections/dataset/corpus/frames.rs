@@ -10,6 +10,7 @@
 //! | frame | what it is |
 //! |---|---|
 //! | `corpus_spec` | required declaration of the whole Corpus: one `id`, `subject`, `scope` |
+//! | `corpus_model`, `seed_nodes`, `seed_edges` | optional together, the lowered ModelSpec, force and typed Seed |
 //! | `sources` | the Source pool: `uri`, `hash`, `media_type`, `len` |
 //! | `documents` | the Documents: `source` (the content hash it is pinned to), `fileid`, and any Document Features |
 //! | `annotations` | the annotation records: span, `value`, `layer`, `annotator`, `guideline_version`, `derivation` |
@@ -21,9 +22,9 @@
 //! the tagset must equal the one stored, so a tagset edited in the frame without its pin is refused (`GuidelineMismatch`), not trusted.
 //! A tagset row for a layer that has no `layer_forms` row, or a layer given twice, is refused.
 //!
-//! The Corpus fingerprint here is [`ConceptFrames::fingerprint`]: a content hash of all seven frames. It is not
-//! [`crate::collections::dataset::language::module::CorpusSelection::fingerprint`], which pins the Documents' witnesses and the layers'
-//! guidelines as a *base* for Language modules; both exist and mean different things.
+//! [`ConceptFrames::fingerprint`] covers all saved frames, including the optional Model declaration.
+//! [`crate::collections::dataset::language::module::CorpusSelection::fingerprint`] pins the Documents'
+//! witnesses and the layers' guidelines as a base for Language modules.
 
 use std::collections::BTreeMap;
 
@@ -35,11 +36,16 @@ use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::core::table::Table;
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::mediator::MediatorProvenance;
+use crate::collections::dataset::feature::FeatStructFrames;
+use crate::collections::dataset::model::ModelPrinciple;
 use crate::collections::dataset::Dataset;
 
 use super::{AnnotationRecord, ContentHash, Corpus, CorpusArtifact, LayerForm, LayerFormRecord, Source, SpanUnit, ValueReading};
 
 const SPEC: &str = "corpus_spec";
+const MODEL: &str = "corpus_model";
+const SEED_NODES: &str = "seed_nodes";
+const SEED_EDGES: &str = "seed_edges";
 const SOURCES: &str = "sources";
 const DOCUMENTS: &str = "documents";
 const ANNOTATIONS: &str = "annotations";
@@ -50,20 +56,8 @@ const LAYER_TAGSETS: &str = "layer_tagsets";
 const READING_WHOLE: &str = "whole";
 const READING_AFTER: &str = "after";
 
-/// What the `lf` Frame's Corpus Concept holds: the Corpus and the Forms of its annotation layers.
-///
-/// Layers are a *set* (a Corpus has at most one Form per layer), so their frames are in layer-name order; the order they were declared in is not kept.
-#[derive(Debug, Clone)]
-pub struct CorpusFrames {
-    pub corpus: Corpus,
-    pub layers: Vec<LayerForm>,
-}
-
-impl CorpusFrames {
-    pub fn new(corpus: Corpus, layers: Vec<LayerForm>) -> Self {
-        Self { corpus, layers }
-    }
-}
+// Keep the public driver path for callers that import it through frames.
+pub use super::component::CorpusFrames;
 
 impl ConceptDriver for CorpusFrames {
     const COMPONENT: &'static str = "corpus";
@@ -129,6 +123,15 @@ impl ConceptDriver for CorpusFrames {
         ]
     }
 
+    fn optional_schemas() -> Vec<FrameSchema> {
+        let mut schemas = vec![FrameSchema::closed(
+            MODEL,
+            ["id", "kind", "input", "output", "description", "force"].map(|name| (name, DataType::String)),
+        )];
+        schemas.extend(FeatStructFrames::schemas(SEED_NODES, SEED_EDGES));
+        schemas
+    }
+
     fn to_frames(&self) -> Result<ConceptFrames, FrameError> {
         let c = Self::COMPONENT;
         let mut records: Vec<LayerFormRecord> = self
@@ -158,7 +161,7 @@ impl ConceptDriver for CorpusFrames {
         });
 
         let spec = self.corpus.spec();
-        Ok(ConceptFrames::new()
+        let frames = ConceptFrames::new()
             .with(SPEC, Table::new(c)
                 .text("id", [&spec.id])
                 .text("subject", [&spec.subject])
@@ -185,7 +188,17 @@ impl ConceptDriver for CorpusFrames {
                     .text("node", tag_node)
                     .opt_text("above", tag_above)
                     .build_base()?,
-            ))
+            );
+        let Some(principle) = spec.principle() else {
+            return Ok(frames);
+        };
+        let (nodes, edges) = FeatStructFrames::from_structs([
+            (principle.spec.id.0.as_str(), &principle.seed),
+        ]).to_bases()?;
+        Ok(frames
+            .with_base(MODEL, principle.header(c)?)
+            .with_base(SEED_NODES, nodes)
+            .with_base(SEED_EDGES, edges))
     }
 
     fn from_frames(frames: &ConceptFrames) -> Result<Self, FrameError> {
@@ -201,8 +214,23 @@ impl ConceptDriver for CorpusFrames {
             }
             Ok(value)
         };
+        let mut spec = super::CorpusSpec::new(field("id")?, field("subject")?, field("scope")?);
+        if [MODEL, SEED_NODES, SEED_EDGES].iter().any(|name| frames.get(name).is_some()) {
+            let seeds = FeatStructFrames::read_named(frames, c, SEED_NODES, SEED_EDGES)?;
+            if seeds.featstruct_ids() != [spec.subject.as_str()] {
+                return Err(refused("expected one Seed for the declared Model"));
+            }
+            let seed = seeds.get(&spec.subject).map_err(refused)?
+                .ok_or_else(|| refused("missing Model Seed"))?;
+            let principle = ModelPrinciple::read_header(frames.rows(c, MODEL)?, seed)?;
+            let lowered = super::CorpusSpec::lowered(spec.id.clone(), principle);
+            if lowered.subject != spec.subject || lowered.scope != spec.scope {
+                return Err(refused("CorpusSpec does not match its stored Model declaration"));
+            }
+            spec = lowered;
+        }
         let corpus = Corpus::from_frames(
-            super::CorpusSpec::new(field("id")?, field("subject")?, field("scope")?),
+            spec,
             base(SOURCES),
             base(DOCUMENTS),
             base(ANNOTATIONS),

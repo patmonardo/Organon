@@ -10,17 +10,25 @@
 //! - [Judgment](judgment) tests a mark under that Form.
 //! - [Syllogism](syllogism) derives what follows through agreement and subsumption.
 //!
+//! A [`Discriminator`] asks whether a Seed is viable for a future Corpus.
+//! It compares a principle with [`ModelTable`] observations and preserves
+//! the evidence on both sides. [`SeedJudgment`] is local to that material.
+//!
 //! All three operate on one [`MeaningSchema`]. [`ModelFrames`] persists the Form.
 //! [`Model`] carries the specification, Form, evidenced essence and Seed force.
 //! Language products belong to [`LanguageModule`](super::language::LanguageModule).
 
 pub mod component;
 pub mod concept;
+pub mod discriminator;
 pub mod judgment;
 pub mod syllogism;
 mod frames;
 
 pub use concept::{Meaning, MeaningSchema, SchemaChange, SchemaDiff, SchemaIssue};
+pub use discriminator::{
+    Discrimination, Discriminator, ModelPrinciple, PrincipleRefusal, SeedJudgment, SeedVerdict, SeedViability,
+};
 pub use judgment::{
     EdgeTyping, FormationError, Inappropriate, InfiniteJudgment, JudgmentOfExistence,
     PathMeaning, RealizedMeanings, Relation, SortJudgment, TypedFormation,
@@ -35,14 +43,22 @@ pub mod appropriateness {
 pub mod algebra;
 pub mod builder;
 pub mod core;
-pub mod formed;
 mod legacy;
 pub mod seed;
+mod table;
+
+/// Compatibility path for the original table API.
+pub mod formed {
+    pub use super::table::*;
+    pub use super::table::ModelTable as FormedFrame;
+}
 
 pub use algebra::*;
 pub use builder::*;
 pub use component::Model;
 pub use core::*;
-pub use formed::*;
 pub use frames::*;
 pub use seed::*;
+pub use table::*;
+#[doc(hidden)]
+pub use table::ModelTable as FormedFrame;

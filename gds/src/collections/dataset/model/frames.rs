@@ -23,7 +23,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::component::{flatten, kind_name, view_name, FormRows, Model};
-use super::{Meaning, MeaningSchema, ModelId, ModelKind, ModelSpec, ModelView, Relation, SeedForce};
+use super::{Meaning, MeaningSchema, ModelId, ModelKind, ModelPrinciple, ModelSpec, ModelView, Relation, SeedForce};
 
 use crate::collections::dataset::core::idea::{Moment, Triad};
 use crate::collections::dataframe::pl::DataType;
@@ -39,6 +39,38 @@ const FORM_ATTRIBUTES: &str = "form_attributes";
 const FORM_RELATIONS: &str = "form_relations";
 const FORM_SORTS: &str = "form_sorts";
 const MODEL_FEATURES: &str = "model_features";
+
+/// The same Model header and Seed representation can travel without
+/// the Model's Plan, Feature graph, Form or observations.
+impl ModelPrinciple {
+    pub(crate) fn header(&self, component: &str) -> Result<crate::collections::dataset::BaseFrame, FrameError> {
+        Table::new(component)
+            .text("id", [&self.spec.id.0])
+            .text("kind", [kind_name(&self.spec.kind)])
+            .text("input", [view_name(&self.spec.input)])
+            .text("output", [view_name(&self.spec.output)])
+            .opt_text("description", vec![self.spec.description.clone()])
+            .text("force", [self.force.as_str()])
+            .build_base()
+    }
+
+    pub(crate) fn read_header(
+        row: crate::collections::dataset::core::table::Rows<'_>,
+        seed: FeatStruct,
+    ) -> Result<Self, FrameError> {
+        row.one()?;
+        let spec = ModelSpec {
+            id: ModelId(row.text("id")?.remove(0)),
+            kind: parse_kind(&row.text("kind")?[0])?,
+            input: parse_view(&row.text("input")?[0])?,
+            output: parse_view(&row.text("output")?[0])?,
+            description: row.opt_text("description")?.remove(0),
+        };
+        let force = SeedForce::parse(&row.text("force")?[0])
+            .ok_or_else(|| refused("invalid Seed force"))?;
+        Ok(Self { spec, seed, force })
+    }
+}
 
 /// A Feature is addressed by its ID within this saved Feature Component.
 /// The same Feature can play a different part in another Model.

@@ -68,11 +68,11 @@ The Frames adapter declares which tables can answer each question.
 
 | Module | Example in Corpus |
 | --- | --- |
-| [component.rs](corpus/component.rs) | Corpus owns documents and annotations |
+| [component.rs](corpus/component.rs) | CorpusSpec retains the Principle. CorpusFrames forms the Corpus, expands its rules and returns their grounds. |
 | [concept.rs](corpus/concept.rs) | LayerForm declares the licensed sorts |
 | [judgment.rs](corpus/judgment.rs) | Layer valuation keeps accepted and refused annotations |
 | [syllogism.rs](corpus/syllogism.rs) | Counts roll up through the licensed hierarchy |
-| [frames.rs](corpus/frames.rs) | CorpusFrames declares and reconstructs the Object tables |
+| [frames.rs](corpus/frames.rs) | The Corpus driver declares and reconstructs the Object tables |
 
 [Direct Collect](../../applications/collections/README.md#collect-a-component-or-one-of-its-moments)
 and the Concept graph read the same declarations.
@@ -219,6 +219,110 @@ For example, a noun seed lets the Model judge a Feature marked as a verb.
 A tagger fitted from a Corpus layer is a [LanguageModule](language/module.rs)
 of kind `ModuleKind::Tagger`. Its selection and provenance record where
 the tagger came from.
+
+## From a Model to a possible Corpus
+
+Can a directory supply a Corpus of files? Consider one entry, the directory
+`judgment/`. Its presence defeats the assertion that every entry is a file.
+It leaves us free to study the files. The observation stays the same.
+What changes is the force of the Seed.
+
+The [Discriminator](model/discriminator.rs) belongs to Form. It judges
+whether the proposed principle is viable over the material in a
+[ModelTable](model/table.rs). A malformed Form or Seed prevents judgment.
+An admitted counterexample remains in the table, addressable by its key.
+
+| Seed force | Viable | Other judgments |
+| --- | --- | --- |
+| Axiom | Every row supports the Seed and there is at least one row. | A counterexample refuses it. Otherwise incomplete or empty evidence leaves it open. |
+| Focus | At least one row supports the whole Seed. | If every row falls outside the focus it is unwitnessed. Missing evidence leaves it open. |
+
+The [Mediator](feature/mediator.rs) belongs to Feature. It answers a
+different question. Which determination of this Seed can serve as a
+condition for a Corpus layer, and which subjects support it? A source
+file witnesses `File` through its particular sort `RustSource`.
+[`LayerForm::from_seed`](corpus/concept.rs) carries that branch of the
+hierarchy into a proposed layer. The Mediator retains the judgment on the
+whole Seed. The layer alone expresses only the selected sort.
+
+### Model is a system of principles. Corpus is a system of rules.
+
+The type system connects the two. Model judges whether a Principle can
+govern the material. Corpus takes that Principle as given and develops
+the rules for its layers. This is the direction of lowering.
+
+What makes a collection of rules belong together? The Principle governs
+the division and gives it a purpose. Consider the difference between
+*every entry must be a file* and *take the files among these entries*.
+The rule for recognizing a file stays the same. The presence of
+`judgment/` defeats the first proposal and leaves the second intact.
+
+The [RuleSet](corpus/rules.rs) of the `kind` layer tells us how to read
+an annotation, which sorts it admits, and what follows from each sort.
+If an entry is a `RustSource`, it counts as a `File`. We can read this
+rule before observing a single entry.
+
+Now reverse the question. On what ground do we count `judgment.rs` as
+a file? The example observes a regular file with a `.rs` extension,
+records the name and its classification, and applies the rule.
+`LayerValuation::witnesses("File")` returns the supporting occurrences,
+including the original marks and their derivation. The directory
+`judgment/` remains visible among the refusals.
+
+`CorpusFrames::rules()` collects the rules by layer. Its counterpart,
+`CorpusFrames::grounds()`, keeps the valuation under each Form. A rule
+can have no witnesses. An annotation can also lack a declared rule.
+The GroundSet distinguishes these cases. The Forms and observations
+are stored in the existing Corpus frames. Both sets are derived on demand.
+
+This is the limit of the example. We can explain **why this mark counts
+as a file**. We have yet to explain **how this particular file came to
+be**. A rule of classification gives us no history of the work, tools,
+and inputs on which it depended. In the proposed architecture that
+question of Concrete Existence belongs to GraphFrame. Each condition
+can depend on further conditions, and different products can share them.
+
+### Which subjects enter the initial Corpus?
+
+Keep the rule that a `RustSource` counts as a `File`. Now take only files
+whose source contains the literal marker `#[test]`. Two files can satisfy
+the very same layer rule while only one satisfies the whole Seed.
+
+[`CorpusFrames::from_seed`](corpus/component.rs) takes the Mediator and the
+name of the attribute that supplies document text. Each subject supporting
+the whole Seed contributes one document. Its Model key becomes the
+document's `fileid`. Both key and text must be observed strings. All
+observed columns remain in the working Dataset. A value inferred by
+agreement can support selection while its observed cell remains empty.
+
+The first layer is ready to judge annotations. It begins with none.
+[`MetaFrame::discriminator()`](meta_frame/meta.rs) uses the Model's
+original Seed. [`SeedJudgment::accepted_principle()`](model/discriminator.rs)
+keeps a contradictory axiom from passing to the Mediator. Open and
+excluded rows remain available in that judgment.
+
+The accepted `ModelSpec`, typed Seed and force stay together in
+`CorpusSpec::principle()`. The example calls `CorpusFrames::expand_rules`
+to add `GeneratedRustSource` beneath `RustSource`. The layer's guideline
+changes while the Principle stays fixed. This rule alone supplies no
+evidence that any file was generated.
+
+A seeded Corpus saves three additional tables alongside the seven
+ordinary Corpus frames. `corpus_model` carries the Model header and force.
+`seed_nodes` and `seed_edges` preserve the Seed. Independently curated
+corpora can still have no Model. Replaying the original selection requires
+the Model's Form and material.
+
+Run [the example](../../../examples/dataset_seed.rs) against this checkout.
+It first annotates the entry names using the directory observations.
+It then forms a separate Corpus from the more selective Seed and checks
+the document identities after reconstruction in memory. The documents
+contain the names. The marker check reads the Rust files as text and
+makes no claim about which tests run.
+
+```sh
+cargo run --locked -p gds --example dataset_seed
+```
 
 ## Model, Feature and Plan in MetaFrame
 

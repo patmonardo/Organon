@@ -6,10 +6,11 @@
 use super::component::Corpus;
 use super::concept::{LayerError, LayerForm, LAYER_VALUE};
 use super::frames::{
-    ANNOTATION_COL_ANNOTATOR, ANNOTATION_COL_DOCUMENT, ANNOTATION_COL_GUIDELINE_VERSION,
-    ANNOTATION_COL_LAYER, ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START,
-    ANNOTATION_COL_SPAN_UNIT, ANNOTATION_COL_VALUE,
+    ANNOTATION_COL_ANNOTATOR, ANNOTATION_COL_DERIVATION, ANNOTATION_COL_DOCUMENT,
+    ANNOTATION_COL_GUIDELINE_VERSION, ANNOTATION_COL_LAYER, ANNOTATION_COL_SPAN_END,
+    ANNOTATION_COL_SPAN_START, ANNOTATION_COL_SPAN_UNIT, ANNOTATION_COL_VALUE,
 };
+use super::LayerRuleSet;
 use crate::collections::dataframe::{col, lit};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::{Concept, Grounded, Judgment};
@@ -63,7 +64,8 @@ pub struct LayerGround<'a> {
 pub struct LayerValuation {
     form: LayerForm,
     /// The layer's annotations whose sort the Form accepts: `document`, `span_start`,
-    /// `span_end`, `span_unit`, `annotator`, `guideline_version`, `value` (the sort).
+    /// `span_end`, `span_unit`, `annotator`, `guideline_version`, `derivation`,
+    /// `raw_value` (the original annotation), `value` (the sort).
     accepted: BaseFrame,
     /// The rest, with a `ground` column saying why each was refused.
     refused: BaseFrame,
@@ -124,7 +126,16 @@ impl Corpus {
     /// each value read as a sort and held to the tagset. What the Form accepts and what it
     /// refuses (with the ground) are both kept; nothing is dropped.
     pub fn layer_valuation(&self, form: &LayerForm) -> Result<LayerValuation, LayerError> {
-        let in_layer = self.conceive()
+        self.judge_layer(&form.rules())
+    }
+
+    pub(super) fn judge_layer(
+        &self,
+        rules: &LayerRuleSet<'_>,
+    ) -> Result<LayerValuation, LayerError> {
+        let form = rules.form();
+        let in_layer = self
+            .conceive()
             .annotations
             .filter(col(ANNOTATION_COL_LAYER).eq(lit(form.layer().to_owned())))?;
 
@@ -149,8 +160,25 @@ impl Corpus {
         let span_unit = text(ANNOTATION_COL_SPAN_UNIT)?;
         let annotator = text(ANNOTATION_COL_ANNOTATOR)?;
         let guideline = text(ANNOTATION_COL_GUIDELINE_VERSION)?;
+        let derivation = text(ANNOTATION_COL_DERIVATION)?;
         let raw = text(ANNOTATION_COL_VALUE)?;
-        let sorts: Vec<&str> = raw.iter().map(|value| form.read_sort(value)).collect();
+        let mut keep = Vec::new();
+        let mut refuse = Vec::new();
+        let mut grounds = Vec::new();
+        let mut sorts = Vec::with_capacity(raw.len());
+        for (at, value) in raw.iter().enumerate() {
+            match rules.judge(value) {
+                Ok(sort) => {
+                    keep.push(at);
+                    sorts.push(sort);
+                }
+                Err(reason) => {
+                    refuse.push(at);
+                    grounds.push(reason.to_string());
+                    sorts.push(reason.sort());
+                }
+            }
+        }
 
         // The Valuation, as the Model's Form reads it: the sorts the layer realizes.
         let schema = form.schema();
@@ -159,17 +187,7 @@ impl Corpus {
                 .then(|| sorts.iter().map(|sort| (*sort).to_owned()).collect())
         });
         let violations = schema.violations_of(&realized);
-        let accepted_sorts = form.accepted_sorts();
 
-        let mut keep = Vec::new();
-        let mut refuse = Vec::new();
-        for (at, sort) in sorts.iter().enumerate() {
-            if accepted_sorts.contains(*sort) {
-                keep.push(at);
-            } else {
-                refuse.push(at);
-            }
-        }
         let pick = |rows: &[usize]| {
             let strings = |values: &[String]| -> Vec<String> {
                 rows.iter().map(|&at| values[at].clone()).collect()
@@ -187,23 +205,11 @@ impl Corpus {
                 .text(ANNOTATION_COL_SPAN_UNIT, strings(&span_unit))
                 .text(ANNOTATION_COL_ANNOTATOR, strings(&annotator))
                 .text(ANNOTATION_COL_GUIDELINE_VERSION, strings(&guideline))
+                .text(ANNOTATION_COL_DERIVATION, strings(&derivation))
+                .text("raw_value", strings(&raw))
                 .text(LAYER_VALUE, rows.iter().map(|&at| sorts[at]))
         };
         let accepted = pick(&keep).build_base()?;
-        let grounds: Vec<String> = refuse
-            .iter()
-            .map(|&at| {
-                if form.taxonomy().contains(sorts[at]) {
-                    format!(
-                        "`{}` is a sort of the tagset but not at or below `{}`",
-                        sorts[at],
-                        form.licensed()
-                    )
-                } else {
-                    format!("`{}` is not a sort of the tagset", sorts[at])
-                }
-            })
-            .collect();
         let refused = pick(&refuse).text("ground", grounds).build_base()?;
 
         let pinned = form.guideline_version()?;

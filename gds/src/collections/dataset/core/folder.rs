@@ -2255,6 +2255,71 @@ mod tests {
     }
 
     #[test]
+    fn model_refusal_precedes_lowering_and_rule_expansion_keeps_the_principle() {
+        use crate::collections::dataset::{
+            core::taxonomy::Taxonomy,
+            feature::SeedMediator,
+            model::{ModelTable, Row, SeedViability},
+        };
+
+        let mut model = spec("files");
+        model.description = Some("File inquiry".into());
+        model.input = ModelView::Mixed(vec![ModelView::Tags, ModelView::Features]);
+        let seed = parsed("[kind=File]");
+        let schema = MeaningSchema::new()
+            .with_taxonomy(Taxonomy::from_edges([
+                ("File".into(), "Entry".into()), ("Directory".into(), "Entry".into()),
+            ]).unwrap())
+            .sort("kind", "Entry")
+            .atoms("name", ["one", "two"]);
+        let mut table = ModelTable::define(schema.clone(), Some("name")).unwrap();
+        for (name, kind) in [("one", "File"), ("two", "Directory")] {
+            table.insert(Row::from([("name".into(), name.into()), ("kind".into(), kind.into())])).unwrap();
+        }
+        let frame = MetaFrame::build(
+            model.clone(), Some(seed.clone()),
+            vec![JudgmentInput::contingent(additive("chars", col("name").str().len_chars()))],
+            Plan::from_base(table.appearance().unwrap()),
+        ).unwrap().with_schema(schema);
+        let axiom = frame.discriminator().unwrap();
+        let rejected = axiom.viability(&table).unwrap();
+        assert_eq!(rejected.accepted_principle(), Err(SeedViability::Refused));
+        assert!(SeedMediator::new(&rejected, "kind").is_err());
+
+        let frame = frame.with_seed_force(SeedForce::Focus);
+        let focus = frame.discriminator().unwrap();
+        let accepted = focus.viability(&table).unwrap();
+        let mediator = SeedMediator::new(&accepted, "kind").unwrap();
+        let mut initial = CorpusFrames::from_seed(&mediator, "name").unwrap();
+        let original = initial.corpus.spec().clone();
+        let before = initial.layers[0].guideline_version().unwrap();
+        initial.expand_rules("kind", [("Source".into(), "File".into())]).unwrap();
+        assert_ne!(initial.layers[0].guideline_version().unwrap(), before);
+        let expanded = initial.layers.clone();
+        assert!(initial.expand_rules("kind", [("File".into(), "Source".into())]).is_err());
+        assert_eq!(initial.layers, expanded);
+        assert_eq!(initial.corpus.spec(), &original);
+
+        let dot = Dot::new();
+        FrameFolder::open(&dot.0).unwrap().store_component(&initial).unwrap();
+        let folder = FrameFolder::open_existing(&dot.0).unwrap();
+        let restored = folder.collect::<CorpusFrames>().unwrap();
+        let principle = restored.corpus.spec().principle().unwrap();
+        assert_eq!(principle.spec, model);
+        assert_eq!(principle.seed, seed);
+        assert_eq!(principle.force, SeedForce::Focus);
+        assert_eq!(restored.corpus.spec(), &original);
+        assert_eq!(restored.rules().unwrap().layer("kind").unwrap().judge("Source"), Ok("Source"));
+        assert_eq!(restored.corpus.document_count(), 1);
+        assert_eq!(restored.corpus.annotation_count(), 0);
+
+        // An independently curated Corpus must never inherit the previous Model.
+        let bare = CorpusFrames::new(Corpus::from_texts(&["one"]).unwrap(), vec![]);
+        folder.store_component(&bare).unwrap();
+        assert!(folder.collect::<CorpusFrames>().unwrap().corpus.spec().principle().is_none());
+    }
+
+    #[test]
     fn a_corpus_and_its_layer_forms_are_written_with_a_stage_and_read_back() {
         let dot = Dot::new();
         let folder = FrameFolder::open(&dot.0).expect("opened");

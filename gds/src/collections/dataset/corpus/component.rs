@@ -1,13 +1,13 @@
-//! Corpus is the LogicFrame Component that holds source evidence.
+//! Corpus is the rule system of LogicFrame.
 //!
-//! - **Ingest:** pin text by content hash and identify each Document by its
-//!   occurrence. Attach annotations with spans, layer, and provenance.
-//! - **Stage handoff:** revise Corpus to follow the MetaFrame appearance while
-//!   preserving document identity and text. Language can read the evidence,
-//!   and [`super::layer`] judges annotation values under a Layer Form.
-//! - **Object Frames:** [`super::frames`] defines the saved frames and
-//!   reconstructs Corpus from them. The provenance module projects their
-//!   evidence into the `provenance` and `layer_form` GQL views.
+//! [`CorpusSpec`] retains the Principle accepted in MetaFrame. [`Corpus`]
+//! holds the documents and their annotations. [`CorpusFrames`] brings that
+//! evidence together with the Forms of its layers.
+//!
+//! - [`CorpusFrames::from_seed`] selects documents and declares the first layer.
+//! - [`CorpusFrames::rules`] gives the possible determinations of each layer.
+//! - [`CorpusFrames::expand_rules`] extends a layer under the same declaration.
+//! - [`CorpusFrames::grounds`] shows what the recorded annotations support.
 
 use std::collections::BTreeSet;
 use std::fs::read_to_string;
@@ -15,23 +15,16 @@ use std::path::Path;
 
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::pl::{NamedFrom, PlSmallStr, PolarsError, Series};
-
+use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataframe::{col, lit, GDSFrameError};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::artifact::DatasetArtifactKind;
 use crate::collections::dataset::core::dataset::Dataset;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::core::table::Rows;
-use crate::collections::dataset::feature::role::Provenance;
-use crate::collections::dataset::language::parse::ParseForest;
-use crate::collections::dataset::language::parser::Parser;
-use crate::collections::dataset::language::stem::Stem;
-use crate::collections::dataset::language::stemmer::Stemmer;
-use crate::collections::dataset::language::tag::Tag;
-use crate::collections::dataset::language::tagger::Tagger;
-use crate::collections::dataset::language::token::{Token, TokenSpan};
-use crate::collections::dataset::language::tokenizer::Tokenizer;
+use crate::collections::dataset::core::taxonomy::TaxonomyDiff;
+use crate::collections::dataset::feature::{format_featstruct, SeedMediator};
+use crate::collections::dataset::model::ModelPrinciple;
 
 use super::annotation::AnnotationRecord;
 use super::document::{DocumentSection, SectionEvidence, Span, SpanUnit};
@@ -41,6 +34,7 @@ use super::frames::{
     ANNOTATION_COL_VALUE, DOCUMENT_COL_FILEID, DOCUMENT_COL_SOURCE, SOURCE_COL_HASH,
 };
 use super::source::{ContentHash, Source};
+use super::{seed, CorpusGroundSet, CorpusRuleSet, CorpusSeedError, LayerError, LayerForm};
 
 /// What this body of knowledge is about. Its evidence can change across stages.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,11 +42,33 @@ pub struct CorpusSpec {
     pub id: String,
     pub subject: String,
     pub scope: String,
+    // None for independently curated corpora and older saved frames.
+    principle: Option<Box<ModelPrinciple>>,
 }
 
 impl CorpusSpec {
     pub fn new(id: impl Into<String>, subject: impl Into<String>, scope: impl Into<String>) -> Self {
-        Self { id: id.into(), subject: subject.into(), scope: scope.into() }
+        Self { id: id.into(), subject: subject.into(), scope: scope.into(), principle: None }
+    }
+
+    /// Lower the accepted declaration once. The readable scope is derived
+    /// from it and is never parsed to reconstruct a Seed.
+    pub(super) fn lowered(id: String, principle: ModelPrinciple) -> Self {
+        Self {
+            id,
+            subject: principle.spec.id.0.clone(),
+            scope: format!(
+                "{} {}",
+                principle.force.as_str(),
+                format_featstruct(&principle.seed)
+            ),
+            principle: Some(Box::new(principle)),
+        }
+    }
+
+    /// The Model declaration accepted before any layer rules were expanded.
+    pub fn principle(&self) -> Option<&ModelPrinciple> {
+        self.principle.as_deref()
     }
 }
 
@@ -70,6 +86,58 @@ pub struct Corpus {
     /// MetaFrame reads this Dataset. [`Corpus::revise`] validates its returned
     /// appearance and keeps the Document frame aligned with it.
     dataset: Dataset,
+}
+
+/// The Corpus Component together with one Form per declared layer.
+/// Storage and reconstruction use the driver in [`super::frames`].
+#[derive(Debug, Clone)]
+pub struct CorpusFrames {
+    pub corpus: Corpus,
+    pub layers: Vec<LayerForm>,
+}
+
+impl CorpusFrames {
+    pub fn new(corpus: Corpus, layers: Vec<LayerForm>) -> Self {
+        Self { corpus, layers }
+    }
+
+    /// The entire accepted Seed selects the documents. The Mediator
+    /// supplies the sort of the first layer. Annotations begin empty.
+    pub fn from_seed(mediator: &SeedMediator<'_>, text: &str) -> Result<Self, CorpusSeedError> {
+        let mut corpus = seed::documents(mediator, text)?;
+        corpus.spec = CorpusSpec::lowered(corpus.spec.id, mediator.principle().clone());
+        let layer = LayerForm::from_seed(mediator)?;
+        Ok(Self::new(corpus, vec![layer]))
+    }
+
+    /// What each layer licenses, independently of its observations.
+    pub fn rules(&self) -> Result<CorpusRuleSet<'_>, LayerError> {
+        CorpusRuleSet::new(&self.layers)
+    }
+
+    /// Extend just one layer's implications. Build the new hierarchy before
+    /// replacing the old one. The declaration and observations stay fixed.
+    pub fn expand_rules(
+        &mut self,
+        layer: &str,
+        edges: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<TaxonomyDiff, LayerError> {
+        let mut matching = self.layers.iter_mut().filter(|form| form.layer() == layer);
+        let form = matching
+            .next()
+            .ok_or_else(|| LayerError::UnknownLayer(layer.into()))?;
+        if matching.next().is_some() {
+            return Err(LayerError::DuplicateLayer(layer.into()));
+        }
+        let (expanded, changes) = form.extended_with(edges)?;
+        *form = expanded;
+        Ok(changes)
+    }
+
+    /// Apply those rules to this Corpus and retain both outcomes.
+    pub fn grounds(&self) -> Result<CorpusGroundSet, LayerError> {
+        self.rules()?.ground(&self.corpus)
+    }
 }
 
 /// Errors raised when constructing or querying a `Corpus`.
@@ -190,13 +258,20 @@ impl Corpus {
     /// `Document` row with the `fileid` `doc/{index}`. The annotation index is
     /// empty.
     pub fn from_texts<T: AsRef<str>>(texts: &[T]) -> Result<Self, CorpusError> {
-        let entries = texts
-            .iter()
-            .enumerate()
-            .map(|(idx, text)| TextEntry {
-                fileid: format!("doc/{idx}"),
+        Self::from_keyed_texts(texts.iter().enumerate().map(|(idx, text)| {
+            (format!("doc/{idx}"), text.as_ref().to_owned())
+        }))
+    }
+
+    /// In-memory documents with identities supplied by the caller.
+    pub(super) fn from_keyed_texts(
+        texts: impl IntoIterator<Item = (String, String)>,
+    ) -> Result<Self, CorpusError> {
+        let entries = texts.into_iter().enumerate()
+            .map(|(idx, (fileid, text))| TextEntry {
+                fileid,
                 uri: format!("mem:///doc/{idx}"),
-                text: text.as_ref().to_string(),
+                text,
             })
             .collect();
         Self::from_text_payload(entries)
@@ -549,153 +624,7 @@ impl Corpus {
         Ok(self.efforts()?.into_iter().map(|e| e.layer).collect())
     }
 
-    /// Token counts per document, computed by whitespace splitting.
-    pub fn token_counts(&self) -> Result<Series, GDSFrameError> {
-        let df = self.dataset.table().dataframe();
-        let series = df.column("text")?.as_materialized_series();
-
-        let mut counts: Vec<i64> = Vec::with_capacity(series.len());
-        for i in 0..series.len() {
-            let av = series.get(i)?;
-            let s = av.to_string();
-            if s == "null" {
-                counts.push(0);
-            } else {
-                counts.push(s.split_whitespace().count() as i64);
-            }
-        }
-
-        Ok(Series::new(PlSmallStr::from_static("token_count"), counts))
-    }
-
-    /// Tokenize each document with a pluggable tokenizer.
-    pub fn tokenize<T: Tokenizer>(&self, tokenizer: &T) -> Result<Vec<Vec<Token>>, GDSFrameError> {
-        let texts = self.read_text_column()?;
-        Ok(texts.into_iter().map(|t| tokenizer.tokenize(&t)).collect())
-    }
-
-    /// Stem each document using the provided tokenizer and stemmer.
-    pub fn stem<T: Tokenizer, S: Stemmer>(
-        &self,
-        tokenizer: &T,
-        stemmer: &S,
-    ) -> Result<Vec<Vec<Stem>>, GDSFrameError> {
-        let tokens = self.tokenize(tokenizer)?;
-        Ok(tokens.iter().map(|doc| stemmer.stem_tokens(doc)).collect())
-    }
-
-    /// Parse each document using the provided tokenizer and parser.
-    pub fn parse<T: Tokenizer, P: Parser>(
-        &self,
-        tokenizer: &T,
-        parser: &P,
-    ) -> Result<Vec<ParseForest>, GDSFrameError> {
-        let tokens = self.tokenize(tokenizer)?;
-        Ok(tokens.iter().map(|doc| parser.parse_tokens(doc)).collect())
-    }
-
-    /// Tag each document using the provided tokenizer and tagger.
-    pub fn tag<T: Tokenizer, G: Tagger>(
-        &self,
-        tokenizer: &T,
-        tagger: &G,
-    ) -> Result<Vec<Vec<Tag>>, GDSFrameError> {
-        let tokens = self.tokenize(tokenizer)?;
-        Ok(tokens.iter().map(|doc| tagger.tag_tokens(doc)).collect())
-    }
-
-    /// Tokenize each document and append token observations to the annotation frame.
-    pub fn annotate_tokens<T: Tokenizer>(
-        &mut self,
-        tokenizer: &T,
-        provenance: &Provenance,
-    ) -> Result<usize, CorpusError> {
-        let hashes = self.document_keys()?;
-        let tokens = self.tokenize(tokenizer)?;
-        let mut records = Vec::new();
-
-        for (document, doc_tokens) in hashes.iter().zip(tokens.iter()) {
-            for token in doc_tokens {
-                let span = token.span();
-                records.push(AnnotationRecord::new(
-                    document.clone(),
-                    span.start() as u64,
-                    span.end() as u64,
-                    SpanUnit::Byte,
-                    format!("{}:{}", token.kind().as_str(), token.text()),
-                    provenance,
-                ));
-            }
-        }
-
-        self.extend_annotations(records)
-    }
-
-    /// Tag each document and append marks to the annotation frame.
-    pub fn annotate_tags<T: Tokenizer, G: Tagger>(
-        &mut self,
-        tokenizer: &T,
-        tagger: &G,
-        provenance: &Provenance,
-    ) -> Result<usize, CorpusError> {
-        let hashes = self.document_keys()?;
-        let tagged = self.tag(tokenizer, tagger)?;
-        let mut records = Vec::new();
-
-        for (document, doc_tags) in hashes.iter().zip(tagged.iter()) {
-            for tag in doc_tags {
-                let span = tag.span();
-                records.push(AnnotationRecord::new(
-                    document.clone(),
-                    span.start() as u64,
-                    span.end() as u64,
-                    SpanUnit::Byte,
-                    crate::collections::dataset::language::tag::tuple2str(
-                        (tag.text(), Some(tag.tag())),
-                        "/",
-                    ),
-                    provenance,
-                ));
-            }
-        }
-
-        self.extend_annotations(records)
-    }
-
-    /// Parse each document and append reflection structures to the annotation frame.
-    pub fn annotate_parses<T: Tokenizer, P: Parser>(
-        &mut self,
-        tokenizer: &T,
-        parser: &P,
-        provenance: &Provenance,
-    ) -> Result<usize, CorpusError> {
-        let hashes = self.document_keys()?;
-        let tokens = self.tokenize(tokenizer)?;
-        let mut records = Vec::new();
-
-        for (document, doc_tokens) in hashes.iter().zip(tokens.iter()) {
-            let parses = parser.parse_tokens(doc_tokens);
-            let fallback_span = span_from_tokens(doc_tokens);
-            for parse in parses {
-                let span = parse.span().or(fallback_span);
-                let (start, end) = span
-                    .map(|span| (span.start() as u64, span.end() as u64))
-                    .unwrap_or((0, 0));
-                records.push(AnnotationRecord::new(
-                    document.clone(),
-                    start,
-                    end,
-                    SpanUnit::Byte,
-                    parse.tree().format_bracketed(),
-                    provenance,
-                ));
-            }
-        }
-
-        self.extend_annotations(records)
-    }
-
-    fn extend_annotations(&mut self, records: Vec<AnnotationRecord>) -> Result<usize, CorpusError> {
+    pub(super) fn extend_annotations(&mut self, records: Vec<AnnotationRecord>) -> Result<usize, CorpusError> {
         let added = records.len();
         if added == 0 {
             return Ok(0);
@@ -708,7 +637,7 @@ impl Corpus {
 
     /// The key each annotation anchors to: the document's `fileid`, or its
     /// content hash for a corpus assembled from frames that carry no `fileid`.
-    fn document_keys(&self) -> Result<Vec<String>, CorpusError> {
+    pub(super) fn document_keys(&self) -> Result<Vec<String>, CorpusError> {
         if self.documents.column_names().iter().any(|name| name == DOCUMENT_COL_FILEID) {
             Ok(base_text(&self.documents, "documents", DOCUMENT_COL_FILEID)?)
         } else {
@@ -731,12 +660,6 @@ impl Corpus {
             .map(|value| value.unwrap_or_default().to_string())
             .collect())
     }
-}
-
-fn span_from_tokens(tokens: &[Token]) -> Option<TokenSpan> {
-    let first = tokens.first()?;
-    let last = tokens.last()?;
-    Some(TokenSpan::new(first.span().start(), last.span().end()))
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {
@@ -865,6 +788,7 @@ mod tests {
     use super::*;
     use super::super::frames::{ANNOTATION_COL_SPAN_END, ANNOTATION_COL_SPAN_START};
     use crate::collections::dataset::core::table::Table;
+    use crate::collections::dataset::feature::role::Provenance;
     use crate::collections::dataset::language::parser::FlatParser;
     use crate::collections::dataset::language::tagger::DefaultTagger;
     use crate::collections::dataset::language::tokenizer::WhitespaceTokenizer;

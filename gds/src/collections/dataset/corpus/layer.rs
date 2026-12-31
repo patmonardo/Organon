@@ -72,6 +72,55 @@ mod tests {
     }
 
     #[test]
+    fn a_rule_can_license_more_than_its_grounds_witness() {
+        use crate::collections::dataset::corpus::{CorpusFrames, LayerRefusal};
+
+        let nouns = LayerForm::new("pos", tagset(), "N")
+            .unwrap()
+            .with_reading(ValueReading::After('/'));
+        let frames = CorpusFrames::new(tagged(&nouns), vec![nouns]);
+        let rules = frames.rules().unwrap();
+        let pos = rules.layer("pos").unwrap();
+        assert_eq!(pos.implications().collect::<Vec<_>>(), [("NN", "N"), ("NNS", "N")]);
+        assert_eq!(pos.judge("dogs/NNS"), Ok("NNS"));
+        assert_eq!(pos.judge("the/DT"), Err(LayerRefusal::OutsideLicense {
+            sort: "DT", licensed: "N",
+        }));
+        assert_eq!(pos.judge("purrs/UNK"), Err(LayerRefusal::UnknownSort { sort: "UNK" }));
+
+        let grounds = frames.grounds().unwrap();
+        let judged = grounds.layer("pos").unwrap();
+        assert_eq!(judged.form(), pos.form());
+        assert_eq!(judged.refused().row_count(), 4);
+        assert!(judged.stale_guidelines().is_empty());
+        let witnesses = judged.witnesses("N").unwrap();
+        assert_eq!(column(&witnesses, "raw_value"), ["dog/NN", "cat/NN"]);
+        assert_eq!(column(&witnesses, "derivation"), ["dictionary", "dictionary"]);
+        assert_eq!(judged.witnesses("NNS").unwrap().row_count(), 0);
+        assert!(judged.witnesses("word").is_err());
+        assert!(!judged.reflection().contains("NNS"));
+    }
+
+    #[test]
+    fn a_rule_without_observations_differs_from_observations_without_a_rule() {
+        use crate::collections::dataset::corpus::CorpusFrames;
+
+        let other = LayerForm::new("other", tagset(), "word").unwrap();
+        let mut frames = CorpusFrames::new(tagged(&form()), vec![other.clone()]);
+        let grounds = frames.grounds().unwrap();
+        assert_eq!(grounds.undeclared(), &BTreeSet::from([s("pos")]));
+        assert!(grounds.layer("pos").is_none());
+        assert!(grounds.layer("other").unwrap().reflection().is_empty());
+
+        frames.layers.push(form());
+        let complete = frames.grounds().unwrap();
+        assert_eq!(complete.layers().collect::<Vec<_>>(), ["other", "pos"]);
+        assert!(complete.undeclared().is_empty());
+        frames.layers.push(other);
+        assert!(matches!(frames.grounds(), Err(LayerError::DuplicateLayer(name)) if name == "other"));
+    }
+
+    #[test]
     fn a_layer_form_taken_from_the_models_form_is_the_form_written_by_hand() {
         let by_hand = LayerForm::new("pos", tagset(), "word").unwrap();
         let model_form = MeaningSchema::new()

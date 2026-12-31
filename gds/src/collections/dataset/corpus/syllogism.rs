@@ -18,22 +18,42 @@ impl<'s, 'p> Syllogism<'s, 'p> for Corpus {
         premise: Self::Standing,
         mediation: Self::Mediation,
     ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
-        let form = premise.form();
-        if !form.taxonomy().contains(mediation) {
-            return Err(LayerError::UnknownSort(mediation.to_owned()));
-        }
-        if !form.accepts(mediation) {
-            return Err(LayerError::Frame(format!(
-                "`{mediation}` falls outside the licensed sort `{}`",
-                form.licensed()
-            )));
-        }
+        premise.check_sort(mediation)?;
         let conclusion = premise.reflection().contains(mediation);
         Ok(Synthesis::new(premise, mediation, conclusion))
     }
 }
 
 impl LayerValuation {
+    fn check_sort(&self, sort: &str) -> Result<(), LayerError> {
+        let form = self.form();
+        if !form.taxonomy().contains(sort) {
+            return Err(LayerError::UnknownSort(sort.to_owned()));
+        }
+        if !form.accepts(sort) {
+            return Err(LayerError::Frame(format!(
+                "`{sort}` falls outside the licensed sort `{}`",
+                form.licensed()
+            )));
+        }
+        Ok(())
+    }
+
+    /// The accepted spans that witness this sort directly or through a more
+    /// specific sort. A licensed but unwitnessed sort yields an empty frame.
+    pub fn witnesses(&self, sort: &str) -> Result<BaseFrame, LayerError> {
+        self.check_sort(sort)?;
+        let cases = Table::new("corpus")
+            .text(LAYER_VALUE, self.form().taxonomy().cases(sort))
+            .build()?;
+        Ok(BaseFrame::of(self.accepted().dataframe().join_on(
+            &cases,
+            &[LAYER_VALUE],
+            JoinType::Semi,
+            None,
+        )?))
+    }
+
     /// How many accepted annotations of each sort: `(sort, n)`.
     pub fn counts(&self) -> Result<BaseFrame, LayerError> {
         let counts = self
@@ -57,7 +77,7 @@ impl LayerValuation {
         let counts = self.counts()?;
         let rolled = roll_up(&hierarchy, counts.dataframe(), "sort", "n")?;
         let within = Table::new("corpus")
-            .text("ancestor", self.form().accepted_sorts())
+            .text("ancestor", self.form().rules().cases().iter().cloned())
             .build()?;
         let licensed = rolled.join_on(&within, &["ancestor"], JoinType::Semi, None)?;
         Ok(BaseFrame::of(licensed))

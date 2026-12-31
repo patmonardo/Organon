@@ -37,10 +37,21 @@
 //!   for agreement scoring; the layer dimension is part of the public API,
 //!   not an implementation detail.
 //!
+use super::{Corpus, CorpusError};
+use crate::collections::dataframe::pl::{NamedFrom, PlSmallStr, Series};
+use crate::collections::dataframe::GDSFrameError;
 use crate::collections::dataset::corpus::document::SpanUnit;
 use crate::collections::dataset::feature::role::{
     FeatureDType, FeatureDescriptor, FeatureName, FeatureRole, Provenance,
 };
+use crate::collections::dataset::language::parse::ParseForest;
+use crate::collections::dataset::language::parser::Parser;
+use crate::collections::dataset::language::stem::Stem;
+use crate::collections::dataset::language::stemmer::Stemmer;
+use crate::collections::dataset::language::tag::Tag;
+use crate::collections::dataset::language::tagger::Tagger;
+use crate::collections::dataset::language::token::{Token, TokenSpan};
+use crate::collections::dataset::language::tokenizer::Tokenizer;
 
 /// A `FeatureDescriptor` constrained to its Annotation role.
 ///
@@ -123,6 +134,161 @@ impl AnnotationRecord {
             derivation: provenance.derivation.clone(),
         }
     }
+}
+
+/// Language operations over the Corpus and the observations they record.
+impl Corpus {
+    /// Token counts per document, computed by whitespace splitting.
+    pub fn token_counts(&self) -> Result<Series, GDSFrameError> {
+        let df = self.dataset().table().dataframe();
+        let series = df.column("text")?.as_materialized_series();
+
+        let mut counts: Vec<i64> = Vec::with_capacity(series.len());
+        for i in 0..series.len() {
+            let av = series.get(i)?;
+            let s = av.to_string();
+            if s == "null" {
+                counts.push(0);
+            } else {
+                counts.push(s.split_whitespace().count() as i64);
+            }
+        }
+
+        Ok(Series::new(PlSmallStr::from_static("token_count"), counts))
+    }
+
+    /// Tokenize each document with a pluggable tokenizer.
+    pub fn tokenize<T: Tokenizer>(&self, tokenizer: &T) -> Result<Vec<Vec<Token>>, GDSFrameError> {
+        let texts = self.read_text_column()?;
+        Ok(texts.into_iter().map(|t| tokenizer.tokenize(&t)).collect())
+    }
+
+    /// Stem each document using the provided tokenizer and stemmer.
+    pub fn stem<T: Tokenizer, S: Stemmer>(
+        &self,
+        tokenizer: &T,
+        stemmer: &S,
+    ) -> Result<Vec<Vec<Stem>>, GDSFrameError> {
+        let tokens = self.tokenize(tokenizer)?;
+        Ok(tokens.iter().map(|doc| stemmer.stem_tokens(doc)).collect())
+    }
+
+    /// Parse each document using the provided tokenizer and parser.
+    pub fn parse<T: Tokenizer, P: Parser>(
+        &self,
+        tokenizer: &T,
+        parser: &P,
+    ) -> Result<Vec<ParseForest>, GDSFrameError> {
+        let tokens = self.tokenize(tokenizer)?;
+        Ok(tokens.iter().map(|doc| parser.parse_tokens(doc)).collect())
+    }
+
+    /// Tag each document using the provided tokenizer and tagger.
+    pub fn tag<T: Tokenizer, G: Tagger>(
+        &self,
+        tokenizer: &T,
+        tagger: &G,
+    ) -> Result<Vec<Vec<Tag>>, GDSFrameError> {
+        let tokens = self.tokenize(tokenizer)?;
+        Ok(tokens.iter().map(|doc| tagger.tag_tokens(doc)).collect())
+    }
+
+    /// Tokenize each document and append token observations to the annotation frame.
+    pub fn annotate_tokens<T: Tokenizer>(
+        &mut self,
+        tokenizer: &T,
+        provenance: &Provenance,
+    ) -> Result<usize, CorpusError> {
+        let hashes = self.document_keys()?;
+        let tokens = self.tokenize(tokenizer)?;
+        let mut records = Vec::new();
+
+        for (document, doc_tokens) in hashes.iter().zip(tokens.iter()) {
+            for token in doc_tokens {
+                let span = token.span();
+                records.push(AnnotationRecord::new(
+                    document.clone(),
+                    span.start() as u64,
+                    span.end() as u64,
+                    SpanUnit::Byte,
+                    format!("{}:{}", token.kind().as_str(), token.text()),
+                    provenance,
+                ));
+            }
+        }
+
+        self.extend_annotations(records)
+    }
+
+    /// Tag each document and append marks to the annotation frame.
+    pub fn annotate_tags<T: Tokenizer, G: Tagger>(
+        &mut self,
+        tokenizer: &T,
+        tagger: &G,
+        provenance: &Provenance,
+    ) -> Result<usize, CorpusError> {
+        let hashes = self.document_keys()?;
+        let tagged = self.tag(tokenizer, tagger)?;
+        let mut records = Vec::new();
+
+        for (document, doc_tags) in hashes.iter().zip(tagged.iter()) {
+            for tag in doc_tags {
+                let span = tag.span();
+                records.push(AnnotationRecord::new(
+                    document.clone(),
+                    span.start() as u64,
+                    span.end() as u64,
+                    SpanUnit::Byte,
+                    crate::collections::dataset::language::tag::tuple2str(
+                        (tag.text(), Some(tag.tag())),
+                        "/",
+                    ),
+                    provenance,
+                ));
+            }
+        }
+
+        self.extend_annotations(records)
+    }
+
+    /// Parse each document and append reflection structures to the annotation frame.
+    pub fn annotate_parses<T: Tokenizer, P: Parser>(
+        &mut self,
+        tokenizer: &T,
+        parser: &P,
+        provenance: &Provenance,
+    ) -> Result<usize, CorpusError> {
+        let hashes = self.document_keys()?;
+        let tokens = self.tokenize(tokenizer)?;
+        let mut records = Vec::new();
+
+        for (document, doc_tokens) in hashes.iter().zip(tokens.iter()) {
+            let parses = parser.parse_tokens(doc_tokens);
+            let fallback_span = span_from_tokens(doc_tokens);
+            for parse in parses {
+                let span = parse.span().or(fallback_span);
+                let (start, end) = span
+                    .map(|span| (span.start() as u64, span.end() as u64))
+                    .unwrap_or((0, 0));
+                records.push(AnnotationRecord::new(
+                    document.clone(),
+                    start,
+                    end,
+                    SpanUnit::Byte,
+                    parse.tree().format_bracketed(),
+                    provenance,
+                ));
+            }
+        }
+
+        self.extend_annotations(records)
+    }
+}
+
+fn span_from_tokens(tokens: &[Token]) -> Option<TokenSpan> {
+    let first = tokens.first()?;
+    let last = tokens.last()?;
+    Some(TokenSpan::new(first.span().start(), last.span().end()))
 }
 
 #[cfg(test)]

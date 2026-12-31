@@ -97,12 +97,16 @@ memory. Replacing an unrelated table preserves those paths. Content
 fingerprints and the current saved table schemas still describe appearances;
 this step does not persist a new execution history for every Object Frame.
 
-Corpus is the evidence Component of LogicFrame. Its object modules define
-source identity, document sections and spans, annotations and their provenance,
-layer Forms, and evidence artifacts. `corpus/component.rs` owns ingestion, the
-working text Dataset, revision, layer valuation, and the `provenance` and
-`layer_form` GQL views. `corpus/frames.rs` validates the six evidence tables
-and the required `corpus_spec` table. Its single row holds a `CorpusSpec`
+Corpus is the rule system of LogicFrame. Start with
+[`corpus/component.rs`](../src/collections/dataset/corpus/component.rs).
+`CorpusSpec` holds the declaration. `Corpus` holds the evidence.
+`CorpusFrames` brings the evidence under the layer Forms through
+`from_seed`, `rules`, `expand_rules` and `grounds`.
+The rule checks live in `corpus/rules.rs`, annotation operations in
+`corpus/annotation.rs` and the two GQL views in `corpus/provenance.rs`.
+
+`corpus/frames.rs` validates the six evidence tables and the required
+`corpus_spec` table. Its single row holds a `CorpusSpec`
 with a nonempty `id`, `subject` and `scope`. Text ingestion uses the initial
 Document table fingerprint as the ID and scopes the Corpus to the supplied
 documents. Use `Corpus::with_spec` to supply a domain declaration.
@@ -110,6 +114,12 @@ Revision preserves the declaration. It contributes to the initial LogicFrame
 Beginning and each End while Document witnesses still identify source content.
 Each later Beginning takes the preceding End. A Corpus artifact has a separate
 BaseFrame builder outside these tables.
+
+A Corpus formed from an accepted Seed saves three optional tables together.
+`corpus_model` stores the Model ID, kind, input, output, description and
+Seed force. `seed_nodes` and `seed_edges` preserve the typed mark under the
+same ID. Rule expansion changes the layer tables while this declaration
+stays fixed. Earlier seven-table corpora remain readable.
 
 In memory, Corpus holds the source, document, and annotation BaseFrames directly
 and retains them through reconstruction. The working text Dataset still crosses the
@@ -427,7 +437,7 @@ Reading a standalone Model requires only the five `mf/model` tables.
 | `mf/plan` | `plan/frames.rs` | `plan_spec`, `steps`, `columns`, `inferences`: the authored Dataset Plan, distinct from `bf/path` |
 | `history/seed` | `core/history.rs` | `state`, `seed_input`, `seed_outside`, `seed_unknown`, `featstruct_nodes`, `featstruct_edges` for carried or changed results |
 | `history/image` | `core/image.rs` | image, models, features, constraints, queries, provenance, and ontology links |
-| `lf/corpus` | `corpus/frames.rs` | `corpus_spec`, sources, documents, annotations, text, layer forms and tagsets |
+| `lf/corpus` | `corpus/frames.rs` | `corpus_spec`, sources, documents, annotations, text, layer forms and tagsets, plus `corpus_model`, `seed_nodes` and `seed_edges` for a seeded Corpus |
 | `lf/language` | `language/frames.rs` | `modules`, `selection`, `ports`, `sorts`, `counts`, `lexicon`, and legacy `declarations` and `constraints` tables for retirement errors |
 | `lf/logic` | `logic/frames.rs` | `logic_spec`, `theory`, admitted modules, edges, refusals, formulas, proofs, assumptions |
 

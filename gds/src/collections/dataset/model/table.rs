@@ -1,64 +1,77 @@
-//! Rows judged under a Model Form.
+//! A Model table keeps the rows admitted by a Form in observation order.
+//! A key, when declared, identifies one row across edits. Unsaid values
+//! remain open. A determination inferred by agreement is never written
+//! back as an observation.
 //!
-//! A [`MeaningSchema`] says which attributes a table has and what each may hold; a
-//! [`FormedFrame`] is the table that Form defines, and its rows are judged by it. A row is a
-//! mark (an attribute to a value), so the Form that judges a Feature's mark judges a row with
-//! the same `check`: an attribute the Form does not license, a value outside the atoms or the
-//! sort, and two agreeing attributes that disagree, are each refused with their ground. An
-//! attribute a row leaves out is underspecified (null), which the Form does not refuse: less
-//! said is more general.
-//!
-//! The verbs are the traditional ones (insert, update, delete, read) and the Form is the
-//! arbiter. The Model Component builds a BaseFrame appearance from the rows on demand. When the Form itself is
-//! revised ([`FormBuilder`](super::builder::FormBuilder)), [`FormedFrame::propose`] says which
-//! rows the newer Form would refuse before it is taken, and [`FormedFrame::adopt`] takes it only
-//! if none would be.
-//!
-//! Limits of this first slice: columns are the Form's attributes in name order (the Form keeps no
-//! order); a node attribute is not a column; rows are held as records and the appearance is
-//! rebuilt from them, so a large table is rebuilt at each read of [`FormedFrame::appearance`].
+//! [`ModelTable::propose`] reports which rows a revised Form would refuse.
+//! [`ModelTable::adopt`] keeps both the Form and rows intact on refusal.
+//! [`ModelTable::appearance`] builds a typed BaseFrame on demand.
 
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::table::Table;
+use std::collections::HashMap;
 use std::fmt;
 
 use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataset::core::frame::FrameError;
+use crate::collections::dataset::core::taxonomy::TaxonomyError;
 use crate::collections::dataset::feature::featstruct::{FeatDict, FeatStruct, FeatValue};
 use crate::collections::dataset::model::{
-    Inappropriate, Meaning, MeaningSchema, SchemaDiff,
+    Inappropriate, Meaning, MeaningSchema, SchemaDiff, SchemaIssue,
 };
-use crate::collections::dataset::core::taxonomy::TaxonomyError;
 
 /// A row: an attribute to a value (`Text`, `Number`, `Bool`, or `Null` for unsaid).
 pub type Row = FeatDict;
 
-/// Why a verb was refused. The table is unchanged.
+/// Why a table operation was refused. The table is unchanged.
 #[derive(Debug)]
 pub enum RowRefusal {
+    /// The proposed Form cannot judge rows.
+    InvalidForm(Vec<SchemaIssue>),
     /// The Form has an attribute that cannot be a column (a node).
-    NotAColumn { attribute: String },
+    NotAColumn {
+        attribute: String,
+    },
     /// The key is not an attribute of the Form, or is a node.
-    BadKey { attribute: String },
+    BadKey {
+        attribute: String,
+    },
     /// The Form does not admit the row.
     Inappropriate(Vec<Inappropriate>),
     /// A value that is not a plain cell (a list, a variable, a reentrance, a byte range).
-    NotACell { attribute: String },
+    NotACell {
+        attribute: String,
+    },
     /// The row has no value for the key.
-    KeyRequired { key: String },
+    KeyRequired {
+        key: String,
+    },
     /// A row with this key is already there.
-    Duplicate { key: String, value: String },
+    Duplicate {
+        key: String,
+        value: String,
+    },
     /// No row has this key.
-    Missing { key: String, value: String },
-    /// The verb needs a key and the table has none.
+    Missing {
+        key: String,
+        value: String,
+    },
+    /// The operation needs a key and the table has none.
     NoKey,
     /// A DataFrame column the Form does not know how to read as a cell.
-    Dtype { column: String, dtype: String },
+    Dtype {
+        column: String,
+        dtype: String,
+    },
     /// A row of the DataFrame taken under the Form is not admitted (by position in the frame).
     AtRow {
         position: usize,
         why: Vec<Inappropriate>,
     },
     /// The newer Form would refuse these rows (by position), so it was not taken.
-    FormRefused { rows: Vec<(usize, Vec<Inappropriate>)> },
+    FormRefused {
+        rows: Vec<(usize, Vec<Inappropriate>)>,
+    },
     Taxonomy(TaxonomyError),
     Polars(PolarsError),
     Frame(FrameError),
@@ -67,27 +80,46 @@ pub enum RowRefusal {
 impl fmt::Display for RowRefusal {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
+            Self::InvalidForm(issues) => write!(f, "invalid table Form: {issues:?}"),
             Self::NotAColumn { attribute } => {
-                write!(f, "rows: `{attribute}` is a node, and a node is not a column")
+                write!(
+                    f,
+                    "rows: `{attribute}` is a node, and a node is not a column"
+                )
             }
             Self::BadKey { attribute } => {
                 write!(f, "rows: `{attribute}` is not a plain attribute of the Form, so it cannot be the key")
             }
             Self::Inappropriate(why) => {
                 let why: Vec<String> = why.iter().map(ToString::to_string).collect();
-                write!(f, "rows: the Form does not admit the row: {}", why.join("; "))
+                write!(
+                    f,
+                    "rows: the Form does not admit the row: {}",
+                    why.join("; ")
+                )
             }
             Self::NotACell { attribute } => write!(f, "rows: `{attribute}` is not a plain cell"),
-            Self::KeyRequired { key } => write!(f, "rows: the row has no value for the key `{key}`"),
-            Self::Duplicate { key, value } => write!(f, "rows: a row with {key} = {value} is already there"),
+            Self::KeyRequired { key } => {
+                write!(f, "rows: the row has no value for the key `{key}`")
+            }
+            Self::Duplicate { key, value } => {
+                write!(f, "rows: a row with {key} = {value} is already there")
+            }
             Self::Missing { key, value } => write!(f, "rows: no row has {key} = {value}"),
             Self::NoKey => write!(f, "rows: the table has no key"),
             Self::Dtype { column, dtype } => {
-                write!(f, "rows: column `{column}` holds {dtype}, which is not read as a cell")
+                write!(
+                    f,
+                    "rows: column `{column}` holds {dtype}, which is not read as a cell"
+                )
             }
             Self::AtRow { position, why } => {
                 let why: Vec<String> = why.iter().map(ToString::to_string).collect();
-                write!(f, "rows: row {position} is not admitted by the Form: {}", why.join("; "))
+                write!(
+                    f,
+                    "rows: row {position} is not admitted by the Form: {}",
+                    why.join("; ")
+                )
             }
             Self::FormRefused { rows } => write!(
                 f,
@@ -127,17 +159,33 @@ pub struct RowsProposal {
 
 /// A table defined by a Form, its rows judged by it.
 #[derive(Debug, Clone)]
-pub struct FormedFrame {
+pub struct ModelTable {
     form: MeaningSchema,
     key: Option<String>,
     rows: Vec<Row>,
+    positions: HashMap<FeatValue, usize>,
     /// How this table came to be, in the order it was said (see [`algebra`](super::algebra)).
     trail: Vec<String>,
 }
 
-impl FormedFrame {
+impl ModelTable {
     /// The empty table a Form defines. `key`, if given, names an attribute that identifies a row.
     pub fn define(form: MeaningSchema, key: Option<&str>) -> Result<Self, RowRefusal> {
+        Self::validate(&form, key)?;
+        Ok(Self {
+            form,
+            key: key.map(str::to_string),
+            rows: Vec::new(),
+            positions: HashMap::new(),
+            trail: Vec::new(),
+        })
+    }
+
+    fn validate(form: &MeaningSchema, key: Option<&str>) -> Result<(), RowRefusal> {
+        let issues = form.issues();
+        if !issues.is_empty() {
+            return Err(RowRefusal::InvalidForm(issues));
+        }
         for (attribute, meaning) in form.entries() {
             if matches!(meaning, Meaning::Node(_)) {
                 return Err(RowRefusal::NotAColumn {
@@ -155,12 +203,7 @@ impl FormedFrame {
                 Some(_) => {}
             }
         }
-        Ok(Self {
-            form,
-            key: key.map(str::to_string),
-            rows: Vec::new(),
-            trail: Vec::new(),
-        })
+        Ok(())
     }
 
     /// Give the table a name: the first words of how it is told.
@@ -189,7 +232,7 @@ impl FormedFrame {
     }
 
     /// Judge each observed row in order, preserving the position of a refusal.
-    pub(super) fn admit_rows(
+    fn admit_rows(
         mut self,
         rows: impl IntoIterator<Item = Result<Row, RowRefusal>>,
     ) -> Result<Self, RowRefusal> {
@@ -234,19 +277,16 @@ impl FormedFrame {
         let row = unsaid_left_out(row);
         self.judge(&row)?;
         if let Some(key) = &self.key {
-            match row.get(key) {
-                None | Some(FeatValue::Null) => {
-                    return Err(RowRefusal::KeyRequired { key: key.clone() })
-                }
-                Some(value) => {
-                    if self.rows.iter().any(|have| have.get(key) == Some(value)) {
-                        return Err(RowRefusal::Duplicate {
-                            key: key.clone(),
-                            value: show(value),
-                        });
-                    }
-                }
+            let value = row
+                .get(key)
+                .ok_or_else(|| RowRefusal::KeyRequired { key: key.clone() })?;
+            if self.positions.contains_key(value) {
+                return Err(RowRefusal::Duplicate {
+                    key: key.clone(),
+                    value: show(value),
+                });
             }
+            self.positions.insert(value.clone(), self.rows.len());
         }
         self.rows.push(row);
         Ok(())
@@ -271,12 +311,20 @@ impl FormedFrame {
     /// Remove the row with this key. Returns it.
     pub fn delete(&mut self, key: &FeatValue) -> Result<Row, RowRefusal> {
         let at = self.position_of(key)?;
-        Ok(self.rows.remove(at))
+        self.positions.remove(key);
+        let removed = self.rows.remove(at);
+        // Keep observation order. Only the suffix moved.
+        let name = self.key.as_ref().expect("position_of requires a key");
+        for (offset, row) in self.rows[at..].iter().enumerate() {
+            *self.positions.get_mut(&row[name]).expect("indexed row") = at + offset;
+        }
+        Ok(removed)
     }
 
     /// What `newer` as the Form would do to the table as it is: the Form's own change, and the
     /// rows it would refuse. Nothing is changed.
     pub fn propose(&self, newer: &MeaningSchema) -> Result<RowsProposal, RowRefusal> {
+        Self::validate(newer, self.key())?;
         Ok(RowsProposal {
             diff: newer.diff(&self.form)?,
             refused: self.refused_by(newer),
@@ -286,13 +334,10 @@ impl FormedFrame {
     /// Take `newer` as the Form, if it refuses no row. Otherwise the table keeps its Form and
     /// the refusal names the rows.
     pub fn adopt(&mut self, newer: MeaningSchema) -> Result<SchemaDiff, RowRefusal> {
-        let diff = newer.diff(&self.form)?;
-        let refused = self.refused_by(&newer);
+        let RowsProposal { diff, refused } = self.propose(&newer)?;
         if !refused.is_empty() {
             return Err(RowRefusal::FormRefused { rows: refused });
         }
-        // The newer Form must still be a table (no node) with the same key.
-        Self::define(newer.clone(), self.key.as_deref())?;
         self.form = newer;
         Ok(diff)
     }
@@ -313,18 +358,114 @@ impl FormedFrame {
             .collect()
     }
 
-    fn position_of(&self, key: &FeatValue) -> Result<usize, RowRefusal> {
+    pub(super) fn position_of(&self, key: &FeatValue) -> Result<usize, RowRefusal> {
         let Some(name) = &self.key else {
             return Err(RowRefusal::NoKey);
         };
-        self.rows
-            .iter()
-            .position(|row| row.get(name) == Some(key))
+        self.positions
+            .get(key)
+            .copied()
             .ok_or_else(|| RowRefusal::Missing {
                 key: name.clone(),
                 value: show(key),
             })
     }
+}
+
+impl ModelTable {
+    /// Read the Node appearance under the Form, checking every row.
+    pub fn over(
+        form: MeaningSchema,
+        base: &BaseFrame,
+        key: Option<&str>,
+    ) -> Result<Self, RowRefusal> {
+        let formed = Self::define(form, key)?;
+        if base.row_count() == 0 {
+            return Ok(formed);
+        }
+        let columns = base
+            .column_names()
+            .into_iter()
+            .map(|name| {
+                let column = base.node().property(&name)?;
+                Ok::<_, RowRefusal>((name, column))
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let rows = (0..base.row_count()).map(|position| {
+            columns
+                .iter()
+                .map(|(name, column)| Ok((name.clone(), cell_of(name, &column.get(position)?)?)))
+                .collect::<Result<Row, RowRefusal>>()
+        });
+        formed.admit_rows(rows)
+    }
+
+    /// Build the typed BaseFrame appearance of the admitted rows.
+    pub fn appearance(&self) -> Result<BaseFrame, RowRefusal> {
+        self.appearance_of(self.rows.iter())
+    }
+
+    pub(super) fn appearance_of<'a>(
+        &self,
+        rows: impl ExactSizeIterator<Item = &'a Row> + Clone,
+    ) -> Result<BaseFrame, RowRefusal> {
+        let mut table = Table::new("model").with_height(rows.len());
+        for (attribute, meaning) in self.form().entries() {
+            let cells = rows.clone().map(|row| row.get(attribute));
+            table = match meaning {
+                Meaning::Number => table.opt_i64(
+                    attribute,
+                    cells
+                        .map(|cell| match cell {
+                            Some(FeatValue::Number(value)) => Some(*value),
+                            _ => None,
+                        })
+                        .collect(),
+                ),
+                Meaning::Flag => table.opt_bool(
+                    attribute,
+                    cells
+                        .map(|cell| match cell {
+                            Some(FeatValue::Bool(value)) => Some(*value),
+                            _ => None,
+                        })
+                        .collect(),
+                ),
+                _ => table.opt_text(
+                    attribute,
+                    cells
+                        .map(|cell| match cell {
+                            Some(FeatValue::Text(value)) => Some(value.clone()),
+                            _ => None,
+                        })
+                        .collect(),
+                ),
+            };
+        }
+        table.build_base().map_err(RowRefusal::Frame)
+    }
+}
+
+fn cell_of(
+    column: &str,
+    cell: &crate::collections::dataframe::pl::AnyValue<'_>,
+) -> Result<FeatValue, RowRefusal> {
+    use crate::collections::dataframe::pl::AnyValue;
+    Ok(match cell {
+        AnyValue::Null => FeatValue::Null,
+        AnyValue::String(text) => FeatValue::Text((*text).to_string()),
+        AnyValue::StringOwned(text) => FeatValue::Text(text.to_string()),
+        AnyValue::Boolean(flag) => FeatValue::Bool(*flag),
+        AnyValue::Int64(n) => FeatValue::Number(*n),
+        AnyValue::Int32(n) => FeatValue::Number(i64::from(*n)),
+        AnyValue::UInt32(n) => FeatValue::Number(i64::from(*n)),
+        other => {
+            return Err(RowRefusal::Dtype {
+                column: column.to_string(),
+                dtype: other.dtype().to_string(),
+            })
+        }
+    })
 }
 
 fn judge(form: &MeaningSchema, row: &Row) -> Result<(), RowRefusal> {
@@ -338,12 +479,9 @@ fn judge(form: &MeaningSchema, row: &Row) -> Result<(), RowRefusal> {
             }
         }
     }
-    let why = form.check(&FeatStruct::Dict(row.clone()));
-    if why.is_empty() {
-        Ok(())
-    } else {
-        Err(RowRefusal::Inappropriate(why))
-    }
+    form.propagate(&FeatStruct::Dict(row.clone()))
+        .map(|_| ())
+        .map_err(RowRefusal::Inappropriate)
 }
 
 /// A cell that says nothing (`Null`) is the same as no cell: a row records only what it says.
@@ -383,7 +521,9 @@ mod tests {
             builder.sort_under(sort, under).unwrap();
         }
         builder.license_sort("kind", "part").unwrap();
-        builder.license_atoms("material", ["steel", "brass", "copper"]).unwrap();
+        builder
+            .license_atoms("material", ["steel", "brass", "copper"])
+            .unwrap();
         builder.license_number("sku").unwrap();
         builder.license_number("qty").unwrap();
         builder.license_flag("stocked").unwrap();
@@ -399,8 +539,53 @@ mod tests {
         ])
     }
 
-    fn table() -> FormedFrame {
-        FormedFrame::define(parts_form(), Some("sku")).unwrap()
+    fn table() -> ModelTable {
+        ModelTable::define(parts_form(), Some("sku")).unwrap()
+    }
+
+    #[test]
+    fn keys_survive_removal_reinsertion_and_failed_revisions() {
+        let mut parts = table();
+        for sku in [4, 8, 12] {
+            parts.insert(row(sku, "bolt", "steel", 3)).unwrap();
+        }
+        parts.delete(&8.into()).unwrap();
+        assert_eq!(
+            parts.read(&12.into()).unwrap(),
+            &row(12, "bolt", "steel", 3)
+        );
+        parts.insert(row(8, "bolt", "brass", 9)).unwrap();
+        let invalid = parts.form().clone().agree("kind", "missing");
+        assert!(matches!(
+            parts.adopt(invalid),
+            Err(RowRefusal::InvalidForm(_))
+        ));
+        assert_eq!(parts.read(&8.into()).unwrap(), &parts.rows()[2]);
+        assert_eq!(parts.read(&4.into()).unwrap(), &parts.rows()[0]);
+        let restored =
+            ModelTable::over(parts_form(), &parts.appearance().unwrap(), Some("sku")).unwrap();
+        assert_eq!(restored.rows(), parts.rows());
+        assert_eq!(restored.read(&12.into()).unwrap(), &parts.rows()[1]);
+    }
+
+    #[test]
+    fn indirect_disagreement_cannot_enter_a_table_or_its_revision() {
+        let form = MeaningSchema::new().number("a").number("b").number("c");
+        let stronger = form.clone().agree("a", "b").agree("b", "c");
+        let row = Row::from([(s("a"), 1.into()), (s("c"), 2.into())]);
+        let mut table = ModelTable::define(form, Some("a")).unwrap();
+        table.insert(row.clone()).unwrap();
+        assert!(matches!(
+            table.adopt(stronger.clone()),
+            Err(RowRefusal::FormRefused { .. })
+        ));
+        assert_eq!(table.read(&1.into()).unwrap(), &row);
+        let mut checked = ModelTable::define(stronger, Some("a")).unwrap();
+        assert!(matches!(
+            checked.insert(row),
+            Err(RowRefusal::Inappropriate(_))
+        ));
+        assert!(checked.is_empty());
     }
 
     #[test]
@@ -409,7 +594,12 @@ mod tests {
         assert_eq!(frame.row_count(), 0);
         let names = frame.column_names();
         assert_eq!(names, ["kind", "material", "qty", "sku", "stocked"]);
-        let dtypes: Vec<String> = frame.dataframe().dtypes().iter().map(|d| d.to_string()).collect();
+        let dtypes: Vec<String> = frame
+            .dataframe()
+            .dtypes()
+            .iter()
+            .map(|d| d.to_string())
+            .collect();
         assert_eq!(dtypes, ["str", "str", "i64", "i64", "bool"]);
     }
 
@@ -443,7 +633,10 @@ mod tests {
         ));
         let mut keyless = row(9, "bolt", "steel", 1);
         keyless.remove("sku");
-        assert!(matches!(parts.insert(keyless), Err(RowRefusal::KeyRequired { .. })));
+        assert!(matches!(
+            parts.insert(keyless),
+            Err(RowRefusal::KeyRequired { .. })
+        ));
     }
 
     #[test]
@@ -451,13 +644,22 @@ mod tests {
         let mut parts = table();
         parts.insert(row(1, "bolt", "steel", 40)).unwrap();
         let before = parts
-            .update(&FeatValue::Number(1), Row::from([(s("qty"), FeatValue::Number(35))]))
+            .update(
+                &FeatValue::Number(1),
+                Row::from([(s("qty"), FeatValue::Number(35))]),
+            )
             .unwrap();
         assert_eq!(before.get("qty"), Some(&FeatValue::Number(40)));
-        assert_eq!(parts.read(&FeatValue::Number(1)).unwrap().get("qty"), Some(&FeatValue::Number(35)));
+        assert_eq!(
+            parts.read(&FeatValue::Number(1)).unwrap().get("qty"),
+            Some(&FeatValue::Number(35))
+        );
 
         let refused = parts
-            .update(&FeatValue::Number(1), Row::from([(s("material"), FeatValue::text("wood"))]))
+            .update(
+                &FeatValue::Number(1),
+                Row::from([(s("material"), FeatValue::text("wood"))]),
+            )
             .unwrap_err();
         assert!(matches!(refused, RowRefusal::Inappropriate(_)));
         assert_eq!(
@@ -466,19 +668,28 @@ mod tests {
             "a refused update changes nothing"
         );
         assert!(matches!(
-            parts.update(&FeatValue::Number(1), Row::from([(s("sku"), FeatValue::Number(2))])),
+            parts.update(
+                &FeatValue::Number(1),
+                Row::from([(s("sku"), FeatValue::Number(2))])
+            ),
             Err(RowRefusal::BadKey { .. })
         ));
         let gone = parts.delete(&FeatValue::Number(1)).unwrap();
         assert_eq!(gone.get("kind"), Some(&FeatValue::text("bolt")));
-        assert!(matches!(parts.delete(&FeatValue::Number(1)), Err(RowRefusal::Missing { .. })));
+        assert!(matches!(
+            parts.delete(&FeatValue::Number(1)),
+            Err(RowRefusal::Missing { .. })
+        ));
     }
 
     #[test]
     fn what_a_row_leaves_out_is_unsaid_and_appears_as_null() {
         let mut parts = table();
         parts
-            .insert(Row::from([(s("sku"), FeatValue::Number(7)), (s("kind"), FeatValue::text("part"))]))
+            .insert(Row::from([
+                (s("sku"), FeatValue::Number(7)),
+                (s("kind"), FeatValue::text("part")),
+            ]))
             .unwrap();
         let frame = parts.appearance().unwrap();
         assert_eq!(frame.row_count(), 1);
@@ -492,13 +703,13 @@ mod tests {
         parts.insert(row(2, "resistor", "copper", 500)).unwrap();
         let frame = parts.appearance().unwrap();
 
-        let again = FormedFrame::over(parts_form(), &frame, Some("sku")).unwrap();
+        let again = ModelTable::over(parts_form(), &frame, Some("sku")).unwrap();
         assert_eq!(again.rows(), parts.rows());
 
         // under a Form that has no `resistor`, the second row is refused, by position
         let mut narrower = FormBuilder::revising(parts_form());
         narrower.drop_sort("resistor").unwrap();
-        let refusal = FormedFrame::over(narrower.build().unwrap(), &frame, Some("sku")).unwrap_err();
+        let refusal = ModelTable::over(narrower.build().unwrap(), &frame, Some("sku")).unwrap_err();
         match refusal {
             RowRefusal::AtRow { position, .. } => assert_eq!(position, 1),
             other => panic!("{other}"),
@@ -523,7 +734,10 @@ mod tests {
         assert_eq!(proposal.refused[0].0, 1);
         let refusal = parts.adopt(narrower.build().unwrap()).unwrap_err();
         assert!(matches!(refusal, RowRefusal::FormRefused { .. }));
-        assert!(parts.form().taxonomy().unwrap().contains("resistor"), "the Form was not taken");
+        assert!(
+            parts.form().taxonomy().unwrap().contains("resistor"),
+            "the Form was not taken"
+        );
 
         parts.adopt(revision.build().unwrap()).unwrap();
         assert!(parts.form().taxonomy().unwrap().contains("capacitor"));
@@ -532,9 +746,12 @@ mod tests {
     #[test]
     fn a_form_with_a_node_is_not_a_table_yet() {
         let form = MeaningSchema::new().node("agr", MeaningSchema::new().number("num"));
-        assert!(matches!(FormedFrame::define(form, None), Err(RowRefusal::NotAColumn { .. })));
         assert!(matches!(
-            FormedFrame::define(MeaningSchema::new().number("a"), Some("b")),
+            ModelTable::define(form, None),
+            Err(RowRefusal::NotAColumn { .. })
+        ));
+        assert!(matches!(
+            ModelTable::define(MeaningSchema::new().number("a"), Some("b")),
             Err(RowRefusal::BadKey { .. })
         ));
     }
