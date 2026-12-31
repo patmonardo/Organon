@@ -13,14 +13,14 @@ use std::collections::BTreeSet;
 use super::{Meaning, MeaningSchema, RealizedMeanings, Relation};
 use super::core::{ModelKind, ModelSpec, ModelView};
 use super::formed::{FormedFrame, Row, RowRefusal};
-use super::seed::{one_test, SeedForce};
+use super::seed::SeedForce;
 use crate::collections::dataframe::GDSExpr as Expr;
 use crate::collections::dataset::base_frame::graph_source::{GraphSources, LinkSource, NodeSource};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::frame::FrameError;
 use crate::collections::dataset::core::table::{Rows, Table};
 use crate::collections::dataset::feature::{
-    DerivedFeature, FeatStruct, FeatValue, Feature, JudgmentInput, SetOperation,
+    DerivedFeature, FeatStruct, FeatValue, JudgmentInput, SetOperation,
 };
 use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameError};
 use crate::collections::dataset::plan::{Determination, Plan};
@@ -135,7 +135,7 @@ impl Model {
             )),
             seed_force: SeedForce::Focus,
         };
-        model.row_predicate(id)?;
+        model.sort_judgment()?;
         Ok(model)
     }
 
@@ -181,37 +181,8 @@ impl Model {
     }
 
     fn row_predicate(&self, name: &str) -> Result<(&MeaningSchema, JudgmentInput), MetaFrameError> {
-        if self.spec.id.0.is_empty() {
-            return Err(MetaFrameError::MissingModel);
-        }
-        let invalid = |reason: &str| MetaFrameError::InvalidPredicate {
-            model: self.spec.id.0.clone(),
-            reason: reason.into(),
-        };
-        let mark = self
-            .essence
-            .as_ref()
-            .ok_or_else(|| invalid("missing essence"))?;
-        let (attribute, sort) = one_test(mark)
-            .ok_or_else(|| invalid("expected one attribute test such as [kind='cat']"))?;
-        let form = self
-            .schema
-            .as_ref()
-            .ok_or_else(|| invalid("missing Form"))?;
-        if !matches!(form.entries().get(&attribute), Some(Meaning::Sort(_))) || !form.admits(mark) {
-            return Err(invalid(&format!(
-                "the Form does not license {attribute} = {sort}"
-            )));
-        }
-        let taxonomy = form
-            .taxonomy()
-            .filter(|t| t.contains(&sort))
-            .ok_or_else(|| invalid(&format!("no hierarchy for sort `{sort}`")))?;
-        let feature = Feature::membership(name, &attribute, &taxonomy.cases(&sort));
-        Ok((
-            form,
-            JudgmentInput::optional(feature, mark.clone()).of_each_row(),
-        ))
+        let judgment = self.sort_judgment()?;
+        Ok((judgment.form, judgment.as_feature(name)))
     }
 
     fn predicate_frame(&self) -> Result<MetaFrame, MetaFrameError> {

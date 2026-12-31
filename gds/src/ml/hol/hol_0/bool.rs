@@ -87,7 +87,8 @@ impl CoreTheory {
         &self.negation_definition
     }
 
-    pub(in crate::ml::hol) fn disjunction_definition(&self) -> &Theorem {
+    /// The defining equation for Boolean disjunction, used to build case splits.
+    pub fn disjunction_definition(&self) -> &Theorem {
         &self.disjunction_definition
     }
 

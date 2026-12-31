@@ -46,6 +46,11 @@ proved equations, [guard.rs](hol_2/guard.rs) decides the case language's
 closed Boolean guards, and [simplify.rs](hol_1/simplify.rs) uses local
 Boolean facts during rewriting.
 
+The [Subjectivity example](../../../examples/hol_subjectivity.rs) uses
+HOL₀ and HOL₄ to derive a rule for reasoning by cases and replay it as
+an OpenTheory article. [Two readings of Rose](../../../doc/concept-api/README.md#what-can-we-infer-before-we-know-which-noun-it-is)
+show why that rule still works when the proposed alternatives coincide.
+
 The common substrate remains at the root of `ml/hol`. [Terms](term.rs),
 [types](types.rs), [theorems](theorem.rs) and [inference rules](rule.rs)
 support all five folders. [Article replay](object_read.rs) and

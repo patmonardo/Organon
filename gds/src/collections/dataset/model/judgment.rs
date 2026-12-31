@@ -6,11 +6,86 @@
 //! A separate judgment compares realized values with the Form.
 
 use super::concept::{holds_sort, Meaning, MeaningSchema, SchemaIssue};
+use super::{seed::one_test, Model};
 use crate::collections::dataset::core::taxonomy::Taxonomy;
-use crate::collections::dataset::feature::{FeatReentranceId, FeatStruct, FeatValue};
+use crate::collections::dataset::feature::{FeatReentranceId, FeatStruct, FeatValue, Feature, JudgmentInput};
+use crate::collections::dataset::meta_frame::MetaFrameError;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
+
+mod existence;
+pub use existence::{InfiniteJudgment, JudgmentOfExistence};
+
+/// Judgment of Existence for a sort Model. Hold the subject fixed and ask
+/// whether its supplied value bears this mark. The same mark and extension
+/// supply the executable row Feature.
+#[derive(Debug)]
+pub struct SortJudgment<'a> {
+    pub(super) form: &'a MeaningSchema,
+    mark: &'a FeatStruct,
+    attribute: String,
+    sort: String,
+    sphere: &'a str,
+    taxonomy: &'a Taxonomy,
+    cases: BTreeSet<String>,
+}
+
+impl Model {
+    /// Read a single licensed sort mark without executing a Plan.
+    pub fn sort_judgment(&self) -> Result<SortJudgment<'_>, MetaFrameError> {
+        if self.spec.id.0.is_empty() {
+            return Err(MetaFrameError::MissingModel);
+        }
+        let invalid = |reason: &str| MetaFrameError::InvalidPredicate {
+            model: self.spec.id.0.clone(),
+            reason: reason.into(),
+        };
+        let mark = self.essence.as_ref().ok_or_else(|| invalid("missing essence"))?;
+        let (attribute, sort) = one_test(mark)
+            .ok_or_else(|| invalid("expected one attribute test such as [kind='cat']"))?;
+        let form = self.schema.as_ref().ok_or_else(|| invalid("missing Form"))?;
+        let sphere = match form.entries().get(&attribute) {
+            Some(Meaning::Sort(limit)) if form.admits(mark) => limit,
+            _ => return Err(invalid(&format!("the Form does not license {attribute} = {sort}"))),
+        };
+        let taxonomy = form
+            .taxonomy()
+            .filter(|t| t.contains(&sort))
+            .ok_or_else(|| invalid(&format!("no hierarchy for sort `{sort}`")))?;
+        Ok(SortJudgment {
+            form,
+            mark,
+            attribute,
+            sphere,
+            taxonomy,
+            cases: taxonomy.cases(&sort),
+            sort,
+        })
+    }
+}
+
+impl SortJudgment<'_> {
+    pub fn mark(&self) -> &FeatStruct {
+        self.mark
+    }
+
+    /// An unlicensed value cannot witness a negative judgment.
+    pub fn test(&self, value: &str) -> Result<bool, FormationError> {
+        let observed = FeatStruct::dict([(self.attribute.clone(), FeatValue::text(value))].into());
+        let errors = self.form.check(&observed);
+        if !errors.is_empty() {
+            return Err(FormationError::Mark(errors));
+        }
+        Ok(self.cases.contains(value))
+    }
+
+    /// Keep the predicate fixed and vary the subject over the rows of a stage.
+    pub fn as_feature(&self, name: &str) -> JudgmentInput {
+        let feature = Feature::membership(name, &self.attribute, &self.cases);
+        JudgmentInput::optional(feature, self.mark.clone()).of_each_row()
+    }
+}
 
 /// A doing: a relation among paths of a mark, in dotted form (`subj.agr`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -118,6 +193,8 @@ pub enum FormationError {
     UnknownFeature(String),
     #[error("the Model has no Form")]
     MissingForm,
+    #[error("the two sort judgments require a common Model Form")]
+    DifferentForms,
     #[error("Feature `{0}` has no mark")]
     MissingMark(String),
     #[error("invalid Model Form: {0:?}")]

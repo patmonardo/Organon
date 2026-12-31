@@ -13,6 +13,9 @@
 //! not stable row identities, and the attribute the sentence tests must still be a column of the appearance.
 //! The sentence is read as one attribute test, `[attribute='sort']`; any other mark is reported as not evaluable.
 
+mod necessity;
+pub use necessity::{HypotheticalJudgment, PlanNecessity, SortDivision};
+
 use crate::collections::dataframe::pl::DataFrame;
 use crate::collections::dataset::feature::{format_featstruct, FeatStruct, Subject};
 use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};

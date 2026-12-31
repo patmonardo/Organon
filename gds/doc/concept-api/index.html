@@ -32,6 +32,16 @@ button[aria-pressed=true] { background:var(--teal); color:white; border-color:va
 .grid button { padding:12px 0; font-size:.95rem; font-weight:600; min-height:73px }
 .position { display:block; font-size:.76rem; letter-spacing:.09em; opacity:.86 }
 .peer { background:var(--pale) }
+#this { margin:10px 0 14px }
+#this[open] ~ #grid { display:none }
+#this p { font-size:.91rem; margin:8px 0 }
+#matrix { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+#matrix small { grid-column:1/-1; margin-top:6px }
+.cell { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px }
+.cell button { padding:6px 0; font: .76rem/1.4 ui-monospace,monospace; border-radius:4px }
+.cell .component { grid-column:1/-1; font:600 .82rem/1.4 system-ui,sans-serif }
+#location { color:var(--teal); font-weight:600 }
+@media(max-width:390px) { .cell button { font-size:.66rem } }
 .axes { font-size:.91rem; margin:5px 0; display:flex; gap:10px; align-items:baseline }
 .axes small { width:82px; font-size:11px }
 .axis { display:flex; flex-wrap:wrap; gap:6px }
@@ -90,14 +100,23 @@ footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--line); co
 <main>
 <header><span class="brand">OCULUS</span><span class="kicker">Kernel &nbsp; / &nbsp; Concept API</span></header>
 <h1>The sphere of the Component</h1>
-<p>Each Component holds three moments. Choose a moment to inspect its API or <a href="#study">follow the example</a>.</p>
+<p>Three Frames form the sphere of Oculus. Three Components form the sphere of each Frame.
+The three moments of a Component’s Concept form its sphere. Choose a Component to explore those moments or <a href="#study">follow the example</a>.</p>
 <div class="layout">
 <div>
 <div class="kicker">01 &nbsp; Frame × Component</div>
+<details id="this">
+<summary>All this is OM · Open the 27 moments</summary>
+<p>Which “this”? Choose a moment. Each letter gives its place in one triad. U is the second sound of A–U–M.</p>
+<div id="matrix" role="group" aria-label="Frame, Component and moment"></div>
+<p id="location" aria-live="polite"></p>
+<aside id="variation"></aside>
+<aside><a href="this.md">All this is OM</a> · A companion to <em>The Dream of Philosophy</em></aside>
+</details>
 <div id="grid" class="grid" role="group" aria-label="Choose a Component"></div>
 <div class="axes"><small>Column</small><span id="column" class="axis"></span></div>
 <div class="axes"><small>Row</small><span id="row" class="axis"></span></div>
-<aside>Read the first letter down the Frames and the second across the Components. The third letter selects a moment within the cell.</aside>
+<aside>Read the first letter down the Frames and the second across the Components. The third letter selects one moment of the Component’s Concept.</aside>
 </div>
 <div>
 <div class="between"><div class="kicker" id="owner"></div><button type="button" id="whole">Whole Component</button></div>
@@ -114,7 +133,7 @@ footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--line); co
 </div>
 </div>
 <section id="study">
-<div class="between"><span class="kicker">03 &nbsp; Worked example &nbsp; / &nbsp; Feature</span><button type="button" id="reset">Return to Feature</button></div>
+<div class="between"><span class="kicker">03 &nbsp; Worked example &nbsp; / &nbsp; Model, Feature and Plan</span><button type="button" id="reset">Return to Feature</button></div>
 <h2 id="sentence"><button type="button" id="person" aria-pressed="true">Rose</button> picked a <button type="button" id="flower" aria-pressed="false">rose</button>.</h2>
 <p>Select either occurrence. The first word names a person. The last refers to a flower. What warrants calling each a noun?</p>
 <div class="evidence">
@@ -134,9 +153,40 @@ footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--line); co
   <p id="premise"></p>
   <p class="conclusion" id="conclusion"></p>
 </div>
+<h3>Plan · Judgment of Necessity</h3>
+<div aria-live="polite">
+<p><strong>Categorical.</strong> <span id="categorical"></span></p>
+<p><strong>Hypothetical.</strong> <span id="hypothetical"></span></p>
+</div>
+<p><strong>Disjunctive.</strong> Proper and common nouns exhaust the declared species here. A bare <code>Noun</code> tag still leaves the choice open.</p>
+<aside><a href="README.md#plan-as-judgment-of-necessity">Inspect the Plan in Rust</a> and see what happens when the same branch appears twice.</aside>
 </div>
 <div>
 <div id="reading" aria-live="polite"></div>
+<h3>Model · Judgment of Existence</h3>
+<p id="existence" aria-live="polite"></p>
+<details><summary>What makes a judgment infinite?</summary>
+<p>Take the grammatical sort itself as subject. The Technical Oculus compares the two sorts under the same Form.</p>
+<table>
+<thead><tr><th>Judgment</th><th>What we can say</th></tr></thead>
+<tbody>
+<tr><td>Positive</td><td>A <span class="noun-kind"></span> noun is a noun.</td></tr>
+<tr><td>Negative</td><td>A <span class="noun-kind"></span> noun is no <span id="other-kind"></span> noun. Both are nouns.</td></tr>
+<tr><td>Infinite, negative</td><td>A <span class="noun-kind"></span> noun is no colour. The shared sphere disappears.</td></tr>
+<tr><td>Infinite, positive</td><td>A <span class="noun-kind"></span> noun is a <span class="noun-kind"></span> noun. Only identity remains.</td></tr>
+</tbody></table>
+<p>We are judging a grammatical sort. The colour of the ink is a separate question.</p>
+</details>
+<h3>Feature · Judgment of Reflection</h3>
+<p>Keep <code>[tag=ProperNoun]</code> fixed. Select either word to change the subject of the singular judgment.</p>
+<table>
+<thead><tr><th>Subject</th><th>Proper noun?</th></tr></thead>
+<tbody>
+<tr><td id="this-token"></td><td id="singular" aria-live="polite"></td></tr>
+<tr><td>Some but not all tokens</td><td>true</td></tr>
+<tr><td>All four tokens</td><td>false</td></tr>
+</tbody></table>
+<aside><a href="README.md#model-and-feature-as-two-forms-of-judgment">Read the Rust calls</a> for these four supplied tags.</aside>
 <aside>Try the converse. Is every noun a proper noun? The last word supplies a counterexample. In this sentence, <code>Noun − ProperNoun</code> picks out the flower.</aside>
 </div>
 </div>
@@ -198,6 +248,14 @@ function readFeature() {
   byId('flower').setAttribute('aria-pressed', !person);
   byId('first').classList.toggle('focus', person);
   byId('last').classList.toggle('focus', !person);
+  byId('existence').textContent = 'Keep the ' + which + ' occurrence, “' + word +
+    '”, fixed. Proper noun? ' + (person ? 'Yes.' : 'No.') + ' Common noun? ' + (person ? 'No.' : 'Yes.');
+  document.querySelectorAll('.noun-kind').forEach(el => { el.textContent = kind; });
+  byId('other-kind').textContent = person ? 'common' : 'proper';
+  byId('this-token').textContent = 'This token (“' + word + '”)';
+  byId('singular').textContent = String(person);
+  byId('categorical').textContent = 'A ' + kind + ' noun is a kind of noun.';
+  byId('hypothetical').textContent = 'If the ' + which + ' word is a ' + kind + ' noun, it is a noun. The tag warrants this conclusion through via_' + kind + '.';
   byId('middle').textContent = sort;
   byId('rule').textContent = 'Every ' + kind + ' noun is a noun.';
   byId('premise').innerHTML = 'The ' + which + ' word, “' + word + '”, is a <strong>' + kind + ' noun</strong>.';
@@ -227,7 +285,9 @@ function readFeature() {
 byId('person').onclick = () => { person = true; readFeature(); };
 byId('flower').onclick = () => { person = false; readFeature(); };
 let current = feature;
-let selected = 'whole';
+const matrixView = byId('this');
+matrixView.open = location.hash === '#this';
+let selected = matrixView.open ? 'judgment' : 'whole';
 function control(parent, label, coordinate, action) {
   const button = document.createElement('button');
   const address = document.createElement('span');
@@ -251,6 +311,50 @@ const tabs = feature.moments.map(m => control(byId('tabs'), m.name, m.coordinate
   selected = m.name;
   render();
 }));
+// The expanded matrix is a second view of the same Kernel declarations.
+const matrix = byId('matrix');
+const places = [];
+for (const cell of cells) {
+  if (cell.coordinate.endsWith('A')) {
+    const heading = document.createElement('small');
+    heading.textContent = cell.coordinate[0] + ' · ' + cell.frame;
+    matrix.append(heading);
+  }
+  const group = document.createElement('div');
+  group.className = 'cell';
+  matrix.append(group);
+  for (const moment of [null, ...cell.moments]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const address = moment?.coordinate || cell.coordinate;
+    button.textContent = moment ? address : title(cell.name);
+    if (!moment) button.className = 'component';
+    button.title = [address, cell.frame, title(cell.name), moment && title(moment.name)].filter(Boolean).join(' · ');
+    button.setAttribute('aria-label', button.title);
+    button.onclick = () => {
+      current = cell;
+      selected = moment?.name || 'whole';
+      render();
+    };
+    group.append(button);
+    places.push({ button, cell, moment });
+  }
+}
+function showPlace(cell, local) {
+  const address = local?.coordinate || cell.coordinate;
+  byId('location').textContent = [address, cell.frame, title(cell.name), local && title(local.name)].filter(Boolean).join(' · ');
+  byId('variation').textContent = local
+    ? 'Each pale address changes exactly one letter. Compare its question and Object Frames with those of the selected moment.'
+    : 'The three pale addresses belong to this Component. Choose one to follow its question.';
+  for (const place of places) {
+    const point = place.moment?.coordinate;
+    const peer = local
+      ? point && [...point].filter((letter, i) => letter !== address[i]).length === 1
+      : place.cell === cell && !!place.moment;
+    place.button.setAttribute('aria-pressed', place.cell === cell && place.moment === (local || null));
+    place.button.classList.toggle('peer', !!peer);
+  }
+}
 function axis(id, names) {
   const element = byId(id);
   element.replaceChildren();
@@ -264,6 +368,7 @@ function axis(id, names) {
 function render() {
   const cell = current;
   const local = cell.moments.find(m => m.name === selected);
+  showPlace(cell, local);
   buttons.forEach((button, i) => {
     button.setAttribute('aria-pressed', cells[i] === cell);
     button.classList.toggle('peer', cells[i] !== cell &&
@@ -301,7 +406,12 @@ function render() {
   byId('reset').hidden = cell === feature;
 }
 byId('whole').onclick = () => { selected = 'whole'; render(); };
-byId('reset').onclick = () => { current = feature; render(); buttons[cells.indexOf(feature)].focus(); };
+byId('reset').onclick = () => {
+  current = feature;
+  render();
+  const active = matrixView.open ? matrix.querySelector('[aria-pressed=true]') : buttons[cells.indexOf(feature)];
+  active.focus();
+};
 render();
 </script>
 </html>

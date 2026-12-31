@@ -1,5 +1,19 @@
 # The sphere of the Component
 
+Feature belongs to the sphere of MetaFrame. What constitutes Feature's
+own sphere? Follow the middle position down through three triads.
+
+| Sphere of | A | U | M |
+| --- | --- | --- | --- |
+| Oculus | BaseFrame | **MetaFrame** | LogicFrame |
+| MetaFrame | Model | **Feature** | Plan |
+| Feature | Concept as such | **Judgment** | Syllogism |
+
+The three Frames together form the sphere of Oculus. The three Components
+of each Frame together form its sphere. Within each Component, **Concept
+as such, Judgment and Syllogism together form its sphere**. We call this
+unity the Component's **Concept** in the sense of Subjectivity.
+
 [Open the interactive example](index.html) in a browser. Start with **Feature**
 and **Whole Component**. Choose **Concept as such**, then **Judgment**, then
 **Syllogism**. Watch what changes in the call to `feature.collect`.
@@ -13,13 +27,100 @@ Oculus
         └── Syllogism                            UUM
 ```
 
-**The Component is the sphere.** In our reading of Subjectivity, Concept
-as such, Judgment and Syllogism are three moments within that sphere.
-Here they all belong to Feature. The shared prefix `UU` makes this visible.
+Read `UU` as Feature's place within MetaFrame. The third letter selects
+one moment of Feature's Concept. In particular, `UUU` is **Feature's
+Judgment**. Model and Plan each have a Judgment of their own.
 
-Feature also occupies the middle of **Model · Feature · Plan**. In the
-following example Model supplies the distinctions, Feature uses them to
-form judgments, and Plan records how a conclusion follows.
+The letters name the three sounds of **A–U–M**. Here U means the second
+sound. [Open the matrix of “this”](index.html#this) to see all 27 moments,
+or [read the companion to *The Dream of Philosophy*](this.md).
+
+The address `UUU` selects a place in Oculus. Hegel's
+[fourth figure, U–U–U](../../../reality/src/logos/hegel-logic/concept/subject/syllogism/existence.txt#L785-L802),
+uses three universals as terms of a mathematical syllogism. We reserve
+that question of mediation for LogicFrame.
+
+In the following example Model supplies the distinctions, Feature uses
+them to form judgments, and Plan records how a conclusion follows.
+
+## Model and Feature as two forms of Judgment
+
+The **Technical Oculus** can show what a Form licenses, what the
+observations support and what follows by a rule. We take a cue from the
+[Judgment of Reflection](../../../reality/src/logos/hegel-logic/concept/subject/judgment/reflection.txt#L75-L96).
+We can change the predicate or change the subject. Try both with
+“Rose picked a rose.”
+
+**Model · Judgment of Existence.** Hold the first occurrence fixed.
+The reader supplied `ProperNoun` as its tag. Which marks hold of it?
+
+```rust
+let as_proper = proper.sort_judgment()?;
+let as_common = common.sort_judgment()?;
+assert!(as_proper.test(tags[0])?);
+assert!(!as_common.test(tags[0])?);
+```
+
+The Form licenses both predicates. An unlicensed tag would be an error.
+The [Model judgment](../../src/collections/dataset/model/judgment.rs)
+supplies both the mark and its extension to `as_proper.as_feature("is_proper")`.
+
+Now take **the grammatical sort itself** as subject. A proper noun is
+a noun. Deny that it is a common noun and we still know what the two
+have in common. Both are nouns. What remains if we deny that a proper
+noun is a colour?
+
+| Judgment of Existence | What we say | What remains |
+| --- | --- | --- |
+| Positive | A proper noun is a noun. | The predicate determines the subject. |
+| Negative | A proper noun is no common noun. | The distinction falls within *Noun*. |
+| Infinite, negative | A proper noun is no colour. | The terms lack a common sphere of predication. |
+| Infinite, positive | A proper noun is a proper noun. | Only identity remains. |
+
+In [Hegel's account](../../../reality/src/logos/hegel-logic/concept/subject/judgment/existence.txt#L700-L797)
+the judgment undoes itself at both extremes. In one direction there is
+no connection. In the other there is no difference. Neither tells us
+anything further about the first word of the sentence.
+
+```rust
+let as_noun = noun.sort_judgment()?;
+let as_colour = colour.sort_judgment()?;
+as_proper.judge_as(&as_noun)?;    // Positive
+as_proper.judge_as(&as_common)?;  // Negative, preserving Noun
+as_proper.judge_as(&as_colour)?;  // Negatively infinite
+as_proper.judge_as(&as_proper)?;  // Positively infinite
+assert_eq!(as_noun.judge_as(&as_proper)?, None); // Still open
+```
+
+The [Rust interpretation](../../src/collections/dataset/model/judgment/existence.rs)
+is relative to the Form. It requires two licensed sorts. For a negatively
+infinite judgment their declared spheres must be disjoint, and the only
+common genus must be the automatic root `bot`. Giving `Red` as a grammatical
+tag is still an error. Asking whether the ink is red would be a perfectly
+good question about a different subject.
+
+**Feature · Judgment of Reflection.** Keep that mark fixed. After the
+Plan runs, vary the subject over the four tokens.
+
+```rust
+let names = stage.reflect_feature("is_proper")?;
+assert_eq!(names.singular(0)?, Some(true));   // This occurrence, “Rose”
+assert_eq!(names.singular(3)?, Some(false));  // This occurrence, “rose”
+assert_eq!(names.particular(), Some(true));   // Some but not all tokens
+assert_eq!(names.universal(), Some(false));   // All four tokens?
+```
+
+Here [“some”](../../../reality/src/logos/hegel-logic/concept/subject/judgment/reflection.txt#L163-L186)
+requires a witness on each side. A missing value supplies neither.
+An empty result leaves both broader questions open. One counterexample
+settles the universal negatively even if other rows are unknown.
+
+[FeatureReflection](../../src/collections/dataset/feature/judgment.rs)
+keeps the existing judgment warrant. The scope is the **appearance after
+the Plan**, including any filtering or preview. Allness in that scope
+establishes no necessity. These are runtime questions over checked sort
+marks. The saved Component tables and their three internal moments stay
+the same.
 
 ## Rose picked a rose.
 
@@ -127,6 +228,45 @@ supplies **no conclusion** about this word. The common-noun premise
 establishes that it is a noun. Substituting `false` for the dash would
 turn the absence of one ground into a denial of the conclusion.
 
+### Plan as Judgment of Necessity
+
+The sentence gives us two nouns. Even if the author had left out the
+flower, we could still say that a common noun is a noun. What warrants
+that judgment is the **Form**. This is the shift from asking how many
+tokens bear a mark to asking what follows from the mark.
+
+The [Plan API](../../src/collections/dataset/plan/judgment/necessity.rs)
+puts three questions to the same recorded inferences. These follow the
+order of the [Judgment of Necessity](../../../reality/src/logos/hegel-logic/concept/subject/judgment/necessity.txt).
+
+```rust
+let necessity = stage.plan_necessity();
+
+// Categorical. What is a proper noun a kind of?
+let rule = necessity.categorical("via_proper")?;
+assert_eq!(rule.specific_sort, "ProperNoun");
+assert_eq!(rule.general_sort, "Noun");
+
+// Hypothetical. If this occurrence is a proper noun, what follows?
+let by_name = necessity.hypothetical("via_proper")?;
+assert_eq!(by_name.conclusion(0)?, Some(true));
+assert_eq!(by_name.conclusion(3)?, None);
+
+// Disjunctive. Do the two branches divide the declared species of Noun?
+let division = necessity.disjunctive(&["via_proper", "via_common"])?;
+assert!(division.partitions_species());
+```
+
+Try repeating `via_proper` in both places. Each conditional remains
+valid. Now `overlap` contains `ProperNoun` and `uncovered` contains
+`CommonNoun`. Plan can expose both defects even in an empty sample.
+
+The division checks every declared sort **strictly below** `Noun`.
+A token tagged simply `Noun` still has no identified species. Its tag
+warrants nounhood directly. Neither of these two branches supplies it.
+That is why the union in this particular sentence cannot replace the
+general `Noun` test for arbitrary input.
+
 Now try the converse. Does being a noun imply being a proper noun?
 The set difference `Noun − ProperNoun` leaves the final word, *rose*.
 That single occurrence answers the question.
@@ -138,6 +278,45 @@ columns and the difference. Run it from the workspace root.
 ```sh
 cargo run --locked -p gds --example dataset_mf_marks
 ```
+
+## What can we infer before we know which noun it is?
+
+Suppose the reader can tell that one occurrence is either a proper noun
+or a common noun, but cannot yet decide which. Both readings warrant
+**noun**. Can we establish that judgment while leaving the choice open?
+
+The [Rust HOL example](../../examples/hol_subjectivity.rs) proves a rule
+for any three predicates `P`, `Q`, `R` and any subject `x`. It exports
+the proof as an OpenTheory article in memory, replays it, then applies
+the replayed theorem to the grammatical reading.
+
+```text
+P(x) ∨ Q(x)       ProperNoun(x) or CommonNoun(x)
+P(x) ⇒ R(x)       If ProperNoun(x), then Noun(x)
+Q(x) ⇒ R(x)       If CommonNoun(x), then Noun(x)
+───────────
+       R(x)       Noun(x)
+```
+
+Run the example and watch what happens when both alternatives are
+`ProperNoun`. The proof still works. The disjunction now requires
+`ProperNoun(x)` itself, and one implication suffices for both branches.
+The inference never needed the predicates to exclude one another or
+exhaust a Genus.
+
+In our reading of Subjectivity, **Intuition** gives us this occurrence
+in the sentence. **Reflection** asks what warrants dividing its possible
+uses under this particular mark. The Kernel checks what follows once
+we supply the judgments. The example leaves the Ground of Division
+and the proof of Sublation open.
+
+```sh
+cargo run --locked -p gds --example hol_subjectivity
+```
+
+The [Agent's review](../../../agent/README.md#can-the-proof-succeed-when-the-division-fails)
+compares both inferences against the same occurrences. It asks what remains
+of the genus after either member is removed.
 
 ## Ask the API for the whole or a moment
 
@@ -207,7 +386,7 @@ request with these rows. For the two taxonomic grounds, inspect the
 [Plan inferences](../../src/collections/dataset/plan/syllogism.rs)
 recorded in the stage history.
 
-The shared API lets us address each sphere independently. Checking a
+The shared API lets us inspect each Component's Concept independently. Checking a
 particular judgment can still require the Model's Form and the rows that
 Plan produced. The [Feature driver](../../src/collections/dataset/feature/frames.rs)
 preserves the mark and its dependencies. It does not serialize the executable

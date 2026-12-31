@@ -138,7 +138,7 @@ A cycle stops construction. A contradictory mark can survive preparation as
    checks that a Feature only adds columns, avoids collisions and resolves
    against the current frame. Execution stores outcomes in proposal order.
 3. [`plan_stage`](../src/collections/dataset/plan/component.rs#L95) resolves
-   each [subsort inference](../src/collections/dataset/plan/component.rs#L412)
+   each [subsort inference](../src/collections/dataset/plan/syllogism.rs)
    against an admitted row judgment and the Form's taxonomy. It substitutes
    expressions into a copy so the authored inference survives for inspection.
 4. [`download`](../src/collections/dataset/plan/component.rs#L839) produces
@@ -166,9 +166,27 @@ for an overview. Then choose the evidence that answers your question.
 |---|---|
 | Did the Feature run? Why was it refused? | [`stage.admission()`](../src/collections/dataset/core/stage.rs#L455) and [`stage.history_refusals_frame()`](../src/collections/dataset/core/history.rs#L144) |
 | Did the observations agree? | [`stage.judgments()`](../src/collections/dataset/core/stage.rs#L391) and [`stage.judgment_warrant(name)`](../src/collections/dataset/core/stage.rs#L397) |
+| Which conclusions follow under this Form? | [`stage.plan_necessity()`](../src/collections/dataset/plan/judgment/necessity.rs) |
 | Did an added column keep its promised sort? | [`stage.broken_promises()`](../src/collections/dataset/core/stage.rs#L415) |
 | Which Features connected the Model to the Plan? | [`stage.mediation()`](../src/collections/dataset/core/stage.rs#L542) |
 | What came out and what produced it? | `stage.base()`, `stage.meta_frame()` and [`stage.history()`](../src/collections/dataset/core/stage.rs#L476) |
+
+## Plan as Judgment of Necessity
+
+The [worked example](concept-api/README.md#plan-as-judgment-of-necessity)
+starts with two `infer_subsort` steps. Use their **output names** to
+inspect the current stage.
+
+| Judgment | What warrants the answer |
+| --- | --- |
+| Categorical | The recorded inclusion of the specific sort in the general sort under this Form's taxonomy. It survives a projection that drops the result column. |
+| Hypothetical | The checked Feature premise and the inference column on this appearance. A true premise warrants the conclusion. A false or missing premise leaves it open. |
+| Disjunctive | Two or more branches on one attribute under one genus. Each proper subsort must occur in exactly one branch. The report names overlaps and omissions, including unobserved sorts. |
+
+These are readings of the current Plan's inferences. They preserve the
+existing Plan steps, storage format and modality decisions. A successful
+division establishes coverage under the declared taxonomy. The grounds
+for choosing that taxonomy remain a separate question.
 
 ## How the Process continues
 

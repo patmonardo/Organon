@@ -43,6 +43,42 @@ Review follows execution. Rejecting a review leaves the previous state in
 place and cannot undo an action. Use existing action policy and human
 approval before consequential operations. A review grants no permission.
 
+## Can the proof succeed when the division fails?
+
+Run the [Reflection example](examples/hol-reflection.ts) from the repository root.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 pnpm --filter @organon/agent exec tsx examples/hol-reflection.ts
+```
+
+The Agent reviews one method. Can we take a successful inference by cases
+as warrant for the division used in it? The [HOL example](../gds/examples/hol_subjectivity.rs)
+replays a proof and specializes it twice. The [Model example](../gds/examples/dataset_mf_marks.rs)
+tests the supplied tags in “Rose picked a rose.” It computes membership in
+`Noun` directly from the taxonomy. Defining the genus by the proposed
+union would hide any noun the division missed.
+
+| Proposed members | HOL inference | Agent's judgment under the supplied tags |
+| --- | --- | --- |
+| ProperNoun and CommonNoun | Valid under three hypotheses | Each noun falls under exactly one member in this sentence. |
+| ProperNoun and ProperNoun | Valid under two hypotheses | Both hold at `Rose@1`. Neither covers `rose@4`. |
+
+Our reading of Hegel's [disjunctive judgment](../reality/src/logos/hegel-logic/concept/subject/judgment/necessity.txt#L279-L318)
+suggests a reciprocal test for a division into two members. Hold the genus
+and respect fixed. Remove either member. What remains must be covered by
+the other alone. Here removing the proper nouns leaves `rose@4`. We can
+locate that requirement even if the second mark is missing.
+
+[reflectDivision](src/reflection/division.ts) keeps these remainders
+separate from observed witnesses. It reports `refuted`, `open` or
+`fits-sample`. A finite fit leaves the Ground of Division open. The host
+supplies the respect and vouches for the derivations. Only the example
+adapter knows how to run Rust or read HOL output.
+
+[reviewDivision](src/reflection/review-division.ts) records the proposed
+method, the evidence and the objection in a reflective View. The next
+turn can consult `state.lastView`. The conditional proof still stands.
+
 ## Proposed decisions on Knowledge Base curation
 
 The [Kośa Workbook sequence](../reality/src/logos/kosa-logic/workbooks/README.md)

@@ -1,10 +1,10 @@
 //! The Oculus Frame → Component → Concept driver.
 //!
 //! [The Idea](super::idea) declares the three Frames and their nine Components.
-//! Each [cell](ComponentCell) is the sphere of one Component.
-//! [Its declaration](ComponentConcept) holds all three moments together.
-//! The first moment is Concept as such, followed in the declaration by
-//! Judgment and Syllogism.
+//! A [cell](ComponentCell) locates one Component within its Frame.
+//! The three Components together form the sphere of that Frame.
+//! The [Component's Concept](ComponentConcept) declares the three moments
+//! that together form its sphere — Concept as such, Judgment and Syllogism.
 //! Traversal order carries no scheduling or data dependency semantics.
 //!
 //! Each Component implements [ConceptDriver] in its own `frames.rs`. It owns

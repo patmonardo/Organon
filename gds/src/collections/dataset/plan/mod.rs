@@ -1,5 +1,11 @@
-//! Plan states its principle, reviews Feature judgments and resolves
-//! warranted inferences. The authored steps survive lowering in PlanFrames.
+//! Plan in MetaFrame · Judgment of Necessity.
+//!
+//! [`PlanNecessity`] relates the Model's sort hierarchy to the consequences
+//! of admitted Features. Inspect the categorical ground, the hypothetical
+//! connection on each row and the disjunctive division of a genus.
+//!
+//! Plan retains its own Concept, Judgment and Syllogism. The authored
+//! steps survive lowering in PlanFrames.
 
 mod component;
 pub mod concept;

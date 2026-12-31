@@ -1,4 +1,8 @@
-//! Feature proposes a determination under the Model's Form.
+//! Feature in MetaFrame · Judgment of Reflection.
+//!
+//! Hold the predicate fixed. Of which subjects does it hold? After the Plan
+//! runs, [`FeatureReflection`] reads a checked sort judgment over this
+//! appearance. Feature retains its own three moments.
 //!
 //! - [Concept](concept) identifies the operation, inputs and outputs.
 //! - [Judgment](judgment) states its subject and optional structural content.
@@ -21,7 +25,7 @@ pub mod spec;
 
 pub use component::*;
 pub use concept::FeatureId;
-pub use judgment::{FeatStructRequirement, JudgmentInput, Subject};
+pub use judgment::{FeatStructRequirement, FeatureReflection, JudgmentInput, Subject};
 pub use syllogism::{DerivedFeature, SetOperation};
 pub use featstruct::*;
 pub use frames::*;

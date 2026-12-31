@@ -1,4 +1,10 @@
-//! Model is one Component of MetaFrame. Its Form has three moments.
+//! Model in MetaFrame · Judgment of Existence.
+//!
+//! Hold one subject fixed. Which predicate holds of it? For a sort Model,
+//! [`SortJudgment::test`] tests one occurrence. [`SortJudgment::judge_as`]
+//! takes the sort itself as subject and distinguishes Positive, Negative
+//! and Infinite Judgment. [`SortJudgment::as_feature`]
+//! carries the same mark into a test over rows. Model retains its own three moments.
 //!
 //! - [Concept](concept) declares what can be determined.
 //! - [Judgment](judgment) tests a mark under that Form.
@@ -16,8 +22,8 @@ mod frames;
 
 pub use concept::{Meaning, MeaningSchema, SchemaChange, SchemaDiff, SchemaIssue};
 pub use judgment::{
-    EdgeTyping, FormationError, Inappropriate, PathMeaning, RealizedMeanings, Relation,
-    TypedFormation,
+    EdgeTyping, FormationError, Inappropriate, InfiniteJudgment, JudgmentOfExistence,
+    PathMeaning, RealizedMeanings, Relation, SortJudgment, TypedFormation,
 };
 pub use syllogism::unify_under;
 

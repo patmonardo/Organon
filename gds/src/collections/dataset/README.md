@@ -7,9 +7,10 @@ derive another. Dataset gives you a way to inspect the source, the computation,
 and the grounds for the result.
 
 [The Absolute Idea](../../../doc/ABSOLUTE-IDEA.md) states the Ocular Idea
-and traces its sources. [The Kernel declaration](core/idea.rs) gives each
-Frame three Components. Each Component is a sphere with three moments
-of its own — Concept as such, Judgment and Syllogism.
+and traces its sources. In [the Kernel declaration](core/idea.rs), three
+Frames form the sphere of Oculus and three Components form the sphere of
+each Frame. Concept as such, Judgment and Syllogism together form the
+sphere of each Component.
 
 [Explore all nine Components](../../../doc/concept-api/index.html) or
 [follow one Feature through its three moments](../../../doc/concept-api/README.md).
@@ -218,6 +219,23 @@ For example, a noun seed lets the Model judge a Feature marked as a verb.
 A tagger fitted from a Corpus layer is a [LanguageModule](language/module.rs)
 of kind `ModuleKind::Tagger`. Its selection and provenance record where
 the tagger came from.
+
+## Model, Feature and Plan in MetaFrame
+
+In the [worked example](../../../doc/concept-api/README.md#model-and-feature-as-two-forms-of-judgment)
+we read Model as **Judgment of Existence** and Feature as **Judgment of
+Reflection**. With one occurrence of a word in view, `Model::sort_judgment`
+lets us test different predicates. Taking the sort itself as subject,
+[`SortJudgment::judge_as`](model/judgment/existence.rs) distinguishes
+Positive, Negative and Infinite Judgment. An ordinary negative preserves
+a common genus. The two expressions of Infinite Judgment leave either
+no shared sphere or only identity. With one predicate in view,
+`stage.reflect_feature(name)` lets us vary the subject of the judgment.
+Its scope is the observed appearance, and its warrant records the evaluation
+mode. Plan as [**Judgment of Necessity**](../../../doc/concept-api/README.md#plan-as-judgment-of-necessity)
+asks what follows under the Form. Use `stage.plan_necessity()` to inspect
+the categorical, hypothetical and disjunctive judgments. Each Component
+still has its own Concept, Judgment and Syllogism.
 
 ## Inspect a Feature's mark before Fit
 
