@@ -611,9 +611,7 @@ impl Corpus {
 
         let text_row = unique_document_row(&self.dataset, parent)?;
         let text = string_at(&self.dataset, "text", text_row)?;
-        if sha256_hex(text.as_bytes()) != source.as_str() {
-            return Err(CorpusError::TextChanged(parent.to_owned()));
-        }
+        verify_document_text(parent, text, source.as_str())?;
         let span = section.span;
         let text = section_text(text, span).ok_or(CorpusError::InvalidSectionSpan(span))?;
         Ok(SectionEvidence { source, text })
@@ -660,6 +658,14 @@ impl Corpus {
             .map(|value| value.unwrap_or_default().to_string())
             .collect())
     }
+}
+
+/// Check a document against its original Source, including after an in-place edit.
+pub(crate) fn verify_document_text(id: &str, text: &str, hash: &str) -> Result<(), CorpusError> {
+    if sha256_hex(text.as_bytes()) != hash {
+        return Err(CorpusError::TextChanged(id.to_owned()));
+    }
+    Ok(())
 }
 
 fn sha256_hex(bytes: &[u8]) -> String {

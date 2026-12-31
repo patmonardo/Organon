@@ -120,16 +120,26 @@ mod module_form {
     use super::*;
     use gds::collections::dataframe::lit;
     use gds::collections::dataset::{
-        core::{ConceptDriver, FrameFolder},
-        corpus::{CorpusFrames, CorpusSpec},
+        core::{taxonomy::Taxonomy, ConceptDriver, FrameFolder},
+        corpus::{CorpusError, CorpusFrames, CorpusSpec},
         feature::{parse_featstruct, Feature},
-        language::{Language, LanguageFrames, Structure},
+        language::{Language, LanguageFrames, Structure, StructureError},
         model::MeaningSchema,
         plan::JudgmentInput,
     };
 
     fn form() -> MeaningSchema {
         MeaningSchema::new().atoms("text", ["noun", "verb"])
+    }
+
+    fn tag_form(verb_parent: &str) -> Result<MeaningSchema> {
+        let hierarchy = Taxonomy::from_edges(
+            [("noun", "tag"), ("verb", verb_parent), ("proper", "noun")]
+                .map(|(a, b)| (a.to_owned(), b.to_owned())),
+        )?;
+        Ok(MeaningSchema::new()
+            .with_taxonomy(hierarchy)
+            .sort("text", "tag"))
     }
 
     fn classify(form: MeaningSchema, test: &'static str, mode: EvalMode) -> Result<LogicFrame> {
@@ -151,6 +161,129 @@ mod module_form {
         )?
         .with_schema(form);
         Ok(LogicFrame::open(corpus, meta, &PlanEnv::new(), mode)?)
+    }
+
+    #[test]
+    fn a_saved_structure_returns_a_predicate_that_recognizes_an_unseen_subsort() -> Result<()> {
+        let form = tag_form("tag")?;
+        let frame = classify(form.clone(), "noun", EvalMode::Fit)?;
+        let mut language = Language::new();
+        let id = language.add_feature(frame.corpus(), frame.realized().unwrap(), "is_noun")?;
+        assert!(language.modules().is_empty());
+        let reopened = Language::from_frames(&language.frames()?)?;
+        let structure = reopened.structure(&id).unwrap();
+        assert_eq!(structure, &frame.structure_from_feature("is_noun")?);
+        let values = &structure.feature_judgment().unwrap().values;
+        assert_eq!(values["doc/0"].as_deref(), Some("true"));
+        assert_eq!(values["doc/1"].as_deref(), Some("false"));
+
+        let predicate = structure.as_feature(frame.corpus(), &form, "nominal")?;
+        assert_eq!(predicate.featstruct.as_ref(), structure.featstruct());
+        // Neither the old document positions nor a literal equality test
+        // can yield the right answers for these three documents.
+        let new = Corpus::from_texts(&["verb", "proper", "noun"])?;
+        let stage = MetaFrame::build(
+            ModelSpec::features("new-tags"),
+            None,
+            vec![predicate],
+            Plan::from_dataset(new.dataset().clone()),
+        )?
+        .with_schema(form)
+        .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+        let rows = stage.reflect_feature("nominal")?;
+        assert_eq!(rows.singular(0)?, Some(false));
+        assert_eq!(rows.singular(1)?, Some(true));
+        assert_eq!(rows.singular(2)?, Some(true));
+        Ok(())
+    }
+
+    #[test]
+    fn an_unobserved_tag_stays_open_even_when_the_output_column_says_false() -> Result<()> {
+        use gds::collections::dataset::core::table::Table;
+
+        let mut corpus = Corpus::from_texts(&["noun", "verb"])?;
+        let reordered = Table::new("tagged")
+            .text("fileid", ["doc/1", "doc/0"])
+            .text("text", ["verb", "noun"])
+            .opt_text("tag", vec![None, Some("noun".into())])
+            .build()?;
+        *corpus.dataset_mut() = Dataset::new(reordered);
+        let form = tag_form("tag")?.sort("tag", "tag");
+        let proposal = JudgmentInput::optional(
+            Feature::additive("is_noun", col("text").eq(lit("noun"))),
+            parse_featstruct("[tag='noun']").unwrap(),
+        )
+        .of_each_row();
+        let stage = MetaFrame::build(
+            ModelSpec::features("tags"),
+            None,
+            vec![proposal],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )?
+        .with_schema(form.clone())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+        let mut language = Language::new();
+        let id = language.add_feature(&corpus, &stage, "is_noun")?;
+        let reopened = Language::from_frames(&language.frames()?)?;
+        let structure = reopened.structure(&id).unwrap();
+        let values = &structure.feature_judgment().unwrap().values;
+        assert_eq!(values["doc/0"].as_deref(), Some("true"));
+        assert_eq!(values["doc/1"], None);
+        structure.as_feature(&corpus, &form, "nominal")?;
+        Ok(())
+    }
+
+    #[test]
+    fn a_changed_witness_or_a_changed_judgment_breaks_the_return() -> Result<()> {
+        let form = tag_form("tag")?;
+        let frame = classify(form.clone(), "noun", EvalMode::Fit)?;
+        let stage = frame.realized().unwrap();
+        let structure = Structure::from_feature(frame.corpus(), stage, "is_noun")?;
+        let edited = Corpus::from_texts(&["proper", "verb"])?;
+        assert!(matches!(
+            structure.as_feature(&edited, &form, "nominal"),
+            Err(StructureError::DomainMismatch)
+        ));
+        assert!(matches!(
+            structure.as_feature(frame.corpus(), &tag_form("noun")?, "nominal"),
+            Err(StructureError::Disagreement(id)) if id == "doc/1"
+        ));
+        let mut changed = frame.corpus().clone();
+        *changed.dataset_mut() = edited.dataset().clone();
+        assert!(matches!(
+            structure.as_feature(&changed, &form, "nominal"),
+            Err(StructureError::Corpus(CorpusError::TextChanged(id))) if id == "doc/0"
+        ));
+        Ok(())
+    }
+
+    #[test]
+    fn a_disputed_partial_or_mismatched_stage_cannot_add_a_structure() -> Result<()> {
+        let mut language = Language::new();
+        let disputed = classify(tag_form("tag")?, "verb", EvalMode::Fit)?;
+        assert!(matches!(
+            language.add_feature(disputed.corpus(), disputed.realized().unwrap(), "is_noun"),
+            Err(StructureError::Reflection(_, reason)) if reason.contains("row 0")
+        ));
+        let preview = classify(tag_form("tag")?, "noun", EvalMode::Preview)?;
+        assert!(matches!(
+            language.add_feature(preview.corpus(), preview.realized().unwrap(), "is_noun"),
+            Err(StructureError::IncompleteStage)
+        ));
+        let valid = classify(tag_form("tag")?, "noun", EvalMode::Fit)?;
+        let stage = valid.realized().unwrap();
+        let edited = Corpus::from_texts(&["proper", "verb"])?;
+        assert!(matches!(
+            language.add_feature(&edited, stage, "is_noun"),
+            Err(StructureError::Corpus(CorpusError::TextChanged(id))) if id == "doc/0"
+        ));
+        let larger = Corpus::from_texts(&["noun", "verb", "proper"])?;
+        assert!(matches!(
+            language.add_feature(&larger, stage, "is_noun"),
+            Err(StructureError::DomainMismatch)
+        ));
+        assert!(language.structures().is_empty());
+        Ok(())
     }
 
     fn next_feature() -> Vec<JudgmentInput> {

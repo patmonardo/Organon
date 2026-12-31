@@ -5,7 +5,9 @@
 
 use std::collections::BTreeMap;
 
-use super::{LanguageModule, Structure};
+use super::{LanguageModule, Structure, StructureError};
+use crate::collections::dataset::corpus::Corpus;
+use crate::collections::dataset::meta_frame::MetaFrameMaterialization;
 
 #[derive(Debug, Clone, Default)]
 pub struct Language {
@@ -37,6 +39,18 @@ impl Language {
         let id = structure.id();
         self.structures.entry(id.clone()).or_insert(structure);
         id
+    }
+
+    /// Keep a checked row judgment and its Corpus witnesses together.
+    /// A refusal leaves Language unchanged. No module is needed.
+    pub fn add_feature(
+        &mut self,
+        corpus: &Corpus,
+        stage: &MetaFrameMaterialization,
+        feature: &str,
+    ) -> Result<String, StructureError> {
+        let structure = Structure::from_feature(corpus, stage, feature)?;
+        Ok(self.add_structure(structure))
     }
 
     pub fn structures(&self) -> &BTreeMap<String, Structure> {

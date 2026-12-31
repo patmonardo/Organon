@@ -3,8 +3,11 @@
 use gds::collections::dataset::{
     core::{frame::ConceptDriver, table::Rows, taxonomy::Taxonomy},
     corpus::{Corpus, CorpusFrames, LayerForm, ValueReading},
-    language::{tagger::LookupTagger, tokenizer::RegexpTokenizer},
-    parse_featstruct, FeatStruct, FeatValue, MeaningSchema, ModelSpec, ModelTable, Row, SeedForce,
+    language::{tagger::LookupTagger, tokenizer::RegexpTokenizer, Language},
+    meta_frame::MetaFrame,
+    parse_featstruct,
+    plan::{EvalMode, Plan, PlanEnv},
+    FeatStruct, FeatValue, MeaningSchema, Model, ModelSpec, ModelTable, Row, SeedForce,
     SeedMediator, SeedViability,
 };
 use std::{error::Error, fs, path::Path};
@@ -169,6 +172,52 @@ fn main() -> Result<(), Box<dyn Error>> {
         for (key, _) in corpus.document_texts()? {
             println!("  {key}");
         }
+
+        // Ask about the file kind on the selected documents, then carry
+        // that mark back to the entire directory, including unmarked files.
+        let source = Model::of_sort("source", form.clone(), "kind", "RustSource")?;
+        let stage = MetaFrame::build(
+            spec.clone(),
+            None,
+            vec![source.as_feature("is_source")?],
+            Plan::from_dataset(corpus.dataset().clone()),
+        )?
+        .with_schema(form.clone())
+        .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+        let mut language = Language::new();
+        let id = language.add_feature(corpus, &stage, "is_source")?;
+        let reopened = Language::from_frames(&language.frames()?)?;
+        let structure = reopened.structure(&id).ok_or("missing source Structure")?;
+        let predicate = structure.as_feature(corpus, &form, "is_rust")?;
+        let directory = MetaFrame::build(
+            ModelSpec::features("directory"),
+            None,
+            vec![predicate],
+            Plan::from_base(material.appearance()?),
+        )?
+        .with_schema(form)
+        .materialize(&PlanEnv::new(), EvalMode::Fit)?;
+        let reflection = directory.reflect_feature("is_rust")?;
+        let names = Rows::of("model", "entries", directory.appearance().table()).text("name")?;
+        let mut recognized = Vec::new();
+        for (row, name) in names.into_iter().enumerate() {
+            if reflection.singular(row)?.ok_or("missing kind")? {
+                recognized.push(name);
+            }
+        }
+        recognized.sort();
+        let expected: Vec<_> = entries
+            .iter()
+            .filter(|(_, kind)| *kind == "RustSource")
+            .map(|(name, _)| name.clone())
+            .collect();
+        assert_eq!(recognized, expected);
+        println!(
+            "Language  {} witnesses, predicate recognizes {} Rust sources among {} entries",
+            corpus.document_count(),
+            recognized.len(),
+            entries.len()
+        );
     } else {
         assert!(marked.is_empty());
         println!("No files witnessed the second Seed");

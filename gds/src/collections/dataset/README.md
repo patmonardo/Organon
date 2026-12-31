@@ -324,6 +324,34 @@ makes no claim about which tests run.
 cargo run --locked -p gds --example dataset_seed
 ```
 
+### What can Language give back to Feature?
+
+The marker selected the documents. Does it belong to the meaning of
+`RustSource`? The last part of the example puts that distinction to work.
+
+```text
+MetaFrame       LogicFrame
+Model        ↔  Corpus         (principle and rules)
+ModelSpec    ↔  CorpusSpec
+Feature      ↔  Language       (judgment and its witnesses)
+FeatStruct   ↔  Structure
+```
+
+[`Language::add_feature`](language/component.rs) asks Feature to judge
+`[kind=RustSource]` on the selected documents. The Structure keeps the mark
+and each answer with its document key and source hash. A missing kind
+leaves the answer open. A disputed judgment stops the addition.
+
+After reopening Language in memory, [`Structure::as_feature`](language/structure.rs)
+checks those answers against the original Corpus under the receiving
+Form. It returns a new row predicate for that sort. Applied to the whole
+directory, it recognizes Rust files **without** the test marker too.
+The example checks their names against the directory scan.
+
+This return works for a single sort mark. The receiving Form supplies
+the cases of the sort. Agreement on the saved documents alone cannot
+establish how the original computation would behave on unseen rows.
+
 ## Model, Feature and Plan in MetaFrame
 
 In the [worked example](../../../doc/concept-api/README.md#model-and-feature-as-two-forms-of-judgment)

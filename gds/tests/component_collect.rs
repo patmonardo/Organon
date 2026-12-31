@@ -15,6 +15,16 @@ use serde_json::{Value, json};
 
 type Result = std::result::Result<(), Box<dyn std::error::Error>>;
 
+fn node_id_fields() -> [(String, String); 4] {
+    [
+        ("/schemas/BaseFrame/path/steps", "str"),
+        ("/schemas/LogicFrame/corpus/seed_nodes", "u64"),
+        ("/schemas/LogicFrame/language/structure_nodes", "u64"),
+        ("/schemas/MetaFrame/feature/featstruct_nodes", "u64"),
+    ]
+    .map(|(path, dtype)| (path.into(), dtype.into()))
+}
+
 fn call(name: &str, program: Value) -> Value {
     ApplicationServer::new().dispatch(&json!({
         "facade":"collections", "op":format!("{name}.collect"), "program":program,
@@ -106,12 +116,7 @@ fn all_component_routes_agree_with_the_directory_on_field_types() -> Result {
         let rows = Rows::of_base("Directory", "field_types", &result);
         assert_eq!(rows.text_pairs("path", "dtype")?, found);
         if field == "node_id" {
-            assert_eq!(rows.text("dtype")?, ["str", "u64", "u64"]);
-            assert_eq!(rows.text("path")?, [
-                "/schemas/BaseFrame/path/steps",
-                "/schemas/LogicFrame/language/structure_nodes",
-                "/schemas/MetaFrame/feature/featstruct_nodes",
-            ]);
+            assert_eq!(found, node_id_fields());
         }
     }
     Ok(())
@@ -312,7 +317,9 @@ fn edit_a_saved_application_schema_and_reopen_it() -> Result {
     );
     let live = directory::live(&saved)?;
     assert!(directory::schema(&live, "/schemas/BaseFrame/node/properties")?.is_open());
-    assert_eq!(directory::field_types(&live, "node_id")?.row_count(), 3);
+    let fields = directory::field_types(&live, "node_id")?;
+    let rows = Rows::of_base("Directory", "field_types", &fields);
+    assert_eq!(rows.text_pairs("path", "dtype")?, node_id_fields());
     assert_eq!(reopened.stage_count()?, 0);
     std::fs::remove_dir_all(dot)?;
     Ok(())
