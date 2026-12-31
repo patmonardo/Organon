@@ -12,13 +12,27 @@
 //! A [Frame instance](Instance) records its Beginning, End and Component
 //! fingerprints. [FrameFolder](super::folder::FrameFolder) handles storage.
 //!
+//! [Concept] reads a Component's content. [Judgment] tests a claim and
+//! returns a [Grounded] standing. [Syllogism] draws a conclusion from it.
+//! [Synthesis] keeps the premise, mediation and conclusion together.
+//! All three moments share the Component's [Method].
 //! Direct Collect and the Concept graph use the same declaration. A saved
 //! stage supplies only the evidence actually present at that stage.
 
+mod concept;
 mod driver;
 mod graph;
+mod judgment;
+mod method;
+mod syllogism;
 
+pub use concept::Concept;
+pub use syllogism::{Syllogism, Synthesis};
 pub use driver::{ComponentCell, ComponentConcept, ComponentMoment, Driver};
+pub use judgment::{Grounded, Judgment};
+pub use method::{Location, Locations, Method};
+// Original names for callers that ask only about Judgment.
+pub use method::{Location as JudgmentLocation, Method as JudgmentMethod};
 
 use std::collections::BTreeSet;
 use std::fmt;

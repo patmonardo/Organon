@@ -8,6 +8,9 @@ pub use crate::collections::dataset::core::bus::{
 };
 pub use crate::collections::dataset::core::catalog::DatasetCatalog;
 pub use crate::collections::dataset::core::dataset::{Dataset, DatasetFrameArtifact, DatasetOrb};
+pub use crate::collections::dataset::core::frame::{
+    Concept, Grounded, Judgment, JudgmentMethod, Method, Syllogism, Synthesis,
+};
 pub use crate::collections::dataset::corpus::{Corpus, CorpusSpec};
 pub use crate::collections::dataset::logic::{Formula, LogicSpec};
 pub use crate::collections::dataset::logic_frame::{Dyad, LogicFrame, LogicFrameError};

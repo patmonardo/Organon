@@ -450,6 +450,15 @@ pub struct ResolvedRows<'a> {
     reads: Reads<'a>,
 }
 impl ResolvedRows<'_> {
+    pub(super) fn operation(&self) -> &Match {
+        &self.operation
+    }
+
+    pub(super) fn arguments(&self) -> Option<&SourceArguments> {
+        self.reads.args
+    }
+
+
     /// Endpoint choice for an eligible resolver-backed pattern, indexed from zero.
     pub fn traversal_plan(&self, index: usize) -> Option<TraversalPlan> {
         self.operation

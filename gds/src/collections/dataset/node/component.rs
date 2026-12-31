@@ -278,6 +278,37 @@ mod tests {
     }
 
     #[test]
+    fn node_judgment_keeps_the_first_failed_constraint_in_its_graph() {
+        use crate::collections::dataset::{base_frame::RecordGround, Grounded, Judgment, Syllogism};
+
+        let mut node = base().node().clone();
+        let record = node.column().get(1).unwrap();
+        node.set_identity(Some(lit("a")));
+        node.set_label("Place");
+        node.set_graph(Some("other".into()));
+        let answer = Node::judge(&record, &node).unwrap();
+        assert_eq!(answer.scope().graph, record.namespace());
+        assert_eq!(answer.scope().row, 1);
+        assert_eq!(answer.ground(), RecordGround::GraphMismatch);
+        assert!(Node::infer(answer, "age").is_err());
+        node.set_graph(None);
+        assert_eq!(
+            Node::judge(&record, &node).unwrap().ground(),
+            RecordGround::LabelMismatch
+        );
+        node.set_label("Person");
+        assert_eq!(
+            Node::judge(&record, &node).unwrap().ground(),
+            RecordGround::NodeConstraintMismatch
+        );
+        node.set_identity(Some(lit("b")));
+        let peers = Node::infer(Node::judge(&record, &node).unwrap(), "age").unwrap();
+        assert_eq!(peers.premise().scope().row, 1);
+        assert_eq!(peers.conclusion().len(), 1);
+        assert_eq!(peers.conclusion()[0].id().unwrap(), "a");
+    }
+
+    #[test]
     fn node_behavior_uses_its_own_constraints_and_current_ast_value() {
         let mut node = base().node().clone();
         node.set_identifier("person");

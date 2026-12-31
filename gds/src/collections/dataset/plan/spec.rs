@@ -2,6 +2,7 @@
 //! Binding supplies the source. MetaFrame still judges the Features under its Form.
 
 use super::{Plan, PlanSource, Step};
+use crate::collections::dataset::core::frame::Concept;
 
 /// One step of a stored Plan: what survives of it. Only a Feature-based step can be run again.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -35,11 +36,12 @@ impl PlanSpec {
     }
 
     pub fn of(plan: &Plan) -> Self {
+        let content = plan.conceive();
         Self {
             id: Self::id_of(plan),
-            name: plan.name().map(str::to_string),
-            steps: plan
-                .steps()
+            name: content.name.map(str::to_string),
+            steps: content
+                .steps
                 .iter()
                 .map(|step| match step {
                     Step::Project(columns) => PlanStep::Project(columns.clone()),

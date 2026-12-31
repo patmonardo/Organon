@@ -7,6 +7,7 @@ use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::{
     data_resolver::arguments, source_provider::SourceArguments,
 };
+use crate::collections::dataset::core::frame::Concept;
 use crate::collections::dataset::node::component::Node;
 
 use super::scope::LinkScope;
@@ -346,7 +347,11 @@ impl Link {
         if origin.is_some_and(|origin| origin != record.endpoint_namespace(self.direction, true)) {
             return Ok(false);
         }
-        self.matches_constraints(record, self.hops.reaches_minimum(hop))
+        if self.hops.reaches_minimum(hop) {
+            self.matches_record(record)
+        } else {
+            Ok(self.conceive().mismatch(record).is_none())
+        }
     }
     pub(crate) fn find_candidate(
         &mut self,
@@ -439,6 +444,49 @@ mod tests {
         let matched = link.current_record(0).unwrap();
         let bound = link.column().unwrap().get(matched.row()).unwrap();
         assert_eq!(bound.id(), matched.id());
+    }
+
+    #[test]
+    fn link_judgment_defers_properties_until_the_minimum_hop() {
+        use crate::collections::dataset::{base_frame::RecordGround, Grounded, Judgment};
+
+        let mut link = Link::new(links().dataframe().lazy());
+        let record = link.collect_column().unwrap().get(0).unwrap();
+        link.set_hops(Hops { min: 2, max: 3 });
+        link.set_type("FRIEND");
+        link.set_property("weight", lit(4_i64));
+        let answer = Link::judge(&record, &link).unwrap();
+        assert_eq!(answer.scope().row, 0);
+        assert_eq!(answer.ground(), RecordGround::LinkTypeMismatch);
+        link.set_type("KNOWS");
+        assert_eq!(
+            Link::judge(&record, &link).unwrap().ground(),
+            RecordGround::LinkPropertyMismatch
+        );
+        assert!(link.accepts_hop(&record, 0, None).unwrap());
+        assert!(!link.accepts_hop(&record, 1, None).unwrap());
+        link.set_property("weight", lit(2_i64));
+        assert!(Link::judge(&record, &link).unwrap().holds());
+    }
+
+    #[test]
+    fn the_matched_anchor_and_direction_determine_the_other_endpoint() {
+        use crate::collections::dataset::{Judgment, Syllogism, Table};
+
+        let nodes = Table::new("nodes").text("id", ["a", "b"]).build_base().unwrap();
+        let node = nodes.node();
+        let a = node.column().get(0).unwrap();
+        let b = node.column().get(1).unwrap();
+        let mut link = Link::new(links().dataframe().lazy());
+        let record = link.collect_column().unwrap().get(0).unwrap();
+        let forward = Link::judge(&record, &link).unwrap();
+        link.set_direction(Direction::Incoming);
+        let backward = Link::judge(&record, &link).unwrap();
+        let next = Link::infer(forward, Node::judge(&a, node).unwrap()).unwrap();
+        assert_eq!(next.conclusion().id, "b");
+        assert!(Link::infer(backward, Node::judge(&a, node).unwrap()).is_err());
+        let previous = Link::infer(backward, Node::judge(&b, node).unwrap()).unwrap();
+        assert_eq!(previous.conclusion().id, "a");
     }
 
     #[test]

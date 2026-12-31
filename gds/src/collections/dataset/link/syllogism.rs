@@ -1,11 +1,50 @@
 //! Compose a graph pattern with sources, arguments and prior bindings.
 
 use super::component::Link;
+use crate::collections::dataframe::pl::PolarsError;
 use crate::collections::dataset::base_frame::{
     gql_ir::AstNode as QueryAstNode,
     gql_match::{lower_query, MatchError},
     graph_source::GraphSources,
 };
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
+use crate::collections::dataset::{base_frame::RecordJudgment, node::object::NodeValue};
+
+impl<'s, 'p> Syllogism<'s, 'p> for Link {
+    type Mediation = RecordJudgment<'p, &'p NodeValue>;
+    type Conclusion = Endpoint<'s>;
+    type InferenceError = PolarsError;
+
+    /// Follow the matched Link from a matched Node in the anchor graph.
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let (link, direction) = premise.record();
+        let anchor = mediation.record();
+        if !premise.holds()
+            || !mediation.holds()
+            || anchor.namespace() != link.endpoint_namespace(direction, true)
+            || anchor.id()? != link.anchor_id(direction)
+        {
+            return Err(PolarsError::ComputeError(
+                "no matching Link from this anchor".into(),
+            ));
+        }
+        let conclusion = Endpoint {
+            graph: link.endpoint_namespace(direction, false),
+            id: link.next_id(direction),
+        };
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
+
+/// Identity is local to the graph reached by the traversal.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Endpoint<'a> {
+    pub graph: &'a str,
+    pub id: &'a str,
+}
 
 impl Link {
     /// Own the deferred Polars computation for an internal graph pattern.

@@ -6,7 +6,8 @@
 
 use crate::collections::dataframe::pl::BooleanChunked;
 use crate::collections::dataset::{
-    feature::FeatureReflection,
+    core::frame::Judgment,
+    feature::{Feature, FeatureReflection},
     meta_frame::{InferenceRecord, MetaFrameMaterialization},
     model::Meaning,
 };
@@ -53,7 +54,16 @@ impl<'a> PlanNecessity<'a> {
     /// result against the witnessed premise over the final appearance.
     pub fn hypothetical(&self, output: &str) -> Result<HypotheticalJudgment<'a>, String> {
         let rule = self.categorical(output)?;
-        let premise = self.stage.reflect_feature(&rule.premise)?;
+        let premise = Feature::judge(self.stage, &rule.premise)?;
+        self.verify_conclusion(rule, premise)
+    }
+
+    pub(in crate::collections::dataset::plan) fn verify_conclusion(
+        &self,
+        rule: &'a InferenceRecord,
+        premise: FeatureReflection<'a>,
+    ) -> Result<HypotheticalJudgment<'a>, String> {
+        let output = &rule.output;
         let df = self.stage.appearance().table().dataframe();
         let conclusions = df
             .column(output)
@@ -210,6 +220,21 @@ mod tests {
     }
 
     #[test]
+    fn combining_witnesses_preserves_open_rows_and_the_bare_genus() {
+        use crate::collections::dataset::{Feature, Judgment, SetOperation::*, Syllogism};
+        let stage = grammar(&[], |plan| plan);
+        let combine = |op| {
+            let noun = Feature::judge(&stage, "is_noun").unwrap();
+            let proper = Feature::judge(&stage, "is_proper").unwrap();
+            Feature::infer(noun, (op, proper)).unwrap().into_parts().2
+        };
+        assert_eq!(combine(Union), [Some(true), Some(true), None]);
+        assert_eq!(combine(Intersection), [Some(true), Some(false), None]);
+        assert_eq!(combine(Difference), [Some(false), Some(true), None]);
+        assert_eq!(combine(Symmetric), [Some(false), Some(true), None]);
+    }
+
+    #[test]
     fn the_inclusion_holds_without_an_instance_and_a_missing_ground_never_denies() {
         let stage = grammar(&[], |plan| plan);
         let plan = stage.plan_necessity();
@@ -217,7 +242,12 @@ mod tests {
         assert_eq!(common.specific_sort, "Common");
         assert_eq!(common.general_sort, "Noun");
         assert!(plan.categorical("is_common").is_err());
-        let proper = plan.hypothetical("via_proper").unwrap();
+        use crate::collections::dataset::{Judgment, Syllogism};
+        let common = Plan::judge(&stage, "is_common").unwrap();
+        assert!(Plan::infer(common, "via_proper").is_err());
+        let warrant = Plan::judge(&stage, "is_proper").unwrap();
+        let inferred = Plan::infer(warrant, "via_proper").unwrap();
+        let proper = inferred.conclusion();
         assert_eq!(proper.conclusion(0).unwrap(), Some(true));
         assert_eq!(proper.premise.singular(1).unwrap(), Some(false));
         assert_eq!(proper.conclusion(1).unwrap(), None);

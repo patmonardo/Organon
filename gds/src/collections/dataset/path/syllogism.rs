@@ -2,11 +2,36 @@
 
 use super::component::Path;
 use super::match_operation::{CorrelatedRows, MatchRow};
-use crate::collections::dataframe::pl::PolarsResult;
+use super::{match_operation::MatchBinding, pattern::error};
+use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
 use crate::collections::dataset::base_frame::{
     data_resolver::DataResolver, source_provider::SourceArguments,
 };
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
 use crate::collections::dataset::node::component::Node;
+
+impl<'s, 'p> Syllogism<'s, 'p> for Path {
+    type Mediation = &'p str;
+    type Conclusion = Option<MatchBinding>;
+    type InferenceError = PolarsError;
+
+    /// Project one binding from the next match. An optional null remains
+    /// a binding. Only an exhausted cursor returns None.
+    fn infer(
+        mut premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let conclusion = premise
+            .next()
+            .transpose()?
+            .map(|mut row| {
+                row.remove(mediation)
+                    .ok_or_else(|| error(format!("no binding for `{mediation}` in this match")))
+            })
+            .transpose()?;
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 impl Path {
     /// Execute this Path as the next MATCH clause for an upstream graph row.

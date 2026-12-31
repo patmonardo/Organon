@@ -1,11 +1,37 @@
 //! Accepted annotations witness the licensed sorts above them.
 
-use super::{LayerError, LayerValuation, LAYER_VALUE};
+use super::{Corpus, LayerError, LayerValuation, LAYER_VALUE};
 use crate::collections::dataframe::{col, JoinType};
 use crate::collections::dataset::base_frame::BaseFrame;
 use crate::collections::dataset::core::dag::{closure, roll_up};
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
 use crate::collections::dataset::core::table::Table;
 use std::collections::BTreeSet;
+
+impl<'s, 'p> Syllogism<'s, 'p> for Corpus {
+    type Mediation = &'p str;
+    type Conclusion = bool;
+    type InferenceError = LayerError;
+
+    /// Does an accepted annotation witness this sort or one below it?
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let form = premise.form();
+        if !form.taxonomy().contains(mediation) {
+            return Err(LayerError::UnknownSort(mediation.to_owned()));
+        }
+        if !form.accepts(mediation) {
+            return Err(LayerError::Frame(format!(
+                "`{mediation}` falls outside the licensed sort `{}`",
+                form.licensed()
+            )));
+        }
+        let conclusion = premise.reflection().contains(mediation);
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 impl LayerValuation {
     /// How many accepted annotations of each sort: `(sort, n)`.

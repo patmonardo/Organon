@@ -1,4 +1,33 @@
+//! A Plan declares a source and ordered steps before it has an appearance.
+
+use super::{Plan, PlanSource, Step};
+use crate::collections::dataset::core::frame::Concept;
 use serde::{Deserialize, Serialize};
+
+impl Concept for Plan {
+    type Driver = super::PlanFrames;
+    type Content<'a> = PlanContent<'a>;
+
+    fn conceive(&self) -> Self::Content<'_> {
+        PlanContent {
+            name: self.name(),
+            source: self.source(),
+            steps: self.steps(),
+            principle: self.principle(),
+            synthesis: self.synthesis(),
+        }
+    }
+}
+
+/// The authored Plan, including expressions that a saved PlanSpec cannot replay.
+#[derive(Debug, Clone, Copy)]
+pub struct PlanContent<'a> {
+    pub name: Option<&'a str>,
+    pub source: &'a PlanSource,
+    pub steps: &'a [Step],
+    pub principle: Option<&'a PlanPrinciple>,
+    pub synthesis: &'a PlanSynthesis,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConceptTriad {

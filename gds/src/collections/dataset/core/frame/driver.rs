@@ -6,7 +6,7 @@ use super::super::{
     folder::{FrameFolder, FrameFolderError},
     idea::{FrameIdea, Moment, Triad, MOMENT_NAMES, OCULUS},
 };
-use super::{ConceptDriver, ConceptFrames, FrameError};
+use super::{ConceptDriver, ConceptFrames, FrameError, Method};
 use std::any::TypeId;
 
 /// Bind the catalog and reconstruction operations to the same Rust type.
@@ -58,6 +58,7 @@ pub struct ComponentCell<'a> {
     pub frame: &'a FrameIdea,
     pub driver: &'a Driver,
     pub coordinate: String,
+    pub method: Method,
     pub frame_axis: [&'static str; 3],
     pub component_axis: [&'static str; 3],
     position: [&'static str; 2],
@@ -135,11 +136,13 @@ impl Triad<FrameIdea> {
     ) -> impl Iterator<Item = (&'static str, &FrameIdea, [ComponentCell<'_>; 3])> {
         self.positions().into_iter().map(|(frame, idea)| {
             let slots = idea.concept.positions();
+            let methods = [Method::Immediate, Method::Mediate, Method::MediatedImmediacy];
             let cells = std::array::from_fn(|index| {
                 let (slot, driver) = slots[index];
                 ComponentCell {
                     frame: idea,
                     coordinate: format!("{frame}{slot}"),
+                    method: methods[index],
                     frame_axis: self.members().map(|f| f.concept.members()[index].component),
                     component_axis: idea.concept.members().map(|d| d.component),
                     driver,

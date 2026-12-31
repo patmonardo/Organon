@@ -11,11 +11,11 @@ const cells = ['node', 'link', 'path', 'model', 'feature', 'plan', 'corpus', 'la
 const moments = ['concept', 'judgment', 'syllogism'];
 const calls = cells.flatMap(owner => [{}, ...moments.map(moment => ({ moment }))]
   .map(program => ({ op: owner + '.collect', program })));
-const example = JSON.parse(html.match(/<script id="example" type="application\/json">([^]*?)<\/script>/)[1]);
+const source = readFileSync(new URL('providers.json', import.meta.url), 'utf8').trim();
+const example = JSON.parse(source);
+const { facade, user, databaseId } = example;
 calls.push(example);
-const input = calls.map(call => JSON.stringify({
-  facade: 'collections', user: { username: 'study' }, databaseId: 'demo', ...call,
-})).join('\n') + '\n';
+const input = calls.map(call => JSON.stringify({ facade, user, databaseId, ...call })).join('\n') + '\n';
 const lines = execFileSync(cli, ['--session'], { input, encoding: 'utf8' }).trim().split('\n');
 assert.equal(lines.length, calls.length);
 const replies = lines.map((line, i) => {
@@ -43,9 +43,13 @@ assert.deepEqual(replies.at(-1).data.rows, [{ above: 'is_proper' }, { above: 'is
 const data = declarations.map(d => JSON.stringify(d).replaceAll('<', '\\u003c')).join(',\n');
 const marker = /(<script id="declarations" type="application\/json">)[^]*?(<\/script>)/;
 assert.match(html, marker);
-const updated = html.replace(marker, (_, start, end) => start + '\n[\n' + data + '\n]\n' + end);
+const request = /(<script id="example" type="application\/json">)[^]*?(<\/script>)/;
+assert.match(html, request);
+const updated = html
+  .replace(request, (_, start, end) => start + '\n' + source.replaceAll('<', '\\u003c') + '\n' + end)
+  .replace(marker, (_, start, end) => start + '\n[\n' + data + '\n]\n' + end);
 if (process.argv.includes('--check')) {
-  assert.equal(html === updated, true, 'Stale declarations. Run refresh.mjs to update the page.');
+  assert.equal(html === updated, true, 'Stale declarations or request. Run refresh.mjs to update the page.');
 } else {
   writeFileSync(page, updated);
 }

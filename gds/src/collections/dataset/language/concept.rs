@@ -5,7 +5,30 @@ use sha2::{Digest, Sha256};
 use std::sync::Arc;
 
 use super::module::{CorpusSelection, FeatureJudgment};
+use super::{Language, LanguageModule};
+use crate::collections::dataset::core::frame::Concept;
 use crate::collections::dataset::feature::featstruct::FeatStruct;
+use std::collections::BTreeMap;
+
+impl Concept for Language {
+    type Driver = super::LanguageFrames;
+    type Content<'a> = LanguageContent<'a>;
+
+    fn conceive(&self) -> Self::Content<'_> {
+        LanguageContent {
+            structures: self.structures(),
+            modules: self.modules(),
+        }
+    }
+}
+
+/// All Structures, including those that have yet to yield a module.
+#[derive(Clone, Copy)]
+pub struct LanguageContent<'a> {
+    pub structures: &'a BTreeMap<String, Structure>,
+    pub modules: &'a [LanguageModule],
+}
+
 /// Structural content and, when realized from a Feature, its document domain.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Structure {

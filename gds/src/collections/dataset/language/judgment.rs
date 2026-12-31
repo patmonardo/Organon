@@ -1,8 +1,39 @@
-//! A realized Feature judgment retains its documents and the grounds of any inference.
+//! Can this Structure interpret the named predicate over its witnessed documents?
+//!
+//! A unary interpretation retains the Feature judgment and its document
+//! selection. Every document must have a determinate Boolean value.
 
-use super::{CorpusSelection, Structure};
+use super::{CorpusSelection, InterpretationError, Language, Structure, UnaryInterpretation};
+use crate::collections::dataset::core::frame::{Grounded, Judgment};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
+
+impl<'s, 'p> Judgment<'s, 'p> for Language {
+    type Subject = &'s Structure;
+    type Predicate = &'p str;
+    type Standing = UnaryInterpretation<'s>;
+    type Error = InterpretationError;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        subject.interpret_unary(predicate)
+    }
+}
+
+impl<'a> Grounded<'a> for UnaryInterpretation<'_> {
+    type Scope = &'a CorpusSelection;
+    type Ground = &'a FeatureJudgment;
+
+    fn scope(&'a self) -> Self::Scope {
+        self.selection()
+    }
+
+    fn ground(&'a self) -> Self::Ground {
+        self.judgment()
+    }
+}
 
 /// The realized values of one Feature, with the Model and stage that made them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

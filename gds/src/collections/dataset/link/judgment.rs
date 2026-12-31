@@ -1,9 +1,36 @@
-//! Test candidate records against the constraints bound for this traversal.
+//! Does this record satisfy the full Link pattern, including properties?
+//!
+//! The bound Link supplies graph, type and property constraints. During
+//! traversal, hops below the minimum defer the property test.
 
 use super::component::Link;
+use super::concept::LinkContent;
 use super::object::LinkRecord;
-use crate::collections::dataframe::pl::PolarsResult;
-use crate::collections::dataset::base_frame::gql_ir::NodePattern;
+use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
+use crate::collections::dataset::base_frame::gql_ir::{Direction, NodePattern};
+use crate::collections::dataset::base_frame::{RecordGround, RecordJudgment, RecordScope};
+use crate::collections::dataset::core::frame::{Concept, Judgment};
+
+impl<'s, 'p> Judgment<'s, 'p> for Link {
+    type Subject = &'s LinkRecord;
+    type Predicate = &'p Link;
+    type Standing = RecordJudgment<'s, (&'s LinkRecord, Direction)>;
+    type Error = PolarsError;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        Ok(RecordJudgment {
+            record: (subject, predicate.direction()),
+            scope: RecordScope {
+                graph: subject.namespace(),
+                row: subject.row(),
+            },
+            ground: predicate.conceive().match_ground(subject)?,
+        })
+    }
+}
 
 impl Link {
     /// Apply a node's identity, label and property expressions before pattern
@@ -21,27 +48,34 @@ impl Link {
         ))
     }
     pub fn matches_record(&self, record: &LinkRecord) -> PolarsResult<bool> {
-        self.matches_constraints(record, true)
+        Ok(Self::judge(record, self)?.holds())
     }
-    pub(super) fn matches_constraints(
-        &self,
-        record: &LinkRecord,
-        properties: bool,
-    ) -> PolarsResult<bool> {
-        if self
-            .graph()
-            .is_some_and(|graph| graph != record.namespace())
-            || (!self.types().is_empty()
-                && !record
-                    .kind()
-                    .or(self.link_type())
-                    .is_some_and(|kind| self.types().iter().any(|t| t == kind)))
+}
+
+impl LinkContent<'_> {
+    /// Intermediate hops check graph and type before properties apply.
+    pub(super) fn mismatch(&self, record: &LinkRecord) -> Option<RecordGround> {
+        if self.graph.is_some_and(|graph| graph != record.namespace()) {
+            return Some(RecordGround::GraphMismatch);
+        }
+        if !self.types.is_empty()
+            && !record
+                .kind()
+                .or(self.types.first().map(String::as_str))
+                .is_some_and(|kind| self.types.iter().any(|t| t == kind))
         {
-            return Ok(false);
+            return Some(RecordGround::LinkTypeMismatch);
         }
-        if !properties {
-            return Ok(true);
+        None
+    }
+
+    fn match_ground(&self, record: &LinkRecord) -> PolarsResult<RecordGround> {
+        if let Some(mismatch) = self.mismatch(record) {
+            return Ok(mismatch);
         }
-        record.matches_properties(self.constraints())
+        if !record.matches_properties(self.properties)? {
+            return Ok(RecordGround::LinkPropertyMismatch);
+        }
+        Ok(RecordGround::Matched)
     }
 }

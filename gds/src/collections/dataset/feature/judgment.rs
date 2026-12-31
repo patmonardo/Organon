@@ -1,11 +1,42 @@
-//! A Feature becomes a proposed judgment when we say what it is about.
-//! The author can supply a partial structural mark. The Model's Form
-//! discriminates that mark. Plan decides its standing among other judgments.
+//! Which rows witness the named Feature in this stage?
+//!
+//! The stage fixes the rows. Plan supplies the warrant. A disagreement
+//! or conflict prevents reflection. A missing mark leaves a row open.
 
 use super::{FeatStruct, Feature, FeatureEntry, MediatorProvenance};
+use crate::collections::dataset::core::frame::{Grounded, Judgment};
 use crate::collections::dataset::meta_frame::MetaFrameMaterialization;
-use crate::collections::dataset::model::{FormationError, Meaning, MeaningSchema, TypedFormation};
-use crate::collections::dataset::plan::JudgmentWarrant;
+use crate::collections::dataset::model::{
+    FormationError, Meaning, MeaningSchema, Model, TypedFormation,
+};
+use crate::collections::dataset::plan::{JudgmentWarrant, Plan, RowScope};
+
+impl<'s, 'p> Judgment<'s, 'p> for Feature {
+    type Subject = &'s MetaFrameMaterialization;
+    type Predicate = &'p str;
+    type Standing = FeatureReflection<'s>;
+    type Error = String;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        subject.reflect_feature(predicate)
+    }
+}
+
+impl<'a> Grounded<'a> for FeatureReflection<'_> {
+    type Scope = RowScope<'a>;
+    type Ground = &'a JudgmentWarrant<'a>;
+
+    fn scope(&'a self) -> Self::Scope {
+        self.warrant.scope()
+    }
+
+    fn ground(&'a self) -> Self::Ground {
+        &self.warrant
+    }
+}
 
 /// Whether the Model requires the structural constraint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -101,7 +132,8 @@ pub(crate) fn discriminate<'a>(
     name: &str,
     mark: Option<&'a FeatStruct>,
 ) -> Result<TypedFormation<'a>, FormationError> {
-    form.discriminate(mark.ok_or_else(|| FormationError::MissingMark(name.into()))?)
+    let mark = mark.ok_or_else(|| FormationError::MissingMark(name.into()))?;
+    Model::judge(mark, form)
 }
 
 /// Judgment of Reflection over the rows of one appearance. The predicate
@@ -110,15 +142,23 @@ pub(crate) fn discriminate<'a>(
 #[derive(Debug)]
 pub struct FeatureReflection<'a> {
     pub warrant: JudgmentWarrant<'a>,
-    rows: Vec<Option<bool>>,
+    pub(super) rows: Vec<Option<bool>>,
 }
 
 impl MetaFrameMaterialization {
     /// Read a checked row Feature. A refused, unevaluated or disputed
     /// predicate cannot silently supply witnesses for a broader judgment.
     pub fn reflect_feature(&self, name: &str) -> Result<FeatureReflection<'_>, String> {
-        let warrant = self.judgment_warrant(name)?;
+        FeatureReflection::from_warrant(Plan::judge(self, name)?)
+    }
+}
+
+impl<'a> FeatureReflection<'a> {
+    /// Plan can supply an existing warrant without repeating the judgment.
+    pub(crate) fn from_warrant(warrant: JudgmentWarrant<'a>) -> Result<Self, String> {
+        let stage = warrant.materialization.ok_or("no appearance for this warrant")?;
         let judgment = warrant.judgment;
+        let name = &judgment.feature;
         let evaluation = judgment.evaluation.as_ref().map_err(Clone::clone)?;
         if let Some(disagreement) = evaluation.disagreements.first() {
             return Err(disagreement.ground.clone());
@@ -132,7 +172,7 @@ impl MetaFrameMaterialization {
             return Err(format!("the Form does not license a sort on `{attribute}`"));
         };
         let domain = form.taxonomy().ok_or("missing taxonomy")?.cases(limit);
-        let df = self.appearance().table().dataframe();
+        let df = stage.appearance().table().dataframe();
         let truth = df
             .column(name)
             .and_then(|c| c.bool())
@@ -272,14 +312,37 @@ mod tests {
         let tags = [Some("Noun"), Some("Verb")];
         let preview = stage(&tags, EvalMode::Preview);
         let view = preview.reflect_feature("is_noun").unwrap();
-        assert_eq!(view.warrant.mode, EvalMode::Preview);
+        assert_eq!(view.scope().mode, EvalMode::Preview);
+        assert_eq!(view.scope().stage.unwrap().rows, 1);
+        assert_eq!(view.ground().judgment.feature, "is_noun");
         assert_eq!(view.universal(), Some(true));
         assert_eq!(view.particular(), Some(false));
         let full = stage(&tags, EvalMode::Fit);
-        assert_eq!(
-            full.reflect_feature("is_noun").unwrap().universal(),
-            Some(false)
-        );
+        let fit = Feature::judge(&full, "is_noun").unwrap();
+        assert_eq!(fit.scope().mode, EvalMode::Fit);
+        assert_eq!(fit.scope().stage.unwrap().rows, 2);
+        assert_eq!(fit.universal(), Some(false));
+        use crate::collections::dataset::{SetOperation, Syllogism};
+        assert!(Feature::infer(view, (SetOperation::Union, fit)).is_err());
+    }
+
+    #[test]
+    fn a_detached_report_keeps_the_evaluation_without_inventing_its_source() {
+        let stage = stage(&[Some("Noun"), Some("Verb")], EvalMode::Fit);
+        let live = Feature::judge(&stage, "is_noun").unwrap();
+        let scope = live.scope();
+        assert_eq!(scope.feature.unwrap().added_columns(), ["is_noun"]);
+        assert!(scope.plan.unwrap().steps.is_empty());
+
+        let report = stage.judgments();
+        let warrant = report
+            .warrant(scope.model, scope.form, "is_noun", scope.mode)
+            .unwrap();
+        assert_eq!(warrant.judgment, live.ground().judgment);
+        let detached = warrant.scope();
+        assert!(detached.feature.is_none());
+        assert!(detached.plan.is_none());
+        assert!(detached.stage.is_none());
     }
 
     #[test]
@@ -296,10 +359,27 @@ mod tests {
             .build_base()
             .unwrap();
         let appearance = inverted.process(&input).unwrap();
-        assert!(appearance
-            .reflect_feature("inverted")
-            .unwrap_err()
-            .contains("row 0"));
-        assert!(appearance.reflect_feature("absent").is_err());
+        let warrant = Plan::judge(&appearance, "inverted").unwrap();
+        let evaluation = warrant.ground().judgment.evaluation.as_ref().unwrap();
+        assert_eq!(evaluation.disagreements.len(), 1);
+        let proposal = warrant.scope().feature.expect("authored Feature");
+        assert_eq!(proposal.name, Some("inverted"));
+        // The expression negates the provider's column. Its mark still
+        // asserts the original sort of the source attribute.
+        assert_eq!(proposal.read_columns(), ["noun"]);
+        let provider = Plan::judge(&appearance, "noun").unwrap();
+        assert_eq!(provider.scope().feature.unwrap().read_columns(), ["tag"]);
+        let (attribute, sort) = warrant.judgment.tests.as_ref().unwrap();
+        assert_eq!((attribute.as_str(), sort.as_str()), ("tag", "Noun"));
+        let dispute = &evaluation.disagreements[0];
+        assert_eq!((dispute.row, dispute.value.as_str()), (0, "Verb"));
+        assert!(dispute.column_says);
+        assert!(!dispute.form_says);
+        assert_eq!(
+            Feature::judge(&appearance, "inverted").unwrap_err(),
+            dispute.ground
+        );
+        assert!(Plan::judge(&appearance, "absent").is_err());
+        assert!(Feature::judge(&appearance, "absent").is_err());
     }
 }

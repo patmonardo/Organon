@@ -103,11 +103,14 @@ mod tests {
     #[test]
     fn a_layer_is_read_as_the_valuation_of_its_form() {
         let form = form();
-        let valuation = tagged(&form).layer_valuation(&form).expect("valuation");
+        use crate::collections::dataset::{Grounded, Judgment};
+        let valuation = Corpus::judge(&tagged(&form), &form).expect("valuation");
+        assert_eq!(valuation.scope(), &form);
+        let ground = valuation.ground();
 
         // Five tokens are in the tagset. `purrs` came back `UNK`, which the tagset does not have.
-        assert_eq!(valuation.accepted().row_count(), 5);
-        assert_eq!(valuation.refused().row_count(), 1);
+        assert_eq!(ground.accepted.row_count(), 5);
+        assert_eq!(ground.refused.row_count(), 1);
         assert_eq!(column(valuation.refused(), "value"), ["UNK"]);
         assert_eq!(
             column(valuation.refused(), "ground"),
@@ -123,6 +126,13 @@ mod tests {
             }]
         );
         assert!(!valuation.is_clean());
+        use crate::collections::dataset::Syllogism;
+        let nouns = Corpus::infer(valuation, "N").unwrap();
+        assert!(*nouns.conclusion());
+        assert_eq!(nouns.premise().ground().refused.row_count(), 1);
+        let plural = Corpus::infer(nouns.into_parts().0, "NNS").unwrap();
+        assert!(!plural.conclusion());
+        assert!(Corpus::infer(plural.into_parts().0, "UNK").is_err());
     }
 
     #[test]

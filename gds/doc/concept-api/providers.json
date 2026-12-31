@@ -1,0 +1,19 @@
+{
+  "facade": "collections",
+  "user": {"username": "study"},
+  "databaseId": "demo",
+  "op": "feature.collect",
+  "program": {
+    "moment": "syllogism", "table": "dependencies",
+    "input": {
+      "columns": [
+        {"name":"node", "dtype":"str", "values":["is_proper","is_common","is_noun","is_noun"]},
+        {"name":"above", "dtype":"str", "values":[null,null,"is_proper","is_common"]}
+      ],
+      "steps": [
+        {"op":"filter", "predicate":{"column":"node","ops":[{"op":"eq","value":"is_noun"}]}},
+        {"op":"select", "expressions":[{"column":"above","ops":[]}]}
+      ]
+    }
+  }
+}

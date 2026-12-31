@@ -1,32 +1,93 @@
-//! Plan analyzes judgments after the Base plan executes.
+//! What warrants or disputes the named row judgment in this stage?
 //!
-//! Plan controls Feature execution, inference and download.
-//! MetaFrame retains the resulting judgment report.
-//!
-//! A Feature whose mark is [`Subject::Row`] is a *test* applied to each row ("this row's kind is a mammal").
-//! This reports, for each such Feature: whether the Model could admit it (with the ground if not), and, if it
-//! appeared, how its column agrees with the Form's reading of its sentence over the rows of the appearance. And it
-//! reports **conflicts**: two judgments whose sentences cannot both hold of one row (`[kind=mammal]` and
-//! `[kind=fish]`) that are both true of the same row, with the row and a ground.
-//!
-//! Provisional (see `doc/JUDGMENT-SUBJECT-AND-SCOPE.md`). Rows are positions in the appearance *after the Plan*,
-//! not stable row identities, and the attribute the sentence tests must still be a column of the appearance.
-//! The sentence is read as one attribute test, `[attribute='sort']`; any other mark is reported as not evaluable.
+//! The warrant preserves admission, observed agreement and conflicts,
+//! even when the Feature cannot supply witnesses. Row positions belong
+//! to the appearance after this Plan. Evaluation requires a single
+//! attribute test and the tested column to remain in the appearance.
+//! See `doc/JUDGMENT-SUBJECT-AND-SCOPE.md`.
 
-mod necessity;
-pub use necessity::{HypotheticalJudgment, PlanNecessity, SortDivision};
-
+use super::{Admission, EvalMode, Plan, PlanContent, PlanResult, RefusalReason};
 use crate::collections::dataframe::pl::DataFrame;
-use crate::collections::dataset::feature::{format_featstruct, FeatStruct, Subject};
-use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};
-use crate::collections::dataset::plan::prep::ModelEssence;
-
+use crate::collections::dataset::core::frame::{Concept, Grounded, Judgment};
+use crate::collections::dataset::feature::{
+    concept::FeatureContent, format_featstruct, FeatStruct, Subject,
+};
+use crate::collections::dataset::meta_frame::{MetaFrame, MetaFrameMaterialization, StageRecord};
 use crate::collections::dataset::model::seed::{
     check_seed, hidden_by_plan, one_test, verdict, SeedCheck, SeedReadError,
 };
+use crate::collections::dataset::model::{unify_under, MeaningSchema, ModelSpec, SeedForce};
+use crate::collections::dataset::plan::prep::ModelEssence;
 use crate::collections::dataset::Dataset;
 
-use super::{Admission, EvalMode, PlanResult, RefusalReason};
+impl<'s, 'p> Judgment<'s, 'p> for Plan {
+    type Subject = &'s MetaFrameMaterialization;
+    type Predicate = &'p str;
+    type Standing = JudgmentWarrant<'s>;
+    type Error = String;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        subject.judgment_warrant(predicate)
+    }
+}
+
+impl<'a> Grounded<'a> for JudgmentWarrant<'_> {
+    type Scope = RowScope<'a>;
+    type Ground = WarrantGround<'a>;
+
+    fn scope(&'a self) -> Self::Scope {
+        RowScope {
+            stage: self.stage,
+            plan: self.frame.map(|frame| frame.plan().conceive()),
+            feature: self
+                .frame
+                .and_then(|frame| frame.judgment(&self.judgment.feature))
+                .map(|proposal| proposal.feature.conceive()),
+            model: self.model,
+            form: self.form,
+            mode: self.mode,
+        }
+    }
+
+    fn ground(&'a self) -> Self::Ground {
+        WarrantGround {
+            judgment: self.judgment,
+            conflicts: &self.conflicts,
+            model_standing: self.model_standing,
+            seed: self.seed,
+            tension: self.tension,
+        }
+    }
+}
+
+/// The Model and Form in force when the Plan observed these rows.
+#[derive(Debug, Clone, Copy)]
+pub struct RowScope<'a> {
+    /// A detached report has no stage from which to recover row positions.
+    pub stage: Option<&'a StageRecord>,
+    /// Only the materialization can identify the authored Plan and Feature.
+    pub plan: Option<PlanContent<'a>>,
+    pub feature: Option<FeatureContent<'a>>,
+    pub model: &'a ModelSpec,
+    pub form: Option<&'a MeaningSchema>,
+    pub mode: EvalMode,
+}
+
+/// A row judgment can be well formed and still disagree with the column.
+#[derive(Debug)]
+pub struct WarrantGround<'a> {
+    pub judgment: &'a JudgmentEvaluation,
+    pub conflicts: &'a [&'a JudgmentConflict],
+    pub model_standing: ModelStanding,
+    pub seed: Option<&'a SeedStanding>,
+    pub tension: Option<&'a ModelTension>,
+}
+
+mod necessity;
+pub use necessity::{HypotheticalJudgment, PlanNecessity, SortDivision};
 
 /// Whether the Model admitted the judgment.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -172,8 +233,11 @@ pub struct JudgmentReport {
 
 /// The existing grounds for one row judgment in a materialized stage.
 /// Admission, observed agreement, and the Model's own standing remain distinct.
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct JudgmentWarrant<'a> {
+    pub(crate) materialization: Option<&'a MetaFrameMaterialization>,
+    pub frame: Option<&'a MetaFrame>,
+    pub stage: Option<&'a StageRecord>,
     pub model: &'a ModelSpec,
     pub form: Option<&'a MeaningSchema>,
     pub mode: EvalMode,
@@ -205,6 +269,9 @@ impl JudgmentReport {
             .filter(|conflict| conflict.left == feature || conflict.right == feature)
             .collect();
         Ok(JudgmentWarrant {
+            materialization: None,
+            frame: None,
+            stage: None,
             model,
             form,
             mode,

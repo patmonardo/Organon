@@ -35,9 +35,32 @@ use crate::collections::dataset::core::taxonomy::{
 use crate::collections::dataset::feature::role::Provenance;
 use crate::collections::dataset::model::{Meaning, MeaningSchema};
 
+use super::{Corpus, CorpusSpec};
 use crate::collections::dataframe::pl::PolarsError;
-use crate::collections::dataset::core::frame::FrameError;
+use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::frame::{Concept, FrameError};
 use crate::collections::dataset::core::graph::DagFrameError;
+
+impl Concept for Corpus {
+    type Driver = super::CorpusFrames;
+    type Content<'a> = CorpusContent<'a>;
+
+    fn conceive(&self) -> Self::Content<'_> {
+        CorpusContent {
+            spec: self.spec(),
+            documents: self.documents(),
+            annotations: self.annotations(),
+        }
+    }
+}
+
+/// Document and annotation domains available to a LayerForm.
+#[derive(Clone, Copy)]
+pub struct CorpusContent<'a> {
+    pub spec: &'a CorpusSpec,
+    pub documents: &'a BaseFrame,
+    pub annotations: &'a BaseFrame,
+}
 
 /// The attribute a layer's values are held under in its Form, and the column of a layer's
 /// Valuation frame.

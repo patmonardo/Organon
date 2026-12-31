@@ -46,7 +46,7 @@ button[aria-pressed=true] { background:var(--teal); color:white; border-color:va
 .axes small { width:82px; font-size:11px }
 .axis { display:flex; flex-wrap:wrap; gap:6px }
 .axis b { color:var(--teal); text-decoration:underline; text-underline-offset:3px }
-#whole, #reset { padding:4px 9px; font-size:.83rem }
+#whole, #reset, [data-copy] { padding:4px 9px; font-size:.83rem }
 .tabs { display:grid; grid-template-columns:1.32fr 1fr 1fr; gap:5px; margin-top:10px }
 #questions { list-style:none; padding:0; margin:10px 0 }
 #questions li { display:grid; grid-template-columns:3em 1fr; gap:6px; align-items:baseline; padding:5px 0; border-bottom:1px solid var(--line); font-size:.93rem }
@@ -102,6 +102,7 @@ footer { margin-top:26px; padding-top:14px; border-top:1px solid var(--line); co
 <h1>The sphere of the Component</h1>
 <p>Three Frames form the sphere of Oculus. Three Components form the sphere of each Frame.
 The three moments of a Component’s Concept form its sphere. Choose a Component to explore those moments or <a href="#study">follow the example</a>.</p>
+<aside>This page shows saved Kernel declarations and a worked example. Clicking changes the view. To run Rust, copy a command into a terminal at the Organon root. <a href="README.md#run-the-example-yourself">Build instructions</a></aside>
 <div class="layout">
 <div>
 <div class="kicker">01 &nbsp; Frame × Component</div>
@@ -127,15 +128,19 @@ The three moments of a Component’s Concept form its sphere. Choose a Component
 <small>Object Frames to consult</small>
 <div id="tables"></div>
 </div>
-<pre id="call"></pre>
-<details><summary>Inspect the Direct Collect response</summary><pre id="reply"></pre></details>
-<aside>These declarations come from the Rust Kernel. They identify the tables that can answer a question. A particular answer needs evidence.</aside>
+<div class="between"><small>Query this declaration</small><button type="button" data-copy="cli">Copy terminal command</button></div>
+<pre id="cli"></pre>
+<details><summary>Equivalent TypeScript call</summary><pre id="call"></pre></details>
+<details><summary>Inspect the saved declaration</summary><pre id="reply"></pre></details>
+<aside>This command asks the Kernel which tables to consult. <a href="#run-plan">Run the Plan</a> to see the judgments on the four words.</aside>
 </div>
 </div>
 <section id="study">
 <div class="between"><span class="kicker">03 &nbsp; Worked example &nbsp; / &nbsp; Model, Feature and Plan</span><button type="button" id="reset">Return to Feature</button></div>
 <h2 id="sentence"><button type="button" id="person" aria-pressed="true">Rose</button> picked a <button type="button" id="flower" aria-pressed="false">rose</button>.</h2>
 <p>Select either occurrence. The first word names a person. The last refers to a flower. What warrants calling each a noun?</p>
+<div class="between" id="run-plan"><small>Run Model, Feature and Plan in Rust</small><button type="button" data-copy="rust">Copy terminal command</button></div>
+<pre id="rust">./target/debug/examples/dataset_mf_marks</pre>
 <div class="evidence">
 <div>
 <table>
@@ -190,16 +195,20 @@ The three moments of a Component’s Concept form its sphere. Choose a Component
 <aside>Try the converse. Is every noun a proper noun? The last word supplies a counterexample. In this sentence, <code>Noun − ProperNoun</code> picks out the flower.</aside>
 </div>
 </div>
-<details><summary>Inspect the two providers with Direct Collect</summary>
-<p>Copy this request into <code>tsjson_cli</code>. It selects the providers of <code>is_noun</code> from the supplied dependency rows. The separate Plan inferences are shown in the table above.</p>
-<pre id="input"></pre>
-<p>The returned <code>data.data.rows</code> contains <code>[{"above":"is_proper"},{"above":"is_common"}]</code>.</p>
-</details>
+<h3>Which Features supply <code>is_noun</code>?</h3>
+<p>This separate Direct Collect query filters four dependency rows supplied in <a href="providers.json">providers.json</a>. It shows which Features the union uses. The Rust example above checks the Plan inferences.</p>
+<div class="between"><small>Query the supplied rows</small><button type="button" data-copy="providers">Copy terminal command</button></div>
+<pre id="providers">./target/debug/tsjson_cli &lt; gds/doc/concept-api/providers.json | jq '.data.data.rows'</pre>
+<details><summary>Inspect the JSON request</summary><pre id="input"></pre></details>
+<p>Expected rows &nbsp; <code>[{"above":"is_proper"},{"above":"is_common"}]</code></p>
 </section>
-<footer>Offline study · Declarations captured from Direct Collect · Evidence from <a href="../../examples/dataset_mf_marks.rs">dataset_mf_marks.rs</a> · <a href="README.md">Read the API guide</a></footer>
+<footer>Saved Direct Collect declarations · <a href="../../examples/dataset_mf_marks.rs">Rust example</a> · <a href="README.md">Read the API guide</a></footer>
 </main>
 <script id="example" type="application/json">
 {
+  "facade": "collections",
+  "user": {"username": "study"},
+  "databaseId": "demo",
   "op": "feature.collect",
   "program": {
     "moment": "syllogism", "table": "dependencies",
@@ -234,8 +243,27 @@ const byId = id => document.getElementById(id);
 const cells = JSON.parse(byId('declarations').textContent);
 const feature = cells.find(c => c.name === 'feature');
 const title = text => text === 'concept' ? 'Concept as such' : text[0].toUpperCase() + text.slice(1);
-const scope = { facade:'collections', user:{username:'study'}, databaseId:'demo' };
-byId('input').textContent = JSON.stringify({...scope, ...JSON.parse(byId('example').textContent)}, null, 2);
+const {facade, user, databaseId} = JSON.parse(byId('example').textContent);
+byId('input').textContent = byId('example').textContent.trim();
+for (const button of document.querySelectorAll('[data-copy]')) {
+  const source = byId(button.dataset.copy);
+  button.setAttribute('aria-live', 'polite');
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      // Local file viewers may block clipboard access.
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Selected · Press Ctrl+C or ⌘C';
+    }
+    setTimeout(() => { button.textContent = 'Copy terminal command'; }, 3000);
+  };
+}
 
 let person = true;
 function readFeature() {
@@ -399,6 +427,10 @@ function render() {
     return code;
   }));
   const program = local ? '{ moment: "' + selected + '" }' : '{}';
+  const request = {facade, user, databaseId, op: cell.name + '.collect', program: local ? {moment: local.name} : {}};
+  const quoted = JSON.stringify(request).replaceAll("'", "'\\''");
+  byId('cli').textContent = "./target/debug/tsjson_cli '" + quoted + "' | jq '.data'";
+  document.querySelector('[data-copy="cli"]').textContent = 'Copy terminal command';
   byId('call').textContent = 'await agent.collections\n  .' + cell.frame.toLowerCase() + '.' + cell.name +
     '.collect({\n    ...scope, program: ' + program + '\n  })';
   byId('reply').textContent = JSON.stringify(local ? {...cell, moments:[local], tables} : cell, null, 2);

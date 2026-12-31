@@ -1,6 +1,11 @@
-//! Judge modules, Structures and closed sentences against their grounds.
+//! Which Language modules does the evidence in this Corpus admit?
+//!
+//! Admission checks the modules in order against the current Corpus.
+//! The result keeps the admitted Logic and the grounds of refusal.
 
-use super::{Logic, LogicAdmission};
+use super::{Logic, LogicAdmission, LogicSpec, ModuleRefusal};
+use crate::collections::dataset::core::frame::{Concept, Grounded, Judgment};
+use crate::collections::dataset::core::graph::Graph;
 use crate::collections::dataset::corpus::{Corpus, CorpusError};
 use crate::collections::dataset::language::{Language, Structure, UnaryInterpretation};
 use crate::collections::dataset::model::{unify_under, Inappropriate, MeaningSchema};
@@ -8,6 +13,42 @@ use crate::ml::nlp::sem::{
     evaluate::{Assignment, EvalError},
     logic::{parse, Expression, Variable as LogicVariable},
 };
+
+impl<'s, 'p> Judgment<'s, 'p> for Logic {
+    type Subject = &'s Language;
+    type Predicate = &'p Corpus;
+    type Standing = LogicAdmission;
+    type Error = CorpusError;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        Self::evaluate(predicate, subject)
+    }
+}
+
+impl<'a> Grounded<'a> for LogicAdmission {
+    type Scope = &'a LogicSpec;
+    type Ground = AdmissionGround<'a>;
+
+    fn scope(&'a self) -> Self::Scope {
+        self.logic.conceive().spec
+    }
+
+    fn ground(&'a self) -> Self::Ground {
+        AdmissionGround {
+            dependencies: self.logic.conceive().dependencies,
+            refused: &self.refused,
+        }
+    }
+}
+
+/// The providers for admitted modules and the reason for each refusal.
+pub struct AdmissionGround<'a> {
+    pub dependencies: &'a Graph<String>,
+    pub refused: &'a [ModuleRefusal],
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum StructureRefusal {
@@ -74,7 +115,7 @@ impl Logic {
 
     /// Judge a submitted Language against the evidence of this Corpus.
     pub fn evaluate(corpus: &Corpus, language: &Language) -> Result<LogicAdmission, CorpusError> {
-        Self::admit_all(language.modules().to_vec(), Some(corpus))
+        Self::admit_all(language.conceive().modules.to_vec(), Some(corpus))
     }
 }
 

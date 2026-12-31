@@ -1,10 +1,27 @@
 //! Interpret a witnessed judgment or pass it on as a Language module.
 
-use super::{CorpusSelection, FeatureJudgment, LanguageModule, Structure};
+use super::{CorpusSelection, FeatureJudgment, Language, LanguageModule, Structure};
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
+use crate::collections::dataset::logic::Logic;
 use crate::ml::nlp::sem::{
-    evaluate::{Denotation, Model, Valuation},
+    evaluate::{Denotation, EvalError, Model, Valuation},
     logic::{parse, Expression},
 };
+
+impl<'s, 'p> Syllogism<'s, 'p> for Language {
+    type Mediation = &'p str;
+    type Conclusion = bool;
+    type InferenceError = EvalError;
+
+    /// Does this closed sentence follow in the witnessed interpretation?
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let conclusion = Logic::satisfies_unary(&premise, mediation)?;
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 /// A unary predicate interpreted over the Documents witnessed by a Structure.
 /// The borrowed judgment and selection retain the grounds of the interpretation.

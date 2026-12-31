@@ -1,9 +1,28 @@
 //! Derive a subsort conclusion or attempt a proof from a reading of a layer.
 
 use super::{Calculus, ConsequenceError, FirstOrder, Formula, Logic, ProofTrace};
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::language::{FeatureJudgment, LanguageModule};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+
+impl<'s, 'p> Syllogism<'s, 'p> for Logic {
+    type Mediation = &'p str;
+    type Conclusion = BTreeSet<String>;
+    type InferenceError = String;
+
+    /// Infer the direct and transitive providers required by an admitted module.
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        if premise.logic.module(mediation).is_none() {
+            return Err(format!("module `{mediation}` is not admitted"));
+        }
+        let conclusion = premise.logic.upstream(mediation);
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 impl Logic {
     /// Carry an admitted row judgment through one taxonomic subsumption.

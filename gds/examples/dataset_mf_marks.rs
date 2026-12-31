@@ -1,8 +1,9 @@
 //! Model, Feature and Plan as three forms of Judgment in “Rose picked a rose.”
 //! Run with cargo run --locked -p gds --example dataset_mf_marks
 use gds::collections::dataset::{
-    core::taxonomy::Taxonomy, format_featstruct, FeatureFrames, InfiniteJudgment,
-    JudgmentOfExistence, MeaningSchema, Model, Plan, Rows, SetOperation, Table,
+    core::taxonomy::Taxonomy, format_featstruct, Concept, Feature, FeatureFrames, Grounded,
+    InfiniteJudgment, Judgment, JudgmentOfExistence, MeaningSchema, Model, Plan, Rows,
+    SetOperation, Syllogism, Table,
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -68,14 +69,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     // Feature · Concept as such. What can this operation determine?
     let predicate = as_proper.as_feature("is_proper");
-    assert_eq!(predicate.feature.read_columns(), ["tag"]);
-    assert_eq!(predicate.feature.added_columns(), ["is_proper"]);
+    let proposal = predicate.feature.conceive();
+    assert_eq!(proposal.read_columns(), ["tag"]);
+    assert_eq!(proposal.added_columns(), ["is_proper"]);
 
-    // Feature · Judgment. What does a positive result say about this occurrence?
-    let mark = predicate.discriminate(&form)?;
-    assert_eq!(as_proper.mark(), mark.mark());
+    // The Feature must carry the same mark that the Model licensed.
+    let model = proper.conceive();
+    let mark = Model::judge(
+        model.mark.ok_or("missing sort mark")?,
+        model.form.ok_or("missing Form")?,
+    )?;
+    assert_eq!(mark.scope(), &form);
+    assert_eq!(predicate.featstruct.as_ref(), Some(mark.ground()));
 
-    // Feature · Syllogism. A judgment can supply a further determination.
+    let sorts = Model::infer(mark, "tag")?;
+    assert_eq!(
+        sorts.conclusion(),
+        &["ProperNoun".into(), "Noun".into(), "Word".into()].into()
+    );
+
+    // Author the operation before seeing any rows.
     // The union computes an answer. Its mark lets the Form check that answer.
     let either = proper
         .combine(SetOperation::Union, &common, "is_noun")?
@@ -89,8 +102,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let frame = either.as_model("grammar", plan)?;
     let stage = frame.process(&tokens)?;
     for name in ["is_proper", "is_common", "is_noun"] {
-        let warrant = stage.judgment_warrant(name)?;
+        let warrant = Plan::judge(&stage, name)?;
         let evidence = warrant
+            .ground()
             .judgment
             .evaluation
             .as_ref()
@@ -98,11 +112,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert!(evidence.disagreements.is_empty());
     }
     // Judgment of Reflection. Keep the mark fixed, vary the subject.
-    let names = stage.reflect_feature("is_proper")?;
+    let names = Feature::judge(&stage, "is_proper")?;
+    let scope = names.scope();
+    assert_eq!(scope.mode, stage.mode());
+    let applied = scope.feature.ok_or("missing Feature in this stage")?;
+    assert_eq!(applied.name, proposal.name);
+    assert_eq!(applied.read_columns(), proposal.read_columns());
+    assert_eq!(scope.plan.ok_or("missing Plan")?.steps.len(), 2);
+    assert_eq!(names.ground().judgment.feature, "is_proper");
     assert_eq!(names.singular(0)?, Some(true));
     assert_eq!(names.singular(3)?, Some(false));
     assert_eq!(names.particular(), Some(true));
     assert_eq!(names.universal(), Some(false));
+
+    // Synthesis retains the two judgments. Check the inferred extension
+    // against the column the authored operation actually produced.
+    let kinds = Feature::judge(&stage, "is_common")?;
+    let union = Feature::infer(names, (SetOperation::Union, kinds))?;
+    let names = union.premise();
+    assert_eq!(names.singular(3)?, Some(false));
+    let (_, kinds) = union.mediation();
+    assert_eq!(kinds.singular(3)?, Some(true));
+    assert_eq!(union.conclusion()[3], Some(true));
 
     let features = FeatureFrames::from_materialization(&stage);
     let mut providers: Vec<_> = features.dependencies.above(&"is_noun".to_owned()).collect();
@@ -111,8 +142,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Judgment of Necessity. Inspect what the current Plan actually established.
     let necessity = stage.plan_necessity();
     let rule = necessity.categorical("via_proper")?;
-    let by_name = necessity.hypothetical("via_proper")?;
-    let by_kind = necessity.hypothetical("via_common")?;
+    let via_name = Plan::infer(Plan::judge(&stage, "is_proper")?, "via_proper")?;
+    let via_kind = Plan::infer(Plan::judge(&stage, "is_common")?, "via_common")?;
+    let by_name = via_name.conclusion();
+    let by_kind = via_kind.conclusion();
     let division = necessity.disjunctive(&["via_proper", "via_common"])?;
     let repeated = necessity.disjunctive(&["via_proper", "via_proper"])?;
     assert!(division.partitions_species());
@@ -129,6 +162,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .map(|i| by_kind.conclusion(i))
         .collect::<Result<Vec<_>, _>>()?;
     assert_eq!(nouns, [true, false, false, true]);
+    assert!(union
+        .conclusion()
+        .iter()
+        .copied()
+        .eq(nouns.iter().copied().map(Some)));
     assert_eq!(via_proper, [Some(true), None, None, None]);
     assert_eq!(via_common, [None, None, None, Some(true)]);
 
@@ -218,7 +256,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         repeated.overlap, repeated.uncovered
     );
     println!("A bare {} tag leaves the species open.", division.genus);
-    println!("\nis_proper   {}", format_featstruct(mark.mark()));
+    println!(
+        "\nis_proper   {}",
+        format_featstruct(sorts.premise().mark())
+    );
     println!(
         "is_noun     {}",
         format_featstruct(frame.discriminate("is_noun")?.mark())

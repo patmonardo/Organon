@@ -1,18 +1,47 @@
-//! Judgment determines what a mark says under the Model's Form.
+//! What does this mark determine under the Model’s Form?
 //!
-//! [`MeaningSchema::check`] tests the supplied paths and their relations.
-//! [`MeaningSchema::discriminate`] retains the mark alongside the consequences
-//! of agreement in a [`TypedFormation`]. A licensed path may still be open.
-//! A separate judgment compares realized values with the Form.
+//! The Form checks the supplied paths and their relations. The resulting
+//! [`TypedFormation`] retains the original mark and what follows from it.
+//! A licensed path may still be open.
 
 use super::concept::{holds_sort, Meaning, MeaningSchema, SchemaIssue};
 use super::{seed::one_test, Model};
+use crate::collections::dataset::core::frame::{Concept, Grounded, Judgment};
 use crate::collections::dataset::core::taxonomy::Taxonomy;
-use crate::collections::dataset::feature::{FeatReentranceId, FeatStruct, FeatValue, Feature, JudgmentInput};
+use crate::collections::dataset::feature::{
+    FeatReentranceId, FeatStruct, FeatValue, Feature, JudgmentInput,
+};
 use crate::collections::dataset::meta_frame::MetaFrameError;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
+
+impl<'s, 'p: 's> Judgment<'s, 'p> for Model {
+    type Subject = &'s FeatStruct;
+    type Predicate = &'p MeaningSchema;
+    type Standing = TypedFormation<'s>;
+    type Error = FormationError;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        predicate.discriminate(subject)
+    }
+}
+
+impl<'a> Grounded<'a> for TypedFormation<'_> {
+    type Scope = &'a MeaningSchema;
+    type Ground = &'a FeatStruct;
+
+    fn scope(&'a self) -> Self::Scope {
+        self.form
+    }
+
+    fn ground(&'a self) -> Self::Ground {
+        self.mark
+    }
+}
 
 mod existence;
 pub use existence::{InfiniteJudgment, JudgmentOfExistence};
@@ -34,17 +63,18 @@ pub struct SortJudgment<'a> {
 impl Model {
     /// Read a single licensed sort mark without executing a Plan.
     pub fn sort_judgment(&self) -> Result<SortJudgment<'_>, MetaFrameError> {
-        if self.spec.id.0.is_empty() {
+        let content = self.conceive();
+        if content.spec.id.0.is_empty() {
             return Err(MetaFrameError::MissingModel);
         }
         let invalid = |reason: &str| MetaFrameError::InvalidPredicate {
-            model: self.spec.id.0.clone(),
+            model: content.spec.id.0.clone(),
             reason: reason.into(),
         };
-        let mark = self.essence.as_ref().ok_or_else(|| invalid("missing essence"))?;
+        let mark = content.mark.ok_or_else(|| invalid("missing essence"))?;
         let (attribute, sort) = one_test(mark)
             .ok_or_else(|| invalid("expected one attribute test such as [kind='cat']"))?;
-        let form = self.schema.as_ref().ok_or_else(|| invalid("missing Form"))?;
+        let form = content.form.ok_or_else(|| invalid("missing Form"))?;
         let sphere = match form.entries().get(&attribute) {
             Some(Meaning::Sort(limit)) if form.admits(mark) => limit,
             _ => return Err(invalid(&format!("the Form does not license {attribute} = {sort}"))),

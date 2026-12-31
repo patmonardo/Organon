@@ -196,6 +196,10 @@ pub struct NodeValue {
 pub type NodeRecord = NodeValue;
 
 impl NodeValue {
+    pub(super) fn column(&self) -> &NodeColumn {
+        &self.column
+    }
+
     /// Producing query evidence when resolved from a traced virtual definition.
     pub fn provenance(
         &self,

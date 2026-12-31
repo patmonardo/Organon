@@ -1,8 +1,39 @@
 //! Types, property constraints and endpoint direction delimit a Link.
 
 use super::component::Link;
+use super::hops::Hops;
 use super::object::LinkObject;
-use crate::collections::dataframe::{pl::PolarsResult, GDSExpr};
+use crate::collections::dataframe::{pl::PolarsResult, GDSExpr, GDSLazyFrame};
+use crate::collections::dataset::base_frame::gql_ir::Direction;
+use crate::collections::dataset::core::frame::Concept;
+use std::collections::BTreeMap;
+
+impl Concept for Link {
+    type Driver = Self;
+    type Content<'a> = LinkContent<'a>;
+
+    fn conceive(&self) -> Self::Content<'_> {
+        LinkContent {
+            computation: self.lazyframe(),
+            graph: self.graph(),
+            types: self.types(),
+            properties: self.constraints(),
+            direction: self.direction(),
+            hops: *self.hops(),
+        }
+    }
+}
+
+/// The deferred computation and the constraints in force for this traversal.
+#[derive(Clone, Copy)]
+pub struct LinkContent<'a> {
+    pub computation: &'a GDSLazyFrame,
+    pub graph: Option<&'a str>,
+    pub types: &'a [String],
+    pub properties: &'a BTreeMap<String, GDSExpr>,
+    pub direction: Direction,
+    pub hops: Hops,
+}
 
 impl Link {
     /// FQ Relationship.types: any listed type may match. An empty list leaves

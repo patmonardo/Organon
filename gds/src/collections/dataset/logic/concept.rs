@@ -1,7 +1,31 @@
 //! Logic declares the basis of admission and parses the formulas it receives.
 
 use super::{Formula, Logic};
+use crate::collections::dataset::core::frame::Concept;
+use crate::collections::dataset::core::graph::Graph;
+use crate::collections::dataset::language::LanguageModule;
 use crate::ml::nlp::sem::logic::LogicParser;
+
+impl Concept for Logic {
+    type Driver = super::LogicFrames;
+    type Content<'a> = LogicContent<'a>;
+
+    fn conceive(&self) -> Self::Content<'_> {
+        LogicContent {
+            spec: self.spec(),
+            modules: self.modules(),
+            dependencies: self.dag(),
+        }
+    }
+}
+
+/// The basis of this Logic and the system of modules it has admitted.
+#[derive(Clone, Copy)]
+pub struct LogicContent<'a> {
+    pub spec: &'a LogicSpec,
+    pub modules: &'a [LanguageModule],
+    pub dependencies: &'a Graph<String>,
+}
 
 /// The basis for module admission, fixed before any module is judged.
 #[derive(Debug, Clone, PartialEq, Eq)]

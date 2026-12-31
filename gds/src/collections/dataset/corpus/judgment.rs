@@ -1,4 +1,7 @@
-//! A Corpus judges annotations under a LayerForm and retains both outcomes.
+//! Which annotations does this LayerForm accept or refuse, and why?
+//!
+//! Only annotations in the named layer are considered. The valuation
+//! keeps both outcomes and the ground for each refusal.
 
 use super::component::Corpus;
 use super::concept::{LayerError, LayerForm, LAYER_VALUE};
@@ -9,10 +12,51 @@ use super::frames::{
 };
 use crate::collections::dataframe::{col, lit};
 use crate::collections::dataset::base_frame::BaseFrame;
+use crate::collections::dataset::core::frame::{Concept, Grounded, Judgment};
 use crate::collections::dataset::core::table::{Rows, Table};
 use crate::collections::dataset::core::taxonomy::Compatibility;
 use crate::collections::dataset::model::{Inappropriate, RealizedMeanings};
 use std::collections::BTreeSet;
+
+impl<'s, 'p> Judgment<'s, 'p> for Corpus {
+    type Subject = &'s Corpus;
+    type Predicate = &'p LayerForm;
+    type Standing = LayerValuation;
+    type Error = LayerError;
+
+    fn judge(
+        subject: Self::Subject,
+        predicate: Self::Predicate,
+    ) -> Result<Self::Standing, Self::Error> {
+        subject.layer_valuation(predicate)
+    }
+}
+
+impl<'a> Grounded<'a> for LayerValuation {
+    type Scope = &'a LayerForm;
+    type Ground = LayerGround<'a>;
+
+    fn scope(&'a self) -> Self::Scope {
+        self.form()
+    }
+
+    fn ground(&'a self) -> Self::Ground {
+        LayerGround {
+            accepted: self.accepted(),
+            refused: self.refused(),
+            violations: self.violations(),
+            stale: self.stale_guidelines(),
+        }
+    }
+}
+
+/// Preserve the distinction between a refused value and a stale guideline.
+pub struct LayerGround<'a> {
+    pub accepted: &'a BaseFrame,
+    pub refused: &'a BaseFrame,
+    pub violations: &'a [Inappropriate],
+    pub stale: &'a BTreeSet<String>,
+}
 
 /// A layer read as the Valuation of its Form.
 #[derive(Debug, Clone)]
@@ -80,8 +124,8 @@ impl Corpus {
     /// each value read as a sort and held to the tagset. What the Form accepts and what it
     /// refuses (with the ground) are both kept; nothing is dropped.
     pub fn layer_valuation(&self, form: &LayerForm) -> Result<LayerValuation, LayerError> {
-        let in_layer = self
-            .annotations()
+        let in_layer = self.conceive()
+            .annotations
             .filter(col(ANNOTATION_COL_LAYER).eq(lit(form.layer().to_owned())))?;
 
         let rows = Rows::of_base("corpus", "annotations", &in_layer);

@@ -14,7 +14,7 @@ use std::fmt;
 use sha2::{Digest, Sha256};
 
 use crate::collections::dataset::base_frame::{gql_ir::AstNode, source_provider::SourceArguments, BaseFrame};
-use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError};
+use crate::collections::dataset::core::frame::{ConceptDriver, ConceptFrames, FrameError, Judgment};
 use crate::collections::dataset::corpus::{
     Corpus, CorpusError, CorpusFrames, LayerError, LayerForm, DOCUMENT_COL_FILEID,
 };
@@ -105,7 +105,7 @@ pub(crate) fn replay_proof(
     if guideline != proof.guideline {
         return Ok(Replay::Stale { found: guideline });
     }
-    let reading = FirstOrder::of(&corpus.layer_valuation(form)?, proof.disjoint)?;
+    let reading = FirstOrder::of(&Corpus::judge(corpus, form)?, proof.disjoint)?;
     Ok(proof.replay(&reading)?)
 }
 
@@ -339,7 +339,7 @@ impl<BF, MF> LogicFrame<BF, MF> {
             .find(|form| form.layer() == layer)
             .ok_or_else(|| LogicFrameError::UnknownLayer(layer.to_string()))?;
         Ok(FirstOrder::of(
-            &self.corpus.layer_valuation(form)?,
+            &Corpus::judge(&self.corpus, form)?,
             disjoint,
         )?)
     }
@@ -536,7 +536,7 @@ impl<BF, MF> LogicFrame<BF, MF> {
         &mut self,
         language: Language,
     ) -> Result<&[ModuleRefusal], CorpusError> {
-        let admission = Logic::evaluate(&self.corpus, &language)?;
+        let admission = Logic::judge(&language, &self.corpus)?;
         self.language = language;
         self.logic = admission.logic;
         self.refused = admission.refused;
@@ -643,7 +643,7 @@ impl LogicFrame<BaseFrame, MetaFrame> {
     ) -> Result<Self, LogicFrameError> {
         let history = materialization.history().to_vec();
         let corpus = corpus.follow_appearance(materialization.appearance())?;
-        let admission = Logic::evaluate(&corpus, &language)?;
+        let admission = Logic::judge(&language, &corpus)?;
         Ok(Self {
             // The appearance member of the Dyad is the Base: the Dataset is the client around it.
             dyad: Dyad::new(materialization.base(), materialization.meta_frame().clone()),
@@ -745,6 +745,7 @@ mod tests {
 
     use super::*;
     use crate::collections::dataframe::{col, lit};
+    use crate::collections::dataset::core::frame::{Concept, Grounded};
     use crate::collections::dataset::core::taxonomy::Taxonomy;
     use crate::collections::dataset::corpus::ValueReading;
     use crate::collections::dataset::feature::featstruct::parse_featstruct;
@@ -905,7 +906,7 @@ mod tests {
         let selection = CorpusSelection::of(frame.corpus()).unwrap();
         assert_eq!(frame.lf_beginning(), corpus_base(frame.corpus(), &selection));
         assert_ne!(frame.lf_beginning(), selection.fingerprint());
-        assert_eq!(frame.logic().spec().corpus_id(), Some(frame.corpus().spec().id.as_str()));
+        assert_eq!(frame.logic().spec().corpus_id(), Some(frame.corpus().conceive().spec.id.as_str()));
         assert!(frame.essence().is_none());
     }
 
@@ -917,7 +918,21 @@ mod tests {
         assert_eq!(subset.feature_judgment().unwrap().values.len(), 1);
         assert!(subset.feature_judgment().unwrap().values.contains_key("doc/0"));
         assert_eq!(structure.feature_judgment().unwrap().values.len(), 2);
-        assert!(frame.admit_language(Language::from_modules(vec![subset])).unwrap().is_empty());
+        let language = Language::from_modules(vec![subset]);
+        let submitted = language.conceive();
+        assert_eq!(submitted.modules[0].id(), "first");
+        let admission = Logic::judge(&language, frame.corpus()).unwrap();
+        let admitted = admission.logic.conceive();
+        assert_eq!(admitted.modules[0].id(), submitted.modules[0].id());
+        assert_eq!(
+            admission.scope().corpus_id(),
+            Some(frame.corpus().spec().id.as_str())
+        );
+        assert_eq!(
+            admission.ground().dependencies.nodes().map(String::as_str).collect::<Vec<_>>(),
+            ["first"]
+        );
+        assert!(frame.admit_language(language).unwrap().is_empty());
         let module = frame
             .structure_from_feature("chars").map(|structure| structure.module("document-lengths").expect("realized Structure produces a module"))
             .unwrap();
@@ -995,10 +1010,13 @@ mod tests {
         .with_schema(form.build().unwrap());
         let mut frame = LogicFrame::open(corpus, meta, &PlanEnv::new(), EvalMode::Fit).unwrap();
         let target = frame.structure_from_feature("is_dog").unwrap();
-        let interpretation = target.interpret_unary("Dog").unwrap();
-        assert_eq!(interpretation.judgment().feature, "is_dog");
-        assert_eq!(interpretation.selection().documents().len(), 3);
-        assert!(Logic::satisfies_unary(&interpretation, "exists x.Dog(x)").unwrap());
+        let interpretation = Language::judge(&target, "Dog").unwrap();
+        assert_eq!(interpretation.ground().feature, "is_dog");
+        assert_eq!(interpretation.scope().documents().len(), 3);
+        use crate::collections::dataset::Syllogism;
+        let exists = Language::infer(interpretation, "exists x.Dog(x)").unwrap();
+        assert!(*exists.conclusion());
+        let interpretation = exists.into_parts().0;
         assert!(Logic::satisfies_unary(&interpretation, "exists x.-Dog(x)").unwrap());
         assert!(!Logic::satisfies_unary(&interpretation, "all x.Dog(x)").unwrap());
         assert!(Logic::satisfies_unary(&interpretation, "Dog(x)").is_err());
@@ -1013,7 +1031,7 @@ mod tests {
             None, incomplete, interpretation.selection().clone(),
         );
         assert!(matches!(
-            incomplete.interpret_unary("Dog"),
+            Language::judge(&incomplete, "Dog"),
             Err(crate::collections::dataset::language::InterpretationError::Undetermined(id))
                 if id == "doc/1"
         ));

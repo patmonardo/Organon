@@ -192,7 +192,7 @@ of an inference.
 >
 > Therefore the first word is a noun.
 
-There are two questions we can ask the Kernel about this movement.
+Follow the movement from the authored operation to the judgments it produces.
 
 **Which Features supply the next determination?** In this sentence we
 can find the nouns by taking the union of the two more specific tests.
@@ -215,6 +215,27 @@ let plan = Plan::from_var("tokens")
 let frame = either.as_model("grammar", plan)?;
 let stage = frame.process(&tokens)?;
 ```
+
+**What does synthesis preserve?** Look at the last word. The union gives
+one answer, but we can still ask which judgment supplied it. Here is the
+[Feature inference](../../src/collections/dataset/feature/syllogism.rs)
+from the [running example](../../examples/dataset_mf_marks.rs).
+
+```rust
+let names = Feature::judge(&stage, "is_proper")?;
+let kinds = Feature::judge(&stage, "is_common")?;
+let union = Feature::infer(names, (SetOperation::Union, kinds))?;
+
+assert_eq!(union.premise().singular(3)?, Some(false));
+let (_, kinds) = union.mediation();
+assert_eq!(kinds.singular(3)?, Some(true));
+assert_eq!(union.conclusion()[3], Some(true));
+```
+
+All nine Components share this [Syllogism API](../../src/collections/dataset/core/frame/syllogism.rs).
+Each takes the standing returned by its own `judge`. Feature combines two
+extensions over the same rows. Plan follows a named rule from one warrant.
+The difference matters on the last word.
 
 | Word | Given tag | `is_noun` | `via_proper` | `via_common` |
 | --- | --- | --- | --- | --- |
@@ -337,6 +358,10 @@ assert_eq!(judgment.coordinate(), "UUU");
 assert_eq!(syllogism.coordinate(), "UUM");
 ```
 
+The [Rust traits](../../src/collections/dataset/core/frame.rs) operate on live
+values. Choosing `moment: 'syllogism'` in Direct Collect selects the
+corresponding question and tables. It does not execute `infer`.
+
 On the [Agent](../../../model/src/execution/component.ts), use the same
 Component collector for all four requests. The host provides `agent` and
 `scope` with the user and database ID.
@@ -372,6 +397,9 @@ own questions.
 | --- | --- | --- |
 | A Component name | `OCULUS.cell(name)` | A cell with its owning Frame, column and row |
 | A declaration | `cell.concept()?` | Questions and schema, even without a Dataset |
+| An authored Feature | `predicate.feature.conceive()` | The operation, its inputs and its outputs |
+| A materialized stage | `Feature::judge(&stage, "is_proper")?` | A judgment over those rows with its warrant |
+| Two judgments over that same stage | `Feature::infer(names, (SetOperation::Union, kinds))?` | Both judgments, the operation and the resulting extension |
 | One supplied table | Direct Collect with `moment`, `table` and `input` | Checked inline data and the result of the requested operations |
 | A saved stage | `cell.read(&folder, stage)?` | The selected Component's checked `ConceptFrames` |
 | A saved Feature contribution | `FeatureFrames::from_frames(&frames)?` with `ConceptDriver` in scope | Feature entries, marks, admission decisions and dependencies |
@@ -392,14 +420,48 @@ Plan produced. The [Feature driver](../../src/collections/dataset/feature/frames
 preserves the mark and its dependencies. It does not serialize the executable
 expression or establish that the mark agrees with the rows.
 
-### Refresh the offline example
+### Run the example yourself
 
-The page contains a snapshot of the nine Kernel declarations. The worked
-rows illustrate the Rust example. To check the declarations against a local
-CLI, run the following from the workspace root. Omit `--check` to refresh
-the snapshot.
+The explorer works without a server. Clicking a Component selects a
+saved Direct Collect declaration. Clicking either word changes the
+illustration. To execute the code, open **Terminal → New Terminal** in VS
+Code at the Organon root. Paste the entire command and press Enter.
+
+If you need to build the executables, run this once.
 
 ```sh
-cargo build --locked -p gds --bin tsjson_cli
+cargo build --locked -p gds --bin tsjson_cli --example dataset_mf_marks
+```
+
+**Run the judgments.** The Rust example computes the results for the four
+supplied tags, checks the Plan's division and shows what fails when one
+branch is repeated.
+
+```sh
+./target/debug/examples/dataset_mf_marks
+```
+
+**Query the providers.** The shell sends [providers.json](providers.json)
+to `tsjson_cli` through standard input. This runs a filter and a projection
+on four supplied dependency rows. Expect `is_proper` and `is_common`.
+
+```sh
+./target/debug/tsjson_cli < gds/doc/concept-api/providers.json | jq '.data.data.rows'
+```
+
+**Inspect a declaration.** Choose a Component or a moment in the
+[explorer](index.html) and use **Copy terminal command**. The command sends
+one request to the CLI. Remove the pipe and everything after it to see the
+full reply or to run without `jq`. For an interactive `--session`, each
+request must fit on one line.
+
+### Verify the saved declarations
+
+This checks the nine Components, their 27 moments and the provider query
+against your local CLI. Omit `--check` to update the declarations and the
+embedded copy of the request. Run the Rust example separately to check
+the judgments.
+
+```sh
 node gds/doc/concept-api/refresh.mjs --check
 ```

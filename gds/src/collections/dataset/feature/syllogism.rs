@@ -1,14 +1,52 @@
 //! A Feature of a Feature. Each provider keeps its own subject and mark.
 //! Plan builds the dependency graph and retains the evidence for every step.
 
-use super::{FeatStruct, Feature, JudgmentInput};
+use super::{FeatStruct, Feature, FeatureReflection, JudgmentInput};
+use crate::collections::dataframe::pl::BooleanChunked;
 use crate::collections::dataframe::{col_exact, GDSExpr as Expr};
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
 use crate::collections::dataset::{
     meta_frame::{MetaFrame, MetaFrameError},
     model::{MeaningSchema, ModelSpec},
     plan::{expr_root_names, Determination, Plan},
     BaseFrame,
 };
+
+impl<'s, 'p> Syllogism<'s, 'p> for Feature {
+    type Mediation = (SetOperation, FeatureReflection<'s>);
+    type Conclusion = Vec<Option<bool>>;
+    type InferenceError = String;
+
+    /// Combine two witnessed extensions on exactly the same appearance.
+    /// Polars Boolean operations preserve the Plan's three-valued semantics.
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let (operation, other) = &mediation;
+        let left = premise
+            .warrant
+            .materialization
+            .ok_or("missing left appearance")?;
+        let right = other
+            .warrant
+            .materialization
+            .ok_or("missing right appearance")?;
+        if !std::ptr::eq(left, right) || premise.rows.len() != other.rows.len() {
+            return Err("Feature judgments belong to different appearances".into());
+        }
+        let left: BooleanChunked = premise.rows.iter().copied().collect();
+        let right: BooleanChunked = other.rows.iter().copied().collect();
+        let combined = match operation {
+            SetOperation::Intersection => left & right,
+            SetOperation::Union => left | right,
+            SetOperation::Difference => left & !right,
+            SetOperation::Symmetric => left ^ right,
+        };
+        let conclusion = combined.iter().collect();
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 /// Pointwise composition of two Boolean predicates on the same carrier.
 #[derive(Clone, Copy, Debug, serde::Deserialize)]

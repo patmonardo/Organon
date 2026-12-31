@@ -21,6 +21,8 @@ pub mod gql_ir;
 pub mod gql_match;
 mod gql_expression;
 pub mod graph_source;
+mod record_judgment;
+pub use record_judgment::{RecordGround, RecordJudgment, RecordScope};
 pub mod kg;
 pub mod rdf;
 pub mod lazy;

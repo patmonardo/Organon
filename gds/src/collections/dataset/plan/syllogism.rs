@@ -1,10 +1,40 @@
 //! A named premise can support a broader sort under the Model's taxonomy.
 //! Keep the authored inference and record its ground separately from lowering.
 
-use super::{Plan, Step};
+use super::{HypotheticalJudgment, Plan, Step};
 use crate::collections::dataframe::pl::{DataType, Scalar};
 use crate::collections::dataframe::{col, lit, when, GDSExpr as Expr};
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
+use crate::collections::dataset::feature::FeatureReflection;
 use crate::collections::dataset::{core::taxonomy::Taxonomy, node::component::Node};
+
+impl<'s, 'p> Syllogism<'s, 'p> for Plan {
+    type Mediation = &'p str;
+    type Conclusion = HypotheticalJudgment<'s>;
+    type InferenceError = String;
+
+    /// Follow this warrant through a named inference in its own Plan.
+    /// Check the recorded conclusion against the actual rows.
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let stage = premise
+            .materialization
+            .ok_or("no appearance for this warrant")?;
+        let necessity = stage.plan_necessity();
+        let rule = necessity.categorical(mediation)?;
+        if rule.premise != premise.judgment.feature {
+            return Err(format!(
+                "`{mediation}` requires `{}`, not `{}`",
+                rule.premise, premise.judgment.feature
+            ));
+        }
+        let reflection = FeatureReflection::from_warrant(premise.clone())?;
+        let conclusion = necessity.verify_conclusion(rule, reflection)?;
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 /// The ground retained when a Plan resolves one authored inference.
 #[derive(Debug, Clone, PartialEq, Eq)]

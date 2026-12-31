@@ -395,12 +395,16 @@ impl MetaFrameMaterialization {
     /// One row judgment with its admission, observed agreement, conflicts, and
     /// the Model's standing on the same stage.
     pub fn judgment_warrant(&self, feature: &str) -> Result<JudgmentWarrant<'_>, String> {
-        self.judgment_report.warrant(
+        let mut warrant = self.judgment_report.warrant(
             &self.meta_frame.essence().spec,
             self.meta_frame.schema(),
             feature,
             self.mode,
-        )
+        )?;
+        warrant.materialization = Some(self);
+        warrant.frame = Some(&self.meta_frame);
+        warrant.stage = Some(self.stage());
+        Ok(warrant)
     }
 
     pub fn meta_frame(&self) -> &MetaFrame {

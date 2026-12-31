@@ -6,12 +6,38 @@
 //! [`MeaningSchema::diff`] compares two Forms before a revision is adopted.
 
 use super::judgment::Relation;
+use super::{Model, ModelSpec, SeedForce};
+use crate::collections::dataset::core::frame::Concept;
 use crate::collections::dataset::core::taxonomy::{
     Compatibility, Taxonomy, TaxonomyDiff, TaxonomyError,
 };
+use crate::collections::dataset::feature::FeatStruct;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
+
+impl Concept for Model {
+    type Driver = super::ModelFrames;
+    type Content<'a> = ModelContent<'a>;
+
+    fn conceive(&self) -> Self::Content<'_> {
+        ModelContent {
+            spec: &self.spec,
+            form: self.schema.as_ref(),
+            mark: self.essence.as_ref(),
+            seed_force: self.seed_force,
+        }
+    }
+}
+
+/// A declared Form and the mark held under it may each be absent.
+#[derive(Clone, Copy)]
+pub struct ModelContent<'a> {
+    pub spec: &'a ModelSpec,
+    pub form: Option<&'a MeaningSchema>,
+    pub mark: Option<&'a FeatStruct>,
+    pub seed_force: SeedForce,
+}
 
 /// What a licensed attribute may hold.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

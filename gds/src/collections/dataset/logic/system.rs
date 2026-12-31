@@ -477,6 +477,9 @@ mod tests {
             admission.logic.downstream("tagger"),
             BTreeSet::from([s("parser")])
         );
+        use crate::collections::dataset::Syllogism;
+        let providers = Logic::infer(admission, "parser").unwrap();
+        assert_eq!(providers.conclusion(), &BTreeSet::from([s("tagger")]));
     }
 
     #[test]
@@ -503,6 +506,8 @@ mod tests {
 
         assert_eq!(admission.refused[0].reason, ModuleRefusalReason::Unprovided);
         assert!(admission.logic.modules().is_empty());
+        use crate::collections::dataset::Syllogism;
+        assert!(Logic::infer(admission, "parser").is_err());
     }
 
     #[test]

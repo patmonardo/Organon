@@ -9,9 +9,32 @@ use super::concept::{holds_sort, Meaning, MeaningSchema};
 use super::judgment::{
     determined_at, normalized_struct, Inappropriate, RealizedMeanings, Relation,
 };
+use super::Model;
+use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
 use crate::collections::dataset::core::taxonomy::Taxonomy;
 use crate::collections::dataset::feature::{unify_featstruct, FeatDict, FeatStruct, FeatValue};
 use std::collections::BTreeSet;
+
+impl<'s, 'p: 's> Syllogism<'s, 'p> for Model {
+    type Mediation = &'p str;
+    type Conclusion = BTreeSet<String>;
+    type InferenceError = String;
+
+    /// Which sorts follow from the determination at this licensed path?
+    fn infer(
+        premise: Self::Standing,
+        mediation: Self::Mediation,
+    ) -> Result<Synthesis<'s, 'p, Self>, Self::InferenceError> {
+        let meaning = premise
+            .at(mediation)
+            .ok_or_else(|| format!("unlicensed path `{mediation}`"))?;
+        if !matches!(meaning.licensed, Meaning::Sort(_)) {
+            return Err(format!("no sort licensed at `{mediation}`"));
+        }
+        let conclusion = meaning.sorts;
+        Ok(Synthesis::new(premise, mediation, conclusion))
+    }
+}
 
 impl MeaningSchema {
     /// The doing: apply the relations to `mark`, so meaning flows along them. Where
@@ -414,6 +437,18 @@ mod tests {
             .propagate(&mark("[left='NNP', right='NNS']"))
             .expect("appropriate");
         assert_eq!(flowed, mark("[left='NNPS', right='NNPS']"));
+
+        use crate::collections::dataset::Judgment;
+        let stated = mark("[left='NNP', right='NNS']");
+        let formed = Model::judge(&stated, &schema).unwrap();
+        let result = Model::infer(formed, "left").unwrap();
+        assert_eq!(result.premise().mark(), &stated);
+        assert_eq!(result.premise().determined(), &flowed);
+        assert_eq!(
+            result.conclusion(),
+            &["N", "NNP", "NNS", "NNPS"].map(String::from).into()
+        );
+        assert!(Model::infer(result.into_parts().0, "outside").is_err());
     }
 
     #[test]

@@ -14,7 +14,7 @@ use crate::collections::dataset::{
         graph_source::{GraphSources, LinkSource, NodeSource},
     },
     core::{
-        frame::{ConceptDriver, ConceptFrames},
+        frame::{Concept, ConceptDriver, ConceptFrames},
         table::Table,
     },
     link::{component::Link, hops::Hops, scope::LinkScope},
@@ -127,9 +127,12 @@ fn definition_view_retains_occurrences_types_hops_and_constraint_names() {
     let mut chain = Pattern::new();
     let mut start = node("repeated", None);
     start.set_property("name", lit("Ada"));
+    assert!(start.conceive().pattern.properties.contains_key("name"));
     chain.add_element(start.clone()).unwrap();
     let mut edge = link(Direction::Incoming);
     edge.set_hops(Hops { min: 2, max: -1 });
+    assert_eq!(edge.conceive().hops.min, 2);
+    assert_eq!(edge.conceive().types, ["KNOWS"]);
     chain.add_element(edge).unwrap();
     chain.add_element(start).unwrap();
     path.add_pattern(chain);
@@ -191,6 +194,10 @@ fn definition_view_handles_a_plain_plan_without_executing_it() {
         col("value").strict_cast(crate::collections::dataframe::pl::DataType::Int64),
     ]));
     let path = Path::from_link(&link);
+    let content = path.conceive();
+    assert!(content.operation.patterns().patterns().is_empty());
+    assert!(std::ptr::eq(content.plan, path.plan()));
+    assert!(link.column().is_none());
     assert!(path.collect().is_err());
     let frames = path.frames().unwrap();
     let graph = <Path as ConceptDriver>::graph_sources(&frames, "definition")
@@ -480,18 +487,22 @@ fn unbounded_hops_stop_extending_cycles_and_resume_sibling_branches() {
         assert_eq!(links, expected_links);
     }
     assert!(!path.next_match().unwrap());
-    let live = path
-        .matches_with_resolver(&mut resolver, None)
-        .unwrap()
-        .map(|row| {
-            let row = row.unwrap();
-            let super::match_operation::MatchBinding::Path(route) = &row["route"] else {
-                panic!()
-            };
-            node_ids(route).join("")
-        })
-        .collect::<Vec<_>>();
-    assert_eq!(live, ["aba", "abc", "abcd"]);
+    use crate::collections::dataset::{Grounded, Judgment};
+    let cursor = Path::judge((&mut resolver, None), &path).unwrap();
+    assert!(cursor.scope().input.is_empty());
+    assert_eq!(cursor.ground().patterns().patterns().len(), 1);
+    use crate::collections::dataset::Syllogism;
+    use super::match_operation::MatchBinding;
+    let mut cursor = cursor;
+    for expected in ["aba", "abc", "abcd"] {
+        let step = Path::infer(cursor, "route").unwrap();
+        let Some(MatchBinding::Path(route)) = step.conclusion() else {
+            panic!("missing route")
+        };
+        assert_eq!(node_ids(route).join(""), expected);
+        (cursor, _, _) = step.into_parts();
+    }
+    assert!(Path::infer(cursor, "route").unwrap().conclusion().is_none());
     let stats = resolver.source_context().stats();
     assert_eq!((stats.scans, stats.expansions), (0, 4));
 }
