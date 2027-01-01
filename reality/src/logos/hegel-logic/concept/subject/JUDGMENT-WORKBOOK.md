@@ -11,13 +11,30 @@ Authority: source-guided, distillation-assisted
 >
 > **Test in experience** — Compare a report of a house’s colour with a judgment of its suitability for habitation. Which needs a standard of adequacy?
 >
-> [Ground](judgment/existence.txt#L4-L22) · [Development](judgment/concept.txt#L347-L374) · [Part A](judgment/JUDGMENT-PART-A-WORKBOOK.md) · [Part B](judgment/JUDGMENT-PART-B-WORKBOOK.md) · [Part C](judgment/JUDGMENT-PART-C-WORKBOOK.md) · [Part D](judgment/JUDGMENT-PART-D-WORKBOOK.md)
+> [Ground](judgment/existence.txt#L4-L22) · [Development](judgment/concept.txt#L347-L374) · [Part A](judgment/JUDGMENT-PART-A-WORKBOOK.md) · [Part B](judgment/JUDGMENT-PART-B-WORKBOOK.md) · [Part C](judgment/JUDGMENT-PART-C-WORKBOOK.md) · [Part D](judgment/JUDGMENT-PART-D-WORKBOOK.md) · [Of the Concept in General](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md)
 
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `judgment/`, not a replacement for the local idea workbook, compiler workbook, or the more granular local distillation stack.
 - Read it to follow the chapter-level spine from self-diremption, through subject-predicate polarity, into the transition to syllogism.
 - Use the local `judgment/JUDGMENT-IDEA-WORKBOOK.md` and local distillations for denser analysis.
+
+Related Organon study · [The Absolute Dialectical Copula](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#the-absolute-dialectical-copula).
+Compare the [indeterminate “is”](judgment/judgment-idea.txt#L392-L403)
+with the copula [developed into ground](judgment/concept.txt#L314-L325).
+What must the genesis of the Concept exhibit to warrant the Judgment
+in [line 81 of the introduction](../concept.txt#L81)?
+
+**Some Are — and Some Are Not.** Follow the negation. At
+[126–145](judgment/reflection.txt#L126-L145) the subject *this*
+needs determination. At [149–161](judgment/reflection.txt#L149-L161)
+it becomes *these ones*. At [163–186](judgment/reflection.txt#L163-L186)
+the restriction in *some* determines the copula too. The same
+predicate holds of some and fails of others. What remains
+indeterminate? Compare [*some humans*](judgment/reflection.txt#L188-L214)
+with [the demand for a completely determined extension](judgment/reflection.txt#L216-L242).
+Our [Proto-HOL reading](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#proto-hol--one-relation-and-two-witnesses)
+keeps the sphere fixed through both judgments.
 
 ## Quick orientation
 

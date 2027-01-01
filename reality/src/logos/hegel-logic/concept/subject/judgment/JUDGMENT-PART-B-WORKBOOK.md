@@ -203,7 +203,7 @@ Span:
 
 - sourceFile: `reflection.txt`
 - lineStart: 126
-- lineEnd: 139
+- lineEnd: 136
 
 Summary:
 
@@ -224,7 +224,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [126-132] "this" not essential universal; negation framing.
+    - [126-129] The immediate “this” fails as an essential universal.
 
 - c2. id: judgm-ref-a-002-c2
   - subject: cognitive_subject
@@ -233,7 +233,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [133-139] predicate does not inhere; subject alterable.
+    - [130-134] The predicate expresses the implicit being of the subject.
 
 - c3. id: judgm-ref-a-002-c3
   - subject: cognitive_subject
@@ -242,7 +242,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [126-133] form-negation does not directly affect predicate.
+    - [130-136] Negation leaves the predicate standing. The subject needs determination.
 
 Claim ↔ key point map:
 
@@ -333,11 +333,11 @@ Span:
 
 - sourceFile: `reflection.txt`
 - lineStart: 147
-- lineEnd: 160
+- lineEnd: 161
 
 Summary:
 
-The Subject generates the particular judgment not by abstractly destroying singularity, but by actively extending it into an external plurality, formulating the new subject as "these ones" or "some singulars."
+The singular persists in the particular judgment as the basis of an extension in external reflection. The subject becomes “these ones.”
 
 Key points: (KeyPoint)
 
@@ -354,7 +354,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [147-152] non-singularity posited as particularity determined as essential singularity.
+    - [149-153] Particularity is essential singularity in the judgment of reflection.
 
 - c2. id: judgm-ref-b-001-c2
   - subject: cognitive_subject
@@ -363,7 +363,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [153-157] not abstract dissolution but extension of singular.
+    - [152-159] External reflection extends the singular and preserves the concrete existent.
 
 - c3. id: judgm-ref-b-001-c3
   - subject: cognitive_subject
@@ -372,7 +372,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [158-159] explicit subject formulation.
+    - [160-161] The subject is “these ones” or “a particular number of singulars.”
 
 Claim ↔ key point map:
 
@@ -402,18 +402,18 @@ Review outcome:
 Span:
 
 - sourceFile: `reflection.txt`
-- lineStart: 161
-- lineEnd: 212
+- lineStart: 163
+- lineEnd: 214
 
 Summary:
 
-Deploying the "some" quantification, the Subject realizes it has forced positive and negative to coincide in one operation while simultaneously anticipating a deeper universal species-content holding the "some" together.
+Some are and some are not. The negative determination of the subject also determines the copula. In “some humans” the content “humans” already anticipates the universal nature.
 
 Key points: (KeyPoint)
 
-- k1. The Subject discovers that asserting "some" positively immediately implicates a negative "some are not."
-- k2. The Subject intentionally holds both positive and negative within the same indeterminate copula.
-- k3. The Subject retroactively injects universal species-content (e.g., "humans") to give the "some" a conceptual anchor.
+- k1. “Some” contains universality yet falls short of it. In this judgment of reflection affirmation immediately implies a corresponding negation.
+- k2. The negative determination of the subject also belongs to its connection with the predicate. The particular judgment contains both sides and remains indeterminate.
+- k3. “Some” requires a content more universal than the singular Gaius. The form of the judgment itself calls for this content.
 
 Claims: (Claim)
 
@@ -424,8 +424,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [161-168] "some" has universality yet particular disproportionality.
-    - [180-184] positive/negative no longer outside each other; judgment indeterminate.
+    - [163-170] “Some” contains universality and is disproportionate to it.
+    - [175-186] “Some humans are happy” implies “some humans are not happy.” The particular judgment contains both.
 
 - c2. id: judgm-ref-b-002-c2
   - subject: cognitive_subject
@@ -434,7 +434,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.92
   - evidence:
-    - [169-173] negative determination connected to copula.
+    - [171-174] The negative determination acquired by the subject also determines the connection, the copula.
 
 - c3. id: judgm-ref-b-002-c3
   - subject: cognitive_subject
@@ -443,8 +443,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [186-191] subject contains both "some" and content like humans/animals.
-    - [198-212] added universal content and anticipated universality result.
+    - [188-199] Hegel distinguishes the form “some” from the content “humans” and rules out “some Gaiuses.”
+    - [200-214] The form requires universal content and thus anticipates the species.
 
 Claim ↔ key point map:
 
@@ -461,7 +461,7 @@ Relations: (Relation)
   - sourceKeyPointIds: [`k1`, `k3`]
   - targetClaimIds: [`judgm-ref-b-003-c1`]
   - logicalOperator: reciprocal_positing_of_some
-  - cognitiveOperation: The Subject executes a bifurcated positing, simultaneously asserting connection and exclusion, intentionally utilizing "some" to generate logical tension that demands resolution.
+  - cognitiveOperation: Hold the predicate and species fixed. Affirm the predicate of some and deny it of others. Ask what “some” leaves undetermined about the extension.
   - analysisMode: active_cognitive_protocol
 
 Review outcome:
@@ -474,18 +474,18 @@ Review outcome:
 Span:
 
 - sourceFile: `reflection.txt`
-- lineStart: 214
-- lineEnd: 231
+- lineStart: 216
+- lineEnd: 233
 
 Summary:
 
-Frustrated by the disproportion of "some" against the precision of "this", the Subject actively mandates that the extension must be comprehensively determined as totality.
+External reflection can already distinguish all three determinations of the Concept in the subject. Yet “some” leaves the extension of the determinate “this” indeterminate. The demand for commensurability leads to totality.
 
 Key points: (KeyPoint)
 
-- k1. The Subject views the subject-term as a complex totality containing singulars, particularity, and anticipated universality.
-- k2. The Subject judges the "some" quantification as fatally indeterminate and incommensurate.
-- k3. The Subject invokes a logical ought, demanding the extension achieve complete determination (universality).
+- k1. External reflection finds the singulars, their connection to particularity and their universal nature in the subject.
+- k2. The form gives an extension to “this” while “some” leaves its extent indeterminate.
+- k3. To be commensurate with “this” the extension ought to be completely determined. This gives totality, at first universality in general.
 
 Claims: (Claim)
 
@@ -496,7 +496,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - [214-218] subject contains singulars, particularity-connection, and universal nature.
+    - [216-221] The totality of the determinations is present for external reflection.
 
 - c2. id: judgm-ref-b-003-c2
   - subject: cognitive_subject
@@ -505,7 +505,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.93
   - evidence:
-    - [220-225] extension to particularity is not commensurate; "some" indeterminate.
+    - [222-227] “This” is perfectly determinate while “some” is indeterminate.
 
 - c3. id: judgm-ref-b-003-c3
   - subject: cognitive_subject
@@ -514,7 +514,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [226-231] extension ought to be completely determined as totality/universality.
+    - [228-233] Complete determination of the extension gives totality.
 
 Claim ↔ key point map:
 
@@ -531,7 +531,7 @@ Relations: (Relation)
   - sourceKeyPointIds: [`k3`]
   - targetClaimIds: [`judgm-ref-b-004-c1`]
   - logicalOperator: demand_for_totality
-  - cognitiveOperation: The Subject actively repels the vagueness of particularity, enforcing a heuristic command that whatever is extended must be absolutely bound into a totalized whole.
+  - cognitiveOperation: Compare the determinateness of “this” with that of its extension. Follow the demand for a completely determined extension into allness.
   - analysisMode: active_cognitive_protocol
 
 Review outcome:
@@ -544,8 +544,8 @@ Review outcome:
 Span:
 
 - sourceFile: `reflection.txt`
-- lineStart: 233
-- lineEnd: 240
+- lineStart: 235
+- lineEnd: 242
 
 Summary:
 
@@ -566,7 +566,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.92
   - evidence:
-    - [233-237] universality has "this" as basis; singular reflected into itself.
+    - [235-236] The basis remains “this,” the singular reflected into itself.
 
 - c2. id: judgm-ref-b-004-c2
   - subject: cognitive_subject
@@ -575,7 +575,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - [238-239] universality attained as allness.
+    - [237-241] The same external determination that yielded “some” now yields “allness.”
 
 - c3. id: judgm-ref-b-004-c3
   - subject: cognitive_subject
@@ -584,7 +584,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - [239-240] allness and explicit passage to universal.
+    - [240-242] In allness the particular judgment passes into the universal judgment.
 
 Claim ↔ key point map:
 

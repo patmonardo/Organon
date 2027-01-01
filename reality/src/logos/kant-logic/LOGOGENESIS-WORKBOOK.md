@@ -79,9 +79,9 @@ Decision:
   - `PRINCIPLES-DISTILLATION.md`
 - lineSpans:
   - `idea.md:349-370`
-  - `concepts.md:120-220`
-  - `concepts.md:280-321`
-  - `concepts.md:381-431`
+  - `concepts.md:241-489`
+  - `concepts.md:627-722`
+  - `concepts.md:852-981`
   - `PRINCIPLES-DISTILLATION.md:60-70`
 - summary: The Kantian Logogenesis path can be front-loaded by taking the object as a fourfold judged object under quantity, quality, relation, and modality; because the same understanding gives unity both to judgment and to synthesis of intuition, these four titles are the first way the object is judged into concept.
 
@@ -102,7 +102,7 @@ Claims: (Claim)
   - confidence: 0.97
   - evidence:
     - `idea.md:349-370`
-    - `concepts.md:120-220`
+    - `concepts.md:241-489`
 
 - c2. id: kant-subjpath-fourfold-c2
   - subject: categories
@@ -111,7 +111,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:280-321`
+    - `concepts.md:627-722`
 
 - c3. id: kant-subjpath-fourfold-c3
   - subject: fourfold_categorical_front_end
@@ -167,8 +167,8 @@ Review outcome:
   - `concepts.md`
   - `PRINCIPLES-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:120-220`
-  - `concepts.md:389-398`
+  - `concepts.md:241-489`
+  - `concepts.md:872-900`
   - `PRINCIPLES-DISTILLATION.md:60-70`
 - summary: Quantity takes the judged object as unity, plurality, and totality; schematically it becomes number, the successive synthesis of homogeneous units, so the object is already gathered for conceptive universality.
 
@@ -187,8 +187,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:120-220`
-    - `concepts.md:389-395`
+    - `concepts.md:241-489`
+    - `concepts.md:872-891`
 
 - c2. id: kant-subjpath-quantity-c2
   - subject: quantity_schema
@@ -221,8 +221,8 @@ Review outcome:
   - `PRINCIPLES-II-DISTILLATION.md`
   - `PRINCIPLES-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:120-220`
-  - `concepts.md:393-399`
+  - `concepts.md:241-489`
+  - `concepts.md:883-905`
   - `PRINCIPLES-II-DISTILLATION.md:35-44`
   - `PRINCIPLES-DISTILLATION.md:63-66`
 - summary: Quality takes the judged object as reality, negation, and limitation; limitation combines the first two, and the schema of quality gives this combination sensible force as degree or filling of time by sensation.
@@ -242,8 +242,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:120-220`
-    - `concepts.md:393-399`
+    - `concepts.md:241-489`
+    - `concepts.md:883-905`
 
 - c2. id: kant-subjpath-quality-c2
   - subject: quality_schema
@@ -277,8 +277,8 @@ Review outcome:
   - `principles-III.md`
   - `PRINCIPLES-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:120-220`
-  - `concepts.md:381-431`
+  - `concepts.md:241-489`
+  - `concepts.md:852-981`
   - `principles-III.md:128-985`
   - `PRINCIPLES-DISTILLATION.md:63-66`
 - summary: Relation is the richest genetic division of the judged object. It takes the object as persistence of substance, objective succession through causality, and reciprocal coexistence through community; these yield the strongest Kantian bridge from the judged object toward the later subjective path.
@@ -299,8 +299,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.99
   - evidence:
-    - `concepts.md:120-220`
-    - `concepts.md:381-406`
+    - `concepts.md:241-489`
+    - `concepts.md:852-921`
 
 - c2. id: kant-subjpath-relation-c2
   - subject: relation_schema
@@ -319,7 +319,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - `concepts.md:408-431`
+    - `concepts.md:923-981`
     - `principles-III.md:795-985`
 
 Relations: (Relation)
@@ -344,7 +344,7 @@ Review outcome:
   - `principles-IV.md`
   - `PRINCIPLES-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:204-220`
+  - `concepts.md:436-489`
   - `principles-IV.md:20-163`
   - `PRINCIPLES-DISTILLATION.md:63-66`
 - summary: Modality does not add content to the judged object. It determines how the object stands for cognition as possible, actual, and necessary within experience, thereby closing the fourfold front-end without transcending the Kantian limit of possible experience.
@@ -365,7 +365,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:204-220`
+    - `concepts.md:436-489`
 
 - c2. id: kant-subjpath-modality-c2
   - subject: objective_modality

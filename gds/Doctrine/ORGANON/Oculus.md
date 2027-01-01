@@ -2,6 +2,10 @@
 
 ## The Eye of Determination and Reflection
 
+Read [The Idea of Oculus](IDEA-OF-OCULUS.md) for a first deduction of the
+three Frames from the question of Meaning, Purpose and Method. The account
+below describes their Components and the development of the architecture.
+
 ## Status
 
 This document preserves the governing ideas of Oculus and the earlier plan that brought them into the Organon. Its philosophical formulas describe the project's rationale and direction; they are not, by themselves, claims that the full movement is implemented. The later phases and questions are retained as a historical design agenda, to be read alongside the current orientation below.

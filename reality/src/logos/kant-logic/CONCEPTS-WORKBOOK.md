@@ -46,13 +46,13 @@ Decision:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:7-23`
-  - `concepts.md:34-44`
-  - `concepts.md:64-69`
-  - `concepts.md:79-116`
-  - `concepts.md:246-315`
-  - `concepts.md:381-398`
-  - `concepts.md:442-485`
+  - `concepts.md:7-50`
+  - `concepts.md:64-88`
+  - `concepts.md:122-134`
+  - `concepts.md:144-237`
+  - `concepts.md:536-709`
+  - `concepts.md:852-900`
+  - `concepts.md:997-1109`
 - summary: The Analytic of Concepts researches the pure concepts of understanding by analyzing the understanding as a faculty of judging and deriving from it the complete table of categories.
 
 Key points: (KeyPoint)
@@ -71,9 +71,9 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.99
   - evidence:
-    - `concepts.md:15-23`
-    - `concepts.md:34-44`
-    - `concepts.md:64-69`
+    - `concepts.md:24-50`
+    - `concepts.md:64-88`
+    - `concepts.md:122-134`
 
 - c2. id: kant-trans-concepts-c2
   - subject: categories
@@ -82,8 +82,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:289-301`
-    - `concepts.md:313-315`
+    - `concepts.md:652-685`
+    - `concepts.md:701-709`
 
 Relations: (Relation)
 
@@ -114,9 +114,9 @@ Review outcome:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:7-23`
-  - `concepts.md:34-44`
-  - `concepts.md:54-69`
+  - `concepts.md:7-50`
+  - `concepts.md:64-88`
+  - `concepts.md:98-134`
 - summary: Kant insists that pure concepts must be discovered from the understanding itself and ordered systematically under one idea rather than collected mechanically.
 
 Key points: (KeyPoint)
@@ -134,7 +134,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:15-23`
+    - `concepts.md:24-50`
 
 - c2. id: kant-trans-concepts-system-c2
   - subject: transcendental_philosophy
@@ -143,8 +143,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:34-44`
-    - `concepts.md:54-69`
+    - `concepts.md:64-88`
+    - `concepts.md:98-134`
 
 Relations: (Relation)
 
@@ -167,7 +167,7 @@ Review outcome:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:79-116`
+  - `concepts.md:144-237`
 - summary: Understanding is discursive, concepts are functions of unity, and judgment reveals the operative form through which understanding cognizes objects mediately.
 
 Key points: (KeyPoint)
@@ -186,7 +186,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.99
   - evidence:
-    - `concepts.md:79-88`
+    - `concepts.md:144-168`
 
 - c2. id: kant-trans-concepts-judgment-c2
   - subject: judgment
@@ -195,7 +195,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:90-116`
+    - `concepts.md:170-237`
 
 Relations: (Relation)
 
@@ -218,7 +218,7 @@ Review outcome:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:126-236`
+  - `concepts.md:247-526`
 - summary: The table of judgments exhaustively displays the functions of thinking under quantity, quality, relation, and modality, including transcendental clarifications not preserved by ordinary textbook logic.
 
 Key points: (KeyPoint)
@@ -237,8 +237,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - `concepts.md:126-133`
-    - `concepts.md:233-236`
+    - `concepts.md:247-259`
+    - `concepts.md:517-526`
 
 - c2. id: kant-trans-concepts-table-c2
   - subject: transcendental_logic
@@ -247,9 +247,9 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - `concepts.md:135-174`
-    - `concepts.md:188-201`
-    - `concepts.md:202-231`
+    - `concepts.md:261-369`
+    - `concepts.md:395-435`
+    - `concepts.md:436-515`
 
 Relations: (Relation)
 
@@ -272,7 +272,7 @@ Review outcome:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:246-321`
+  - `concepts.md:536-722`
 - summary: Transcendental logic starts from a manifold of pure intuition, shows that synthesis and its unity are necessary for cognition, and derives the categories as the pure concepts corresponding to the functions of judgment.
 
 Key points: (KeyPoint)
@@ -291,7 +291,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:249-287`
+    - `concepts.md:545-650`
 
 - c2. id: kant-trans-concepts-categories-c2
   - subject: categories
@@ -300,8 +300,8 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.98
   - evidence:
-    - `concepts.md:289-315`
-    - `concepts.md:317-321`
+    - `concepts.md:652-709`
+    - `concepts.md:711-722`
 
 Relations: (Relation)
 
@@ -324,7 +324,7 @@ Review outcome:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:381-431`
+  - `concepts.md:852-981`
 - summary: Kant adds internal architectonic remarks to the category table, dividing it into mathematical and dynamical classes and arguing that the third category in each class arises through a special act combining the first two.
 
 Key points: (KeyPoint)
@@ -342,7 +342,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - `concepts.md:381-387`
+    - `concepts.md:852-870`
 
 - c2. id: kant-trans-concepts-structure-c2
   - subject: third_category_in_each_class
@@ -351,7 +351,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.96
   - evidence:
-    - `concepts.md:389-406`
+    - `concepts.md:872-921`
 
 - c3. id: kant-trans-concepts-structure-c3
   - subject: category_of_community
@@ -360,7 +360,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.94
   - evidence:
-    - `concepts.md:408-431`
+    - `concepts.md:923-981`
 
 Relations: (Relation)
 
@@ -383,8 +383,8 @@ Review outcome:
   - `concepts.md`
   - `CONCEPTS-DISTILLATION.md`
 - lineSpans:
-  - `concepts.md:333-350`
-  - `concepts.md:442-485`
+  - `concepts.md:747-789`
+  - `concepts.md:997-1109`
 - summary: Kant distinguishes derivative predicables from original categories and rejects unity, truth, and perfection as extra transcendental predicates of objects.
 
 Key points: (KeyPoint)
@@ -402,7 +402,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.95
   - evidence:
-    - `concepts.md:333-350`
+    - `concepts.md:747-789`
 
 - c2. id: kant-trans-concepts-boundary-c2
   - subject: unity_truth_and_perfection
@@ -411,7 +411,7 @@ Claims: (Claim)
   - modality: asserted
   - confidence: 0.97
   - evidence:
-    - `concepts.md:442-485`
+    - `concepts.md:997-1109`
 
 Relations: (Relation)
 

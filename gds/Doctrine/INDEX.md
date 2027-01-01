@@ -5,6 +5,9 @@
 ## Organon
 
 Oculus brings three Frames together in an Organon Dataset.
+In [The Idea of Oculus](ORGANON/IDEA-OF-OCULUS.md) we follow one word
+through all three to ask how the Plan determines the Path and how the
+Path can disclose a mistake in the Plan.
 
 | Frame | Components | Question |
 | --- | --- | --- |

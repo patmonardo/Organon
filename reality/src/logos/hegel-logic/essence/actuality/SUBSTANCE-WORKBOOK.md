@@ -11,13 +11,54 @@ Authority: source-guided, distillation-assisted
 >
 > **Test in experience** — Follow a question, a reply and a reformulation. Which part of the first intervention is changed by the response?
 >
-> [Ground](substance/relation-substantiality.txt#L4-L28) · [Development](substance/reciprocity-action.txt#L131-L163) · [Part A](substance/SUBSTANCE-PART-A-WORKBOOK.md) · [Part B](substance/SUBSTANCE-PART-B-WORKBOOK.md) · [Part C](substance/SUBSTANCE-PART-C-WORKBOOK.md)
+> [Ground](substance/relation-substantiality.txt#L4-L28) · [Development](substance/reciprocity-action.txt#L131-L163) · [Part A](substance/SUBSTANCE-PART-A-WORKBOOK.md) · [Part B](substance/SUBSTANCE-PART-B-WORKBOOK.md) · [Part C](substance/SUBSTANCE-PART-C-WORKBOOK.md) · [Of the Concept in General](../../concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md)
 
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `substance/`, not a replacement for the local part workbooks or the existing local distillation stack.
 - Read it to follow the chapter-level spine from substantiality, through causality, into reciprocity.
 - Use the local `substance/SUBSTANCE-PART-*.md` files and existing local distillations for more detailed analysis.
+
+In the introduction to Book Three Hegel retraces this chapter.
+[The Nature of Substance](../../concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#the-nature-of-substance)
+follows the change from presupposing to positing.
+[The Refutation of Spinoza](../../concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#the-refutation-of-spinoza)
+asks how the same movement both vindicates the standpoint of
+Substance and refutes its claim to finality.
+
+**Substance and substances.** Read [9–17](substance/substance-idea.txt#L9-L17)
+with [30–45](substance/substance-idea.txt#L30-L45). Each side
+subsists absolutely because each is a totality. How can their
+subsisting still be one subsistence? In [Concept, 117–120](../../concept/concept.txt#L117-L120)
+the one Substance differentiates itself. The moments now stand
+as substances in the relation and as its original presuppositions.
+Follow the two predicates of those same moments into
+[the Organon Directory of Types](../../concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#the-organon-directory-of-types).
+
+**How does Necessity reveal itself as Freedom?** In
+[97–110](substance/reciprocity-action.txt#L97-L110) what was posited
+as effect itself originates activity. Each side displays the movement
+that was at first only their inner identity. Follow this through
+[111–120](substance/reciprocity-action.txt#L111-L120). Even the
+seeming independence of the sides, their contingency, is taken up
+into the one reflection. This is the concrete genesis behind the
+two judgments of [Concept, 81–85](../../concept/concept.txt#L81-L85).
+The Concept is the truth of Substance. Freedom is the truth of
+Necessity. [Paragraph IV of the introduction](../../concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#organon--the-science-of-consciousness)
+asks what follows for the Organon’s Science of Consciousness.
+
+**Particularity is the immediate unity of determinateness and
+immanent reflection.** In [reciprocity of action](substance/reciprocity-action.txt#L54-L82)
+the cause refers back to itself in the effect. At [122–143](substance/reciprocity-action.txt#L122-L143)
+Hegel follows the formerly passive side into the Universal and the
+formerly causal side into the Singular. [Lines 144–150](substance/reciprocity-action.txt#L144-L150)
+show each exhibiting the determination of the other. Now read
+[151–154](substance/reciprocity-action.txt#L151-L154). Particularity
+holds determinateness from the Singular and immanent reflection
+from the Universal. Why can Hegel now speak of all three as
+[one and the same reflection](substance/reciprocity-action.txt#L155-L163)?
+
+Related Organon study · [Particularity and the living Some operator](../../concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#particularity--the-living-some-operator)
 
 ## Quick orientation
 

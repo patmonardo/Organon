@@ -11,13 +11,41 @@ Authority: source-guided, distillation-assisted
 >
 > **Test in experience** — Choose a genus and justify the principle that distinguishes its species. Now predicate one determination of an individual.
 >
-> [Ground](concept/universal.txt#L4-L35) · [Development](concept/singular.txt#L265-L282) · [Part A](concept/CONCEPT-PART-A-WORKBOOK.md) · [Part B](concept/CONCEPT-PART-B-WORKBOOK.md) · [Part C](concept/CONCEPT-PART-C-WORKBOOK.md)
+> [Ground](concept/universal.txt#L4-L35) · [Development](concept/singular.txt#L265-L282) · [Part A](concept/CONCEPT-PART-A-WORKBOOK.md) · [Part B](concept/CONCEPT-PART-B-WORKBOOK.md) · [Part C](concept/CONCEPT-PART-C-WORKBOOK.md) · [Of the Concept in General](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md)
 
 ## Reading note
 
 - This is a synthetic subfolder-level workbook for `concept/`, not a replacement for the local idea workbook, compiler workbook, or the more granular local distillation stack.
 - Read it to follow the chapter-level spine from universality, through particularity, into singularity.
 - Use the local `concept/CONCEPT-IDEA-WORKBOOK.md` and part workbooks for denser local analysis.
+
+**The question we bring to this chapter.** How can *Singular* add a
+determination if [each moment is the whole Concept](concept/concept-idea.txt#L33-L43)?
+Read [45–64](concept/concept-idea.txt#L45-L64) for the point at which
+the Universal determines itself as *only the universal*. How does
+the Universal remain with itself in becoming determinate? Follow
+the answer in [The Particular Concept](concept/particular.txt#L4-L26).
+The Particular exhibits the Universal precisely through its
+determinateness. Then follow the reflection out of difference
+at [66–70](concept/concept-idea.txt#L66-L70).
+
+For the genesis of this question, compare
+[Freedom and the Concept of the Concept](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#freedom-and-the-concept-of-the-concept).
+In [372–388](../concept.txt#L372-L388) Hegel finds each determination
+in the other. The translator's [notes 8 and 9](../concept.txt#L389-L400)
+read the same exclusion twice. How can it remove external limitation and still determine
+the Universal as Singular?
+
+Related Organon study · [Particularity and the living Some operator](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#particularity--the-living-some-operator)
+
+**Oculus · BaseFrame as Saṅkalpa.** Take the first two lines of
+[The Particular Concept](concept/particular.txt#L4-L9) together.
+What belongs to Being as determinateness belongs to the Concept
+as Particularity. In [Something and Other](../../being/quality/existence/something-and-other.txt#L34-L54)
+we can point to either as *This*. Where does the ground of the
+distinction lie when the Universal itself determines the difference?
+This is the question we bring from [the Directory of Types](../OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md#the-organon-directory-of-types)
+to **Link** within Node, Link and Path.
 
 ## Quick orientation
 

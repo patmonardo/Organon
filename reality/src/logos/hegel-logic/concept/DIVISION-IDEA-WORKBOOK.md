@@ -10,7 +10,7 @@
 >
 > **Test in experience** — Choose one correspondence and reconstruct the transition on each side independently. Where do the reasons for the transition diverge?
 >
-> [Ground](concept.txt#L1238-L1260) · [Development](concept.txt#L1345-L1375) · [Concept](subject/CONCEPT-WORKBOOK.md) · [Mechanism](object/MECHANISM-WORKBOOK.md) · [Absolute Idea](idea/ABSOLUTE-IDEA-WORKBOOK.md)
+> [Ground](concept.txt#L1238-L1260) · [Development](concept.txt#L1345-L1375) · [Of the Concept in General](OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md) · [Concept](subject/CONCEPT-WORKBOOK.md) · [Mechanism](object/MECHANISM-WORKBOOK.md) · [Absolute Idea](idea/ABSOLUTE-IDEA-WORKBOOK.md)
 
 ---
 

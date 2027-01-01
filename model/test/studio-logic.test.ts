@@ -83,7 +83,7 @@ const hegel = await readHegel(resolve(root, chapterRoot));
 const induction = 'concept/subject/syllogism/SYLLOGISM-PART-B-WORKBOOK.md';
 
 it('locates the two passages and related readings in every Hegel Workbook', () => {
-  expect(hegel.studies).toHaveLength(167);
+  expect(hegel.studies).toHaveLength(168);
   expect(new Set(hegel.studies.map(s => s.question)).size).toBe(hegel.studies.length);
   for (const [path, text] of hegel.books) {
     for (const [, file] of text.matchAll(/^- (?:Contract reference|sourceFile): `([^`]+)`/gm)) {
@@ -108,6 +108,36 @@ it('locates the two passages and related readings in every Hegel Workbook', () =
     for (const id of [...link.from, ...link.to]) expect(ids.has(id), link.id + ' → ' + id).toBe(true);
   }
   expect(hegel.relations.filter(r => !r.to.length)).toHaveLength(68);
+});
+
+it('connects the opening deduction of the Concept to its related Workbooks in both directions', () => {
+  const introduction = selectStudy(hegel, 'concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md')!;
+  expect(introduction.book.passages).toEqual([
+    { label: 'Ground', file: 'concept/concept.txt', start: 8, end: 40 },
+    { label: 'Development', file: 'concept/concept.txt', start: 42, end: 400 },
+  ]);
+  for (const path of ['essence/actuality/SUBSTANCE-WORKBOOK.md', 'concept/DIVISION-IDEA-WORKBOOK.md',
+    'concept/subject/CONCEPT-WORKBOOK.md', 'concept/subject/JUDGMENT-WORKBOOK.md']) {
+    expect(introduction.book.related.map(r => r.path)).toContain(path);
+    expect(selectStudy(hegel, path)!.book.related.map(r => r.path)).toContain(introduction.book.path);
+  }
+});
+
+it('quotes every passage of the opening deduction once in source order', () => {
+  const { markdown, sources } = selectStudy(hegel, 'concept/OF-THE-CONCEPT-IN-GENERAL-WORKBOOK.md')!;
+  const source = sources['concept/concept.txt'];
+  // A close reading starts with a line-linked heading followed by the source text.
+  const passage = /^#+ .+\(concept\.txt#L(\d+)(?:-L(\d+))?\)\n\n((?:>.*\n)+)/gm;
+  const covered: number[] = [];
+  for (const [, first, last, quote] of markdown.matchAll(passage)) {
+    const start = Number(first);
+    const end = Number(last ?? first);
+    const lines = quote.trimEnd().split('\n').map(line => line.replace(/^> ?/, '').replace(/\\$/, ''));
+    expect(lines, 'concept.txt ' + start + '–' + end).toEqual(source.slice(start - 1, end));
+    for (let i = start; i <= end; i++) if (source[i - 1].trim()) covered.push(i);
+  }
+  const expected = source.slice(7, 400).flatMap((line, i) => line.trim() ? [i + 8] : []);
+  expect(covered).toEqual(expected);
 });
 
 it('rejects out-of-corpus selections, dangling study links and impossible evidence ranges', () => {
