@@ -117,12 +117,17 @@ fn path(p: &mut Parser<'_>) -> Result<(NodePattern, Vec<LinkPattern>), GqlParseE
         } else {
             (None, None)
         };
-        p.expect("->")?;
+        let direction = if p.take("->") {
+            Some(Direction::Outgoing)
+        } else {
+            p.expect("-")?;
+            None
+        };
         let target = p.node()?;
         links.push(LinkPattern {
             variable,
             label,
-            direction: Direction::Outgoing,
+            direction,
             target,
         });
     }
@@ -200,7 +205,7 @@ pub fn parse_match(input: &str) -> Result<MatchQuery, GqlParseError> {
     let mut p = Parser { input, offset: 0 };
     let (start, links) = path(&mut p)?;
     if links.is_empty() {
-        return Err(p.error("expected a directed Link pattern"));
+        return Err(p.error("expected a Link pattern"));
     }
     p.keyword("RETURN")?;
     let variable = p.ident()?;
@@ -264,6 +269,15 @@ mod tests {
             }
             _ => panic!("expected projection over match"),
         }
+    }
+
+    #[test]
+    fn undirected_path_parses_named_and_anonymous_hops() {
+        let query = parse_match("MATCH (a)-[r:R]-(b)--(c)-->(d) RETURN r.id").unwrap();
+        assert_eq!(query.links[0].direction, None);
+        assert_eq!(query.links[1].direction, None);
+        assert_eq!(query.links[2].direction, Some(Direction::Outgoing));
+        assert!(parse_match("MATCH (a)-[r:R](b) RETURN r.id").is_err());
     }
 
     #[test]

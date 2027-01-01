@@ -27,9 +27,24 @@ pub(super) struct ExpressionInputs<'a> {
 
 pub(super) fn lower(
     expression: &GDSExpr,
+    property: impl FnMut(&str, &str) -> Result<String, MatchError>,
+    variables: &std::collections::HashMap<String, String>,
+    args: ExpressionInputs<'_>,
+) -> Result<GDSExpr, MatchError> {
+    lower_row(expression, property, variables, args, |alias, op| {
+        Err(MatchError::Invalid(format!(
+            "{}({alias}) requires a graph row",
+            op.name()
+        )))
+    })
+}
+
+pub(super) fn lower_row(
+    expression: &GDSExpr,
     mut property: impl FnMut(&str, &str) -> Result<String, MatchError>,
     variables: &std::collections::HashMap<String, String>,
     args: ExpressionInputs<'_>,
+    mut entity: impl FnMut(&str, super::gql_ir::EntityField) -> Result<GDSExpr, MatchError>,
 ) -> Result<GDSExpr, MatchError> {
     validate(expression, &mut Vec::new())?;
     let mut error = None;
@@ -49,7 +64,9 @@ pub(super) fn lower(
         if list_scope::distance(name).is_some() {
             return node;
         }
-        let replacement = if let Some(argument) = name.strip_prefix("$args.") {
+        let replacement = if let Some((op, alias)) = super::gql_ir::EntityField::parse(name) {
+            entity(alias, op)
+        } else if let Some(argument) = name.strip_prefix("$args.") {
             args.args
                 .and_then(|args| args.get(argument))
                 .map(|value| value.expression())
@@ -91,7 +108,7 @@ pub(super) fn lower(
     });
     match error {
         Some(error) => Err(error),
-        None => Ok(expression),
+        None => Ok(guard_conversions(expression, None)),
     }
 }
 
@@ -217,9 +234,22 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
                 evaluation,
                 variant: EvalVariant::ListAgg,
             } if matches!(evaluation.as_ref(), GDSExpr::Function {
-                    function: FunctionExpr::Boolean(BooleanFunction::Any { ignore_nulls: true } | BooleanFunction::All { ignore_nulls: true }),
+                    function: FunctionExpr::Boolean(BooleanFunction::Any { .. } | BooleanFunction::All { .. }),
                     input,
                 } if matches!(input.as_slice(), [GDSExpr::Element])) =>
+            {
+                pending.push(expr.as_ref());
+                continue;
+            }
+            // Reverse the elements of this list only. A top-level reverse
+            // would reorder values independently of their row witnesses.
+            GDSExpr::Eval {
+                expr,
+                evaluation,
+                variant: EvalVariant::List,
+            } if matches!(evaluation.as_ref(), GDSExpr::Function {
+                function: FunctionExpr::Reverse, input,
+            } if matches!(input.as_slice(), [GDSExpr::Element])) =>
             {
                 pending.push(expr.as_ref());
                 continue;
@@ -318,6 +348,119 @@ fn row_function(function: &FunctionExpr) -> bool {
                 | StringFunction::Replace { .. }
         ),
         _ => false,
+    }
+}
+
+// Use the original predicate or coalesce input to determine which rows
+// reach the next branch. Copying previously guarded predicates here would
+// grow a chain of fallible conditions exponentially. Only this auxiliary
+// probe tolerates bad casts. The selected value and its predicate stay strict.
+fn conversion_probe(expr: &GDSExpr) -> GDSExpr {
+    expr.clone().map_expr(|node| match node {
+        GDSExpr::Cast {
+            expr,
+            dtype,
+            options,
+        } if options.is_strict() => Arc::unwrap_or_clone(expr).cast(dtype),
+        other => other,
+    })
+}
+
+// Polars evaluates both arms of a ternary and all coalesce inputs. Mask
+// values *before* a strict cast so only a selected row can fail conversion.
+// Keep the original choice nodes visible to the CASE provenance probes.
+fn guard_conversions(expr: GDSExpr, active: Option<&GDSExpr>) -> GDSExpr {
+    use crate::collections::dataframe::{
+        lit,
+        pl::{TreeWalker, NULL},
+        when,
+    };
+
+    if !(&expr)
+        .into_iter()
+        .any(|node| matches!(node, GDSExpr::Cast { options, .. } if options.is_strict()))
+    {
+        return expr;
+    }
+    let restrict = |test: GDSExpr| match active {
+        Some(outer) => outer.clone().and(test),
+        None => test,
+    };
+    let mask = |value: GDSExpr| match active {
+        Some(rows) => when(rows.clone()).then(value).otherwise(lit(NULL)),
+        None => value,
+    };
+    match expr {
+        GDSExpr::Ternary {
+            predicate,
+            truthy,
+            falsy,
+        } => {
+            let probe = conversion_probe(&predicate);
+            let yes = restrict(probe.clone());
+            // A null condition follows ELSE, while the trace retains null.
+            let no = restrict(probe.fill_null(lit(false)).not());
+            GDSExpr::Ternary {
+                predicate: Arc::new(guard_conversions(Arc::unwrap_or_clone(predicate), active)),
+                truthy: Arc::new(guard_conversions(Arc::unwrap_or_clone(truthy), Some(&yes))),
+                falsy: Arc::new(guard_conversions(Arc::unwrap_or_clone(falsy), Some(&no))),
+            }
+        }
+        GDSExpr::Function {
+            function: FunctionExpr::Coalesce,
+            input,
+        } => {
+            let mut remaining = active.cloned();
+            let mut guarded = Vec::with_capacity(input.len());
+            for value in input {
+                let missing = conversion_probe(&value).is_null();
+                guarded.push(guard_conversions(value, remaining.as_ref()));
+                remaining = Some(match remaining {
+                    Some(prior) => prior.and(missing),
+                    None => missing,
+                });
+            }
+            GDSExpr::Function {
+                function: FunctionExpr::Coalesce,
+                input: guarded,
+            }
+        }
+        GDSExpr::Cast {
+            expr,
+            dtype,
+            options,
+        } if options.is_strict() => {
+            let input = guard_conversions(Arc::unwrap_or_clone(expr), active);
+            mask(input).strict_cast(dtype)
+        }
+        GDSExpr::Eval {
+            expr,
+            evaluation,
+            variant,
+        } => {
+            // A null list can still have physical elements that list.eval
+            // visits. Give inactive rows a zero-length slice instead. The
+            // element scope can then apply its own independent conditions.
+            let source = guard_conversions(Arc::unwrap_or_clone(expr), active);
+            let source = match active {
+                Some(rows) => source.list().slice(
+                    lit(0i64),
+                    when(rows.clone()).then(lit(i64::MAX)).otherwise(lit(0i64)),
+                ),
+                None => source,
+            };
+            GDSExpr::Eval {
+                expr: Arc::new(source),
+                evaluation: Arc::new(guard_conversions(Arc::unwrap_or_clone(evaluation), None)),
+                variant,
+            }
+        }
+        other => other
+            .map_children(
+                &mut |child, _| Ok(guard_conversions(child, active)),
+                &mut (),
+            )
+            .expect("infallible conditional conversion rewrite"),
     }
 }
 

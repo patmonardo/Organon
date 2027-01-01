@@ -31,6 +31,118 @@ fn traversal() -> AstNode {
 }
 
 #[test]
+fn match_boundaries_preserve_bindings_witnesses_and_replay() {
+    use crate::collections::dataset::{
+        base_frame::api::{BaseFrame, Link, Path},
+        core::ConceptDriver,
+        Rows,
+    };
+
+    let nodes = tbl_def!((id: ["t1", "t2", "run"]), (label: ["Token", "Token", "Lemma"])).unwrap();
+    let links = tbl_def!(
+        (id: ["a", "b", "c"]), (source: ["t1", "t1", "t2"]), (target: ["run", "run", "run"]),
+        (kind: ["HAS_LEMMA", "HAS_LEMMA", "HAS_LEMMA"]),
+    )
+    .unwrap();
+    let sources = KnowledgeGraph::new(nodes, links).unwrap().sources();
+    let first = outgoing("r", node("m").with_label("Lemma")).with_type("HAS_LEMMA");
+    let back = incoming("s", node("t")).with_type("HAS_LEMMA");
+    let walk = matching(node("t").with_label("Token"), [first.clone()]);
+    let two = vec!["ab", "ba"];
+    for (pattern, expected) in [
+        (matching(node("t"), [first, back.clone()]), two.clone()),
+        (walk.clone().and_pattern(node("m"), [back.clone()]), two),
+        (
+            walk.clone().then_match(node("m"), [back]),
+            vec!["aa", "ab", "ba", "bb", "cc"],
+        ),
+        (
+            walk.and_pattern(node("m"), [incoming("s", node("u"))]),
+            vec!["ab", "ac", "ba", "bc", "ca", "cb"],
+        ),
+    ] {
+        let query = gql_return!(pattern; r.id as first, s.id as second);
+        let local = BaseFrame::match_pattern(&query, &sources).unwrap();
+        let deferred =
+            BaseFrame::collect_link(Link::match_pattern(&query, &sources).unwrap()).unwrap();
+        let statement = Statement::new(query, sources.clone());
+        let bound = BaseFrame::gql(&statement, None, None).unwrap();
+        let mut runner = Runner::new(statement, None).with_provenance();
+        runner.run().unwrap();
+        for base in [&local, &deferred, &bound, runner.base().unwrap()] {
+            let pairs = Rows::of_base("match", "pairs", base)
+                .text_pairs("first", "second")
+                .unwrap();
+            assert_eq!(
+                pairs.into_iter().map(|(r, s)| r + &s).collect::<Vec<_>>(),
+                expected
+            );
+            let reopened = Path::from_frames(&base.path().frames().unwrap()).unwrap();
+            assert_eq!(
+                reopened.collect().unwrap().fingerprint(),
+                base.node().fingerprint()
+            );
+        }
+        let pairs: Vec<_> = runner
+            .provenance()
+            .iter()
+            .map(|row| {
+                let r = row.binding("r").unwrap();
+                let s = row.binding("s").unwrap();
+                assert_eq!(r.path[1], s.path[0]);
+                let end = if row.binding("u").is_some() { "u" } else { "t" };
+                assert_eq!(row.binding(end).unwrap().id.as_ref(), Some(&s.path[1]));
+                assert_eq!(row.nodes.len(), if end == "u" { 3 } else { 2 });
+                r.id.clone().unwrap() + s.id.as_deref().unwrap()
+            })
+            .collect();
+        assert_eq!(pairs, expected);
+    }
+}
+
+#[test]
+fn match_boundaries_keep_claims_local_and_validate_names() {
+    let count = |pattern: AstNode| {
+        let query = gql_return!(pattern; r.id as first);
+        query
+            .lower_sources(&graph())
+            .map(|frame| frame.collect().unwrap().height())
+    };
+    let back = || incoming("s", node("a"));
+    // Commas after the second MATCH share s's scope, never r's.
+    let one = traversal()
+        .then_match(node("b"), [back()])
+        .and_pattern(node("a"), [outgoing("u", node("b"))]);
+    assert_eq!(count(one).unwrap(), 4);
+    let mut anonymous = back();
+    anonymous.variable = None;
+    assert_eq!(
+        count(traversal().and_pattern(node("b"), [anonymous])).unwrap(),
+        2
+    );
+    assert_eq!(
+        count(traversal().then_match(node("b"), [incoming("r", node("a"))])).unwrap(),
+        3
+    );
+    assert!(count(traversal().and_pattern(node("b"), [incoming("r", node("a"))])).is_err());
+    assert!(count(traversal().then_match(node("r"), [])).is_err());
+    let filtered = traversal().where_expr(gql_col("r", "weight").eq(lit(2i64)));
+    assert_eq!(
+        count(filtered.clone().then_match(node("b"), [back()])).unwrap(),
+        2
+    );
+    assert!(count(filtered.and_pattern(node("b"), [back()])).is_err());
+    assert_eq!(
+        count(traversal().and_pattern(node("independent"), [])).unwrap(),
+        9
+    );
+    assert_eq!(
+        count(traversal().then_match(node("a").with_identity(lit("c")), [])).unwrap(),
+        0
+    );
+}
+
+#[test]
 fn cross_binding_filter_replays_with_both_parallel_link_witnesses() {
     let query = traversal()
         .where_expr(gql_col("a", "score").lt(gql_col("b", "score")))

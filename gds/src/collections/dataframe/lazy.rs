@@ -273,6 +273,15 @@ impl GDSLazyFrame {
         self.clone()
     }
 
+    /// Stack like-shaped lazy plans without collecting their rows.
+    pub fn concat_vertical(frames: Vec<Self>) -> PolarsResult<Self> {
+        let frames = frames
+            .into_iter()
+            .map(Self::into_lazyframe)
+            .collect::<Vec<_>>();
+        polars::lazy::dsl::concat(frames, Default::default()).map(Self::new)
+    }
+
     pub fn into_lazyframe(self) -> LazyFrame {
         self.lf
     }

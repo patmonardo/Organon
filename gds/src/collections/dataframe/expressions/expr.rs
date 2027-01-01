@@ -8,6 +8,7 @@ use crate::collections::dataframe::expressions::categorical::ExprCategorical;
 use crate::collections::dataframe::expressions::datetime::ExprDateTime;
 use crate::collections::dataframe::expressions::ext::ExprExt;
 use crate::collections::dataframe::expressions::list::ExprList;
+use crate::collections::dataframe::expressions::map::ExprMap;
 use crate::collections::dataframe::expressions::meta::ExprMeta;
 use crate::collections::dataframe::expressions::name::ExprName;
 use crate::collections::dataframe::expressions::string::ExprString;
@@ -53,6 +54,10 @@ impl ExprNamespace {
 
     pub fn list(&self) -> ExprList {
         ExprList::new(self.expr.clone())
+    }
+
+    pub fn map(&self) -> ExprMap {
+        ExprMap::new(self.expr.clone())
     }
 
     pub fn meta(&self) -> ExprMeta {

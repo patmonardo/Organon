@@ -54,10 +54,10 @@ impl NameSpaceRegistry {
 static NAMESPACE_REGISTRY: Lazy<RwLock<NameSpaceRegistry>> =
     Lazy::new(|| RwLock::new(NameSpaceRegistry::default()));
 const RESERVED_EXPR_NAMESPACES: &[&str] = &[
-    "arr", "bin", "cat", "dt", "ext", "list", "meta", "name", "str", "struct", "record",
+    "arr", "bin", "cat", "dt", "ext", "list", "map", "meta", "name", "str", "struct", "record",
 ];
 const RESERVED_SERIES_NAMESPACES: &[&str] = &[
-    "arr", "bin", "cat", "dt", "ext", "list", "str", "struct", "record",
+    "arr", "bin", "cat", "dt", "ext", "list", "map", "str", "struct", "record",
 ];
 
 fn reserved_for(target: NameSpaceTarget) -> &'static [&'static str] {

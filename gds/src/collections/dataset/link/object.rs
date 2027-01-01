@@ -295,7 +295,7 @@ impl LinkObject {
         Self::kind_expr_at(schema, "")
     }
 
-    fn kind_expr_at(schema: &SchemaRef, prefix: &str) -> Option<GDSExpr> {
+    pub(crate) fn kind_expr_at(schema: &SchemaRef, prefix: &str) -> Option<GDSExpr> {
         let metadata = format!("{prefix}_type");
         let kind = format!("{prefix}kind");
         match (schema.get(&metadata), schema.get(&kind)) {
@@ -308,25 +308,26 @@ impl LinkObject {
         }
     }
 
-    /// Compare the same fields as Link::uniqueness_key in a joined MATCH.
-    /// Both prefixes include the separator used by the planner.
+    /// Graph, effective type and local ID for fixed and open MATCH slots.
+    /// Prefixes include the separator used by the planner.
+    pub(crate) fn identity_columns(schema: &SchemaRef, prefix: &str) -> [GDSExpr; 3] {
+        let name = format!("{prefix}_graph");
+        let graph = if schema.get(&name) == Some(&DataType::String) {
+            col(&name)
+        } else {
+            lit(crate::collections::dataframe::pl::NULL).cast(DataType::String)
+        };
+        let kind =
+            Self::kind_expr_at(schema, prefix).map_or_else(|| lit(""), |k| k.fill_null(lit("")));
+        [graph, kind, col(&format!("{prefix}id"))]
+    }
+
     pub(crate) fn distinct_links(schema: &SchemaRef, left: &str, right: &str) -> GDSExpr {
-        let id = |p: &str| col(&format!("{p}id"));
-        let kind = |p: &str| {
-            Self::kind_expr_at(schema, p).map_or_else(|| lit(""), |k| k.fill_null(lit("")))
-        };
-        let graph = |p: &str| {
-            let name = format!("{p}_graph");
-            if schema.get(&name) == Some(&DataType::String) {
-                col(&name)
-            } else {
-                lit(crate::collections::dataframe::pl::NULL).cast(DataType::String)
-            }
-        };
-        id(left)
-            .neq(id(right))
-            .or(kind(left).neq(kind(right)))
-            .or(graph(left).eq_missing(graph(right)).not())
+        let [a_graph, a_kind, a_id] = Self::identity_columns(schema, left);
+        let [b_graph, b_kind, b_id] = Self::identity_columns(schema, right);
+        a_id.neq(b_id)
+            .or(a_kind.neq(b_kind))
+            .or(a_graph.eq_missing(b_graph).not())
     }
 
     pub(crate) fn of_types(mut plan: GDSLazyFrame, types: &[&str]) -> GDSLazyFrame {

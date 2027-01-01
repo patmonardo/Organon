@@ -1,12 +1,17 @@
 //! Parser-free graph authoring over BaseFrame's existing typed query IR.
 //! Helpers construct values; Statement and Runner own execution.
 use crate::collections::dataframe::{
-    col, lit,
+    col, list_ns, lit, map_ns,
     pl::{DataType, DataTypeExpr, RoundMode, NULL},
     row_functions, when, GDSExpr,
 };
 use crate::collections::dataset::base_frame::gql_ir::{
-    list_scope, AstNode, Direction, FileFormat, FileUri, LinkPattern, NodePattern,
+    list_scope, AstNode, Direction, EntityField, FileFormat, FileUri, HopRange, LinkPattern,
+    NodePattern, PathSegment,
+};
+
+pub use crate::collections::dataset::base_frame::gql_ir::{
+    gql_pattern, GraphPattern, PatternComprehension,
 };
 
 /// LOAD JSON FROM a named LET binding AS a record variable.
@@ -151,6 +156,12 @@ pub fn gql_round_to(value: GDSExpr, precision: i32) -> GDSExpr {
         / factor
 }
 
+/// FlowQuery round(x, precision) with a numeric expression for each operand.
+/// An explicit null precision yields null. Use gql_round for omitted precision.
+pub fn gql_round_to_expr(value: GDSExpr, precision: GDSExpr) -> GDSExpr {
+    row_functions::ROUND_TO.call(vec![value, precision])
+}
+
 /// Searched CASE. The first WHEN is mandatory, as in FlowQuery.
 #[must_use = "finish the CASE with otherwise(value) or end()"]
 pub struct GqlCase {
@@ -282,7 +293,29 @@ pub fn gql_slice(items: GDSExpr, start: Option<i64>, end: Option<i64>) -> GDSExp
     };
     let start = offset(start.unwrap_or(0));
     let end = end.filter(|n| *n != 0).map(offset).unwrap_or(len);
-    items.list().slice(start.clone(), nonnegative(end - start))
+    list_ns(items).slice_expr(start.clone(), nonnegative(end - start))
+}
+
+/// FlowQuery range lookup with per-row bounds. Its end is exclusive, and
+/// a zero or null end means the rest of the list. Negative bounds are
+/// relative to the current list's length, clamped at the beginning.
+pub fn gql_slice_expr(items: GDSExpr, start: Option<GDSExpr>, end: Option<GDSExpr>) -> GDSExpr {
+    let len = gql_size(items.clone()).cast(DataType::Int64);
+    let nonnegative = |n: GDSExpr| when(n.clone().lt(lit(0i64))).then(lit(0i64)).otherwise(n);
+    let offset = |n: GDSExpr| {
+        let n = n.strict_cast(DataType::Int64);
+        when(n.clone().lt(lit(0i64)))
+            .then(nonnegative(len.clone() + n.clone()))
+            .otherwise(n)
+    };
+    let start = start.map(offset).unwrap_or(lit(0i64)).fill_null(lit(0i64));
+    let end = match end {
+        Some(n) => when(n.clone().neq(lit(0i64)))
+            .then(offset(n))
+            .otherwise(len),
+        None => len,
+    };
+    list_ns(items).slice_expr(start.clone(), nonnegative(end - start))
 }
 
 /// Split on a literal separator. Pass lit("") for individual characters.
@@ -299,10 +332,7 @@ pub fn gql_field(record: GDSExpr, name: &str) -> GDSExpr {
 /// Interpret one list of {key: String, value: T} entries per row as a
 /// property Map. Reject missing or duplicate keys within a non-null Map.
 pub fn gql_map_from_entries(entries: GDSExpr) -> GDSExpr {
-    if row_functions::MAP_ENTRIES.matches(&entries) {
-        return entries;
-    }
-    row_functions::MAP_ENTRIES.call(vec![entries])
+    list_ns(entries).to_map()
 }
 
 /// Construct a property Map in declaration order. Values share a Polars
@@ -324,22 +354,24 @@ pub fn gql_map_literal<'a>(entries: impl IntoIterator<Item = (&'a str, GDSExpr)>
 /// Look up a dynamic key. A missing key and a present null both return null.
 /// Use gql_map_contains_key to distinguish the two cases.
 pub fn gql_map_get(map: GDSExpr, key: GDSExpr) -> GDSExpr {
-    let matches = gql_filter(gql_map_from_entries(map), |entry| {
-        gql_field(entry, "key").eq(key)
-    });
-    gql_field(gql_head(matches), "value")
+    map_ns(map).get(key)
 }
 
 pub fn gql_map_contains_key(map: GDSExpr, key: GDSExpr) -> GDSExpr {
-    gql_in(key, gql_map_keys(map))
+    map_ns(map).contains_key(key)
 }
 
 pub fn gql_map_keys(map: GDSExpr) -> GDSExpr {
-    gql_map(gql_map_from_entries(map), |entry| gql_field(entry, "key"))
+    map_ns(map).keys()
 }
 
 pub fn gql_map_values(map: GDSExpr) -> GDSExpr {
-    gql_map(gql_map_from_entries(map), |entry| gql_field(entry, "value"))
+    map_ns(map).values()
+}
+
+/// Count entries, including keys whose value is null.
+pub fn gql_map_len(map: GDSExpr) -> GDSExpr {
+    map_ns(map).len()
 }
 
 /// Map each element in order. The closure builds a Polars expression once.
@@ -435,7 +467,7 @@ pub fn outgoing(variable: impl Into<String>, target: NodePattern) -> LinkPattern
     LinkPattern {
         variable: Some(variable.into()),
         label: None,
-        direction: Direction::Outgoing,
+        direction: Some(Direction::Outgoing),
         target,
     }
 }
@@ -443,7 +475,15 @@ pub fn outgoing(variable: impl Into<String>, target: NodePattern) -> LinkPattern
 /// Follow a named incoming Link to the node at its stored source endpoint.
 pub fn incoming(variable: impl Into<String>, target: NodePattern) -> LinkPattern {
     LinkPattern {
-        direction: Direction::Incoming,
+        direction: Some(Direction::Incoming),
+        ..outgoing(variable, target)
+    }
+}
+
+/// Follow a Link from either endpoint. A self-loop contributes one match.
+pub fn undirected(variable: impl Into<String>, target: NodePattern) -> LinkPattern {
+    LinkPattern {
+        direction: None,
         ..outgoing(variable, target)
     }
 }
@@ -454,4 +494,135 @@ pub fn matching(start: NodePattern, links: impl IntoIterator<Item = LinkPattern>
         start,
         links: links.into_iter().collect(),
     }
+}
+
+/// MATCH a single segment with inclusive bounds (`0..=2`) or no maximum (`1..`).
+/// The Path is available to gql_nodes, gql_relationships and gql_length.
+/// A named Link binds the traversed list via gql_var, including an empty
+/// list for a zero-hop match. Endpoint constraints apply only at the ends.
+pub fn matching_range(
+    path: impl Into<String>,
+    start: NodePattern,
+    link: LinkPattern,
+    hops: impl Into<HopRange>,
+) -> AstNode {
+    matching_range_between(path, start, [], link, hops, [])
+}
+
+/// MATCH a single Path with fixed Links before and/or after a range.
+/// The range may be empty. Its endpoint then coincides with its start.
+/// The fixed Links remain in the Path and share its Link uniqueness rule.
+pub fn matching_range_between(
+    path: impl Into<String>,
+    start: NodePattern,
+    prefix: impl IntoIterator<Item = LinkPattern>,
+    link: LinkPattern,
+    hops: impl Into<HopRange>,
+    suffix: impl IntoIterator<Item = LinkPattern>,
+) -> AstNode {
+    let hops = hops.into();
+    let HopRange::Bounded(hops) = hops else {
+        return matching_ranges(
+            path,
+            start,
+            prefix
+                .into_iter()
+                .map(LinkPattern::fixed)
+                .chain(std::iter::once(link.hops(hops)))
+                .chain(suffix.into_iter().map(LinkPattern::fixed)),
+        );
+    };
+    AstNode::MatchRange {
+        alias: path.into(),
+        start,
+        prefix: prefix.into_iter().collect(),
+        link,
+        hops,
+        suffix: suffix.into_iter().collect(),
+    }
+}
+
+/// MATCH one named Path with fixed, bounded or open segments in order.
+/// Use `outgoing("r", node("b")).hops(0..=2)` for a list binding and
+/// `outgoing("s", node("c")).fixed()` for an ordinary Link binding.
+/// A Link can occur only once across the entire MATCH.
+pub fn matching_ranges(
+    path: impl Into<String>,
+    start: NodePattern,
+    segments: impl IntoIterator<Item = PathSegment>,
+) -> AstNode {
+    AstNode::MatchRanges {
+        alias: path.into(),
+        start,
+        segments: segments.into_iter().collect(),
+    }
+}
+
+/// MATCH one shortest Path by hop count for each eligible endpoint pair.
+/// Use 1.. for an open search or 0..=n to include the starting Node.
+/// A directly attached WHERE restricts candidates before shortest selection.
+pub fn shortest_path(
+    path: impl Into<String>,
+    start: NodePattern,
+    link: LinkPattern,
+    hops: impl Into<HopRange>,
+) -> AstNode {
+    matching_ranges(path, start, [link.shortest(hops)])
+}
+
+/// MATCH all shortest Paths, retaining distinct Link sequences on ties.
+pub fn all_shortest_paths(
+    path: impl Into<String>,
+    start: NodePattern,
+    link: LinkPattern,
+    hops: impl Into<HopRange>,
+) -> AstNode {
+    matching_ranges(path, start, [link.all_shortest(hops)])
+}
+
+/// Explicit openCypher 9 semantics for typed graph expressions.
+pub mod cypher;
+
+/// Local string identity of a bound Node or Link. Graph identity checks
+/// still use the graph namespace and, for a Link, its effective type.
+pub fn gql_id(variable: &str) -> GDSExpr {
+    EntityField::Id.column(variable)
+}
+
+/// GraphSources already require string identities for both kinds of entity.
+pub fn gql_element_id(variable: &str) -> GDSExpr {
+    gql_id(variable)
+}
+
+/// Labels of a bound Node, in source order. An unlabeled Node has an empty list.
+pub fn gql_labels(variable: &str) -> GDSExpr {
+    EntityField::Labels.column(variable)
+}
+
+/// Stored type of a bound Link. A missing OPTIONAL Link yields null.
+pub fn gql_type(variable: &str) -> GDSExpr {
+    EntityField::Type.column(variable)
+}
+
+/// User fields of a Node or Link as a typed record in source column order.
+/// Read a field with `gql_field`. A missing OPTIONAL binding yields null.
+/// A present binding retains the flat schema, including nullable fields.
+pub fn gql_properties(variable: &str) -> GDSExpr {
+    EntityField::Properties.column(variable)
+}
+
+/// Ordered Node records of a named MATCH pattern, including revisits.
+pub fn gql_nodes(path: &str) -> GDSExpr {
+    gql_field(gql_var(path), "nodes")
+}
+
+/// Traversal-ordered Link records. startNode and endNode follow the walk.
+/// source and target retain the stored direction.
+pub fn gql_relationships(path: &str) -> GDSExpr {
+    gql_field(gql_var(path), "relationships")
+}
+
+/// Number of traversed Links. A single-Node pattern has length zero.
+pub fn gql_length(path: &str) -> GDSExpr {
+    gql_size(gql_relationships(path)).cast(DataType::Int64)
 }

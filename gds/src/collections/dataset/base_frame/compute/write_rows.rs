@@ -201,7 +201,7 @@ impl WriteSnapshot {
                 .returns
                 .values()
                 .flat_map(|column| &column.references)
-                .filter(|reference| reference.kind == *kind)
+                .filter(|reference| reference.kind == *kind && reference.entity.is_none())
                 .map(|reference| reference.property.as_str())
                 .collect::<std::collections::BTreeSet<_>>();
             if fields.is_empty() {

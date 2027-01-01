@@ -75,12 +75,8 @@ fn pattern(start: &str, end: &str, direction: Direction) -> Pattern {
 }
 fn node_ids(pattern: &super::pattern::PatternValue) -> Vec<String> {
     pattern
-        .elements
-        .iter()
-        .filter_map(|item| match item {
-            PatternItem::Node(node) => Some(node.id().unwrap().to_owned()),
-            _ => None,
-        })
+        .nodes()
+        .map(|node| node.id().unwrap().to_owned())
         .collect()
 }
 
@@ -375,8 +371,10 @@ fn bounded_variable_hops_keep_parallel_paths_and_resume_at_each_depth() {
                 MatchBinding::Links(edges) => edges,
                 _ => panic!("expected bound Links"),
             };
-            for edge in edges {
-                assert!(edge.start_node.is_some() && edge.end_node.is_some());
+            assert_eq!(route.length(), edges.len());
+            for (edge, hop) in edges.iter().zip(route.relationships()) {
+                assert_eq!(edge.record.id(), hop.record.id());
+                assert!(hop.start_node.is_some() && hop.end_node.is_some());
             }
             routes.push((
                 node_ids(route),
@@ -430,6 +428,7 @@ fn zero_hop_binds_both_nodes_without_a_link_or_duplicate_path_node() {
             panic!("expected a bound destination");
         };
         let ids = node_ids(route);
+        assert_eq!(route.length() + 1, ids.len());
         assert_eq!(ids.last().unwrap(), end.id().unwrap());
         assert_eq!(matches!(row["r"], MatchBinding::Null), ids.len() == 1);
         routes.push(ids.join(""));

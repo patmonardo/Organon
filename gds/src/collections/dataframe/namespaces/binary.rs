@@ -99,4 +99,24 @@ impl BinaryNameSpace {
     pub fn tail(&self, n: i64) -> PolarsResult<Series> {
         self.apply_expr_result(|expr| expr.tail(n))
     }
+
+    pub fn slice_expr(&self, offset: Expr, length: Expr) -> PolarsResult<Series> {
+        self.apply_expr(|expr| expr.slice_expr(offset, length))
+    }
+
+    pub fn head_expr(&self, n: Expr) -> PolarsResult<Series> {
+        self.apply_expr(|expr| expr.head_expr(n))
+    }
+
+    pub fn tail_expr(&self, n: Expr) -> PolarsResult<Series> {
+        self.apply_expr(|expr| expr.tail_expr(n))
+    }
+
+    pub fn get(&self, index: i64, null_on_oob: bool) -> PolarsResult<Series> {
+        self.apply_expr(|expr| expr.get(index, null_on_oob))
+    }
+
+    pub fn get_expr(&self, index: Expr, null_on_oob: bool) -> PolarsResult<Series> {
+        self.apply_expr(|expr| expr.get_expr(index, null_on_oob))
+    }
 }

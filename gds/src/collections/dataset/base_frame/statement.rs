@@ -7,7 +7,7 @@ use super::BaseFrame;
 use super::{
     database::Database,
     gql_expression::ExpressionInputs,
-    gql_ir::{AstNode, BindingKind, Direction},
+    gql_ir::{AstNode, BindingKind},
     graph_source::{GraphSources, LinkSource, NodeSource},
     source_access::{LinkSourceAccess, NodeSourceAccess},
     source_context::SourceContext,
@@ -80,7 +80,18 @@ impl Statement {
         let mut labels = HashSet::new();
         let mut pending = vec![&self.ast];
         while let Some(input) = pending.pop() {
-            if let AstNode::Match { start, links } = input {
+            if matches!(
+                input,
+                AstNode::MatchRange { .. }
+                    | AstNode::MatchRanges { .. }
+                    | AstNode::OptionalPath { .. }
+            ) {
+                return Err(SourceError::Unsupported(
+                    "bounded and optional Paths require a shared Node source".into(),
+                ));
+            }
+            if let AstNode::Match { start, links } | AstNode::MatchNext { start, links, .. } = input
+            {
                 for node in std::iter::once(start).chain(links.iter().map(|hop| &hop.target)) {
                     let label = node.label.as_deref().ok_or_else(|| {
                         SourceError::Request(format!(
@@ -167,41 +178,50 @@ impl Statement {
                 "Statement already has a Link provider".into(),
             ));
         }
+        let invalid =
+            || SourceError::Request("virtual Link binding requires a MATCH with typed hops".into());
+        // The query tree runs from the projection back to the first MATCH.
+        // Number provider slots in the same forward order as the witnesses.
+        let mut patterns = Vec::new();
         let mut input = &self.ast;
-        let invalid = || {
-            SourceError::Request(
-                "virtual Link binding requires one MATCH chain of typed hops".into(),
-            )
-        };
-        let (mut previous, hops) = loop {
+        loop {
             match input {
-                AstNode::Match { start, links } if !links.is_empty() => break (start, links),
-                AstNode::OptionalLink { .. } => return Err(invalid()),
-                _ => {
-                    let mut children = input.children();
-                    let child = children.next().ok_or_else(invalid)?;
-                    if children.next().is_some() {
-                        return Err(invalid());
-                    }
-                    input = child;
+                AstNode::Match { start, links } => {
+                    patterns.push((start, links));
+                    break;
                 }
+                AstNode::MatchNext { start, links, .. } => patterns.push((start, links)),
+                AstNode::OptionalLink { .. } | AstNode::OptionalPath { .. } => {
+                    return Err(invalid())
+                }
+                _ => {}
             }
-        };
+            let mut children = input.children();
+            input = children.next().ok_or_else(invalid)?;
+            if children.next().is_some() {
+                return Err(invalid());
+            }
+        }
         let mut selected = HashMap::new();
-        for hop in hops {
-            let kind = hop.label.as_deref().ok_or_else(invalid)?;
-            let (source, target) = match hop.direction {
-                Direction::Outgoing => (previous, &hop.target),
-                Direction::Incoming => (&hop.target, previous),
-            };
-            let definition =
-                database.virtual_link(kind, source.label.as_deref(), target.label.as_deref())?;
-            let index = selected.entry(Arc::as_ptr(&definition)).or_insert_with(|| {
-                self.links.push(definition.statement_provider());
-                self.links.len() - 1
-            });
-            self.hop_providers.push(*index);
-            previous = &hop.target;
+        for (mut previous, hops) in patterns.into_iter().rev() {
+            for hop in hops {
+                let kind = hop.label.as_deref().ok_or_else(invalid)?;
+                let definition = database.virtual_link(
+                    kind,
+                    previous.label.as_deref(),
+                    hop.target.label.as_deref(),
+                    hop.direction,
+                )?;
+                let index = selected.entry(Arc::as_ptr(&definition)).or_insert_with(|| {
+                    self.links.push(definition.statement_provider());
+                    self.links.len() - 1
+                });
+                self.hop_providers.push(*index);
+                previous = &hop.target;
+            }
+        }
+        if self.hop_providers.is_empty() {
+            return Err(invalid());
         }
         Ok(self)
     }

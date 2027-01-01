@@ -45,6 +45,29 @@ pub struct PatternValue {
     pub elements: Vec<PatternItem>,
 }
 
+impl PatternValue {
+    /// Count actual Link occurrences after expanding hop ranges.
+    pub fn length(&self) -> usize {
+        self.relationships().count()
+    }
+
+    /// Keep revisits and all intermediate Nodes in traversal order.
+    pub fn nodes(&self) -> impl Iterator<Item = &NodeRecord> {
+        self.elements.iter().filter_map(|item| match item {
+            PatternItem::Node(node) => Some(node),
+            PatternItem::Link(_) => None,
+        })
+    }
+
+    /// Borrow each traversed Link, including unnamed hops.
+    pub fn relationships(&self) -> impl Iterator<Item = &LinkMatchRecord> {
+        self.elements.iter().filter_map(|item| match item {
+            PatternItem::Link(link) => Some(link),
+            PatternItem::Node(_) => None,
+        })
+    }
+}
+
 pub(crate) fn error(message: impl Into<String>) -> PolarsError {
     PolarsError::ComputeError(message.into().into())
 }

@@ -36,6 +36,7 @@ pub mod selectors;
 pub mod series;
 pub mod streaming;
 mod string_distance;
+mod trails;
 pub mod table;
 pub mod utils;
 pub mod workbench;

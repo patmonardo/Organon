@@ -580,7 +580,7 @@ mod tests {
             links: vec![LinkPattern {
                 variable: None,
                 label: None,
-                direction: Direction::Incoming,
+                direction: Some(Direction::Incoming),
                 target: NodePattern::new("a", None),
             }],
             projection: Property {

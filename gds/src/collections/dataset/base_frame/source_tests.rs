@@ -1348,6 +1348,17 @@ mod runner_lifetime {
         runner.run().unwrap();
         assert_eq!(ids(runner.results().unwrap()), ["ab2"]);
         assert_eq!(runner.source_stats().rows, 4);
+        // The first clause needs FOLLOWS, the second needs KNOWS.
+        // Filtering the shared provider by the first clause loses ab1.
+        let successive = input
+            .clone()
+            .then_match(node("s"), [outgoing("other", node("t")).with_type("KNOWS")])
+            .returning([Property::new("other", "id").alias("id")]);
+        let mut runner = Runner::new(native_statement(successive), None);
+        runner.run().unwrap();
+        assert_eq!(ids(runner.results().unwrap()), ["ab1"]);
+        assert_eq!(runner.source_stats().rows, 6);
+
         let optional = AstNode::OptionalLink {
             input: Box::new(input),
             source: "s".into(),
@@ -2262,4 +2273,282 @@ fn provider_requires_all_labels_before_paging_and_lookup() {
         .lookup(&mut context, &["a".into(), "c".into()], &request, None)
         .unwrap();
     assert_eq!(ids(&found), ["c"]);
+}
+
+#[test]
+fn entity_functions_in_live_where_use_the_bound_node() {
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::{
+        dsl::functions::graph::{gql_field, gql_id, gql_in, gql_labels, gql_properties},
+        node::component::Node,
+        path::{component::Path, pattern::Pattern},
+    };
+    let mut node = Node::new(nodes());
+    node.set_identifier("n");
+    let mut chain = Pattern::new();
+    chain.add_element(node).unwrap();
+    let mut path = Path::from_graph(sources());
+    path.add_pattern(chain);
+    let mut resolver = DataResolver::new(&sources());
+    for (id, expected) in [("a", 0), ("b", 1), ("c", 0)] {
+        let predicate = gql_id("n")
+            .eq(lit(id))
+            .and(gql_in(lit("Person"), gql_labels("n")))
+            .and(gql_field(gql_properties("n"), "age").eq(lit(30_i64)));
+        let rows = path
+            .matches_where(&mut resolver, None, &predicate)
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(rows.len(), expected);
+    }
+}
+
+#[test]
+fn entity_functions_compare_link_and_node_properties_in_live_where() {
+    use crate::collections::dataset::{
+        dsl::functions::graph::{gql_field, gql_properties},
+        link::component::Link,
+        node::component::Node,
+        path::{component::Path, pattern::Pattern},
+    };
+    let mut data = links().dataframe().clone();
+    data.with_column(Series::new("weight".into(), [30_i64, 29, 40]).into())
+        .unwrap();
+    let weighted = GDSDataFrame::new(data);
+    let graph = GraphSources::new(
+        NodeSource::from_lazy(nodes().lazy()).unwrap(),
+        LinkSource::from_lazy(weighted.lazy()).unwrap(),
+    );
+    let mut edge = Link::new(weighted.lazy());
+    edge.set_identifier("r");
+    let mut target = Node::new(nodes());
+    target.set_identifier("b");
+    let mut chain = Pattern::new();
+    chain.add_element(Node::new(nodes())).unwrap();
+    chain.add_element(edge).unwrap();
+    chain.add_element(target).unwrap();
+    let mut path = Path::from_graph(graph.clone());
+    path.add_pattern(chain);
+    let mut resolver = DataResolver::new(&graph);
+    let predicate =
+        gql_field(gql_properties("r"), "weight").gt_eq(gql_field(gql_properties("b"), "age"));
+    let rows = path
+        .matches_where(&mut resolver, None, &predicate)
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(rows.len(), 1);
+}
+
+#[test]
+fn named_path_range_provider_scans_include_intermediate_nodes_and_each_edge_once() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_id, gql_length, matching_range, node, outgoing,
+    };
+    let input = matching_range(
+        "p",
+        node("a").with_identity(lit("a")),
+        outgoing("r", node("b").with_identity(lit("c"))).with_type("KNOWS"),
+        0..=2,
+    );
+    let query = crate::gql_return!(input; id = gql_id("b"), hops = gql_length("p"));
+    let provider = Provider::new(Behavior::Broad);
+    let statement = Statement::new(query, sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(ids(runner.results().unwrap()), ["c"]);
+    let stats = runner.source_stats();
+    assert_eq!((stats.scans, stats.rows), (2, 6));
+    let row = &runner.provenance()[0];
+    assert_eq!(
+        row.nodes
+            .iter()
+            .map(|n| n.id.as_deref().unwrap())
+            .collect::<Vec<_>>(),
+        ["a", "b", "c"]
+    );
+    assert_eq!(
+        row.links
+            .iter()
+            .map(|r| r.id.as_deref().unwrap())
+            .collect::<Vec<_>>(),
+        ["ab1", "bc"]
+    );
+}
+
+#[test]
+fn mixed_path_range_scans_fixed_links_even_if_the_range_is_always_empty() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_id, matching_range_between, node, outgoing,
+    };
+    let input = matching_range_between(
+        "p",
+        node("a").with_identity(lit("a")),
+        [],
+        outgoing("r", node("b")).with_type("MISSING"),
+        0..=0,
+        [
+            outgoing("s", node("c")).with_type("KNOWS"),
+            outgoing("t", node("d")).with_type("KNOWS"),
+        ],
+    );
+    let query = crate::gql_return!(input; id = gql_id("d"));
+    let provider = Provider::new(Behavior::Broad);
+    let statement = Statement::new(query, sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(ids(runner.results().unwrap()), ["c"]);
+    assert_eq!(runner.source_stats().scans, 2);
+    assert_eq!(runner.provenance()[0].links.len(), 2);
+}
+
+#[test]
+fn optional_path_provider_keeps_targets_outside_the_start_label() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_id, gql_length, matching, node, outgoing,
+    };
+    let provider = Provider::new(Behavior::Broad);
+    let walk = matching(node("a").with_label("Person"), []).optional_path(
+        "p",
+        node("a"),
+        [outgoing("r", node("b").with_label("Other"))
+            .with_type("KNOWS")
+            .fixed()],
+    );
+    let query = crate::gql_return!(walk; id = gql_id("a"), hops = gql_length("p"));
+    let statement = Statement::new(query, sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(ids(runner.results().unwrap()), ["a", "b"]);
+    let stats = runner.source_stats();
+    assert_eq!((stats.scans, stats.rows), (2, 6));
+    assert_eq!(runner.provenance()[0].binding("r").unwrap().id, None);
+    assert_eq!(
+        runner.provenance()[1].binding("r").unwrap().id.as_deref(),
+        Some("bc")
+    );
+}
+
+#[test]
+fn unbounded_path_provider_keeps_intermediates_and_scans_each_source_once() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_id, matching_range, node, outgoing,
+    };
+    let walk = matching_range(
+        "p",
+        node("a").with_identity(lit("a")),
+        outgoing("r", node("z").with_label("Other")).with_type("KNOWS"),
+        1..,
+    );
+    let provider = Provider::new(Behavior::Broad);
+    let statement = Statement::new(crate::gql_return!(walk; id = gql_id("z")), sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    let stats = runner.source_stats();
+    assert_eq!((stats.scans, stats.rows), (2, 6));
+    assert_eq!(ids(runner.results().unwrap()), ["c"]);
+    assert_eq!(
+        runner.provenance()[0]
+            .links
+            .iter()
+            .map(|r| r.id.as_deref().unwrap())
+            .collect::<Vec<_>>(),
+        ["ab1", "bc"]
+    );
+}
+
+#[test]
+fn undirected_path_provider_keeps_links_on_both_sides_of_a_pinned_node() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataframe::lit;
+    use crate::collections::dataset::dsl::functions::graph::{gql_id, matching, node, undirected};
+
+    let walk = matching(
+        node("b").with_identity(lit("b")),
+        [undirected("r", node("t")).with_type("KNOWS")],
+    );
+    let provider = Provider::new(Behavior::Broad);
+    let statement = Statement::new(crate::gql_return!(walk; id = gql_id("t")), sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(runner.source_stats().scans, 2);
+    assert_eq!(ids(runner.results().unwrap()), ["a", "c"]);
+    assert_eq!(runner.provenance()[0].links[0].path, ["b", "a"]);
+    assert_eq!(runner.provenance()[1].links[0].path, ["b", "c"]);
+}
+
+#[test]
+fn scalar_pattern_provider_keeps_anonymous_targets_and_reads_each_table_once() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_id, gql_pattern, matching, node, outgoing,
+    };
+
+    let walk = matching(node("a").with_label("Person"), []).where_pattern(gql_pattern(
+        node("a"),
+        [outgoing("", node("").with_label("Other")).with_type("KNOWS")],
+    ));
+    let provider = Provider::new(Behavior::Broad);
+    let statement = Statement::new(crate::gql_return!(walk; id = gql_id("a")), sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(runner.source_stats().scans, 2);
+    assert_eq!(ids(runner.results().unwrap()), ["b"]);
+    let trace = &runner.provenance()[0].subqueries[0];
+    assert_eq!(trace.alias, None);
+    assert_eq!(trace.witnesses[0].links[0].id.as_deref(), Some("bc"));
+}
+
+#[test]
+fn pattern_comprehension_provider_keeps_local_targets_and_empty_rows() {
+    use super::{compute::Runner, statement::Statement};
+    use crate::collections::dataset::dsl::functions::graph::{
+        gql_id, gql_pattern, matching, node, outgoing,
+    };
+
+    let people = matching(node("a").with_label("Person"), []);
+    let others = gql_pattern(
+        node("a"),
+        [outgoing("r", node("b").with_label("Other")).with_type("KNOWS")],
+    )
+    .project(gql_id("b"));
+    let query = crate::gql_return!(people; |p| id = gql_id("a"), others = p.collect(others));
+    let provider = Provider::new(Behavior::Broad);
+    let statement = Statement::new(query, sources())
+        .with_node_provider(provider.clone())
+        .with_link_provider(provider);
+    let mut runner = Runner::new(statement, None).with_provenance();
+    runner.run().unwrap();
+    assert_eq!(runner.source_stats().scans, 2);
+    let frame = runner.results().unwrap();
+    assert_eq!(ids(frame), ["a", "b"]);
+    let column = frame.get_column("others").unwrap();
+    let lists = column.list().unwrap();
+    assert!(lists.get_as_series(0).unwrap().is_empty());
+    let other = lists.get_as_series(1).unwrap();
+    assert_eq!(other.str().unwrap().get(0), Some("c"));
+    assert!(runner.provenance()[0].subqueries[0].witnesses.is_empty());
+    let found = &runner.provenance()[1].subqueries[0];
+    assert_eq!(found.alias, None);
+    assert_eq!(found.witnesses[0].links[0].id.as_deref(), Some("bc"));
 }

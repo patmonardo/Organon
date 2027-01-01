@@ -1,13 +1,13 @@
 //! Standalone Frame, LazyFrame and Plan authoring with Polars as the engine.
 //! The combined `gds::dsl` also exports Dataset's distinct `Plan`.
 
-pub use super::expr::{arr_ns, list_ns, str_ns, struct_ns};
+pub use super::expr::{arr_ns, list_ns, map_ns, str_ns, struct_ns};
 pub use super::expressions::{
-    array::ExprArray, list::ExprList, string::ExprString, structure::ExprStruct,
+    array::ExprArray, list::ExprList, map::ExprMap, string::ExprString, structure::ExprStruct,
 };
 pub use super::functions::{
-    aggregation::*, col_exact, concat_arr, concat_str, dtype_of, field, format as format_str, len,
-    record, structure,
+    aggregation::*, col_exact, concat_arr, concat_list, concat_str, dtype_of, field,
+    format as format_str, len, record, structure,
 };
 pub use super::pl::{AnyValue, DataType, PolarsResult, QuantileMethod, Series};
 pub use super::selectors as cs;

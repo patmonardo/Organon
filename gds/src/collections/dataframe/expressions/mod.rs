@@ -7,6 +7,7 @@ pub mod datetime;
 pub mod expr;
 pub mod ext;
 pub mod list;
+pub mod map;
 pub mod meta;
 pub mod name;
 pub mod string;

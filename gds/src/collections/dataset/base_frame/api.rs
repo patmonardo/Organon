@@ -1,6 +1,10 @@
 //! BaseFrame's GQL Component API.
 //!
-//! Author a pattern with [`node`], [`outgoing`] or [`incoming`] and [`matching`].
+//! Author a pattern with [`node`] and [`matching`]. Choose [`outgoing`], [`incoming`]
+//! or [`undirected`] for each Link. Use [`shortest_path`] or [`all_shortest_paths`]
+//! to select by hop count. Test a [`gql_pattern`] against the current
+//! bindings with [AstNode::where_patterns]. Use [GraphPattern::project]
+//! to collect values with [AstNode::with_comprehension] or [gql_return!].
 //! Use [`BaseFrame::match_pattern`] for local sources or [`BaseFrame::gql`]
 //! for a bound [`Statement`]. Both return the same three Components.
 //! Inspect the result with [`BaseFrame::node`], the deferred computation with
@@ -12,7 +16,9 @@ use std::fmt;
 
 pub use super::{
     base::BaseFrame,
-    gql_ir::{AstNode, LinkPattern, NodePattern},
+    gql_ir::{
+        AstNode, GraphPattern, LinkPattern, NodePattern, PatternComprehension, PatternExpressions,
+    },
     gql_match::MatchError,
     graph_source::{GraphSources, LinkSource, NodeSource},
     kg::KnowledgeGraph,
@@ -20,7 +26,10 @@ pub use super::{
     statement::Statement,
 };
 pub use crate::collections::dataset::{
-    dsl::functions::graph::{gql_arg, gql_col, incoming, matching, node, outgoing},
+    dsl::functions::graph::{
+        all_shortest_paths, gql_arg, gql_col, gql_pattern, gql_var, incoming, matching, node,
+        outgoing, shortest_path, undirected,
+    },
     link::component::Link,
     node::component::Node,
     path::component::Path,

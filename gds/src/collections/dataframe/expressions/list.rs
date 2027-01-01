@@ -239,6 +239,15 @@ impl ExprList {
         self.expr.list().tail(n)
     }
 
+    /// Check ordered {key: String, value: T} entries as a Kernel property Map.
+    pub fn to_map(self) -> Expr {
+        use crate::collections::dataframe::row_functions::MAP_ENTRIES;
+        if MAP_ENTRIES.matches(&self.expr) {
+            return self.expr;
+        }
+        MAP_ENTRIES.call(vec![self.expr])
+    }
+
     pub fn to_array(self, width: usize) -> Expr {
         self.expr.list().to_array(width)
     }

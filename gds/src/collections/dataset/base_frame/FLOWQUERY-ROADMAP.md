@@ -1,5 +1,10 @@
 # FlowQuery parity roadmap
 
+**[BaseFrame GQL upgrade tracker](FLOWQUERY-TRACKER.md)** groups the files by
+module and separates FlowQuery and openCypher 9 gaps. Update the tracker
+for current work. Steps 1–17 below record earlier passes, including example
+commands from those checkouts.
+
 The BaseFrame Kernel uses the TypeScript implementation in `ref/flowquery`
 as a behavioral reference. For each step, compare the authored Rust query,
 the rows and witness evidence produced by the Kernel, and the result of

@@ -1,6 +1,6 @@
 //! Binary namespace for expressions (py-polars inspired).
 
-use polars::prelude::{lit, DataType, DataTypeExpr, Expr, PolarsError, PolarsResult};
+use polars::prelude::{lit, DataType, DataTypeExpr, Expr, PolarsResult};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryEncoding {
@@ -111,21 +111,36 @@ impl ExprBinary {
             .reinterpret(dtype.into(), is_little_endian)
     }
 
-    pub fn slice(self, _offset: i64, _length: i64) -> PolarsResult<Expr> {
-        Err(PolarsError::ComputeError(
-            "binary.slice is not supported in Polars 0.52 expression API".into(),
-        ))
+    /// Byte offsets, with negative positions measured from the end.
+    pub fn slice(self, offset: i64, length: i64) -> PolarsResult<Expr> {
+        Ok(self.slice_expr(lit(offset), lit(length)))
     }
 
-    pub fn head(self, _n: i64) -> PolarsResult<Expr> {
-        Err(PolarsError::ComputeError(
-            "binary.head is not supported in Polars 0.52 expression API".into(),
-        ))
+    pub fn slice_expr(self, offset: Expr, length: Expr) -> Expr {
+        self.expr.binary().slice(offset, length)
     }
 
-    pub fn tail(self, _n: i64) -> PolarsResult<Expr> {
-        Err(PolarsError::ComputeError(
-            "binary.tail is not supported in Polars 0.52 expression API".into(),
-        ))
+    pub fn head(self, n: i64) -> PolarsResult<Expr> {
+        Ok(self.head_expr(lit(n)))
+    }
+
+    pub fn head_expr(self, n: Expr) -> Expr {
+        self.expr.binary().head(n)
+    }
+
+    pub fn tail(self, n: i64) -> PolarsResult<Expr> {
+        Ok(self.tail_expr(lit(n)))
+    }
+
+    pub fn tail_expr(self, n: Expr) -> Expr {
+        self.expr.binary().tail(n)
+    }
+
+    pub fn get(self, index: i64, null_on_oob: bool) -> Expr {
+        self.get_expr(lit(index), null_on_oob)
+    }
+
+    pub fn get_expr(self, index: Expr, null_on_oob: bool) -> Expr {
+        self.expr.binary().get(index, null_on_oob)
     }
 }

@@ -9,6 +9,7 @@ use crate::collections::dataframe::expressions::datetime::ExprDateTime;
 use crate::collections::dataframe::expressions::expr::ExprNamespace;
 use crate::collections::dataframe::expressions::ext::ExprExt;
 use crate::collections::dataframe::expressions::list::ExprList;
+use crate::collections::dataframe::expressions::map::ExprMap;
 use crate::collections::dataframe::expressions::meta::ExprMeta;
 use crate::collections::dataframe::expressions::name::ExprName;
 use crate::collections::dataframe::expressions::string::ExprString;
@@ -30,6 +31,11 @@ pub struct SeriesExprString {
 
 #[derive(Debug, Clone)]
 pub struct SeriesExprList {
+    series: Series,
+}
+
+#[derive(Debug, Clone)]
+pub struct SeriesExprMap {
     series: Series,
 }
 
@@ -114,6 +120,11 @@ pub fn list_ns(expr: Expr) -> ExprList {
     ExprList::new(expr)
 }
 
+/// Read a string-keyed property Map stored as a list of entries.
+pub fn map_ns(expr: Expr) -> ExprMap {
+    ExprMap::new(expr)
+}
+
 /// Expr namespace helper for array operations.
 pub fn arr_ns(expr: Expr) -> ExprArray {
     ExprArray::new(expr)
@@ -153,6 +164,10 @@ impl SeriesExpr {
 
     pub fn list(&self) -> SeriesExprList {
         SeriesExprList::new(self.series.clone())
+    }
+
+    pub fn map(&self) -> SeriesExprMap {
+        SeriesExprMap::new(self.series.clone())
     }
 
     pub fn dt(&self) -> SeriesExprDateTime {
@@ -216,6 +231,7 @@ impl SeriesExpr {
 
 impl_series_expr_ns!(SeriesExprString, ExprString, result);
 impl_series_expr_ns!(SeriesExprList, ExprList);
+impl_series_expr_ns!(SeriesExprMap, ExprMap);
 impl_series_expr_ns!(SeriesExprDateTime, ExprDateTime);
 impl_series_expr_ns!(SeriesExprBinary, ExprBinary, result);
 impl_series_expr_ns!(SeriesExprStruct, ExprStruct);

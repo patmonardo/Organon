@@ -472,8 +472,17 @@ macro_rules! gql_with {
 /// Computed row projections use `alias = expression`, for example:
 /// `gql_return!(query; doubled = gql_col("n", "score") * lit(2i64))`.
 /// These use the existing Polars scalar DSL through `gql_col`/`gql_arg`.
+/// Add a pattern scope to use list comprehensions inline, for example
+/// `gql_return!(people; |p| years = p.collect(film_years))`.
 #[macro_export]
 macro_rules! gql_return {
+    ($input:expr; |$patterns:ident| $($alias:ident = $expression:expr),+ $(,)?) => {
+        ($input).returning_patterns(|$patterns| [
+            $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+                $expression, stringify!($alias)
+            )),+
+        ])
+    };
     ($input:expr; $($alias:ident = $expression:expr),+ $(,)?) => {
         ($input).returning_exprs([
             $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(

@@ -301,3 +301,60 @@ fn default_search_uses_regex_and_replace_many_observes_leftmost() -> PolarsResul
     assert_eq!(result(true)?.get_index(0)?.extract_str(), Some("Y"));
     Ok(())
 }
+
+#[test]
+fn binary_positions_are_bytes_across_series_and_replayed_expressions(
+) -> Result<(), Box<dyn std::error::Error>> {
+    use gds::collections::dataframe::expressions::binary::ExprBinary;
+    let bytes = GDSSeries::from("payload", &[Some("éx"), Some("cat"), Some(""), None][..]).cast(
+        &DataType::Binary,
+        true,
+        false,
+    )?;
+    let offsets = numbers(&[0, -1, 0, 1]);
+    let bin = bytes.bin();
+    assert_eq!(bin.head(1)?.binary()?.get(0), Some(&[0xc3][..]));
+    assert_eq!(bin.tail(1)?.binary()?.get(0), Some(&b"x"[..]));
+    assert_eq!(bin.slice(-2, 1)?.binary()?.get(0), Some(&[0xa9][..]));
+    assert_eq!(bin.get(-1, true)?.u8()?.get(1), Some(b't'));
+    assert!(bin.get(0, false).is_err());
+    let indexed = bin.get_expr(lit(&offsets), true)?;
+    assert_eq!(
+        indexed.u8()?.iter().collect::<Vec<_>>(),
+        [Some(0xc3), Some(b't'), None, None]
+    );
+    let frame =
+        GDSDataFrame::from_series(vec![bytes.into_series(), offsets.clone().into_series()])?;
+    let expr = ExprBinary::new(col("payload"));
+    let plan = frame
+        .lazy()
+        .select_exprs(vec![
+            expr.clone().head(1)?.alias("first"),
+            expr.clone().tail(1)?.alias("last"),
+            expr.clone().slice(-2, 1)?.alias("part"),
+            expr.clone()
+                .slice_expr(col("n"), lit(1_i64))
+                .alias("dynamic"),
+            expr.clone().head_expr(col("n")).alias("prefix"),
+            expr.clone().tail_expr(col("n")).alias("suffix"),
+            expr.get_expr(col("n"), true).alias("byte"),
+        ])
+        .prepare()?;
+    let replay = GDSPlan::from_bytes(&plan.plan().to_bytes()?)?.collect_frame()?;
+    assert!(replay.equals(&plan.collect_frame()?));
+    for (name, expected) in [
+        ("first", bin.head(1)?),
+        ("last", bin.tail(1)?),
+        ("part", bin.slice(-2, 1)?),
+        ("dynamic", bin.slice_expr(lit(&offsets), lit(1_i64))?),
+        ("prefix", bin.head_expr(lit(&offsets))?),
+        ("suffix", bin.tail_expr(lit(&offsets))?),
+        ("byte", indexed),
+    ] {
+        assert!(
+            replay.column(name)?.equals(&GDSSeries::new(expected)),
+            "{name}"
+        );
+    }
+    Ok(())
+}

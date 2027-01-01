@@ -2,7 +2,7 @@
 //! parsing/statement_info_crawler.ts. MIT notice in ../FLOWQUERY-LICENSE.
 //! Inspect authored bindings before lowering introduces physical column names.
 
-use super::super::gql_ir::{AstNode, BindingKind, FileFormat, FileUri, Property};
+use super::super::gql_ir::{AstNode, BindingKind, EntityField, FileFormat, FileUri, Property};
 use crate::collections::dataframe::GDSExpr;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -50,6 +50,12 @@ pub struct ColumnReference {
     pub kind: BindingKind,
     pub labels: BTreeSet<String>,
     pub property: String,
+    /// A graph operation reads the entity itself, even when a user
+    /// property has the same name.
+    pub entity: Option<EntityField>,
+    /// Physical Link slot of the named Path, including unnamed hops.
+    /// An open segment expands to all its runtime occurrences in the trace.
+    pub path_link: Option<usize>,
 }
 
 /// Authored counterparts of the physical CaseProbe paths. Direct WITH
@@ -98,6 +104,7 @@ impl Dependencies {
 
 #[derive(Default)]
 struct Crawler {
+    link_count: usize,
     cases: BTreeMap<String, Arc<Selection>>,
     dependencies: Dependencies,
     metadata: RunnerMetadata,
@@ -189,6 +196,8 @@ impl Crawler {
             kind: *kind,
             labels: labels.clone(),
             property: property.to_owned(),
+            entity: None,
+            path_link: None,
         })
     }
 
@@ -227,6 +236,20 @@ impl Crawler {
             let GDSExpr::Column(name) = node else {
                 continue;
             };
+            if let Some((op, alias)) = EntityField::parse(name) {
+                lookup = true;
+                if let Some((kind, labels)) = self.bindings.get(alias) {
+                    references.insert(ColumnReference {
+                        alias: alias.to_owned(),
+                        kind: *kind,
+                        labels: labels.clone(),
+                        property: op.name().into(),
+                        entity: Some(op),
+                        path_link: None,
+                    });
+                }
+                continue;
+            }
             let Some((alias, property)) = name.split_once('.') else {
                 continue;
             };
@@ -257,7 +280,10 @@ impl Crawler {
         }
         let kind = if !lookup {
             ColumnKind::Literal
-        } else if matches!(expr, GDSExpr::Column(_)) && references.len() == 1 {
+        } else if matches!(expr, GDSExpr::Column(_))
+            && references.len() == 1
+            && references.first().is_some_and(|r| r.entity.is_none())
+        {
             ColumnKind::Property
         } else {
             ColumnKind::Expression
@@ -295,6 +321,40 @@ impl Crawler {
         }
     }
 
+    fn record_path<'a>(
+        &mut self,
+        alias: &str,
+        nodes: impl IntoIterator<Item = &'a super::super::gql_ir::NodePattern>,
+        links: impl ExactSizeIterator<Item = &'a super::super::gql_ir::LinkPattern>,
+    ) {
+        let mut references = BTreeSet::new();
+        for node in nodes {
+            references.extend(
+                self.expression(&EntityField::Id.column(&node.variable))
+                    .references,
+            );
+        }
+        let first = self.link_count - links.len();
+        for (index, link) in links.enumerate() {
+            references.insert(ColumnReference {
+                alias: link.variable.clone().unwrap_or_else(|| alias.to_owned()),
+                kind: BindingKind::Link,
+                labels: link.label.iter().cloned().collect(),
+                property: "id".into(),
+                entity: Some(EntityField::Id),
+                path_link: Some(first + index),
+            });
+        }
+        self.variables.insert(
+            alias.to_owned(),
+            ColumnLineage {
+                kind: ColumnKind::Expression,
+                references,
+                reducer_alias: None,
+            },
+        );
+    }
+
     fn visit(&mut self, ast: &AstNode) {
         if let AstNode::Exists { input, pattern, .. } | AstNode::Subquery { input, pattern, .. } =
             ast
@@ -303,6 +363,7 @@ impl Crawler {
             // Retain graph reads, restoring the outer alias scope after the branch.
             let bindings = std::mem::take(&mut self.bindings);
             let variables = std::mem::take(&mut self.variables);
+            let link_count = std::mem::take(&mut self.link_count);
             let cases = std::mem::take(&mut self.cases);
             // Use the same lexical dependencies as the lazy plan, including
             // ancestors read only inside a descendant pattern.
@@ -317,20 +378,26 @@ impl Crawler {
             for name in names.graph {
                 if let Some(binding) = bindings.get(&name) {
                     self.bindings.insert(name.clone(), binding.clone());
-                    if !names.from_outer && matches!(ast, AstNode::Subquery { .. }) {
+                    if !names.from_outer
+                        && binding.0 != BindingKind::Record
+                        && matches!(ast, AstNode::Subquery { .. })
+                    {
                         references.extend(self.read(&name, "id"));
                     }
                 }
             }
-            if names.from_outer {
-                // The list can come from a LOAD record with no graph ID.
+            if names.from_outer || names.comprehension {
+                // Only outer bindings are visible here, including LOAD records
+                // with no graph ID. Local matches live in the branch trace.
                 for (alias, property) in names.properties {
                     references.extend(self.read(&alias, &property));
                 }
             }
             self.visit(pattern);
             if let AstNode::Subquery {
-                value: super::super::gql_ir::SubqueryValue::Collect(expr),
+                value:
+                    super::super::gql_ir::SubqueryValue::Collect(expr)
+                    | super::super::gql_ir::SubqueryValue::Comprehension(expr),
                 ..
             } = ast
             {
@@ -338,10 +405,11 @@ impl Crawler {
             }
             self.bindings = bindings;
             self.variables = variables;
+            self.link_count = link_count;
             self.cases = cases;
             if let AstNode::Subquery { alias, .. } = ast {
                 self.cases.remove(alias);
-                // Only shared identities exist in the runtime outer row.
+                // Keep the result connected to its outer inputs.
                 self.variables.insert(
                     alias.clone(),
                     ColumnLineage {
@@ -358,7 +426,7 @@ impl Crawler {
         }
         match ast {
             AstNode::OuterRow => {}
-            AstNode::Match { start, links } => {
+            AstNode::Match { start, links } | AstNode::MatchNext { start, links, .. } => {
                 let nodes = std::iter::once(start).chain(links.iter().map(|link| &link.target));
                 // A repeated variable can acquire its label at a later hop.
                 for node in nodes.clone() {
@@ -373,6 +441,7 @@ impl Crawler {
                         self.read(&node.variable, key);
                     }
                 }
+                self.link_count += links.len();
                 for link in links {
                     self.bind(
                         link.variable.as_deref(),
@@ -403,7 +472,59 @@ impl Crawler {
                 self.dependencies.records.insert(name.clone());
                 self.bind(Some(variable), BindingKind::Record, None);
             }
+            AstNode::NamedPath { input, alias } => {
+                let (AstNode::Match { start, links } | AstNode::MatchNext { start, links, .. }) =
+                    input.as_ref()
+                else {
+                    return; // MATCH lowering reports invalid placement.
+                };
+                self.record_path(
+                    alias,
+                    std::iter::once(start).chain(links.iter().map(|l| &l.target)),
+                    links.iter(),
+                );
+            }
+            AstNode::MatchRange { alias, start, .. }
+            | AstNode::MatchRanges { alias, start, .. }
+            | AstNode::OptionalPath { alias, start, .. } => {
+                let segments = ast.path_segments();
+                let nodes = std::iter::once(start).chain(segments.iter().map(|s| &s.link.target));
+                for node in nodes.clone() {
+                    self.bind(
+                        Some(&node.variable),
+                        BindingKind::Node,
+                        node.label.as_deref(),
+                    );
+                    for key in node.properties.keys() {
+                        self.read(&node.variable, key);
+                    }
+                }
+                let mut anchor = start;
+                let mut links = Vec::new();
+                for segment in segments.iter() {
+                    let link = &segment.link;
+                    let count = segment.width();
+                    self.link_count += count;
+                    let occurrences = std::iter::repeat_n(link, count);
+                    if segment.hops.is_some() {
+                        self.bind(None, BindingKind::Link, link.label.as_deref());
+                        if let Some(name) = &link.variable {
+                            self.record_path(name, [anchor, &link.target], occurrences.clone());
+                        }
+                    } else {
+                        self.bind(
+                            link.variable.as_deref(),
+                            BindingKind::Link,
+                            link.label.as_deref(),
+                        );
+                    }
+                    links.extend(occurrences);
+                    anchor = &link.target;
+                }
+                self.record_path(alias, nodes, links.into_iter());
+            }
             AstNode::OptionalLink { variable, kind, .. } => {
+                self.link_count += 1;
                 self.bind(Some(variable), BindingKind::Link, kind.as_deref())
             }
             AstNode::Exists { .. } | AstNode::Subquery { .. } | AstNode::IsNull { .. } => {} // Entity identity test, no authored property.

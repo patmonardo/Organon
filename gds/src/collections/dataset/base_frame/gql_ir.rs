@@ -1,6 +1,10 @@
 //! Initial internal graph-query representation, constructed independently of text parsing.
 //! GraphFrame's external parser is one consumer. Lowering and execution remain separate.
 
+mod entity;
+pub(crate) mod pattern;
+pub use entity::EntityField;
+pub use pattern::{gql_pattern, GraphPattern, PatternComprehension, PatternExpressions};
 pub(crate) mod list_scope;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -91,11 +95,95 @@ impl Direction {
 pub struct LinkPattern {
     pub variable: Option<String>,
     pub label: Option<String>,
-    pub direction: Direction,
+    /// An arrow constrains traversal. With no arrow each Link may be
+    /// followed either way, once per distinct endpoint.
+    pub direction: Option<Direction>,
     pub target: NodePattern,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+pub enum HopRange {
+    Bounded(std::ops::RangeInclusive<u8>),
+    Unbounded(usize),
+    /// Select by Link count for each eligible pair of endpoints.
+    Shortest {
+        min: usize,
+        max: Option<usize>,
+        all: bool,
+    },
+}
+
+impl From<std::ops::RangeInclusive<u8>> for HopRange {
+    fn from(hops: std::ops::RangeInclusive<u8>) -> Self {
+        Self::Bounded(hops)
+    }
+}
+
+impl From<std::ops::RangeFrom<usize>> for HopRange {
+    fn from(hops: std::ops::RangeFrom<usize>) -> Self {
+        Self::Unbounded(hops.start)
+    }
+}
+
+/// A fixed Link binds a single record. A range always binds a list,
+/// even for an exact bound of one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PathSegment {
+    pub link: LinkPattern,
+    pub hops: Option<HopRange>,
+}
+
+impl PathSegment {
+    pub(super) fn uses_list_slot(&self) -> bool {
+        matches!(
+            self.hops,
+            Some(HopRange::Unbounded(_) | HopRange::Shortest { .. })
+        )
+    }
+
+    pub(super) fn width(&self) -> usize {
+        // Open and shortest searches own one list slot regardless of length.
+        match &self.hops {
+            Some(HopRange::Bounded(h)) => usize::from(*h.end()),
+            _ => 1,
+        }
+    }
+}
+
 impl LinkPattern {
+    pub fn fixed(self) -> PathSegment {
+        PathSegment {
+            link: self,
+            hops: None,
+        }
+    }
+
+    pub fn hops(self, hops: impl Into<HopRange>) -> PathSegment {
+        PathSegment {
+            link: self,
+            hops: Some(hops.into()),
+        }
+    }
+
+    /// One minimum-hop Path per endpoint pair, including in OPTIONAL MATCH.
+    pub fn shortest(self, hops: impl Into<HopRange>) -> PathSegment {
+        self.select_shortest(hops.into(), false)
+    }
+
+    /// Every minimum-hop Path per endpoint pair, including parallel Links.
+    pub fn all_shortest(self, hops: impl Into<HopRange>) -> PathSegment {
+        self.select_shortest(hops.into(), true)
+    }
+
+    fn select_shortest(self, bounds: HopRange, all: bool) -> PathSegment {
+        let (min, max) = match bounds {
+            HopRange::Bounded(h) => (usize::from(*h.start()), Some(usize::from(*h.end()))),
+            HopRange::Unbounded(min) => (min, None),
+            HopRange::Shortest { min, max, .. } => (min, max),
+        };
+        self.hops(HopRange::Shortest { min, max, all })
+    }
+
     pub fn with_type(mut self, kind: impl Into<String>) -> Self {
         self.label = Some(kind.into());
         self
@@ -221,6 +309,9 @@ pub enum RowModifier {
 /// One value per outer row, computed over all matching inner rows.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SubqueryValue {
+    PatternExists,
+    PatternSize,
+    Comprehension(crate::collections::dataframe::GDSExpr),
     Exists,
     Count,
     Collect(crate::collections::dataframe::GDSExpr),
@@ -230,6 +321,8 @@ pub enum SubqueryValue {
 #[derive(Default)]
 pub(super) struct BranchNames {
     pub from_outer: bool,
+    /// A comprehension may introduce every Node locally.
+    pub comprehension: bool,
     pub properties: std::collections::BTreeSet<(String, String)>,
     /// Grouping and pagination need an independent partition per invocation.
     pub partitioned: bool,
@@ -242,9 +335,28 @@ impl BranchNames {
         self.from_outer || self.partitioned || !self.values.is_empty()
     }
 
+    // A free property can refer to a LOAD record without an ID. Partition
+    // by invocation instead of grouping these reads by graph identity.
+    fn check_external_reads<'a>(
+        &mut self,
+        start: &NodePattern,
+        links: impl Iterator<Item = &'a LinkPattern> + Clone,
+    ) {
+        self.partitioned |= self.graph.iter().any(|name| {
+            name != &start.variable
+                && !links
+                    .clone()
+                    .any(|l| l.variable.as_ref() == Some(name) || &l.target.variable == name)
+        });
+    }
+
     fn expression(&mut self, expr: &crate::collections::dataframe::GDSExpr) {
         for part in expr {
             if let crate::collections::dataframe::GDSExpr::Column(name) = part {
+                if let Some((_, alias)) = EntityField::parse(name) {
+                    self.graph.insert(alias.to_owned());
+                    continue;
+                }
                 match name.split_once('.') {
                     Some(("$with", alias)) => {
                         self.values.insert(alias.to_owned());
@@ -290,6 +402,14 @@ impl From<&str> for FileUri {
     }
 }
 
+/// A comma shares Link uniqueness. A new MATCH keeps the bindings but
+/// starts a fresh set of Link claims for each incoming row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MatchBoundary {
+    Comma,
+    NewClause,
+}
+
 /// A typed query tree. A Match establishes graph bindings; Project reads a
 /// property from its input. These nodes describe work, not cursor state.
 #[derive(Debug, Clone, PartialEq)]
@@ -308,6 +428,38 @@ pub enum AstNode {
     Match {
         start: NodePattern,
         links: Vec<LinkPattern>,
+    },
+    /// One bounded segment, optionally between fixed chains. Its Link
+    /// alias denotes a list, while fixed Link aliases denote single records.
+    MatchRange {
+        alias: String,
+        start: NodePattern,
+        prefix: Vec<LinkPattern>,
+        link: LinkPattern,
+        hops: std::ops::RangeInclusive<u8>,
+        suffix: Vec<LinkPattern>,
+    },
+    /// Ordered segments of one named Path, sharing MATCH uniqueness.
+    MatchRanges {
+        alias: String,
+        start: NodePattern,
+        segments: Vec<PathSegment>,
+    },
+    MatchNext {
+        input: Box<AstNode>,
+        boundary: MatchBoundary,
+        start: NodePattern,
+        links: Vec<LinkPattern>,
+    },
+    /// Name only the immediately preceding pattern, including anonymous hops.
+    NamedPath { input: Box<AstNode>, alias: String },
+    /// OPTIONAL MATCH of one named Path. Its WHERE constrains
+    /// candidates before missing rows receive nulls.
+    OptionalPath {
+        input: Box<AstNode>,
+        alias: String,
+        start: NodePattern,
+        segments: Vec<PathSegment>,
     },
     /// One optional directed Link between two already-bound nodes. Its fresh
     /// Link variable is null when no candidate satisfies the whole pattern.
@@ -397,6 +549,85 @@ pub enum AstNode {
 }
 
 impl AstNode {
+    /// Both authoring forms use the same traversal, scope and evidence rules.
+    pub(super) fn path_segments(&self) -> std::borrow::Cow<'_, [PathSegment]> {
+        match self {
+            Self::MatchRanges { segments, .. } | Self::OptionalPath { segments, .. } => {
+                std::borrow::Cow::Borrowed(segments)
+            }
+            Self::MatchRange {
+                prefix,
+                link,
+                hops,
+                suffix,
+                ..
+            } => {
+                let segments = prefix
+                    .iter()
+                    .cloned()
+                    .map(LinkPattern::fixed)
+                    .chain(std::iter::once(link.clone().hops(hops.clone())))
+                    .chain(suffix.iter().cloned().map(LinkPattern::fixed))
+                    .collect();
+                std::borrow::Cow::Owned(segments)
+            }
+            _ => unreachable!("only segmented MATCH patterns have segments"),
+        }
+    }
+
+    /// OPTIONAL MATCH one named Path using the same fixed and variable
+    /// segments as matching_ranges. A directly attached where_expr is
+    /// part of the pattern. A miss preserves every incoming binding.
+    pub fn optional_path(
+        self,
+        alias: impl Into<String>,
+        start: NodePattern,
+        segments: impl IntoIterator<Item = PathSegment>,
+    ) -> Self {
+        Self::OptionalPath {
+            input: Box::new(self),
+            alias: alias.into(),
+            start,
+            segments: segments.into_iter().collect(),
+        }
+    }
+
+    /// Bind the current MATCH pattern as an ordered Path value.
+    pub fn named_path(self, alias: impl Into<String>) -> Self {
+        Self::NamedPath {
+            input: Box::new(self),
+            alias: alias.into(),
+        }
+    }
+
+    /// Append a comma-separated pattern within the current MATCH.
+    pub fn and_pattern(
+        self,
+        start: NodePattern,
+        links: impl IntoIterator<Item = LinkPattern>,
+    ) -> Self {
+        Self::MatchNext {
+            input: Box::new(self),
+            boundary: MatchBoundary::Comma,
+            start,
+            links: links.into_iter().collect(),
+        }
+    }
+
+    /// Begin another MATCH over the previous rows. Links are eligible again.
+    pub fn then_match(
+        self,
+        start: NodePattern,
+        links: impl IntoIterator<Item = LinkPattern>,
+    ) -> Self {
+        Self::MatchNext {
+            input: Box::new(self),
+            boundary: MatchBoundary::NewClause,
+            start,
+            links: links.into_iter().collect(),
+        }
+    }
+
     fn modify(self, modifier: RowModifier) -> Self {
         Self::Modify {
             input: Box::new(self),
@@ -467,7 +698,8 @@ impl AstNode {
         }
     }
 
-    /// Filter matched graph/record rows using the graph-qualified expression DSL.
+    /// A WHERE directly on an optional or shortest Path filters candidates. Elsewhere
+    /// it filters the existing graph or record rows.
     pub fn where_expr(self, predicate: crate::collections::dataframe::GDSExpr) -> Self {
         Self::Where {
             input: Box::new(self),
@@ -582,7 +814,8 @@ impl AstNode {
         let pattern = match self {
             Self::Exists { pattern, .. } => pattern,
             Self::Subquery { pattern, value, .. } => {
-                if let SubqueryValue::Collect(expr) = value {
+                names.comprehension = matches!(value, SubqueryValue::Comprehension(_));
+                if let SubqueryValue::Collect(expr) | SubqueryValue::Comprehension(expr) = value {
                     names.expression(expr);
                 }
                 pattern
@@ -593,12 +826,38 @@ impl AstNode {
         // own alias to subsequent operations, but not to its own input.
         for node in std::iter::successors(Some(pattern.as_ref()), |n| n.children().next()) {
             match node {
-                Self::Match { start, links } => {
+                Self::MatchRange { alias, start, .. }
+                | Self::MatchRanges { alias, start, .. }
+                | Self::OptionalPath { alias, start, .. } => {
+                    names.values.remove(alias);
+                    let segments = node.path_segments();
+                    if names.comprehension {
+                        names.check_external_reads(start, segments.iter().map(|s| &s.link));
+                    }
+                    names.graph.insert(start.variable.clone());
+                    for segment in segments.iter() {
+                        names.graph.insert(segment.link.target.variable.clone());
+                        if let Some(name) = &segment.link.variable {
+                            if segment.hops.is_some() {
+                                names.values.remove(name);
+                            } else {
+                                names.graph.insert(name.clone());
+                            }
+                        }
+                    }
+                }
+                Self::Match { start, links } | Self::MatchNext { start, links, .. } => {
+                    if names.comprehension {
+                        names.check_external_reads(start, links.iter());
+                    }
                     names.graph.insert(start.variable.clone());
                     for link in links {
                         names.graph.extend(link.variable.iter().cloned());
                         names.graph.insert(link.target.variable.clone());
                     }
+                }
+                Self::NamedPath { alias, .. } => {
+                    names.values.remove(alias);
                 }
                 Self::OuterRow => names.from_outer = true,
                 Self::Unwind {
@@ -667,9 +926,14 @@ impl AstNode {
             }
             Self::OuterRow
             | Self::Match { .. }
+            | Self::MatchRange { .. }
+            | Self::MatchRanges { .. }
             | Self::LoadBinding { .. }
             | Self::LoadFile { .. } => None,
             Self::Project { input, .. }
+            | Self::NamedPath { input, .. }
+            | Self::MatchNext { input, .. }
+            | Self::OptionalPath { input, .. }
             | Self::OptionalLink { input, .. }
             | Self::IsNull { input, .. }
             | Self::Return { input, .. }
@@ -716,7 +980,7 @@ mod tests {
             links: vec![LinkPattern {
                 variable: Some("r".into()),
                 label: Some("KNOWS".into()),
-                direction: Direction::Outgoing,
+                direction: Some(Direction::Outgoing),
                 target: NodePattern {
                     variable: "b".into(),
                     label: None,

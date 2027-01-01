@@ -2,8 +2,8 @@
 //! Provider terms can only narrow candidates. Polars decides satisfaction.
 use super::{
     data_resolver::arguments::{finite_value, literal_value},
-    gql_expression::{lower, ExpressionInputs},
-    gql_ir::{AstNode, LinkPattern, NodePattern},
+    gql_expression::{lower_row, ExpressionInputs},
+    gql_ir::{AstNode, BindingKind, EntityField, LinkPattern, NodePattern},
     gql_match::MatchError,
     graph_source::NodeSource,
     source_provider::{
@@ -25,6 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(crate) struct RowPredicate {
     expression: GDSExpr,
     fields: BTreeSet<(String, String)>,
+    entities: BTreeSet<(String, EntityField)>,
 }
 
 impl RowPredicate {
@@ -49,7 +50,8 @@ impl RowPredicate {
         allowed: impl Fn(&str) -> bool,
     ) -> PolarsResult<Self> {
         let mut fields = BTreeSet::new();
-        let expression = lower(
+        let mut entities = BTreeSet::new();
+        let expression = lower_row(
             expression,
             |alias, field| {
                 if !allowed(alias) {
@@ -62,9 +64,42 @@ impl RowPredicate {
             },
             &Default::default(),
             inputs,
+            |alias, op| {
+                if !allowed(alias) {
+                    return Err(MatchError::Invalid(format!(
+                        "invalid WHERE binding `{alias}`"
+                    )));
+                }
+                entities.insert((alias.to_owned(), op));
+                Ok(op.column(alias))
+            },
         )
         .map_err(|err| PolarsError::ComputeError(err.to_string().into()))?;
-        Ok(Self { expression, fields })
+        Ok(Self {
+            expression,
+            fields,
+            entities,
+        })
+    }
+
+    fn null_record_type(&self) -> crate::collections::dataframe::pl::DataType {
+        use crate::collections::dataframe::pl::{DataType, Field, StructFunction};
+        let names: BTreeSet<_> = (&self.expression)
+            .into_iter()
+            .filter_map(|expr| match expr {
+                GDSExpr::Function {
+                    function: FunctionExpr::StructExpr(StructFunction::FieldByName(name)),
+                    ..
+                } => Some(name.clone()),
+                _ => None,
+            })
+            .collect();
+        DataType::Struct(
+            names
+                .into_iter()
+                .map(|name| Field::new(name, DataType::Null))
+                .collect(),
+        )
     }
 
     pub(crate) fn accepts(&self, row: &MatchRow) -> PolarsResult<bool> {
@@ -87,6 +122,59 @@ impl RowPredicate {
             columns.push(Column::new_scalar(
                 format!("{alias}.{field}").into(),
                 Scalar::new(value.dtype(), value.into_static()),
+                1,
+            ));
+        }
+        for (alias, op) in &self.entities {
+            use crate::collections::dataframe::pl::{DataType, NamedFrom, Series};
+            let value = match row.get(alias) {
+                Some(MatchBinding::Node(node)) => {
+                    op.check(BindingKind::Node)?;
+                    if *op == EntityField::Properties {
+                        columns.push(
+                            op.read(&node.appearance(), BindingKind::Node, &op.key(alias))?
+                                .into(),
+                        );
+                        continue;
+                    }
+                    if *op == EntityField::Labels {
+                        AnyValue::List(Series::new("".into(), node.labels()?))
+                    } else {
+                        AnyValue::String(node.id()?)
+                    }
+                }
+                Some(MatchBinding::Link(link)) => {
+                    op.check(BindingKind::Link)?;
+                    if *op == EntityField::Properties {
+                        columns.push(
+                            op.read(&link.record.properties(), BindingKind::Link, &op.key(alias))?
+                                .into(),
+                        );
+                        continue;
+                    }
+                    if *op == EntityField::Type {
+                        link.record.kind().map_or(AnyValue::Null, AnyValue::String)
+                    } else {
+                        AnyValue::String(link.record.id())
+                    }
+                }
+                Some(MatchBinding::Null) => AnyValue::Null,
+                _ => {
+                    return Err(PolarsError::ComputeError(
+                        format!("invalid WHERE entity `{alias}`").into(),
+                    ))
+                }
+            };
+            let dtype = match op {
+                // A null input binding has no source schema. Polars still
+                // resolves each field before applying the parent null mask.
+                EntityField::Properties => self.null_record_type(),
+                EntityField::Labels => DataType::List(Box::new(DataType::String)),
+                _ => DataType::String,
+            };
+            columns.push(Column::new_scalar(
+                op.key(alias).into(),
+                Scalar::new(dtype, value.into_static()),
                 1,
             ));
         }
@@ -234,7 +322,9 @@ impl LinkAnchors {
         let mut filters = Vec::new();
         let mut previous = None;
         for (i, link) in links.iter().enumerate() {
-            let start = EndpointSide::anchor(link.direction) == side;
+            // Either stored endpoint may satisfy an arrowless hop. A filter
+            // for only one side would discard valid reverse walks.
+            let start = EndpointSide::anchor(link.direction?) == side;
             starts_every_hop &= start;
             let index = if start { i } else { i + 1 };
             // Adjacent hops can share the same middle Node.
@@ -350,7 +440,16 @@ impl ScanPlan {
         let mut pending = vec![tree];
         while let Some(ast) = pending.pop() {
             match ast {
-                AstNode::Match { start, links } => {
+                AstNode::MatchRange { .. }
+                | AstNode::MatchRanges { .. }
+                | AstNode::OptionalPath { .. } => {
+                    // The anchors of later segments and intermediate Nodes
+                    // may be outside the endpoint predicates.
+                    matches += 1;
+                    plan.nodes = true;
+                    plan.links |= ast.path_segments().iter().any(|s| s.width() > 0);
+                }
+                AstNode::Match { start, links } | AstNode::MatchNext { start, links, .. } => {
                     matches += 1;
                     pattern = Some((start, links));
                     plan.nodes = true;
@@ -430,9 +529,9 @@ impl ScanPlan {
             nodes.push(role);
         }
         if !optional_link {
-            if let Some(first) = links.first() {
-                plan.requires_node_match = true;
-                plan.link_anchors = [first.direction, first.direction.reversed()]
+            plan.requires_node_match = !links.is_empty();
+            if let Some(first) = links.first().and_then(|link| link.direction) {
+                plan.link_anchors = [first, first.reversed()]
                     .into_iter()
                     .filter_map(|direction| {
                         LinkAnchors::for_side(EndpointSide::anchor(direction), start, links, &nodes)
@@ -510,6 +609,23 @@ mod tests {
         pl::{NamedFrom, Series},
     };
     use crate::collections::dataset::dsl::functions::graph::{gql_col, gql_in, gql_split};
+
+    #[test]
+    fn entity_functions_live_where_can_inspect_a_null_input_binding() {
+        use crate::collections::dataset::dsl::functions::graph::{gql_field, gql_properties};
+        let row = MatchRow::from([("r".into(), MatchBinding::Null)]);
+        let props = gql_properties("r");
+        let weight = gql_field(props.clone(), "weight");
+        let predicate = props.is_null().and(weight.clone().is_null());
+        let accepts = |expr| {
+            RowPredicate::prepare(&expr, None, |name| name == "r")
+                .unwrap()
+                .accepts(&row)
+                .unwrap()
+        };
+        assert!(accepts(predicate));
+        assert!(!accepts(weight.gt_eq(lit(7_i64))));
+    }
 
     #[test]
     fn membership_hints_deduplicate_static_values_and_leave_null_lists_local() {

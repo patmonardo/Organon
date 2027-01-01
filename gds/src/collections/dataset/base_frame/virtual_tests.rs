@@ -91,7 +91,7 @@ fn link_statement() -> Statement {
         links: vec![LinkPattern {
             variable: Some("r".into()),
             label: Some("KNOWS".into()),
-            direction: Direction::Outgoing,
+            direction: Some(Direction::Outgoing),
             target: NodePattern::new("b", None),
         }],
     };
@@ -2001,6 +2001,13 @@ fn virtual_token_to_concept_chain_keeps_each_hops_definition_and_evidence() {
             outgoing("e", concept.clone()).with_type("EXPRESSES"),
         ],
     );
+    let first = matching(
+        token.clone(),
+        [outgoing("a", lemma.clone()).with_type("HAS_LEMMA")],
+    );
+    let last = outgoing("e", concept.clone()).with_type("EXPRESSES");
+    let comma = first.clone().and_pattern(lemma.clone(), [last.clone()]);
+    let successive = first.then_match(lemma.clone(), [last]);
     let reverse = matching(
         concept,
         [
@@ -2008,7 +2015,7 @@ fn virtual_token_to_concept_chain_keeps_each_hops_definition_and_evidence() {
             incoming("a", token.clone()).with_type("HAS_LEMMA"),
         ],
     );
-    for pattern in [forward, reverse] {
+    for pattern in [forward, reverse, comma, successive] {
         let query = returns(
             pattern,
             &[
@@ -2112,7 +2119,7 @@ fn virtual_link_chain_rejects_duplicate_ids() {
 fn same_type_virtual_links_are_scoped_to_their_stored_endpoints() {
     use super::compute::Runner;
     use crate::collections::dataset::dsl::functions::graph::{
-        incoming, matching, node as role, outgoing,
+        incoming, matching, node as role, outgoing, undirected,
     };
 
     // Each definition deliberately returns both endpoint pairs. Filtering the
@@ -2188,7 +2195,14 @@ fn same_type_virtual_links_are_scoped_to_their_stored_endpoints() {
             incoming("a", token).with_type("EXPRESSES"),
         ],
     );
-    for pattern in [forward, reverse] {
+    let arrowless = matching(
+        role("c").with_label("Concept"),
+        [
+            undirected("b", lemma.clone()).with_type("EXPRESSES"),
+            undirected("a", role("t").with_label("Token")).with_type("EXPRESSES"),
+        ],
+    );
+    for pattern in [forward, reverse, arrowless] {
         let query = returns(
             pattern,
             &[

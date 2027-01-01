@@ -46,7 +46,7 @@ fn queried(corpus: &Corpus) -> BaseFrame {
             links: vec![LinkPattern {
                 variable: Some("r".into()),
                 label: None,
-                direction: Direction::Outgoing,
+                direction: Some(Direction::Outgoing),
                 target: NodePattern::new("b", None),
             }],
         }),

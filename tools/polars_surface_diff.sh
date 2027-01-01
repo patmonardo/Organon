@@ -49,8 +49,12 @@ methods() {
     }
   ' "${files[@]}" | sort -u
 }
+declare -A compared_expr
 compare() {
   local source=$1 py_type=$2 dest=$3 rust_type=$4 prefix=${5:-}
+  if [[ $source == expr/* ]]; then
+    compared_expr["$source.rs"]=1
+  fi
   local upstream local_names
   upstream="$(methods "$client/$source.rs" "$py_type" "$prefix")"
   local_names="$(methods "$target/$dest.rs" "$rust_type" '')"
@@ -84,10 +88,17 @@ compare series/aggregation PySeries reductions GDSSeries
 compare expr/array PyExpr expressions/array ExprArray arr_
 compare expr/array PyExpr namespaces/array ArrayNameSpace arr_
 compare expr/binary PyExpr expressions/binary ExprBinary bin_
+compare expr/binary PyExpr namespaces/binary BinaryNameSpace bin_
 compare expr/categorical PyExpr expressions/categorical ExprCategorical cat_
+compare expr/categorical PyExpr namespaces/categorical CategoricalNameSpace cat_
 compare expr/datetime PyExpr expressions/datetime ExprDateTime dt_
+compare expr/datetime PyExpr namespaces/datetime DateTimeNameSpace dt_
+compare expr/extension PyExpr expressions/ext ExprExt ext_
+compare expr/extension PyExpr namespaces/ext ExtNameSpace ext_
 compare expr/list PyExpr expressions/list ExprList list_
 compare expr/list PyExpr namespaces/list ListNameSpace list_
+compare expr/map PyExpr expressions/map ExprMap map_
+compare expr/map PyExpr namespaces/map MapNameSpace map_
 compare expr/meta PyExpr expressions/meta ExprMeta meta_
 compare expr/name PyExpr expressions/name ExprName name_
 compare expr/string PyExpr expressions/string ExprString str_
@@ -98,8 +109,21 @@ compare expr/struct PyExpr namespaces/structure StructNameSpace struct_
 # The engine implements GDSExpr. Count the binding entry points separately
 # from the local namespace adapters, since missing wrappers are expected.
 printf '\n## Expr and functions\n\n'
-printf 'expr/general.rs has %s explicit PyExpr methods to review against the engine.\n' \
-  "$(methods "$client/expr/general.rs" PyExpr '' | wc -l)"
+printf 'Expression files without a direct adapter comparison. Check engine methods and options separately.\n'
+for file in "$client"/expr/*.rs; do
+  source=${file#"$client/"}
+  [[ -n ${compared_expr[$source]:-} || $source == expr/mod.rs ]] && continue
+  owner=PyExpr
+  if [[ $source == expr/datatype.rs ]]; then owner=PyDataTypeExpr; fi
+  names="$(methods "$file" "$owner" '')"
+  if [[ -z $names ]]; then
+    printf '\n- %s — check source layout (no explicit %s methods found)\n' "$source" "$owner"
+  else
+    printf '\n- %s — %s explicit %s methods: %s\n' "$source" \
+      "$(wc -l <<< "$names")" "$owner" "$(paste -sd ' ' <<< "$names")"
+  fi
+done
+printf '\n'
 printf 'Explicit function names without a local helper, grouped by upstream file.\n'
 explicit_function_names() {
   awk '

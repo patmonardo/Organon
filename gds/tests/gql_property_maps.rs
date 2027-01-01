@@ -107,7 +107,8 @@ fn per_row_lookup_distinguishes_missing_present_null_and_absent_map(
     let query = gql_return!(gql_load("rows","r");
         value = gql_map_get(entries.clone(),key.clone()),
         present = gql_map_contains_key(entries.clone(),key),
-        size = gql_size(gql_map_keys(entries)),
+        size = gql_map_len(entries.clone()),
+        keys = gql_map_keys(entries),
         field = gql_field(gql_col("r","meta"),"*")
     );
     let mut runner = Runner::program(
@@ -141,6 +142,14 @@ fn per_row_lookup_distinguishes_missing_present_null_and_absent_map(
         frame.column("field")?.first(false).extract_str(),
         Some("ok")
     );
+    let keys = frame.column("keys")?;
+    assert_eq!(
+        keys.get_list(1).unwrap().first(false).extract_str(),
+        Some("b")
+    );
+    assert!(keys.get_list(3).unwrap().is_empty());
+    assert_eq!(keys.last(false), AnyValue::Null);
+    assert_eq!(frame.column("size")?.get_index(1)?, AnyValue::UInt32(1));
     assert_eq!(frame.column("size")?.get_index(3)?, AnyValue::UInt32(0));
     assert_eq!(frame.column("size")?.last(false), AnyValue::Null);
     Ok(())
@@ -220,5 +229,35 @@ fn scalar_literals_resolve_to_typed_maps() -> Result<(), Box<dyn std::error::Err
             expected
         );
     }
+    Ok(())
+}
+
+#[test]
+fn one_map_serves_row_and_list_keys_without_losing_order() -> Result<(), Box<dyn std::error::Error>>
+{
+    let scores = gql_map_literal([("a", lit(3_i64)), ("b", lit(7_i64))]);
+    let query = gql_return!(matching(node("n"), []);
+        score = gql_map_get(scores.clone(), gql_col("n","id")),
+        present = gql_map_contains_key(scores.clone(), gql_col("n","id")),
+        picked = gql_map(gql_split(lit("b,z,a,b"),lit(",")), |k| gql_map_get(scores.clone(), k)),
+    );
+    let base = Statement::new(query, graph()).run_base(None, None)?;
+    let frame = base.dataframe();
+    assert!(frame
+        .column("score")?
+        .equals(&GDSSeries::from("v", &[3_i64, 7][..])));
+    assert!(frame
+        .column("present")?
+        .equals(&GDSSeries::from("ok", &[true, true][..])));
+    assert!(frame
+        .column("picked")?
+        .get_list(0)
+        .unwrap()
+        .equals(&GDSSeries::from(
+            "v",
+            &[Some(7_i64), None, Some(3), Some(7)][..]
+        )));
+    let replay = GDSPlan::from_bytes(&base.path().plan().to_bytes()?)?.collect_frame()?;
+    assert!(frame.equals(&replay));
     Ok(())
 }

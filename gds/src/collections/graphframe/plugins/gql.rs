@@ -69,7 +69,7 @@ impl GqlQuery {
     fn parse(text: &str) -> Result<Self, String> {
         let query = parse_match(text).map_err(|e| e.to_string())?;
         let [link] = query.links.as_slice() else {
-            return Err("The topology view supports one directed link per MATCH".into());
+            return Err("The topology view supports one link per MATCH".into());
         };
         if query.start.label.is_some() || link.target.label.is_some() {
             return Err("The topology view has no node labels".into());
@@ -166,6 +166,10 @@ impl PreparedWorkflow for GqlQuery {
         OculusHandle::new()
             .register_plugin(dataset, Arc::new(GqlPlugin))
             .map_err(|e| e.to_string())?;
+        // Both Shell readers build a single chain wrapped by a projection
+        // and an optional predicate. Report the pattern actually executed.
+        let arrowless = std::iter::successors(Some(&self.ast), |n| n.children().next())
+            .any(|n| matches!(n, AstNode::Match { links, .. } if links.iter().any(|l| l.direction.is_none())));
         let mut request = DatasetPluginRequest::new(
             PLUGIN,
             DatasetPluginOperation::Execute,
@@ -179,7 +183,15 @@ impl PreparedWorkflow for GqlQuery {
                     self.fields.iter().cloned().map(Into::into).collect(),
                     "baseframe.match",
                 ),
-                DatasetEmpiricalConcept::new(source, "gql", "directed.match"),
+                DatasetEmpiricalConcept::new(
+                    source,
+                    "gql",
+                    if arrowless {
+                        "undirected.match"
+                    } else {
+                        "directed.match"
+                    },
+                ),
             ),
             DatasetPluginValidationRequest::new(
                 "gql",

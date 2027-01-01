@@ -704,13 +704,12 @@ fn labels(value: &Value) -> SourceResult<Vec<String>> {
     }
 }
 fn metadata(name: &str, link: bool) -> bool {
-    name == "id"
-        || name.starts_with('_')
-        || if link {
-            ["source", "target", "kind"].contains(&name)
-        } else {
-            ["label", "labels"].contains(&name)
-        }
+    let kind = if link {
+        BindingKind::Link
+    } else {
+        BindingKind::Node
+    };
+    !kind.is_graph_property(name)
 }
 fn check_property(name: &str) -> SourceResult<()> {
     if name.is_empty() || metadata(name, false) || metadata(name, true) {

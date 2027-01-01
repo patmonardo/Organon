@@ -7,6 +7,7 @@ pub mod core;
 pub mod datetime;
 pub mod ext;
 pub mod list;
+pub mod map;
 pub mod string;
 pub mod structure;
 

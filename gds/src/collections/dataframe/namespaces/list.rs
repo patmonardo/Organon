@@ -233,6 +233,11 @@ impl ListNameSpace {
         self.apply_expr(|expr| expr.tail_expr(n))
     }
 
+    /// Validate each list independently, retaining empty and missing Maps.
+    pub fn to_map(&self) -> PolarsResult<GDSSeries> {
+        self.apply_expr(ExprList::to_map)
+    }
+
     pub fn to_array(&self, width: usize) -> PolarsResult<GDSSeries> {
         self.apply_expr(|expr| expr.to_array(width))
     }

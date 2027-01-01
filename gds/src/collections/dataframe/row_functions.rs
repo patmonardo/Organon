@@ -221,8 +221,65 @@ pub(crate) static MAP_ENTRIES: LazyLock<Builtin> = LazyLock::new(|| Builtin {
     )),
 });
 
-const GRAPH_BUILTINS: [&LazyLock<Builtin>; 5] =
-    [&DISTANCE, &RANGE, &SUM_INPUT, &LIST_SCOPE, &MAP_ENTRIES];
+pub(crate) static ROUND_TO: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.round_to.v1",
+    arity: 2,
+    implementation: Arc::new(BaseColumnUdf::new(round_to, round_to_field)),
+});
+
+pub(crate) static INCLUSIVE_RANGE: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.inclusive_int_range.v1",
+    arity: 3,
+    implementation: Arc::new(BaseColumnUdf::new(
+        inclusive_range,
+        |schema: &Schema, fields: &[Field]| {
+            Ok(list_integer_field(schema, fields)?
+                .with_dtype(DataType::List(Box::new(DataType::Int64))))
+        },
+    )),
+});
+
+pub(crate) static LIST_INTEGER: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.list_integer.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        |columns: &mut [Column]| columns[0].strict_cast(&DataType::Int64),
+        list_integer_field,
+    )),
+});
+
+// Only the planner may supply a packed transition table. Restore this
+// function on replay without admitting it as a user-authored scalar.
+pub(crate) static TRAILS: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.trails.v1",
+    arity: 10,
+    implementation: Arc::new(BaseColumnUdf::new(
+        super::trails::evaluate,
+        super::trails::output,
+    )),
+});
+
+// Keep the original ten-input trail encoding readable. Search adds a
+// hop ceiling and controls for shortest selection and equal-length ties.
+pub(crate) static TRAIL_SEARCH: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.trail_search.v1",
+    arity: 13,
+    implementation: Arc::new(BaseColumnUdf::new(
+        super::trails::evaluate,
+        super::trails::search_output,
+    )),
+});
+
+const GRAPH_BUILTINS: [&LazyLock<Builtin>; 8] = [
+    &DISTANCE,
+    &RANGE,
+    &SUM_INPUT,
+    &LIST_SCOPE,
+    &MAP_ENTRIES,
+    &ROUND_TO,
+    &INCLUSIVE_RANGE,
+    &LIST_INTEGER,
+];
 
 pub(crate) fn is_builtin(expr: &Expr) -> bool {
     GRAPH_BUILTINS.iter().any(|builtin| builtin.matches(expr))
@@ -246,6 +303,8 @@ pub(super) fn restore(expr: Expr) -> PolarsResult<Expr> {
                     &FROM_CODE_POINT,
                     &ARRAY_PRODUCTS,
                     &STRUCT_RENAME,
+                    &TRAILS,
+                    &TRAIL_SEARCH,
                 ])
                 .find(|b| bytes.as_ref() == format!("PLNAMEDFN{}!", b.name).as_bytes())
             else {
@@ -269,6 +328,111 @@ pub(super) fn restore(expr: Expr) -> PolarsResult<Expr> {
         }
         other => Ok(other),
     })
+}
+
+fn round_to_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
+    for field in fields {
+        let dtype = field.dtype().clone().materialize_unknown(false)?;
+        if !dtype.is_integer() && !dtype.is_float() && dtype != DataType::Null {
+            return Err(PolarsError::InvalidOperation(
+                "round expects a numeric value and numeric precision".into(),
+            ));
+        }
+    }
+    Ok(Field::new(fields[0].name().clone(), DataType::Float64))
+}
+
+fn round_to(columns: &mut [Column]) -> PolarsResult<Column> {
+    use polars::prelude::{arity::broadcast_try_binary_elementwise, Float64Chunked};
+    let [value, precision] = columns else {
+        return Err(PolarsError::InvalidOperation(
+            "round expects two arguments".into(),
+        ));
+    };
+    let value = value.strict_cast(&DataType::Float64)?;
+    let precision = precision.strict_cast(&DataType::Float64)?;
+    let rounded: Float64Chunked = broadcast_try_binary_elementwise(
+        value.f64()?,
+        precision.f64()?,
+        |x, p| -> PolarsResult<Option<f64>> {
+            let (Some(x), Some(p)) = (x, p) else {
+                return Ok(None);
+            };
+            if !p.is_finite() || p.fract() != 0.0 {
+                return Err(PolarsError::InvalidOperation(
+                    "round precision must be a finite integer".into(),
+                ));
+            }
+            // Explicit precision breaks ties away from zero, including at p = 0.
+            let factor = 10.0f64.powf(p);
+            Ok(Some((x * factor).round() / factor))
+        },
+    )?;
+    Ok(rounded.into_column())
+}
+
+// Polars list.get casts fractional indices to integers. Reject them before
+// evaluation, using the same integer contract for bounds and range steps.
+fn list_integer_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
+    for field in fields {
+        let dtype = field.dtype().clone().materialize_unknown(false)?;
+        if !dtype.is_integer() && dtype != DataType::Null {
+            return Err(PolarsError::InvalidOperation(
+                "list positions and range arguments must be integers".into(),
+            ));
+        }
+    }
+    Ok(Field::new(fields[0].name().clone(), DataType::Int64))
+}
+
+// An exclusive-end range cannot express i64::MAX as the last element.
+// Count in i128 so neither the distance nor a negative step can overflow.
+fn inclusive_range(columns: &mut [Column]) -> PolarsResult<Column> {
+    let [start, end, step] = columns else {
+        return Err(PolarsError::InvalidOperation(
+            "range expects start, end and step".into(),
+        ));
+    };
+    let lengths = [start.len(), end.len(), step.len()];
+    let len = lengths.into_iter().find(|&n| n != 1).unwrap_or(1);
+    if lengths.into_iter().any(|n| n != 1 && n != len) {
+        return Err(PolarsError::ShapeMismatch(
+            "range input lengths differ".into(),
+        ));
+    }
+    let start = start.strict_cast(&DataType::Int64)?;
+    let end = end.strict_cast(&DataType::Int64)?;
+    let step = step.strict_cast(&DataType::Int64)?;
+    let (start, end, step) = (start.i64()?, end.i64()?, step.i64()?);
+    let mut out = ListPrimitiveChunkedBuilder::<Int64Type>::new(
+        start.name().clone(),
+        len,
+        len,
+        DataType::Int64,
+    );
+    for i in 0..len {
+        let at = |col: &polars::prelude::Int64Chunked| {
+            col.get(if col.len() == 1 { 0 } else { i }).map(i128::from)
+        };
+        let (Some(a), Some(b), Some(d)) = (at(start), at(end), at(step)) else {
+            out.append_null();
+            continue;
+        };
+        if d == 0 {
+            return Err(PolarsError::InvalidOperation(
+                "range step cannot be zero".into(),
+            ));
+        }
+        let count = if (d > 0 && a > b) || (d < 0 && a < b) {
+            0
+        } else {
+            (b - a) / d + 1
+        };
+        let count = u32::try_from(count)
+            .map_err(|_| PolarsError::InvalidOperation("range exceeds array length".into()))?;
+        out.append_values_iter((0..count).map(|n| (a + i128::from(n) * d) as i64));
+    }
+    Ok(out.finish().into_column())
 }
 
 fn range_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {

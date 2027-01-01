@@ -9,6 +9,7 @@ use crate::collections::dataframe::namespaces::categorical::CategoricalNameSpace
 use crate::collections::dataframe::namespaces::datetime::DateTimeNameSpace;
 use crate::collections::dataframe::namespaces::ext::ExtNameSpace;
 use crate::collections::dataframe::namespaces::list::ListNameSpace;
+use crate::collections::dataframe::namespaces::map::MapNameSpace;
 use crate::collections::dataframe::namespaces::string::StringNameSpace;
 use crate::collections::dataframe::namespaces::structure::StructNameSpace;
 use crate::collections::dataframe::utils::getitem::normalize_index;
@@ -199,6 +200,8 @@ impl GDSSeries {
     series_ns_getter!(str, StringNameSpace);
 
     series_ns_getter!(list, ListNameSpace);
+
+    series_ns_getter!(map, MapNameSpace);
 
     series_ns_getter!(dt, DateTimeNameSpace);
 

@@ -1,9 +1,9 @@
-//! Runtime provenance for the fixed-hop and aggregate GQL runtime.
+//! Runtime provenance for fixed and variable-length Paths and aggregate GQL queries.
 //! Adapted from FlowQuery compute/provenance.ts and runner.ts (MIT, ../FLOWQUERY-LICENSE).
 //! A binding retains its typed one-row table, including identity and endpoint fields.
 use super::super::{
     gql_ir::{AstNode, BindingKind, Direction},
-    gql_match::MatchError,
+    gql_match::{reverse_key, MatchError},
     source_provider::{SourceError, SourceResult},
 };
 use super::{
@@ -82,6 +82,9 @@ pub enum SubqueryKind {
 pub struct RowSegment {
     pub nodes: Vec<RuntimeBinding>,
     pub links: Vec<RuntimeBinding>,
+    /// Start of each physical slot in links. A slot can contribute zero
+    /// occurrences (padding), one fixed Link, or an entire open range.
+    link_offsets: Vec<usize>,
     pub data_sources: Vec<RuntimeBinding>,
     pub occurrences: Vec<UnwindOccurrence>,
     /// In query order. For grouped results inspect each contributing rows() entry.
@@ -203,15 +206,40 @@ fn trace_bindings<'a>(
         for (row_index, row) in runtime.rows().enumerate() {
             let input_index = indices.next().unwrap_or(row_index);
             for reference in &lineage.references {
-                let binding = row.binding(&reference.alias).ok_or_else(|| {
+                let missing = || {
                     SourceError::Response(format!("missing runtime binding {}", reference.alias))
-                })?;
-                bindings.push(CellBindingTrace {
-                    input_index,
-                    reference,
-                    binding,
-                    value: binding.record.get_column(&reference.property)?,
-                });
+                };
+                let witnesses = if let Some(index) = reference.path_link {
+                    let first = *row.link_offsets.get(index).ok_or_else(missing)?;
+                    let end = row
+                        .link_offsets
+                        .get(index + 1)
+                        .copied()
+                        .unwrap_or(row.links.len());
+                    &row.links[first..end]
+                } else {
+                    std::slice::from_ref(row.binding(&reference.alias).ok_or_else(missing)?)
+                };
+                for binding in witnesses {
+                    // A missed named Link still has a null binding for direct
+                    // property reads, but it was never traversed by the Path.
+                    if reference.path_link.is_some() && binding.id.is_none() {
+                        continue;
+                    }
+                    bindings.push(CellBindingTrace {
+                        input_index,
+                        reference,
+                        binding,
+                        value: match reference.entity {
+                            Some(super::super::gql_ir::EntityField::Id) | None => {
+                                binding.record.get_column(&reference.property)?
+                            }
+                            Some(op) => {
+                                op.read(&binding.record, binding.kind, &reference.property)?
+                            }
+                        },
+                    });
+                }
             }
         }
     }
@@ -250,7 +278,11 @@ impl RowProvenance {
                     .is_none_or(|refs| refs.contains(input.reference))
             })
             .map(|input| CellWriteTrace {
-                writer: writer(input.binding, &input.reference.property),
+                writer: if input.reference.entity.is_some() {
+                    None
+                } else {
+                    writer(input.binding, &input.reference.property)
+                },
                 input,
             })
             .collect())
@@ -260,6 +292,9 @@ impl RowProvenance {
 impl<'a> CellBindingTrace<'a> {
     /// Follow a LOAD property back to the producing LET's historical writers.
     pub fn trace_source_writes(&self) -> SourceResult<Option<Vec<CellWriteTrace<'a>>>> {
+        if self.reference.entity.is_some() {
+            return Ok(None);
+        }
         let Some(row) = self.binding.source.as_deref() else {
             return Ok(None);
         };
@@ -273,6 +308,9 @@ impl<'a> CellBindingTrace<'a> {
     /// Follow a projected property into the query that produced this binding.
     /// Physical inputs and provider-generated metadata have no inner RETURN.
     pub fn trace_source(&self) -> SourceResult<Option<CellTrace<'a>>> {
+        if self.reference.entity.is_some() {
+            return Ok(None);
+        }
         let Some(row) = self.binding.source.as_deref() else {
             return Ok(None);
         };
@@ -320,11 +358,18 @@ impl Runner {
 
 pub(crate) const LOAD_INDEX: &str = "__fq_load_index";
 
+enum Traversal {
+    Fixed(Direction),
+    PerRow(String),
+    PathRecord,
+}
+
 struct Slot {
+    repeated: bool,
     alias: Option<String>,
     kind: BindingKind,
     label: Option<String>,
-    direction: Direction,
+    traversal: Traversal,
     columns: Vec<(String, String)>,
     file: Option<(String, String)>,
 }
@@ -540,66 +585,154 @@ impl Capture {
             self.hidden.push(key.clone());
             key
         };
-        let mut slot =
-            |prefix: &str, alias: Option<&str>, kind, label: Option<&String>, direction| {
-                let file = if kind == BindingKind::Record && prefix != "load" {
-                    Some((
-                        copy(&format!("__fq_uri_{prefix}")),
-                        copy(&format!("__fq_index_{prefix}")),
-                    ))
-                } else {
-                    None
-                };
-                let prefix = format!("{prefix}_");
-                let columns = names
-                    .iter()
-                    .filter_map(|name| {
-                        name.strip_prefix(&prefix)
-                            .map(|property| (copy(name), property.to_owned()))
-                    })
-                    .collect();
-                self.slots.push(Slot {
-                    alias: alias.map(str::to_owned),
-                    kind,
-                    label: label.cloned(),
-                    direction,
-                    columns,
-                    file,
-                });
+        let mut slot = |prefix: &str,
+                        alias: Option<&str>,
+                        kind,
+                        label: Option<&String>,
+                        direction,
+                        repeated: bool| {
+            let file = if kind == BindingKind::Record && prefix != "load" {
+                Some((
+                    copy(&format!("__fq_uri_{prefix}")),
+                    copy(&format!("__fq_index_{prefix}")),
+                ))
+            } else {
+                None
             };
+            let traversal = match direction {
+                Some(d) => Traversal::Fixed(d),
+                None if repeated => Traversal::PathRecord,
+                None => Traversal::PerRow(copy(&reverse_key(prefix))),
+            };
+            let prefix = format!("{prefix}_");
+            let columns = names
+                .iter()
+                .filter_map(|name| {
+                    name.strip_prefix(&prefix)
+                        .map(|property| (copy(name), property.to_owned()))
+                })
+                .collect();
+            self.slots.push(Slot {
+                repeated,
+                alias: alias
+                    .filter(|name| !super::super::gql_ir::pattern::anonymous(name))
+                    .map(str::to_owned),
+                kind,
+                label: label.cloned(),
+                traversal,
+                columns,
+                file,
+            });
+        };
         let chain: Vec<_> = std::iter::successors(Some(tree), |n| n.children().next()).collect();
+        let mut seen = HashSet::new();
+        let mut hop = 0;
         for op in chain.into_iter().rev() {
             match op {
-                AstNode::Match { start, links } => {
-                    let mut seen = HashSet::new();
+                AstNode::Match { start, links } | AstNode::MatchNext { start, links, .. } => {
                     for node in std::iter::once(start).chain(links.iter().map(|l| &l.target)) {
-                        if seen.insert(&node.variable) {
+                        if seen.insert(node.variable.clone()) {
                             slot(
                                 &bindings[&node.variable].0,
                                 Some(&node.variable),
                                 BindingKind::Node,
                                 node.label.as_ref(),
-                                Direction::Outgoing,
+                                Some(Direction::Outgoing),
+                                false,
                             );
                         }
                     }
-                    for (i, link) in links.iter().enumerate() {
+                    for link in links {
                         slot(
-                            &format!("l{i}"),
+                            &format!("l{hop}"),
                             link.variable.as_deref(),
                             BindingKind::Link,
                             link.label.as_ref(),
                             link.direction,
+                            false,
                         );
+                        hop += 1;
                     }
                 }
-                AstNode::OptionalLink { variable, kind, .. } => slot(
-                    &bindings[variable].0,
-                    Some(variable),
-                    BindingKind::Link,
-                    kind.as_ref(),
-                    Direction::Outgoing,
-                ),
+                AstNode::MatchRange { start, .. }
+                | AstNode::MatchRanges { start, .. }
+                | AstNode::OptionalPath { start, .. } => {
+                    let segments = op.path_segments();
+                    let mut next = hop;
+                    let visits = std::iter::once((start, 0, false)).chain(
+                        segments
+                            .iter()
+                            .map(|s| (&s.link.target, s.width(), s.uses_list_slot())),
+                    );
+                    for (node, width, list) in visits {
+                        if list {
+                            slot(
+                                &format!("visits{next}"),
+                                None,
+                                BindingKind::Node,
+                                None,
+                                Some(Direction::Outgoing),
+                                true,
+                            );
+                        }
+                        for i in 1..width {
+                            slot(
+                                &format!("step{}", next + i),
+                                None,
+                                BindingKind::Node,
+                                None,
+                                Some(Direction::Outgoing),
+                                false,
+                            );
+                        }
+                        next += width;
+                        if seen.insert(node.variable.clone()) {
+                            slot(
+                                &bindings[&node.variable].0,
+                                Some(&node.variable),
+                                BindingKind::Node,
+                                node.label.as_ref(),
+                                Some(Direction::Outgoing),
+                                false,
+                            );
+                        }
+                    }
+                    for segment in segments.iter() {
+                        let edge = &segment.link;
+                        let name = if segment.hops.is_none() {
+                            edge.variable.as_deref()
+                        } else {
+                            None
+                        };
+                        let prefix = if segment.uses_list_slot() {
+                            "trail"
+                        } else {
+                            "l"
+                        };
+                        for _ in 0..segment.width() {
+                            slot(
+                                &format!("{prefix}{hop}"),
+                                name,
+                                BindingKind::Link,
+                                edge.label.as_ref(),
+                                edge.direction,
+                                segment.uses_list_slot(),
+                            );
+                            hop += 1;
+                        }
+                    }
+                }
+                AstNode::OptionalLink { variable, kind, .. } => {
+                    slot(
+                        &bindings[variable].0,
+                        Some(variable),
+                        BindingKind::Link,
+                        kind.as_ref(),
+                        Some(Direction::Outgoing),
+                        false,
+                    );
+                    hop += 1;
+                }
                 AstNode::LoadEach { variable, .. }
                 | AstNode::LoadBinding { variable, .. }
                 | AstNode::LoadFile { variable, .. } => {
@@ -612,7 +745,8 @@ impl Capture {
                         Some(variable),
                         BindingKind::Record,
                         None,
-                        Direction::Outgoing,
+                        Some(Direction::Outgoing),
+                        false,
                     );
                 }
                 _ => {}
@@ -884,80 +1018,137 @@ impl Capture {
                 .collect::<Vec<_>>();
             let table = frame.select(&columns)?;
             for (i, row) in rows.iter_mut().enumerate() {
-                let text = |key: &str| -> SourceResult<Option<String>> {
-                    Ok(table
-                        .dataframe()
-                        .column(key)?
-                        .str()?
-                        .get(i)
-                        .map(str::to_owned))
+                if slot.kind == BindingKind::Link {
+                    row.link_offsets.push(row.links.len());
+                }
+                let expanded;
+                let (table, positions) = if slot.repeated {
+                    let Some(records) = table.get_column("records")?.list()?.get_as_series(i)
+                    else {
+                        continue;
+                    };
+                    expanded = GDSDataFrame::new(records.struct_()?.clone().unnest());
+                    let n = expanded.height();
+                    let positions = if slot.kind == BindingKind::Node {
+                        // The two named endpoints already have their own slots.
+                        1..n.saturating_sub(1)
+                    } else {
+                        0..n
+                    };
+                    (&expanded, positions)
+                } else {
+                    (&table, i..i + 1)
                 };
-                let mut binding = RuntimeBinding {
-                    kind: slot.kind,
-                    alias: slot.alias.clone(),
-                    label: slot.label.clone(),
-                    record: table.slice(i as i64, 1),
-                    id: None,
-                    path: Vec::new(),
-                    source: None,
-                    data_source: None,
-                    source_index: None,
-                };
-                match slot.kind {
-                    BindingKind::Node => {
-                        binding.id = text("id")?;
-                        binding.source = binding
-                            .id
-                            .as_ref()
-                            .and_then(|id| sources.nodes.get(id))
-                            .cloned();
-                        row.nodes.push(binding);
-                    }
-                    BindingKind::Link => {
-                        binding.id = text("id")?;
-                        if let Some(id) = &binding.id {
-                            binding.source = sources.links.get(id).cloned();
-                            for endpoint in
-                                [slot.direction.anchor_column(), slot.direction.next_column()]
-                            {
-                                binding.path.push(text(endpoint)?.ok_or_else(|| {
-                                    SourceError::Response("null Link endpoint".into())
-                                })?);
-                            }
-                        }
-                        row.links.push(binding);
-                    }
-                    BindingKind::Record => {
-                        let key = if let Some((uri, index)) = &slot.file {
-                            binding.data_source = frame
-                                .dataframe()
-                                .column(uri)?
-                                .str()?
-                                .get(i)
-                                .map(str::to_owned);
-                            index.as_str()
-                        } else {
-                            binding.data_source = self.load_name.clone();
-                            self.load_index.as_deref().expect("LOAD index")
-                        };
-                        let index = frame
+                for i in positions {
+                    let text = |key: &str| -> SourceResult<Option<String>> {
+                        Ok(table
                             .dataframe()
                             .column(key)?
-                            .u32()?
+                            .str()?
                             .get(i)
-                            .ok_or_else(|| SourceError::Response("missing LOAD index".into()))?;
-                        binding.source_index = Some(index);
-                        if slot.file.is_none() && !self.loaded.is_empty() {
-                            binding.source = Some(
-                                self.loaded
-                                    .get(index as usize)
-                                    .ok_or_else(|| {
-                                        SourceError::Response("invalid LOAD index".into())
-                                    })?
-                                    .clone(),
-                            );
+                            .map(str::to_owned))
+                    };
+                    let mut binding = RuntimeBinding {
+                        kind: slot.kind,
+                        alias: slot.alias.clone(),
+                        label: slot.label.clone(),
+                        record: table.slice(i as i64, 1),
+                        id: None,
+                        path: Vec::new(),
+                        source: None,
+                        data_source: None,
+                        source_index: None,
+                    };
+                    match slot.kind {
+                        BindingKind::Node => {
+                            binding.id = text("id")?;
+                            if binding.id.is_none() && slot.alias.is_none() {
+                                continue;
+                            }
+                            binding.source = binding
+                                .id
+                                .as_ref()
+                                .and_then(|id| sources.nodes.get(id))
+                                .cloned();
+                            row.nodes.push(binding);
                         }
-                        row.data_sources.push(binding);
+                        BindingKind::Link => {
+                            binding.id = text("id")?;
+                            if binding.id.is_none() && slot.alias.is_none() {
+                                continue;
+                            }
+                            if let Some(id) = &binding.id {
+                                binding.source = sources.links.get(id).cloned();
+                                let missing = || SourceError::Response("null Link endpoint".into());
+                                let stored = |d: Direction| -> SourceResult<Vec<String>> {
+                                    Ok(vec![
+                                        text(d.anchor_column())?.ok_or_else(missing)?,
+                                        text(d.next_column())?.ok_or_else(missing)?,
+                                    ])
+                                };
+                                binding.path = match &slot.traversal {
+                                    Traversal::Fixed(d) => stored(*d)?,
+                                    Traversal::PerRow(key) => {
+                                        let reverse = frame
+                                            .get_column(key)?
+                                            .bool()?
+                                            .get(i)
+                                            .ok_or_else(missing)?;
+                                        stored(if reverse {
+                                            Direction::Incoming
+                                        } else {
+                                            Direction::Outgoing
+                                        })?
+                                    }
+                                    Traversal::PathRecord => {
+                                        let endpoint = |field| -> SourceResult<String> {
+                                            let id = table
+                                                .get_column(field)?
+                                                .struct_()?
+                                                .field_by_name("id")?;
+                                            Ok(id.str()?.get(i).ok_or_else(missing)?.to_owned())
+                                        };
+                                        vec![endpoint("startNode")?, endpoint("endNode")?]
+                                    }
+                                };
+                            }
+                            row.links.push(binding);
+                        }
+                        BindingKind::Record => {
+                            let key = if let Some((uri, index)) = &slot.file {
+                                binding.data_source = frame
+                                    .dataframe()
+                                    .column(uri)?
+                                    .str()?
+                                    .get(i)
+                                    .map(str::to_owned);
+                                index.as_str()
+                            } else {
+                                binding.data_source = self.load_name.clone();
+                                self.load_index.as_deref().expect("LOAD index")
+                            };
+                            let index =
+                                frame
+                                    .dataframe()
+                                    .column(key)?
+                                    .u32()?
+                                    .get(i)
+                                    .ok_or_else(|| {
+                                        SourceError::Response("missing LOAD index".into())
+                                    })?;
+                            binding.source_index = Some(index);
+                            if slot.file.is_none() && !self.loaded.is_empty() {
+                                binding.source = Some(
+                                    self.loaded
+                                        .get(index as usize)
+                                        .ok_or_else(|| {
+                                            SourceError::Response("invalid LOAD index".into())
+                                        })?
+                                        .clone(),
+                                );
+                            }
+                            row.data_sources.push(binding);
+                        }
                     }
                 }
             }

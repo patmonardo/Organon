@@ -5,6 +5,7 @@
 
 use super::{
     default_graph::{DefaultGraph, DEFAULT_GRAPH},
+    gql_ir::Direction,
     source_provider::{SourceError, SourceResult},
 };
 use crate::collections::dataset::{link::physical::PhysicalLink, node::physical::PhysicalNode};
@@ -153,7 +154,13 @@ impl Database {
         kind: &str,
         source: Option<&str>,
         target: Option<&str>,
+        direction: Option<Direction>,
     ) -> SourceResult<Arc<PhysicalLink>> {
+        let arrow = match direction {
+            Some(Direction::Outgoing) => "->",
+            Some(Direction::Incoming) => "<-",
+            None => "--",
+        };
         let mut matches = self
             .links
             .get(kind)
@@ -161,18 +168,26 @@ impl Database {
             .flat_map(|entries| entries.values())
             .filter(|definition| {
                 let link = definition.link();
-                source.is_none_or(|label| link.source().and_then(|n| n.label()) == Some(label))
-                    && target
-                        .is_none_or(|label| link.target().and_then(|n| n.label()) == Some(label))
+                let left = link.source().and_then(|n| n.label());
+                let right = link.target().and_then(|n| n.label());
+                let matches = |a, b| {
+                    source.is_none_or(|label| a == Some(label))
+                        && target.is_none_or(|label| b == Some(label))
+                };
+                match direction {
+                    Some(Direction::Outgoing) => matches(left, right),
+                    Some(Direction::Incoming) => matches(right, left),
+                    None => matches(left, right) || matches(right, left),
+                }
             });
         let definition = matches.next().ok_or_else(|| {
             SourceError::Request(format!(
-                "no compatible virtual Link {kind} for {source:?} -> {target:?}"
+                "no compatible virtual Link {kind} for {source:?} {arrow} {target:?}"
             ))
         })?;
         if matches.next().is_some() {
             return Err(SourceError::Request(format!(
-                "ambiguous virtual Link {kind} for {source:?} -> {target:?}"
+                "ambiguous virtual Link {kind} for {source:?} {arrow} {target:?}"
             )));
         }
         let link = definition.link();

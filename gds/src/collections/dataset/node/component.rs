@@ -434,7 +434,7 @@ mod tests {
             links: vec![LinkPattern {
                 variable: None,
                 label: None,
-                direction: Direction::Outgoing,
+                direction: Some(Direction::Outgoing),
                 target: NodePattern::new("b", None).with_property("age", lit(21_i64)),
             }],
             projection: Property {

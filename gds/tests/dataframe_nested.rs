@@ -235,3 +235,104 @@ fn a_computed_receipt_can_be_expanded_in_the_projection() -> Result<(), Box<dyn 
     assert_eq!(table.column("total")?.last(false), AnyValue::UInt32(0));
     Ok(())
 }
+
+#[test]
+fn property_maps_share_order_presence_and_lookup_across_clients(
+) -> Result<(), Box<dyn std::error::Error>> {
+    let source = GDSSeries::from("n", &[2_i64, 1, 1, 0, -1][..]).to_frame()?;
+    let entries = concat_list(&[
+        record(vec![
+            lit("b").alias("key"),
+            lit(NULL).cast(DataType::Int64).alias("value"),
+        ]),
+        record(vec![lit("a").alias("key"), col("n").alias("value")]),
+    ])?;
+    let picks = GDSSeries::from("pick", &["a", "b", "a", "b", "a"][..]);
+    let source = source.select(&[
+        when(col("n").gt_eq(lit(0)))
+            .then(list_ns(entries).head_expr(col("n")))
+            .otherwise(lit(NULL))
+            .alias("m"),
+        lit(&picks),
+    ])?;
+    let raw = source.column("m")?;
+    let maps = raw.list().to_map()?;
+    let m = maps.map();
+    assert!(m.entries()?.equals(&raw));
+    assert_eq!(
+        m.keys()?.get_list(0).unwrap().first(false).extract_str(),
+        Some("b")
+    );
+    assert_eq!(
+        m.values()?.get_list(0).unwrap().last(false),
+        AnyValue::Int64(2)
+    );
+    assert!(m.len()?.equals(&GDSSeries::from(
+        "n",
+        &[Some(2_u32), Some(1), Some(1), Some(0), None][..]
+    )));
+    assert!(m.get(&picks)?.equals(&GDSSeries::from(
+        "v",
+        &[Some(2_i64), None, None, None, None][..]
+    )));
+    assert!(m.contains_key(&picks)?.equals(&GDSSeries::from(
+        "has",
+        &[Some(true), Some(true), Some(false), Some(false), None][..]
+    )));
+    assert_eq!(m.get("a")?.name(), "m");
+    assert_eq!(m.get("a")?.first(false), AnyValue::Int64(2));
+    assert_eq!(m.contains_key("b")?.first(false), AnyValue::Boolean(true));
+    assert_eq!(m.get(NULL)?.null_count(), 5);
+    assert_eq!(m.contains_key(NULL)?.first(false), AnyValue::Boolean(false));
+    let short = GDSSeries::from("k", &["a", "b"][..]);
+    assert!(m.get(&short).is_err());
+    assert!(m.contains_key(&short).is_err());
+
+    let map = map_ns(list_ns(col("m")).to_map());
+    let projection = vec![
+        map.clone().entries().alias("entries"),
+        map.clone().keys().alias("keys"),
+        map.clone().values().alias("values"),
+        map.clone().len().alias("n"),
+        map.clone().contains_key(col("pick")).alias("has"),
+        map.get(col("pick")).alias("v"),
+    ];
+    let frame = source.select(&projection)?;
+    for (name, values) in [
+        ("entries", m.entries()?),
+        ("keys", m.keys()?),
+        ("values", m.values()?),
+        ("n", m.len()?),
+        ("has", m.contains_key(&picks)?),
+        ("v", m.get(&picks)?),
+    ] {
+        assert!(frame.column(name)?.equals(&values), "{name}");
+    }
+    let empty = source.head(0).select(&projection)?;
+    assert!(empty.equals(&frame.head(0)));
+    let plan = source.lazy().select_exprs(projection).prepare()?;
+    let replay = GDSPlan::from_bytes(&plan.plan().to_bytes()?)?.collect_frame()?;
+    assert!(frame.equals(&plan.collect_frame()?));
+    assert!(frame.equals(&replay));
+    Ok(())
+}
+
+#[test]
+fn property_maps_validate_entries_before_reading_them() -> PolarsResult<()> {
+    let frame = GDSSeries::from("n", &[1_i64, 2][..]).to_frame()?;
+    for key in [lit("a"), lit(NULL).cast(DataType::String)] {
+        let pairs = concat_list(&[
+            record(vec![lit("a").alias("key"), col("n").alias("value")]),
+            record(vec![key.alias("key"), col("n").alias("value")]),
+        ])?;
+        let raw = frame.select(&[pairs.alias("m")])?.column("m")?;
+        assert!(raw.list().to_map().is_err());
+        assert!(raw.map().get("absent").is_err());
+        assert!(raw.map().len().is_err());
+    }
+    assert!(GDSSeries::from_list_i64("bad", &[vec![1, 2]])
+        .list()
+        .to_map()
+        .is_err());
+    Ok(())
+}

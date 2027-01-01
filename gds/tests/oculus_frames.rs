@@ -142,6 +142,58 @@ mod module_form {
             .sort("text", "tag"))
     }
 
+    #[test]
+    fn token_properties_supply_the_marks_for_a_judgment_of_reflection() -> Result<()> {
+        use gds::collections::dataset::{
+            base_frame::gql_ir::OrderItem,
+            core::table::Table,
+            dsl::functions::graph::{gql_field, gql_id, gql_properties, gql_var},
+            model::Model,
+        };
+        let tokens = Table::new("tokens")
+            .text("id", ["t1", "t2", "t3"])
+            .opt_text(
+                "tag",
+                vec![Some("proper".into()), Some("verb".into()), None],
+            )
+            .build()?;
+        let links = tbl_def!((id: ["next"]), (source: ["t1"]), (target: ["t2"]))?;
+        let graph = KnowledgeGraph::new(tokens, links)?;
+        let query = gql_return!(matching(node("n"), []);
+            token = gql_id("n"), tag = gql_field(gql_properties("n"), "tag"),
+        )
+        .order_by([OrderItem::asc(gql_var("token"))]);
+        let eye = OculusHandle::new();
+        let base = eye.gql(&Statement::new(query, graph.sources()), None, None)?;
+        let form = tag_form("tag")?.sort("tag", "tag");
+        let noun = Model::of_sort("noun", form.clone(), "tag", "noun")?;
+        let frame = MetaFrame::build(
+            ModelSpec::features("grammar"),
+            None,
+            vec![noun.as_feature("is_noun")?],
+            Plan::from_base(base),
+        )?
+        .with_schema(form);
+        let env = PlanEnv::new().with_preview_rows(1);
+        let preview = eye.sml(&frame, &env, EvalMode::Preview)?;
+        assert_eq!(preview.reflect_feature("is_noun")?.universal(), Some(true));
+
+        let fit = eye.sml(&frame, &env, EvalMode::Fit)?;
+        let rows = fit.reflect_feature("is_noun")?;
+        assert_eq!(rows.singular(0)?, Some(true)); // proper is a subsort of noun
+        assert_eq!(rows.singular(1)?, Some(false));
+        assert_eq!(rows.singular(2)?, None); // no observed tag
+        assert_eq!(rows.particular(), Some(true));
+        assert_eq!(rows.universal(), Some(false));
+        let result = fit.base();
+        assert!(result
+            .path()
+            .collect()?
+            .dataframe()
+            .equals(result.dataframe()));
+        Ok(())
+    }
+
     fn classify(form: MeaningSchema, test: &'static str, mode: EvalMode) -> Result<LogicFrame> {
         let corpus = Corpus::from_texts(&["noun", "verb"])?.with_spec(CorpusSpec::new(
             "pos",

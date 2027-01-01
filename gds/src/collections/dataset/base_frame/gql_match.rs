@@ -1,6 +1,10 @@
-//! Fixed-hop directed MATCH lowered to Polars joins, predicates and projection.
+//! Fixed and variable-length MATCH lowered to Polars joins, predicates and projection.
 //! Registered Link type metadata takes precedence over the flat `kind` column.
 //! It is a deliberately small internal operation, not full Cypher/GQL semantics.
+
+mod path;
+mod range;
+mod unbounded;
 
 use crate::collections::dataset::link::object::LinkObject;
 use std::collections::{HashMap, HashSet};
@@ -9,14 +13,16 @@ use super::bindings::BindingFrames;
 use super::compute::provenance::{Capture, LOAD_INDEX};
 use super::gql_expression::ExpressionInputs;
 use super::gql_ir::{
-    AstNode, BindingKind, BranchNames, LinkPattern, MatchQuery, NodePattern, RowModifier,
-    SubqueryValue,
+    AstNode, BindingKind, BranchNames, Direction, LinkPattern, MatchBoundary, MatchQuery,
+    NodePattern, RowModifier, SubqueryValue,
 };
 use super::graph_source::GraphSources;
 use super::kg::KnowledgeGraph;
 use super::source_provider::SourceArguments;
 use crate::collections::dataframe::pl::{JoinArgs, JoinCoalesce, PolarsError};
-use crate::collections::dataframe::{col, lit, GDSDataFrame, GDSExpr, GDSLazyFrame, JoinType};
+use crate::collections::dataframe::{
+    col, concat_list, lit, when, GDSDataFrame, GDSExpr, GDSLazyFrame, JoinType,
+};
 
 /// Root snapshots and the execution context for file reads driven by rows.
 #[derive(Clone, Copy, Default)]
@@ -73,6 +79,76 @@ fn link_frame(
     renamed(plan, prefix)
 }
 
+pub(super) fn reverse_key(prefix: &str) -> String {
+    format!("__fq_reverse_{prefix}")
+}
+
+// Keep traversal separate from the stored record. The same orientation
+// selects both the ID and namespace at each end.
+fn orient(
+    prefix: &str,
+    direction: Option<Direction>,
+    left: GDSExpr,
+    right: GDSExpr,
+) -> [GDSExpr; 2] {
+    match direction {
+        Some(Direction::Outgoing) => [left, right],
+        Some(Direction::Incoming) => [right, left],
+        None => {
+            let reverse = col(&reverse_key(prefix));
+            [
+                when(reverse.clone())
+                    .then(right.clone())
+                    .otherwise(left.clone()),
+                when(reverse).then(left).otherwise(right),
+            ]
+        }
+    }
+}
+
+fn traversal(
+    mut links: GDSLazyFrame,
+    prefix: &str,
+    direction: Option<Direction>,
+) -> Result<(GDSLazyFrame, String, String), MatchError> {
+    if let Some(d) = direction {
+        return Ok((
+            links,
+            field(prefix, d.anchor_column()),
+            field(prefix, d.next_column()),
+        ));
+    }
+    let schema = links.collect_schema()?;
+    let graph = |side| {
+        super::source_access::namespace_expr(&schema, &format!("{prefix}_"), Some(side))
+            .unwrap_or_else(|| lit("virtual"))
+    };
+    let left = col(&field(prefix, "source"));
+    let right = col(&field(prefix, "target"));
+    let distinct = left
+        .clone()
+        .neq(right.clone())
+        .or(graph("_leftGraph").neq(graph("_rightGraph")));
+    // Explode in Link order. A self-loop has only one orientation.
+    let key = reverse_key(prefix);
+    let orientations = concat_list(&[
+        lit(false),
+        when(distinct)
+            .then(lit(true))
+            .otherwise(lit(crate::collections::dataframe::pl::NULL)),
+    ])?
+    .list()
+    .drop_nulls();
+    let [start, end] = orient(prefix, direction, left, right);
+    let from = format!("__fq_from_{prefix}");
+    let to = format!("__fq_to_{prefix}");
+    let links = links
+        .with_columns_exprs(vec![orientations.alias(&key)])
+        .explode(&[&key], true)
+        .with_columns_exprs(vec![start.alias(&from), end.alias(&to)]);
+    Ok((links, from, to))
+}
+
 fn join(
     left: GDSLazyFrame,
     right: GDSLazyFrame,
@@ -91,8 +167,18 @@ fn join(
 const CALL_ROW: &str = "__fq_call_row";
 const PARENT_ROW: &str = "__fq_parent_row";
 
+/// Physical slots increase across patterns, even for anonymous Links.
+/// Only the lower bound of the uniqueness check resets at a new MATCH.
+#[derive(Clone, Copy, Default)]
+struct MatchSlots {
+    nodes: usize,
+    links: usize,
+    clause_start: usize,
+}
+
 #[derive(Clone)]
 struct BoundFrame {
+    slots: MatchSlots,
     frame: GDSLazyFrame,
     bindings: HashMap<String, (String, BindingKind)>,
     // Physical slots are disjoint from graph properties and provenance copies.
@@ -121,7 +207,7 @@ fn constrained(node: &NodePattern) -> bool {
 }
 
 impl KnowledgeGraph {
-    /// Bound each directed join on a validated, materialized graph before
+    /// Bound each traversal on a validated, materialized graph before
     /// building a Statement. A frontier counts prefixes by endpoint, never
     /// enumerating the paths or materializing their joined property columns.
     /// Namespace, repeated-variable and Link uniqueness checks can only reduce
@@ -162,15 +248,11 @@ impl KnowledgeGraph {
             let eligible = constrained(&hop.target)
                 .then(|| matching_ids(&hop.target))
                 .transpose()?;
-            let mut links = graph.links.scan();
-            if let Some(kind) = &hop.label {
-                links = LinkObject::of_types(links, &[kind]);
-            }
-            let from = hop.direction.anchor_column();
-            let to = hop.direction.next_column();
-            let edges = links.select_exprs(vec![col(from), col(to)]).collect()?;
-            let sources = edges.column(from)?.str()?;
-            let targets = edges.column(to)?.str()?;
+            let links = link_frame(graph.links.scan(), hop.label.as_deref(), "l0")?;
+            let (links, from, to) = traversal(links, "l0", hop.direction)?;
+            let edges = links.select_exprs(vec![col(&from), col(&to)]).collect()?;
+            let sources = edges.column(&from)?.str()?;
+            let targets = edges.column(&to)?.str()?;
             let active = std::mem::take(&mut frontier);
             let mut total = 0usize;
             for (source, target) in sources.iter().flatten().zip(targets.iter().flatten()) {
@@ -198,13 +280,20 @@ fn lower_pattern(
     start: &NodePattern,
     links: &[LinkPattern],
     hop_links: &[GDSLazyFrame],
+    slots: MatchSlots,
+    ordered: bool,
 ) -> Result<BoundFrame, MatchError> {
     let mut bindings = HashMap::new();
-    bindings.insert(start.variable.clone(), ("n0".to_owned(), BindingKind::Node));
-    let mut frame = node_frame(graph, start, "n0")?;
+    let first = format!("n{}", slots.nodes);
+    let mut frame = node_frame(graph, start, &first)?;
+    if ordered {
+        frame = frame.with_row_index(&range::order_key(0), None);
+    }
+    bindings.insert(start.variable.clone(), (first, BindingKind::Node));
     for (i, link) in links.iter().enumerate() {
-        let lp = format!("l{i}");
-        let np = format!("n{}", i + 1);
+        let anchor = format!("n{}", slots.nodes + i);
+        let lp = format!("l{}", slots.links + i);
+        let np = format!("n{}", slots.nodes + i + 1);
         if let Some(variable) = &link.variable {
             if bindings
                 .insert(variable.clone(), (lp.clone(), BindingKind::Link))
@@ -218,26 +307,16 @@ fn lower_pattern(
         let source = if hop_links.is_empty() {
             graph.links.scan()
         } else {
-            hop_links[i].clone()
+            hop_links[slots.links + i].clone()
         };
         let links = link_frame(source, link.label.as_deref(), &lp)?;
+        let (mut links, from, to) = traversal(links, &lp, link.direction)?;
+        if ordered {
+            links = links.with_row_index(&range::order_key(i + 1), None);
+        }
         let nodes = node_frame(graph, &link.target, &np)?;
-        let attach = |prefixes, edges| {
-            join(
-                prefixes,
-                edges,
-                field(&format!("n{i}"), "id"),
-                field(&lp, link.direction.anchor_column()),
-            )
-        };
-        let reach = |edges, nodes| {
-            join(
-                edges,
-                nodes,
-                field(&lp, link.direction.next_column()),
-                field(&np, "id"),
-            )
-        };
+        let attach = |prefixes, edges| join(prefixes, edges, field(&anchor, "id"), from.clone());
+        let reach = |edges, nodes| join(edges, nodes, to.clone(), field(&np, "id"));
         // At a fan-out, eliminate Links to ineligible Nodes before multiplying
         // them by the incoming prefixes. Both joins retain LeftRight order:
         // prefix first, then Link, then target. Keep all three physical slots.
@@ -252,23 +331,28 @@ fn lower_pattern(
         let namespace = |prefix: &str, side| {
             super::source_access::namespace_expr(&schema, &format!("{prefix}_"), side)
         };
-        let anchor = format!("n{i}");
-        let (left, right) = match link.direction {
-            super::gql_ir::Direction::Outgoing => (&anchor, &np),
-            super::gql_ir::Direction::Incoming => (&np, &anchor),
-        };
-        for (node, side) in [(left, "_leftGraph"), (right, "_rightGraph")] {
-            let endpoint = namespace(&lp, Some(side));
-            let actual = namespace(node, None);
-            if endpoint.is_some() || actual.is_some() {
-                frame = frame.filter(
-                    actual
-                        .unwrap_or_else(|| lit("virtual"))
-                        .eq(endpoint.unwrap_or_else(|| lit("virtual"))),
-                );
+        let left = namespace(&lp, Some("_leftGraph"));
+        let right = namespace(&lp, Some("_rightGraph"));
+        if left.is_some()
+            || right.is_some()
+            || namespace(&anchor, None).is_some()
+            || namespace(&np, None).is_some()
+        {
+            let default = || lit("virtual");
+            let endpoints = orient(
+                &lp,
+                link.direction,
+                left.unwrap_or_else(default),
+                right.unwrap_or_else(default),
+            );
+            for (node, endpoint) in [&anchor, &np].into_iter().zip(endpoints) {
+                frame = frame.filter(namespace(node, None).unwrap_or_else(default).eq(endpoint));
             }
         }
-        for previous in 0..i {
+        if link.direction.is_none() {
+            frame = frame.drop(&[&from, &to], true);
+        }
+        for previous in slots.links..slots.links + i {
             frame = frame.filter(LinkObject::distinct_links(
                 &schema,
                 &format!("{lp}_"),
@@ -291,10 +375,42 @@ fn lower_pattern(
         }
     }
     Ok(BoundFrame {
+        slots: MatchSlots {
+            nodes: slots.nodes + 1 + links.len(),
+            links: slots.links + links.len(),
+            ..slots
+        },
         frame,
         bindings,
         variables: HashMap::new(),
     })
+}
+
+// The ID stays first so an OPTIONAL miss remains distinguishable from a
+// matching record with a null namespace. Both plans read the same sources.
+fn correlation_keys(
+    schema: &crate::collections::dataframe::pl::SchemaRef,
+    slot: &str,
+    kind: BindingKind,
+) -> Vec<GDSExpr> {
+    let prefix = format!("{slot}_");
+    let mut keys = vec![col(&field(slot, "id"))];
+    match kind {
+        BindingKind::Node => {
+            keys.extend(super::source_access::namespace_expr(schema, &prefix, None))
+        }
+        BindingKind::Link => {
+            let [graph, ty, _] = LinkObject::identity_columns(schema, &prefix);
+            if schema.contains(&field(slot, "_graph")) {
+                keys.push(graph);
+            }
+            if LinkObject::kind_expr_at(schema, &prefix).is_some() {
+                keys.push(ty);
+            }
+        }
+        BindingKind::Record => {}
+    }
+    keys
 }
 
 enum Correlated<'a> {
@@ -303,6 +419,173 @@ enum Correlated<'a> {
 }
 
 impl BoundFrame {
+    /// Join pattern occurrences on every shared identity. A repeated Node
+    /// constrains the row, while an unrelated pattern multiplies it.
+    fn append_pattern(mut self, mut next: Self) -> Result<Self, MatchError> {
+        let mut left = Vec::new();
+        let mut right = Vec::new();
+        let mut shared = Vec::new();
+        let mut names = next.bindings.into_iter().collect::<Vec<_>>();
+        names.sort_by(|a, b| a.0.cmp(&b.0));
+        for (name, (prefix, kind)) in names {
+            if self.variables.contains_key(&name) {
+                return Err(MatchError::Invalid(format!(
+                    "graph variable `{name}` conflicts with a value"
+                )));
+            }
+            if let Some((old, previous_kind)) = self.bindings.get(&name) {
+                if kind != *previous_kind {
+                    return Err(MatchError::Invalid(format!(
+                        "conflicting graph variable `{name}`"
+                    )));
+                }
+                left.push(col(&field(old, "id")));
+                right.push(col(&field(&prefix, "id")));
+                shared.push((format!("{old}_"), format!("{prefix}_"), kind));
+            } else {
+                self.bindings.insert(name, (prefix, kind));
+            }
+        }
+        // The Dataset build uses equijoins. A constant key gives disconnected
+        // patterns the same left-to-right ordering as connected patterns.
+        let product = left.is_empty();
+        let keys = ["__fq_left_product", "__fq_right_product"];
+        if product {
+            self.frame = self
+                .frame
+                .with_columns_exprs(vec![lit(1i32).alias(keys[0])]);
+            next.frame = next
+                .frame
+                .with_columns_exprs(vec![lit(1i32).alias(keys[1])]);
+            left.push(col(keys[0]));
+            right.push(col(keys[1]));
+        }
+        let mut args = JoinArgs::new(JoinType::Inner);
+        args.coalesce = JoinCoalesce::KeepColumns;
+        args.maintain_order = crate::collections::dataframe::pl::MaintainOrderJoin::LeftRight;
+        let mut frame = self.frame.join(next.frame, left, right, args);
+        if product {
+            frame = frame.drop(&keys, true);
+        }
+        let schema = frame.collect_schema()?;
+        for (old, new, kind) in shared {
+            if kind == BindingKind::Link {
+                frame = frame.filter(LinkObject::distinct_links(&schema, &old, &new).not());
+            } else {
+                let graph =
+                    |prefix: &str| super::source_access::namespace_expr(&schema, prefix, None);
+                if let (Some(a), Some(b)) = (graph(&old), graph(&new)) {
+                    frame = frame.filter(a.eq(b));
+                }
+            }
+        }
+        for hop in self.slots.links..next.slots.links {
+            for previous in next.slots.clause_start..self.slots.links {
+                frame = frame.filter(unbounded::disjoint(&schema, hop, previous));
+            }
+        }
+        self.frame = frame;
+        self.slots = next.slots;
+        Ok(self)
+    }
+
+    // A named Path or range Link list is a local value. Node and fixed
+    // Link names instead refer to an existing binding when one is visible.
+    fn check_comprehension_names(&self, pattern: &AstNode) -> Result<(), MatchError> {
+        let check = |name: &str| {
+            if name.is_empty()
+                || self.bindings.contains_key(name)
+                || self.variables.contains_key(name)
+            {
+                return Err(MatchError::Invalid(format!(
+                    "comprehension value `{name}` must be fresh and nonempty"
+                )));
+            }
+            Ok(())
+        };
+        let pattern = match pattern {
+            AstNode::Where { input, .. } => input.as_ref(),
+            other => other,
+        };
+        match pattern {
+            AstNode::NamedPath { alias, .. } => check(alias),
+            AstNode::MatchRanges {
+                alias, segments, ..
+            } => {
+                check(alias)?;
+                for segment in segments {
+                    if let (Some(_), Some(name)) = (&segment.hops, &segment.link.variable) {
+                        check(name)?;
+                    }
+                }
+                Ok(())
+            }
+            AstNode::Match { .. } => Ok(()),
+            _ => Err(MatchError::Invalid(
+                "comprehension requires one Path".into(),
+            )),
+        }
+    }
+
+    // Unlike an EXISTS subquery, a scalar pattern cannot introduce a
+    // named variable. Anonymous positions are local to this single Path.
+    fn validate_pattern(&self, pattern: &AstNode) -> Result<(), MatchError> {
+        let (start, links) = match pattern {
+            AstNode::Match { start, links } if !links.is_empty() => {
+                (start, links.iter().collect::<Vec<_>>())
+            }
+            AstNode::MatchRanges {
+                start, segments, ..
+            } if !segments.is_empty() => {
+                if segments
+                    .iter()
+                    .any(|s| s.hops.is_some() && s.link.variable.is_some())
+                {
+                    return Err(MatchError::Invalid(
+                        "scalar pattern ranges require anonymous Links".into(),
+                    ));
+                }
+                (start, segments.iter().map(|s| &s.link).collect())
+            }
+            _ => {
+                return Err(MatchError::Invalid(
+                    "scalar pattern requires one Path with at least one Link".into(),
+                ))
+            }
+        };
+        let mut anchored = false;
+        for node in std::iter::once(start).chain(links.iter().map(|l| &l.target)) {
+            if super::gql_ir::pattern::anonymous(&node.variable) {
+                if self.bindings.contains_key(&node.variable) {
+                    return Err(MatchError::Invalid(
+                        "anonymous Node conflicts with an outer binding".into(),
+                    ));
+                }
+                continue;
+            }
+            if self.binding(&node.variable)?.1 != BindingKind::Node {
+                return Err(MatchError::Invalid(format!(
+                    "expected a bound Node: {}",
+                    node.variable
+                )));
+            }
+            anchored = true;
+        }
+        for name in links.iter().filter_map(|link| link.variable.as_deref()) {
+            if self.binding(name)?.1 != BindingKind::Link {
+                return Err(MatchError::Invalid(format!(
+                    "expected a bound Link: {name}"
+                )));
+            }
+        }
+        if !anchored {
+            return Err(MatchError::Invalid(
+                "scalar pattern requires a bound Node".into(),
+            ));
+        }
+        Ok(())
+    }
+
     /// Project only the referenced enclosing bindings. Hidden provenance and
     /// the parent's own caller index must stay outside this branch.
     fn outer_row(outer: &BoundFrame, names: &BranchNames) -> Result<Self, MatchError> {
@@ -322,8 +605,9 @@ impl BoundFrame {
                 bindings.insert(name.clone(), binding.clone());
             }
         }
-        let variables = outer.project_invocation(names, &mut projection)?;
+        let variables = outer.project_invocation(names, &mut projection, 0)?;
         Ok(Self {
+            slots: MatchSlots::default(),
             frame: frame.select_exprs(projection),
             bindings,
             variables,
@@ -335,6 +619,7 @@ impl BoundFrame {
         &self,
         names: &BranchNames,
         projection: &mut Vec<GDSExpr>,
+        offset: usize,
     ) -> Result<HashMap<String, String>, MatchError> {
         projection.push(col(CALL_ROW).alias(PARENT_ROW));
         let mut variables = HashMap::new();
@@ -343,7 +628,7 @@ impl BoundFrame {
                 .variables
                 .get(name)
                 .ok_or_else(|| MatchError::Invalid(format!("unbound WITH variable `{name}`")))?;
-            let slot = format!("__fq_with_{i}");
+            let slot = format!("__fq_with_{}", offset + i);
             projection.push(col(key).alias(&slot));
             variables.insert(name.clone(), slot);
         }
@@ -372,15 +657,20 @@ impl BoundFrame {
                         "conflicting subquery binding `{name}`"
                     )));
                 }
-                shared.push((local.clone(), prefix));
+                shared.push((local.clone(), prefix, *kind));
             } else {
                 inherited.push((name, prefix, *kind));
             }
         }
-        if inherited.is_empty() && !branch.needs_index() {
+        // Restrict a comprehension to real input anchors before evaluating
+        // its projection. An unrelated Node must not cause a conversion error.
+        if inherited.is_empty()
+            && !branch.needs_index()
+            && (!branch.comprehension || shared.is_empty())
+        {
             return Ok(self);
         }
-        if shared.is_empty() {
+        if shared.is_empty() && !branch.comprehension {
             return Err(MatchError::Invalid(
                 "subquery MATCH requires a shared graph binding".into(),
             ));
@@ -389,14 +679,27 @@ impl BoundFrame {
         let mut right = Vec::new();
         let mut keys = Vec::new();
         let mut projection = Vec::new();
-        for (i, (local, prefix)) in shared.iter().enumerate() {
-            let key = format!("__fq_anchor_{i}");
-            left.push(col(&field(local, "id")));
-            right.push(col(&key));
-            projection.push(col(&field(prefix, "id")).alias(&key));
-            keys.push(key);
-        }
         let mut source = outer.frame.clone();
+        if shared.is_empty() {
+            // A local pattern can still read an outer expression, for
+            // example a threshold from WITH. Keep each invocation separate.
+            let key = "__fq_pattern_domain";
+            self.frame = self.frame.with_columns_exprs(vec![lit(1i32).alias(key)]);
+            left.push(col(key));
+            right.push(col("__fq_pattern_input"));
+            projection.push(lit(1i32).alias("__fq_pattern_input"));
+        }
+        let source_schema = source.collect_schema()?;
+        let local_schema = self.frame.collect_schema()?;
+        for (local, prefix, kind) in shared {
+            left.extend(correlation_keys(&local_schema, &local, kind));
+            for expr in correlation_keys(&source_schema, prefix, kind) {
+                let key = format!("__fq_anchor_{}", keys.len());
+                right.push(col(&key));
+                projection.push(expr.alias(&key));
+                keys.push(key);
+            }
+        }
         let columns = source.columns()?;
         for (i, (name, prefix, kind)) in inherited.into_iter().enumerate() {
             let slot = format!("__fq_scope_{i}");
@@ -415,19 +718,24 @@ impl BoundFrame {
                 .select_exprs(projection)
                 .unique(Some(&subset), UniqueKeepStrategy::Any)
         } else {
-            self.variables = outer.project_invocation(branch, &mut projection)?;
+            // Earlier patterns in this branch may already own Path slots.
+            let inherited =
+                outer.project_invocation(branch, &mut projection, self.variables.len())?;
+            self.variables.extend(inherited);
             source.select_exprs(projection)
         };
         let mut join = JoinArgs::new(JoinType::Inner);
         join.maintain_order = MaintainOrderJoin::LeftRight;
         join.coalesce = JoinCoalesce::KeepColumns;
+        // Link graph metadata may be null on both sides.
+        join.nulls_equal = true;
         self.frame = self.frame.join(domain, left, right, join);
         Ok(self)
     }
 
     fn correlate(
         mut self,
-        inner: BoundFrame,
+        mut inner: BoundFrame,
         operation: Correlated<'_>,
         evidence: Vec<(String, GDSExpr)>,
         keep_index: bool,
@@ -449,15 +757,31 @@ impl BoundFrame {
         let mut outer_keys = Vec::new();
         let mut inner_keys = Vec::new();
         let mut projection = Vec::new();
+        let scalar_pattern = matches!(
+            operation,
+            Correlated::Bind(SubqueryValue::PatternExists | SubqueryValue::PatternSize, _)
+        );
+        let outer_schema = self.frame.collect_schema()?;
+        let inner_schema = inner.frame.collect_schema()?;
+        let mut missing = None::<GDSExpr>;
         for alias in aliases {
-            let Some((outer, _)) = self.bindings.get(alias) else {
+            let Some((outer, kind)) = self.bindings.get(alias) else {
                 continue;
             };
             let (prefix, _) = &inner.bindings[alias];
-            let key = format!("__fq_exists_{}", outer_keys.len());
-            outer_keys.push(col(&field(outer, "id")));
-            inner_keys.push(col(&key));
-            projection.push(col(&field(prefix, "id")).alias(key));
+            if scalar_pattern {
+                let absent = col(&field(outer, "id")).is_null();
+                missing = Some(match missing {
+                    Some(previous) => previous.or(absent),
+                    None => absent,
+                });
+            }
+            outer_keys.extend(correlation_keys(&outer_schema, outer, *kind));
+            for expr in correlation_keys(&inner_schema, prefix, *kind) {
+                let key = format!("__fq_exists_{}", inner_keys.len());
+                inner_keys.push(col(&key));
+                projection.push(expr.alias(key));
+            }
         }
         use crate::collections::dataframe::{
             lit,
@@ -482,6 +806,21 @@ impl BoundFrame {
                 columns.push(col(&name));
             }
         }
+        if inner_keys.is_empty()
+            && matches!(
+                operation,
+                Correlated::Bind(SubqueryValue::Comprehension(_), _)
+            )
+        {
+            // A wholly local pattern has the same list for every outer row.
+            // Group it once, including when the pattern matches no rows.
+            let key = "__fq_pattern_group";
+            self.frame = self.frame.with_columns_exprs(vec![lit(1i32).alias(key)]);
+            inner.frame = inner.frame.with_columns_exprs(vec![lit(1i32).alias(key)]);
+            outer_keys.push(col(key));
+            inner_keys.push(col("__fq_pattern_matches"));
+            projection.push(col(key).alias("__fq_pattern_matches"));
+        }
         let Some(witness) = inner_keys.first().cloned() else {
             return Err(MatchError::Invalid(
                 "subquery requires a shared graph binding".into(),
@@ -493,7 +832,10 @@ impl BoundFrame {
             snapshots.push(snapshot.alias(name));
         }
         let (candidates, result) = match operation {
-            Correlated::Bind(SubqueryValue::Collect(expr), _) => {
+            Correlated::Bind(
+                SubqueryValue::Collect(expr) | SubqueryValue::Comprehension(expr),
+                _,
+            ) => {
                 let value = inner.expression(expr, args)?;
                 let mut rows = inner.frame.with_columns_exprs(vec![value.alias(RESULT)]);
                 let schema = rows.collect_schema()?;
@@ -503,7 +845,7 @@ impl BoundFrame {
                 let groups = rows.group_by(projection, true).agg(snapshots);
                 (groups, col(RESULT).fill_null(lit(empty)))
             }
-            Correlated::Bind(SubqueryValue::Count, _) => {
+            Correlated::Bind(SubqueryValue::Count | SubqueryValue::PatternSize, _) => {
                 snapshots.push(crate::collections::dataframe::len().alias(RESULT));
                 let count = inner.frame.group_by(projection, true).agg(snapshots);
                 (count, col(RESULT).fill_null(lit(0u32)))
@@ -526,6 +868,14 @@ impl BoundFrame {
         // A null carried from an optional binding identifies the same context
         // on both sides. Direct MATCH identities are always non-null.
         join.nulls_equal = true;
+        // An unbound optional endpoint gives an unknown pattern value.
+        // A present endpoint with no matching path gives false or zero.
+        let result = match missing {
+            Some(absent) => when(absent)
+                .then(lit(crate::collections::dataframe::pl::NULL))
+                .otherwise(result),
+            None => result,
+        };
         let joined = self.frame.join(candidates, outer_keys, inner_keys, join);
         self.frame = match operation {
             Correlated::Filter(negated) => {
@@ -550,12 +900,50 @@ impl BoundFrame {
         Ok(self)
     }
 
+    fn filter_where(
+        mut self,
+        predicate: &GDSExpr,
+        args: ExpressionInputs<'_>,
+    ) -> Result<Self, MatchError> {
+        let predicate = self.expression(predicate, args)?;
+        let schema = self
+            .frame
+            .clone()
+            .select_exprs(vec![predicate.clone().alias("__predicate")])
+            .collect_schema()?;
+        if schema.get("__predicate") != Some(&crate::collections::dataframe::pl::DataType::Boolean)
+        {
+            return Err(MatchError::Invalid(
+                "WHERE requires a Boolean expression".into(),
+            ));
+        }
+        self.frame = self.frame.filter(predicate);
+        // WHERE owns the trailing temporary slots. Drop them before the
+        // next clause so no generated value can escape or shadow a name.
+        let mut drop = Vec::new();
+        self.variables.retain(|name, slot| {
+            if super::gql_ir::pattern::temporary(name) {
+                drop.push(slot.clone());
+                false
+            } else {
+                true
+            }
+        });
+        if !drop.is_empty() {
+            self.frame = self
+                .frame
+                .drop(&drop.iter().map(String::as_str).collect::<Vec<_>>(), true);
+        }
+        Ok(self)
+    }
+
     fn expression(
         &self,
         expression: &GDSExpr,
         args: ExpressionInputs<'_>,
     ) -> Result<GDSExpr, MatchError> {
-        super::gql_expression::lower(
+        let mut schema = None;
+        super::gql_expression::lower_row(
             expression,
             |variable, name| {
                 let (prefix, _) = self.binding(variable)?;
@@ -563,6 +951,18 @@ impl BoundFrame {
             },
             &self.variables,
             args,
+            |alias, op| {
+                let (prefix, kind) = self.binding(alias)?;
+                op.check(*kind)?;
+                if op == super::gql_ir::EntityField::Id {
+                    return Ok(col(&field(prefix, "id")));
+                }
+                let schema = match &schema {
+                    Some(schema) => schema,
+                    None => schema.insert(self.frame.clone().collect_schema()?),
+                };
+                Ok(op.expression(schema, &format!("{prefix}_"), *kind)?)
+            },
         )
     }
 
@@ -914,6 +1314,56 @@ impl AstNode {
             .map(|link| link.into_lazyframe())
     }
 
+    // A Link name may be carried into the next MATCH but cannot designate
+    // two hops in the same clause, even if it was first bound earlier.
+    fn check_comma(&self, links: &[LinkPattern]) -> Result<(), MatchError> {
+        let names: HashSet<_> = links
+            .iter()
+            .filter_map(|link| link.variable.as_deref())
+            .collect();
+        let mut pattern = self;
+        loop {
+            let check = |link: &LinkPattern| {
+                if let Some(name) = link.variable.as_deref().filter(|name| names.contains(name)) {
+                    return Err(MatchError::Invalid(format!(
+                        "repeated Link variable `{name}` in MATCH"
+                    )));
+                }
+                Ok(())
+            };
+            let (earlier, previous) = match pattern {
+                Self::NamedPath { input, .. } => {
+                    pattern = input;
+                    continue;
+                }
+                Self::MatchRange { .. } | Self::MatchRanges { .. } => {
+                    return pattern
+                        .path_segments()
+                        .iter()
+                        .try_for_each(|s| check(&s.link));
+                }
+                Self::Match { links, .. } => (links, None),
+                Self::MatchNext {
+                    input,
+                    boundary,
+                    links,
+                    ..
+                } => (
+                    links,
+                    (*boundary == MatchBoundary::Comma).then_some(input.as_ref()),
+                ),
+                _ => {
+                    return Err(MatchError::Invalid(
+                        "a comma must immediately follow a MATCH pattern".into(),
+                    ))
+                }
+            };
+            earlier.iter().try_for_each(check)?;
+            let Some(input) = previous else { return Ok(()) };
+            pattern = input;
+        }
+    }
+
     fn lower_bindings(
         &self,
         graph: &GraphSources,
@@ -955,6 +1405,7 @@ impl AstNode {
                     frame = frame.with_row_index(LOAD_INDEX, None);
                 }
                 Ok(BoundFrame {
+                    slots: MatchSlots::default(),
                     frame,
                     variables: HashMap::new(),
                     bindings: HashMap::from([(variable.clone(), (prefix, BindingKind::Record))]),
@@ -1012,8 +1463,80 @@ impl AstNode {
                     .insert(variable.clone(), (prefix, BindingKind::Record));
                 Ok(bound)
             }
+            Self::MatchRange { alias, start, .. } | Self::MatchRanges { alias, start, .. } => {
+                let matched = range::lower(
+                    graph,
+                    alias,
+                    start,
+                    &self.path_segments(),
+                    MatchSlots::default(),
+                    0,
+                    false,
+                )?;
+                match scope {
+                    Some((outer, branch)) => matched.inherit(outer, branch),
+                    None => Ok(matched),
+                }
+            }
+            Self::NamedPath { input, alias } => {
+                let (Self::Match { links, .. } | Self::MatchNext { links, .. }) = input.as_ref()
+                else {
+                    return Err(MatchError::Invalid(
+                        "a Path must name a MATCH pattern".into(),
+                    ));
+                };
+                let mut bound = input.lower_bindings(graph, args, records, scope, capture)?;
+                if alias.is_empty()
+                    || bound.bindings.contains_key(alias)
+                    || bound.variables.contains_key(alias)
+                {
+                    return Err(MatchError::Invalid(format!(
+                        "Path variable `{alias}` must be fresh and nonempty"
+                    )));
+                }
+                let value = bound.path_value(graph, links.len())?;
+                let slot = format!("__fq_with_{}", bound.variables.len());
+                bound.frame = bound.frame.with_columns_exprs(vec![value.alias(&slot)]);
+                bound.variables.insert(alias.clone(), slot);
+                Ok(bound)
+            }
             Self::Match { start, links } => {
-                let matched = lower_pattern(graph, start, links, records.hop_links)?;
+                let matched = lower_pattern(
+                    graph,
+                    start,
+                    links,
+                    records.hop_links,
+                    MatchSlots::default(),
+                    false,
+                )?;
+                match scope {
+                    Some((outer, branch)) => matched.inherit(outer, branch),
+                    None => Ok(matched),
+                }
+            }
+            Self::MatchNext {
+                input,
+                boundary,
+                start,
+                links,
+            } => {
+                if *boundary == MatchBoundary::Comma {
+                    input.check_comma(links)?;
+                }
+                // Correlate the entire group once, including names first
+                // encountered in a later pattern.
+                let previous = input.lower_bindings(graph, args, records, None, capture)?;
+                let mut slots = previous.slots;
+                if slots.nodes == 0 {
+                    return Err(MatchError::Invalid(
+                        "another MATCH requires an earlier ungrouped MATCH".into(),
+                    ));
+                }
+                if *boundary == MatchBoundary::NewClause {
+                    slots.clause_start = slots.links;
+                }
+                let next = lower_pattern(graph, start, links, records.hop_links, slots, false)?;
+                let matched = previous.append_pattern(next)?;
                 match scope {
                     Some((outer, branch)) => matched.inherit(outer, branch),
                     None => Ok(matched),
@@ -1074,6 +1597,7 @@ impl AstNode {
                 args.maintain_order =
                     crate::collections::dataframe::pl::MaintainOrderJoin::LeftRight;
                 bound.frame = bound.frame.join(candidates, left_keys, right_keys, args);
+                bound.slots.links += 1;
                 bound
                     .bindings
                     .insert(variable.clone(), (prefix, BindingKind::Link));
@@ -1158,6 +1682,7 @@ impl AstNode {
                     }
                 }
                 Ok(BoundFrame {
+                    slots: MatchSlots::default(),
                     frame: frame.select_exprs(projection),
                     variables,
                     bindings: HashMap::new(),
@@ -1215,12 +1740,13 @@ impl AstNode {
                 let mut branches = vec![(self, pattern, names)];
                 let mut source = input.as_ref();
                 // Consecutive value subqueries preserve cardinality. Reuse one
-                // indexed domain instead of copying every preceding join into
-                // each sibling's plan. Stop at filters or unindexed branches.
-                if indexed && matches!(self, Self::Subquery { .. }) {
+                // domain for sibling comprehensions so each new projection
+                // does not duplicate the entire preceding plan. Group indexed
+                // branches separately since they use a different join key.
+                if matches!(self, Self::Subquery { .. }) {
                     while let Self::Subquery { input, pattern, .. } = source {
                         let names = source.branch_names();
-                        if !names.needs_index() {
+                        if names.needs_index() != indexed {
                             break;
                         }
                         branches.push((source, pattern, names));
@@ -1242,12 +1768,25 @@ impl AstNode {
                         bound.frame = bound.frame.cache();
                         domain = bound.clone();
                     }
+                    if matches!(
+                        node,
+                        Self::Subquery {
+                            value: SubqueryValue::PatternExists | SubqueryValue::PatternSize,
+                            ..
+                        }
+                    ) {
+                        bound.validate_pattern(pattern)?;
+                    }
+                    if names.comprehension {
+                        bound.check_comprehension_names(pattern)?;
+                    }
                     let mut root = pattern.as_ref();
                     let mut starts_with_unwind = false;
                     while let Self::Where { input, .. }
                     | Self::Modify { input, .. }
                     | Self::Unwind { input, .. }
                     | Self::With { input, .. }
+                    | Self::NamedPath { input, .. }
                     | Self::AggregatedWith { input, .. }
                     | Self::Exists { input, .. }
                     | Self::Subquery { input, .. } = root
@@ -1256,9 +1795,18 @@ impl AstNode {
                         root = input;
                     }
                     let local = starts_with_unwind && matches!(root, Self::OuterRow);
-                    if !local && !matches!(root, Self::Match { links, .. } if !links.is_empty()) {
+                    if !local
+                        && !matches!(
+                            root,
+                            Self::MatchNext { .. }
+                                | Self::MatchRange { .. }
+                                | Self::MatchRanges { .. }
+                                | Self::OptionalPath { .. }
+                        )
+                        && !matches!(root, Self::Match { links, .. } if !links.is_empty())
+                    {
                         return Err(MatchError::Invalid(
-                            "subquery requires a fixed-hop MATCH or local UNWIND".into(),
+                            "subquery requires a Link pattern or local UNWIND".into(),
                         ));
                     }
                     let mut branch = capture.as_ref().map(|_| {
@@ -1286,11 +1834,16 @@ impl AstNode {
                                 Correlated::Filter(true) => (None, SubqueryKind::NotExists),
                                 Correlated::Filter(false) => (None, SubqueryKind::Exists),
                                 Correlated::Bind(value, alias) => (
-                                    Some(alias),
+                                    (!super::gql_ir::pattern::temporary(alias)).then_some(alias),
                                     match value {
-                                        SubqueryValue::Exists => SubqueryKind::Exists,
-                                        SubqueryValue::Count => SubqueryKind::Count,
-                                        SubqueryValue::Collect(_) => SubqueryKind::Collect,
+                                        SubqueryValue::Exists | SubqueryValue::PatternExists => {
+                                            SubqueryKind::Exists
+                                        }
+                                        SubqueryValue::Count | SubqueryValue::PatternSize => {
+                                            SubqueryKind::Count
+                                        }
+                                        SubqueryValue::Collect(_)
+                                        | SubqueryValue::Comprehension(_) => SubqueryKind::Collect,
                                     },
                                 ),
                             };
@@ -1303,23 +1856,64 @@ impl AstNode {
                 }
                 Ok(bound)
             }
-            Self::Where { input, predicate } => {
-                let mut bound = input.lower_bindings(graph, args, records, scope, capture)?;
-                let predicate = bound.expression(predicate, args)?;
-                let schema = bound
-                    .frame
-                    .clone()
-                    .select_exprs(vec![predicate.clone().alias("__predicate")])
-                    .collect_schema()?;
-                if schema.get("__predicate")
-                    != Some(&crate::collections::dataframe::pl::DataType::Boolean)
+            Self::OptionalPath { .. } | Self::Where { .. } => {
+                // A WHERE directly on OPTIONAL or shortest constrains its candidates.
+                // A WHERE after WITH sees the completed, null-extended rows.
+                let (pattern, predicate) = match self {
+                    Self::Where { input, predicate } => (input.as_ref(), Some(predicate)),
+                    _ => (self, None),
+                };
+                if let Self::OptionalPath {
+                    input,
+                    alias,
+                    start,
+                    segments,
+                } = pattern
                 {
-                    return Err(MatchError::Invalid(
-                        "WHERE requires a Boolean expression".into(),
-                    ));
+                    let bound = input.lower_bindings(graph, args, records, scope, capture)?;
+                    if bound.slots.nodes == 0 {
+                        return Err(MatchError::Invalid(
+                            "an optional Path requires an earlier ungrouped MATCH".into(),
+                        ));
+                    }
+                    let slots = MatchSlots {
+                        clause_start: bound.slots.links,
+                        ..bound.slots
+                    };
+                    let deferred = range::deferred_shortest(alias, segments, predicate);
+                    let path = range::lower(
+                        graph,
+                        alias,
+                        start,
+                        segments,
+                        slots,
+                        bound.variables.len(),
+                        deferred.is_some(),
+                    )?;
+                    bound.optional_path(path, predicate, args, deferred)
+                } else if let Self::MatchRanges {
+                    alias,
+                    start,
+                    segments,
+                } = pattern
+                {
+                    let deferred = range::deferred_shortest(alias, segments, predicate);
+                    let slots = MatchSlots::default();
+                    let mut matched =
+                        range::lower(graph, alias, start, segments, slots, 0, deferred.is_some())?;
+                    if let Some((outer, branch)) = scope {
+                        matched = matched.inherit(outer, branch)?;
+                    }
+                    matched = matched.filter_where(predicate.expect("WHERE predicate"), args)?;
+                    if let Some(all) = deferred {
+                        range::select_shortest(&mut matched, slots, all, None)?;
+                    }
+                    Ok(matched)
+                } else {
+                    pattern
+                        .lower_bindings(graph, args, records, scope, capture)?
+                        .filter_where(predicate.expect("WHERE predicate"), args)
                 }
-                bound.frame = bound.frame.filter(predicate);
-                Ok(bound)
             }
             Self::Aggregate { .. }
             | Self::Project { .. }
@@ -1415,6 +2009,7 @@ pub(super) fn lower_with_capture(
                 .map(|c| (c.alias.clone(), c.alias.clone()))
                 .collect();
             let mut result = BoundFrame {
+                slots: MatchSlots::default(),
                 frame,
                 bindings: HashMap::new(),
                 variables,
@@ -1460,6 +2055,29 @@ mod tests {
             )
             .unwrap(),
         )
+    }
+
+    #[test]
+    fn match_boundaries_join_nodes_by_namespace_and_id() {
+        use super::super::{gql_ir::Property, graph_source::NodeSource};
+        use crate::collections::dataset::dsl::functions::graph::{matching, node};
+        let nodes = table(vec![
+            ("id", vec!["a", "a"]),
+            ("_graph", vec!["first", "second"]),
+        ]);
+        let graph = GraphSources::new(
+            NodeSource::from_lazy(nodes.lazy()).unwrap(),
+            KnowledgeGraph::empty().unwrap().sources().links,
+        );
+        let first = matching(node("n"), []);
+        for pattern in [
+            first.clone().and_pattern(node("n"), []),
+            first.then_match(node("n"), []),
+        ] {
+            let query = pattern.returning([Property::new("n", "_graph").alias("graph")]);
+            let result = query.lower_sources(&graph).unwrap().collect().unwrap();
+            assert_eq!(result.height(), 2);
+        }
     }
 
     #[test]
@@ -1749,6 +2367,15 @@ mod tests {
         assert_eq!(
             names(&graph, "MATCH (a)-[r]->(b) RETURN r.id"),
             ["aa", "ab1", "ab2", "ba"]
+        );
+        assert_eq!(
+            names(&graph, "MATCH (a)-[r]-(b) RETURN r.id"),
+            ["aa", "ab1", "ab1", "ab2", "ab2", "ba", "ba"]
+        );
+        // Each of the three non-loop Links has two distinct return Links.
+        assert_eq!(
+            names(&graph, "MATCH (a)-->(b)--(a) RETURN a.name"),
+            ["Ada", "Ada", "Ada", "Ada", "Ben", "Ben"]
         );
         let bad = parse_match("MATCH (a)-[r]->(b)-[r]->(c) RETURN c.name").unwrap();
         assert!(matches!(bad.lower(&graph), Err(MatchError::Invalid(_))));
