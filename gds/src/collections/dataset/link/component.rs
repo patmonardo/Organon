@@ -2,13 +2,15 @@
 //! Polars records and operations live in object.rs.
 //! Adapted from Microsoft FlowQuery; MIT notice: ../node/FLOWQUERY-LICENSE.
 
-use crate::collections::dataframe::pl::PolarsResult;
+use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
 use crate::collections::dataframe::{GDSExpr, GDSLazyFrame};
 use crate::collections::dataset::base_frame::{
     data_resolver::arguments, source_provider::SourceArguments,
 };
 use crate::collections::dataset::core::frame::Concept;
+use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::node::component::Node;
+use crate::collections::dataset::plan::Plan;
 
 use super::scope::LinkScope;
 use super::{
@@ -45,6 +47,24 @@ pub struct Link {
 }
 
 impl Link {
+    /// Carry this Link's method of determination into MetaFrame. Only a
+    /// single named, row-wise property added directly to a table qualifies.
+    /// The Feature retains the expression, leaving its input rows and any
+    /// claim about the meaning of the property to the receiving Model.
+    pub fn as_feature(&self) -> PolarsResult<Feature> {
+        let (name, expression) = self.lazyframe().plan().row_addition()?;
+        Ok(Feature::additive(name, expression))
+    }
+
+    /// Apply a Feature to this computation, including any preceding MATCH or filter.
+    /// Plan checks the additive steps against the current columns without reading
+    /// the rows. A Model's judgment of the mark remains a MetaFrame operation.
+    pub fn with_feature(self, feature: &Feature) -> PolarsResult<Self> {
+        Plan::admit_feature(self.into_lazyframe(), feature)
+            .map(Self::new)
+            .map_err(|ground| PolarsError::InvalidOperation(ground.into()))
+    }
+
     /// Refine this deferred computation in its existing column vocabulary.
     pub fn filter(self, predicate: GDSExpr) -> Self {
         Self::new(self.lazyframe.filter(predicate))
@@ -240,6 +260,15 @@ impl Link {
         }
     }
 
+    /// Keep the graph rows alongside their computation for MATCH and persistence.
+    pub fn materialize_column(&mut self) -> PolarsResult<()> {
+        if self.data.is_none() {
+            // A MATCH may already have bound its arguments before this first read.
+            self.data = Some(LinkData::from_column(self.collect_column()?));
+        }
+        Ok(())
+    }
+
     pub fn get_data(&self) -> Option<&LinkData> {
         self.data.as_ref()
     }
@@ -359,9 +388,7 @@ impl Link {
         hop: usize,
         origin: Option<&str>,
     ) -> PolarsResult<Option<LinkRecord>> {
-        if self.data.is_none() {
-            self.data = Some(LinkData::from_column(self.collect_column()?));
-        }
+        self.materialize_column()?;
         while self
             .data
             .as_mut()

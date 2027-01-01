@@ -11,6 +11,7 @@ use crate::collections::dataset::base_frame::{
     graph_source::{LinkSource, NodeSource},
 };
 use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
+use crate::collections::dataset::feature::Feature;
 use crate::collections::dataset::link::component::Link;
 
 impl<'s, 'p> Syllogism<'s, 'p> for Node {
@@ -44,6 +45,11 @@ impl<'s, 'p> Syllogism<'s, 'p> for Node {
 }
 
 impl Node {
+    /// Start a deferred Link by applying a Feature to this appearance.
+    pub fn with_feature(&self, feature: &Feature) -> PolarsResult<Link> {
+        Link::scan(self).with_feature(feature)
+    }
+
     /// Defer property additions/replacements through this Node's Link computation.
     pub fn with_properties(&self, properties: Vec<GDSExpr>) -> Link {
         Link::scan(self).with_properties(properties)

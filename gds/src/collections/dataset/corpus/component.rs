@@ -263,8 +263,9 @@ impl Corpus {
         }))
     }
 
-    /// In-memory documents with identities supplied by the caller.
-    pub(super) fn from_keyed_texts(
+    /// In-memory documents with identities supplied by the caller. Each
+    /// distinct key becomes a fileid, even when several texts are identical.
+    pub fn from_keyed_texts(
         texts: impl IntoIterator<Item = (String, String)>,
     ) -> Result<Self, CorpusError> {
         let entries = texts.into_iter().enumerate()

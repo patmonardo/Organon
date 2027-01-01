@@ -6,8 +6,8 @@ pub use edit::{register, revise};
 use super::{
     base_frame::{
         api::{
-            AstNode, BaseFrame, KnowledgeGraph, Link, Node, Path, SourceError, SourceResult,
-            Statement, gql_col, gql_return, matching, node, outgoing,
+            AstNode, BaseFrame, GraphSources, KnowledgeGraph, Link, LinkSource, Node, NodeSource,
+            Path, SourceError, SourceResult, Statement, gql_col, gql_return, matching, node, outgoing,
         },
         gql_ir::OrderItem,
     },
@@ -176,6 +176,24 @@ pub fn schema(base: &BaseFrame, path: &str) -> Result<FrameSchema, FrameError> {
     } else {
         FrameSchema::closed(name, columns)
     })
+}
+
+/// Bind a virtual graph to two Directory declarations. Resolve the output
+/// columns of both computations before MATCH, without collecting their rows.
+/// Use `GraphSources::collect_graph` to check identities and endpoints too.
+pub fn graph_sources(
+    base: &BaseFrame,
+    (node_path, nodes): (&str, NodeSource),
+    (link_path, links): (&str, LinkSource),
+) -> Result<GraphSources, FrameError> {
+    for (path, mut scan) in [(node_path, nodes.scan()), (link_path, links.scan())] {
+        let declaration = schema(base, path)?;
+        let actual = scan.collect_schema()?;
+        declaration
+            .check_schema(&actual)
+            .map_err(|ground| FrameError::schema("Directory", path, ground))?;
+    }
+    Ok(GraphSources::new(nodes, links))
 }
 
 /// Follow HAS_FIELD and OF_TYPE in declaration order. The full path

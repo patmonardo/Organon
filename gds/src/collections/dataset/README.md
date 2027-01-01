@@ -506,6 +506,123 @@ Shell registers `analytics.gql` for execution. The
 [control flow](../../../doc/OCULUS-CONTROL-FLOW.md#control-in-the-current-kernel)
 shows how native Statements and Dashboard queries reach this API.
 
+### Link as a Transcendental Feature
+
+What survives a change of subjects? In the [Link example](../../../examples/dataset_bf_link.rs),
+GQL reads the Oculus declaration graph. The first three relationships go
+from Link to Feature, one for each moment. We mark the one for Judgment.
+
+```rust
+let link = first.node().with_properties(vec![
+    col("moment").eq(lit("Judgment")).alias("is_judgment"),
+]);
+let feature = link.as_feature()?;
+```
+
+The Path can replay the original computation. The Feature carries the
+same expression to other rows. In the example those rows connect Feature
+to Language. The Model supplies the claim `[moment=Judgment]` against
+which to check the new answers. GQL then follows both marked Links.
+
+The example asks three different questions. Each GQL answer is itself a
+BaseFrame, so a further query can use it.
+
+| Graph | Question |
+| --- | --- |
+| Live Directory | Where are Link identity, Feature status and the Language witness declared? |
+| Realized MetaFrame | Which Feature did the stage admit? |
+| Realized LogicFrame | Which documents witness that Feature's answers? |
+
+Here each Link id becomes a document key and its moment name becomes
+the text. A query follows the Language Module through its judgment
+and values to the corresponding document witnesses.
+
+What happens when the Module returns to the whole Oculus?
+[`Structure::as_feature`](language/structure.rs) checks the three witnesses
+against the Form and compiles a fresh predicate from the mark.
+The [return to BaseFrame](../../../examples/dataset_bf_link.rs#L218)
+applies it to all 27 moments in a virtual graph.
+
+We can now recognize Judgment in two ways. The predicate reads the name.
+GQL follows two consecutive Links on the same axis and takes the middle
+of the three moments. On the Moment axis the two readings agree at all
+27 positions. Each Component contributes one Judgment. Only Feature's
+Judgment also occupies the middle of the Frame and Component axes.
+The example reads its coordinate, `UUU`, after finding that intersection.
+
+[`Link::as_feature`](link/component.rs) accepts one named, row-wise
+addition directly over a table. It refuses to discard a filter, join or
+earlier computation. [`LinkColumn::property_stream`](link/object.rs)
+batches an already materialized column in occurrence order. Each batch
+has the same fields as the record cursor's `properties()`, including
+the Link id. The full records retain the endpoints for traversal.
+
+```sh
+cargo run --locked -p gds --example dataset_bf_link
+```
+
+### What grounds a Judgment?
+
+The [Ground example](../../../examples/dataset_bf_ground.rs) reverses the
+question. Can the graph recognize Judgment without reading a moment's name?
+On the Moment axis, only the middle has both a predecessor and a successor.
+The Model checks that structural test against the declared name.
+
+GQL reads the Feature dependencies back from the stage. The same
+`is_judgment` that receives two determinations supplies a third, `is_center`.
+Each of the 27 questions in the Oculus is a Corpus document. Language can
+carry the checked judgments into a Structure.
+
+Keep the Plan fixed and change one condition at a time. Withhold the
+predecessor column and the dependent computations stop. Restore it and
+change the center's name in a copy of the input. The center still computes,
+but the Form disputes the answer and Language refuses it on that ground.
+
+```sh
+cargo run --locked -p gds --example dataset_bf_ground
+```
+
+### A Feature can supply a relationship to the next MATCH
+
+Which invoice lines need a second look? In the [invoice example](../../../examples/dataset_bf_invoice.rs),
+two lines each point to a purchase order line. The first MATCH brings
+the billed and agreed prices together on each Link. A Feature compares
+them. The next MATCH can already ask about `same_price`.
+
+```rust
+let same_price = Feature::additive("same_price", col("billed").eq(col("agreed")));
+let checks = Link::match_pattern(&query, &lines)?.with_feature(&same_price)?;
+let checked = directory::graph_sources(
+    directory,
+    ("/schemas/Line", lines.nodes),
+    ("/schemas/PriceCheck", checks.graph_links()?),
+)?;
+```
+
+The Directory checks both output schemas before either query collects
+the line items. The open `PriceCheck` declaration requires a Boolean
+`same_price` and lets the Link keep both prices as evidence. The second
+MATCH returns the original line IDs and the relationship that paired them.
+For external data, `checked.collect_graph()?` also reads the rows to
+validate unique IDs and endpoints.
+
+Change the second invoice price in the in-memory sample. The order says
+1250 cents. An unknown price needs review for a different reason than a
+known discrepancy. Before printing, the example reopens the Path from
+its in-memory frames and checks that replay gives the same rows.
+
+```sh
+cargo run --locked -p gds --example dataset_bf_invoice -- 1350
+cargo run --locked -p gds --example dataset_bf_invoice -- 1250
+cargo run --locked -p gds --example dataset_bf_invoice -- missing
+```
+
+`Node::with_feature` starts with materialized rows. `Link::with_feature`
+continues a deferred computation. Both use Plan's additive checks. The
+Model still owns judgment under a Form. To save the computed relationships
+alongside their computation, call `materialize_column()?` on the mutable
+Link before requesting its frames.
+
 ### The Directory Dataset
 
 The [Directory](../../../doc/DIRECTORY.md) stores its type declarations as a

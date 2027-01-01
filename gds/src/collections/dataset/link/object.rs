@@ -11,6 +11,7 @@ use std::sync::Arc;
 
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::kg::{strings, KnowledgeGraphError};
+use crate::collections::dataset::{base_frame::StreamingDataset, Dataset};
 
 #[derive(Debug, Clone)]
 pub struct LinkObject {
@@ -129,6 +130,17 @@ pub struct LinkColumn {
     object: Arc<LinkObject>,
 }
 
+/// The cursor and the batch reader expose the same property vocabulary.
+fn properties(frame: &GDSDataFrame) -> GDSDataFrame {
+    GDSDataFrame::new(frame.dataframe().drop_many([
+        "source",
+        "target",
+        "kind",
+        "_leftGraph",
+        "_rightGraph",
+    ]))
+}
+
 impl LinkColumn {
     pub fn from_dataframe(dataframe: GDSDataFrame) -> Result<Self, KnowledgeGraphError> {
         LinkObject::from_dataframe(dataframe).map(Self::new)
@@ -161,6 +173,12 @@ impl LinkColumn {
             column: self.clone(),
             row,
         })
+    }
+
+    /// Batch the properties of this materialized column in occurrence order.
+    /// Keep the Link id, including repeated ids in traversal results.
+    pub fn property_stream(&self, batch_size: usize) -> StreamingDataset {
+        StreamingDataset::new(Dataset::new(properties(self.dataframe())), batch_size)
     }
 
     pub fn dataframe(&self) -> &GDSDataFrame {
@@ -250,13 +268,7 @@ impl LinkValue {
     /// FQ RelationshipData.properties: exclude endpoints and provider metadata.
     /// The stored identity remains visible, as for FQ definition rows.
     pub fn properties(&self) -> GDSDataFrame {
-        let mut frame = self.column.dataframe().slice(self.row as i64, 1);
-        for name in ["source", "target", "kind", "_leftGraph", "_rightGraph"] {
-            if frame.dataframe().column(name).is_ok() {
-                frame = GDSDataFrame::new(frame.dataframe().drop(name).expect("column exists"));
-            }
-        }
-        frame
+        properties(&self.column.dataframe().slice(self.row as i64, 1))
     }
     pub fn matches_properties(
         &self,

@@ -1,11 +1,11 @@
 //! Compose a graph pattern with sources, arguments and prior bindings.
 
 use super::component::Link;
-use crate::collections::dataframe::pl::PolarsError;
+use crate::collections::dataframe::pl::{PolarsError, PolarsResult};
 use crate::collections::dataset::base_frame::{
     gql_ir::AstNode as QueryAstNode,
     gql_match::{lower_query, MatchError},
-    graph_source::GraphSources,
+    graph_source::{GraphSources, LinkSource, NodeSource},
 };
 use crate::collections::dataset::core::frame::{Syllogism, Synthesis};
 use crate::collections::dataset::{base_frame::RecordJudgment, node::object::NodeValue};
@@ -47,6 +47,17 @@ pub struct Endpoint<'a> {
 }
 
 impl Link {
+    /// Use this computation as the Node table of another MATCH without collecting it.
+    pub fn graph_nodes(&self) -> PolarsResult<NodeSource> {
+        NodeSource::from_lazy(self.lazyframe().clone())
+    }
+
+    /// Use the computed relationships in another MATCH. The result schema must
+    /// include string `id`, `source` and `target` columns.
+    pub fn graph_links(&self) -> PolarsResult<LinkSource> {
+        LinkSource::from_lazy(self.lazyframe().clone())
+    }
+
     /// Own the deferred Polars computation for an internal graph pattern.
     pub fn match_pattern(
         pattern: &QueryAstNode,

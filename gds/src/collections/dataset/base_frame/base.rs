@@ -13,7 +13,6 @@ use std::fmt;
 use crate::collections::dataframe::pl::{BooleanChunked, PolarsResult};
 use crate::collections::dataframe::{GDSDataFrame, GDSExpr, GDSLazyFrame, GDSPlan};
 use crate::collections::dataset::link::component::Link;
-use crate::collections::dataset::link::data::LinkData;
 use crate::collections::dataset::node::component::Node;
 use crate::collections::dataset::path::component::Path;
 
@@ -51,11 +50,7 @@ impl BaseFrame {
     }
 
     pub(crate) fn materialize_link_column(&mut self) -> PolarsResult<()> {
-        if self.link.column().is_none() {
-            let column = self.link.collect_column()?;
-            self.link.set_data(Some(LinkData::from_column(column)));
-        }
-        Ok(())
+        self.link.materialize_column()
     }
 
     pub(crate) fn add_walk(

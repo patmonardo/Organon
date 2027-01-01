@@ -39,7 +39,7 @@ use std::fmt;
 
 use sha2::{Digest, Sha256};
 
-use crate::collections::dataframe::pl::{DataType, PolarsError};
+use crate::collections::dataframe::pl::{DataType, PolarsError, Schema};
 use crate::collections::dataframe::GDSDataFrame;
 use crate::collections::dataset::base_frame::{
     BaseFrame, gql_ir::AstNode, graph_source::GraphSources,
@@ -167,22 +167,25 @@ impl FrameSchema {
 
     /// Whether `frame` is of this shape. The ground names the first thing that is not.
     pub fn check(&self, frame: &GDSDataFrame) -> Result<(), String> {
+        self.check_schema(frame.dataframe().schema())
+    }
+
+    /// Use the same open or closed declaration for a deferred computation.
+    pub(crate) fn check_schema(&self, schema: &Schema) -> Result<(), String> {
         let mut seen = BTreeSet::new();
         for (name, dtype) in &self.columns {
-            let column = frame
-                .dataframe()
-                .column(name)
-                .map_err(|_| format!("column `{name}` is missing"))?;
-            if column.dtype() != dtype {
+            let actual = schema
+                .get(name)
+                .ok_or_else(|| format!("column `{name}` is missing"))?;
+            if actual != dtype {
                 return Err(format!(
-                    "column `{name}` is {} but the schema says {dtype}",
-                    column.dtype()
+                    "column `{name}` is {actual} but the schema says {dtype}"
                 ));
             }
             seen.insert(name.as_str());
         }
         if !self.open {
-            for found in frame.column_names() {
+            for found in schema.iter_names() {
                 if !seen.contains(found.as_str()) {
                     return Err(format!("column `{found}` is not in the schema"));
                 }

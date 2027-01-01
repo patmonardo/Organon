@@ -90,6 +90,43 @@ impl GDSPlan {
             .collect()
     }
 
+    /// Recover a single row-wise addition over a table, without its source.
+    /// Searching all added columns would silently discard filters, joins or
+    /// earlier computations on which the property depends.
+    pub(crate) fn row_addition(&self) -> PolarsResult<(String, GDSExpr)> {
+        use polars::prelude::PolarsError;
+        use polars_plan::plans::is_elementwise_rec;
+
+        let invalid = |reason: &str| PolarsError::InvalidOperation(reason.to_owned().into());
+        let DslPlan::HStack { input, exprs, .. } = self.dsl() else {
+            return Err(invalid("expected a single property addition"));
+        };
+        let DslPlan::DataFrameScan { schema, .. } = input.as_ref() else {
+            return Err(invalid(
+                "the property must be defined directly on its input table",
+            ));
+        };
+        let [GDSExpr::Alias(expr, name)] = exprs.as_slice() else {
+            return Err(invalid("expected one explicitly named property"));
+        };
+        if name.is_empty() || schema.contains(name.as_str()) {
+            return Err(invalid("the property must have a new, nonempty name"));
+        }
+        let resolved = self.resolved()?;
+        let plan = resolved.ir();
+        let mut outputs = Vec::new();
+        plan.lp_arena.get(plan.lp_top).copy_exprs(&mut outputs);
+        let [output] = outputs.as_slice() else {
+            return Err(invalid("the property must resolve to one column"));
+        };
+        if !is_elementwise_rec(output.node(), &plan.expr_arena) {
+            return Err(invalid(
+                "the property must be computed independently for each row",
+            ));
+        }
+        Ok((name.to_string(), expr.as_ref().clone()))
+    }
+
     /// Polars' own rendering of the plan, as authored or after optimization.
     pub fn explain(&self, optimized: bool) -> PolarsResult<String> {
         self.lazy().explain(optimized)
