@@ -56,11 +56,13 @@ pub(super) fn lower(
     }
     let path_slot = format!("__fq_with_{offset}");
     let mut variables = HashMap::from([(alias.to_owned(), path_slot.clone())]);
+    let mut path_values = HashMap::from([(alias.to_owned(), super::path::PathValue::Path)]);
     if segments.is_empty() {
         let mut bound = lower_pattern(graph, start, &[], &[], initial, false)?;
         let path = bound.path_value(graph, 0)?;
         bound.frame = bound.frame.with_columns_exprs(vec![path.alias(path_slot)]);
         bound.variables = variables;
+        bound.path_values = path_values;
         return Ok(bound);
     }
     let mut result: Option<BoundFrame> = None;
@@ -104,6 +106,10 @@ pub(super) fn lower(
                         .alias(&slot),
                 );
                 variables.insert(name.clone(), slot);
+                path_values.insert(
+                    name.clone(),
+                    super::path::PathValue::Element(BindingKind::Link).list(),
+                );
             }
             (part, 1)
         } else {
@@ -149,6 +155,7 @@ pub(super) fn lower(
         .with_columns_exprs(columns)
         .drop(&parts.iter().map(String::as_str).collect::<Vec<_>>(), true);
     bound.variables = variables;
+    bound.path_values = path_values;
     if !filtered {
         if let Some(HopRange::Shortest { min: 2.., all, .. }) = segments[0].hops {
             select_shortest(&mut bound, initial, all, None)?;
@@ -318,6 +325,9 @@ fn bounded(
         .entry(target.variable.clone())
         .or_insert((end, BindingKind::Node));
     Ok(BoundFrame {
+        hidden_bindings: Default::default(),
+        path_values: Default::default(),
+        link_ends: Default::default(),
         frame,
         bindings,
         variables: HashMap::new(),

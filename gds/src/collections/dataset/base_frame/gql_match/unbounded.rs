@@ -10,26 +10,8 @@ use crate::collections::dataframe::{
     record, row_functions, struct_ns, JoinType,
 };
 
-fn node_key(schema: &SchemaRef, prefix: &str) -> GDSExpr {
-    let graph = super::super::source_access::namespace_expr(schema, prefix, None)
-        .unwrap_or_else(|| lit("virtual"));
-    struct_ns(record(vec![
-        graph.alias("graph"),
-        col(&format!("{prefix}id")).alias("id"),
-    ]))
-    .json_encode()
-}
-
-// Encode the tuple without a delimiter assumption. Use the same nullable
-// graph and effective type as LinkObject::distinct_links.
 fn link_key(schema: &SchemaRef, slot: usize) -> GDSExpr {
-    let [graph, kind, id] = LinkObject::identity_columns(schema, &format!("l{slot}_"));
-    struct_ns(record(vec![
-        graph.alias("graph"),
-        kind.alias("type"),
-        id.alias("id"),
-    ]))
-    .json_encode()
+    BindingKind::Link.identity_key(schema, &format!("l{slot}_"))
 }
 
 fn claims(i: usize) -> String {
@@ -97,7 +79,10 @@ pub(super) fn lower(
         .matching(start)?
         .scan()
         .select_exprs(vec![
-            node_key(&schema, "").implode(true).alias("starts"),
+            BindingKind::Node
+                .identity_key(&schema, "")
+                .implode(true)
+                .alias("starts"),
             node("").implode(true).alias("initial"),
         ]);
     let ends = graph
@@ -105,7 +90,10 @@ pub(super) fn lower(
         .clone()
         .matching(&link.target)?
         .scan()
-        .select_exprs(vec![node_key(&schema, "").implode(true).alias("ends")]);
+        .select_exprs(vec![BindingKind::Node
+            .identity_key(&schema, "")
+            .implode(true)
+            .alias("ends")]);
     // Reuse fixed MATCH for typed Links, incoming direction and graph keys.
     let edge = LinkPattern {
         variable: None,
@@ -127,8 +115,14 @@ pub(super) fn lower(
         .list()
         .first();
     let steps = step.frame.select_exprs(vec![
-        node_key(&columns, "n0_").implode(true).alias("from"),
-        node_key(&columns, "n1_").implode(true).alias("to"),
+        BindingKind::Node
+            .identity_key(&columns, "n0_")
+            .implode(true)
+            .alias("from"),
+        BindingKind::Node
+            .identity_key(&columns, "n1_")
+            .implode(true)
+            .alias("to"),
         node("n1_").implode(true).alias("reached"),
         link_key(&columns, 0).implode(true).alias("keys"),
         relationship.implode(true).alias("steps"),
@@ -217,6 +211,9 @@ pub(super) fn lower(
         .entry(link.target.variable.clone())
         .or_insert((end, BindingKind::Node));
     Ok(BoundFrame {
+        hidden_bindings: Default::default(),
+        path_values: Default::default(),
+        link_ends: Default::default(),
         frame: frame.select_exprs(projection),
         bindings,
         variables: HashMap::new(),

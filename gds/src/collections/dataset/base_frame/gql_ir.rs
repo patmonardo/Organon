@@ -2,8 +2,10 @@
 //! GraphFrame's external parser is one consumer. Lowering and execution remain separate.
 
 mod entity;
+mod group;
 pub(crate) mod pattern;
 pub use entity::EntityField;
+pub use group::GroupExpression;
 pub use pattern::{gql_pattern, GraphPattern, PatternComprehension, PatternExpressions};
 pub(crate) mod list_scope;
 
@@ -244,6 +246,31 @@ impl ExpressionItem {
     }
 }
 
+/// A finite percentile fixed when the query is built.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Percentile(f64);
+
+// The private constructor excludes NaN.
+impl Eq for Percentile {}
+
+impl Percentile {
+    pub fn new(value: f64) -> Result<Self, InvalidPercentile> {
+        if (0.0..=1.0).contains(&value) {
+            Ok(Self(value))
+        } else {
+            Err(InvalidPercentile(value))
+        }
+    }
+
+    pub fn value(self) -> f64 {
+        self.0
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+#[error("percentile must be between 0 and 1 inclusive, got {0}")]
+pub struct InvalidPercentile(f64);
+
 /// Reducers operate on one evaluated value per input binding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reducer {
@@ -255,6 +282,12 @@ pub enum Reducer {
     Max,
     Collect,
     CollectDistinct,
+    /// Sample standard deviation (N - 1).
+    StDev,
+    /// Population standard deviation (N).
+    StDevP,
+    PercentileCont(Percentile),
+    PercentileDisc(Percentile),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -263,7 +296,55 @@ pub struct AggregateItem {
     pub input: ExpressionItem,
 }
 
+/// One expression in a WITH or RETURN. Only an explicit reducer changes
+/// the cardinality of a clause. Plain Polars expressions stay row-scoped.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Projection {
+    Row(crate::collections::dataframe::GDSExpr),
+    Reduce(Reducer, crate::collections::dataframe::GDSExpr),
+    Computed(GroupExpression),
+}
+
+impl From<crate::collections::dataframe::GDSExpr> for Projection {
+    fn from(value: crate::collections::dataframe::GDSExpr) -> Self {
+        Self::Row(value)
+    }
+}
+
+/// A named column, with or without a reducer.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ProjectionItem {
+    pub alias: String,
+    pub value: Projection,
+}
+
+impl ProjectionItem {
+    pub fn new(value: impl Into<Projection>, alias: impl Into<String>) -> Self {
+        Self {
+            alias: alias.into(),
+            value: value.into(),
+        }
+    }
+}
+
+impl From<ExpressionItem> for ProjectionItem {
+    fn from(item: ExpressionItem) -> Self {
+        Self::new(item.expression, item.alias)
+    }
+}
+
+impl From<AggregateItem> for ProjectionItem {
+    fn from(item: AggregateItem) -> Self {
+        Self::new(item.reducer.on(item.input.expression), item.input.alias)
+    }
+}
+
 impl Reducer {
+    /// Use a reducer beside the grouping expressions in gql_with! or gql_return!.
+    pub fn on(self, expression: crate::collections::dataframe::GDSExpr) -> Projection {
+        Projection::Reduce(self, expression)
+    }
+
     pub fn of(
         self,
         expression: crate::collections::dataframe::GDSExpr,
@@ -302,6 +383,7 @@ impl OrderItem {
 #[derive(Debug, Clone, PartialEq)]
 pub enum RowModifier {
     OrderBy(Vec<OrderItem>),
+    OrderByCypher(Vec<OrderItem>),
     Skip(u32),
     Limit(u32),
 }
@@ -502,6 +584,19 @@ pub enum AstNode {
         input: Box<AstNode>,
         columns: Vec<ExpressionItem>,
     },
+    /// A row-preserving WITH that closes the incoming scope. Keep listed
+    /// graph and record bindings by name, and expose only the new values.
+    WithOnly {
+        input: Box<AstNode>,
+        keep: Vec<String>,
+        columns: Vec<ExpressionItem>,
+    },
+    /// Finish a grouped expression. ORDER BY can only see these outputs,
+    /// never the intermediate reducer operands.
+    GroupResults {
+        input: Box<AstNode>,
+        columns: Vec<ExpressionItem>,
+    },
     /// Group rows and expose only the keys and reducers to subsequent clauses.
     AggregatedWith {
         input: Box<AstNode>,
@@ -549,6 +644,22 @@ pub enum AstNode {
 }
 
 impl AstNode {
+    /// An adjacent sort can still read the input of a non-grouping WITH.
+    /// Let execution and metadata consume it before closing the name scope.
+    pub(super) fn split_ordered_with(&self) -> (&Self, Option<&RowModifier>) {
+        if let Self::Modify { input, modifier } = self {
+            if matches!(input.as_ref(), Self::WithOnly { .. })
+                && matches!(
+                    modifier,
+                    RowModifier::OrderBy(_) | RowModifier::OrderByCypher(_)
+                )
+            {
+                return (input, Some(modifier));
+            }
+        }
+        (self, None)
+    }
+
     /// Both authoring forms use the same traversal, scope and evidence rules.
     pub(super) fn path_segments(&self) -> std::borrow::Cow<'_, [PathSegment]> {
         match self {
@@ -635,9 +746,15 @@ impl AstNode {
         }
     }
 
-    /// Sort stably by one or more keys. Use gql_var for projected aliases.
+    /// Stable FlowQuery sort. Nulls precede values in ASC and follow them in DESC.
+    /// Use gql_var for projected aliases.
     pub fn order_by(self, keys: impl IntoIterator<Item = OrderItem>) -> Self {
         self.modify(RowModifier::OrderBy(keys.into_iter().collect()))
+    }
+
+    /// Stable openCypher sort. Nulls follow values in ASC and precede them in DESC.
+    pub fn order_by_cypher(self, keys: impl IntoIterator<Item = OrderItem>) -> Self {
+        self.modify(RowModifier::OrderByCypher(keys.into_iter().collect()))
     }
 
     /// Discard the first n rows in the current order, per invocation in a subquery.
@@ -749,10 +866,40 @@ impl AstNode {
         }
     }
 
+    /// Non-reduced columns become grouping keys when a WITH contains a reducer.
+    pub fn with_projection(
+        self,
+        columns: impl IntoIterator<Item = impl Into<ProjectionItem>>,
+    ) -> Self {
+        self.project_columns(columns, false)
+    }
+
+    /// Infer grouping keys and retain the authored order of result columns.
+    pub fn returning_projection(
+        self,
+        columns: impl IntoIterator<Item = impl Into<ProjectionItem>>,
+    ) -> Self {
+        self.project_columns(columns, true)
+    }
+
     /// Evaluate all aliases against the same incoming scope.
     pub fn with_exprs(self, columns: impl IntoIterator<Item = ExpressionItem>) -> Self {
         Self::With {
             input: Box::new(self),
+            columns: columns.into_iter().collect(),
+        }
+    }
+
+    /// Retain named Node, Link and LOAD bindings plus the computed columns.
+    /// Carry a value or Path with `gql_var`. Duplicates remain separate.
+    pub fn with_only<'a>(
+        self,
+        keep: impl IntoIterator<Item = &'a str>,
+        columns: impl IntoIterator<Item = ExpressionItem>,
+    ) -> Self {
+        Self::WithOnly {
+            input: Box::new(self),
+            keep: keep.into_iter().map(str::to_owned).collect(),
             columns: columns.into_iter().collect(),
         }
     }
@@ -872,7 +1019,7 @@ impl AstNode {
                 }
                 Self::Where { predicate, .. } => names.expression(predicate),
                 Self::Modify { modifier, .. } => match modifier {
-                    RowModifier::OrderBy(keys) => {
+                    RowModifier::OrderBy(keys) | RowModifier::OrderByCypher(keys) => {
                         for key in keys {
                             names.expression(&key.expression);
                         }
@@ -891,7 +1038,14 @@ impl AstNode {
                         names.expression(&item.expression);
                     }
                 }
-                Self::With { columns, .. } => {
+                Self::With { columns, .. }
+                | Self::WithOnly { columns, .. }
+                | Self::GroupResults { columns, .. } => {
+                    if let Self::WithOnly { keep, .. } = node {
+                        // The output can omit the anchor. Correlate by invocation.
+                        names.partitioned = true;
+                        names.graph.extend(keep.iter().cloned());
+                    }
                     // All outputs become visible together. Remove them before
                     // finding incoming reads, including a sibling's old value.
                     for item in columns {
@@ -943,6 +1097,8 @@ impl AstNode {
             | Self::LoadEach { input, .. }
             | Self::Unwind { input, .. }
             | Self::With { input, .. }
+            | Self::WithOnly { input, .. }
+            | Self::GroupResults { input, .. }
             | Self::Modify { input, .. }
             | Self::Where { input, .. }
             | Self::ArgumentEquals { input, .. } => Some(input.as_ref()),

@@ -38,7 +38,7 @@ pub(crate) fn storage(kind: ValueType) -> Option<DataType> {
     })
 }
 
-fn value_dtype(dtype: &DataType) -> Option<&DataType> {
+pub(super) fn value_dtype(dtype: &DataType) -> Option<&DataType> {
     let DataType::List(inner) = dtype else {
         return None;
     };
@@ -129,4 +129,46 @@ pub(super) fn validate(columns: &mut [Column]) -> PolarsResult<Column> {
         }
     }
     Ok(maps)
+}
+
+pub(super) fn keys_output(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
+    if !matches!(fields[0].dtype(), DataType::Struct(_)) {
+        checked_dtype(fields[0].dtype())?;
+    }
+    Ok(Field::new(
+        fields[0].name().clone(),
+        DataType::List(Box::new(DataType::String)),
+    ))
+}
+
+/// Projected graph property records have one field per schema column. A
+/// checked Map, in contrast, records key presence separately from its value.
+pub(super) fn keys(columns: &mut [Column]) -> PolarsResult<Column> {
+    use polars::prelude::{IntoColumn, ListBuilderTrait, ListStringChunkedBuilder};
+    let input = &columns[0];
+    if !matches!(input.dtype(), DataType::Struct(_)) {
+        let maps = validate(columns)?;
+        let lists = maps.list()?;
+        let names = lists.get_inner().struct_()?.field_by_name("key")?;
+        return Ok(lists.with_inner_values(&names).into_column());
+    }
+    let fields = input.struct_()?.fields_as_series();
+    let present: Vec<_> = fields
+        .iter()
+        .map(|f| (f.name().as_str(), f.is_not_null()))
+        .collect();
+    let missing = input.is_null();
+    let mut keys = ListStringChunkedBuilder::new(input.name().clone(), input.len(), input.len());
+    for i in 0..input.len() {
+        if missing.get(i) == Some(true) {
+            keys.append_null();
+        } else {
+            keys.append_values_iter(
+                present
+                    .iter()
+                    .filter_map(|(name, mask)| (mask.get(i) == Some(true)).then_some(*name)),
+            );
+        }
+    }
+    Ok(keys.finish().into_column())
 }

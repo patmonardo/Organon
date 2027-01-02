@@ -47,14 +47,21 @@ pub(crate) static DISTANCE: LazyLock<Builtin> = LazyLock::new(|| Builtin {
         string_distance::output,
     )),
 });
-pub(crate) static RANGE: LazyLock<Builtin> = LazyLock::new(|| Builtin {
-    name: "organon.range.v1",
-    arity: 2,
-    implementation: Arc::new(BaseColumnUdf::new(range, range_field)),
-});
+pub(crate) static RANGE: LazyLock<Builtin> =
+    LazyLock::new(|| range_builtin("organon.range.v1", true));
+static RANGE_PROBE: LazyLock<Builtin> =
+    LazyLock::new(|| range_builtin("organon.range_probe.v1", false));
 pub(crate) static SUM_INPUT: LazyLock<Builtin> = LazyLock::new(|| Builtin {
     name: "organon.sum_input.v1",
     arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(sum_input, sum_input_field)),
+});
+
+// Only lowering supplies the mask. Keep the original one-input encoding
+// for direct sums and existing plans.
+pub(crate) static SUM_SELECTED: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.sum_selected.v1",
+    arity: 2,
     implementation: Arc::new(BaseColumnUdf::new(sum_input, sum_input_field)),
 });
 
@@ -221,11 +228,19 @@ pub(crate) static MAP_ENTRIES: LazyLock<Builtin> = LazyLock::new(|| Builtin {
     )),
 });
 
-pub(crate) static ROUND_TO: LazyLock<Builtin> = LazyLock::new(|| Builtin {
-    name: "organon.round_to.v1",
-    arity: 2,
-    implementation: Arc::new(BaseColumnUdf::new(round_to, round_to_field)),
+pub(crate) static PROPERTY_KEYS: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.cypher.property_keys.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        super::property_map::keys,
+        super::property_map::keys_output,
+    )),
 });
+
+mod logic;
+pub(crate) use logic::{CYPHER_BOOL, FLOW_TRUTH};
+mod math;
+pub(crate) use math::{MATH_INPUT, POWER, REMAINDER, ROUND_TO};
 
 pub(crate) static INCLUSIVE_RANGE: LazyLock<Builtin> = LazyLock::new(|| Builtin {
     name: "organon.inclusive_int_range.v1",
@@ -270,7 +285,368 @@ pub(crate) static TRAIL_SEARCH: LazyLock<Builtin> = LazyLock::new(|| Builtin {
     )),
 });
 
-const GRAPH_BUILTINS: [&LazyLock<Builtin>; 8] = [
+pub(crate) static TO_BOOLEAN: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.cypher.to_boolean.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        to_boolean,
+        |_: &Schema, fields: &[Field]| {
+            let input = fields[0].dtype();
+            if !matches!(input, DataType::Boolean | DataType::String | DataType::Null) {
+                return Err(PolarsError::InvalidOperation(
+                    format!("toBoolean expects Boolean or String, got {input}").into(),
+                ));
+            }
+            Ok(Field::new(fields[0].name().clone(), DataType::Boolean))
+        },
+    )),
+});
+
+fn to_boolean(columns: &mut [Column]) -> PolarsResult<Column> {
+    let input = &columns[0];
+    match input.dtype() {
+        DataType::Boolean | DataType::Null => input.cast(&DataType::Boolean),
+        _ => {
+            let flags: polars::prelude::BooleanChunked =
+                polars::prelude::arity::unary_elementwise(input.str()?, |text| {
+                    let text = text?.trim();
+                    if text.eq_ignore_ascii_case("true") {
+                        Some(true)
+                    } else if text.eq_ignore_ascii_case("false") {
+                        Some(false)
+                    } else {
+                        None
+                    }
+                });
+            Ok(flags.into_column())
+        }
+    }
+}
+
+// Polars encodes nested values and their nulls. Apply FlowQuery's root
+// restriction and whitespace rules to the resulting JSON text.
+pub(crate) static FORMAT_JSON: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.format_json.v1",
+    arity: 2,
+    implementation: Arc::new(BaseColumnUdf::new(
+        format_json,
+        |_: &Schema, fields: &[Field]| Ok(Field::new(fields[0].name().clone(), DataType::String)),
+    )),
+});
+
+fn format_json(columns: &mut [Column]) -> PolarsResult<Column> {
+    use polars::prelude::{arity::broadcast_try_binary_elementwise, StringChunked};
+    let output: StringChunked = broadcast_try_binary_elementwise(
+        columns[0].str()?,
+        columns[1].i64()?,
+        |text, spaces| -> PolarsResult<Option<String>> {
+            let Some(text) = text else { return Ok(None) };
+            if text == "null" {
+                return Ok(None);
+            }
+            if !text.starts_with(['{', '[']) {
+                return Err(PolarsError::InvalidOperation(
+                    "stringify expects an object or array".into(),
+                ));
+            }
+            let width = spaces.unwrap_or_default().clamp(0, 10) as usize;
+            Ok(Some(strings::render_json(text, width).into_owned()))
+        },
+    )?;
+    Ok(output.into_column())
+}
+
+mod number;
+pub(crate) use number::{FLOW_NUMBER, FLOW_SLICE_BOUND, FLOW_WHITESPACE};
+
+mod strings;
+pub(crate) use strings::{
+    string_slice_probe, CYPHER_CONTAINS, CYPHER_ENDS_WITH, CYPHER_SPLIT, CYPHER_STARTS_WITH,
+    EDGE_LENGTH, FLOW_CONTAINS, FLOW_ENDS_WITH, FLOW_JOIN, FLOW_SPLIT, FLOW_STARTS_WITH,
+    FLOW_SUBSTRING, FLOW_SUFFIX, FLOW_TO_STRING, FORMAT_PART, LITERAL_REPLACE, SUBSTRING_BOUND,
+};
+
+// List operations need an inner type even when a LOAD column, argument
+// or literal contains only nulls. Keep typed lists and their offsets intact.
+pub(crate) static LIST_INPUT: LazyLock<Builtin> =
+    LazyLock::new(|| list_input("organon.list_input.v1", ListPolicy::Nullable));
+pub(crate) static LIST_INPUT_PROBE: LazyLock<Builtin> =
+    LazyLock::new(|| list_input("organon.list_input_probe.v1", ListPolicy::Probe));
+pub(crate) static COMPREHENSION_INPUT: LazyLock<Builtin> =
+    LazyLock::new(|| list_input("organon.comprehension_input.v1", ListPolicy::Required));
+
+#[derive(Clone, Copy, PartialEq)]
+enum ListPolicy {
+    Probe,
+    Nullable,
+    Required,
+}
+
+fn list_input(name: &'static str, policy: ListPolicy) -> Builtin {
+    Builtin {
+        name,
+        arity: if policy == ListPolicy::Required { 2 } else { 1 },
+        implementation: Arc::new(BaseColumnUdf::new(
+            move |columns: &mut [Column]| {
+                let items = &columns[0];
+                // A required list has a selection flag. CASE and coalesce
+                // mask the flag as well as the list on unused rows.
+                if policy == ListPolicy::Required
+                    && items.null_count() != 0
+                    && (&items.is_null() & columns[1].bool()?).any()
+                {
+                    return Err(PolarsError::InvalidOperation(
+                        "expected a list for comprehension".into(),
+                    ));
+                }
+                if items.dtype().is_list() {
+                    return Ok(items.clone());
+                }
+                if policy != ListPolicy::Probe && items.null_count() != items.len() {
+                    return Err(PolarsError::InvalidOperation(
+                        format!("expected a list, got {}", items.dtype()).into(),
+                    ));
+                }
+                Ok(Column::full_null(
+                    items.name().clone(),
+                    items.len(),
+                    &DataType::List(Box::new(DataType::Null)),
+                ))
+            },
+            |_: &Schema, fields: &[Field]| {
+                let input = &fields[0];
+                let dtype = if input.dtype().is_list() {
+                    // A list built from literals may still have an inferred
+                    // inner type. Polars requires a concrete UDF output.
+                    input.dtype().clone().materialize_unknown(false)?
+                } else {
+                    // Check non-list values at execution, after CASE and
+                    // coalesce have masked rows that do not use this arm.
+                    DataType::List(Box::new(DataType::Null))
+                };
+                Ok(Field::new(input.name().clone(), dtype))
+            },
+        )),
+    }
+}
+
+// Each list has its own stopping position. A first hit settles any/none
+// (or the first failure for all), while single needs a second hit.
+pub(crate) static FLOW_MATCH_COUNT: LazyLock<Builtin> =
+    LazyLock::new(|| match_scan("organon.flow.match_count.v1", false));
+pub(crate) static FLOW_MATCH_PREFIX: LazyLock<Builtin> =
+    LazyLock::new(|| match_scan("organon.flow.match_prefix.v1", true));
+
+fn match_scan(name: &'static str, prefix: bool) -> Builtin {
+    use polars::prelude::Int64Chunked;
+    Builtin {
+        name,
+        arity: 2,
+        implementation: Arc::new(BaseColumnUdf::new(
+            move |columns: &mut [Column]| {
+                let flags = columns[0].list()?;
+                let stop = columns[1].strict_cast(&DataType::Int64)?;
+                let limit = stop
+                    .i64()?
+                    .get(0)
+                    .ok_or_else(|| PolarsError::InvalidOperation("missing match limit".into()))?;
+                let results: PolarsResult<Int64Chunked> = flags
+                    .amortized_iter()
+                    .map(|list| {
+                        let mut hits = 0;
+                        let mut visited = 0;
+                        if let Some(list) = list {
+                            for flag in list.as_ref().bool()?.iter() {
+                                visited += 1;
+                                if flag == Some(true) {
+                                    hits += 1;
+                                    if hits == limit {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                        Ok(Some(if prefix { visited } else { hits }))
+                    })
+                    .collect();
+                Ok(results?.into_column().with_name(columns[0].name().clone()))
+            },
+            |_: &Schema, fields: &[Field]| {
+                if !matches!(fields[0].dtype(),DataType::List(inner) if **inner == DataType::Boolean)
+                {
+                    return Err(PolarsError::InvalidOperation(
+                        "list predicate must be Boolean".into(),
+                    ));
+                }
+                Ok(Field::new(fields[0].name().clone(), DataType::Int64))
+            },
+        )),
+    }
+}
+
+// Strict operations and their nonthrowing versions used for branch selection.
+const PROBES: [(&LazyLock<Builtin>, &LazyLock<Builtin>); 14] = [
+    (&FLOW_CONTAINS, &CYPHER_CONTAINS),
+    (&FLOW_STARTS_WITH, &CYPHER_STARTS_WITH),
+    (&FLOW_ENDS_WITH, &CYPHER_ENDS_WITH),
+    (&FLOW_IN, &equality::FLOW_IN_PROBE),
+    (&FLOW_SLICE_BOUND, &number::SLICE_BOUND_PROBE),
+    (&RANGE, &RANGE_PROBE),
+    (&LIST_INPUT, &LIST_INPUT_PROBE),
+    (&FLOW_SPLIT, &strings::SPLIT_PROBE),
+    (&CYPHER_SPLIT, &strings::SPLIT_PROBE),
+    (&FLOW_JOIN, &strings::JOIN_PROBE),
+    (&FLOW_NUMBER, &number::NUMBER_PROBE),
+    (&MATH_INPUT, &math::INPUT_PROBE),
+    (&POWER, &math::POWER_PROBE),
+    (&ROUND_TO, &math::ROUND_PROBE),
+];
+
+pub(crate) fn needs_conversion_guard(expr: &Expr) -> bool {
+    SUM_INPUT.matches(expr)
+        || COMPREHENSION_INPUT.matches(expr)
+        || PROBES.iter().any(|(op, _)| op.matches(expr))
+        || is_temporal(expr)
+        || is_string_slice(expr)
+}
+
+pub(crate) fn conversion_probe(expr: Expr) -> Expr {
+    use polars::prelude::{FunctionExpr, StringFunction};
+    if let Expr::Function {
+        function: FunctionExpr::StringExpr(StringFunction::JsonDecode(DataTypeExpr::Literal(dtype))),
+        input,
+    } = &expr
+    {
+        return logic::JSON_PROBE.call(vec![
+            input[0].clone(),
+            super::lit(polars::prelude::NULL).cast(dtype.clone()),
+        ]);
+    }
+    if let Expr::AnonymousFunction { ref input, .. } = expr {
+        // A probe must compute sums for branch selection without raising
+        // an error on a missing list in an unreached branch.
+        if SUM_INPUT.matches(&expr) {
+            return SUM_SELECTED.call(vec![input[0].clone(), super::lit(false)]);
+        }
+        if COMPREHENSION_INPUT.matches(&expr) {
+            return LIST_INPUT_PROBE.call(vec![input[0].clone()]);
+        }
+        if let Some((_, probe)) = PROBES.iter().find(|(op, _)| op.matches(&expr)) {
+            return probe.call(input.clone());
+        }
+    }
+    temporal_probe(string_slice_probe(expr))
+}
+
+fn is_string_slice(expr: &Expr) -> bool {
+    [
+        &SUBSTRING_BOUND,
+        &EDGE_LENGTH,
+        &FLOW_SUBSTRING,
+        &FLOW_SUFFIX,
+    ]
+    .iter()
+    .any(|op| op.matches(expr))
+}
+
+mod equality;
+pub(crate) use equality::{CYPHER_EQUAL, FLOW_EQUAL, FLOW_IN, SCALAR_ORDER};
+mod temporal;
+pub(crate) use temporal::{is_temporal, temporal_probe, CLOCK, DURATION, INSTANT};
+
+// The ordinal is generated for the current query scope. The seed is
+// captured in the authored expression and survives Plan serialization.
+static RANDOM: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.rand.chacha8.v1",
+    arity: 2,
+    implementation: Arc::new(BaseColumnUdf::new(
+        random_values,
+        |_: &Schema, fields: &[Field]| Ok(Field::new(fields[0].name().clone(), DataType::Float64)),
+    )),
+});
+
+fn row_ordinals() -> Expr {
+    super::int_range(super::lit(0i64), super::len(), 1, DataType::Int64)
+}
+
+pub(crate) fn random(seed: u64) -> Expr {
+    RANDOM.call(vec![row_ordinals(), super::lit(seed as i64)])
+}
+
+/// Admit just this fixed range. A user-supplied range or count can change
+/// the number of rows and must still pass ordinary expression validation.
+pub(crate) fn is_random(expr: &Expr) -> bool {
+    RANDOM.matches(expr)
+        && matches!(expr, Expr::AnonymousFunction { input, .. }
+        if input[0] == row_ordinals() && matches!(input[1], Expr::Literal(_)))
+}
+
+fn random_values(columns: &mut [Column]) -> PolarsResult<Column> {
+    use polars::prelude::Float64Chunked;
+    use rand::{Rng, SeedableRng};
+    use rand_chacha::ChaCha8Rng;
+    let seed = columns[1].strict_cast(&DataType::Int64)?;
+    let seed = seed
+        .i64()?
+        .get(0)
+        .ok_or_else(|| PolarsError::InvalidOperation("rand needs a seed".into()))?;
+    let mut rng = ChaCha8Rng::seed_from_u64(seed as u64);
+    let mut next = 0;
+    let values: Float64Chunked =
+        polars::prelude::arity::unary_elementwise(columns[0].i64()?, |index| {
+            let index = index?;
+            if index != next {
+                // Each f64 consumes two words. A batch may start at any offset.
+                rng.set_word_pos(index as u128 * 2);
+            }
+            next = index + 1;
+            Some(rng.gen::<f64>())
+        });
+    Ok(values.into_column())
+}
+
+const GRAPH_BUILTINS: [&LazyLock<Builtin>; 49] = [
+    &REMAINDER,
+    &FLOW_EQUAL,
+    &SCALAR_ORDER,
+    &FLOW_TRUTH,
+    &CYPHER_BOOL,
+    &FLOW_CONTAINS,
+    &CYPHER_CONTAINS,
+    &FLOW_STARTS_WITH,
+    &CYPHER_STARTS_WITH,
+    &FLOW_ENDS_WITH,
+    &CYPHER_ENDS_WITH,
+    &FLOW_MATCH_COUNT,
+    &FLOW_SLICE_BOUND,
+    &FLOW_INDEX,
+    &LIST_INPUT,
+    &COMPREHENSION_INPUT,
+    &FLOW_SPLIT,
+    &CYPHER_SPLIT,
+    &FLOW_JOIN,
+    &MATH_INPUT,
+    &POWER,
+    &FLOW_NUMBER,
+    &FLOW_TO_STRING,
+    &VALUE_TYPE,
+    &FORMAT_PART,
+    &LITERAL_REPLACE,
+    &SUBSTRING_BOUND,
+    &EDGE_LENGTH,
+    &FLOW_SUBSTRING,
+    &FLOW_SUFFIX,
+    &TO_INTEGER,
+    &TO_FLOAT,
+    &PROPERTY_KEYS,
+    &CYPHER_EQUAL,
+    &FLOW_IN,
+    &RANDOM,
+    &DURATION,
+    &INSTANT,
+    &CLOCK,
+    &FORMAT_JSON,
+    &TO_BOOLEAN,
     &DISTANCE,
     &RANGE,
     &SUM_INPUT,
@@ -298,7 +674,17 @@ pub(super) fn restore(expr: Expr) -> PolarsResult<Expr> {
             let Some(b) = GRAPH_BUILTINS
                 .iter()
                 .copied()
+                .chain(PROBES.iter().map(|(_, probe)| *probe))
                 .chain([
+                    &logic::JSON_PROBE,
+                    &SUM_SELECTED,
+                    &FLOW_MATCH_PREFIX,
+                    &temporal::LEGACY_INSTANT,
+                    &temporal::INSTANT_PROBE,
+                    &temporal::CLOCK_PROBE,
+                    &temporal::DURATION_PROBE,
+                    &strings::FLOW_SUBSTRING_PROBE,
+                    &strings::FLOW_SUFFIX_PROBE,
                     &TO_CODE_POINT,
                     &FROM_CODE_POINT,
                     &ARRAY_PRODUCTS,
@@ -330,45 +716,50 @@ pub(super) fn restore(expr: Expr) -> PolarsResult<Expr> {
     })
 }
 
-fn round_to_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
-    for field in fields {
-        let dtype = field.dtype().clone().materialize_unknown(false)?;
-        if !dtype.is_integer() && !dtype.is_float() && dtype != DataType::Null {
-            return Err(PolarsError::InvalidOperation(
-                "round expects a numeric value and numeric precision".into(),
-            ));
-        }
-    }
-    Ok(Field::new(fields[0].name().clone(), DataType::Float64))
-}
+// FlowQuery indexes an array by property name. Keep only element keys,
+// leaving the actual lookup, nulls and element dtype to Polars list.get.
+pub(crate) static FLOW_INDEX: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.flow.list_index.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        flow_index,
+        |_: &Schema, fields: &[Field]| Ok(Field::new(fields[0].name().clone(), DataType::Int64)),
+    )),
+});
 
-fn round_to(columns: &mut [Column]) -> PolarsResult<Column> {
-    use polars::prelude::{arity::broadcast_try_binary_elementwise, Float64Chunked};
-    let [value, precision] = columns else {
-        return Err(PolarsError::InvalidOperation(
-            "round expects two arguments".into(),
-        ));
-    };
-    let value = value.strict_cast(&DataType::Float64)?;
-    let precision = precision.strict_cast(&DataType::Float64)?;
-    let rounded: Float64Chunked = broadcast_try_binary_elementwise(
-        value.f64()?,
-        precision.f64()?,
-        |x, p| -> PolarsResult<Option<f64>> {
-            let (Some(x), Some(p)) = (x, p) else {
-                return Ok(None);
-            };
-            if !p.is_finite() || p.fract() != 0.0 {
-                return Err(PolarsError::InvalidOperation(
-                    "round precision must be a finite integer".into(),
-                ));
+fn flow_index(columns: &mut [Column]) -> PolarsResult<Column> {
+    use polars::prelude::{arity::unary_elementwise, Int64Chunked};
+    let input = &columns[0];
+    let indices: Int64Chunked = match input.dtype() {
+        DataType::String => unary_elementwise(input.str()?, |key| {
+            let key = key?;
+            match key.as_bytes() {
+                b"0" => Some(0),
+                [b'1'..=b'9', ..] => key
+                    .parse::<u32>()
+                    .ok()
+                    .filter(|&n| n < u32::MAX)
+                    .map(i64::from),
+                _ => None,
             }
-            // Explicit precision breaks ties away from zero, including at p = 0.
-            let factor = 10.0f64.powf(p);
-            Ok(Some((x * factor).round() / factor))
-        },
-    )?;
-    Ok(rounded.into_column())
+        }),
+        dtype if dtype.is_primitive_numeric() => {
+            // Every array index (0 through 2^32 - 2) is exact in Float64.
+            let numbers = input.cast(&DataType::Float64)?;
+            unary_elementwise(numbers.f64()?, |value| {
+                let n = value?;
+                ((0.0..f64::from(u32::MAX)).contains(&n) && n.fract() == 0.0).then_some(n as i64)
+            })
+        }
+        _ => {
+            return Ok(Column::full_null(
+                input.name().clone(),
+                input.len(),
+                &DataType::Int64,
+            ))
+        }
+    };
+    Ok(indices.into_column())
 }
 
 // Polars list.get casts fractional indices to integers. Reject them before
@@ -435,16 +826,25 @@ fn inclusive_range(columns: &mut [Column]) -> PolarsResult<Column> {
     Ok(out.finish().into_column())
 }
 
+fn range_builtin(name: &'static str, strict: bool) -> Builtin {
+    Builtin {
+        name,
+        arity: 2,
+        implementation: Arc::new(BaseColumnUdf::new(
+            move |columns: &mut [Column]| range(columns, strict),
+            range_field,
+        )),
+    }
+}
+
+// Only the element type is known at planning time. Either endpoint can
+// still be null, including when a CASE or coalesce arm is masked.
 fn range_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
     let mut inner = DataType::Int64;
     for field in fields {
         let dtype = field.dtype().clone().materialize_unknown(false)?;
         if dtype.is_float() {
             inner = DataType::Float64;
-        } else if !dtype.is_integer() && dtype != DataType::Null {
-            return Err(PolarsError::InvalidOperation(
-                "range expects numeric endpoints".into(),
-            ));
         }
     }
     Ok(Field::new(
@@ -455,7 +855,7 @@ fn range_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
 
 // FlowQuery range.ts uses Array.from with length end - start + 1.
 // Keep integral bounds exact and avoid incrementing the maximum Int64.
-fn range(columns: &mut [Column]) -> PolarsResult<Column> {
+fn range(columns: &[Column], strict: bool) -> PolarsResult<Column> {
     let [left, right] = columns else {
         return Err(PolarsError::InvalidOperation(
             "range expects two arguments".into(),
@@ -477,7 +877,27 @@ fn range(columns: &mut [Column]) -> PolarsResult<Column> {
         )
     };
     let too_long = || PolarsError::InvalidOperation("range exceeds array length".into());
-    if left.dtype().is_float() || right.dtype().is_float() {
+    let floating = left.dtype().is_float() || right.dtype().is_float();
+    if !left.dtype().is_primitive_numeric() || !right.dtype().is_primitive_numeric() {
+        // FlowQuery evaluates both arguments, then checks for a missing
+        // endpoint before rejecting a non-number. Never parse numeric text.
+        if strict && (left.is_not_null() & right.is_not_null()).any() {
+            return Err(PolarsError::InvalidOperation(
+                "range expects numeric endpoints".into(),
+            ));
+        }
+        let inner = if floating {
+            DataType::Float64
+        } else {
+            DataType::Int64
+        };
+        return Ok(Column::full_null(
+            left.name().clone(),
+            len,
+            &DataType::List(Box::new(inner)),
+        ));
+    }
+    if floating {
         let a = left.strict_cast(&DataType::Float64)?;
         let b = right.strict_cast(&DataType::Float64)?;
         let (a, b) = (a.f64()?, b.f64()?);
@@ -491,7 +911,11 @@ fn range(columns: &mut [Column]) -> PolarsResult<Column> {
             if let (Some(start), Some(end)) = (a.get(i), b.get(j)) {
                 let count = (end - start + 1.).floor().max(0.);
                 if count > u32::MAX as f64 {
-                    return Err(too_long());
+                    if strict {
+                        return Err(too_long());
+                    }
+                    out.append_null();
+                    continue;
                 }
                 out.append_values_iter((0..count as u32).map(|n| start + f64::from(n)));
             } else {
@@ -500,8 +924,10 @@ fn range(columns: &mut [Column]) -> PolarsResult<Column> {
         }
         Ok(out.finish().into_column())
     } else {
-        let a = left.strict_cast(&DataType::Int64)?;
-        let b = right.strict_cast(&DataType::Int64)?;
+        // UInt64 and Int128 can exceed Int64. Report overflow only for
+        // a present pair in the strict evaluation, never in a branch probe.
+        let a = left.cast(&DataType::Int64)?;
+        let b = right.cast(&DataType::Int64)?;
         let (a, b) = (a.i64()?, b.i64()?);
         let mut out = ListPrimitiveChunkedBuilder::<Int64Type>::new(
             left.name().clone(),
@@ -512,9 +938,17 @@ fn range(columns: &mut [Column]) -> PolarsResult<Column> {
         for (i, j) in (0..len).map(bounds) {
             if let (Some(start), Some(end)) = (a.get(i), b.get(j)) {
                 if end >= start && end.abs_diff(start) >= u64::from(u32::MAX) {
-                    return Err(too_long());
+                    if strict {
+                        return Err(too_long());
+                    }
+                    out.append_null();
+                    continue;
                 }
                 out.append_values_iter(start..=end);
+            } else if strict && !left.get(i)?.is_null() && !right.get(j)?.is_null() {
+                return Err(PolarsError::InvalidOperation(
+                    "range endpoint exceeds Int64".into(),
+                ));
             } else {
                 out.append_null();
             }
@@ -533,7 +967,7 @@ fn sum_input_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
             DataType::List(Box::new(DataType::Int64)),
         )),
         DataType::List(inner) if inner.is_primitive_numeric() || *inner == DataType::Boolean => {
-            Ok(field.clone())
+            Ok(Field::new(field.name().clone(), DataType::List(inner)))
         }
         _ => Err(PolarsError::InvalidOperation(
             "sum expects a numeric list".into(),
@@ -544,9 +978,15 @@ fn sum_input_field(_: &Schema, fields: &[Field]) -> PolarsResult<Field> {
 fn sum_input(columns: &mut [Column]) -> PolarsResult<Column> {
     let items = &columns[0];
     if items.null_count() != 0 {
-        return Err(PolarsError::InvalidOperation(
-            "invalid null list for sum".into(),
-        ));
+        let missing = match columns.get(1) {
+            Some(active) => (&items.is_null() & active.bool()?).any(),
+            None => true,
+        };
+        if missing {
+            return Err(PolarsError::InvalidOperation(
+                "invalid null list for sum".into(),
+            ));
+        }
     }
     if items.list()?.inner_dtype() == &DataType::Null {
         return items.strict_cast(&DataType::List(Box::new(DataType::Int64)));
@@ -619,4 +1059,116 @@ fn list_scope(columns: &mut [Column]) -> PolarsResult<Column> {
         &[values, rows.with_name("row".into())],
     )?;
     Ok(lists.with_inner_values(&pairs.into_series()).into_column())
+}
+
+pub(crate) static TO_INTEGER: LazyLock<Builtin> =
+    LazyLock::new(|| cypher_number("organon.cypher.to_integer.v1", DataType::Int64));
+pub(crate) static TO_FLOAT: LazyLock<Builtin> =
+    LazyLock::new(|| cypher_number("organon.cypher.to_float.v1", DataType::Float64));
+
+fn cypher_number(name: &'static str, target: DataType) -> Builtin {
+    let output = target.clone();
+    Builtin {
+        name,
+        arity: 1,
+        implementation: Arc::new(BaseColumnUdf::new(
+            move |columns: &mut [Column]| {
+                let input = &columns[0];
+                if input.dtype() != &DataType::String {
+                    return input.cast(&target);
+                }
+                use polars::prelude::{arity::unary_elementwise, Float64Chunked, Int64Chunked};
+                let text = input.str()?;
+                if target == DataType::Int64 {
+                    let numbers: Int64Chunked =
+                        unary_elementwise(text, |s| parse_integer(s?.trim()));
+                    Ok(numbers.into_column())
+                } else {
+                    let numbers: Float64Chunked =
+                        unary_elementwise(text, |s| s?.trim().parse().ok());
+                    Ok(numbers.into_column())
+                }
+            },
+            move |_: &Schema, fields: &[Field]| {
+                let input = fields[0].dtype();
+                if !input.is_primitive_numeric()
+                    && !matches!(input, DataType::String | DataType::Null)
+                {
+                    return Err(PolarsError::InvalidOperation(
+                        format!("{name} expects a number or String, got {input}").into(),
+                    ));
+                }
+                Ok(Field::new(fields[0].name().clone(), output.clone()))
+            },
+        )),
+    }
+}
+
+// Keep the integer part exact even when the full decimal would round in f64.
+fn parse_integer(text: &str) -> Option<i64> {
+    if !text.contains(['e', 'E']) {
+        let Some((integer, fraction)) = text.split_once('.') else {
+            return text.parse().ok();
+        };
+        if !fraction.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        if matches!(integer, "" | "-" | "+") {
+            return (!fraction.is_empty()).then_some(0);
+        }
+        return integer.parse().ok();
+    }
+    let value = text.parse::<f64>().ok()?.trunc();
+    // 2^63 is the first nonrepresentable positive i64.
+    ((i64::MIN as f64..-(i64::MIN as f64)).contains(&value)).then_some(value as i64)
+}
+
+// A Link's stored type requires a graph binding. A record with fields named
+// "type" and "startNode" is still an ordinary value in the DataFrame.
+pub(crate) static VALUE_TYPE: LazyLock<Builtin> = LazyLock::new(|| Builtin {
+    name: "organon.flow.value_type.v1",
+    arity: 1,
+    implementation: Arc::new(BaseColumnUdf::new(
+        |columns: &mut [Column]| {
+            use polars::prelude::StringChunked;
+            let input = &columns[0];
+            let kind = match input.dtype() {
+                DataType::Null => "null",
+                DataType::Boolean => "boolean",
+                DataType::String => "string",
+                t if t.is_primitive_numeric() => "number",
+                t if super::property_map::value_dtype(t).is_some() => "object",
+                DataType::List(_) => "array",
+                DataType::Struct(_)
+                | DataType::Date
+                | DataType::Datetime(..)
+                | DataType::Time
+                | DataType::Duration(_) => "object",
+                t => {
+                    return Err(PolarsError::InvalidOperation(
+                        format!("unsupported graph value type {t}").into(),
+                    ))
+                }
+            };
+            let values: StringChunked = input
+                .is_null()
+                .iter()
+                .map(|missing| if missing == Some(true) { "null" } else { kind })
+                .collect();
+            Ok(values.into_column().with_name(input.name().clone()))
+        },
+        |_: &Schema, fields: &[Field]| Ok(Field::new(fields[0].name().clone(), DataType::String)),
+    )),
+});
+
+fn broadcast_len(columns: &[Column]) -> PolarsResult<usize> {
+    let len = columns
+        .iter()
+        .map(Column::len)
+        .find(|&n| n != 1)
+        .unwrap_or(1);
+    if columns.iter().any(|c| c.len() != 1 && c.len() != len) {
+        return Err(PolarsError::ShapeMismatch("argument lengths differ".into()));
+    }
+    Ok(len)
 }

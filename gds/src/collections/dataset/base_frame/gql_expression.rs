@@ -13,7 +13,7 @@ use crate::collections::dataframe::{
     col,
     pl::{
         BooleanFunction, DataTypeExpr, DataTypeFunction, EvalVariant, FunctionExpr, ListFunction,
-        LiteralValue, StringFunction, StructFunction, UnitVec,
+        LiteralValue, StringFunction, StructFunction, TemporalFunction, UnitVec,
     },
     row_functions, structure, GDSExpr,
 };
@@ -27,21 +27,27 @@ pub(super) struct ExpressionInputs<'a> {
 
 pub(super) fn lower(
     expression: &GDSExpr,
-    property: impl FnMut(&str, &str) -> Result<String, MatchError>,
+    mut property: impl FnMut(&str, &str) -> Result<String, MatchError>,
     variables: &std::collections::HashMap<String, String>,
     args: ExpressionInputs<'_>,
 ) -> Result<GDSExpr, MatchError> {
-    lower_row(expression, property, variables, args, |alias, op| {
-        Err(MatchError::Invalid(format!(
-            "{}({alias}) requires a graph row",
-            op.name()
-        )))
-    })
+    lower_row(
+        expression,
+        |alias, name| property(alias, name).map(|key| col(&key)),
+        variables,
+        args,
+        |alias, op| {
+            Err(MatchError::Invalid(format!(
+                "{}({alias}) requires a graph row",
+                op.name()
+            )))
+        },
+    )
 }
 
 pub(super) fn lower_row(
     expression: &GDSExpr,
-    mut property: impl FnMut(&str, &str) -> Result<String, MatchError>,
+    mut property: impl FnMut(&str, &str) -> Result<GDSExpr, MatchError>,
     variables: &std::collections::HashMap<String, String>,
     args: ExpressionInputs<'_>,
     mut entity: impl FnMut(&str, super::gql_ir::EntityField) -> Result<GDSExpr, MatchError>,
@@ -89,7 +95,7 @@ pub(super) fn lower_row(
                     "graph expressions need a variable and property".into(),
                 ))
             } else {
-                property(variable, name).map(|name| col(&name))
+                property(variable, name)
             }
         } else {
             Err(MatchError::Invalid(format!(
@@ -201,6 +207,9 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
     };
     let mut pending = UnitVec::from([root]);
     while let Some(node) = pending.pop() {
+        if scopes.is_empty() && row_functions::is_random(node) {
+            continue;
+        }
         let supported = match node {
             GDSExpr::DataTypeFunction(DataTypeFunction::Eq(
                 DataTypeExpr::OfExpr(input),
@@ -274,6 +283,17 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
                 function: FunctionExpr::Coalesce,
                 input,
             } => !input.is_empty(),
+            // Polars inserts each input at a byte offset in the literal text.
+            // Validate the plan shape before the formatter indexes UTF-8.
+            GDSExpr::Function {
+                function: FunctionExpr::StringExpr(StringFunction::Format { format, insertions }),
+                input,
+            } => {
+                !input.is_empty()
+                    && input.len() == insertions.len()
+                    && insertions.is_sorted()
+                    && insertions.iter().all(|&at| format.is_char_boundary(at))
+            }
             // A record and a list of entries preserve the current row.
             // Only exact field access is scalar. Selectors can expand columns.
             GDSExpr::Function {
@@ -281,7 +301,11 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
                 input,
             } => !input.is_empty(),
             GDSExpr::Function {
-                function: FunctionExpr::StructExpr(StructFunction::FieldByName(_)),
+                function:
+                    FunctionExpr::StructExpr(
+                        StructFunction::FieldByName(_) | StructFunction::JsonEncode,
+                    )
+                    | FunctionExpr::StringExpr(StringFunction::JsonDecode(DataTypeExpr::Literal(_))),
                 input,
             } => input.len() == 1,
             GDSExpr::AnonymousFunction { .. } => row_functions::is_builtin(node),
@@ -301,6 +325,9 @@ fn validate(expression: &GDSExpr, scopes: &mut Vec<bool>) -> Result<(), MatchErr
 fn row_function(function: &FunctionExpr) -> bool {
     match function {
         FunctionExpr::Negate
+        | FunctionExpr::Abs
+        | FunctionExpr::Ceil
+        | FunctionExpr::Floor
         | FunctionExpr::FillNull
         | FunctionExpr::Pow(_)
         | FunctionExpr::Log
@@ -309,10 +336,29 @@ fn row_function(function: &FunctionExpr) -> bool {
             function,
             ListFunction::Sum
                 | ListFunction::Length
+                | ListFunction::DropNulls
                 | ListFunction::Get(true)
                 | ListFunction::Slice
                 | ListFunction::Join(false)
                 | ListFunction::Contains { nulls_equal: true }
+        ),
+        FunctionExpr::TemporalExpr(function) => matches!(
+            function,
+            TemporalFunction::ConvertTimeZone(_)
+                | TemporalFunction::Year
+                | TemporalFunction::Month
+                | TemporalFunction::Day
+                | TemporalFunction::WeekDay
+                | TemporalFunction::OrdinalDay
+                | TemporalFunction::Quarter
+                | TemporalFunction::Date
+                | TemporalFunction::Time
+                | TemporalFunction::Hour
+                | TemporalFunction::Minute
+                | TemporalFunction::Second
+                | TemporalFunction::Millisecond
+                | TemporalFunction::TimeStamp(_)
+                | TemporalFunction::ToString(_)
         ),
         FunctionExpr::Boolean(function) => matches!(
             function,
@@ -331,6 +377,7 @@ fn row_function(function: &FunctionExpr) -> bool {
             StringFunction::Split(false)
                 | StringFunction::Lowercase
                 | StringFunction::Uppercase
+                | StringFunction::Reverse
                 | StringFunction::LenBytes
                 | StringFunction::LenChars
                 | StringFunction::StartsWith
@@ -354,7 +401,7 @@ fn row_function(function: &FunctionExpr) -> bool {
 // Use the original predicate or coalesce input to determine which rows
 // reach the next branch. Copying previously guarded predicates here would
 // grow a chain of fallible conditions exponentially. Only this auxiliary
-// probe tolerates bad casts. The selected value and its predicate stay strict.
+// probe tolerates conversion errors. The selected value and predicate stay strict.
 fn conversion_probe(expr: &GDSExpr) -> GDSExpr {
     expr.clone().map_expr(|node| match node {
         GDSExpr::Cast {
@@ -362,7 +409,7 @@ fn conversion_probe(expr: &GDSExpr) -> GDSExpr {
             dtype,
             options,
         } if options.is_strict() => Arc::unwrap_or_clone(expr).cast(dtype),
-        other => other,
+        other => row_functions::conversion_probe(other),
     })
 }
 
@@ -372,14 +419,24 @@ fn conversion_probe(expr: &GDSExpr) -> GDSExpr {
 fn guard_conversions(expr: GDSExpr, active: Option<&GDSExpr>) -> GDSExpr {
     use crate::collections::dataframe::{
         lit,
-        pl::{TreeWalker, NULL},
+        pl::{Operator, TreeWalker, NULL},
         when,
     };
 
-    if !(&expr)
-        .into_iter()
-        .any(|node| matches!(node, GDSExpr::Cast { options, .. } if options.is_strict()))
-    {
+    let fallible = |expr: &GDSExpr| {
+        expr.into_iter().any(|node| {
+            matches!(node, GDSExpr::Cast { options, .. } if options.is_strict())
+                || row_functions::needs_conversion_guard(node)
+                || matches!(
+                    node,
+                    GDSExpr::Function {
+                        function: FunctionExpr::StringExpr(StringFunction::JsonDecode(_)),
+                        ..
+                    }
+                )
+        })
+    };
+    if !fallible(&expr) {
         return expr;
     }
     let restrict = |test: GDSExpr| match active {
@@ -390,7 +447,122 @@ fn guard_conversions(expr: GDSExpr, active: Option<&GDSExpr>) -> GDSExpr {
         Some(rows) => when(rows.clone()).then(value).otherwise(lit(NULL)),
         None => value,
     };
+    // Polars evaluates a list body in a batch. Probe fallible predicates
+    // to locate the deciding element, then evaluate strictly through that
+    // position. An earlier error is always inside the retained prefix.
+    if row_functions::FLOW_MATCH_COUNT.matches(&expr) {
+        let GDSExpr::AnonymousFunction { input, .. } = expr else {
+            unreachable!()
+        };
+        let [flags, limit] = input.try_into().expect("match count has two inputs");
+        let mut flags = guard_conversions(flags, active);
+        if let GDSExpr::Eval {
+            expr: source,
+            evaluation,
+            variant: EvalVariant::List,
+        } = &mut flags
+        {
+            if fallible(evaluation) {
+                let probe = source
+                    .as_ref()
+                    .clone()
+                    .list()
+                    .eval(conversion_probe(evaluation));
+                let length = row_functions::FLOW_MATCH_PREFIX.call(vec![probe, limit.clone()]);
+                *source = Arc::new(source.as_ref().clone().list().slice(lit(0i64), length));
+            }
+        }
+        return row_functions::FLOW_MATCH_COUNT.call(vec![flags, limit]);
+    }
+    // FlowQuery evaluates round(x, p) in order. A missing x skips even
+    // conversions nested inside p. pow, in contrast, evaluates both inputs.
+    if row_functions::ROUND_TO.matches(&expr) {
+        let GDSExpr::AnonymousFunction { input, .. } = expr else {
+            unreachable!()
+        };
+        let [value, precision] = input.try_into().expect("round has two inputs");
+        let present = restrict(conversion_probe(&value).is_not_null());
+        return row_functions::ROUND_TO.call(vec![
+            mask(guard_conversions(value, active)),
+            guard_conversions(precision, Some(&present)),
+        ]);
+    }
+    // IN evaluates the list first. A missing list skips the lookup value,
+    // but an empty list still evaluates it. A null policy marks unused rows.
+    if row_functions::FLOW_IN.matches(&expr) {
+        let GDSExpr::AnonymousFunction { input, .. } = expr else {
+            unreachable!()
+        };
+        let [items, value, strict] = input.try_into().expect("IN has three inputs");
+        let value = if fallible(&value) {
+            let list = row_functions::LIST_INPUT_PROBE.call(vec![conversion_probe(&items)]);
+            guard_conversions(value, Some(&restrict(list.is_not_null())))
+        } else {
+            value
+        };
+        return row_functions::FLOW_IN.call(vec![
+            mask(guard_conversions(items, active)),
+            value,
+            mask(strict),
+        ]);
+    }
+    // A sum rejects a missing list. Masking an unused arm with null
+    // would make it indistinguishable from a selected, missing input.
+    if let Some(rows) = active {
+        if row_functions::SUM_INPUT.matches(&expr) {
+            let GDSExpr::AnonymousFunction { input, .. } = expr else {
+                unreachable!()
+            };
+            let [items] = input.try_into().expect("sum has one input");
+            return row_functions::SUM_SELECTED
+                .call(vec![guard_conversions(items, active), rows.clone()]);
+        }
+    }
+    if row_functions::needs_conversion_guard(&expr) {
+        return expr
+            .map_children(
+                &mut |child, _| Ok(mask(guard_conversions(child, active))),
+                &mut (),
+            )
+            .expect("infallible guarded input rewrite");
+    }
     match expr {
+        // A null left side is inconclusive for Kleene AND and OR.
+        // FlowQuery truthiness has already converted it to false. Keep
+        // ordinary Polars bitwise And/Or outside this logical rewrite.
+        GDSExpr::BinaryExpr {
+            left,
+            op: op @ (Operator::LogicalAnd | Operator::LogicalOr),
+            right,
+        } if fallible(&right) => {
+            let lhs =
+                conversion_probe(&left).cast(crate::collections::dataframe::pl::DataType::Boolean);
+            let needed = match op {
+                Operator::LogicalAnd => lhs,
+                _ => lhs.not(),
+            };
+            let selected = restrict(needed.fill_null(lit(true)));
+            GDSExpr::BinaryExpr {
+                left: Arc::new(guard_conversions(Arc::unwrap_or_clone(left), active)),
+                op,
+                right: Arc::new(guard_conversions(
+                    Arc::unwrap_or_clone(right),
+                    Some(&selected),
+                )),
+            }
+        }
+        // FlowQuery lookup.ts stops before evaluating the index only for
+        // a missing list. An empty list still evaluates its index.
+        GDSExpr::Function {
+            function: FunctionExpr::ListExpr(ListFunction::Get(true)),
+            input,
+        } if input.len() == 2 && row_functions::FLOW_INDEX.matches(&input[1]) => {
+            let [items, index] = input.try_into().expect("lookup has two inputs");
+            let present = restrict(conversion_probe(&items).is_not_null());
+            guard_conversions(items, active)
+                .list()
+                .get(guard_conversions(index, Some(&present)), true)
+        }
         GDSExpr::Ternary {
             predicate,
             truthy,
@@ -425,6 +597,16 @@ fn guard_conversions(expr: GDSExpr, active: Option<&GDSExpr>) -> GDSExpr {
                 input: guarded,
             }
         }
+        GDSExpr::Function {
+            function: function @ FunctionExpr::StringExpr(StringFunction::JsonDecode(_)),
+            input,
+        } => GDSExpr::Function {
+            function,
+            input: input
+                .into_iter()
+                .map(|text| mask(guard_conversions(text, active)))
+                .collect(),
+        },
         GDSExpr::Cast {
             expr,
             dtype,

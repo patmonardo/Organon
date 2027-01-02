@@ -2,8 +2,10 @@
 //! parsing/statement_info_crawler.ts. MIT notice in ../FLOWQUERY-LICENSE.
 //! Inspect authored bindings before lowering introduces physical column names.
 
-use super::super::gql_ir::{AstNode, BindingKind, EntityField, FileFormat, FileUri, Property};
-use crate::collections::dataframe::GDSExpr;
+use super::super::gql_ir::{
+    AstNode, BindingKind, EntityField, FileFormat, FileUri, Property, RowModifier,
+};
+use crate::collections::dataframe::{pl::FunctionExpr, GDSExpr};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -58,10 +60,25 @@ pub struct ColumnReference {
     pub path_link: Option<usize>,
 }
 
+// Direct entity reads inherit the decision that selected their input.
+// Generated null guards inside labels(), keys(), etc. are not user choices.
+pub(super) fn choice_alias(name: &str) -> Option<&str> {
+    if let Some((_, alias)) = EntityField::parse(name) {
+        return Some(alias);
+    }
+    let (prefix, field) = name.split_once('.')?;
+    match prefix {
+        "$with" => Some(field),
+        "$args" | "$let" => None,
+        alias => Some(alias),
+    }
+}
+
 /// Authored counterparts of the physical CaseProbe paths. Direct WITH
 /// aliases share their original decision tree even after a rebinding.
 enum Selection {
     Inputs(BTreeSet<ColumnReference>),
+    Coalesce(Vec<Arc<Selection>>),
     Branch {
         predicate: BTreeSet<ColumnReference>,
         yes: Arc<Selection>,
@@ -85,20 +102,38 @@ impl Dependencies {
         name: &str,
         path: &[Option<bool>],
     ) -> Option<BTreeSet<&ColumnReference>> {
-        let mut current = self.cases.get(name)?.as_ref();
+        let mut path = path.iter().copied();
         let mut references = BTreeSet::new();
-        for outcome in path {
-            let Selection::Branch { predicate, yes, no } = current else {
-                return None;
-            };
-            references.extend(predicate);
-            current = if *outcome == Some(true) { yes } else { no };
+        self.cases
+            .get(name)?
+            .collect_inputs(&mut path, &mut references)?;
+        path.next().is_none().then_some(references)
+    }
+}
+
+impl Selection {
+    fn collect_inputs<'a>(
+        &'a self,
+        path: &mut impl Iterator<Item = Option<bool>>,
+        references: &mut BTreeSet<&'a ColumnReference>,
+    ) -> Option<()> {
+        match self {
+            Self::Inputs(inputs) => references.extend(inputs),
+            Self::Branch { predicate, yes, no } => {
+                references.extend(predicate);
+                let selected = if path.next()? == Some(true) { yes } else { no };
+                selected.collect_inputs(path, references)?;
+            }
+            Self::Coalesce(candidates) => {
+                for candidate in candidates {
+                    candidate.collect_inputs(path, references)?;
+                    if path.next()?? {
+                        break;
+                    }
+                }
+            }
         }
-        let Selection::Inputs(inputs) = current else {
-            return None;
-        };
-        references.extend(inputs);
-        Some(references)
+        Some(())
     }
 }
 
@@ -202,10 +237,16 @@ impl Crawler {
     }
 
     fn project(&mut self, alias: String, property: &Property) {
-        let references = self
-            .read(&property.variable, &property.name)
-            .into_iter()
-            .collect();
+        if let Some(case) = self.cases.get(&property.variable) {
+            self.dependencies.cases.insert(alias.clone(), case.clone());
+        }
+        let references = match self.variables.get(&property.variable) {
+            Some(value) => value.references.clone(),
+            None => self
+                .read(&property.variable, &property.name)
+                .into_iter()
+                .collect(),
+        };
         self.metadata.info.returns.insert(
             alias,
             ColumnLineage {
@@ -247,6 +288,10 @@ impl Crawler {
                         entity: Some(op),
                         path_link: None,
                     });
+                } else if let Some(value) = self.variables.get(alias) {
+                    // UNWIND keeps the Path witnesses. The actual visit is
+                    // captured separately as an indexed row occurrence.
+                    references.extend(value.references.iter().cloned());
                 }
                 continue;
             }
@@ -276,7 +321,11 @@ impl Crawler {
                 continue;
             }
             lookup = true;
-            references.extend(self.read(alias, property));
+            if let Some(value) = self.variables.get(alias) {
+                references.extend(value.references.iter().cloned());
+            } else {
+                references.extend(self.read(alias, property));
+            }
         }
         let kind = if !lookup {
             ColumnKind::Literal
@@ -295,22 +344,28 @@ impl Crawler {
         }
     }
 
+    fn arm(&mut self, expr: &GDSExpr) -> Arc<Selection> {
+        self.selection(expr)
+            .unwrap_or_else(|| Arc::new(Selection::Inputs(self.expression(expr).references)))
+    }
+
     fn selection(&mut self, expr: &GDSExpr) -> Option<Arc<Selection>> {
         match expr {
             GDSExpr::Alias(inner, _) => self.selection(inner),
-            GDSExpr::Column(name) => self.cases.get(name.strip_prefix("$with.")?).cloned(),
+            GDSExpr::Column(name) => self.cases.get(choice_alias(name)?).cloned(),
+            GDSExpr::Function {
+                function: FunctionExpr::Coalesce,
+                input,
+            } => Some(Arc::new(Selection::Coalesce(
+                input.iter().map(|candidate| self.arm(candidate)).collect(),
+            ))),
             GDSExpr::Ternary {
                 predicate,
                 truthy,
                 falsy,
             } => {
-                let mut arm = |expr: &GDSExpr| {
-                    self.selection(expr).unwrap_or_else(|| {
-                        Arc::new(Selection::Inputs(self.expression(expr).references))
-                    })
-                };
-                let yes = arm(truthy);
-                let no = arm(falsy);
+                let yes = self.arm(truthy);
+                let no = self.arm(falsy);
                 Some(Arc::new(Selection::Branch {
                     predicate: self.expression(predicate).references,
                     yes,
@@ -355,7 +410,16 @@ impl Crawler {
         );
     }
 
+    fn inspect_order(&mut self, modifier: &RowModifier) {
+        if let RowModifier::OrderBy(keys) | RowModifier::OrderByCypher(keys) = modifier {
+            for key in keys {
+                self.expression(&key.expression);
+            }
+        }
+    }
+
     fn visit(&mut self, ast: &AstNode) {
+        let (ast, order) = ast.split_ordered_with();
         if let AstNode::Exists { input, pattern, .. } | AstNode::Subquery { input, pattern, .. } =
             ast
         {
@@ -548,7 +612,9 @@ impl Crawler {
                 }
                 self.variables.insert(items.alias.clone(), lineage);
             }
-            AstNode::With { columns, .. } => {
+            AstNode::With { columns, .. }
+            | AstNode::WithOnly { columns, .. }
+            | AstNode::GroupResults { columns, .. } => {
                 let incoming: Vec<_> = columns
                     .iter()
                     .map(|item| (item.alias.clone(), self.expression(&item.expression)))
@@ -557,6 +623,21 @@ impl Crawler {
                     .iter()
                     .map(|item| (item.alias.clone(), self.selection(&item.expression)))
                     .collect();
+                if let Some(order) = order {
+                    // Record properties used only for sorting before dropping
+                    // their bindings. They do not contribute to output values.
+                    self.inspect_order(order);
+                }
+                let keep = match ast {
+                    AstNode::WithOnly { keep, .. } => Some(keep.as_slice()),
+                    AstNode::GroupResults { .. } => Some([].as_slice()),
+                    _ => None,
+                };
+                if let Some(keep) = keep {
+                    self.bindings.retain(|alias, _| keep.contains(alias));
+                    self.variables.clear();
+                    self.cases.clear();
+                }
                 for (alias, case) in cases {
                     if let Some(case) = case {
                         self.cases.insert(alias, case);
@@ -566,13 +647,7 @@ impl Crawler {
                 }
                 self.variables.extend(incoming);
             }
-            AstNode::Modify { modifier, .. } => {
-                if let super::super::gql_ir::RowModifier::OrderBy(keys) = modifier {
-                    for key in keys {
-                        self.expression(&key.expression);
-                    }
-                }
-            }
+            AstNode::Modify { modifier, .. } => self.inspect_order(modifier),
             AstNode::Where { predicate, .. } => {
                 self.expression(predicate);
             }

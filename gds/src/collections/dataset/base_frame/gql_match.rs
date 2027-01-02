@@ -181,8 +181,14 @@ struct BoundFrame {
     slots: MatchSlots,
     frame: GDSLazyFrame,
     bindings: HashMap<String, (String, BindingKind)>,
+    // A projected property can still cite an omitted entity in its trace.
+    // Keep its physical slot but remove the name from lexical lookup.
+    hidden_bindings: HashSet<String>,
     // Physical slots are disjoint from graph properties and provenance copies.
     variables: HashMap<String, String>,
+    path_values: HashMap<String, path::PathValue>,
+    // Physical Link prefix -> matched Nodes, independent of alias scope.
+    link_ends: HashMap<String, path::LinkEnds>,
 }
 
 impl MatchQuery {
@@ -284,6 +290,7 @@ fn lower_pattern(
     ordered: bool,
 ) -> Result<BoundFrame, MatchError> {
     let mut bindings = HashMap::new();
+    let mut link_ends = HashMap::new();
     let first = format!("n{}", slots.nodes);
     let mut frame = node_frame(graph, start, &first)?;
     if ordered {
@@ -295,6 +302,14 @@ fn lower_pattern(
         let lp = format!("l{}", slots.links + i);
         let np = format!("n{}", slots.nodes + i + 1);
         if let Some(variable) = &link.variable {
+            link_ends.insert(
+                lp.clone(),
+                path::LinkEnds::Joined {
+                    from: anchor.clone(),
+                    to: np.clone(),
+                    direction: link.direction,
+                },
+            );
             if bindings
                 .insert(variable.clone(), (lp.clone(), BindingKind::Link))
                 .is_some()
@@ -375,6 +390,9 @@ fn lower_pattern(
         }
     }
     Ok(BoundFrame {
+        link_ends,
+        hidden_bindings: Default::default(),
+        path_values: Default::default(),
         slots: MatchSlots {
             nodes: slots.nodes + 1 + links.len(),
             links: slots.links + links.len(),
@@ -425,9 +443,15 @@ impl BoundFrame {
         let mut left = Vec::new();
         let mut right = Vec::new();
         let mut shared = Vec::new();
+        self.link_ends.extend(next.link_ends);
         let mut names = next.bindings.into_iter().collect::<Vec<_>>();
         names.sort_by(|a, b| a.0.cmp(&b.0));
         for (name, (prefix, kind)) in names {
+            if self.hidden_bindings.contains(&name) {
+                return Err(MatchError::Invalid(format!(
+                    "graph variable `{name}` was dropped by WITH; use a fresh name for this occurrence"
+                )));
+            }
             if self.variables.contains_key(&name) {
                 return Err(MatchError::Invalid(format!(
                     "graph variable `{name}` conflicts with a value"
@@ -593,8 +617,9 @@ impl BoundFrame {
         let columns = frame.columns()?;
         let mut projection = Vec::new();
         let mut bindings = HashMap::new();
+        let mut link_ends = HashMap::new();
         for name in &names.graph {
-            if let Some(binding) = outer.bindings.get(name) {
+            if let Some(binding) = outer.visible_binding(name) {
                 let prefix = format!("{}_", binding.0);
                 projection.extend(
                     columns
@@ -602,16 +627,39 @@ impl BoundFrame {
                         .filter(|c| c.starts_with(&prefix))
                         .map(|c| col(c)),
                 );
+                if let Some(ends) = outer.link_ends.get(&binding.0) {
+                    let projected = ends.project(
+                        &frame.collect_schema()?,
+                        &binding.0,
+                        &binding.0,
+                        &mut projection,
+                    );
+                    link_ends.insert(binding.0.clone(), projected);
+                }
                 bindings.insert(name.clone(), binding.clone());
             }
         }
         let variables = outer.project_invocation(names, &mut projection, 0)?;
         Ok(Self {
+            hidden_bindings: Default::default(),
+            link_ends,
+            path_values: outer.inherited_paths(&variables),
             slots: MatchSlots::default(),
             frame: frame.select_exprs(projection),
             bindings,
             variables,
         })
+    }
+
+    fn inherited_paths(
+        &self,
+        variables: &HashMap<String, String>,
+    ) -> HashMap<String, path::PathValue> {
+        self.path_values
+            .iter()
+            .filter(|(name, _)| variables.contains_key(*name))
+            .map(|(name, origin)| (name.clone(), origin.clone()))
+            .collect()
     }
 
     // The caller index keeps nulls, lists and repeated identities separate.
@@ -648,7 +696,7 @@ impl BoundFrame {
                     "subquery cannot bind scalar `{name}` as a graph entity"
                 )));
             }
-            let Some((prefix, kind)) = outer.bindings.get(&name) else {
+            let Some((prefix, kind)) = outer.visible_binding(&name) else {
                 continue;
             };
             if let Some((local, local_kind)) = self.bindings.get(&name) {
@@ -710,6 +758,12 @@ impl BoundFrame {
                 }
             }
             keys.push(field(&slot, "id"));
+            if let Some(ends) = outer.link_ends.get(prefix) {
+                self.link_ends.insert(
+                    slot.clone(),
+                    ends.project(&source_schema, prefix, &slot, &mut projection),
+                );
+            }
             self.bindings.insert(name, (slot, kind));
         }
         let domain = if !branch.needs_index() {
@@ -721,6 +775,7 @@ impl BoundFrame {
             // Earlier patterns in this branch may already own Path slots.
             let inherited =
                 outer.project_invocation(branch, &mut projection, self.variables.len())?;
+            self.path_values.extend(outer.inherited_paths(&inherited));
             self.variables.extend(inherited);
             source.select_exprs(projection)
         };
@@ -765,7 +820,7 @@ impl BoundFrame {
         let inner_schema = inner.frame.collect_schema()?;
         let mut missing = None::<GDSExpr>;
         for alias in aliases {
-            let Some((outer, kind)) = self.bindings.get(alias) else {
+            let Some((outer, kind)) = self.visible_binding(alias) else {
                 continue;
             };
             let (prefix, _) = &inner.bindings[alias];
@@ -834,9 +889,13 @@ impl BoundFrame {
         let (candidates, result) = match operation {
             Correlated::Bind(
                 SubqueryValue::Collect(expr) | SubqueryValue::Comprehension(expr),
-                _,
+                alias,
             ) => {
                 let value = inner.expression(expr, args)?;
+                // Only the projected list escapes the local pattern.
+                if let Some(origin) = inner.path_origin(expr) {
+                    self.path_values.insert(alias.to_owned(), origin.list());
+                }
                 let mut rows = inner.frame.with_columns_exprs(vec![value.alias(RESULT)]);
                 let schema = rows.collect_schema()?;
                 let dtype = schema.get(RESULT).expect("projected subquery column");
@@ -923,6 +982,7 @@ impl BoundFrame {
         let mut drop = Vec::new();
         self.variables.retain(|name, slot| {
             if super::gql_ir::pattern::temporary(name) {
+                self.path_values.remove(name);
                 drop.push(slot.clone());
                 false
             } else {
@@ -942,16 +1002,25 @@ impl BoundFrame {
         expression: &GDSExpr,
         args: ExpressionInputs<'_>,
     ) -> Result<GDSExpr, MatchError> {
+        // Resolve graph reads and equality while aliases and list binders
+        // still carry their graph origin. Polars treats dtype probes as leaves.
+        let resolved;
+        let expression = if path::needs_resolution(expression) {
+            resolved = self.entity_expressions(expression.clone(), args, &mut Vec::new())?;
+            &resolved
+        } else {
+            expression
+        };
         let mut schema = None;
         super::gql_expression::lower_row(
             expression,
-            |variable, name| {
-                let (prefix, _) = self.binding(variable)?;
-                Ok(field(prefix, name))
-            },
+            |variable, name| self.property_expr(variable, name),
             &self.variables,
             args,
             |alias, op| {
+                if let Some((slot, kind)) = self.path_element(alias) {
+                    return self.element_expression(slot, kind, op);
+                }
                 let (prefix, kind) = self.binding(alias)?;
                 op.check(*kind)?;
                 if op == super::gql_ir::EntityField::Id {
@@ -961,6 +1030,15 @@ impl BoundFrame {
                     Some(schema) => schema,
                     None => schema.insert(self.frame.clone().collect_schema()?),
                 };
+                if op == super::gql_ir::EntityField::Value && *kind == BindingKind::Link {
+                    return self.link_value(schema, prefix);
+                }
+                if let Some(side) = op.endpoint() {
+                    let ends = self.link_ends.get(prefix).ok_or_else(|| {
+                        MatchError::Invalid(format!("missing endpoint bindings for Link `{alias}`"))
+                    })?;
+                    return Ok(ends.read(schema, prefix, side));
+                }
                 Ok(op.expression(schema, &format!("{prefix}_"), *kind)?)
             },
         )
@@ -986,6 +1064,14 @@ impl BoundFrame {
             ));
         }
         let expression = self.expression(&items.expression, args)?;
+        let origin = self.path_origin(&items.expression);
+        self.path_values.remove(alias);
+        if let Some(name) = position {
+            self.path_values.remove(name);
+        }
+        if let Some(element) = origin.and_then(path::PathValue::element) {
+            self.path_values.insert(alias.to_owned(), element);
+        }
         let mut slot = |name: &str| {
             let next = self.variables.len();
             self.variables
@@ -1038,18 +1124,39 @@ impl BoundFrame {
     fn with_expressions(
         mut self,
         columns: &[super::gql_ir::ExpressionItem],
+        keep: Option<&[String]>,
+        order: Option<&RowModifier>,
         args: ExpressionInputs<'_>,
         capture: Option<&mut Capture>,
     ) -> Result<Self, MatchError> {
-        if columns.is_empty() {
+        if columns.is_empty() && keep.is_none_or(|names| names.is_empty()) {
             return Err(MatchError::Invalid(
-                "WITH needs at least one expression".into(),
+                "WITH needs at least one expression or binding".into(),
             ));
         }
+        let retained = if let Some(names) = keep {
+            let mut unique = HashSet::new();
+            for name in names {
+                self.binding(name)?;
+                if !unique.insert(name) {
+                    return Err(MatchError::Invalid(format!(
+                        "duplicate WITH binding `{name}`"
+                    )));
+                }
+            }
+            Some(unique)
+        } else {
+            None
+        };
         // Resolve the whole projection before installing any aliases. A sibling
         // reads the old value even when this clause replaces its slot.
         let mut slots = HashMap::new();
-        let mut next = self.variables.len();
+        let mut origins = HashMap::new();
+        let mut next = if retained.is_some() {
+            0
+        } else {
+            self.variables.len()
+        };
         let mut expressions = Vec::with_capacity(columns.len());
         for column in columns {
             let alias = &column.alias;
@@ -1058,19 +1165,73 @@ impl BoundFrame {
                     "WITH aliases must be nonempty, unique and distinct from entity or record bindings".into(),
                 ));
             }
-            let key = self.variables.get(alias).cloned().unwrap_or_else(|| {
-                let key = format!("__fq_with_{next}");
-                next += 1;
-                key
-            });
+            // A closed projection starts the value slots at zero. All
+            // siblings still read the input slots until the clause ends.
+            let key = self
+                .variables
+                .get(alias)
+                .filter(|_| retained.is_none())
+                .cloned()
+                .unwrap_or_else(|| {
+                    let key = format!("__fq_with_{next}");
+                    next += 1;
+                    key
+                });
             expressions.push(self.expression(&column.expression, args)?.alias(&key));
+            if let Some(origin) = self.path_origin(&column.expression) {
+                origins.insert(alias.clone(), origin);
+            }
             slots.insert(alias.clone(), key);
         }
+        // A later OPTIONAL can join another Path at the first free slot.
+        // Discard old columns and CASE probes after reading their values.
+        let mut dropped: Vec<_> = (next..self.variables.len())
+            .map(|i| format!("__fq_with_{i}"))
+            .collect();
         if let Some(trace) = capture {
-            trace.capture_with_cases(&mut expressions);
+            trace.capture_with_cases(columns, &self.variables, &mut expressions);
+            for key in &dropped {
+                trace.forget_case(key);
+            }
         }
-        self.frame = self.frame.with_columns_exprs(expressions);
-        self.frame.collect_schema()?;
+        self.path_values.retain(|name, _| !slots.contains_key(name));
+        self.path_values.extend(origins);
+        if order.is_some() {
+            // WITH ONLY reuses dense physical slots. Snapshot unshadowed
+            // inputs in the same Polars projection before overwriting them.
+            for (name, slot) in &mut self.variables {
+                if !slots.contains_key(name) {
+                    let saved = format!("__fq_order{slot}");
+                    expressions.push(col(slot.as_str()).alias(&saved));
+                    *slot = saved.clone();
+                    dropped.push(saved);
+                }
+            }
+        }
+        if !expressions.is_empty() {
+            self.frame = self.frame.with_columns_exprs(expressions);
+            self.frame.collect_schema()?;
+        }
+        if let Some(order) = order {
+            self.variables.extend(slots.clone());
+            self = self.modify(order, args)?;
+        }
+        if !dropped.is_empty() {
+            self.frame = self.frame.drop(
+                &dropped.iter().map(String::as_str).collect::<Vec<_>>(),
+                true,
+            );
+        }
+        if let Some(retained) = retained {
+            self.hidden_bindings.extend(
+                self.bindings
+                    .keys()
+                    .filter(|name| !retained.contains(name))
+                    .cloned(),
+            );
+            self.variables.clear();
+            self.path_values.retain(|name, _| slots.contains_key(name));
+        }
         self.variables.extend(slots);
         Ok(self)
     }
@@ -1082,7 +1243,7 @@ impl BoundFrame {
         args: ExpressionInputs<'_>,
         capture: Option<&mut Capture>,
         parent: Option<&BoundFrame>,
-    ) -> Result<GDSLazyFrame, MatchError> {
+    ) -> Result<Self, MatchError> {
         use super::gql_ir::Reducer;
         use crate::collections::dataframe::{lit, pl::NULL, when};
         if keys.is_empty() && aggregates.is_empty() {
@@ -1092,7 +1253,8 @@ impl BoundFrame {
         }
         // Project before reducing: even a literal must have one value per match.
         // Resolve all expressions together so aliases cannot mask source fields.
-        let mut seen = std::collections::HashSet::new();
+        let mut seen = HashSet::new();
+        let mut path_values = HashMap::new();
         let mut values = Vec::new();
         for item in keys.iter().chain(aggregates.iter().map(|a| &a.input)) {
             if parent.is_some() && matches!(item.alias.as_str(), PARENT_ROW | "__fq_present") {
@@ -1104,6 +1266,9 @@ impl BoundFrame {
                 ));
             }
             values.push(self.expression(&item.expression, args)?.alias(&item.alias));
+            if let Some(origin) = self.path_origin(&item.expression) {
+                path_values.insert(item.alias.clone(), origin);
+            }
         }
         let mut frame = self.frame.with_columns_exprs(values);
         // A global reduction produces a row even for an empty invocation.
@@ -1133,12 +1298,48 @@ impl BoundFrame {
             }
         };
         let mut reductions = Vec::new();
+        use crate::collections::dataframe::pl::{DataType, QuantileMethod};
+        let mut statistics = aggregates
+            .iter()
+            .filter(|item| {
+                matches!(
+                    item.reducer,
+                    Reducer::StDev
+                        | Reducer::StDevP
+                        | Reducer::PercentileCont(_)
+                        | Reducer::PercentileDisc(_)
+                )
+            })
+            .peekable();
+        if statistics.peek().is_some() {
+            let schema = frame.collect_schema()?;
+            for item in statistics {
+                let name = &item.input.alias;
+                let dtype = schema.get(name).expect("projected operand");
+                if !dtype.is_primitive_numeric() && dtype != &DataType::Null {
+                    return Err(MatchError::Invalid(format!(
+                        "{:?} requires numeric input, got {dtype}",
+                        item.reducer
+                    )));
+                }
+            }
+        }
         for item in aggregates {
             let name = &item.input.alias;
             let value = operand(name);
+            // Derive identity from the projected operand. Keep the original
+            // traversal for COLLECT and every occurrence for the trace.
+            let origin = path_values.remove(name);
             let result = match item.reducer {
                 Reducer::Count => value.count(),
-                Reducer::CountDistinct => value.drop_nulls().n_unique(),
+                Reducer::CountDistinct => match &origin {
+                    Some(origin) => {
+                        origin.identity_key(value, frame.collect_schema()?.try_get(name)?)?
+                    }
+                    None => value,
+                }
+                .drop_nulls()
+                .n_unique(),
                 Reducer::Sum | Reducer::Avg => {
                     // FQ avg counts every input, including null positions.
                     let sum = when(value.clone().count().gt(lit(0u32)))
@@ -1150,11 +1351,42 @@ impl BoundFrame {
                         sum
                     }
                 }
+                Reducer::StDev | Reducer::StDevP => {
+                    let ddof = u8::from(item.reducer == Reducer::StDev);
+                    value
+                        .cast(DataType::Float64)
+                        .std(ddof)
+                        .fill_null(lit(0.0f64))
+                }
+                Reducer::PercentileCont(p) => value
+                    .cast(DataType::Float64)
+                    .quantile(lit(p.value()), QuantileMethod::Linear),
+                Reducer::PercentileDisc(p) => {
+                    // Index the original column to keep integers beyond f64 precision.
+                    let samples = value.drop_nulls();
+                    let rank = (samples.clone().len().cast(DataType::Float64) * lit(p.value()))
+                        .ceil()
+                        .cast(DataType::Int64);
+                    let index = when(rank.clone().eq(lit(0i64)))
+                        .then(lit(0i64))
+                        .otherwise(rank - lit(1i64));
+                    samples.sort(Default::default()).get(index, true)
+                }
                 Reducer::Min => value.min(),
                 Reducer::Max => value.max(),
                 Reducer::Collect => value.drop_nulls().implode(true),
-                Reducer::CollectDistinct => value.drop_nulls().unique_stable().implode(true),
+                Reducer::CollectDistinct => match &origin {
+                    Some(origin) => {
+                        origin.collect_distinct(value, frame.collect_schema()?.try_get(name)?)?
+                    }
+                    None => value.drop_nulls().unique_stable().implode(true),
+                },
             };
+            if let (Reducer::Collect | Reducer::CollectDistinct, Some(origin)) =
+                (item.reducer, origin)
+            {
+                path_values.insert(name.clone(), origin.list());
+            }
             reductions.push(result.alias(name));
         }
         if let Some(capture) = capture {
@@ -1181,7 +1413,32 @@ impl BoundFrame {
                 }
             }
         }
-        let mut by: Vec<_> = keys.iter().map(|k| col(&k.alias)).collect();
+        // WITH/RETURN DISTINCT and ordinary grouping use the same
+        // equivalence as the reducers. Keep the first actual value in
+        // each group so callers see its properties and traversal order.
+        let mut by = Vec::new();
+        let mut first = Vec::new();
+        let mut restore = Vec::new();
+        for key in keys {
+            let name = &key.alias;
+            let Some(origin) = path_values.get(name) else {
+                by.push(col(name));
+                continue;
+            };
+            let dtype = frame.collect_schema()?;
+            by.push(
+                origin
+                    .identity_key(col(name), dtype.try_get(name)?)?
+                    .alias(name),
+            );
+            let mut slot = format!("__fq_first_{}", first.len());
+            while seen.contains(&slot) {
+                slot.push('_');
+            }
+            reductions.push(col(name).first().alias(&slot));
+            restore.push(col(&slot).alias(name));
+            first.push(slot);
+        }
         if parent.is_some() {
             by.push(col(PARENT_ROW));
         }
@@ -1190,8 +1447,24 @@ impl BoundFrame {
         } else {
             frame.group_by(by, true).agg(reductions)
         };
+        if !first.is_empty() {
+            result = result
+                .with_columns_exprs(restore)
+                .drop(&first.iter().map(String::as_str).collect::<Vec<_>>(), true);
+        }
         result.collect_schema()?;
-        Ok(result)
+        Ok(Self {
+            hidden_bindings: Default::default(),
+            path_values,
+            link_ends: Default::default(),
+            slots: MatchSlots::default(),
+            frame: result,
+            bindings: HashMap::new(),
+            variables: seen
+                .into_iter()
+                .map(|name| (name.clone(), name.clone()))
+                .collect(),
+        })
     }
 
     /// Filter a half-open interval of positions within each invocation.
@@ -1225,7 +1498,7 @@ impl BoundFrame {
         self.frame = match modifier {
             RowModifier::Skip(n) => self.frame.slice(i64::from(*n), IdxSize::MAX),
             RowModifier::Limit(n) => self.frame.limit(*n),
-            RowModifier::OrderBy(keys) => {
+            RowModifier::OrderBy(keys) | RowModifier::OrderByCypher(keys) => {
                 if keys.is_empty() {
                     return Err(MatchError::Invalid("ORDER BY requires a key".into()));
                 }
@@ -1233,12 +1506,12 @@ impl BoundFrame {
                     .iter()
                     .map(|k| self.expression(&k.expression, args))
                     .collect::<Result<Vec<_>, _>>()?;
-                // FQ compares null below every non-null value, then reverses
-                // the comparison for DESC. Preserve input order for equal keys.
-                let descending = keys.iter().map(|k| k.descending);
+                // FlowQuery ranks null below every value, openCypher above.
+                // Apply the direction independently to each key.
+                let null_high = matches!(modifier, RowModifier::OrderByCypher(_));
                 let options = SortMultipleOptions::default()
-                    .with_order_descending_multi(descending.clone())
-                    .with_nulls_last_multi(descending)
+                    .with_order_descending_multi(keys.iter().map(|k| k.descending))
+                    .with_nulls_last_multi(keys.iter().map(|k| k.descending != null_high))
                     .with_maintain_order(true);
                 self.frame.sort_by_exprs(expressions, options)
             }
@@ -1246,21 +1519,36 @@ impl BoundFrame {
         Ok(self)
     }
 
-    fn binding(&self, variable: &str) -> Result<&(String, BindingKind), MatchError> {
+    fn visible_binding(&self, variable: &str) -> Option<&(String, BindingKind)> {
         self.bindings
             .get(variable)
+            .filter(|_| !self.hidden_bindings.contains(variable))
+    }
+
+    fn binding(&self, variable: &str) -> Result<&(String, BindingKind), MatchError> {
+        self.visible_binding(variable)
             .ok_or_else(|| MatchError::Invalid(format!("unbound variable `{variable}`")))
     }
 
-    fn property(&self, property: &super::gql_ir::Property) -> Result<GDSExpr, MatchError> {
-        let (prefix, _) = self.binding(&property.variable)?;
-        Ok(col(&field(prefix, &property.name)))
+    fn property_expr(&self, alias: &str, name: &str) -> Result<GDSExpr, MatchError> {
+        use crate::collections::dataframe::struct_ns;
+        if let Some((slot, kind)) = self.path_element(alias) {
+            let mut value = col(slot);
+            // Link envelope fields may share a name with a user property.
+            if kind == BindingKind::Link && kind.is_graph_property(name) {
+                value = struct_ns(value).field_exact("properties");
+            }
+            return Ok(struct_ns(value).field_exact(name));
+        }
+        let (prefix, _) = self.binding(alias)?;
+        Ok(col(&field(prefix, name)))
     }
 
     fn project(
         mut self,
-        columns: Vec<(String, GDSExpr)>,
-        mut capture: Option<&mut Capture>,
+        columns: Vec<(String, GDSExpr, Option<path::PathValue>)>,
+        mut values: Vec<GDSExpr>,
+        capture: Option<&mut Capture>,
         modifiers: &[&RowModifier],
         args: ExpressionInputs<'_>,
     ) -> Result<GDSLazyFrame, MatchError> {
@@ -1270,9 +1558,9 @@ impl BoundFrame {
             ));
         }
         let mut aliases = std::collections::HashSet::new();
-        let mut values = Vec::with_capacity(columns.len());
+        values.reserve(columns.len());
         let mut projected = Vec::with_capacity(columns.len());
-        for (i, (alias, expression)) in columns.into_iter().enumerate() {
+        for (i, (alias, expression, origin)) in columns.into_iter().enumerate() {
             if alias.is_empty() || !aliases.insert(alias.clone()) {
                 return Err(MatchError::Invalid(
                     "RETURN aliases must be nonempty and unique".into(),
@@ -1281,11 +1569,17 @@ impl BoundFrame {
             // Keep projected aliases and input properties independently
             // addressable until ORDER BY has consumed both scopes.
             let slot = format!("__fq_return_{i}");
-            if let Some(trace) = capture.as_deref_mut() {
-                trace.capture_return_case(&alias, &expression, &mut values);
-            }
             values.push(expression.alias(&slot));
             projected.push(col(&slot).alias(&alias));
+            // A RETURN alias shadows an incoming variable with the same name.
+            if self.bindings.contains_key(&alias) {
+                self.hidden_bindings.insert(alias.clone());
+            }
+            if let Some(origin) = origin {
+                self.path_values.insert(alias.clone(), origin);
+            } else {
+                self.path_values.remove(&alias);
+            }
             self.variables.insert(alias, slot);
         }
         if let Some(trace) = capture {
@@ -1372,7 +1666,8 @@ impl AstNode {
         scope: Option<(&BoundFrame, &BranchNames)>,
         mut capture: Option<&mut Capture>,
     ) -> Result<BoundFrame, MatchError> {
-        match self {
+        let (clause, order) = self.split_ordered_with();
+        match clause {
             Self::OuterRow => {
                 let (outer, names) = scope.ok_or_else(|| {
                     MatchError::Invalid("local UNWIND requires an enclosing query".into())
@@ -1405,6 +1700,9 @@ impl AstNode {
                     frame = frame.with_row_index(LOAD_INDEX, None);
                 }
                 Ok(BoundFrame {
+                    hidden_bindings: Default::default(),
+                    path_values: Default::default(),
+                    link_ends: Default::default(),
                     slots: MatchSlots::default(),
                     frame,
                     variables: HashMap::new(),
@@ -1498,6 +1796,9 @@ impl AstNode {
                 let slot = format!("__fq_with_{}", bound.variables.len());
                 bound.frame = bound.frame.with_columns_exprs(vec![value.alias(&slot)]);
                 bound.variables.insert(alias.clone(), slot);
+                bound
+                    .path_values
+                    .insert(alias.clone(), path::PathValue::Path);
                 Ok(bound)
             }
             Self::Match { start, links } => {
@@ -1563,6 +1864,11 @@ impl AstNode {
                         "optional endpoints must name nodes".into(),
                     ));
                 }
+                let ends = path::LinkEnds::Joined {
+                    from: left.clone(),
+                    to: right.clone(),
+                    direction: Some(Direction::Outgoing),
+                };
                 let prefix = format!("o{}", bound.bindings.len());
                 let mut candidates = link_frame(graph.links.scan(), kind.as_deref(), &prefix)?;
                 let links = candidates.collect_schema()?;
@@ -1598,6 +1904,7 @@ impl AstNode {
                     crate::collections::dataframe::pl::MaintainOrderJoin::LeftRight;
                 bound.frame = bound.frame.join(candidates, left_keys, right_keys, args);
                 bound.slots.links += 1;
+                bound.link_ends.insert(prefix.clone(), ends);
                 bound
                     .bindings
                     .insert(variable.clone(), (prefix, BindingKind::Link));
@@ -1656,7 +1963,7 @@ impl AstNode {
                 if let Some(trace) = capture.as_deref_mut() {
                     bound.frame = trace.prepare(self, bound.frame, &bound.bindings)?;
                 }
-                let frame = bound.aggregate(
+                let mut grouped = bound.aggregate(
                     keys,
                     aggregates,
                     args,
@@ -1665,7 +1972,6 @@ impl AstNode {
                 )?;
                 // Keep the public aliases separate from physical slots. Scalar
                 // WITH can now rebind a key without changing its captured value.
-                let mut variables = HashMap::new();
                 let mut projection = Vec::new();
                 if scope.is_some() {
                     projection.push(col(PARENT_ROW));
@@ -1673,20 +1979,20 @@ impl AstNode {
                 if let Some(trace) = capture.as_deref() {
                     projection.extend(trace.hidden.iter().map(|key| col(key)));
                 }
-                for item in keys.iter().chain(aggregates.iter().map(|a| &a.input)) {
-                    let slot = format!("__fq_with_{}", variables.len());
+                for (index, item) in keys
+                    .iter()
+                    .chain(aggregates.iter().map(|a| &a.input))
+                    .enumerate()
+                {
+                    let slot = format!("__fq_with_{index}");
                     projection.push(col(&item.alias).alias(&slot));
-                    variables.insert(item.alias.clone(), slot);
+                    grouped.variables.insert(item.alias.clone(), slot);
                     if let Some(trace) = capture.as_deref_mut() {
                         projection.push(col(&item.alias).alias(trace.register_value(&item.alias)));
                     }
                 }
-                Ok(BoundFrame {
-                    slots: MatchSlots::default(),
-                    frame: frame.select_exprs(projection),
-                    variables,
-                    bindings: HashMap::new(),
-                })
+                grouped.frame = grouped.frame.select_exprs(projection);
+                Ok(grouped)
             }
             Self::Unwind {
                 input,
@@ -1695,10 +2001,17 @@ impl AstNode {
             } => input
                 .lower_bindings(graph, args, records, scope, capture.as_deref_mut())?
                 .unwind(items, position.as_deref(), args, capture),
-            Self::With { input, columns } => {
+            Self::With { input, columns }
+            | Self::WithOnly { input, columns, .. }
+            | Self::GroupResults { input, columns } => {
+                let keep = match clause {
+                    Self::WithOnly { keep, .. } => Some(keep.as_slice()),
+                    Self::GroupResults { .. } => Some([].as_slice()),
+                    _ => None,
+                };
                 let mut bound = input
                     .lower_bindings(graph, args, records, scope, capture.as_deref_mut())?
-                    .with_expressions(columns, args, capture.as_deref_mut())?;
+                    .with_expressions(columns, keep, order, args, capture.as_deref_mut())?;
                 if let (Some(_), Some(trace)) = (scope, capture) {
                     let copies = trace.capture_local_with(columns, &bound.variables);
                     bound.frame = bound.frame.with_columns_exprs(copies);
@@ -1721,7 +2034,7 @@ impl AstNode {
                             end = end.saturating_add(*n);
                         }
                         RowModifier::Limit(n) => end = end.min(*n),
-                        RowModifier::OrderBy(_) => break,
+                        RowModifier::OrderBy(_) | RowModifier::OrderByCypher(_) => break,
                     }
                     source = input;
                 }
@@ -1786,6 +2099,8 @@ impl AstNode {
                     | Self::Modify { input, .. }
                     | Self::Unwind { input, .. }
                     | Self::With { input, .. }
+                    | Self::WithOnly { input, .. }
+                    | Self::GroupResults { input, .. }
                     | Self::NamedPath { input, .. }
                     | Self::AggregatedWith { input, .. }
                     | Self::Exists { input, .. }
@@ -1998,43 +2313,53 @@ pub(super) fn lower_with_capture(
     if let Some(capture) = capture.as_deref_mut() {
         bound.frame = capture.prepare(tree, bound.frame, &bound.bindings)?;
     }
+    let mut probes = Vec::new();
+    let mut property_column = |alias: String, property: &super::gql_ir::Property| {
+        let value = bound.property_expr(&property.variable, &property.name)?;
+        if let (Some(trace), Some((slot, _))) = (
+            capture.as_deref_mut(),
+            bound.path_element(&property.variable),
+        ) {
+            trace.capture_return_property(&alias, slot);
+        }
+        Ok::<_, MatchError>((alias, value, None))
+    };
     let columns = match projection {
         AstNode::Aggregate {
             keys, aggregates, ..
         } => {
-            let frame = bound.aggregate(keys, aggregates, args, capture, None)?;
-            let variables = keys
-                .iter()
-                .chain(aggregates.iter().map(|a| &a.input))
-                .map(|c| (c.alias.clone(), c.alias.clone()))
-                .collect();
-            let mut result = BoundFrame {
-                slots: MatchSlots::default(),
-                frame,
-                bindings: HashMap::new(),
-                variables,
-            };
+            let mut result = bound.aggregate(keys, aggregates, args, capture, None)?;
             for modifier in modifiers {
                 result = result.modify(modifier, args)?;
             }
             result.frame.collect_schema()?;
             return Ok(result.frame);
         }
-        AstNode::Project { property, .. } => vec![(
+        AstNode::Project { property, .. } => vec![property_column(
             format!("{}.{}", property.variable, property.name),
-            bound.property(property)?,
-        )],
+            property,
+        )?],
         AstNode::Return { columns, .. } => columns
             .iter()
-            .map(|c| Ok((c.alias.clone(), bound.property(&c.property)?)))
+            .map(|c| property_column(c.alias.clone(), &c.property))
             .collect::<Result<Vec<_>, MatchError>>()?,
         AstNode::ReturnExpressions { columns, .. } => columns
             .iter()
-            .map(|c| Ok((c.alias.clone(), bound.expression(&c.expression, args)?)))
+            .map(|c| {
+                let expression = bound.expression(&c.expression, args)?;
+                if let Some(trace) = capture.as_deref_mut() {
+                    trace.capture_return_case(c, &expression, &bound.variables, &mut probes);
+                }
+                Ok((
+                    c.alias.clone(),
+                    expression,
+                    bound.path_origin(&c.expression),
+                ))
+            })
             .collect::<Result<Vec<_>, MatchError>>()?,
         _ => unreachable!("checked projection"),
     };
-    bound.project(columns, capture, &modifiers, args)
+    bound.project(columns, probes, capture, &modifiers, args)
 }
 
 #[cfg(test)]

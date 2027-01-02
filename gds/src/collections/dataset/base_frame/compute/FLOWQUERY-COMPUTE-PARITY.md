@@ -96,6 +96,12 @@ selects the tested predicates and chosen arm when pairing inputs with
 their last local writers. Direct scalar WITH aliases retain their original
 decision tree across later rebinding.
 
+For `coalesce`, each candidate contributes its own decisions followed
+by a presence check. A true check ends the search. A false check moves
+to the next candidate. If all candidates are absent, the result is null.
+[Selected Nodes and Links](../FLOWQUERY-EXPRESSION-PARITY.md#choosing-a-node-or-link)
+carry the same decisions into direct property and entity reads.
+
 This applies to top-level conditional RETURN expressions, including
 ordinary Polars ternaries and direct aliases passed through scalar WITH.
 For a LOAD property, `trace_source()` exposes the producing cell's path.

@@ -11,7 +11,7 @@ use crate::collections::dataset::base_frame::gql_ir::{
 };
 
 pub use crate::collections::dataset::base_frame::gql_ir::{
-    gql_pattern, GraphPattern, PatternComprehension,
+    gql_pattern, GraphPattern, PatternComprehension, Projection, Reducer,
 };
 
 /// LOAD JSON FROM a named LET binding AS a record variable.
@@ -82,64 +82,73 @@ fn is_text(value: &GDSExpr) -> GDSExpr {
     DataTypeExpr::OfExpr(Box::new(value.clone())).equals(DataTypeExpr::Literal(DataType::String))
 }
 
-/// FlowQuery toFloat. Parse decimal text strictly, including blank strings as zero.
-/// Keep Boolean conversion numeric and distinguish it from the string "true".
+/// FlowQuery numeric text accepts decimal exponents and unsigned 0x, 0o
+/// and 0b prefixes. Blank text is zero. Invalid text fails on selected rows.
 pub fn gql_to_float(value: GDSExpr) -> GDSExpr {
-    let text = when(is_text(&value))
-        .then(value.clone().strict_cast(DataType::String))
-        .otherwise(lit(NULL))
-        .str()
-        .strip_chars(lit(NULL))
-        .str()
-        .replace(lit(r"^$"), lit("0"), false)
-        // Polars accepts NaN and inf spellings that Number(text) rejects.
-        .str()
-        .replace(lit(r"(?i)^[+-]?(?:nan|inf)$"), lit("invalid"), false);
-    text.strict_cast(DataType::Float64)
-        .fill_null(value.cast(DataType::Float64))
+    row_functions::FLOW_NUMBER
+        .call(vec![value])
+        .strict_cast(DataType::Float64)
 }
 
-/// FlowQuery toInteger truncates the parsed number toward zero.
+/// Truncate toward zero. Nonfinite and out-of-range values cannot become Int64.
 pub fn gql_to_integer(value: GDSExpr) -> GDSExpr {
-    gql_to_float(value).strict_cast(DataType::Int64)
+    row_functions::FLOW_NUMBER
+        .call(vec![value])
+        .strict_cast(DataType::Int64)
 }
 
-/// FlowQuery toString for scalar values. Preserve existing text verbatim.
+/// FlowQuery toString keeps text and nulls intact. Lists and records
+/// use compact JSON, including nested nulls.
 pub fn gql_to_string(value: GDSExpr) -> GDSExpr {
-    let text = value.clone().strict_cast(DataType::String);
-    let formatted = text
-        .clone()
-        .str()
-        .replace(lit(r"\.0$"), lit(""), false)
-        .str()
-        .replace(lit(r"^-0$"), lit("0"), false);
-    when(is_text(&value))
-        .then(text)
-        .otherwise(formatted)
-        .strict_cast(DataType::String)
+    row_functions::FLOW_TO_STRING.call(vec![value])
+}
+
+/// Count non-null values in each group. For COUNT(DISTINCT x), use
+/// Reducer::CountDistinct.on(x).
+pub fn gql_count(value: GDSExpr) -> Projection {
+    Reducer::Count.on(value)
+}
+
+/// COUNT(*) includes rows with a missing OPTIONAL binding.
+pub fn gql_count_rows() -> Projection {
+    gql_count(lit(1i64))
+}
+
+/// Draw one value in [0, 1) per input row. Each authored call chooses a
+/// new seed. Clone the expression or replay the Path to repeat the draw.
+pub fn gql_rand() -> GDSExpr {
+    gql_rand_seeded(rand::random())
+}
+
+/// Reproduce the same sequence for the same input order.
+pub fn gql_rand_seeded(seed: u64) -> GDSExpr {
+    row_functions::random(seed)
+}
+
+// Require a numeric operand after column and argument resolution.
+// Text conversion is explicit via gql_to_float or gql_to_integer.
+fn math_input(value: GDSExpr) -> GDSExpr {
+    row_functions::MATH_INPUT.call(vec![value])
 }
 
 /// Natural logarithm of a numeric expression.
 pub fn gql_log(value: GDSExpr) -> GDSExpr {
-    value
-        .strict_cast(DataType::Float64)
-        .log(lit(std::f64::consts::E))
+    math_input(value).log(lit(std::f64::consts::E))
 }
 
 /// Base-10 logarithm of a numeric expression.
 pub fn gql_log10(value: GDSExpr) -> GDSExpr {
-    value.strict_cast(DataType::Float64).log(lit(10.0f64))
+    math_input(value).log(lit(10.0f64))
 }
 
 /// FlowQuery numbers support fractional and negative exponents on integer inputs.
 pub fn gql_pow(base: GDSExpr, exponent: GDSExpr) -> GDSExpr {
-    base.strict_cast(DataType::Float64)
-        .pow(exponent.strict_cast(DataType::Float64))
+    row_functions::POWER.call(vec![base, exponent])
 }
 
 /// FlowQuery round(x) uses Math.round, which breaks ties toward positive infinity.
 pub fn gql_round(value: GDSExpr) -> GDSExpr {
-    let value = value.strict_cast(DataType::Float64);
+    let value = math_input(value);
     let rounded = value.clone().round(0, RoundMode::HalfAwayFromZero);
     // Only negative ties have this residual. Correct the negated result
     // so that the exact cancellation at -0.5 produces negative zero.
@@ -151,9 +160,7 @@ pub fn gql_round(value: GDSExpr) -> GDSExpr {
 
 /// FlowQuery round(x, precision) breaks ties away from zero, even at precision 0.
 pub fn gql_round_to(value: GDSExpr, precision: i32) -> GDSExpr {
-    let factor = lit(10.0f64.powf(f64::from(precision)));
-    (value.strict_cast(DataType::Float64) * factor.clone()).round(0, RoundMode::HalfAwayFromZero)
-        / factor
+    gql_round_to_expr(value, lit(precision))
 }
 
 /// FlowQuery round(x, precision) with a numeric expression for each operand.
@@ -222,8 +229,24 @@ pub fn gql_to_lower(text: GDSExpr) -> GDSExpr {
 
 /// ECMAScript WhiteSpace and LineTerminator, including the byte order mark.
 pub fn gql_trim(text: GDSExpr) -> GDSExpr {
-    const TRIM: &str = "\t\n\u{b}\u{c}\r \u{a0}\u{1680}\u{2000}\u{2001}\u{2002}\u{2003}\u{2004}\u{2005}\u{2006}\u{2007}\u{2008}\u{2009}\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}\u{feff}";
-    text_operand(text).str().strip_chars(lit(TRIM))
+    text_operand(text)
+        .str()
+        .strip_chars(lit(row_functions::FLOW_WHITESPACE))
+}
+
+/// Literal, case-sensitive CONTAINS. Use `.not()` to negate the result.
+pub fn gql_contains(text: GDSExpr, search: GDSExpr) -> GDSExpr {
+    row_functions::FLOW_CONTAINS.call(vec![text, search])
+}
+
+/// Literal, case-sensitive STARTS WITH. Use `.not()` to negate the result.
+pub fn gql_starts_with(text: GDSExpr, prefix: GDSExpr) -> GDSExpr {
+    row_functions::FLOW_STARTS_WITH.call(vec![text, prefix])
+}
+
+/// Literal, case-sensitive ENDS WITH. Use `.not()` to negate the result.
+pub fn gql_ends_with(text: GDSExpr, suffix: GDSExpr) -> GDSExpr {
+    row_functions::FLOW_ENDS_WITH.call(vec![text, suffix])
 }
 
 /// Global replacement with Polars regular expressions.
@@ -233,24 +256,31 @@ pub fn gql_replace(text: GDSExpr, pattern: GDSExpr, replacement: GDSExpr) -> GDS
         .replace_all(pattern, replacement, false)
 }
 
-/// Zero-based character offsets. Clamp endpoints and swap them when reversed.
+/// FlowQuery substring with fixed UTF-16 offsets. Use cypher::substring for
+/// Unicode scalar offsets. A split surrogate cannot be stored as UTF-8.
 pub fn gql_substring(text: GDSExpr, start: i64, length: Option<i64>) -> GDSExpr {
-    let end = length
-        .map(|n| start.saturating_add(n).max(0))
-        .unwrap_or(i64::MAX);
-    let start = start.max(0);
-    text_operand(text)
-        .str()
-        .slice(lit(start.min(end)), lit(start.abs_diff(end)))
+    gql_substring_expr(text, lit(start), length.map(lit))
 }
 
-/// FlowQuery range(start, end) includes both endpoints and advances by one.
+/// Per-row FlowQuery bounds. Clamp endpoints and swap them when reversed.
+pub fn gql_substring_expr(text: GDSExpr, start: GDSExpr, length: Option<GDSExpr>) -> GDSExpr {
+    match length {
+        Some(n) => row_functions::FLOW_SUBSTRING.call(vec![text, start, n]),
+        None => row_functions::FLOW_SUFFIX.call(vec![text, start]),
+    }
+}
+
+/// FlowQuery range(start, end) advances by one from start up to and including end when reached.
 pub fn gql_range(start: GDSExpr, end: GDSExpr) -> GDSExpr {
     row_functions::RANGE.call(vec![start, end])
 }
 
 /// Sum a projection within each list. Use Reducer::Sum for groups of rows.
 pub fn gql_sum(items: GDSExpr, map: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
+    sum_projection(items, map)
+}
+
+fn sum_projection(items: GDSExpr, map: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
     row_functions::SUM_INPUT
         .call(vec![gql_map(items, map)])
         .list()
@@ -263,64 +293,63 @@ pub fn gql_sum_where(
     predicate: impl FnOnce(GDSExpr) -> GDSExpr,
     map: impl FnOnce(GDSExpr) -> GDSExpr,
 ) -> GDSExpr {
-    gql_sum(gql_filter(items, predicate), map)
+    sum_projection(gql_filter(items, predicate), map)
 }
 
-/// Zero-based lookup. FlowQuery's missing property becomes a null cell.
-/// Mask negative indices because Polars would count them from the end.
+/// Zero-based FlowQuery list lookup. A numeric position or its canonical
+/// decimal spelling selects an element. Other keys yield a null cell.
 pub fn gql_at(items: GDSExpr, index: GDSExpr) -> GDSExpr {
-    let integer = index.clone().strict_cast(DataType::Int64);
-    let valid = integer
-        .clone()
-        .gt_eq(lit(0i64))
-        .and(index.eq(integer.clone()));
-    items
-        .list()
-        .get(when(valid).then(integer).otherwise(lit(NULL)), true)
+    let position = row_functions::FLOW_INDEX.call(vec![index]);
+    list_input(items).list().get(position, true)
 }
 
 /// FlowQuery range lookup with fixed, end-exclusive bounds. Negative
 /// offsets count from the end. Its RangeLookup treats a zero end as omitted.
 pub fn gql_slice(items: GDSExpr, start: Option<i64>, end: Option<i64>) -> GDSExpr {
-    let len = gql_size(items.clone()).cast(DataType::Int64);
-    let nonnegative = |n: GDSExpr| when(n.clone().lt(lit(0i64))).then(lit(0i64)).otherwise(n);
-    let offset = |n: i64| {
-        if n < 0 {
-            nonnegative(len.clone() + lit(n))
-        } else {
-            lit(n)
-        }
-    };
-    let start = offset(start.unwrap_or(0));
-    let end = end.filter(|n| *n != 0).map(offset).unwrap_or(len);
-    list_ns(items).slice_expr(start.clone(), nonnegative(end - start))
+    gql_slice_expr(items, start.map(lit), end.map(lit))
 }
 
-/// FlowQuery range lookup with per-row bounds. Its end is exclusive, and
-/// a zero or null end means the rest of the list. Negative bounds are
-/// relative to the current list's length, clamped at the beginning.
+/// FlowQuery selects defaults before coercion. For example, numeric zero
+/// omits the exclusive end while text "0" supplies an explicit end of zero.
 pub fn gql_slice_expr(items: GDSExpr, start: Option<GDSExpr>, end: Option<GDSExpr>) -> GDSExpr {
-    let len = gql_size(items.clone()).cast(DataType::Int64);
-    let nonnegative = |n: GDSExpr| when(n.clone().lt(lit(0i64))).then(lit(0i64)).otherwise(n);
-    let offset = |n: GDSExpr| {
-        let n = n.strict_cast(DataType::Int64);
-        when(n.clone().lt(lit(0i64)))
-            .then(nonnegative(len.clone() + n.clone()))
-            .otherwise(n)
+    let items = list_input(items);
+    let len = items.clone().list().len();
+    let position = |bound: Option<GDSExpr>, default: GDSExpr| match bound {
+        Some(value) => row_functions::FLOW_SLICE_BOUND
+            .call(vec![value, len.clone()])
+            .fill_null(default),
+        None => default,
     };
-    let start = start.map(offset).unwrap_or(lit(0i64)).fill_null(lit(0i64));
-    let end = match end {
-        Some(n) => when(n.clone().neq(lit(0i64)))
-            .then(offset(n))
-            .otherwise(len),
-        None => len,
-    };
-    list_ns(items).slice_expr(start.clone(), nonnegative(end - start))
+    let start = position(start, lit(0i64));
+    let end = position(end, len.clone().cast(DataType::Int64));
+    let length = when(end.clone().gt(start.clone()))
+        .then(end - start.clone())
+        .otherwise(lit(0i64));
+    list_ns(items).slice_expr(start, length)
 }
 
-/// Split on a literal separator. Pass lit("") for individual characters.
-pub fn gql_split(text: GDSExpr, separator: GDSExpr) -> GDSExpr {
-    text.str().split(separator)
+/// Split on a literal separator. None and empty text split into Unicode
+/// scalar values. A null separator is invalid for present text.
+pub fn gql_split(text: GDSExpr, separator: impl Into<Option<GDSExpr>>) -> GDSExpr {
+    let separator = separator.into().unwrap_or_else(|| lit(""));
+    row_functions::FLOW_SPLIT.call(vec![text, separator])
+}
+
+/// Parse JSON text per row. Polars needs the output type before execution.
+/// A Struct schema selects the named fields and ignores extra keys.
+pub fn gql_to_json(text: GDSExpr, dtype: DataType) -> GDSExpr {
+    crate::collections::dataframe::str_ns(text_operand(text)).json_decode(dtype)
+}
+
+/// Serialize records or lists with FlowQuery's default three-space indent.
+pub fn gql_stringify(value: GDSExpr) -> GDSExpr {
+    gql_stringify_with_indent(value, lit(3i64))
+}
+
+/// Use zero for compact JSON. Positive indentation is capped at ten spaces.
+pub fn gql_stringify_with_indent(value: GDSExpr, indent: GDSExpr) -> GDSExpr {
+    let encoded = crate::collections::dataframe::struct_ns(value).json_encode();
+    row_functions::FORMAT_JSON.call(vec![encoded, indent.strict_cast(DataType::Int64)])
 }
 
 /// Read a statically named field from a record, including JSON objects.
@@ -386,34 +415,57 @@ pub fn gql_map(items: GDSExpr, map: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr 
             .then(mapped.clone())
             .otherwise(mapped)
     };
-    items.list().eval(body)
+    list_input(items).list().eval(body)
 }
 
 /// Keep only elements satisfying a Boolean predicate. Compose with gql_map
 /// to express [x IN items WHERE predicate | projection].
 pub fn gql_filter(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    items
-        .list()
-        .eval(GDSExpr::Element.filter(list_scope::body(predicate).0))
+    filter_list(list_input(items), predicate)
 }
 
-/// A null predicate result is a non-match, including for universal tests.
-fn matches(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    gql_map(items, |item| predicate(item).fill_null(lit(false)))
+fn filter_list(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
+    let (keep, _) = list_scope::body(predicate);
+    items
+        .list()
+        .eval(GDSExpr::Element.filter(keep.fill_null(lit(false))))
+}
+
+/// FlowQuery `[x IN items WHERE predicate | projection]`. The list is required.
+/// Use `gql_map(gql_filter(...), ...)` to propagate a missing list instead.
+pub fn gql_comprehension(
+    items: GDSExpr,
+    predicate: impl FnOnce(GDSExpr) -> GDSExpr,
+    projection: impl FnOnce(GDSExpr) -> GDSExpr,
+) -> GDSExpr {
+    let items = row_functions::COMPREHENSION_INPUT.call(vec![items, lit(true)]);
+    gql_map(filter_list(items, predicate), projection)
+}
+
+/// A null predicate result is a non-match. Count failures for all.
+fn match_count(
+    items: GDSExpr,
+    predicate: impl FnOnce(GDSExpr) -> GDSExpr,
+    failures: bool,
+    limit: i64,
+) -> GDSExpr {
+    let flags = gql_map(items, |item| {
+        let hit = predicate(item).fill_null(lit(false));
+        if failures {
+            hit.not()
+        } else {
+            hit
+        }
+    });
+    row_functions::FLOW_MATCH_COUNT.call(vec![flags, lit(limit)])
 }
 
 pub fn gql_any(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    matches(items, predicate)
-        .list()
-        .agg(GDSExpr::Element.any(true))
-        .fill_null(lit(false))
+    match_count(items, predicate, false, 1).gt(lit(0i64))
 }
 
 pub fn gql_all(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    matches(items, predicate)
-        .list()
-        .agg(GDSExpr::Element.all(true))
-        .fill_null(lit(true))
+    match_count(items, predicate, true, 1).eq(lit(0i64))
 }
 
 pub fn gql_none(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
@@ -422,39 +474,59 @@ pub fn gql_none(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> G
 
 /// Count matching positions, including repeated equal elements.
 pub fn gql_single(items: GDSExpr, predicate: impl FnOnce(GDSExpr) -> GDSExpr) -> GDSExpr {
-    gql_size(gql_filter(items, predicate))
-        .eq(lit(1u32))
-        .fill_null(lit(false))
+    match_count(items, predicate, false, 2).eq(lit(1i64))
 }
 
-/// Preserve a null element's position as an empty field, like FQ join.
-pub fn gql_join(items: GDSExpr, separator: GDSExpr) -> GDSExpr {
-    gql_map(items, |item| item.fill_null(lit("")))
-        .list()
-        .join(separator, false)
+/// Join in list order. None omits the separator and concatenates the fields.
+/// A null element contributes an empty field. A null list stays null.
+pub fn gql_join(items: GDSExpr, separator: impl Into<Option<GDSExpr>>) -> GDSExpr {
+    let separator = separator.into().unwrap_or_else(|| lit(""));
+    row_functions::FLOW_JOIN.call(vec![items, separator])
+}
+
+fn list_input(items: GDSExpr) -> GDSExpr {
+    // A list evaluation already supplies a typed list, including when
+    // composing a filter with a projection.
+    if matches!(
+        items,
+        GDSExpr::Eval {
+            variant: crate::collections::dataframe::pl::EvalVariant::List,
+            ..
+        }
+    ) {
+        items
+    } else {
+        row_functions::LIST_INPUT.call(vec![items])
+    }
 }
 
 /// FlowQuery size counts list elements, including nulls.
 pub fn gql_size(items: GDSExpr) -> GDSExpr {
-    items.list().len()
+    list_input(items).list().len()
 }
 
 pub fn gql_head(items: GDSExpr) -> GDSExpr {
-    items.list().first()
+    list_input(items).list().first()
 }
 
 pub fn gql_last(items: GDSExpr) -> GDSExpr {
-    items.list().last()
+    list_input(items).list().last()
 }
 
 /// Drop one element within each list while retaining the containing row.
 pub fn gql_tail(items: GDSExpr) -> GDSExpr {
-    items.list().slice(lit(1i64), lit(i64::MAX))
+    list_input(items).list().slice(lit(1i64), lit(i64::MAX))
 }
 
-/// List membership. Use .not() for NOT IN.
+/// FlowQuery membership with a nullable list. Null elements match null.
+/// Use `.not()` for NOT IN or [`cypher::in_list`] for three-valued comparison.
 pub fn gql_in(value: GDSExpr, items: GDSExpr) -> GDSExpr {
-    items.list().contains(value, true)
+    row_functions::FLOW_IN.call(vec![items, value, lit(false)])
+}
+
+/// FlowQuery IN. A missing or non-list right operand is an error.
+pub fn gql_in_strict(value: GDSExpr, items: GDSExpr) -> GDSExpr {
+    row_functions::FLOW_IN.call(vec![items, value, lit(true)])
 }
 
 /// An unlabelled node pattern; use `with_label` and `with_property` to constrain it.
@@ -580,8 +652,15 @@ pub fn all_shortest_paths(
     matching_ranges(path, start, [link.all_shortest(hops)])
 }
 
+mod catalog;
 /// Explicit openCypher 9 semantics for typed graph expressions.
 pub mod cypher;
+mod temporal;
+pub use catalog::gql_functions;
+pub use temporal::{
+    gql_date, gql_datetime, gql_duration, gql_local_datetime, gql_local_time, gql_time,
+    gql_timestamp,
+};
 
 /// Local string identity of a bound Node or Link. Graph identity checks
 /// still use the graph namespace and, for a Link, its effective type.
@@ -611,18 +690,193 @@ pub fn gql_properties(variable: &str) -> GDSExpr {
     EntityField::Properties.column(variable)
 }
 
+/// Present user property names of a bound Node or Link, in schema order.
+/// A missing OPTIONAL binding yields null and a bare entity yields [].
+pub fn gql_keys(variable: &str) -> GDSExpr {
+    EntityField::Keys.column(variable)
+}
+
+/// Local ID of a Node or Link expression, including a list element.
+pub fn gql_id_expr(entity: GDSExpr) -> GDSExpr {
+    EntityField::Id.apply(entity)
+}
+
+/// GraphSources use string IDs for both Nodes and Links.
+pub fn gql_element_id_expr(entity: GDSExpr) -> GDSExpr {
+    gql_id_expr(entity)
+}
+
+/// Labels of a Node expression in source order.
+pub fn gql_labels_expr(node: GDSExpr) -> GDSExpr {
+    EntityField::Labels.apply(node)
+}
+
+/// Effective type of a Link expression in either traversal direction.
+pub fn gql_type_expr(link: GDSExpr) -> GDSExpr {
+    EntityField::Type.apply(link)
+}
+
+/// User properties of a Node or Link expression as a typed record.
+pub fn gql_properties_expr(entity: GDSExpr) -> GDSExpr {
+    EntityField::Properties.apply(entity)
+}
+
+/// Read one statically named user property of a Node or Link expression.
+pub fn gql_property_expr(entity: GDSExpr, name: &str) -> GDSExpr {
+    gql_field(gql_properties_expr(entity), name)
+}
+
+/// Read one literal user property, returning null even when the entire
+/// graph lacks the column. Use gql_property_expr for strict schema checks.
+pub fn gql_property_or_null_expr(entity: GDSExpr, name: &str) -> GDSExpr {
+    EntityField::property_or_null(entity, name)
+}
+
+/// Names of present user properties of a Node or Link expression.
+pub fn gql_keys_expr(entity: GDSExpr) -> GDSExpr {
+    EntityField::Keys.apply(entity)
+}
+
+/// Compare two Node aliases or two Link aliases in their graph namespaces.
+/// A missing operand yields null. Use .not() for inequality.
+pub fn gql_same_entity(left: &str, right: &str) -> GDSExpr {
+    cypher::equals(
+        EntityField::Identity.column(left),
+        EntityField::Identity.column(right),
+    )
+}
+
+/// Stored source Node of a bound or selected Link, even on a reverse hop.
+pub fn gql_start_node(link: &str) -> GDSExpr {
+    EntityField::StartNode.column(link)
+}
+
+/// Stored target Node of a bound or selected Link. A missing Link yields null.
+pub fn gql_end_node(link: &str) -> GDSExpr {
+    EntityField::EndNode.column(link)
+}
+
+/// Stored source Node of a Link expression, including a list element.
+pub fn gql_start_node_expr(link: GDSExpr) -> GDSExpr {
+    EntityField::StartNode.apply(link)
+}
+
+/// Stored target Node of a Link expression, including a list element.
+pub fn gql_end_node_expr(link: GDSExpr) -> GDSExpr {
+    EntityField::EndNode.apply(link)
+}
+
 /// Ordered Node records of a named MATCH pattern, including revisits.
 pub fn gql_nodes(path: &str) -> GDSExpr {
-    gql_field(gql_var(path), "nodes")
+    gql_nodes_expr(gql_var(path))
+}
+
+/// Ordered Nodes from a Path expression, including a list-local Path.
+pub fn gql_nodes_expr(path: GDSExpr) -> GDSExpr {
+    gql_field(path, "nodes")
 }
 
 /// Traversal-ordered Link records. startNode and endNode follow the walk.
 /// source and target retain the stored direction.
 pub fn gql_relationships(path: &str) -> GDSExpr {
-    gql_field(gql_var(path), "relationships")
+    gql_relationships_expr(gql_var(path))
+}
+
+/// Ordered Links from a Path expression, including a list-local Path.
+pub fn gql_relationships_expr(path: GDSExpr) -> GDSExpr {
+    gql_field(path, "relationships")
 }
 
 /// Number of traversed Links. A single-Node pattern has length zero.
 pub fn gql_length(path: &str) -> GDSExpr {
-    gql_size(gql_relationships(path)).cast(DataType::Int64)
+    gql_length_expr(gql_var(path))
+}
+
+/// Number of traversed Links in a Path expression.
+pub fn gql_length_expr(path: GDSExpr) -> GDSExpr {
+    gql_size(gql_relationships_expr(path)).cast(DataType::Int64)
+}
+
+/// Format graph expressions using the DataFrame template syntax. Positional
+/// slots take expressions, named slots read WITH aliases, and {{ }} escape braces.
+/// For example, `gql_format("{word} × {}", [gql_col("t", "count")])?`.
+pub fn gql_format(
+    template: &str,
+    args: impl IntoIterator<Item = GDSExpr>,
+) -> crate::collections::dataframe::pl::PolarsResult<GDSExpr> {
+    use crate::collections::dataframe::{
+        functions,
+        pl::{FunctionExpr, StringFunction},
+    };
+    let part = |value| row_functions::FORMAT_PART.call(vec![value]);
+    let args = args.into_iter().map(part).collect::<Vec<_>>();
+    let mut expr = functions::format(template, &args)?;
+    if let GDSExpr::Function {
+        function: FunctionExpr::StringExpr(StringFunction::Format { format, .. }),
+        input,
+    } = &mut expr
+    {
+        if input.is_empty() {
+            return Ok(lit(format.to_string()));
+        }
+        // Positional expressions already have a display operation. Only
+        // identifiers parsed by the DataFrame formatter are bare columns.
+        for slot in input {
+            if let GDSExpr::Column(name) = slot {
+                *slot = part(gql_var(name));
+            }
+        }
+    }
+    Ok(expr)
+}
+
+/// FlowQuery type of a value. Missing cells produce the text "null".
+/// Use gql_type("r") for a bound Link's stored type.
+pub fn gql_value_type(value: GDSExpr) -> GDSExpr {
+    row_functions::VALUE_TYPE.call(vec![value])
+}
+
+/// FlowQuery truthiness. WHERE itself continues to require a Boolean.
+pub fn gql_truthy(value: GDSExpr) -> GDSExpr {
+    row_functions::FLOW_TRUTH.call(vec![value])
+}
+
+/// FlowQuery AND treats null as false.
+pub fn gql_and(left: GDSExpr, right: GDSExpr) -> GDSExpr {
+    gql_truthy(left).logical_and(gql_truthy(right))
+}
+
+pub fn gql_or(left: GDSExpr, right: GDSExpr) -> GDSExpr {
+    gql_truthy(left).logical_or(gql_truthy(right))
+}
+
+pub fn gql_not(value: GDSExpr) -> GDSExpr {
+    gql_truthy(value).not()
+}
+
+/// Fractional division of numeric operands, even for two integers.
+pub fn gql_divide(left: GDSExpr, right: GDSExpr) -> GDSExpr {
+    math_input(left).true_div(math_input(right))
+}
+
+/// Numeric remainder with the sign of the dividend.
+pub fn gql_modulo(left: GDSExpr, right: GDSExpr) -> GDSExpr {
+    row_functions::REMAINDER.call(vec![math_input(left), math_input(right)])
+}
+
+/// Array + array. Polars determines the common element type.
+pub fn gql_concat_lists(left: GDSExpr, right: GDSExpr) -> GDSExpr {
+    crate::collections::dataframe::concat_list(&[list_input(left), list_input(right)])
+        .expect("two list operands")
+}
+
+/// Deep equality with matching nulls. Use .not() for inequality.
+pub fn gql_equals(left: GDSExpr, right: GDSExpr) -> GDSExpr {
+    row_functions::FLOW_EQUAL.call(vec![left, right])
+}
+
+/// Project a matched Node or Link under a new WITH name. The result
+/// retains graph identity and metadata as a value in the row.
+pub fn gql_entity(variable: &str) -> GDSExpr {
+    EntityField::Value.column(variable)
 }

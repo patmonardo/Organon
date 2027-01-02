@@ -1414,6 +1414,7 @@ dependencies = [
  "polars-buffer",
  "polars-core",
  "polars-io",
+ "polars-json",
  "polars-lazy",
  "polars-ops",
  "polars-parquet",

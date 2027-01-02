@@ -140,8 +140,9 @@ for row in path.matches_where(&mut resolver, None, &condition)? {
 
 The Kernel validates scope and lowers the expression before opening a source.
 It extracts necessary Node comparisons from top-level ANDs for ordinary MATCH.
-Literal and argument equality, ordered comparisons in either orientation and
-`gql_in` over a scalar list literal or a static `gql_split` can supply hints.
+Literal and argument equality and ordered comparisons in either orientation
+can supply hints. Both `gql_in` and `gql_in_strict` accept a scalar list
+literal or a static `gql_split` for this purpose. NOT IN stays local.
 The provider must declare support for each term. A string ID equality can
 select lookup. Eligible terms participate in endpoint planning, scans and
 destination prefetch. OR, computed comparisons, Link properties, incoming

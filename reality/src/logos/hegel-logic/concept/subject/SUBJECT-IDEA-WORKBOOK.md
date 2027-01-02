@@ -1,358 +1,226 @@
 # Subject Idea Workbook
 
-Part: `IDEA. SUBJECT (member sphere of ROOT CONCEPT SPHERE)`
-Status: active
-Authority: original source text only
+Section I · Subjectivity
+
+[Source](subject-idea.txt) · [Distillation](SUBJECT-IDEA-DISTILLATION.md)
 
 > **Inference study** · Organon · `review_pending`
 >
-> **How can the division of the concept be followed into the subject’s own activity?**
+> **How can judgment contain the unity that its moments have lost?**
 >
-> Singularity makes division explicit in judgment. A reconstruction of the subject’s activity has to show how it supplies the middle by which the terms are reunited.
+> In judgment the moments stand on their own and their connection is external. In inference the extremes retain their self-subsistence and their mediating unity is equally posited.
 >
-> **Test in experience** — Recover a reason you actually used for a predicate. Could a different middle have led to the same words?
+> **Test in experience** — Take a judgment you made today. State the two terms you connected. Now give the reason for connecting them. Where did that reason appear in the original judgment?
 >
-> [Ground](concept/universal.txt#L4-L35) · [Development](syllogism/necessity.txt#L509-L537) · [Concept](CONCEPT-WORKBOOK.md) · [Judgment](JUDGMENT-WORKBOOK.md) · [Syllogism](SYLLOGISM-WORKBOOK.md)
+> [Ground](subject-idea.txt#L17-L29) · [Development](subject-idea.txt#L31-L42) · [Wider study of Subjectivity](SUBJECTIVITY-WORKBOOK.md)
 
-## Authority + format lock (must persist)
+## Reading note
 
-- Contract reference: `../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
-- This workbook markdown is the authoritative Knowledge Graph artifact for this part.
-- Any generated Cypher/DB projection is derivative and non-authoritative.
-- Future edits must preserve this exact heading order and entry schema unless a migration is explicitly recorded in `Decision:` and applied repo-wide to all affected workbooks.
+Follow *immediacy* through the four paragraphs. First the concept is immediate. Then each moment stands on its own. Even when their unity is posited as the middle, the middle and the extremes still confront one another immediately.
 
-## Clean-room rules
+## Authority and scope
 
-- Source authority is limited to Concept source files in the `concept/` subfolder.
-- Claims must be line-anchored.
-- If uncertain, mark `review_pending` and capture an open question.
-- Span boundaries must follow complete sentence groups (no mid-sentence start/end).
-
-## TopicMap terminology contract
-
-- Workbook = serialized artifact of one TopicMap.
-- TopicMap = graph container (topics + typed relations) within the broader Knowledge Graph.
-- Entry (Topic) = one topic node with id, title, key points, claims, and relations.
-- Scope / section / span = textual referents for source inclusion boundaries.
-- Chunk = informal analysis term only; do not use as a formal schema field.
-
-## Working template
-
-### Entry (Topic) <id> — <title>
-
-- span: `<lineStart-lineEnd>`
-- summary: one sentence
-- keyPoints: (KeyPoint) 3-8 non-redundant points
-- claims: (Claim) 1-3 minimum, with evidence
-- relations: (Relation) typed only (`supports|contrasts|negates|sublates|presupposes|refines|transitions_to`), using labeled bullets (`r1`, `r2`, ...)
-
-## Session: 2026-02-20 (initial scaffold)
-
-Scope:
-
-- files:
-  - `universal.txt`
-  - `particular.txt`
-  - `singular.txt`
-- focus: Subject-IDEA framing as a member-sphere within the Root Concept Sphere (`Subject | Object | Idea`), with internal topic domains: Concept, Judgment, Syllogism.
+[Workbook contract](../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md) · [Section heading](subject-idea.txt#L2-L4)
 
 Decision:
 
-- Keep this workbook second-order and member-sphere-level (not root sphere).
-- Keep first-order claims anchored only to Concept source lines available in this folder authority set.
-- Treat this workbook as the parent map for the Subject member-sphere only.
-- Treat the Root Concept Sphere as the superordinate sphere with three members: Subject, Object, Idea.
-- Current status: compare [Concept](CONCEPT-WORKBOOK.md), [Judgment](JUDGMENT-WORKBOOK.md) and [Syllogism](SYLLOGISM-WORKBOOK.md) at the chapter level.
+- Use `subject-idea.txt` alone. Each entry follows one complete paragraph. The source contains no remark.
+- Read the first three paragraphs as Hegel’s numbered movement. The final paragraph gives the passage out of Subjectivity.
+- Keep the opening exercise distinct from the claims about the text.
 
-### Entry con-idea-001 — Concept genesis baseline for IDEA transitions
+### Entry subject-idea-001 — Difference within the immediate concept
 
 Span:
 
-- sourceFile: `concept/universal.txt`
-- lineStart: 4
-- lineEnd: 36
+- sourceFile: `subject-idea.txt`
+- lineStart: 6
+- lineEnd: 15
 
 Summary:
 
-The concept is established as self-originating universality through the return from being/essence into negation-of-negation.
+In the formal concept, difference itself is simple and its moments are immediately the whole concept.
 
 Key points: (KeyPoint)
 
-- k1. Concept genesis is presented as the return-movement out of being and essence.
-- k2. Universality is self-reference through negativity, not an external presupposition.
-- k3. This baseline is required for all subsequent transition modeling.
+- k1. Hegel calls the concept in its beginning formal or immediate.
+- k2. He speaks of its difference as its positedness.
+- k3. Each moment of this difference is immediately the totality of the concept.
 
 Claims: (Claim)
 
-- c1. id: con-idea-001-c1
-  - subject: concept
-  - predicate: emerges_as
-  - object: self_originating_universal_from_being_essence_genesis
+- c1. id: subject-idea-001-c1
+  - subject: difference_in_the_immediate_concept
+  - predicate: is_initially
+  - object: simple_and_only_a_reflective_shine
   - modality: asserted
-  - confidence: 0.96
   - evidence:
-    - [universal.txt:4-15] concept introduced as absolutely infinite/unconditioned/free with genesis through being/essence.
-    - [universal.txt:23-36] concept as negation-of-negation and universality as pure self-reference.
-
-- c2. id: con-idea-001-c2
-  - subject: universality
-  - predicate: is_not
-  - object: externally_given_axiomatic_start
-  - modality: interpretive
-  - confidence: 0.87
+    - [subject-idea.txt:6-12] The concept begins as formal. Its difference is itself initially simple.
+- c2. id: subject-idea-001-c2
+  - subject: moments_of_the_difference
+  - predicate: are_immediately
+  - object: totality_of_the_concept
+  - modality: asserted
   - evidence:
-    - [universal.txt:16-31] movement is self-mediated mutual penetration and immanent turning-back.
+    - [subject-idea.txt:13-15] Hegel adds the qualification “and only the concept as such.”
 
 Relations: (Relation)
 
 - r1. type: transitions_to
-  - targetEntryId: con-idea-002
-  - note: genesis baseline transitions into true logical division as concept's own self-differentiation.
-  - sourceClaimIds: [`con-idea-001-c1`, `con-idea-001-c2`]
+  - targetEntryId: subject-idea-002
+  - note: The concept remains immediate even as it divides itself. This gives the difference a new form in which each moment stands on its own.
+  - sourceClaimIds: [`subject-idea-001-c1`, `subject-idea-001-c2`]
   - sourceKeyPointIds: [`k1`, `k2`, `k3`]
-  - targetClaimIds: [`con-idea-002-c1`]
-  - logicalOperator: sequential_transition
-  - analysisMode: first_order_claim_projection
+  - targetClaimIds: [`subject-idea-002-c1`, `subject-idea-002-c2`]
 
-Review outcome:
-
-- review_pending
-- notes: promoted from placeholder to active baseline entry.
-
-### Entry con-idea-002 — Division node: true logical division of the concept
+### Entry subject-idea-002 — Judgment as the connection of indifferent moments
 
 Span:
 
-- sourceFile: `concept/particular.txt`
-- lineStart: 73
-- lineEnd: 95
+- sourceFile: `subject-idea.txt`
+- lineStart: 17
+- lineEnd: 29
 
 Summary:
 
-Division is explicitly determined as the concept's own self-division into coordinated particulars grounded in simple negativity.
+Absolute negativity accounts for the division of the concept, while its immediacy accounts for the reciprocal indifference of the moments.
 
 Key points: (KeyPoint)
 
-- k1. There is one true logical division: concept self-division.
-- k2. The two sides are coordinated particulars, not externally assembled classes.
-- k3. Their opposition is one determinateness: negativity in the universal.
+- k1. The concept posits itself as its own other.
+- k2. Each moment comes to be on its own.
+- k3. The unity of the concept takes the form of an external connection.
 
 Claims: (Claim)
 
-- c1. id: con-idea-002-c1
-  - subject: true_logical_division
-  - predicate: consists_in
-  - object: concept_self_division_into_coordinated_particulars
+- c1. id: subject-idea-002-c1
+  - subject: concept_as_absolute_negativity
+  - predicate: divides_and_posits_itself_as
+  - object: other_of_itself
   - modality: asserted
-  - confidence: 0.97
   - evidence:
-    - [particular.txt:73-84] no other true logical division than concept setting universality and particular as coordinated particulars.
-    - [particular.txt:89-95] opposition is one determinateness: simple negativity.
-
-- c2. id: con-idea-002-c2
-  - subject: division_relation
-  - predicate: is_determined_as
-  - object: immanent_not_external_partition
+    - [subject-idea.txt:17-19] The first “because” gives the ground of self-division.
+- c2. id: subject-idea-002-c2
+  - subject: continued_immediacy_of_the_concept
+  - predicate: accounts_for
+  - object: reciprocal_indifference_of_its_moments
   - modality: asserted
-  - confidence: 0.92
   - evidence:
-    - [particular.txt:40-47] particularity as universality is immanent connection and intrinsic totality.
-    - [particular.txt:52-71] universal determines itself as particular and remains with itself.
-
-Relations: (Relation)
-
-- r1. type: refines
-  - targetEntryId: con-idea-001
-  - note: specifies the operative form of genesis as division rather than static classification.
-  - sourceClaimIds: [`con-idea-002-c1`, `con-idea-002-c2`]
-  - sourceKeyPointIds: [`k1`, `k2`, `k3`]
-  - targetClaimIds: [`con-idea-001-c1`]
-  - logicalOperator: implicative_support
-  - analysisMode: first_order_claim_projection
-
-- r2. type: transitions_to
-  - targetEntryId: con-idea-003
-  - note: division node requires singular-depth recovery against abstract ascent.
-  - sourceClaimIds: [`con-idea-002-c1`]
-  - sourceKeyPointIds: [`k1`, `k3`]
-  - targetClaimIds: [`con-idea-003-c1`]
-  - logicalOperator: sequential_transition
-  - analysisMode: first_order_claim_projection
-
-Review outcome:
-
-- review_pending
-- notes: marked as primary high-value compiler node.
-
-### Entry con-idea-003 — Logos-genesis guard: singular depth against abstract ascent
-
-Span:
-
-- sourceFile: `concept/singular.txt`
-- lineStart: 10
-- lineEnd: 41
-
-Summary:
-
-The text blocks abstraction from bypassing conceptual depth: true return occurs through singularity, not genus-ascent.
-
-Key points: (KeyPoint)
-
-- k1. Singularity is the concept's self-mediation and return.
-- k2. Abstract ascent to higher genus is diagnosed as a false start.
-- k3. Conceptual depth is preserved only through singular determination.
-
-Claims: (Claim)
-
-- c1. id: con-idea-003-c1
-  - subject: singularity
-  - predicate: functions_as
-  - object: depth_principle_of_conceptual_return
+    - [subject-idea.txt:20-24] The second “because” explains how each moment comes to be on its own.
+- c3. id: subject-idea-002-c3
+  - subject: concept_as_connection_of_self_subsisting_indifferent_moments
+  - predicate: is
+  - object: judgment
   - modality: asserted
-  - confidence: 0.95
   - evidence:
-    - [singular.txt:10-24] singularity as concept's self-mediation and restored self-equality in absolute negativity.
-    - [singular.txt:31-41] abstraction's ascent loses truth; singularity is depth where concept grasps itself.
-
-- c2. id: con-idea-003-c2
-  - subject: logos_genesis_method
-  - predicate: forbids
-  - object: skipping_singularity_in_transition_design
-  - modality: interpretive
-  - confidence: 0.89
-  - evidence:
-    - [singular.txt:31-41] explicit critique of abstraction that strays from the way of the concept.
-
-Relations: (Relation)
-
-- r1. type: supports
-  - targetEntryId: con-idea-002
-  - note: protects division from collapsing into static taxonomy by enforcing singular depth.
-  - sourceClaimIds: [`con-idea-003-c1`, `con-idea-003-c2`]
-  - sourceKeyPointIds: [`k1`, `k2`, `k3`]
-  - targetClaimIds: [`con-idea-002-c1`]
-  - logicalOperator: implicative_support
-  - analysisMode: first_order_claim_projection
-
-- r2. type: transitions_to
-  - targetEntryId: con-idea-004
-  - note: singular depth advances into explicit judgment transition marker.
-  - sourceClaimIds: [`con-idea-003-c1`]
-  - sourceKeyPointIds: [`k1`, `k3`]
-  - targetClaimIds: [`con-idea-004-c1`]
-  - logicalOperator: sequential_transition
-  - analysisMode: first_order_claim_projection
-
-Review outcome:
-
-- review_pending
-- notes: designated non-skippable logos-genesis guard.
-
-### Entry con-idea-004 — Transition gate: originative division into judgment
-
-Span:
-
-- sourceFile: `concept/singular.txt`
-- lineStart: 268
-- lineEnd: 282
-
-Summary:
-
-The end of singularity is the originative partition in which concept is posited as judgment, opening the next movement of the Science.
-
-Key points: (KeyPoint)
-
-- k1. Concept loses immediate unity of moments as independent self-subsistents.
-- k2. Turning-back into itself is simultaneously originative partition.
-- k3. This partition is explicitly posited as judgment.
-
-Claims: (Claim)
-
-- c1. id: con-idea-004-c1
-  - subject: concept_turning_back
-  - predicate: is_posited_as
-  - object: originative_partition_into_judgment
-  - modality: asserted
-  - confidence: 0.98
-  - evidence:
-    - [singular.txt:268-282] concept no longer posited unity of moments; turning-back is originative partition, posited as judgment.
+    - [subject-idea.txt:25-29] The unity is still only an external connection. The concept as this connection is judgment.
 
 Relations: (Relation)
 
 - r1. type: transitions_to
-  - targetEntryId: con-idea-005
-  - note: establishes judgment as required next-topic extraction target for IDEA pass.
-  - sourceClaimIds: [`con-idea-004-c1`]
+  - targetEntryId: subject-idea-003
+  - note: The external connection explains how judgment can contain a unity that remains unposited.
+  - sourceClaimIds: [`subject-idea-002-c3`]
+  - sourceKeyPointIds: [`k3`]
+  - targetClaimIds: [`subject-idea-003-c1`]
+
+### Entry subject-idea-003 — The fully posited concept
+
+Span:
+
+- sourceFile: `subject-idea.txt`
+- lineStart: 31
+- lineEnd: 42
+
+Summary:
+
+Judgment becomes syllogistic inference through its own dialectical movement, which posits the unity that judgment already contains.
+
+Key points: (KeyPoint)
+
+- k1. The unity lost in the self-subsisting moments is still contained in judgment.
+- k2. The movement of judgment itself posits this unity.
+- k3. The extremes retain their self-subsistence in inference.
+
+Claims: (Claim)
+
+- c1. id: subject-idea-003-c1
+  - subject: judgment
+  - predicate: contains_without_positing
+  - object: unity_of_the_concept
+  - modality: asserted
+  - evidence:
+    - [subject-idea.txt:31-34] Hegel locates the loss of unity in the self-subsisting moments.
+- c2. id: subject-idea-003-c2
+  - subject: judgment
+  - predicate: becomes_through_its_dialectical_movement
+  - object: syllogistic_inference
+  - modality: asserted
+  - evidence:
+    - [subject-idea.txt:35-38] The same movement posits the unity and transforms judgment into inference.
+- c3. id: subject-idea-003-c3
+  - subject: syllogistic_inference
+  - predicate: equally_posits
+  - object: self_subsisting_extremes_and_their_mediating_unity
+  - modality: asserted
+  - evidence:
+    - [subject-idea.txt:39-42] Hegel gives this equality of positing as the reason inference is the fully posited concept.
+
+Relations: (Relation)
+
+- r1. type: transitions_to
+  - targetEntryId: subject-idea-004
+  - note: The two sides equally posited in inference are the very sides that at first stand immediately opposed.
+  - sourceClaimIds: [`subject-idea-003-c3`]
   - sourceKeyPointIds: [`k2`, `k3`]
-  - targetClaimIds: [`con-idea-005-c1`]
-  - logicalOperator: sequential_transition
-  - analysisMode: first_order_claim_projection
+  - targetClaimIds: [`subject-idea-004-c1`]
 
-Review outcome:
-
-- review_pending
-- notes: gate claim fixed as hard transition marker for compiler flow.
-
-### Entry con-idea-005 — Division roadmap for Concept / Judgment / Syllogism extraction
+### Entry subject-idea-004 — The middle and the extremes in formal inference
 
 Span:
 
-- sourceFile: `concept/singular.txt`
-- lineStart: 268
-- lineEnd: 282
+- sourceFile: `subject-idea.txt`
+- lineStart: 44
+- lineEnd: 52
 
 Summary:
 
-The current source set secures the transition into judgment and sets the roadmap for full Division-topic extraction of Concept, Judgment, and Syllogism.
+The middle immediately confronts the very extremes it unifies, and the sublation of this contradiction marks the passage into objectivity.
 
 Key points: (KeyPoint)
 
-- k1. Current in-folder authority fully anchors Concept triad and explicit transition to judgment.
-- k2. Full chapter-level extraction for `Judgment` and `Syllogism` requires loading their source spans into this folder authority set.
-- k3. IDEA workbook must preserve Division as a first-class topic node, not a skipped bridge.
+- k1. The mediating unity itself appears as the unifying middle.
+- k2. The immediate opposition of middle and extremes is contradictory.
+- k3. Hegel expresses the passage into the unity of totality as the passage of subjectivity into objectivity.
 
 Claims: (Claim)
 
-- c1. id: con-idea-005-c1
-  - subject: current_concept_sources
-  - predicate: provide
-  - object: authoritative_transition_anchor_to_judgment
+- c1. id: subject-idea-004-c1
+  - subject: unifying_middle_and_self_subsisting_extremes
+  - predicate: stand_at_first_in
+  - object: immediate_opposition
   - modality: asserted
-  - confidence: 0.95
   - evidence:
-    - [singular.txt:268-282] explicit positing of judgment as transition result.
-
-- c2. id: con-idea-005-c2
-  - subject: idea_workbook_method
-  - predicate: requires
-  - object: non_skipped_division_topic_and_follow_on_judgment_syllogism_passes
-  - modality: interpretive
-  - confidence: 0.88
+    - [subject-idea.txt:44-46] The unity itself stands opposite the moments it unifies.
+- c2. id: subject-idea-004-c2
+  - subject: contradictory_relation_in_formal_inference
+  - predicate: sublates
+  - object: itself
+  - modality: asserted
   - evidence:
-    - [particular.txt:73-95] true logical division is concept-internal and therefore method-critical.
-    - [singular.txt:268-282] transition marker forces explicit next extraction movement.
+    - [subject-idea.txt:47-48] Hegel identifies the relation as what sublates itself.
+- c3. id: subject-idea-004-c3
+  - subject: subjectivity_of_the_concept
+  - predicate: passes_over_into
+  - object: objectivity_of_the_concept
+  - modality: asserted
+  - evidence:
+    - [subject-idea.txt:49-52] The two closing clauses share “passes over” and name the passage in two ways.
 
 Relations: (Relation)
 
 - r1. type: presupposes
-  - targetEntryId: con-idea-002
-  - note: roadmap presupposes division-node determination.
-  - sourceClaimIds: [`con-idea-005-c2`]
-  - sourceKeyPointIds: [`k2`, `k3`]
-  - targetClaimIds: [`con-idea-002-c1`]
-  - logicalOperator: presuppositional_link
-  - analysisMode: first_order_claim_projection
-
-- r2. type: refines
-  - targetEntryId: con-idea-004
-  - note: turns transition marker into staged extraction directive.
-  - sourceClaimIds: [`con-idea-005-c1`, `con-idea-005-c2`]
-  - sourceKeyPointIds: [`k1`, `k2`]
-  - targetClaimIds: [`con-idea-004-c1`]
-  - logicalOperator: constrained_refinement
-  - analysisMode: first_order_claim_projection
-
-Review outcome:
-
-- review_pending
-- notes: full Judgment/Syllogism topicization queued for next pass once source spans are added to folder authority set.
+  - targetEntryId: subject-idea-003
+  - note: The phrase “this unity itself” refers back to the mediating unity equally posited with the extremes in inference.
+  - sourceClaimIds: [`subject-idea-004-c1`]
+  - sourceKeyPointIds: [`k1`]
+  - targetClaimIds: [`subject-idea-003-c3`]

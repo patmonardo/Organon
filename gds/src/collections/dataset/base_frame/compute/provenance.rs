@@ -10,7 +10,11 @@ use super::{
     metadata::Dependencies, CellWriteTrace, ColumnLineage, ColumnReference, PropertyWriteTrace,
     Runner, WriteSnapshot,
 };
-use crate::collections::dataframe::{col, pl::Series, GDSDataFrame, GDSExpr, GDSLazyFrame};
+use crate::collections::dataframe::{
+    col,
+    pl::{FunctionExpr, Series},
+    GDSDataFrame, GDSExpr, GDSLazyFrame,
+};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     sync::Arc,
@@ -160,7 +164,8 @@ pub struct CellBindingTrace<'a> {
     pub value: Series,
 }
 pub struct CellTrace<'a> {
-    /// Ordered WHEN results. False and null both follow the fallback edge.
+    /// Ordered WHEN results and coalesce presence checks. A candidate's
+    /// own decisions precede its presence check. Stop at the first hit.
     pub case_path: &'a [Option<bool>],
     pub inputs: Option<&'a Series>,
     pub value: Series,
@@ -437,46 +442,106 @@ impl UnwindSlot {
 
 /// Physical predicate columns follow the same sorts, filters and slices as
 /// the result. Walking the selected edges avoids guessing from equal values.
-struct CaseProbe {
-    key: String,
-    yes: Option<Arc<CaseProbe>>,
-    no: Option<Arc<CaseProbe>>,
+enum CaseProbe {
+    Branch {
+        key: String,
+        yes: Option<Arc<Self>>,
+        no: Option<Arc<Self>>,
+    },
+    Coalesce(Vec<(Option<Arc<Self>>, String)>),
 }
 
 impl CaseProbe {
-    fn path(&self, frame: &GDSDataFrame, index: usize) -> SourceResult<Vec<Option<bool>>> {
-        let mut path = Vec::new();
-        let mut current = Some(self);
-        while let Some(test) = current {
-            let outcome = frame.dataframe().column(&test.key)?.bool()?.get(index);
-            path.push(outcome);
-            current = if outcome == Some(true) {
-                test.yes.as_deref()
-            } else {
-                test.no.as_deref()
-            };
+    fn append(
+        &self,
+        frame: &GDSDataFrame,
+        index: usize,
+        path: &mut Vec<Option<bool>>,
+    ) -> SourceResult<()> {
+        let outcome = |key: &str| -> SourceResult<_> {
+            Ok(frame.dataframe().column(key)?.bool()?.get(index))
+        };
+        match self {
+            Self::Branch { key, yes, no } => {
+                let test = outcome(key)?;
+                path.push(test);
+                if let Some(next) = if test == Some(true) { yes } else { no } {
+                    next.append(frame, index, path)?;
+                }
+            }
+            Self::Coalesce(candidates) => {
+                for (candidate, key) in candidates {
+                    if let Some(nested) = candidate {
+                        nested.append(frame, index, path)?;
+                    }
+                    let present = outcome(key)?;
+                    path.push(present);
+                    if present == Some(true) {
+                        break;
+                    }
+                }
+            }
         }
-        Ok(path)
+        Ok(())
     }
 }
 
 impl Capture {
-    fn case_probe(&mut self, expr: &GDSExpr, copies: &mut Vec<GDSExpr>) -> Option<Arc<CaseProbe>> {
-        match expr {
-            GDSExpr::Column(name) => self.case_slots.get(name.as_str()).cloned(),
-            GDSExpr::Alias(inner, _) => self.case_probe(inner, copies),
-            GDSExpr::Ternary {
-                predicate,
-                truthy,
-                falsy,
-            } => {
+    // Walk authored choices alongside their lowered Polars values. This keeps
+    // guarded conversions intact and excludes implementation-only branches.
+    fn case_probe(
+        &mut self,
+        authored: &GDSExpr,
+        expr: &GDSExpr,
+        variables: &HashMap<String, String>,
+        copies: &mut Vec<GDSExpr>,
+    ) -> Option<Arc<CaseProbe>> {
+        match (authored, expr) {
+            (GDSExpr::Column(name), _) => self
+                .case_slots
+                .get(variables.get(super::metadata::choice_alias(name)?)?)
+                .cloned(),
+            (GDSExpr::Alias(value, _), GDSExpr::Alias(inner, _)) => {
+                self.case_probe(value, inner, variables, copies)
+            }
+            (
+                GDSExpr::Ternary {
+                    truthy: yes,
+                    falsy: no,
+                    ..
+                },
+                GDSExpr::Ternary {
+                    predicate,
+                    truthy,
+                    falsy,
+                },
+            ) => {
                 let key = self.hidden_key();
                 copies.push(predicate.as_ref().clone().alias(&key));
-                Some(Arc::new(CaseProbe {
+                Some(Arc::new(CaseProbe::Branch {
                     key,
-                    yes: self.case_probe(truthy, copies),
-                    no: self.case_probe(falsy, copies),
+                    yes: self.case_probe(yes, truthy, variables, copies),
+                    no: self.case_probe(no, falsy, variables, copies),
                 }))
+            }
+            (
+                GDSExpr::Function {
+                    function: FunctionExpr::Coalesce,
+                    input: candidates,
+                },
+                GDSExpr::Function {
+                    function: FunctionExpr::Coalesce,
+                    input,
+                },
+            ) => {
+                let mut probes = Vec::with_capacity(input.len());
+                for (candidate, value) in candidates.iter().zip(input) {
+                    let nested = self.case_probe(candidate, value, variables, copies);
+                    let key = self.hidden_key();
+                    copies.push(value.clone().is_not_null().alias(&key));
+                    probes.push((nested, key));
+                }
+                Some(Arc::new(CaseProbe::Coalesce(probes)))
             }
             _ => None,
         }
@@ -503,13 +568,21 @@ impl Capture {
         copies
     }
 
-    pub fn capture_with_cases(&mut self, expressions: &mut Vec<GDSExpr>) {
+    pub fn capture_with_cases(
+        &mut self,
+        columns: &[super::super::gql_ir::ExpressionItem],
+        variables: &HashMap<String, String>,
+        expressions: &mut Vec<GDSExpr>,
+    ) {
         // All siblings read the incoming scope, including a replaced alias.
         let mut copies = Vec::new();
         let mut updates = Vec::new();
-        for expr in expressions.iter() {
+        for (column, expr) in columns.iter().zip(expressions.iter()) {
             if let GDSExpr::Alias(inner, slot) = expr {
-                updates.push((slot.to_string(), self.case_probe(inner, &mut copies)));
+                updates.push((
+                    slot.to_string(),
+                    self.case_probe(&column.expression, inner, variables, &mut copies),
+                ));
             }
         }
         for (slot, probe) in updates {
@@ -526,9 +599,21 @@ impl Capture {
         }
     }
 
-    pub fn capture_return_case(&mut self, alias: &str, expr: &GDSExpr, copies: &mut Vec<GDSExpr>) {
-        if let Some(probe) = self.case_probe(expr, copies) {
-            self.case_outputs.insert(alias.into(), probe);
+    pub fn capture_return_property(&mut self, alias: &str, slot: &str) {
+        if let Some(probe) = self.case_slots.get(slot) {
+            self.case_outputs.insert(alias.into(), probe.clone());
+        }
+    }
+
+    pub fn capture_return_case(
+        &mut self,
+        column: &super::super::gql_ir::ExpressionItem,
+        expr: &GDSExpr,
+        variables: &HashMap<String, String>,
+        copies: &mut Vec<GDSExpr>,
+    ) {
+        if let Some(probe) = self.case_probe(&column.expression, expr, variables, copies) {
+            self.case_outputs.insert(column.alias.clone(), probe);
         }
     }
 
@@ -850,8 +935,11 @@ impl Capture {
             row.write_snapshot = self.write_snapshot.clone();
             row.dependencies = self.dependencies.clone();
             for (name, probe) in &cases {
-                row.case_paths
-                    .insert(name.clone(), probe.path(&frame, index)?);
+                probe.append(
+                    &frame,
+                    index,
+                    row.case_paths.entry(name.clone()).or_default(),
+                )?;
             }
         }
         Ok((public, rows.into_iter().map(Arc::new).collect()))

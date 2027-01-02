@@ -2279,7 +2279,7 @@ fn provider_requires_all_labels_before_paging_and_lookup() {
 fn entity_functions_in_live_where_use_the_bound_node() {
     use crate::collections::dataframe::lit;
     use crate::collections::dataset::{
-        dsl::functions::graph::{gql_field, gql_id, gql_in, gql_labels, gql_properties},
+        dsl::functions::graph::{gql_field, gql_id, gql_in, gql_keys, gql_labels, gql_properties},
         node::component::Node,
         path::{component::Path, pattern::Pattern},
     };
@@ -2294,6 +2294,7 @@ fn entity_functions_in_live_where_use_the_bound_node() {
         let predicate = gql_id("n")
             .eq(lit(id))
             .and(gql_in(lit("Person"), gql_labels("n")))
+            .and(gql_in(lit("age"), gql_keys("n")))
             .and(gql_field(gql_properties("n"), "age").eq(lit(30_i64)));
         let rows = path
             .matches_where(&mut resolver, None, &predicate)
@@ -2306,8 +2307,9 @@ fn entity_functions_in_live_where_use_the_bound_node() {
 
 #[test]
 fn entity_functions_compare_link_and_node_properties_in_live_where() {
+    use crate::collections::dataframe::lit;
     use crate::collections::dataset::{
-        dsl::functions::graph::{gql_field, gql_properties},
+        dsl::functions::graph::{cypher, gql_field, gql_properties},
         link::component::Link,
         node::component::Node,
         path::{component::Path, pattern::Pattern},
@@ -2331,8 +2333,11 @@ fn entity_functions_compare_link_and_node_properties_in_live_where() {
     let mut path = Path::from_graph(graph.clone());
     path.add_pattern(chain);
     let mut resolver = DataResolver::new(&graph);
-    let predicate =
-        gql_field(gql_properties("r"), "weight").gt_eq(gql_field(gql_properties("b"), "age"));
+    let predicate = gql_field(gql_properties("r"), "weight")
+        .gt_eq(gql_field(gql_properties("b"), "age"))
+        .and(cypher::in_list(lit("weight"), cypher::keys("r")))
+        .and(gql_field(cypher::start_node("r"), "age").eq(lit(20i64)))
+        .and(gql_field(cypher::end_node("r"), "age").eq(lit(30i64)));
     let rows = path
         .matches_where(&mut resolver, None, &predicate)
         .unwrap()
@@ -2551,4 +2556,45 @@ fn pattern_comprehension_provider_keeps_local_targets_and_empty_rows() {
     let found = &runner.provenance()[1].subqueries[0];
     assert_eq!(found.alias, None);
     assert_eq!(found.witnesses[0].links[0].id.as_deref(), Some("bc"));
+}
+
+#[test]
+fn live_entity_equality_checks_kind_and_namespace_before_accepting_a_row() {
+    use super::source_where::RowPredicate;
+    use crate::collections::dataset::{
+        dsl::functions::graph::gql_same_entity,
+        link::{match_collector::LinkMatchRecord, object::LinkColumn},
+        node::object::NodeColumn,
+        path::match_operation::{MatchBinding, MatchRow},
+    };
+    let nodes =
+        NodeColumn::from_dataframe(crate::tbl_def!((id:["x","x"]),(_graph:["one","two"])).unwrap());
+    let links = LinkColumn::from_dataframe(crate::tbl_def!((id:["x","x"]),(source:["a","a"]),(target:["b","b"]),(kind:["USES","LIKES"])).unwrap()).unwrap();
+    let link = |i| {
+        let record = links.get(i).unwrap();
+        MatchBinding::Link(LinkMatchRecord {
+            kind: record.kind().map(str::to_owned),
+            start_node: None,
+            end_node: None,
+            properties: record.properties(),
+            record,
+        })
+    };
+    let row = MatchRow::from([
+        ("a".into(), MatchBinding::Node(nodes.get(0).unwrap())),
+        ("b".into(), MatchBinding::Node(nodes.get(1).unwrap())),
+        ("r".into(), link(0)),
+        ("s".into(), link(1)),
+        ("miss".into(), MatchBinding::Null),
+    ]);
+    let compare = |left, right| {
+        RowPredicate::prepare(&gql_same_entity(left, right), None, |_| true)
+            .unwrap()
+            .accepts(&row)
+    };
+    assert!(compare("r", "r").unwrap());
+    assert!(!compare("r", "s").unwrap());
+    assert!(!compare("a", "b").unwrap());
+    assert!(!compare("miss", "miss").unwrap());
+    assert!(compare("a", "r").is_err());
 }

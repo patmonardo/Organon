@@ -1,53 +1,34 @@
-# CONCEPT-IDEA-WORKBOOK
+# Concept Idea Workbook
+
+Chapter 1 · The Concept
+
+[Source](concept-idea.txt) · [Distillation](CONCEPT-IDEA-DISTILLATION.md)
 
 > **Inference study** · Organon · `review_pending`
 >
-> **What is creative about the universal?**
+> **How can the Concept embrace all three moments and set itself alongside the others?**
 >
-> The universal persists in the difference it produces. This makes the particular an expression of its own determination.
+> The Universal Concept contains all three moments. The very form of identity that pervades them determines itself to be only the Universal.
 >
-> **Test in experience** — Choose a genus. Can the rule dividing it be drawn from the genus itself?
+> **Test in experience** — Say aloud what the Universal Concept contains. Listen for the word you use first to name the whole and then, in a different form, to name one moment. What changes between the two uses?
 >
-> [Ground](universal.txt#L4-L35) · [Development](particular.txt#L428-L452) · [Chapter](../CONCEPT-WORKBOOK.md) · [Part A](CONCEPT-PART-A-WORKBOOK.md) · [Part B](CONCEPT-PART-B-WORKBOOK.md) · [Part C](CONCEPT-PART-C-WORKBOOK.md)
+> [Ground](concept-idea.txt#L33-L43) · [Development](concept-idea.txt#L45-L64) · [Subjectivity](../SUBJECT-IDEA-WORKBOOK.md)
 
-**Part**: CHAPTER 1 — The Concept as Such
-**Source**: [concept-idea.txt](file:///home/pat/VSCode/organon/reality/src/logos/hegel-logic/concept/subject/concept/concept-idea.txt) (Lines 1–71)
-**Status**: active
-**Authority**: original source text only
+## Reading note
 
-> [!IMPORTANT]
-> **Register**: Hegel's Logic operates at **Vyāvahārika** (transactional reason). It maps the immanent grammar of conceptual determination within experience — not Paramārthika. Fichte's Science of Knowing substitutes for the Phenomenology as transcendental ground. Hegel's faculty-critique is valid within its register but is not the last word on Pure Reason.
+Begin with the two occurrences of *the Concept as such* in [lines 14–16](concept-idea.txt#L14-L16) and [lines 27–31](concept-idea.txt#L27-L31). In the first, opposition to Reason restricts the Understanding to determinate concepts. The second names what the Understanding is to grasp here.
 
-> [!NOTE]
-> **Dharma framing**: Not every notion is a Concept. A Root Concept (Dharma) is an irreducible, self-complete category — isolated and pre-existing, residing in the life force of God (Udāna/Vyāna), devoid of the disturbances of Prāṇa/Apāna. Hegel's text asks what qualifies as a Root Concept; the Abhidharma framework is superior to his answer but his structural grammar remains useful.
+## Authority and scope
 
----
+[Workbook contract](../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md) · [Chapter heading](concept-idea.txt#L2-L4)
 
-## Authority + Format Lock
+Decision:
 
-- Contract reference: `../../../essence/reflection/foundation/WORKBOOK-CONTRACT-V1.md`
-- This workbook is the authoritative Knowledge Graph artifact for Chapter 1.
-- Any generated Cypher/DB projection is derivative and non-authoritative.
-- Future edits must preserve heading order and entry schema unless migration is recorded.
+- The sole source is the Organon translation in `concept-idea.txt`. The five entries follow its five paragraphs. There is no remark.
+- The first two paragraphs introduce the question and the whole. The numbering *First*, *Second*, *Third* begins at line 45.
+- The study ends where the Concept becomes Judgment. The questions for review belong to our reading.
 
-## Clean-Room Rules
-
-- Source authority limited to `concept-idea.txt` lines 1–71.
-- Claims must be line-anchored.
-- If uncertain, mark `review_pending` and capture open question.
-- Span boundaries follow complete sentence groups.
-
-## TopicMap Terminology
-
-- **Workbook** = serialized artifact of one TopicMap.
-- **Entry (Topic)** = one topic node with id, title, key points, claims, and relations.
-- **Scope / span** = textual referent for source inclusion boundary.
-
----
-
-## Entries
-
-### Entry con-idea-001 — Faculty critique: the concept as such vs. abstract determination
+### Entry concept-idea-001 — What the Understanding grasps
 
 Span:
 
@@ -56,49 +37,51 @@ Span:
 - lineEnd: 31
 
 Summary:
-Hegel dismantles faculty-psychology by showing that formal judgment and formal syllogism collapse back into understanding when concept-determination is treated as merely abstract. The chapter's subject — "the concept as such" — is declared as self-determining totality, not dead determinateness.
 
-Key Points: (KeyPoint)
+Hegel examines the usual division of faculties before specifying the sense in which the Understanding is the faculty of the Concept as such.
 
-- k1. Common doctrine reduces understanding to the faculty of determinate concepts and separates it from judgment/reason.
-- k2. Formal judgment and formal syllogism, when subsumed under abstract determinateness, are themselves functions of the understanding — the faculty-distinction is mislabeled _within its own register_.
-- k3. The chapter redefines its target as "the concept as such" — not abstractly determinate — thereby distinguishing understanding from reason at a deeper level.
-- k4. _(Register note)_ This faculty collapse is valid within transactional reason. It does not claim the Transcendental Verstand/Vernunft distinction is illusory — only that standard faculty-psychology mislabels its operations.
+Key points: (KeyPoint)
+
+- k1. Ordinary usage distinguishes the faculty of concepts from the powers of judging and drawing inferences.
+- k2. Opposition to Reason restricts the Understanding to the single determinate concept.
+- k3. Judgment and syllogism themselves belong to the Understanding in their formal aspect.
+- k4. Hegel reconsiders the distinction once the Concept ceases to count as merely abstractly determinate.
 
 Claims: (Claim)
 
-- c1. id: `con-idea-001-c1`
-  - subject: concept_as_such
-  - predicate: is_distinguished_from
-  - object: merely_determinate_concept_of_understanding
+- c1. id: concept-idea-001-c1
+  - subject: understanding_in_opposition_to_reason
+  - predicate: is_taken_as
+  - object: faculty_of_the_single_determinate_concept
   - modality: asserted
-  - confidence: 0.97
   - evidence:
-    - [concept-idea.txt:6–18] understanding commonly taken as faculty of determinate concepts.
-    - [concept-idea.txt:27–31] explicit distinction: understanding as faculty of concept as such (not abstractly determined).
-
-- c2. id: `con-idea-001-c2`
-  - subject: formal_judgment_and_formal_syllogism
-  - predicate: are_classified_as
-  - object: understanding_when_abstractly_subsumed
+    - [concept-idea.txt:6-11] The initial division assigns concepts in general to the Understanding.
+    - [concept-idea.txt:12-22] The opposition to Reason narrows the sense of that assignment.
+- c2. id: concept-idea-001-c2
+  - subject: judgment_and_syllogism_in_their_formal_aspect
+  - predicate: belong_to
+  - object: understanding
   - modality: asserted
-  - confidence: 0.93
   - evidence:
-    - [concept-idea.txt:23–26] judgment/syllogism as formal are treated as understanding under abstract determinateness.
+    - [concept-idea.txt:23-26] Both stand under the abstract determinateness of the Concept.
+- c3. id: concept-idea-001-c3
+  - subject: understanding
+  - predicate: is_distinguished_here_as
+  - object: faculty_of_the_concept_as_such
+  - modality: asserted
+  - evidence:
+    - [concept-idea.txt:27-31] Hegel rejects the restriction of the Concept to abstract determinateness.
 
 Relations: (Relation)
 
-- r1. type: `transitions_to`
-  - targetEntryId: con-idea-002
-  - note: Faculty critique clears ground for the triadic structure of the universal concept.
-  - sourceClaimIds: [`con-idea-001-c1`, `con-idea-001-c2`]
-  - logicalOperator: sequential_transition
+- r1. type: transitions_to
+  - targetEntryId: concept-idea-002
+  - note: Having specified the faculty of the Concept as such, Hegel turns to what the Universal Concept contains.
+  - sourceClaimIds: [`concept-idea-001-c3`]
+  - sourceKeyPointIds: [`k4`]
+  - targetClaimIds: [`concept-idea-002-c1`]
 
-Review: `review_pending`
-
----
-
-### Entry con-idea-002 — The universal concept as triadic totality (U/P/S)
+### Entry concept-idea-002 — The whole Concept in each moment
 
 Span:
 
@@ -107,54 +90,50 @@ Span:
 - lineEnd: 43
 
 Summary:
-The universal concept contains three moments — universality, particularity, singularity — and its positedness is identical with being-in-and-for-itself, so each moment is simultaneously the whole concept and a determinate concept.
 
-Key Points: (KeyPoint)
+Hegel grounds the standing of each moment as the whole Concept in the identity of positedness with Being-in-and-for-itself.
 
-- k1. The universal concept contains three moments: universality, particularity, singularity — the concept's own self-differentiation, not external classification.
-- k2. _Positedness_ (from Essence) is here identical with _being-in-and-for-itself_. The concept's moments are posited _by_ the concept _for_ the concept — self-grounded, not dependent.
-- k3. Each moment is both the whole concept and a determination of the concept. No moment is merely partial.
-- k4. _(Dharma note)_ This triadic self-completeness maps onto the structure of a Root Concept (Dharma): each Dharma is an isolated totality within the pre-existing Universal Encyclopedia of Science, illuminated from Paramārthika.
+Key points: (KeyPoint)
+
+- k1. Universality is one of the moments contained in the Universal Concept.
+- k2. The Concept gives itself difference and determinations in distinguishing.
+- k3. Each moment is the whole Concept, a determinate concept and a determination of the Concept.
 
 Claims: (Claim)
 
-- c1. id: `con-idea-002-c1`
+- c1. id: concept-idea-002-c1
   - subject: universal_concept
   - predicate: contains
-  - object: universality_particularity_singularity_as_three_moments
+  - object: universality_particularity_and_singularity
   - modality: asserted
-  - confidence: 0.98
   - evidence:
-    - [concept-idea.txt:33–35] explicit triadic statement of moments.
-
-- c2. id: `con-idea-002-c2`
+    - [concept-idea.txt:33-35] Hegel names all three as moments of the Universal Concept.
+- c2. id: concept-idea-002-c2
   - subject: positedness_in_the_concept
   - predicate: is_identical_with
   - object: being_in_and_for_itself
   - modality: asserted
-  - confidence: 0.96
   - evidence:
-    - [concept-idea.txt:39–43] positedness identical with being-in-and-for-itself; each moment as whole concept + determinate concept.
+    - [concept-idea.txt:36-38] Positedness names the side of the difference and determinations the Concept gives itself.
+    - [concept-idea.txt:39-40] Hegel states the identity specifically in the Concept.
+- c3. id: concept-idea-002-c3
+  - subject: each_moment_of_the_concept
+  - predicate: is_equally
+  - object: whole_concept_determinate_concept_and_determination_of_the_concept
+  - modality: asserted
+  - evidence:
+    - [concept-idea.txt:39-43] The sentence beginning with “Since” gives the ground for all three descriptions of each moment.
 
 Relations: (Relation)
 
-- r1. type: `refines`
-  - targetEntryId: con-idea-001
-  - note: Specifies what "concept as such" contains internally once abstract reduction is refused.
-  - sourceClaimIds: [`con-idea-002-c1`, `con-idea-002-c2`]
-  - logicalOperator: implicative_support
+- r1. type: transitions_to
+  - targetEntryId: concept-idea-003
+  - note: The first moment puts the claim about each moment to the test. The pure Concept itself takes a determinate place.
+  - sourceClaimIds: [`concept-idea-002-c1`, `concept-idea-002-c3`]
+  - sourceKeyPointIds: [`k1`, `k3`]
+  - targetClaimIds: [`concept-idea-003-c1`]
 
-- r2. type: `transitions_to`
-  - targetEntryId: con-idea-003
-  - note: Triadic statement transitions into ordered exposition of moments.
-  - sourceClaimIds: [`con-idea-002-c1`]
-  - logicalOperator: sequential_transition
-
-Review: `review_pending`
-
----
-
-### Entry con-idea-003 — First moment: universality as self-determining and self-limiting
+### Entry concept-idea-003 — The measure of Universality
 
 Span:
 
@@ -163,54 +142,50 @@ Span:
 - lineEnd: 60
 
 Summary:
-Universality is "first" but this very priority already particularizes it — the universal concept "takes its place alongside the other concepts." As a totality, universality's pure self-reference is essentially a determining and distinguishing that immediately limits itself to being "only the universal" against the distinctness of the moments.
 
-Key Points: (KeyPoint)
+The form of identity that embraces every moment determines itself to be only the Universal over against their distinctness.
 
-- k1. Pure universality, the moment it is named as "first," becomes a determinate position — it takes its place alongside other concepts.
-- k2. The concept is a totality; therefore its universality is not static self-identity but active self-distinguishing.
-- k3. Universality "determines itself immediately as being only the universal as against the distinctness of the moments" — the universal self-limits by comprehending everything yet excluding particular and singular.
-- k4. _(Encyclopedia note)_ "Takes its place alongside the other concepts" implies a pre-existing plurality of Root Concepts (Dharmas). Hegel correctly describes the structure but the plurality is not generated by conceptual self-determination — it is the eternal structure of the Universal Encyclopedia, illuminated from the Absolute.
+Key points: (KeyPoint)
+
+- k1. The pure Concept is the determination of Universality.
+- k2. The Universal Concept sets itself alongside the others.
+- k3. In its purely identical relation to itself the Concept determines and distinguishes.
+- k4. The Concept has the measure of this determination within itself.
 
 Claims: (Claim)
 
-- c1. id: `con-idea-003-c1`
-  - subject: universal_moment
-  - predicate: is_also
-  - object: a_determinate_particular_concept_alongside_others
+- c1. id: concept-idea-003-c1
+  - subject: pure_or_universal_concept
+  - predicate: sets_itself_alongside_others_as
+  - object: determinate_or_particular_concept
   - modality: asserted
-  - confidence: 0.95
   - evidence:
-    - [concept-idea.txt:47–49] "the pure or universal concept is also only a determinate or particular concept that takes its place alongside the other concepts."
-
-- c2. id: `con-idea-003-c2`
-  - subject: universality_as_self_identity
-  - predicate: determines_itself_as
-  - object: only_the_universal_against_the_distinct_moments
+    - [concept-idea.txt:45-49] Hegel already calls the pure Concept particular in his account of the first moment.
+- c2. id: concept-idea-003-c2
+  - subject: concept_in_its_universality
+  - predicate: is_essentially
+  - object: act_of_determining_and_distinguishing
   - modality: asserted
-  - confidence: 0.93
   - evidence:
-    - [concept-idea.txt:50–60] because concept is totality, its self-identity pervades and comprehends all moments yet immediately determines itself as only the universal.
+    - [concept-idea.txt:50-53] Hegel draws this consequence from the Concept being the totality.
+- c3. id: concept-idea-003-c3
+  - subject: form_of_identity_with_itself
+  - predicate: determines_itself_to_be
+  - object: only_the_universal
+  - modality: asserted
+  - evidence:
+    - [concept-idea.txt:54-60] By the measure within the Concept, the same form pervades all the moments and distinguishes itself over against their distinctness.
 
 Relations: (Relation)
 
-- r1. type: `supports`
-  - targetEntryId: con-idea-002
-  - note: Demonstrates how the triadic totality works operationally — universality is self-complete yet self-limiting.
-  - sourceClaimIds: [`con-idea-003-c1`, `con-idea-003-c2`]
-  - logicalOperator: implicative_support
+- r1. type: transitions_to
+  - targetEntryId: concept-idea-004
+  - note: The word “thereby” carries the determination to be only the Universal into the second moment.
+  - sourceClaimIds: [`concept-idea-003-c1`, `concept-idea-003-c3`]
+  - sourceKeyPointIds: [`k2`, `k4`]
+  - targetClaimIds: [`concept-idea-004-c1`]
 
-- r2. type: `transitions_to`
-  - targetEntryId: con-idea-004
-  - note: Self-limitation of universality logically necessitates the positing of particularity.
-  - sourceClaimIds: [`con-idea-003-c2`]
-  - logicalOperator: sequential_transition
-
-Review: `review_pending`
-
----
-
-### Entry con-idea-004 — Second moment: particularity as determinate distinction
+### Entry concept-idea-004 — This particular concept
 
 Span:
 
@@ -219,43 +194,35 @@ Span:
 - lineEnd: 64
 
 Summary:
-The concept is "thereby" (damit) posited as this particular or determinate concept, distinct from others — a strict logical consequence of universality's self-limitation.
 
-Key Points: (KeyPoint)
+The Concept is now posited as this particular concept distinguished from others.
 
-- k1. "Thereby" marks this as a strict logical consequence, not an external addition.
-- k2. Particularity = the concept as _this_ concept, distinct from others. Self-identity has generated its own opposite: determinate difference.
+Key points: (KeyPoint)
+
+- k1. The word “thereby” connects the second moment to the first.
+- k2. “This” picks out the determinate concept.
+- k3. Its distinction is a distinction from others.
 
 Claims: (Claim)
 
-- c1. id: `con-idea-004-c1`
+- c1. id: concept-idea-004-c1
   - subject: concept
   - predicate: is_posited_as
-  - object: particular_determinate_concept_distinct_from_others
+  - object: this_particular_or_determinate_concept_distinguished_from_others
   - modality: asserted
-  - confidence: 0.97
   - evidence:
-    - [concept-idea.txt:62–64] "the concept is thereby posited as this particular or determinate concept, distinct from others."
+    - [concept-idea.txt:62-64] One sentence states both the determination and the distinction from others.
 
 Relations: (Relation)
 
-- r1. type: `presupposes`
-  - targetEntryId: con-idea-003
-  - note: Particularity is the direct result of universality's self-limitation.
-  - sourceClaimIds: [`con-idea-004-c1`]
-  - logicalOperator: implicative_support
+- r1. type: transitions_to
+  - targetEntryId: concept-idea-005
+  - note: The second moment ends with distinction from others. The third begins with the Concept reflecting itself out of difference.
+  - sourceClaimIds: [`concept-idea-004-c1`]
+  - sourceKeyPointIds: [`k3`]
+  - targetClaimIds: [`concept-idea-005-c1`]
 
-- r2. type: `transitions_to`
-  - targetEntryId: con-idea-005
-  - note: Determinate distinction transitions to singularity as reflective return.
-  - sourceClaimIds: [`con-idea-004-c1`]
-  - logicalOperator: sequential_transition
-
-Review: `review_pending`
-
----
-
-### Entry con-idea-005 — Third moment: singularity as absolute negativity → transition to judgment
+### Entry concept-idea-005 — Singularity and the passage into Judgment
 
 Span:
 
@@ -264,65 +231,43 @@ Span:
 - lineEnd: 70
 
 Summary:
-Singularity is the concept reflecting itself out of difference into absolute negativity. This is simultaneously the moment at which it steps out of its identity into its otherness and becomes judgment — closing Chapter 1 and opening Chapter 2.
 
-Key Points: (KeyPoint)
+The Concept reflects itself out of difference into absolute Negativity at the very moment in which it passes out of its identity and becomes Judgment.
 
-- k1. Singularity = the concept's reflective return out of the dispersal of particular determinations into _absolute negativity_ — negation of difference-as-fixed.
-- k2. This absolute self-return is _simultaneously_ self-externalization: the concept "steps out of its identity into its otherness."
-- k3. The immediate consequence: the concept _becomes judgment_. Judgment = the concept's self-diremption into subject and predicate.
-- k4. The entire Chapter 1 arc (U → P → S) is a dialectical circuit in which singularity generates a new form (judgment) by converting inward negativity into outward self-articulation.
+Key points: (KeyPoint)
+
+- k1. Hegel names the Concept in this reflection Singularity.
+- k2. The Concept has passed into its otherness.
+- k3. The phrase “at once” holds the two descriptions of this moment together.
 
 Claims: (Claim)
 
-- c1. id: `con-idea-005-c1`
+- c1. id: concept-idea-005-c1
   - subject: singularity
   - predicate: is
-  - object: concept_reflecting_out_of_difference_into_absolute_negativity
+  - object: concept_reflecting_itself_out_of_difference_into_absolute_negativity
   - modality: asserted
-  - confidence: 0.97
   - evidence:
-    - [concept-idea.txt:66–67] "singularity is the concept reflecting itself out of difference into absolute negativity."
-
-- c2. id: `con-idea-005-c2`
-  - subject: singularity_moment
+    - [concept-idea.txt:66-67] The subject of the reflection is the Concept itself.
+- c2. id: concept-idea-005-c2
+  - subject: concept
   - predicate: becomes
   - object: judgment
   - modality: asserted
-  - confidence: 0.96
   - evidence:
-    - [concept-idea.txt:68–70] "the moment at which it has stepped out of its identity into its otherness and becomes judgment."
+    - [concept-idea.txt:68-70] At this same moment the Concept has passed out of its identity into its otherness.
 
 Relations: (Relation)
 
-- r1. type: `sublates`
-  - targetEntryId: con-idea-004
-  - note: Singularity sublates determinite distinction by reflecting it into absolute negativity.
-  - sourceClaimIds: [`con-idea-005-c1`]
-  - logicalOperator: negation_of_negation
+- r1. type: contrasts
+  - targetEntryId: concept-idea-001
+  - note: The opening distinguishes the power of judgment from the faculty of concepts. The closing sentence makes the Concept itself the subject of “becomes Judgment.”
+  - sourceClaimIds: [`concept-idea-005-c2`]
+  - sourceKeyPointIds: [`k2`, `k3`]
+  - targetClaimIds: [`concept-idea-001-c1`, `concept-idea-001-c2`]
 
-- r2. type: `transitions_to`
-  - targetEntryId: judgment-idea-001
-  - note: Closes Chapter 1 and opens Chapter 2 (Judgment). The concept's self-concentrated singularity, by stepping into otherness, _is_ the act of judgment.
-  - sourceClaimIds: [`con-idea-005-c2`]
-  - logicalOperator: sequential_transition
+## Questions for review
 
-Review: `review_pending`
-
----
-
-## Dialectical Arc
-
-```
-§1  Faculty critique → concept as such (not abstractly determinate)
-          ↓ transitions_to
-§2  Triadic structure declared: U/P/S, positedness = being-in-and-for-itself
-          ↓ transitions_to
-§3  First: Universality — self-identical yet self-limiting → falls into particularity
-          ↓ transitions_to
-§4  Second: Particularity — concept posited as determinate/distinct
-          ↓ transitions_to
-§5  Third: Singularity — reflective return into absolute negativity → becomes JUDGMENT
-```
-
-Each entry is a Root Concept (Dharma) situated within the Absolute Concept. The circuit U → P → S is not a linear sequence but a self-completing totality whose endpoint (singularity) generates the next sphere (Judgment) by converting inward negativity into outward self-articulation.
+- [Lines 39–43](concept-idea.txt#L39-L43) · What does “a determination of the Concept” say that “a determinate concept” leaves open?
+- [Lines 54–64](concept-idea.txt#L54-L64) · What is the measure by which the form that embraces every moment can distinguish itself as only the Universal?
+- [Lines 66–70](concept-idea.txt#L66-L70) · Why is reflection out of difference also a passage into otherness?

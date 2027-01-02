@@ -1,7 +1,7 @@
 //! Scalar tests and list comprehensions over one Path. Tests reference
 //! bound names. Comprehensions can also bind local Nodes, Links and a Path.
 //! Both share the correlated plan, provider, replay and witness rules.
-use super::{AstNode, ExpressionItem, LinkPattern, NodePattern, PathSegment, SubqueryValue};
+use super::{AstNode, LinkPattern, NodePattern, PathSegment, ProjectionItem, SubqueryValue};
 use crate::collections::dataframe::{col, GDSExpr};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -156,13 +156,16 @@ impl AstNode {
     }
 
     /// Compose pattern expressions directly in RETURN.
-    pub fn returning_patterns<I: IntoIterator<Item = ExpressionItem>>(
+    pub fn returning_patterns<I: IntoIterator>(
         self,
         build: impl FnOnce(&mut PatternExpressions) -> I,
-    ) -> Self {
+    ) -> Self
+    where
+        I::Item: Into<ProjectionItem>,
+    {
         let mut expressions = PatternExpressions::default();
         let columns = build(&mut expressions);
-        expressions.bind(self).returning_exprs(columns)
+        expressions.bind(self).returning_projection(columns)
     }
 
     /// Name a comprehension result for later expressions via gql_var.

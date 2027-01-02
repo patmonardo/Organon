@@ -17,7 +17,9 @@ use std::fmt;
 pub use super::{
     base::BaseFrame,
     gql_ir::{
-        AstNode, GraphPattern, LinkPattern, NodePattern, PatternComprehension, PatternExpressions,
+        AggregateItem, AstNode, ExpressionItem, GraphPattern, InvalidPercentile, LinkPattern,
+        NodePattern, OrderItem, PatternComprehension, PatternExpressions, Percentile, Projection,
+        ProjectionItem, Reducer,
     },
     gql_match::MatchError,
     graph_source::{GraphSources, LinkSource, NodeSource},
@@ -27,14 +29,14 @@ pub use super::{
 };
 pub use crate::collections::dataset::{
     dsl::functions::graph::{
-        all_shortest_paths, gql_arg, gql_col, gql_pattern, gql_var, incoming, matching, node,
-        outgoing, shortest_path, undirected,
+        all_shortest_paths, gql_arg, gql_col, gql_count, gql_count_rows, gql_keys, gql_pattern,
+        gql_var, incoming, matching, node, outgoing, shortest_path, undirected,
     },
     link::component::Link,
     node::component::Node,
     path::component::Path,
 };
-pub use crate::gql_return;
+pub use crate::{gql_return, gql_with};
 
 /// Shell registers this operation for both native Statements and graph workflows.
 pub const GQL_COMPONENT: &str = "analytics.gql";

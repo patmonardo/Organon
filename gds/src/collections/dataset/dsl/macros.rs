@@ -453,12 +453,34 @@ macro_rules! stream {
 
 
 /// Bind row expressions for later WHERE, WITH and RETURN clauses.
-/// Read the resulting aliases with `gql_var`.
+/// Read the resulting aliases with `gql_var`. A reducer or combination
+/// of reducers makes the remaining row expressions grouping keys.
+/// Use `gql_with!(rows; only name = gql_col("a", "name"))` for a
+/// projection that closes scope. `only [a], weight = gql_col("r", "weight")`
+/// also carries the Node a. Use `distinct name = ...` to group equal rows.
 #[macro_export]
 macro_rules! gql_with {
-    ($input:expr; $($alias:ident = $expression:expr),+ $(,)?) => {
-        ($input).with_exprs([
+    ($input:expr; only [$($keep:ident),* $(,)?] $(, $alias:ident = $expression:expr)* $(,)?) => {
+        ($input).with_only(
+            [$(stringify!($keep)),*],
+            [$($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+                $expression, stringify!($alias)
+            )),*],
+        )
+    };
+    ($input:expr; only $($alias:ident = $expression:expr),+ $(,)?) => {
+        $crate::gql_with!($input; only [], $($alias = $expression),+)
+    };
+    ($input:expr; distinct $($alias:ident = $expression:expr),+ $(,)?) => {
+        ($input).with_distinct([
             $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+                $expression, stringify!($alias)
+            )),+
+        ])
+    };
+    ($input:expr; $($alias:ident = $expression:expr),+ $(,)?) => {
+        ($input).with_projection([
+            $($crate::collections::dataset::base_frame::gql_ir::ProjectionItem::new(
                 $expression, stringify!($alias)
             )),+
         ])
@@ -472,20 +494,24 @@ macro_rules! gql_with {
 /// Computed row projections use `alias = expression`, for example:
 /// `gql_return!(query; doubled = gql_col("n", "score") * lit(2i64))`.
 /// These use the existing Polars scalar DSL through `gql_col`/`gql_arg`.
+/// Reducers group by the row expressions in this clause. Combine results
+/// directly, e.g. `mean = Reducer::Sum.on(w.clone()) / gql_count(w)`.
+/// `gql_return!(rows; name = gql_col("a", "name"), n = gql_count_rows())`
+/// counts every match per name. Use `Reducer::Sum.on(value)` for a group sum.
 /// Add a pattern scope to use list comprehensions inline, for example
 /// `gql_return!(people; |p| years = p.collect(film_years))`.
 #[macro_export]
 macro_rules! gql_return {
     ($input:expr; |$patterns:ident| $($alias:ident = $expression:expr),+ $(,)?) => {
         ($input).returning_patterns(|$patterns| [
-            $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+            $($crate::collections::dataset::base_frame::gql_ir::ProjectionItem::new(
                 $expression, stringify!($alias)
             )),+
         ])
     };
     ($input:expr; $($alias:ident = $expression:expr),+ $(,)?) => {
-        ($input).returning_exprs([
-            $($crate::collections::dataset::base_frame::gql_ir::ExpressionItem::new(
+        ($input).returning_projection([
+            $($crate::collections::dataset::base_frame::gql_ir::ProjectionItem::new(
                 $expression, stringify!($alias)
             )),+
         ])

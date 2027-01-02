@@ -136,6 +136,7 @@ polars = { version = "0.55.2", features = [
 ] }
 polars-core = { version = "0.55.2", default-features = false }
 polars-io = { version = "0.55.2" }
+polars-json = { version = "0.55.2" }
 polars-lazy = { version = "0.55.2" }
 polars-plan = { version = "0.55.2" }
 polars-parquet = { version = "0.55.2" }

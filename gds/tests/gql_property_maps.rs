@@ -261,3 +261,230 @@ fn one_map_serves_row_and_list_keys_without_losing_order() -> Result<(), Box<dyn
     assert!(frame.equals(&replay));
     Ok(())
 }
+
+#[test]
+fn json_expressions_decode_render_and_replay_nested_values(
+) -> Result<(), Box<dyn std::error::Error>> {
+    use gds::collections::dataframe::pl::Field;
+
+    let list = DataType::List(Box::new(DataType::Int64));
+    let record = DataType::Struct(vec![
+        Field::new("name".into(), DataType::String),
+        Field::new("scores".into(), list.clone()),
+    ]);
+    let raw = gql_col("r", "raw");
+    let query = gql_with!(gql_load("rows","r"); obj=gql_to_json(raw,record),
+        xs=gql_to_json(gql_col("r","xs"),list), spaces=gql_col("r","spaces"));
+    let query = gql_return!(query;
+        name=gql_field(gql_var("obj"),"name"),
+        pretty=gql_stringify(gql_var("obj")),
+        compact=gql_stringify_with_indent(gql_var("obj"),lit(0i64)),
+        rendered=gql_stringify_with_indent(gql_var("xs"),gql_var("spaces")),
+        empty=gql_stringify(lit(NULL))
+    );
+    let text = r#"{"name":"β","scores":[2,null,4]}"#;
+    let rows = json!([
+        {"raw":text,"xs":"[1,null,2]","spaces":2},
+        {"raw":null,"xs":"[]","spaces":0},
+        {"raw":"null","xs":null,"spaces":1}
+    ]);
+    let mut runner = Runner::program(
+        [BindingOperation::json("rows", rows)],
+        Statement::new(query, graph()),
+        None,
+    )
+    .with_provenance();
+    runner.run()?;
+    let base = runner.base().unwrap();
+    let frame = base.dataframe();
+    assert_eq!(frame.get_column("name")?.str()?.get(0), Some("β"));
+    assert_eq!(frame.get_column("compact")?.str()?.get(0), Some(text));
+    assert_eq!(
+        frame.get_column("pretty")?.str()?.get(0),
+        Some(
+            r#"{
+   "name": "β",
+   "scores": [
+      2,
+      null,
+      4
+   ]
+}"#
+        )
+    );
+    assert_eq!(frame.get_column("pretty")?.null_count(), 2);
+    assert_eq!(frame.get_column("empty")?.null_count(), 3);
+    assert_eq!(
+        frame
+            .get_column("rendered")?
+            .str()?
+            .iter()
+            .collect::<Vec<_>>(),
+        [Some("[\n  1,\n  null,\n  2\n]"), Some("[]"), None]
+    );
+    assert_eq!(runner.trace_row(0)?["rendered"].bindings.len(), 2);
+    let restored = GDSPlan::from_bytes(&base.path().plan().to_bytes()?)?;
+    assert!(restored.collect_frame()?.equals(frame));
+    Ok(())
+}
+
+#[test]
+fn json_errors_only_parse_selected_case_rows() -> Result<(), Box<dyn std::error::Error>> {
+    let parsed = gql_to_json(gql_col("r", "text"), DataType::Int64);
+    let chosen = gql_case(gql_col("r", "read"), parsed.clone()).otherwise(lit(0i64));
+    let run = |expr| {
+        let query = gql_return!(gql_load("rows","r"); value=expr);
+        let mut runner = Runner::program(
+            [BindingOperation::json(
+                "rows",
+                json!([
+                    {"text":"bad","read":false},{"text":"12","read":true}
+                ]),
+            )],
+            Statement::new(query, graph()),
+            None,
+        );
+        runner.run()?;
+        Ok::<_, Box<dyn std::error::Error>>(runner)
+    };
+    assert_eq!(
+        run(chosen)?
+            .results()
+            .unwrap()
+            .get_column("value")?
+            .i64()?
+            .no_null_iter()
+            .collect::<Vec<_>>(),
+        [0, 12]
+    );
+    assert!(run(parsed).is_err());
+    assert!(run(gql_stringify(gql_col("r", "text"))).is_err());
+    Ok(())
+}
+
+#[test]
+fn flow_to_string_preserves_outer_nulls_and_encodes_nested_values(
+) -> Result<(), Box<dyn std::error::Error>> {
+    use gds::collections::dataframe::pl::Field;
+    let list = DataType::List(Box::new(DataType::Int64));
+    let object = DataType::Struct(vec![
+        Field::new("name".into(), DataType::String),
+        Field::new("scores".into(), list.clone()),
+    ]);
+    let rows = gql_with!(gql_load("rows","r");
+        obj=gql_to_json(gql_col("r","obj"),object),
+        groups=gql_to_json(gql_col("r","groups"),DataType::List(Box::new(list)))
+    );
+    let query = gql_return!(rows;
+        text=gql_to_string(gql_var("obj")),
+        nested=gql_map(gql_var("groups"),gql_to_string),
+        whole=gql_to_string(gql_var("groups")),
+        original=gql_to_string(gql_col("r","obj")),
+        missing=gql_to_string(lit(NULL))
+    );
+    let first = r#"{"name":"β","scores":[2,null,4]}"#;
+    let escaped = r#"{"name":"\"a\"\n","scores":null}"#;
+    let groups = "[[1,2],[],null,[3,null]]";
+    let rows = json!([
+        {"obj":first,"groups":groups},
+        {"obj":escaped,"groups":"[]"},
+        {"obj":null,"groups":null},
+        {"obj":"null","groups":"null"}
+    ]);
+    let mut runner = Runner::program(
+        [BindingOperation::json("rows", rows)],
+        Statement::new(query, graph()),
+        None,
+    )
+    .with_provenance();
+    runner.run()?;
+    let base = runner.base().unwrap();
+    let frame = base.dataframe();
+    for (name, expected) in [
+        ("text", [Some(first), Some(escaped), None, None]),
+        ("whole", [Some(groups), Some("[]"), None, None]),
+        ("original", [Some(first), Some(escaped), None, Some("null")]),
+        ("missing", [None; 4]),
+    ] {
+        assert_eq!(
+            frame.get_column(name)?.str()?.iter().collect::<Vec<_>>(),
+            expected,
+            "{name}"
+        );
+    }
+    let nested = frame.get_column("nested")?;
+    let values = nested.list()?.get_as_series(0).unwrap();
+    assert_eq!(
+        values.str()?.iter().collect::<Vec<_>>(),
+        [Some("[1,2]"), Some("[]"), None, Some("[3,null]")]
+    );
+    assert!(nested.list()?.get_as_series(1).unwrap().is_empty());
+    assert_eq!(nested.null_count(), 2);
+    assert_eq!(runner.trace_row(0)?["text"].bindings.len(), 1);
+    let plan = GDSPlan::from_bytes(&base.path().plan().to_bytes()?)?;
+    assert!(plan.collect_frame()?.equals(frame));
+    Ok(())
+}
+
+#[test]
+fn flow_to_string_keeps_text_and_formats_numbers_inside_a_list(
+) -> Result<(), Box<dyn std::error::Error>> {
+    let floats = gql_to_json(
+        lit("[1.0,2.5,-0.0,null]"),
+        DataType::List(Box::new(DataType::Float64)),
+    );
+    let query = gql_return!(matching(node("n"),[]);
+        numbers=gql_map(floats.clone(),gql_to_string),
+        as_json=gql_to_string(floats),
+        mixed=gql_to_string(gds::collections::dataframe::record(vec![
+            lit("quote \"1.0\" and -0.0").alias("42.0"),
+            lit(-10.0f64).alias("amount"),
+            lit(0.05f64).alias("fraction"),
+        ])),
+        text=gql_to_string(lit("42.0")),
+        negative_zero=gql_to_string(lit(-0.0f64)),
+        flag=gql_to_string(lit(true))
+    );
+    let mut runner = Runner::new(Statement::new(query, graph()), None);
+    runner.run()?;
+    let frame = runner.results().unwrap();
+    let numbers = frame
+        .get_column("numbers")?
+        .list()?
+        .get_as_series(0)
+        .unwrap();
+    assert_eq!(
+        numbers.str()?.iter().collect::<Vec<_>>(),
+        [Some("1"), Some("2.5"), Some("0"), None]
+    );
+    for (name, expected) in [
+        ("text", "42.0"),
+        ("negative_zero", "0"),
+        ("flag", "true"),
+        ("as_json", "[1,2.5,0,null]"),
+        (
+            "mixed",
+            r#"{"42.0":"quote \"1.0\" and -0.0","amount":-10,"fraction":0.05}"#,
+        ),
+    ] {
+        assert_eq!(
+            frame.get_column(name)?.str()?.get(0),
+            Some(expected),
+            "{name}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn flow_to_string_rejects_binary_inside_a_record() {
+    use gds::collections::dataframe::record;
+    let binary = lit(b"raw".as_slice()).alias("bytes");
+    let query = gql_return!(matching(node("n"),[]); text=gql_to_string(record(vec![binary])));
+    let mut runner = Runner::new(Statement::new(query, graph()), None);
+    let error = runner.run().err().expect("binary has no JSON encoding");
+    assert!(
+        error.to_string().contains("toString cannot encode"),
+        "{error}"
+    );
+}

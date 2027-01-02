@@ -17,7 +17,7 @@ use crate::collections::dataframe::{
         AnyValue, Column, DataFrame, FunctionExpr, IdxSize, ListFunction, LiteralValue, Operator,
         PolarsError, PolarsResult, Scalar, StringFunction,
     },
-    GDSDataFrame, GDSExpr,
+    row_functions, GDSDataFrame, GDSExpr,
 };
 use crate::collections::dataset::path::match_operation::{MatchBinding, MatchRow};
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,6 +26,7 @@ pub(crate) struct RowPredicate {
     expression: GDSExpr,
     fields: BTreeSet<(String, String)>,
     entities: BTreeSet<(String, EntityField)>,
+    identity_pairs: Vec<(String, String)>,
 }
 
 impl RowPredicate {
@@ -60,7 +61,7 @@ impl RowPredicate {
                     )));
                 }
                 fields.insert((alias.to_owned(), field.to_owned()));
-                Ok(format!("{alias}.{field}"))
+                Ok(col(&format!("{alias}.{field}")))
             },
             &Default::default(),
             inputs,
@@ -70,15 +71,43 @@ impl RowPredicate {
                         "invalid WHERE binding `{alias}`"
                     )));
                 }
+                if op == EntityField::Value {
+                    return Err(MatchError::Invalid(
+                        "project the entity through WITH before filtering its value".into(),
+                    ));
+                }
                 entities.insert((alias.to_owned(), op));
                 Ok(op.column(alias))
             },
         )
         .map_err(|err| PolarsError::ComputeError(err.to_string().into()))?;
+        // A live cursor supplies the binding kinds only when the row arrives.
+        let identity_pairs = (&expression)
+            .into_iter()
+            .filter_map(|expr| {
+                let GDSExpr::AnonymousFunction { input, .. } = expr else {
+                    return None;
+                };
+                if !crate::collections::dataframe::row_functions::CYPHER_EQUAL.matches(expr) {
+                    return None;
+                }
+                let alias = |value: &GDSExpr| {
+                    let GDSExpr::Column(name) = value else {
+                        return None;
+                    };
+                    let (EntityField::Identity, alias) = EntityField::parse(name)? else {
+                        return None;
+                    };
+                    Some(alias.to_owned())
+                };
+                Some((alias(&input[0])?, alias(&input[1])?))
+            })
+            .collect();
         Ok(Self {
             expression,
             fields,
             entities,
+            identity_pairs,
         })
     }
 
@@ -103,6 +132,17 @@ impl RowPredicate {
     }
 
     pub(crate) fn accepts(&self, row: &MatchRow) -> PolarsResult<bool> {
+        for (left, right) in &self.identity_pairs {
+            if matches!(
+                (row.get(left), row.get(right)),
+                (Some(MatchBinding::Node(_)), Some(MatchBinding::Link(_)))
+                    | (Some(MatchBinding::Link(_)), Some(MatchBinding::Node(_)))
+            ) {
+                return Err(PolarsError::InvalidOperation(
+                    "entity equality requires two Nodes or two Links".into(),
+                ));
+            }
+        }
         let mut columns = Vec::with_capacity(self.fields.len());
         for (alias, field) in &self.fields {
             let value = match row.get(alias) {
@@ -130,7 +170,10 @@ impl RowPredicate {
             let value = match row.get(alias) {
                 Some(MatchBinding::Node(node)) => {
                     op.check(BindingKind::Node)?;
-                    if *op == EntityField::Properties {
+                    if matches!(
+                        op,
+                        EntityField::Properties | EntityField::Keys | EntityField::Identity
+                    ) {
                         columns.push(
                             op.read(&node.appearance(), BindingKind::Node, &op.key(alias))?
                                 .into(),
@@ -145,14 +188,53 @@ impl RowPredicate {
                 }
                 Some(MatchBinding::Link(link)) => {
                     op.check(BindingKind::Link)?;
-                    if *op == EntityField::Properties {
+                    if *op == EntityField::Identity {
+                        // properties() omits the stored kind needed for identity.
+                        let row = link
+                            .record
+                            .object()
+                            .dataframe()
+                            .slice(link.record.row() as i64, 1);
+                        columns.push(op.read(&row, BindingKind::Link, &op.key(alias))?.into());
+                        continue;
+                    }
+                    if matches!(op, EntityField::Properties | EntityField::Keys) {
                         columns.push(
                             op.read(&link.record.properties(), BindingKind::Link, &op.key(alias))?
                                 .into(),
                         );
                         continue;
                     }
-                    if *op == EntityField::Type {
+                    if let Some(side) = op.endpoint() {
+                        use super::gql_ir::Direction;
+                        use crate::collections::dataframe::record;
+                        let source = side == EndpointSide::Source;
+                        let id = if source {
+                            link.record.source()
+                        } else {
+                            link.record.target()
+                        };
+                        let graph = link.record.endpoint_namespace(Direction::Outgoing, source);
+                        let mut endpoint = None;
+                        for node in [link.start_node.as_ref(), link.end_node.as_ref()]
+                            .into_iter()
+                            .flatten()
+                        {
+                            if node.id()? == id && node.namespace() == graph {
+                                endpoint = Some(node.appearance());
+                                break;
+                            }
+                        }
+                        if let Some(node) = endpoint {
+                            let value =
+                                record(node.column_names().iter().map(|name| col(name)).collect());
+                            let key = op.key(alias);
+                            columns
+                                .push(node.select(&[value.alias(&key)])?.get_column(&key)?.into());
+                            continue;
+                        }
+                        AnyValue::Null
+                    } else if *op == EntityField::Type {
                         link.record.kind().map_or(AnyValue::Null, AnyValue::String)
                     } else {
                         AnyValue::String(link.record.id())
@@ -168,8 +250,12 @@ impl RowPredicate {
             let dtype = match op {
                 // A null input binding has no source schema. Polars still
                 // resolves each field before applying the parent null mask.
-                EntityField::Properties => self.null_record_type(),
-                EntityField::Labels => DataType::List(Box::new(DataType::String)),
+                EntityField::Properties | EntityField::StartNode | EntityField::EndNode => {
+                    self.null_record_type()
+                }
+                EntityField::Labels | EntityField::Keys => {
+                    DataType::List(Box::new(DataType::String))
+                }
                 _ => DataType::String,
             };
             columns.push(Column::new_scalar(
@@ -217,6 +303,17 @@ fn field(expr: &GDSExpr) -> Option<(&str, &str)> {
     name.split_once('.')
 }
 
+fn membership_term<'a>(list: &GDSExpr, item: &'a GDSExpr) -> Option<(&'a str, SourcePredicate)> {
+    let (alias, property) = field(item)?;
+    Some((
+        alias,
+        SourcePredicate::In {
+            property: property.into(),
+            values: static_list(list)?,
+        },
+    ))
+}
+
 fn term(expr: &GDSExpr) -> Option<(&str, SourcePredicate)> {
     match expr {
         GDSExpr::BinaryExpr { left, op, right } => {
@@ -253,28 +350,32 @@ fn term(expr: &GDSExpr) -> Option<(&str, SourcePredicate)> {
             let [list, item] = input.as_slice() else {
                 return None;
             };
-            let (alias, property) = field(item)?;
-            Some((
-                alias,
-                SourcePredicate::In {
-                    property: property.into(),
-                    values: static_list(list)?,
-                },
-            ))
+            membership_term(list, item)
+        }
+        GDSExpr::AnonymousFunction { input, .. } if row_functions::FLOW_IN.matches(expr) => {
+            membership_term(&input[0], &input[1])
         }
         _ => None,
     }
 }
 
 fn static_list(expr: &GDSExpr) -> Option<Vec<SourceValue>> {
+    // Evaluate a split before the provider scan only for literal text and
+    // delimiter, whether the query uses Polars or a registered dialect.
+    let literal_strings = |args: &[GDSExpr]| {
+        args.iter()
+            .all(|arg| matches!(literal_value(arg), Some(SourceValue::String(_))))
+    };
     match expr {
         GDSExpr::Literal(LiteralValue::Scalar(_)) => {}
         GDSExpr::Function {
             function: FunctionExpr::StringExpr(StringFunction::Split(false)),
             input,
-        } if input
-            .iter()
-            .all(|arg| matches!(literal_value(arg), Some(SourceValue::String(_)))) => {}
+        } if literal_strings(input) => {}
+        GDSExpr::AnonymousFunction { input, .. }
+            if (row_functions::FLOW_SPLIT.matches(expr)
+                || row_functions::CYPHER_SPLIT.matches(expr))
+                && literal_strings(input) => {}
         _ => return None,
     }
     let frame = GDSDataFrame::new(DataFrame::new(1, vec![]).ok()?)
@@ -606,9 +707,11 @@ mod tests {
     use super::*;
     use crate::collections::dataframe::{
         lit,
-        pl::{NamedFrom, Series},
+        pl::{NamedFrom, Series, NULL},
     };
-    use crate::collections::dataset::dsl::functions::graph::{gql_col, gql_in, gql_split};
+    use crate::collections::dataset::dsl::functions::graph::{
+        cypher, gql_col, gql_in, gql_in_strict, gql_split,
+    };
 
     #[test]
     fn entity_functions_live_where_can_inspect_a_null_input_binding() {
@@ -624,6 +727,9 @@ mod tests {
                 .unwrap()
         };
         assert!(accepts(predicate));
+        assert!(accepts(
+            crate::collections::dataset::dsl::functions::graph::gql_keys("r").is_null()
+        ));
         assert!(!accepts(weight.gt_eq(lit(7_i64))));
     }
 
@@ -646,6 +752,20 @@ mod tests {
                 ]
             }]
         );
+        let items = gql_split(lit("NOUN,VERB"), lit(","));
+        let strict = gql_in_strict(token.clone(), items.clone());
+        let prepare = |expr| {
+            RowPredicate::prepare(&expr, None, |alias| alias == "t")
+                .unwrap()
+                .terms()
+        };
+        assert_eq!(prepare(strict.clone()), terms);
+        assert_eq!(prepare(items.list().contains(token.clone(), true)), terms);
+        assert!(prepare(strict.not()).is_empty());
+        assert_eq!(hints(cypher::split(lit("NOUN,VERB,NOUN"), lit(","))), terms);
+        assert_eq!(hints(lit("NOUN,VERB,NOUN").str().split(lit(","))), terms);
+        assert!(hints(gql_split(lit("NOUN,VERB"), gql_col("t", "sep"))).is_empty());
+        assert!(hints(gql_split(lit("NOUN,VERB"), lit(NULL))).is_empty());
         let values = AnyValue::List(Series::new("".into(), [Some("NOUN"), None]));
         let list = GDSExpr::Literal(LiteralValue::Scalar(Scalar::new(values.dtype(), values)));
         assert!(hints(list).is_empty());
